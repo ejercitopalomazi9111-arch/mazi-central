@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulador de física</title>
+<meta name="theme-color" content="#170A26">
+<style>
+:root{--fondo:#170A26;--panel:#22113A;--panel2:#2C1748;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--lila:#C77DFF;--vino:#7E1735;--naranja:#F7A23B;--azul:#5BC0EB;--verde:#9BE564;--rojo:#FF5A6E;--rad:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px calc(8px) calc(16px + env(safe-area-inset-left));max-width:1200px;margin:0 auto}
+header h1{margin:0;font-size:19px;font-weight:800;flex:1}
+header a{color:var(--suave);text-decoration:none;font-size:13px;border:1px solid var(--linea);border-radius:10px;padding:7px 11px;white-space:nowrap}
+main{max-width:1200px;margin:0 auto;padding:0 16px 24px}
+.temas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;scroll-snap-type:x proximity}
+.temas::-webkit-scrollbar{display:none}
+.temas button{flex:none;scroll-snap-align:start}
+button{font:inherit;color:var(--texto);background:var(--panel2);border:1px solid var(--linea);border-radius:12px;padding:9px 13px;min-height:42px;cursor:pointer;touch-action:manipulation}
+button.on{background:var(--morado);border-color:var(--morado);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:900px){.lay{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--rad);padding:12px}
+.escena{position:relative}
+canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-action:pan-y}
+#lectura{min-height:22px;margin:8px 2px 0;font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}
+.acciones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acciones .lanzar{flex:1 1 160px;background:var(--vino);border-color:var(--vino);font-weight:800;font-size:17px;min-height:52px}
+.acciones button{min-height:52px}
+.grupo{margin:10px 0 4px}
+.grupo h3{margin:0 0 6px;font-size:13px;color:var(--suave);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 11px;min-height:38px;font-size:14px}
+.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.param label{font-size:14px}
+.param output{font-weight:800;font-variant-numeric:tabular-nums;color:var(--naranja)}
+.param input{grid-column:1/-1;width:100%;accent-color:var(--morado);height:30px}
+#resultado{margin:0;padding-left:18px}
+#resultado li{margin:3px 0;font-variant-numeric:tabular-nums}
+#resultado li:first-child{font-weight:800;color:var(--naranja);list-style:none;margin-left:-18px}
+.formula{margin-top:10px;padding:10px;border-radius:10px;background:#1C0E30;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--lila);overflow-x:auto;white-space:pre-wrap}
+.graf h2,.card h2{margin:0 0 8px;font-size:16px}
+.grafHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.grafHead h2{margin:0;flex:1}
+.grafHead button{min-height:34px;padding:5px 10px;font-size:13px}
+.oculto{display:none!important}
+.nota{font-size:13px;color:var(--suave);margin:8px 0 0}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px;color:var(--suave)}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador de física</h1>
+  <a href="../vr/">Abrir en Mazi VR</a>
+</header>
+<main>
+  <nav class="temas" id="temas" aria-label="Temas"></nav>
+  <div class="lay">
+    <div>
+      <div class="card escena">
+        <canvas id="escena" aria-label="Animación del movimiento"></canvas>
+        <p id="lectura" aria-live="off"></p>
+        <div class="acciones">
+          <button class="lanzar" id="lanzar">Lanzar</button>
+          <button id="lento" aria-pressed="false">Lento</button>
+          <button id="borrar">Borrar</button>
+        </div>
+      </div>
+      <div class="card graf" style="margin-top:14px">
+        <div class="grafHead"><h2 id="grafTitulo">Gráfica</h2><span id="grafBotones" class="chips"></span></div>
+        <canvas id="grafica" aria-label="Gráfica contra el tiempo"></canvas>
+        <div class="leyenda" id="leyenda"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Ajustes</h2>
+        <div id="params"></div>
+        <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
+        <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
+        <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
+        <div class="grupo" id="gRebote"><h3 id="reboteTit">Rebote</h3><div class="chips"><button id="rebote" aria-pressed="true">Con rebote</button></div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Resultados</h2>
+        <ul id="resultado"></ul>
+        <div class="formula" id="formula"></div>
+        <p class="nota" id="nota"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

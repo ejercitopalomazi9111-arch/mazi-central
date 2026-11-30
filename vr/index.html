@@ -102,7 +102,7 @@ try{ const L = JSON.parse(localStorage.getItem('mazivr.errores') || '[]'), u = L
 /* LA VERSIÓN (Carlos, 19 nov: «un mensajito que diga la versión en la que estás y que se actualizó»). Va igual que la
    de sw.js (pruebas-sinred.mjs lo revisa). La primera vez que se abre una versión nueva dice «actualizada»; y si el
    trabajador de fondo ya trae una más nueva que esta página, recarga sola (sólo en la entrada, una vez) */
-const VERSION = 62;
+const VERSION = 63;
 { let antes = 0; try{ antes = +localStorage.getItem('mazivr.version') || 0; if(antes !== VERSION) localStorage.setItem('mazivr.version', VERSION); }catch{}
   const el = $('#version'); el.textContent = antes < VERSION ? `v${VERSION} · actualizada` : `v${VERSION}`; el.classList.toggle('nueva', antes < VERSION); }
 const versionSW = (n) => { if(!(n > VERSION) || document.body.classList.contains('dentro')) return;
@@ -177,6 +177,8 @@ $('#bEntrar').addEventListener('click', async () => {
   /* (27 nov, Carlos: «la mano fantasma sólo en Monarch, en el tutorial») aquí ya no sale */
   /* el QR de MONARCH XR trae ?monarca: directo a la experiencia y en modo exposición */
   if(new URLSearchParams(location.search).has('monarca')){ window.__monarca.exposicion(true); V.ir('monarca'); }
+  /* la tarjeta «Simulador VR» de la Central trae ?fisica: directo al laboratorio (30 nov) */
+  else if(new URLSearchParams(location.search).has('fisica')) V.ir('fisica');
   /* las manos cargan después (el modelo pesa ~8 MB): el visor ya se puede usar mientras */
   /* 6DoF guardado en Ajustes: se prende en cuanto hay cámara */
   if(V.AJ.seis && !enAR) camara.then((ok) => ok && V.ponerSeis(true));

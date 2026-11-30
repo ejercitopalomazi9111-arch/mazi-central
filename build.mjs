@@ -119,6 +119,9 @@ const VA = [
   /* Mazi VR (18 nov): el «Quest» propio de Carlos, un iPhone en un visor y un control de PlayStation.
      Usa la cámara (realidad mixta): su regla va en _headers. */
   'vr',
+  /* Simulador de física para teléfono (Carlos, 30 nov: «no solamente en VR, sino también en app normal»).
+     Los 10 temas de Mazi VR en 2D; el motor NO se copia: se importa de ../vr/fisica/motor.js. */
+  'fisica',
   /* La Sociedad de Alumnos del Rembrandt (Carlos, 15 de octubre): buzón,
      votaciones, eventos, chats, muro revisado, material, torneos, el panel de
      la sociedad y el reloj de clases. Habla con el servidor de Fadori y usa
