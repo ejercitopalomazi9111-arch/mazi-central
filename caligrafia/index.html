@@ -253,7 +253,8 @@ kbd{background:#eee;border-radius:3px;padding:0 4px;font-size:12px}
       <div class="card">
         <h2>Tu texto</h2>
         <textarea id="txt" spellcheck="true" placeholder="Escribe o pega aquí tu texto"></textarea>
-        <div class="row"><button data-abre="txtFile">Cargar un .txt</button><input id="txtFile" type="file" accept=".txt,text/plain" hidden></div>
+        <div class="row"><button class="pri" data-abre="pdfFile">Cargar PDF o foto</button><input id="pdfFile" type="file" accept="application/pdf,.pdf,image/*" hidden><button data-abre="txtFile">Cargar un .txt</button><input id="txtFile" type="file" accept=".txt,text/plain" hidden></div>
+        <p class="hint" id="pdfEstado">Sube un PDF o la foto de un texto: lo leo y lo paso a tu letra.</p>
         <details class="mas"><summary>Marcas para documentos antiguos</summary>
           <div class="row">
             <button data-mk="[ILEGIBLE]">Ilegible</button>
@@ -942,6 +943,43 @@ const _renderCatalog=renderCatalog;renderCatalog=function(){_renderCatalog();res
 document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.abre).click());
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const n=document.querySelector(`nav button[data-tab="${b.dataset.ir}"]`);n.click();window.scrollTo({top:0})});
 $('#apTodas').onclick=()=>{renderAll();const L=S.layout;if(!L||!L.pages.length)return;S.project.approved=L.pages.map((_,k)=>pageSig(L,k));scheduleSave();renderAll();$('#exPDF').click()};
+
+/* ---------- PDF o foto → texto (Carlos, 30 nov): pdf.js lee el texto de un PDF hecho en compu; si una página es imagen
+   (escaneo o foto), Tesseract la lee en español. Las dos librerías van en vendor/ y se cargan sólo cuando se usan. ---------- */
+function cargaScript(src,nombre){return window[nombre]?Promise.resolve(window[nombre]):new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[nombre]);s.onerror=()=>mal(new Error('no cargó '+src));document.head.append(s)})}
+function estadoPDF(t){$('#pdfEstado').textContent=t}
+/* renglones → párrafos: se juntan los renglones de un mismo párrafo (la letra vuelve a acomodar el ancho),
+   se unen las palabras partidas con guion y un hueco grande entre renglones abre párrafo nuevo */
+function aParrafos(lineas){lineas=lineas.filter(l=>!/^\s*\d{1,3}\s*$/.test(l.t));const out=[];let cur='';const der=Math.max(0,...lineas.map(l=>l.fin||0));const alto=lineas.length>1?lineas.slice(1).map((l,i)=>l.y-lineas[i].y).filter(d=>d>0).sort((a,b)=>a-b)[0]||0:0;
+ lineas.forEach((l,i)=>{const s=l.t.trim();const gap=i?l.y-lineas[i-1].y:0;const corta=i&&der&&lineas[i-1].fin&&lineas[i-1].fin<der*0.8;const nuevo=!cur||!s||corta||(alto&&gap>alto*1.6)||/^([-•▪◦*]|\d+[.)])\s/.test(s);
+  if(!s){if(cur){out.push(cur);cur=''}return}
+  if(nuevo&&cur){out.push(cur);cur=s}else if(!cur)cur=s;else if(/[A-Za-zÁÉÍÓÚáéíóúñÑ]-$/.test(cur)&&/^[a-záéíóúñ]/.test(s))cur=cur.slice(0,-1)+s;else cur+=' '+s});
+ if(cur)out.push(cur);return out.join('\n\n')}
+function textoDePagina(items){const its=items.filter(it=>it.str&&it.str.trim()).map(it=>({s:it.str,x:it.transform[4],y:-it.transform[5],h:Math.abs(it.height||it.transform[3])||10,w:it.width||0}));
+ its.sort((a,b)=>Math.abs(a.y-b.y)>Math.min(a.h,b.h)*0.5?a.y-b.y:a.x-b.x);const lineas=[];
+ for(const it of its){const l=lineas[lineas.length-1];if(l&&Math.abs(l.y-it.y)<=it.h*0.5){const hueco=it.x-l.fin;l.t+=(hueco>it.h*0.12&&!/\s$/.test(l.t)&&!/^\s/.test(it.s)?' ':'')+it.s;l.fin=it.x+it.w}else lineas.push({t:it.s,y:it.y,fin:it.x+it.w})}
+ return aParrafos(lineas)}
+let ocrW=null;
+async function ocr(img,etq){const T=await cargaScript('vendor/ocr/tesseract.min.js','Tesseract');
+ if(!ocrW)ocrW=await T.createWorker('spa',1,{workerPath:'vendor/ocr/worker.min.js',corePath:'vendor/ocr/',langPath:'vendor/ocr',gzip:false,
+  logger:m=>{if(m.status==='recognizing text')estadoPDF(`${etq}: leyendo la imagen… ${Math.round(m.progress*100)} %`)}});
+ const {data}=await ocrW.recognize(img);const ls=data.text.split('\n').map((t,i)=>({t,y:i}));return aParrafos(ls)}
+async function leerArchivo(f){const partes=[];
+ if(/^image\//.test(f.type)){estadoPDF('Leyendo la foto…');const url=URL.createObjectURL(f);try{partes.push(await ocr(url,'Foto'))}finally{URL.revokeObjectURL(url)}return partes}
+ const lib=await cargaScript('vendor/pdf.min.js','pdfjsLib');lib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+ const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+ for(let n=1;n<=pdf.numPages;n++){estadoPDF(`Leyendo la hoja ${n} de ${pdf.numPages}…`);const pg=await pdf.getPage(n);const tc=await pg.getTextContent();let txt=textoDePagina(tc.items);
+  if(txt.replace(/\s/g,'').length<15){const vp=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;txt=await ocr(c,`Hoja ${n} de ${pdf.numPages}`)}
+  if(txt.trim())partes.push(txt.trim())}
+ return partes}
+$('#pdfFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const partes=await leerArchivo(f),nuevo=partes.join('\n\n');
+  if(!nuevo.trim()){estadoPDF('No encontré texto en ese archivo.');toast('No encontré texto en ese archivo.');return}
+  const ta=$('#txt'),actual=ta.value.trim();
+  if(!actual||actual===SAMPLE_TEXT.trim()||confirm('¿Reemplazo el texto que ya tienes?\n\nAceptar = reemplazar · Cancelar = agregarlo al final'))ta.value=nuevo;else ta.value=ta.value.replace(/\s*$/,'')+'\n\n'+nuevo;
+  ta.dispatchEvent(new Event('input'));const pal=nuevo.split(/\s+/).length;estadoPDF(`Listo: ${pal} palabras de «${f.name}». Revísalas: si el PDF venía escaneado, puede haber alguna mal leída.`);toast('Texto cargado.')}
+ catch(err){console.error(err);estadoPDF('No pude leer ese archivo: '+err.message)}};
 </script>
 </body>
 </html>
