@@ -16,12 +16,14 @@
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { estado, resumen, trayectoria, simular, enInstante, enTiempo, OBJETOS, LUGARES } from './motor.js';
 import { crearLab } from './lab.js';
+import { crearSistema } from './sistema.js';
+import { PLANETAS, VISTAS, posicion, simSolar, periodoDias } from './solar.js';
 const AQUI = (f) => new URL(f, import.meta.url).href;
 const MORADO = '#AC27FF', NARANJA = '#F7A23B', VINO = '#7E1735', FONDO = '#24123A', TEXTO = '#F4EEF2', SUAVE = '#C9B6DA';
 const LETRA = 'system-ui, -apple-system, sans-serif';
 /* los tiros y, después, los demás temas de 3.er semestre (lab.js) */
 const MODOS = [['parabolico', 'Tiro parabólico'], ['vertical', 'Tiro vertical'], ['caida', 'Caída libre'], ['mrua', 'MRUA'], ['mru', 'MRU'],
-  ['circular', 'Circular (MCU)'], ['plano', 'Plano inclinado'], ['pendulo', 'Péndulo y energía'], ['resorte', 'Resorte (Hooke)'], ['choque', 'Choques']];
+  ['circular', 'Circular (MCU)'], ['plano', 'Plano inclinado'], ['pendulo', 'Péndulo y energía'], ['resorte', 'Resorte (Hooke)'], ['choque', 'Choques'], ['solar', 'Sistema solar']];
 const CON_G = ['caida', 'vertical', 'parabolico'];
 /* [clave, nombre, mínimo, máximo, paso, unidad] */
 const PARAMS = {
@@ -30,7 +32,10 @@ const PARAMS = {
   caida: [['h', 'Altura', 1, 60, 1, 'm']],
   vertical: [['v0', 'Velocidad', 1, 30, 1, 'm/s'], ['h', 'Altura', 0, 20, 1, 'm']],
   parabolico: [['v0', 'Velocidad', 1, 30, 1, 'm/s'], ['angulo', 'Ángulo', 5, 85, 5, '°'], ['h', 'Altura', 0, 20, 1, 'm']],
+  /* (30 nov) el sistema solar: el tiempo corre solo; «vel» son días por segundo y «ms» las veces la masa del Sol */
+  solar: [['vel', 'Tiempo', 5, 365, 5, 'días/s'], ['ms', 'Masa del Sol', .5, 3, .1, '×']],
 };
+const PLAN = Object.keys(PLANETAS);
 /* qué tanto aire: veces la densidad del lugar (en la Luna no hay, por más que se suba) */
 const AIRES = [[0, 'Sin aire'], [1, 'Normal'], [5, 'Espeso'], [25, 'Muy espeso']];
 const OBJ = Object.keys(OBJETOS), LUG = Object.keys(LUGARES);
@@ -41,7 +46,7 @@ const rho = (n) => (n === 0 ? '0' : n < .1 ? n.toFixed(3) : n < 10 ? n.toFixed(2
 export function montarFisica(V){
   const { THREE } = V;
   const F = { grupo: new THREE.Group(), modo: 'parabolico', objeto: 'balon', lugar: 'tierra', aire: 1,
-    p: { v: 3, v0: 15, a: 1.5, h: 0, angulo: 45, r: 2, T: 4, ang: 30, mu: .2, F: 0, L: 2, th0: 30, k: 40, x0: .4, v1: 3, m2: 1, v2: 0 }, t: 0, corriendo: false, lento: false, rebote: true, rastros: [], rapidez: 1 };
+    p: { v: 3, v0: 15, a: 1.5, h: 0, angulo: 45, r: 2, T: 4, ang: 30, mu: .2, F: 0, L: 2, th0: 30, k: 40, x0: .4, v1: 3, m2: 1, v2: 0, vel: 20, ms: 1 }, planeta: 'tierra', vista: 0, ts: 0, pausa: false, t: 0, corriendo: false, lento: false, rebote: true, rastros: [], rapidez: 1 };
   const conG = () => CON_G.includes(F.modo);
   const densidad = () => LUGARES[F.lugar].rho * AIRES[F.aire][0];
   const prm = () => ({ ...F.p, g: LUGARES[F.lugar].g, rho: densidad(), objeto: OBJETOS[F.objeto], rebote: F.rebote });
@@ -52,6 +57,7 @@ export function montarFisica(V){
   const ANCHO = 2.6, ORIGEN = -1.3, ALTO_MAX = 1.3;
   let escala = 1;   /* metros de la simulación → metros en el visor */
   const M = { minX: 0, minY: 0, dx: 0 };   /* dx: los temas se centran en el campo; los tiros salen de la orilla */   /* lo más a la izquierda y lo más abajo que hay que enseñar (los tiros salen de 0, 0) */
+  const sis = crearSistema({ V, THREE }); F.grupo.add(sis.grupo); const esSolar = () => F.modo === 'solar';
   const lab = crearLab({ V, THREE, campo }); for(const [k, t] of Object.entries(lab.TEMAS)) PARAMS[k] = t.params;
   const tema = () => lab.TEMAS[F.modo]; const esLab = () => !!tema();
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(ANCHO + .4, .55), new THREE.MeshBasicMaterial({ color: 0x24123A, transparent: true, opacity: .8 }));
@@ -155,6 +161,7 @@ export function montarFisica(V){
   function pintarGrafica(){
     const { x, cv } = graf, w = cv.width, h = cv.height; x.clearRect(0, 0, w, h);
     V.redondo(x, 4, 4, w - 8, h - 8, 26); x.fillStyle = 'rgba(23,10,38,.88)'; x.fill();
+    if(esSolar()){ graficaSolar(x, w, h); graf.listo(); return; }
     const tray = F.modo === 'parabolico', vert = F.modo === 'caida' || F.modo === 'vertical', G = tema()?.grafica;
     x.fillStyle = NARANJA; x.font = `800 30px ${LETRA}`; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     x.fillText(G ? G.titulo : tray ? 'Trayectoria (y contra x)' : vert ? 'Altura contra tiempo' : 'Posición contra tiempo', 24, 44);
@@ -179,6 +186,19 @@ export function montarFisica(V){
     if(!F.rastros.length){ x.fillStyle = SUAVE; x.font = `700 28px ${LETRA}`; x.textAlign = 'center'; x.fillText(esLab() ? 'Empieza para ver la gráfica' : 'Lanza para ver la gráfica', (L + R) / 2, (T + B) / 2); }
     else { x.fillStyle = SUAVE; x.font = `600 20px ${LETRA}`; x.textAlign = 'right'; x.fillText(f2(mx), R, B + 22); x.textAlign = 'left'; x.fillText(f2(my), 8, T + 18); if(ny < 0) x.fillText(f2(ny), 8, B - 4); }
     graf.listo();
+  }
+
+  /* la gráfica del sistema solar: la distancia al Sol en una vuelta del elegido, con un punto donde va */
+  function graficaSolar(x, w, h){
+    const s = simVista; if(!s?.solar) return; const largo = s.T > 730, X = (t) => (largo ? t / 365.25 : t);
+    x.fillStyle = NARANJA; x.font = `800 30px ${LETRA}`; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(`${s.p.nombre}: distancia al Sol`, 24, 44);
+    const L = 74, R = w - 24, T = 70, B = h - 50; x.strokeStyle = '#7E6A96'; x.lineWidth = 2; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(R, B); x.stroke();
+    let a = Infinity, b = -Infinity; for(const q of s.puntos){ a = Math.min(a, q.r); b = Math.max(b, q.r); } const pad = (b - a) * .1 || .01; a -= pad; b += pad;
+    const px = (t) => L + X(t) / X(s.T) * (R - L), py = (r) => B - (r - a) / (b - a) * (B - T);
+    x.strokeStyle = NARANJA; x.lineWidth = 6; x.beginPath(); s.puntos.forEach((q, i) => (i ? x.lineTo : x.moveTo).call(x, px(q.t), py(q.r))); x.stroke();
+    const tt = ((F.ts % s.T) + s.T) % s.T, q = posicion(s.p, tt, { ms: F.p.ms }); x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(px(tt), py(q.r), 10, 0, Math.PI * 2); x.fill();
+    x.fillStyle = SUAVE; x.font = `600 22px ${LETRA}`; x.fillText(largo ? 't (años)' : 't (días)', R - 90, B + 34); x.fillText('r (UA)', 8, T - 8);
+    x.textAlign = 'right'; x.fillText(f2(X(s.T)), R, B + 22); x.textAlign = 'left'; x.fillText(f2(b), 8, T + 18); x.fillText(f2(a), 8, B - 4);
   }
 
   /* ═══ EL MENÚ DE LA IZQUIERDA: botones grandes, a un brazo ═══ */
@@ -226,17 +246,22 @@ export function montarFisica(V){
   /* cada número tiene su renglón (Velocidad de MRU es «v» y la de los tiros «v0»: son dos claves, dos renglones) */
   const rParam = {}; for(const lista of Object.values(PARAMS)) for(const [k, , mn, mx, paso] of lista) rParam[k] ||= Renglon(
     () => cambiar(() => { F.p[k] = Math.max(mn, +(F.p[k] - paso).toFixed(3)); }), () => cambiar(() => { F.p[k] = Math.min(mx, +(F.p[k] + paso).toFixed(3)); }), () => {}, { flechas: ['−', '+'] });
+  const rPlaneta = Renglon(() => cambiar(() => { F.planeta = vuelta(PLAN, F.planeta, -1); verPlaneta(); }), () => cambiar(() => { F.planeta = vuelta(PLAN, F.planeta, 1); verPlaneta(); }));
+  const rVista = Renglon(() => cambiar(() => { F.vista = (F.vista + VISTAS.length - 1) % VISTAS.length; }), () => cambiar(() => { F.vista = (F.vista + 1) % VISTAS.length; }));
+  /* si el elegido no cabe en «Interiores», se abre la vista que sí lo enseña */
+  function verPlaneta(){ if(VISTAS[F.vista][0] === 'interiores' && PLANETAS[F.planeta].a > 2) F.vista = 1; }
   const rLugar = Renglon(() => cambiar(() => { F.lugar = vuelta(LUG, F.lugar, -1); }), () => cambiar(() => { F.lugar = vuelta(LUG, F.lugar, 1); }));
   const rAire = Renglon(() => cambiar(() => { F.aire = (F.aire + AIRES.length - 1) % AIRES.length; }), () => cambiar(() => { F.aire = (F.aire + 1) % AIRES.length; }));
   const W3 = (ANCHO_M - 3 * HUECO) / 4;
   const lentoB = Boton(W3, ALTO_R, () => { F.lento = !F.lento; pintarMenu(); });
   const reboteB = Boton(W3, ALTO_R, () => { if(!conG() && F.modo !== 'choque'){ V.hud?.('Aquí no hay rebote'); return; } cambiar(() => { F.rebote = !F.rebote; }); });
-  const borrarB = Boton(W3, ALTO_R, () => { if(F.corriendo) terminar(); borrarRastros(); reiniciar(); });
-  const mixtaB = Boton(W3, ALTO_R, () => { if(V.camTex){ V.ponerMixta(!V.AJ.mixta); V.cuarto.visible = !V.AJ.mixta; V.hud?.(V.AJ.mixta ? 'Realidad mixta' : 'Realidad virtual'); } else V.hud?.('Sin cámara'); pintarMenu(); });
+  const borrarB = Boton(W3, ALTO_R, () => { if(esSolar()){ F.ts = 0; V.hud?.('Hoy'); return; } if(F.corriendo) terminar(); borrarRastros(); reiniciar(); });
+  const mixtaB = Boton(W3, ALTO_R, () => { if(V.camTex){ V.ponerMixta(!V.AJ.mixta); V.cuarto.visible = !V.AJ.mixta && !esSolar(); V.hud?.(V.AJ.mixta ? 'Realidad mixta' : 'Realidad virtual'); } else V.hud?.('Sin cámara'); pintarMenu(); });
   const utiles = { alto: ALTO_R, en: (y) => { [lentoB, reboteB, borrarB, mixtaB].forEach((b, i) => enCurva(b.malla, -ANCHO_M / 2 + W3 / 2 + i * (W3 + HUECO), y)); } };
   function acomodar(){
-    const filas = [{ alto: lanzarB.alto, en: (y) => enCurva(lanzarB.malla, 0, y) }, rObjeto, rModo, ...PARAMS[F.modo].map(([k]) => rParam[k])];
-    if(conG()) filas.push(rLugar, rAire); else if(tema()?.conLugar) filas.push(rLugar);
+    const filas = [{ alto: lanzarB.alto, en: (y) => enCurva(lanzarB.malla, 0, y) }, esSolar() ? rPlaneta : rObjeto, rModo, ...PARAMS[F.modo].map(([k]) => rParam[k])];
+    if(conG()) filas.push(rLugar, rAire); else if(tema()?.conLugar) filas.push(rLugar); else if(esSolar()) filas.push(rVista);
+    rObjeto.mostrar(!esSolar()); rPlaneta.mostrar(esSolar()); rVista.mostrar(esSolar());
     filas.push(utiles);
     Object.values(rParam).forEach((r) => r.mostrar(false)); rLugar.mostrar(conG() || !!tema()?.conLugar); rAire.mostrar(conG()); lab.mostrar(F.modo);
     PARAMS[F.modo].forEach(([k]) => rParam[k].mostrar(true));
@@ -244,13 +269,14 @@ export function montarFisica(V){
   }
   function pintarMenu(){
     const o = OBJETOS[F.objeto];
-    lanzarB.poner({ valor: esLab() ? (F.corriendo ? 'En marcha…' : F.rastros.length ? 'Otra vez' : 'Empezar') : F.corriendo ? 'Volando…' : F.rastros.length ? 'Lanzar otra vez' : 'Lanzar', tam: 62 });
+    const pl = PLANETAS[F.planeta]; rPlaneta.poner('Planeta', pl.nombre, pl.color); rVista.poner('Vista', VISTAS[F.vista][1]);
+    lanzarB.poner({ valor: esSolar() ? (F.pausa ? 'Seguir' : 'Pausa') : esLab() ? (F.corriendo ? 'En marcha…' : F.rastros.length ? 'Otra vez' : 'Empezar') : F.corriendo ? 'Volando…' : F.rastros.length ? 'Lanzar otra vez' : 'Lanzar', tam: 62 });
     rObjeto.poner('Objeto', `${o.nombre} · ${o.m >= 1 ? o.m + ' kg' : Math.round(o.m * 1000) + ' g'}`, o.color);
     rModo.poner('Movimiento', MODOS.find(([k]) => k === F.modo)[1]);
     for(const [k, nom, , , , u] of PARAMS[F.modo]) rParam[k].poner(nom, `${f2(F.p[k])} ${u}`.replace(' °', '°'));
     const L = LUGARES[F.lugar]; rLugar.poner('Lugar', `${L.nombre} · g ${L.g} m/s²`);
     rAire.poner('Aire', L.rho === 0 ? 'No hay aire' : `${AIRES[F.aire][1]} · ${rho(densidad())} kg/m³`);
-    lentoB.poner({ valor: 'Lento', activo: F.lento }); reboteB.poner({ valor: F.modo === 'choque' ? (F.rebote ? 'Rebotan' : 'Se pegan') : 'Rebote', activo: F.rebote && (conG() || F.modo === 'choque') }); borrarB.poner({ valor: 'Borrar' });
+    lentoB.poner({ valor: 'Lento', activo: F.lento }); reboteB.poner({ valor: F.modo === 'choque' ? (F.rebote ? 'Rebotan' : 'Se pegan') : 'Rebote', activo: F.rebote && (conG() || F.modo === 'choque') }); borrarB.poner({ valor: esSolar() ? 'Hoy' : 'Borrar' });
     mixtaB.poner({ valor: 'Mixta', activo: V.AJ.mixta });
   }
 
@@ -277,7 +303,20 @@ export function montarFisica(V){
     if(Math.abs(nueva - escala) > 1e-9 || a !== M.minX || c !== M.minY || dx !== M.dx){ escala = nueva; M.minX = a; M.minY = c; M.dx = dx; F.rastros.forEach((r) => armarPuntos(r)); }
     pintarRegla();
   }
+  /* el sistema solar no tiene campo ni regla ni proyectil: se esconden y sale la maqueta */
+  function verCampo(si){ proyectil.visible = si; V.cuarto.visible = si ? !V.AJ.mixta : false;   /* en el sistema solar, el espacio en vez del cuarto */
+    if(!si){ regla.malla.visible = piso.visible = poste.visible = flecha.visible = false; etiqueta.malla.visible = false; } sis.grupo.visible = !si; }
+  function prepararSolar(){
+    verCampo(false); simVista = simSolar(F.planeta, F.p.ms);
+    escribir(formula, ['T² = a³   ·   v = √(G·M·(2/r − 1/a))   ·   F = G·M·m / r²'], 64, '#C77DFF'); escribirSolar(); pintarGrafica();
+  }
+  const anios = (d) => d >= 730 ? `${f2(d / 365.25)} años` : `${f2(d)} días`;
+  function escribirSolar(){
+    const s = simVista, q = posicion(s.p, F.ts, { ms: F.p.ms }), fecha = new Date(Date.now() + F.ts * 864e5).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+    escribir(datos, [`${fecha}  ·  ${s.p.nombre} a ${f2(q.r)} UA y ${f2(q.v)} km/s  ·  su año: ${anios(s.T)}  ·  g ${f2(s.p.g)} m/s²`], 56, NARANJA);
+  }
   function preparar(){
+    if(esSolar()){ prepararSolar(); return; } verCampo(true);
     /* antes de lanzar: el objeto en la salida, la flecha, la escala para que quepa lo que va a pasar (sin enseñarlo) */
     const s = hacerSim(); ajustarEscala(s); ponerSalida(); F.t = 0; simVista = s;
     if(esLab()) tema().armar(s, aV, escala, TAM[F.objeto], modelo);
@@ -286,6 +325,7 @@ export function montarFisica(V){
     pintarGrafica();
   }
   function lanzar(){
+    if(esSolar()){ F.pausa = !F.pausa; pintarMenu(); return; }
     if(F.corriendo) return;
     if(F.rastros.length >= MAX_RASTROS){ quitarRastro(F.rastros.shift()); F.rastros.forEach((r, i) => { r.carril = i; }); }
     const s = hacerSim(); vuelo = nuevoRastro(s); F.rastros.push(vuelo);
@@ -335,9 +375,16 @@ export function montarFisica(V){
   }
 
   /* ═══ CADA CUADRO ═══ */
-  let tAntes = 0, cuentaGraf = 0;
+  let tAntes = 0, tAntes2 = 0, cuentaGraf = 0;
+  /* la cabeza: donde se para uno (el centro del grupo, que se recentra contigo) */
+  const _ojo = new THREE.Vector3(); const ojoMundo = () => F.grupo.localToWorld(_ojo.set(0, 0, 0));
   F.cuadro = () => {
     const ahora = performance.now() / 1000, dt = tAntes ? Math.min(.05, ahora - tAntes) : 0; tAntes = ahora;
+    if(esSolar()){
+      if(!F.pausa) F.ts += Math.min(.25, tAntes2 ? ahora - tAntes2 : 0) * (F.lento ? .25 : 1) * F.p.vel; tAntes2 = ahora;   /* tope de .25 s y no de .05: en el App Clip va a 5-14 cuadros por segundo y el tiempo no debe ir lento */
+      sis.actualizar({ t: F.ts, ms: F.p.ms, vista: VISTAS[F.vista][0], planeta: F.planeta }, ahora * 1000, ojoMundo());
+      if(++cuentaGraf % 6 === 0){ escribirSolar(); pintarGrafica(); } return;
+    }
     if(!F.corriendo || !vuelo) return;
     F.t = Math.min(vuelo.sim.tVuelo, F.t + dt * (F.lento ? .25 : 1) * (F.rapidez || 1));
     const s = esLab() ? enTiempo(vuelo.sim, F.t) : enInstante(vuelo.sim, F.t); colocar(s, vuelo.carril);
@@ -349,6 +396,17 @@ export function montarFisica(V){
   F.control = (c) => {
     const B = V.B; if(!B) return {};
     if(c.oprimidoPad[B.R2]) lanzar();
+    if(esSolar()){
+      if(c.oprimidoPad[B.L1]) cambiar(() => { F.planeta = vuelta(PLAN, F.planeta, -1); verPlaneta(); });
+      if(c.oprimidoPad[B.R1]) cambiar(() => { F.planeta = vuelta(PLAN, F.planeta, 1); verPlaneta(); });
+      if(c.oprimidoPad[B.IZQ]) cambiar(() => { F.vista = (F.vista + VISTAS.length - 1) % VISTAS.length; });
+      if(c.oprimidoPad[B.DER]) cambiar(() => { F.vista = (F.vista + 1) % VISTAS.length; });
+      const [k, , mn, mx, paso] = PARAMS.solar[0];
+      if(c.oprimidoPad[B.ARRIBA]) cambiar(() => { F.p[k] = Math.min(mx, F.p[k] + paso); });
+      if(c.oprimidoPad[B.ABAJO]) cambiar(() => { F.p[k] = Math.max(mn, F.p[k] - paso); });
+      if(c.oprimido[B.TRIANGULO]) setTimeout(pintarMenu, 0);
+      return { flechas: true };
+    }
     if(c.oprimidoPad[B.L1]) cambiar(() => { F.objeto = vuelta(OBJ, F.objeto, -1); });
     if(c.oprimidoPad[B.R1]) cambiar(() => { F.objeto = vuelta(OBJ, F.objeto, 1); });
     const L = PARAMS[F.modo], horiz = esLab() ? L[1] : L.find(([k]) => k === 'angulo') || L.find(([k]) => k === 'a' || k === 'h'), vert = esLab() ? L[0] : L.find(([k]) => k === 'v0' || k === 'v') || null;
@@ -361,11 +419,11 @@ export function montarFisica(V){
   function reiniciar(){ F.corriendo = false; vuelo = null; ponerObjeto(); preparar(); pintarMenu(); }
   /* (27 nov, Carlos) la mano fantasma ya no sale en el simulador: sólo en el tutorial de Monarch */
   F.entrar = () => { V.cuarto.visible = !V.AJ.mixta; acomodar(); reiniciar(); };   /* respeta la realidad mixta (antes la tapaba con el cuarto) */
-  F.salir = () => { if(F.corriendo) terminar(); };
+  F.salir = () => { if(F.corriendo) terminar(); sis.grupo.visible = false; V.cuarto.visible = !V.AJ.mixta; };
   F.elegibles = () => botones.filter((b) => b.visible); F.F_todos = () => botones;
   F.atras = () => V.ir('juegos');
   F.reiniciar = reiniciar; F.lanzar = lanzar; F.terminar = terminar; F.motor = { estado, resumen, simular };
-  F.botones = { reboteB, lanzarB, rObjeto, rModo, rParam, rLugar, rAire, lentoB, borrarB, mixtaB };
+  F.sistema = sis; F.botones = { rPlaneta, rVista, reboteB, lanzarB, rObjeto, rModo, rParam, rLugar, rAire, lentoB, borrarB, mixtaB };
   V.registrar('fisica', F);
   window.__fisica = F;
   return F;

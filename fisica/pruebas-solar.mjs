@@ -1,6 +1,6 @@
 /* El sistema solar del simulador contra los datos de la NASA y las leyes de Kepler.
      node fisica/pruebas-solar.mjs */
-import { PLANETAS, posicion, periodoDias, rapidez, simSolar } from './solar.js';
+import { PLANETAS, posicion, periodoDias, rapidez, simSolar } from '../vr/fisica/solar.js';
 let ok = 0, mal = 0; const sí = (c, t) => { c ? ok++ : mal++; console.log(c ? '✓' : '✗', t); };
 const cerca = (a, b, e) => Math.abs(a - b) <= e;
 const lon = (q) => ((Math.atan2(q.y, q.x) * 180 / Math.PI) + 360) % 360;
