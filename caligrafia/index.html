@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller de letra</title>
+<meta name="robots" content="noindex">
+<script src="vendor/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#F4F1F7;--panel:#fff;--ink:#1D1426;--muted:#6C6178;--line:#E2DAEA;--acc:#7E1735;--acc2:#5B2A86;--lila:#AC27FF;--oscuro:#170A26;--ok:#1f8a4c;--bad:#c0392b;--rad:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+header{background:var(--oscuro);color:#F3EEF5;padding:14px 18px 0}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1240px;margin:0 auto}
+.marca{display:flex;flex-direction:column;margin-right:auto}
+.marca h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+.marca span{font-size:13px;color:#C7B8D6}
+#saved{font-size:12px;color:#C7B8D6}
+details.proy{position:relative}
+details.proy>summary{list-style:none;cursor:pointer;background:#2A1740;border:1px solid #47306A;color:#F3EEF5;border-radius:10px;padding:7px 12px;font-size:14px}
+details.proy>summary::-webkit-details-marker{display:none}
+details.proy[open]>summary{background:#3A2258}
+.proyPanel{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--rad);padding:14px;width:min(340px,86vw);box-shadow:0 14px 40px rgba(23,10,38,.28);display:grid;gap:8px}
+.proyPanel label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.proyPanel .fila{display:flex;flex-wrap:wrap;gap:6px}
+nav{display:flex;gap:6px;max-width:1240px;margin:14px auto 0;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;display:flex;align-items:center;gap:8px;background:none;border:0;color:#C7B8D6;padding:10px 14px 12px;cursor:pointer;font:600 15px/1 inherit;font-family:inherit;border-bottom:3px solid transparent;border-radius:0}
+nav button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2A1740;color:#F3EEF5;font-size:13px}
+nav button.on{color:#fff;border-bottom-color:var(--lila)}
+nav button.on .n{background:var(--lila)}
+nav button.mas+button.mas{margin-left:0}
+nav button.mas{margin-left:auto;font-weight:500;font-size:13px;color:#A897B8}
+nav button.mas.on{color:#fff}
+nav button:hover{background:none;color:#fff}
+main{padding:18px;max-width:1240px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card h3{margin:14px 0 6px;font-size:15px}
+.lead{font-size:15px;color:var(--muted);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 8px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid #CFC3DB;border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink);min-height:40px}
+button:hover{background:#F6F0FB}
+button.pri,.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.pri:hover{background:#661129}
+button.grande{font-size:17px;padding:14px 22px;border-radius:12px}
+input[type=text],input[type=number],select,textarea{border:1px solid #CFC3DB;border-radius:10px;padding:8px 10px;background:#fff;min-height:40px}
+input[type=file]{max-width:100%}
+input[type=range]{accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px}
+:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.paso{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.paso b{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px}
+.paso span{font-size:14px}
+@media (max-width:700px){.pasos{grid-template-columns:1fr}}
+.estado{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.estado .num{font-size:30px;font-weight:800;line-height:1;color:var(--acc)}
+.estado .lbl{font-size:13px;color:var(--muted)}
+.faltan{margin-top:10px;font-size:14px}
+.faltan .cc{background:#F8E0DC;color:#8e2a1e}
+.siguiente{display:flex;justify-content:flex-end;margin-top:6px}
+.split{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+#txt{width:100%;min-height:240px;resize:vertical;font:16px/1.55 Georgia,serif}
+#settings,#settingsMas{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.set{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
+.set output{font-size:12px;color:var(--muted);text-align:right}
+details.mas{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.mas>summary{cursor:pointer;color:var(--acc2);font-weight:600;font-size:14px;padding:6px 0}
+#sview{position:relative;overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px;background:#EEE9F3}
+#swrap{position:relative;display:inline-block;line-height:0}
+#so{position:absolute;left:0;top:0;cursor:crosshair;touch-action:none}
+#pages{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:10px;width:100%;display:flex;flex-direction:column;align-items:center}
+.phead{display:flex;gap:12px;align-items:center;width:100%;font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+.phead label{display:flex;gap:6px;align-items:center}
+.phead .st{margin-left:auto}
+.pcard canvas{box-shadow:0 2px 12px rgba(23,10,38,.18);max-width:100%;height:auto}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.pend{color:#9a6a0c}
+.cov{margin:4px 0}.covt{display:inline-block;width:100px;color:var(--muted);font-size:12px}
+.cc{display:inline-block;min-width:24px;text-align:center;margin:2px;padding:2px 4px;border-radius:6px;font:14px Georgia,serif}
+.cc.ok{background:#dff2e6;color:#145c33}.cc.no{background:#f8e0dc;color:#8e2a1e}
+.gr{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #eee;padding:8px 0}
+.gk{font:26px Georgia,serif;min-width:48px;text-align:center}
+.gv{display:flex;flex-wrap:wrap;gap:8px}
+.gt{border:1px solid var(--line);border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fafafa}
+.gt canvas{cursor:pointer;background:#fff}
+.gt select{font-size:11px;padding:1px;min-height:0}
+.gt button{font-size:11px;padding:1px 6px;min-height:0}
+dialog{border:0;border-radius:var(--rad);padding:0;max-width:640px;width:95vw;box-shadow:0 14px 44px rgba(23,10,38,.4)}
+dialog:not([open]){display:none}
+.dl{padding:18px}.dl h3{margin:0 0 6px}
+.cp{display:block;max-width:100%;border:1px solid var(--line);margin:8px 0;cursor:crosshair}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+.msg{min-height:18px;font-size:13px;color:var(--acc2);margin:4px 0}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top:1px solid #eee;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.qc{width:100%;border-collapse:collapse}.qc td,.qc th{padding:5px 10px 5px 0;text-align:left;vertical-align:top;font-size:14px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--oscuro);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.on{opacity:.96}
+.ethic{border-left:4px solid var(--acc);background:#FBF4F6}
+#tplView canvas{max-width:100%;height:auto;border:1px solid var(--line)}
+kbd{background:#eee;border-radius:3px;padding:0 4px;font-size:12px}
+.dbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;padding:10px;background:#FAF7FC;border:1px solid var(--line);border-radius:12px;position:sticky;top:0;z-index:2}
+#tools{display:flex;flex-wrap:wrap;gap:4px}
+#tools button{padding:4px 9px;font-size:13px;min-height:34px}#tools button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pcard canvas.draw{cursor:crosshair;touch-action:none}
+.sello-aviso{display:flex;gap:10px;align-items:flex-start;background:#FBF4F6;border:1px solid #EBCFD7;border-radius:12px;padding:10px 14px;font-size:14px}
+.sello-aviso b{color:var(--acc)}
+.descargas{display:flex;flex-wrap:wrap;gap:10px}
+.vistaHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vistaHead h2{margin:0;margin-right:auto}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="marca"><h1>Taller de letra</h1><span>Escribe cualquier texto con tu propia letra</span></div>
+  <span id="saved"></span>
+  <details class="proy"><summary>Proyecto</summary>
+   <div class="proyPanel">
+    <label>Proyecto abierto <select id="projSel"></select></label>
+    <label>Nombre <input id="projName" type="text"></label>
+    <div class="fila"><button id="projNew">Nuevo</button><button id="projDel">Eliminar</button></div>
+    <div class="fila"><button id="projExp">Guardar copia</button><button id="projImpB">Abrir copia</button><input id="projImp" type="file" accept=".json" hidden></div>
+    <p class="hint">Todo se guarda solo en este navegador. «Guardar copia» baja un archivo para pasarlo a otra compu.</p>
+   </div>
+  </details>
+ </div>
+ <nav>
+  <button data-tab="t1" class="on"><span class="n">1</span>Mi letra</button>
+  <button data-tab="t4"><span class="n">2</span>Escribir</button>
+  <button data-tab="t5"><span class="n">3</span>Descargar</button>
+  <button data-tab="t2" class="mas">Catálogo</button>
+  <button data-tab="t3" class="mas">Hoja de fondo</button>
+ </nav>
+</header>
+<main>
+
+<!-- 1. MI LETRA -->
+<section id="t1" class="on">
+ <div class="pasos">
+  <div class="paso"><b>1</b><span><strong>Mi letra.</strong> Carga tu letra guardada o enséñale letras desde una foto.</span></div>
+  <div class="paso"><b>2</b><span><strong>Escribir.</strong> Pega tu texto y elige hoja, tamaño y tinta.</span></div>
+  <div class="paso"><b>3</b><span><strong>Descargar.</strong> Revisa las hojas y bájalas en PDF o imagen.</span></div>
+ </div>
+ <div class="card">
+  <h2>Tu letra</h2>
+  <div class="estado">
+   <div><div class="num" id="rLetras">0</div><div class="lbl">letras distintas</div></div>
+   <div><div class="num" id="rMuestras">0</div><div class="lbl">muestras</div></div>
+   <div style="flex:1;min-width:220px">
+    <label class="hint" style="display:block;margin:0 0 4px">Letra en uso</label>
+    <select id="profSel" style="width:100%"></select>
+   </div>
+  </div>
+  <div class="row">
+   <button id="profImpB" class="pri grande">Cargar mi letra guardada</button><input id="profImp" type="file" accept=".json" hidden>
+   <button id="profExp">Guardar mi letra</button>
+  </div>
+  <p class="faltan" id="rFaltan"></p>
+ </div>
+ <div class="card">
+  <h2>Enseñarle letras desde una foto</h2>
+  <p class="lead">Sube una foto de tu cuaderno y encierra cada letra con el dedo o el mouse. Mientras más letras le enseñes, más natural sale.</p>
+  <div class="row">
+   <button class="pri" data-abre="sFile">Subir foto</button><input id="sFile" type="file" accept="image/*" multiple hidden>
+   <label>Foto <select id="sSel"></select></label>
+   <button id="sDel">Quitar foto</button>
+  </div>
+  <div class="row">
+   <label>Encerrar <select id="cropMode"><option value="char">Una letra</option><option value="word">Una palabra</option></select></label>
+   <label>Zoom <input id="sZoom" type="range" min="0.2" max="3" step="0.05" value="1"></label>
+  </div>
+  <details class="mas"><summary>Ajustes de la foto</summary>
+   <div class="row">
+    <label title="Más alto = sólo los trazos más oscuros cuentan como tinta">Tinta <input id="thr" type="range" min="0" max="0.6" step="0.01" value="0.28"></label>
+    <label><input id="noGrid" type="checkbox" checked> Quitar cuadrícula o renglones</label>
+   </div>
+  </details>
+  <div id="sview"><div id="swrap"><canvas id="sc"></canvas><canvas id="so"></canvas></div></div>
+  <p class="hint">Lo marcado en verde ya está guardado.</p>
+ </div>
+ <div class="card">
+  <h2>Qué letras tiene</h2>
+  <div id="coverage"></div>
+ </div>
+ <div class="siguiente"><button class="pri grande" data-ir="t4">Siguiente: escribir</button></div>
+</section>
+
+<!-- CATÁLOGO (avanzado) -->
+<section id="t2">
+  <div class="card">
+    <h2>Perfil de letra</h2>
+    <div class="row">
+      <button id="profNew">Nuevo</button><button id="profDup">Duplicar</button><button id="profRen">Renombrar</button><button id="profDel">Eliminar</button>
+    </div>
+    <div class="row">
+      <label>Altura de la «x» en la muestra (px, 0 = automática) <input id="xh" type="number" min="0" step="1" style="width:90px"></label>
+      <span id="xhInfo" class="muted"></span>
+    </div>
+    <label class="hint" style="display:block">Notas: de dónde salieron las muestras, rasgos observados y qué tan seguro es.</label>
+    <textarea id="profNotes" style="width:100%;min-height:70px"></textarea>
+  </div>
+  <div class="card">
+    <h2>Letra promedio y fuente</h2>
+    <p class="hint">Junta todas las versiones de cada letra en una sola forma promedio. El resultado es un perfil nuevo «(promedio)» que también se puede bajar como fuente para Word (.otf).</p>
+    <div class="row">
+      <label>Consenso <input id="avgK" type="range" min="0.25" max="0.8" step="0.01" value="0.5" style="width:110px"></label>
+      <label><input id="avgAlign" type="checkbox" checked> Afinar alineación</label>
+      <button id="avgGo" class="pri">Generar promedio</button>
+      <button id="fontGo">Bajar fuente .otf</button>
+    </div>
+    <div id="avgOut"></div>
+  </div>
+  <div class="card">
+    <h2>Todas las letras guardadas</h2>
+    <p class="hint">Toca una letra para corregir su línea base. La posición dice si se usa al inicio, en medio o al final de la palabra.</p>
+    <div id="glyphList"></div>
+  </div>
+</section>
+
+<!-- HOJA DE FONDO (avanzado) -->
+<section id="t3">
+  <div class="card">
+    <h2>Hoja de fondo</h2>
+    <p class="hint">Opcional: usa la foto de una hoja como fondo. «Limpiar la hoja» borra lo escrito y deja el papel. Si hay hoja de fondo, la página toma su tamaño.</p>
+    <div class="row">
+      <label>Hoja activa <select id="tplSel"></select></label>
+      <button id="tplDel">Quitar hoja</button>
+    </div>
+    <div class="row">
+      <button class="pri" data-abre="tplFile">Subir foto de la hoja</button><input id="tplFile" type="file" accept="image/*" hidden>
+      <label>Grosor a borrar <input id="tplR" type="range" min="2" max="30" step="1" value="8"></label>
+      <button id="tplClean">Limpiar la hoja</button>
+      <button id="tplReset">Volver al original</button>
+      <input id="tplName" type="text" placeholder="Nombre de la hoja">
+      <button id="tplSave" class="pri">Guardar y usar</button>
+    </div>
+    <div id="tplView"></div>
+  </div>
+</section>
+
+<!-- 2. ESCRIBIR -->
+<section id="t4">
+  <div class="split">
+    <div>
+      <div class="card">
+        <h2>Tu texto</h2>
+        <textarea id="txt" spellcheck="true" placeholder="Escribe o pega aquí tu texto"></textarea>
+        <div class="row"><button data-abre="txtFile">Cargar un .txt</button><input id="txtFile" type="file" accept=".txt,text/plain" hidden></div>
+        <details class="mas"><summary>Marcas para documentos antiguos</summary>
+          <div class="row">
+            <button data-mk="[ILEGIBLE]">Ilegible</button>
+            <button data-mk="[FRAGMENTO FALTANTE]">Falta un pedazo</button>
+            <button data-wrap="1">Reconstrucción probable</button>
+          </div>
+          <p class="hint">Para restaurar textos: lo que no se lee, lo que falta y lo que se deduce se dibuja distinto.</p>
+        </details>
+      </div>
+      <div class="card">
+        <h2>Hoja y tinta</h2>
+        <div id="settings"></div>
+        <details class="mas"><summary>Más ajustes</summary>
+          <div id="settingsMas"></div>
+          <div class="row"><button id="reseed">Otra variación</button><span class="muted" id="seedInfo"></span></div>
+        </details>
+      </div>
+    </div>
+    <div class="card">
+      <div class="vistaHead"><h2>Así queda</h2><label>Zoom <input id="pz" type="range" min="15" max="100" value="55"></label></div>
+      <div class="dbar">
+        <b>Decorar</b>
+        <span id="tools"></span>
+        <label>Color <input id="dCol" type="color" value="#f08a3c"></label>
+        <label>Grosor <input id="dW" type="range" min="1" max="14" step="0.5" value="3" style="width:90px"></label>
+        <button id="dUndo">Deshacer</button><button id="dClear">Borrar decoraciones</button>
+      </div>
+      <p class="hint" id="dHint">Elige una herramienta y arrastra sobre la hoja. «Nota» escribe con tu letra; «Borrador» quita lo que toques.</p>
+      <div id="pages"></div>
+      <div class="siguiente"><button class="pri grande" data-ir="t5">Siguiente: descargar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. DESCARGAR -->
+<section id="t5">
+  <div class="card">
+    <h2>Descargar</h2>
+    <p class="lead">Revisa que cada hoja diga lo que quieres. Luego bájalas.</p>
+    <div class="sello-aviso"><span><b>Cada hoja lleva abajo el sello «Documento no oficial».</b> Va en el margen de abajo, chiquito y sin tapar el texto, y no se puede quitar.</span></div>
+    <div class="row" style="margin-top:14px">
+      <button id="apTodas" class="pri grande">Ya las revisé: descargar PDF</button>
+    </div>
+    <div class="descargas">
+      <button id="exPDF">Sólo las aprobadas en PDF</button><button id="exPNG">Imágenes PNG</button><button id="exJPG">Imágenes JPG</button>
+      <button id="exTXT">Texto e informe (.txt)</button>
+    </div>
+  </div>
+  <div class="card"><h2>Revisión</h2><div id="qc"></div></div>
+  <div class="card">
+    <h2>Versiones</h2>
+    <div class="row"><input id="verNote" type="text" placeholder="Nota de la versión" style="flex:1;min-width:200px"><button id="verSave">Guardar versión</button></div>
+    <ul id="versions" class="plain"></ul>
+  </div>
+</section>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function toCanvas(img,w,h){const c=document.createElement('canvas');c.width=w||img.naturalWidth||img.width;c.height=h||img.naturalHeight||img.height;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function readFile(f,asText){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);asText?fr.readAsText(f):fr.readAsDataURL(f)})}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+const safeName=s=>String(s||'documento').replace(/[\\/:*?"<>|]+/g,'_').slice(0,80);
+
+/* ---------- Almacenamiento (IndexedDB con respaldo en memoria) ---------- */
+const DB={db:null,mem:{profiles:new Map(),templates:new Map(),projects:new Map()},
+ async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('taller-caligrafico',1);r.onupgradeneeded=()=>{for(const s of ['profiles','templates','projects'])if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=null;toast('Sin almacenamiento persistente: exporta el proyecto para no perder el trabajo.')}},
+ q(store,mode,fn){return new Promise((res,rej)=>{const q=fn(this.db.transaction(store,mode).objectStore(store));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ put(s,v){if(!this.db){this.mem[s].set(v.id,structuredClone(v));return Promise.resolve()}return this.q(s,'readwrite',st=>st.put(v))},
+ get(s,id){if(!this.db){const v=this.mem[s].get(id);return Promise.resolve(v&&structuredClone(v))}return this.q(s,'readonly',st=>st.get(id))},
+ all(s){if(!this.db)return Promise.resolve([...this.mem[s].values()].map(v=>structuredClone(v)));return this.q(s,'readonly',st=>st.getAll())},
+ del(s,id){if(!this.db){this.mem[s].delete(id);return Promise.resolve()}return this.q(s,'readwrite',st=>st.delete(id))}};
+
+/* ---------- Estado y valores por defecto ---------- */
+const PAGES={A4:[1240,1754],Carta:[1275,1650],Oficio:[1275,2100],A5:[874,1240],'A4 horizontal':[1754,1240]};
+const DEF={page:'A4',size:20,lineH:58,letterSp:1,wordSp:16,mL:130,mR:110,mT:160,mB:150,slant:0,rot:1.5,scl:4,base:1.5,spJit:1,ink:'#1f2a48',inkOp:0.92,recon:'#b4471f',paper:'#f3ead5',texture:true,paperType:'Liso',grid:40,gridCol:'#9db0c4',seed:7,nat:60,err:30};
+const SPEC=[['page','Tamaño de hoja','select',Object.keys(PAGES)],['size','Tamaño de letra','range',6,70,1],['lineH','Interlineado (px)','range',16,180,1],
+ ['letterSp','Espacio entre letras','range',-12,20,0.5],['wordSp','Espacio entre palabras','range',2,70,1],
+ ['mL','Margen izquierdo','range',0,500,5],['mR','Margen derecho','range',0,500,5],['mT','Margen superior','range',0,600,5],['mB','Margen inferior','range',0,600,5],
+ ['nat','Naturalidad','range',0,100,1],['err','Errores ocasionales (cortes, repasos, gotas)','range',0,100,1],
+ ['slant','Inclinación (°)','range',-25,25,0.5],['rot','Variación de giro (±°)','range',0,8,0.1],['scl','Variación de tamaño (±%)','range',0,15,0.5],
+ ['base','Variación de línea base (±px)','range',0,8,0.1],['spJit','Variación de espaciado (±px)','range',0,6,0.1],
+ ['ink','Color de tinta','color'],['inkOp','Intensidad de tinta','range',0.3,1,0.01],['recon','Color de reconstrucción','color'],
+ ['paper','Color de papel (sin plantilla)','color'],['texture','Textura de papel','check'],
+ ['paperType','Tipo de hoja','select',['Liso','Renglones','Cuadrícula']],['grid','Tamaño de cuadro / renglón (px)','range',12,120,1],['gridCol','Color de líneas','color']];
+const POS={any:'Cualquiera',ini:'Inicial',med:'Media',fin:'Final',iso:'Aislada'};
+const POSOPT=Object.entries(POS).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const EXPECTED=[['Minúsculas','abcdefghijklmnñopqrstuvwxyz'],['Acentos','áéíóúü'],['Mayúsculas','ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'],['Números','0123456789'],['Signos','.,;:¿?¡!"\'()-']];
+const SAMPLE_TEXT='Hola. Éste es tu primer texto.\nBórralo y escribe o pega aquí lo que quieras: sale con tu letra en la hoja de la derecha.\n\nPrimero carga tu letra en el paso 1.';
+const S={project:null,profile:null,template:null,templImg:null,sampleCanvas:null,layout:null,glyphC:new Map(),tintC:new Map()};
+const mkProfile=name=>({id:uid(),name,glyphs:{},samples:[],xh:0,notes:'',created:today()});
+const mkProject=(name,profileId)=>({id:uid(),name,text:'',settings:{...DEF},profileId,templateId:null,versions:[],approved:[],created:today()});
+
+/* ---------- Guardado ---------- */
+let svT=0,svP=false,svF=false;
+function scheduleSave(proj=true,prof=false){svP=svP||proj;svF=svF||prof;clearTimeout(svT);svT=setTimeout(saveNow,500)}
+async function saveNow(){try{if(svP)await DB.put('projects',S.project);if(svF)await DB.put('profiles',S.profile);svP=svF=false;$('#saved').textContent='Guardado '+new Date().toLocaleTimeString()}catch(e){$('#saved').textContent='Error al guardar: '+e.message}}
+
+/* ---------- Pestañas ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));if(b.dataset.tab==='t4'||b.dataset.tab==='t5')renderAll()});
+
+/* ---------- Procesamiento de imagen ---------- */
+/* Extrae la tinta con fondo local (tolera sombras y luz desigual de fotos de celular) */
+function extractInk(src,x,y,w,h,cut){
+ const p=10,X=Math.max(0,x-p),Y=Math.max(0,y-p),X2=Math.min(src.width,x+w+p),Y2=Math.min(src.height,y+h+p),W=X2-X,H=Y2-Y,N=W*H;
+ const d=src.getContext('2d').getImageData(X,Y,W,H).data,L=new Uint8Array(N);
+ for(let i=0;i<N;i++)L[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])|0;
+ const r=Math.max(5,Math.round(Math.min(W,H)/9)),bgl=morph(morph(L,W,H,r,true),W,H,r,false);
+ const dif=new Uint8Array(N),hist=new Uint32Array(256);for(let i=0;i<N;i++){const v=Math.max(0,bgl[i]-L[i]);dif[i]=v;hist[v]++}
+ const pct=q=>{const t=q*N;let a=0;for(let v=0;v<256;v++){a+=hist[v];if(a>=t)return v}return 255};
+ const full=Math.max(40,pct(0.985)),out=new ImageData(w,h),ox=x-X,oy=y-Y;
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy+oy)*W+xx+ox;let a=dif[i]/full;a=clamp((a-cut)/(1-cut),0,1);out.data[(yy*w+xx)*4+3]=a*255|0}
+ const n=w*h;
+ if($('#noGrid')&&$('#noGrid').checked){const gm=gridMask(src);if(gm){const SW=src.width,strong=0.55;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const sx=x+xx,sy=y+yy;if(!gm[sy*SW+sx])continue;const o=(yy*w+xx)*4+3,a=out.data[o]/255;if(a>=strong+0.25)continue;
+   // conserva el cruce si hay trazo a ambos lados de la línea (fuera de la máscara)
+   const inkAt=(px,py)=>{if(px<0||py<0||px>=w||py>=h)return 0;const m=gm[(y+py)*SW+x+px];return m?0:out.data[(py*w+px)*4+3]/255};
+   let up=0,dn=0,lf=0,rt=0;for(let k=1;k<=4;k++){up=Math.max(up,inkAt(xx,yy-k));dn=Math.max(dn,inkAt(xx,yy+k));lf=Math.max(lf,inkAt(xx-k,yy));rt=Math.max(rt,inkAt(xx+k,yy))}
+   const keep=(gm[sy*SW+sx]&1)?Math.min(up,dn):0,keep2=(gm[sy*SW+sx]&2)?Math.min(lf,rt):0;out.data[o]=Math.max(keep,keep2)>0.35?out.data[o]:0}}}
+ dropSpecks(out.data,w,h);
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(out,0,0);return c}
+/* Quita líneas rectas largas (cuadrícula/renglones) conservando los trazos que las cruzan */
+function removeGrid(d,w,h){const A=(x,y)=>d[(y*w+x)*4+3],on=v=>v>70,weak=v=>v>30,kill=[];
+ const rowFrac=y=>{let k=0;for(let x=0;x<w;x++)if(weak(A(x,y)))k++;return k/w},colFrac=x=>{let k=0;for(let y=0;y<h;y++)if(weak(A(x,y)))k++;return k/h};
+ const rows=[],cols=[];for(let y=0;y<h;y++)if(w>12&&rowFrac(y)>0.42)rows.push(y);for(let x=0;x<w;x++)if(h>12&&colFrac(x)>0.42)cols.push(x);
+ const rs=new Set(rows),cs=new Set(cols);
+ for(const y of rows)for(let x=0;x<w;x++){let up=0,dn=0;for(let k=1;k<=4;k++){const yu=y-k,yd=y+k;if(yu>=0&&!rs.has(yu)&&on(A(x,yu)))up=1;if(yd<h&&!rs.has(yd)&&on(A(x,yd)))dn=1}if(!(up&&dn))kill.push((y*w+x)*4+3)}
+ for(const x of cols)for(let y=0;y<h;y++){let l=0,r=0;for(let k=1;k<=4;k++){const xl=x-k,xr=x+k;if(xl>=0&&!cs.has(xl)&&on(A(xl,y)))l=1;if(xr<w&&!cs.has(xr)&&on(A(xr,y)))r=1}if(!(l&&r))kill.push((y*w+x)*4+3)}
+ for(const i of kill)d[i]=0;
+ // limpia motas aisladas
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4+3;if(!d[i])continue;let nb=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&on(d[((y+dy)*w+x+dx)*4+3]))nb++;if(nb<1)d[i]=0}}
+/* Máscara de cuadrícula de toda la muestra: bit 1 = línea horizontal, bit 2 = línea vertical (tramos largos y continuos) */
+function gridMask(src){if(src._gm!==undefined)return src._gm;const W=src.width,H=src.height,N=W*H,d=src.getContext('2d').getImageData(0,0,W,H).data,L=new Uint8Array(N);
+ for(let i=0;i<N;i++)L[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])|0;const bg=morph(morph(L,W,H,6,true),W,H,6,false),dif=new Uint8Array(N),hist=new Uint32Array(256);
+ for(let i=0;i<N;i++){const v=Math.max(0,bg[i]-L[i]);dif[i]=v;hist[v]++}let a=0,p=255;for(let v=0;v<256;v++){a+=hist[v];if(a>=0.985*N){p=v;break}}
+ const T=Math.max(8,p*0.18),on=i=>dif[i]>T,M=new Uint8Array(N),RL=Math.max(45,Math.round(Math.min(W,H)*0.06));
+ const scan=(len,cnt,idx,bit)=>{for(let l=0;l<cnt;l++){let s=-1,gap=0;for(let t=0;t<=len;t++){const ok=t<len&&(on(idx(l,t)));if(ok){if(s<0)s=t;gap=0}else if(s>=0){gap++;if(gap>2||t===len){const e=t-gap;if(e-s+1>=RL){for(let c0=s;c0<=e;c0+=40){const a0=Math.max(s,c0-30),a1=Math.min(e,c0+70),vals=[];for(let u=a0;u<=a1;u++){const q=idx(l,u);if(on(q))vals.push(dif[q])}
+      vals.sort((m,n)=>m-n);const lim=(vals[vals.length>>1]||0)*1.6+4;for(let u=c0;u<=Math.min(e,c0+39);u++){const q=idx(l,u);if(on(q)&&dif[q]<=lim)M[q]|=bit}}}s=-1;gap=0}}}}};
+ scan(W,H,(y,x)=>y*W+x,1);scan(H,W,(x,y)=>y*W+x,2);
+ let k=0;for(let i=0;i<N;i++)if(M[i])k++;src._gm=k>N*0.002?M:null;return src._gm}
+/* Quita componentes pequeños (motas, restos de cuadrícula): conserva los que tengan ≥5 % del área del trazo mayor */
+function dropSpecks(d,w,h){const lab=new Int32Array(w*h).fill(-1),comps=[],st=[];
+ for(let i=0;i<w*h;i++){if(lab[i]>=0||d[i*4+3]<=50)continue;const id=comps.length,px=[];lab[i]=id;st.push(i);
+  while(st.length){const p=st.pop();px.push(p);const x=p%w,y=(p/w)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const q=ny*w+nx;if(lab[q]<0&&d[q*4+3]>50){lab[q]=id;st.push(q)}}}comps.push(px)}
+ if(!comps.length)return;const big=Math.max(...comps.map(c=>c.length)),min=Math.max(6,big*0.05);
+ for(const c of comps)if(c.length<min)for(const p of c)d[p*4+3]=0;
+ for(let i=0;i<w*h;i++)if(lab[i]<0&&d[i*4+3]<=50)d[i*4+3]=0}
+function trim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(w-1,x1+1);y1=Math.min(h-1,y1+1);
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return{c:o,ox:x0,oy:y0}}
+function rowSums(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,r=new Float32Array(h);for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++)s+=d[(y*w+x)*4+3];r[y]=s}return r}
+function guessBaseline(c){const r=rowSums(c);let m=0;for(const v of r)m=Math.max(m,v);for(let y=r.length-1;y>=0;y--)if(r[y]>0.3*m)return y+1;return c.height}
+/* Separación por trazos conectados: tolera letras inclinadas que se enciman en columnas */
+function segmentComp(c,n){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,lab=new Int32Array(w*h).fill(-1);let comps=[];
+ for(let i=0;i<w*h;i++){if(lab[i]>=0||d[i*4+3]<=50)continue;const cm={pix:[],x0:w,x1:0},st=[i];lab[i]=comps.length;
+  while(st.length){const p=st.pop();cm.pix.push(p);const x=p%w,y=(p/w)|0;if(x<cm.x0)cm.x0=x;if(x>cm.x1)cm.x1=x;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const q=ny*w+nx;if(lab[q]<0&&d[q*4+3]>50){lab[q]=comps.length;st.push(q)}}}comps.push(cm)}
+ const merge=(a,b)=>({pix:a.pix.concat(b.pix),x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1)});
+ let again=true;while(again){again=false;comps.sort((a,b)=>a.x0-b.x0);
+  outer:for(let i=0;i<comps.length;i++)for(let j=i+1;j<comps.length;j++){const a=comps[i],b=comps[j],ov=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),mw=Math.min(a.x1-a.x0,b.x1-b.x0)+1;
+   if(ov>0.6*mw){comps.splice(j,1);comps[i]=merge(a,b);again=true;break outer}}}
+ while(comps.length>n){let si=0;comps.forEach((cm,i)=>{if(cm.pix.length<comps[si].pix.length)si=i});const s=comps[si];let bj=-1,bg=1e9;
+  comps.forEach((cm,j)=>{if(j===si)return;const g=Math.max(0,Math.max(cm.x0,s.x0)-Math.min(cm.x1,s.x1));if(g<bg){bg=g;bj=j}});if(bj<0)break;const m=merge(s,comps[bj]);comps=comps.filter((_,k)=>k!==si&&k!==bj);comps.push(m);comps.sort((a,b)=>a.x0-b.x0)}
+ return comps.length===n?comps.map(cm=>({x0:cm.x0,x1:cm.x1+1,pix:cm.pix})):null}
+function segment(c,n){return segmentComp(c,n)||segmentCols(c,n)}
+function segmentCols(c,n){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,col=new Float32Array(w);
+ for(let x=0;x<w;x++){let s=0;for(let y=0;y<h;y++)s+=d[(y*w+x)*4+3];col[x]=s/255}
+ let segs=[],st=-1;for(let x=0;x<=w;x++){const on=x<w&&col[x]>0.6;if(on&&st<0)st=x;if(!on&&st>=0){segs.push([st,x]);st=-1}}
+ let guard=0;while(segs.length&&segs.length<n&&guard++<n){let wi=0;segs.forEach((sg,i)=>{if(sg[1]-sg[0]>segs[wi][1]-segs[wi][0])wi=i});const [a,b]=segs[wi],L=b-a;if(L<6)break;
+  let best=-1,bv=1e9;for(let x=a+Math.floor(L*0.3);x<a+Math.ceil(L*0.7);x++)if(col[x]<bv){bv=col[x];best=x}if(best<0)break;segs.splice(wi,1,[a,best],[best,b])}
+ while(segs.length>n){let bi=0,bg=1e9;for(let i=0;i<segs.length-1;i++){const g=segs[i+1][0]-segs[i][1];if(g<bg){bg=g;bi=i}}segs.splice(bi,2,[segs[bi][0],segs[bi+1][1]])}
+ return segs.length===n?segs.map(s=>({x0:s[0],x1:s[1]})):null}
+function runFilter(line,n,r,isMax,out){const dq=new Int32Array(n);let hd=0,tl=0,j=0;
+ for(let i=0;i<n;i++){const hi=Math.min(n-1,i+r);while(j<=hi){const v=line[j];while(tl>hd&&(isMax?line[dq[tl-1]]<=v:line[dq[tl-1]]>=v))tl--;dq[tl++]=j;j++}while(dq[hd]<i-r)hd++;out[i]=line[dq[hd]]}}
+function morph(ch,w,h,r,isMax){const tmp=new Uint8Array(w*h),out=new Uint8Array(w*h),m=Math.max(w,h),line=new Uint8Array(m),o=new Uint8Array(m);
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++)line[x]=ch[y*w+x];runFilter(line,w,r,isMax,o);for(let x=0;x<w;x++)tmp[y*w+x]=o[x]}
+ for(let x=0;x<w;x++){for(let y=0;y<h;y++)line[y]=tmp[y*w+x];runFilter(line,h,r,isMax,o);for(let y=0;y<h;y++)out[y*w+x]=o[y]}return out}
+function cleanBackground(c,r){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,n=w*h,out=new ImageData(w,h);
+ for(let ch=0;ch<3;ch++){const a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=d[i*4+ch];const e=morph(morph(a,w,h,r,true),w,h,r,false);for(let i=0;i<n;i++)out.data[i*4+ch]=e[i]}
+ for(let i=0;i<n;i++)out.data[i*4+3]=255;const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(out,0,0);return o}
+
+/* ---------- Muestras ---------- */
+let drag=null;
+const curSample=()=>S.profile.samples[+$('#sSel').value||0];
+$('#sFile').onchange=async e=>{for(const f of e.target.files){const src=await readFile(f);S.profile.samples.push({id:uid(),name:f.name,src,added:today()})}
+ e.target.value='';scheduleSave(false,true);fillSampleSel(S.profile.samples.length-1);await showSample()};
+$('#sSel').onchange=showSample;
+$('#sDel').onclick=async()=>{const s=curSample();if(!s||!confirm(`¿Quitar la muestra «${s.name}» del perfil? Los glifos ya extraídos se conservan.`))return;S.profile.samples=S.profile.samples.filter(x=>x!==s);scheduleSave(false,true);fillSampleSel(0);await showSample()};
+function fillSampleSel(i){const sel=$('#sSel');sel.innerHTML=S.profile.samples.map((s,k)=>`<option value="${k}">${esc(s.name)}</option>`).join('')||'<option>(sin muestras)</option>';sel.value=String(clamp(i,0,Math.max(0,S.profile.samples.length-1)))}
+async function showSample(){const s=curSample(),sc=$('#sc'),so=$('#so');if(!s){S.sampleCanvas=null;sc.width=so.width=600;sc.height=so.height=120;const x=sc.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,600,120);x.fillStyle='#888';x.font='15px sans-serif';x.fillText('Carga una imagen de muestra para empezar.',20,64);applySZoom();drawOverlay();return}
+ const img=await loadImg(s.src);let w=img.naturalWidth,h=img.naturalHeight;const m=2500/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
+ S.sampleCanvas=toCanvas(img,w,h);sc.width=so.width=w;sc.height=so.height=h;sc.getContext('2d').drawImage(S.sampleCanvas,0,0);applySZoom();drawOverlay()}
+function applySZoom(){const z=+$('#sZoom').value;for(const c of [$('#sc'),$('#so')]){c.style.width=c.width*z+'px';c.style.height=c.height*z+'px'}}
+$('#sZoom').oninput=applySZoom;
+const norm=d=>({x:Math.min(d.x0,d.x1),y:Math.min(d.y0,d.y1),w:Math.abs(d.x1-d.x0),h:Math.abs(d.y1-d.y0)});
+function pt(e){const ov=$('#so');return{x:clamp(e.offsetX*ov.width/ov.clientWidth,0,ov.width),y:clamp(e.offsetY*ov.height/ov.clientHeight,0,ov.height)}}
+const ov=$('#so');
+ov.onpointerdown=e=>{if(!S.sampleCanvas)return;const p=pt(e);drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y};ov.setPointerCapture(e.pointerId)};
+ov.onpointermove=e=>{if(!drag)return;const p=pt(e);drag.x1=p.x;drag.y1=p.y;drawOverlay()};
+ov.onpointerup=()=>{if(!drag)return;const r=norm(drag);drag=null;drawOverlay();if(r.w>3&&r.h>3)openCropDialog(r)};
+function drawOverlay(){const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);const s=curSample();
+ if(s){x.lineWidth=1;x.strokeStyle='rgba(20,140,60,.75)';x.fillStyle='rgba(20,120,50,.95)';x.font='14px sans-serif';
+  for(const k in S.profile.glyphs)for(const g of S.profile.glyphs[k])if(g.from&&g.from.sample===s.id){x.strokeRect(g.from.x+.5,g.from.y+.5,g.w,g.h);x.fillText(g.ch,g.from.x,g.from.y-2)}}
+ if(drag){const r=norm(drag);x.strokeStyle='#e0402a';x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(r.x,r.y,r.w,r.h);x.setLineDash([])}}
+
+function baseEditor(cp,c,state,extra){const k=Math.min(4,560/c.width,200/c.height),pad=10;cp.width=Math.ceil(c.width*k)+pad*2;cp.height=Math.ceil(c.height*k*1.7)+pad*2;
+ const draw=()=>{const x=cp.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cp.width,cp.height);x.fillStyle='#f1efe9';x.fillRect(pad,pad,c.width*k,c.height*k);x.drawImage(c,pad,pad,c.width*k,c.height*k);
+  const y=pad+state.base*k;x.strokeStyle='#d22';x.lineWidth=1;x.beginPath();x.moveTo(0,y+.5);x.lineTo(cp.width,y+.5);x.stroke();x.fillStyle='#d22';x.font='11px sans-serif';x.fillText('línea base',4,y-3);extra&&extra(x,k,pad)};
+ cp.onclick=e=>{const r=cp.getBoundingClientRect();const y=(e.clientY-r.top)*cp.height/r.height;state.base=Math.max(1,Math.round((y-pad)/k));draw()};draw();return draw}
+
+function openCropDialog(r){
+ const mode=$('#cropMode').value,s=curSample();
+ const ink=extractInk(S.sampleCanvas,r.x|0,r.y|0,Math.max(1,r.w|0),Math.max(1,r.h|0),+$('#thr').value);
+ const tr=trim(ink);if(!tr){toast('No se detectó tinta en la selección. Baja el umbral de tinta.');return}
+ const state={base:guessBaseline(tr.c)},D=$('#dlg'),word=mode==='word';
+ D.innerHTML=`<div class="dl"><h3>${word?'Separar palabra en letras':'Registrar carácter'}</h3>
+  <p class="hint">${word?'Escribe exactamente las letras de la palabra seleccionada. Se separan por columnas sin tinta; si las letras están unidas (cursiva), selecciónalas una por una en modo carácter.':'Escribe el carácter que contiene la selección (o una ligadura de hasta 3 caracteres, p. ej. «ll»).'} Haz clic en la imagen para colocar la <b style="color:#d22">línea base</b>.</p>
+  <canvas id="cp" class="cp"></canvas>
+  <div class="row"><label>${word?'Palabra':'Carácter'} <input id="ck" type="text" autocomplete="off" maxlength="${word?60:3}" style="width:${word?220:70}px"></label>
+  ${word?'<label><input type="checkbox" id="cpos"> Registrar posición (inicial / media / final)</label>':`<label>Posición <select id="cps">${POSOPT}</select></label>`}</div>
+  <p id="cmsg" class="msg"></p><div class="btns"><button id="cx">Cancelar</button><button id="cok" class="pri">Añadir al catálogo</button></div></div>`;
+ let segs=null,txt=[];
+ const draw=baseEditor($('#cp'),tr.c,state,(x,k,pad)=>{if(!word)return;txt=[...$('#ck').value.replace(/\s/g,'')];segs=txt.length?segment(tr.c,txt.length):null;
+  $('#cmsg').textContent=txt.length?(segs?`${txt.length} letras separadas. Revisa que cada recuadro azul tenga su letra.`:`No se pudieron separar ${txt.length} letras: hay trazos unidos o el número de letras no coincide.`):'';
+  if(segs){x.font='13px sans-serif';segs.forEach((sg,i)=>{x.strokeStyle='rgba(30,90,200,.85)';x.strokeRect(pad+sg.x0*k,pad,(sg.x1-sg.x0)*k,tr.c.height*k);x.fillStyle='#1e5ac8';x.fillText(txt[i],pad+sg.x0*k+2,pad+tr.c.height*k+14)})}});
+ const autoBase=state.base,h0=tr.c.height;let lastDef=autoBase;
+ const defBase=ch=>/^[gjpqyçf]$/.test(ch)?Math.round(h0*0.68):ch===','?Math.round(h0*0.45):ch===';'?Math.round(h0*0.72):autoBase;
+ $('#ck').oninput=()=>{if(!word&&state.base===lastDef){state.base=lastDef=defBase($('#ck').value.trim())}draw()};
+ $('#cx').onclick=()=>D.close();
+ $('#ck').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#cok').click()}};
+ $('#cok').onclick=()=>{const v=$('#ck').value;
+  if(!word){const key=v.trim();if(!key){$('#cmsg').textContent='Escribe el carácter.';return}
+   addGlyph(key,$('#cps').value,tr.c,state.base,{sample:s.id,x:(r.x|0)+tr.ox,y:(r.y|0)+tr.oy})}
+  else{draw();if(!segs){if(!txt.length)$('#cmsg').textContent='Escribe la palabra.';return}
+   const usePos=$('#cpos').checked;
+   const TW=tr.c.width,TD=tr.c.getContext('2d').getImageData(0,0,TW,tr.c.height).data;
+   segs.forEach((sg,i)=>{const sub=document.createElement('canvas');sub.width=Math.max(1,sg.x1-sg.x0);sub.height=tr.c.height;const sx=sub.getContext('2d');
+    if(sg.pix){const id=sx.createImageData(sub.width,sub.height);for(const p of sg.pix){const px=p%TW,py=(p/TW)|0;id.data[(py*sub.width+px-sg.x0)*4+3]=TD[p*4+3]}sx.putImageData(id,0,0)}else sx.drawImage(tr.c,-sg.x0,0);
+    const t2=trim(sub);if(!t2)return;
+    const pos=!usePos?'any':txt.length===1?'iso':i===0?'ini':i===txt.length-1?'fin':'med';
+    addGlyph(txt[i],pos,t2.c,state.base-t2.oy,{sample:s.id,x:(r.x|0)+tr.ox+sg.x0+t2.ox,y:(r.y|0)+tr.oy+t2.oy},true)});
+   afterGlyphChange()}
+  D.close()};
+ D.showModal();setTimeout(()=>$('#ck').focus(),30)}
+
+function addGlyph(key,pos,canvas,base,from,batch){const g={id:uid(),ch:key,pos,w:canvas.width,h:canvas.height,base,from,src:canvas.toDataURL('image/png'),added:today()};
+ (S.profile.glyphs[key]=S.profile.glyphs[key]||[]).push(g);S.glyphC.set(g.id,canvas);if(!batch){afterGlyphChange();toast(`«${key}» añadido (${S.profile.glyphs[key].length} variante/s).`)}}
+function afterGlyphChange(){scheduleSave(false,true);drawOverlay();renderCatalog();scheduleRender()}
+
+/* ---------- Catálogo ---------- */
+function xHeight(){const P=S.profile;if(P.xh>0)return P.xh;const hs=[];for(const c of 'acemnorsuvwxz')for(const g of P.glyphs[c]||[])hs.push(Math.min(g.h,g.base));
+ if(!hs.length)for(const k in P.glyphs)for(const g of P.glyphs[k])hs.push(g.h*0.6);if(!hs.length)return 30;hs.sort((a,b)=>a-b);return Math.max(2,hs[hs.length>>1])}
+function renderCatalog(){const P=S.profile;$('#xh').value=P.xh||0;$('#xhInfo').textContent=`Valor en uso: ${Math.round(xHeight())} px`;$('#profNotes').value=P.notes||'';
+ const has=c=>P.glyphs[c]&&P.glyphs[c].length;
+ $('#coverage').innerHTML=EXPECTED.map(([t,cs])=>`<div class="cov"><span class="covt">${t}</span>${[...cs].map(c=>`<span class="cc ${has(c)?'ok':'no'}" title="${has(c)?P.glyphs[c].length+' variante(s)':'sin registrar'}">${esc(c)}</span>`).join('')}</div>`).join('')+
+  `<p class="hint">${Object.values(P.glyphs).reduce((a,v)=>a+v.length,0)} glifos en ${Object.keys(P.glyphs).filter(has).length} caracteres/ligaduras.</p>`;
+ const box=$('#glyphList');box.innerHTML='';const keys=Object.keys(P.glyphs).filter(has).sort((a,b)=>a.localeCompare(b,'es'));
+ if(!keys.length){box.innerHTML='<p class="muted">El catálogo está vacío. Registra letras en la pestaña «Muestras».</p>';return}
+ for(const k of keys){const row=document.createElement('div');row.className='gr';row.innerHTML=`<div class="gk">${esc(k)}</div><div class="gv"></div>`;
+  for(const g of P.glyphs[k]){const t=document.createElement('div');t.className='gt';const c=document.createElement('canvas');const src=S.glyphC.get(g.id);const sc=Math.min(56/Math.max(g.h,1),90/Math.max(g.w,1),3);
+   c.width=Math.max(20,Math.ceil(g.w*sc)+4);c.height=62;const x=c.getContext('2d');const top=Math.max(2,Math.min(4,62-g.h*sc));if(src)x.drawImage(src,2,top,g.w*sc,g.h*sc);
+   const by=top+g.base*sc;if(by<62){x.strokeStyle='rgba(210,30,30,.6)';x.beginPath();x.moveTo(0,by+.5);x.lineTo(c.width,by+.5);x.stroke()}
+   c.title='Clic para corregir la línea base';c.onclick=()=>editBaseline(g);
+   const sel=document.createElement('select');sel.innerHTML=POSOPT;sel.value=g.pos||'any';sel.onchange=()=>{g.pos=sel.value;scheduleSave(false,true);scheduleRender()};
+   const del=document.createElement('button');del.textContent='Quitar';del.onclick=()=>{if(!confirm(`¿Quitar esta variante de «${k}»?`))return;P.glyphs[k]=P.glyphs[k].filter(v=>v!==g);if(!P.glyphs[k].length)delete P.glyphs[k];afterGlyphChange()};
+   t.append(c,sel,del);row.querySelector('.gv').append(t)}
+  box.append(row)}}
+function editBaseline(g){const D=$('#dlg'),state={base:g.base};D.innerHTML=`<div class="dl"><h3>Línea base de «${esc(g.ch)}»</h3><p class="hint">Haz clic donde la letra «se apoya» en el renglón.</p><canvas id="cp" class="cp"></canvas><div class="btns"><button id="cx">Cancelar</button><button id="cok" class="pri">Guardar</button></div></div>`;
+ baseEditor($('#cp'),S.glyphC.get(g.id),state);$('#cx').onclick=()=>D.close();$('#cok').onclick=()=>{g.base=state.base;D.close();afterGlyphChange()};D.showModal()}
+$('#xh').oninput=()=>{S.profile.xh=Math.max(0,+$('#xh').value||0);$('#xhInfo').textContent=`Valor en uso: ${Math.round(xHeight())} px`;scheduleSave(false,true);scheduleRender()};
+$('#profNotes').oninput=()=>{S.profile.notes=$('#profNotes').value;scheduleSave(false,true)};
+
+async function loadProfile(prof){S.profile=prof;prof.samples=prof.samples||[];prof.glyphs=prof.glyphs||{};S.glyphC.clear();S.tintC.clear();
+ const all=[];for(const k in prof.glyphs)for(const g of prof.glyphs[k])all.push(loadImg(g.src).then(i=>S.glyphC.set(g.id,toCanvas(i))).catch(()=>{}));
+ await Promise.all(all);fillSampleSel(0);await showSample();renderCatalog()}
+$('#profSel').onchange=async()=>{await saveNow();const p=await DB.get('profiles',$('#profSel').value);if(!p)return;S.project.profileId=p.id;await loadProfile(p);scheduleSave();scheduleRender()};
+$('#profNew').onclick=async()=>{const n=prompt('Nombre del nuevo perfil caligráfico:','Nuevo perfil');if(!n)return;await saveNow();const p=mkProfile(n);await DB.put('profiles',p);S.project.profileId=p.id;await loadProfile(p);await refreshLists();scheduleSave();scheduleRender()};
+$('#profDup').onclick=async()=>{await saveNow();const p=structuredClone(S.profile);p.id=uid();p.name=S.profile.name+' (copia)';await DB.put('profiles',p);S.project.profileId=p.id;await loadProfile(p);await refreshLists();scheduleSave()};
+$('#profRen').onclick=async()=>{const n=prompt('Nuevo nombre del perfil:',S.profile.name);if(!n)return;S.profile.name=n;await DB.put('profiles',S.profile);await refreshLists();scheduleRender()};
+$('#profDel').onclick=async()=>{const all=await DB.all('profiles');if(all.length<2){alert('Debe existir al menos un perfil.');return}
+ if(!confirm(`¿Eliminar definitivamente el perfil «${S.profile.name}» con sus muestras y glifos? No se puede deshacer (exporta el perfil antes si quieres conservarlo).`))return;
+ await DB.del('profiles',S.profile.id);const next=all.find(p=>p.id!==S.profile.id);S.project.profileId=next.id;await loadProfile(next);await refreshLists();scheduleSave();scheduleRender()};
+$('#profExp').onclick=()=>download(`Perfil - ${safeName(S.profile.name)}.json`,new Blob([JSON.stringify({format:'taller-caligrafico-perfil',version:1,exported:today(),profile:S.profile})],{type:'application/json'}));
+$('#profImpB').onclick=()=>$('#profImp').click();
+$('#profImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await readFile(f,true));if(j.format!=='taller-caligrafico-perfil'||!j.profile)throw new Error('no es un perfil de este taller');
+ await saveNow();await DB.put('profiles',j.profile);S.project.profileId=j.profile.id;await loadProfile(j.profile);await refreshLists();scheduleSave();scheduleRender();toast('Letra cargada.')}catch(err){alert('No se pudo importar: '+err.message)}};
+
+/* ---------- Tipografía promedio ---------- */
+const med=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};
+function alphaArr(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height),nz=[];for(let i=0;i<a.length;i++){a[i]=d[i*4+3]/255;if(a[i]>0.15)nz.push(a[i])}
+ if(nz.length){nz.sort((p,q)=>p-q);const top=nz[Math.floor(nz.length*0.9)]||1;if(top<0.98)for(let i=0;i<a.length;i++)a[i]=Math.min(1,a[i]/top)}return a}
+function centroidX(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let s=0,m=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=d[(y*w+x)*4+3];s+=a;m+=a*x}return s?m/s:w/2}
+function shiftArr(a,W,H,dx,dy){const o=new Float32Array(W*H);for(let y=0;y<H;y++){const sy=y-dy;if(sy<0||sy>=H)continue;for(let x=0;x<W;x++){const sx=x-dx;if(sx>=0&&sx<W)o[y*W+x]=a[sy*W+sx]}}return o}
+function bestShift(a,mean,W,H,r){let best=null,bv=-1;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){let s=0;for(let y=Math.max(0,dy);y<Math.min(H,H+dy);y++){const ro=y*W,so=(y-dy)*W;for(let x=Math.max(0,dx);x<Math.min(W,W+dx);x++)s+=a[so+x-dx]*mean[ro+x]}if(s>bv){bv=s;best=[dx,dy]}}
+ return best[0]||best[1]?shiftArr(a,W,H,best[0],best[1]):a}
+function averageProfile(P,k0,align){const xch='acemnorsuvwxz',per={};
+ for(const k in P.glyphs)for(const g of P.glyphs[k]){const sid=(g.from&&g.from.sample)||'_';(per[sid]=per[sid]||[]);if(xch.includes(k))per[sid].push(Math.min(g.h,g.base))}
+ const allx=Object.values(per).flat(),gx=allx.length?med(allx):xHeight(),sScale=sid=>per[sid]&&per[sid].length?gx/med(per[sid]):1,res={};
+ for(const k of Object.keys(P.glyphs)){const items=P.glyphs[k].map(g=>({g,s:sScale((g.from&&g.from.sample)||'_'),c:S.glyphC.get(g.id)})).filter(v=>v.c);if(!items.length)continue;
+  // iguala la altura de cada variante a la mediana del carácter (alineación más precisa)
+  if(items.length>1){const th=med(items.map(v=>v.g.h*v.s));for(const v of items){const f=th/(v.g.h*v.s);v.s*=clamp(f,0.75,1.33)}}
+  const up=Math.max(...items.map(v=>v.g.base*v.s)),dn=Math.max(0,...items.map(v=>(v.g.h-v.g.base)*v.s)),mw=Math.max(...items.map(v=>v.g.w*v.s)),pad=8;
+  const W=Math.ceil(mw)+pad*2,H=Math.ceil(up+dn)+pad*2,baseY=pad+up;
+  let layers=items.map(v=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+   x.drawImage(v.c,W/2-centroidX(v.c)*v.s,baseY-v.g.base*v.s,v.g.w*v.s,v.g.h*v.s);return alphaArr(c)});
+  const avg=()=>{const m=new Float32Array(W*H);for(const l of layers)for(let i=0;i<m.length;i++)m[i]+=l[i]/layers.length;return m};
+  let mean=avg();if(align&&layers.length>1)for(let p=0;p<2;p++){layers=layers.map(l=>bestShift(l,mean,W,H,3));mean=avg()}
+  const id=new ImageData(W,H);for(let i=0;i<mean.length;i++){const a=layers.length>1?clamp((mean[i]-k0+0.1)/0.2,0,1):mean[i];id.data[i*4+3]=a*255|0}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(id,0,0);const t=trim(c);if(!t)continue;
+  res[k]={c:t.c,base:baseY-t.oy,n:items.length}}
+ return{res,gx}}
+$('#avgGo').onclick=async()=>{const P=S.profile,keys=Object.keys(P.glyphs).filter(k=>P.glyphs[k].length);if(!keys.length){alert('El perfil activo no tiene glifos.');return}
+ toast('Calculando promedios…');await sleep(40);const {res}=averageProfile(P,+$('#avgK').value,$('#avgAlign').checked);
+ const np=mkProfile(P.name.replace(/ \(promedio\)$/,'')+' (promedio)');np.sourceProfile=P.id;np.samples=[];
+ let multi=0,single=0;for(const k in res){const r=res[k];r.n>1?multi++:single++;const g={id:uid(),ch:k,pos:'any',w:r.c.width,h:r.c.height,base:r.base,src:r.c.toDataURL('image/png'),avgOf:r.n,added:today()};np.glyphs[k]=[g]}
+ np.notes=`Perfil generado el ${today()} a partir de «${P.name}». ${multi} caracteres promediados a partir de varias variantes y ${single} con una sola variante (copiados sin promediar). Las muestras originales permanecen en el perfil de origen.`;
+ await saveNow();await DB.put('profiles',np);S.project.profileId=np.id;await loadProfile(np);await refreshLists();scheduleSave();scheduleRender();
+ $('#avgOut').innerHTML=`<p class="msg">Perfil «${esc(np.name)}» creado y activado: ${multi} caracteres promediados, ${single} con una sola variante. Para volver al perfil con todas las variantes, elígelo en la lista de perfiles.</p>`}
+let OT=null;
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.append(s)})}
+async function loadOT(){if(window.opentype)return window.opentype;for(const u of ['vendor/opentype.min.js']){try{await loadScript(u);if(window.opentype)return window.opentype}catch(e){}}return null}
+/* Vectoriza un glifo de mapa de bits en contornos suaves (exteriores y huecos con sentido opuesto) */
+function traceLoops(c){const U=4,W=c.width*U+2,H=c.height*U+2,t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,1,1,W-2,H-2);
+ const d=x.getImageData(0,0,W,H).data,inn=(px,py)=>px>=0&&py>=0&&px<W&&py<H&&d[(py*W+px)*4+3]>=128,E=new Map(),K=(a,b)=>a*100000+b;
+ const add=(x1,y1,x2,y2)=>{const k=K(x1,y1);let l=E.get(k);if(!l)E.set(k,l=[]);l.push([x2,y2])};
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++)if(inn(px,py)){if(!inn(px,py-1))add(px,py,px+1,py);if(!inn(px+1,py))add(px+1,py,px+1,py+1);if(!inn(px,py+1))add(px+1,py+1,px,py+1);if(!inn(px-1,py))add(px,py+1,px,py)}
+ const loops=[];while(E.size){const k0=E.keys().next().value;let cur=[Math.floor(k0/100000),k0%100000];const start=K(cur[0],cur[1]),pts=[];let guard=0;
+  do{pts.push(cur);const k=K(cur[0],cur[1]),l=E.get(k);if(!l)break;const nx=l.pop();if(!l.length)E.delete(k);cur=nx}while(K(cur[0],cur[1])!==start&&guard++<1e6);
+  if(pts.length>=12)loops.push(pts.map(p=>[(p[0]-1)/U,(p[1]-1)/U]))}
+ const chaikin=p=>{const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}return o};
+ const rdp=(p,e)=>{if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]];let mi=0,md=0;const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let i=1;i<p.length-1;i++){const dd=Math.abs((b[0]-a[0])*(a[1]-p[i][1])-(a[0]-p[i][0])*(b[1]-a[1]))/L;if(dd>md){md=dd;mi=i}}
+  return md>e?rdp(p.slice(0,mi+1),e).slice(0,-1).concat(rdp(p.slice(mi),e)):[a,b]};
+ return loops.map(p=>{let q=chaikin(chaikin(p));const h=q.length>>1;q=rdp(q.slice(0,h+1),0.12).slice(0,-1).concat(rdp(q.slice(h).concat([q[0]]),0.12).slice(0,-1));return q})}
+$('#fontGo').onclick=async()=>{const P=S.profile,keys=Object.keys(P.glyphs).filter(k=>P.glyphs[k].length&&[...k].length===1);if(!keys.length){alert('El perfil activo no tiene glifos de un solo carácter.');return}
+ toast('Preparando la fuente…');const ot=await loadOT();if(!ot){alert('No se pudo cargar la librería opentype.js (necesita internet la primera vez).');return}
+ const xh=xHeight(),sf=480/xh,lsb=40,glyphs=[new ot.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new ot.Path()}),new ot.Glyph({name:'space',unicode:32,advanceWidth:Math.round(xh*0.75*sf),path:new ot.Path()})];
+ for(const k of keys){const g=P.glyphs[k][0],c=S.glyphC.get(g.id);if(!c)continue;const path=new ot.Path();
+  for(const loop of traceLoops(c)){const F=p=>[lsb+p[0]*sf,(g.base-p[1])*sf],n=loop.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   const s=F(mid(loop[n-1],loop[0]));path.moveTo(s[0],s[1]);for(let i=0;i<n;i++){const cp=F(loop[i]),e=F(mid(loop[i],loop[(i+1)%n]));path.quadraticCurveTo(cp[0],cp[1],e[0],e[1])}path.close()}
+  const cp=k.codePointAt(0);glyphs.push(new ot.Glyph({name:'uni'+cp.toString(16).toUpperCase().padStart(4,'0'),unicode:cp,advanceWidth:Math.round(g.w*sf+lsb*2),path}))}
+ const fam=(P.name.normalize('NFD').replace(/[^\w ]/g,'').trim()||'Caligrafia').slice(0,40);
+ const font=new ot.Font({familyName:fam,styleName:'Regular',unitsPerEm:1000,ascender:950,descender:-350,description:'Fuente generada a partir de muestras manuscritas (reproducción digital).',glyphs});
+ const buf=font.toArrayBuffer();download(`${safeName(P.name)}.otf`,new Blob([buf],{type:'font/otf'}));
+ try{const ff=new FontFace('PreviewCaligrafia',buf);await ff.load();document.fonts.add(ff);
+  $('#avgOut').innerHTML=`<p class="msg">Fuente «${esc(fam)}» exportada con ${glyphs.length-2} caracteres. Vista previa:</p><div style="font:42px PreviewCaligrafia;line-height:1.3;background:#fff;border:1px solid var(--line);padding:10px;border-radius:6px" contenteditable="true">${esc(keys.join(' '))}</div>`}catch(e){$('#avgOut').innerHTML='<p class="msg">Fuente exportada.</p>'}};
+
+/* ---------- Plantillas ---------- */
+let tplOrig=null,tplWork=null;
+function showTplWork(){const v=$('#tplView');v.innerHTML='';if(tplWork){v.append(tplWork);v.insertAdjacentHTML('beforeend',`<p class="hint">Imagen de trabajo: ${tplWork.width} × ${tplWork.height} px. Guárdala para usarla como fondo.</p>`)}
+ else if(S.template&&S.templImg){const c=toCanvas(S.templImg);v.append(c);v.insertAdjacentHTML('beforeend',`<p class="hint">Plantilla activa «${esc(S.template.name)}» · ${S.template.w} × ${S.template.h} px.</p>`)}}
+$('#tplFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=await loadImg(await readFile(f));let w=img.naturalWidth,h=img.naturalHeight;const m=2000/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
+ tplOrig=toCanvas(img,w,h);tplWork=toCanvas(tplOrig);$('#tplName').value=f.name.replace(/\.[^.]+$/,'');showTplWork()};
+$('#tplClean').onclick=()=>{if(!tplOrig){toast('Primero carga una imagen.');return}toast('Separando fondo…');setTimeout(()=>{tplWork=cleanBackground(tplOrig,+$('#tplR').value);showTplWork();toast('Listo. Si quedan restos de tinta, sube el grosor y repite.')},40)};
+$('#tplReset').onclick=()=>{if(tplOrig){tplWork=toCanvas(tplOrig);showTplWork()}};
+$('#tplSave').onclick=async()=>{if(!tplWork){toast('Primero carga una imagen.');return}const t={id:uid(),name:$('#tplName').value||'Plantilla',src:tplWork.toDataURL('image/jpeg',0.92),orig:tplOrig.toDataURL('image/jpeg',0.9),w:tplWork.width,h:tplWork.height,created:today()};
+ await DB.put('templates',t);tplOrig=tplWork=null;await refreshLists();await setTemplate(t.id);toast('Plantilla guardada y activada.')};
+$('#tplSel').onchange=()=>setTemplate($('#tplSel').value||null);
+$('#tplDel').onclick=async()=>{if(!S.template)return;if(!confirm(`¿Eliminar definitivamente la plantilla «${S.template.name}»?`))return;await DB.del('templates',S.template.id);await setTemplate(null);await refreshLists()};
+async function setTemplate(id){S.project.templateId=id||null;S.template=id?await DB.get('templates',id):null;if(id&&!S.template)S.project.templateId=null;S.templImg=S.template?await loadImg(S.template.src):null;$('#tplSel').value=S.project.templateId||'';showTplWork();scheduleSave();scheduleRender()}
+
+/* ---------- Composición del texto ---------- */
+function parseMarks(s){const out=[],re=/\[(ILEGIBLE|FRAGMENTO FALTANTE|FALTANTE|RECONSTRUCCI[OÓ]N(?: PROBABLE)?\s*:\s*([^\]]*))\]/gi;let last=0,m;
+ while((m=re.exec(s))){for(const c of s.slice(last,m.index))out.push({c});const tag=m[1].toUpperCase();
+  if(tag==='ILEGIBLE')out.push({mark:'illeg'});else if(tag.includes('FALTANTE'))out.push({mark:'miss'});else for(const c of m[2])out.push({c,recon:true});last=re.lastIndex}
+ for(const c of s.slice(last))out.push({c});return out}
+function pageSize(){if(S.templImg)return[S.templImg.naturalWidth,S.templImg.naturalHeight];return PAGES[S.project.settings.page]||PAGES.A4}
+function layout(){const st=S.project.settings,P=S.profile,[W,H]=pageSize(),sc=st.size/xHeight(),R=rng(st.seed);
+ const keys=Object.keys(P.glyphs).filter(k=>P.glyphs[k].length),maxK=Math.max(1,...keys.map(k=>[...k].length));
+ const pages=[[]],iss={missing:new Map(),overflow:0,illeg:0,miss:0,recon:0},lastVar={};let pg=0;const y0=st.mT+st.lineH*0.75;let x=st.mL,y=y0;
+ const newLine=()=>{x=st.mL;y+=st.lineH;if(y>H-Math.max(st.mB,selloAlto(H))){pages.push([]);pg++;y=y0}};
+ const pick=(k,pos)=>{const list=P.glyphs[k];let c=list.filter(v=>v.pos===pos);if(!c.length&&pos==='iso')c=list.filter(v=>v.pos==='ini'||v.pos==='fin');if(!c.length)c=list.filter(v=>!v.pos||v.pos==='any');if(!c.length)c=list;
+  if(c.length>1)c=c.filter(v=>v.id!==lastVar[k]);const g=c[Math.floor(R()*c.length)];lastVar[k]=g.id;return g};
+ const units=word=>{const u=[],n=word.length;let i=0;
+  while(i<n){const e=word[i];if(e.mark){u.push({kind:e.mark,adv:st.size*(e.mark==='illeg'?3:4.5)+st.letterSp});iss[e.mark]++;i++;continue}
+   let key=null,len=1;for(let L=Math.min(maxK,n-i);L>=1;L--){let ok=true,k='';for(let j=0;j<L;j++){const e2=word[i+j];if(e2.mark||!!e2.recon!==!!e.recon){ok=false;break}k+=e2.c}if(ok&&P.glyphs[k]&&P.glyphs[k].length){key=k;len=L;break}}
+   const end=i+len>=n,pos=i===0?(end?'iso':'ini'):(end?'fin':'med');
+   if(e.recon)iss.recon+=len;
+   if(key){const g=pick(key,pos),s=1+(R()*2-1)*st.scl/100;u.push({kind:'g',g,s,vs:1+Math.floor(R()*1e9),rot:(R()*2-1)*st.rot*Math.PI/180,dy:(R()*2-1)*st.base,recon:!!e.recon,adv:g.w*sc*s+st.letterSp+(R()*2-1)*st.spJit*0.5});
+    // aire antes de letras con asta: evita que «o»+«l» se lea «d»
+    if(u.length>1&&ASTA.test(key))u[u.length-2].adv+=st.size*0.2}
+   else{u.push({kind:'missing',ch:e.c,recon:!!e.recon,adv:st.size*0.9+st.letterSp});iss.missing.set(e.c,(iss.missing.get(e.c)||0)+1)}
+   i+=len}return u};
+ const paras=S.project.text.replace(/\r/g,'').split('\n');
+ paras.forEach((para,pi)=>{const ents=parseMarks(para);const words=[];let cur=[];for(const e of ents){if(!e.mark&&(e.c===' '||e.c==='\t')){if(cur.length)words.push(cur);cur=[]}else cur.push(e)}if(cur.length)words.push(cur);
+  for(const w of words){const u=units(w),ww=u.reduce((a,b)=>a+b.adv,0);if(x>st.mL&&x+ww>W-st.mR)newLine();if(st.mL+ww>W-st.mR)iss.overflow++;
+   for(const it of u){it.x=x;it.y=y;pages[pg].push(it);x+=it.adv}x+=st.wordSp+(R()*2-1)*st.spJit}
+  if(pi<paras.length-1)newLine()});
+ return{pages,iss,W,H,sc}}
+
+/* ---------- Letra viva: cada aparición de una letra se deforma distinto (como al escribir a mano) ----------
+   Calibrado con la variación medida en muestras reales: alto ±16 %, ancho ±18 %, tinta irregular, ~15 % de «o» abiertas. */
+const VC=new Map(),PTS=new Map(),ASTA=/^[bdhklt]/;
+function inkPts(g){let p=PTS.get(g.id);if(p)return p;p=[];const c=S.glyphC.get(g.id);
+ if(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>140)p.push([x,y])}PTS.set(g.id,p);return p}
+function varGlyph(g,col,k,seed,nat,err){const key=g.id+'|'+col+'|'+seed+'|'+k.toFixed(3)+'|'+nat+'|'+err;let v=VC.get(key);if(v)return v;
+ const R=rng(seed),J=a=>(R()*2-1)*a,ss=2,K=k*ss,src=tint(g,col),xh=xHeight();
+ // 1) largo de astas, colas, entradas y salidas: remapeo por tramos (3×3)
+ const top=clamp(g.base-xh*1.05,0,g.h),bot=clamp(g.base+1,top,g.h),lx=g.w*0.22,rx=g.w*0.78;
+ const yf=[1+J(0.32*nat),1+J(0.15*nat),1+J(0.32*nat)],xf=[1+J(0.28*nat),1+J(0.17*nat),1+J(0.28*nat)],ys=[0,top,bot,g.h],xs=[0,lx,rx,g.w],dY=[0],dX=[0];
+ for(let i=0;i<3;i++){dY.push(dY[i]+(ys[i+1]-ys[i])*yf[i]);dX.push(dX[i]+(xs[i+1]-xs[i])*xf[i])}
+ const pad=Math.ceil(xh*0.35+4),Wt=Math.ceil((dX[3]+pad*2)*K),Ht=Math.ceil((dY[3]+pad*2)*K);
+ const mk=()=>{const c=document.createElement('canvas');c.width=Wt;c.height=Ht;const x=c.getContext('2d');x.imageSmoothingQuality='high';return[c,x]};
+ const [a,ax]=mk();for(let i=0;i<3;i++)for(let j=0;j<3;j++){const sw=xs[j+1]-xs[j],sh=ys[i+1]-ys[i];if(sw<=0||sh<=0)continue;
+  ax.drawImage(src,xs[j],ys[i],sw,sh,(pad+dX[j])*K,(pad+dY[i])*K,(dX[j+1]-dX[j])*K+0.6,(dY[i+1]-dY[i])*K+0.6)}
+ const mapY=y=>y<top?y*yf[0]:y<bot?dY[1]+(y-top)*yf[1]:dY[2]+(y-bot)*yf[2],mapX=x=>x<lx?x*xf[0]:x<rx?dX[1]+(x-lx)*xf[1]:dX[2]+(x-rx)*xf[2];
+ // 2) curvatura elástica: el trazo se dobla y cierra en otro punto
+ const amp=xh*0.16*nat*K,st=Math.max(2,Math.round(K*1.2)),f1=0.6+R()*1.2,p1=R()*6.28,f2=1.5+R()*2,p2=R()*6.28,g1=0.5+R()*1.2,q1=R()*6.28;
+ const [b,bx]=mk();for(let y=0;y<Ht;y+=st){const t=y/Ht;bx.drawImage(a,0,y,Wt,st,amp*(Math.sin(6.28*f1*t+p1)*0.7+Math.sin(6.28*f2*t+p2)*0.3),y,Wt,st)}
+ const [c,cx]=mk();for(let x=0;x<Wt;x+=st){cx.drawImage(b,x,0,st,Ht,x,amp*0.8*Math.sin(6.28*g1*x/Wt+q1),st,Ht)}
+ // 3) tinta irregular: presión desigual y partes que se transparentan
+ const pts=inkPts(g),at=p=>[(pad+mapX(p[0]))*K,(pad+mapY(p[1]))*K];
+ cx.globalCompositeOperation='destination-out';
+ const gr=cx.createLinearGradient(R()*Wt,R()*Ht,R()*Wt,R()*Ht);gr.addColorStop(0,`rgba(0,0,0,${0.35*nat*R()})`);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(0,0,Wt,Ht);
+ for(let i=0,n=Math.round(R()*3.2*nat);i<n&&pts.length;i++){const [px,py]=at(pts[Math.floor(R()*pts.length)]),r=xh*(0.22+R()*0.35)*K,rg=cx.createRadialGradient(px,py,0,px,py,r);
+  rg.addColorStop(0,`rgba(0,0,0,${0.2+R()*0.4})`);rg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=rg;cx.fillRect(px-r,py-r,2*r,2*r)}
+ // 4) errores ocasionales: trazo cortado (no cierra), repaso doble o gota de tinta
+ if(pts.length&&R()<err*0.12){const e=R(),[px,py]=at(pts[Math.floor(R()*pts.length)]);
+  if(e<0.45){cx.fillStyle='rgba(0,0,0,0.92)';cx.beginPath();cx.arc(px,py,Math.max(1.2,xh*0.12)*K,0,6.28);cx.fill()}
+  else if(e<0.8){bx.clearRect(0,0,Wt,Ht);bx.drawImage(c,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=0.35;cx.drawImage(b,J(1.6*K),J(1.6*K));cx.globalAlpha=1}
+  else{cx.globalCompositeOperation='source-over';cx.fillStyle=col;cx.globalAlpha=0.5;cx.beginPath();cx.arc(px,py,Math.max(1,xh*0.09)*K,0,6.28);cx.fill();cx.globalAlpha=1}}
+ cx.globalCompositeOperation='source-over';
+ v={c,ss,left:pad*k,top:(pad+mapY(g.base))*k,alpha:1-0.3*nat*R()};if(VC.size>4000)VC.clear();VC.set(key,v);return v}
+function drawGlyph(ctx,g,col,k,seed){const st=S.project.settings,nat=(+st.nat||0)/100,err=(+st.err||0)/100;
+ if((!nat&&!err)||!seed){ctx.drawImage(tint(g,col),0,-g.base*k,g.w*k,g.h*k);return}
+ const v=varGlyph(g,col,k,seed,nat,err);const a0=ctx.globalAlpha;ctx.globalAlpha=a0*v.alpha;ctx.drawImage(v.c,-v.left,-v.top,v.c.width/v.ss,v.c.height/v.ss);ctx.globalAlpha=a0}
+function tint(g,color){const key=g.id+'|'+color;let t=S.tintC.get(key);if(t)return t;const src=S.glyphC.get(g.id);t=document.createElement('canvas');t.width=g.w;t.height=g.h;
+ const x=t.getContext('2d');if(src)x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,g.w,g.h);if(S.tintC.size>3000)S.tintC.clear();S.tintC.set(key,t);return t}
+let paperTile=null;
+function paperPattern(ctx){if(!paperTile){paperTile=document.createElement('canvas');paperTile.width=paperTile.height=256;const c=paperTile.getContext('2d'),id=c.createImageData(256,256),R=rng(99);
+ for(let i=0;i<65536;i++){const v=R()*255|0;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=16}c.putImageData(id,0,0)}return ctx.createPattern(paperTile,'repeat')}
+function dotted(x,a,b,y,col){x.save();x.strokeStyle=col;x.lineWidth=1.4;x.setLineDash([2,3]);x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.stroke();x.restore()}
+function drawPage(ctx,L,i){const st=S.project.settings,{W,H}=L,sz=st.size;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ if(S.templImg)ctx.drawImage(S.templImg,0,0,W,H);else{ctx.fillStyle=st.paper;ctx.fillRect(0,0,W,H);if(st.texture){ctx.fillStyle=paperPattern(ctx);ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(110,80,30,0.16)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(st.paperType!=='Liso'){const gs=st.grid;ctx.save();ctx.strokeStyle=st.gridCol;ctx.globalAlpha=0.55;ctx.lineWidth=1;ctx.beginPath();
+   const oy=st.paperType==='Renglones'?(st.mT+st.lineH*0.75)%st.lineH:0,step=st.paperType==='Renglones'?st.lineH:gs;
+   for(let y=oy;y<H;y+=step){ctx.moveTo(0,Math.round(y)+.5);ctx.lineTo(W,Math.round(y)+.5)}
+   if(st.paperType==='Cuadrícula')for(let x=0;x<W;x+=gs){ctx.moveTo(Math.round(x)+.5,0);ctx.lineTo(Math.round(x)+.5,H)}
+   ctx.stroke();if(st.paperType==='Renglones'){ctx.strokeStyle='#d98a8a';ctx.beginPath();ctx.moveTo(st.mL-14.5,0);ctx.lineTo(st.mL-14.5,H);ctx.stroke()}ctx.restore()}}
+ const sk=Math.tan(st.slant*Math.PI/180),lab=Math.max(9,sz*0.45);
+ for(const it of L.pages[i]){const w=it.adv-st.letterSp;
+  if(it.kind==='g'){const k=L.sc*it.s;ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=st.inkOp;ctx.translate(it.x,it.y+it.dy);ctx.transform(1,0,-sk,1,0,0);ctx.rotate(it.rot);
+   drawGlyph(ctx,it.g,it.recon?st.recon:st.ink,k,it.vs);ctx.restore();if(it.recon)dotted(ctx,it.x,it.x+it.adv,it.y+sz*0.6,st.recon)}
+  else if(it.kind==='missing'){ctx.save();ctx.strokeStyle='#d0241b';ctx.setLineDash([3,2]);ctx.lineWidth=1.2;ctx.strokeRect(it.x,it.y-sz*1.5,w,sz*1.9);ctx.fillStyle='#d0241b';ctx.font=`${sz*1.2}px Georgia,serif`;ctx.textAlign='center';ctx.fillText(it.ch,it.x+w/2,it.y);ctx.restore()}
+  else if(it.kind==='illeg'){ctx.save();ctx.strokeStyle='rgba(90,90,90,.85)';ctx.lineWidth=1.3;ctx.beginPath();for(let t=0;t<=w;t+=2){const yy=it.y-sz*0.5+Math.sin(t/3)*sz*0.25;t?ctx.lineTo(it.x+t,yy):ctx.moveTo(it.x,yy)}ctx.stroke();ctx.fillStyle='#666';ctx.font=`italic ${lab}px sans-serif`;ctx.fillText('[ilegible]',it.x,it.y+lab+2);ctx.restore()}
+  else if(it.kind==='miss'){ctx.save();ctx.strokeStyle='rgba(90,90,90,.85)';ctx.setLineDash([5,4]);ctx.strokeRect(it.x,it.y-sz*1.5,w,sz*1.9);ctx.fillStyle='#666';ctx.font=`italic ${lab}px sans-serif`;ctx.fillText('[faltante]',it.x+3,it.y-sz*0.3);ctx.restore()}}
+ for(const d of decorOf(i))drawDecor(ctx,d);
+ sello(ctx,W,H,i,L.pages.length)}
+function pageSig(L,i){const st=S.project.settings;return hash(JSON.stringify(L.pages[i].map(it=>[it.kind,it.g?it.g.id+':'+it.g.base:it.ch||'',Math.round(it.x),Math.round(it.y),!!it.recon]))+JSON.stringify(st)+JSON.stringify(decorOf(i))+S.project.templateId+S.profile.id+S.profile.name)}
+
+let rT=0;function scheduleRender(){clearTimeout(rT);rT=setTimeout(renderAll,140)}
+function renderAll(){if(!S.project||!S.profile)return;const L=layout();S.layout=L;const box=$('#pages'),n=L.pages.length;
+ while(box.children.length>n)box.lastChild.remove();
+ while(box.children.length<n){const c=document.createElement('div');c.className='pcard';c.innerHTML='<div class="phead"><b class="pn"></b><label><input type="checkbox"> Aprobada (revisada)</label><span class="st"></span></div><canvas></canvas>';
+  c.querySelector('input').onchange=e=>toggleApprove(+c.dataset.i,e.target.checked);const cv=c.querySelector('canvas');hookCanvas(cv);cv.classList.toggle('draw',tool!=='none');box.append(c)}
+ L.pages.forEach((items,i)=>{const card=box.children[i],cv=card.querySelector('canvas');card.dataset.i=i;if(cv.width!==L.W)cv.width=L.W;if(cv.height!==L.H)cv.height=L.H;drawPage(cv.getContext('2d'),L,i);
+  const sig=pageSig(L,i),ok=S.project.approved.includes(sig),miss=items.filter(t=>t.kind==='missing').length;card.querySelector('.pn').textContent=`Página ${i+1} de ${n}`;card.querySelector('input').checked=ok;
+  const st=card.querySelector('.st');st.className='st '+(miss?'bad':ok?'ok':'pend');st.textContent=miss?`${miss} carácter(es) sin glifo (en rojo)`:ok?'Aprobada':'Pendiente de revisión'});
+ applyPZoom();$('#seedInfo').textContent='Semilla de variación: '+S.project.settings.seed;renderQC()}
+function toggleApprove(i,on){const L=S.layout,cur=L.pages.map((_,k)=>pageSig(L,k)),sig=cur[i];let a=S.project.approved.filter(s=>cur.includes(s)&&s!==sig);if(on)a.push(sig);S.project.approved=a;scheduleSave();renderAll()}
+function applyPZoom(){const z=+$('#pz').value/100;document.querySelectorAll('.pcard canvas').forEach(c=>c.style.width=Math.round(c.width*z)+'px')}
+$('#pz').oninput=applyPZoom;
+$('#reseed').onclick=()=>{S.project.settings.seed=(Math.random()*1e6)|0;scheduleSave();renderAll()};
+
+/* ---------- Decoraciones (trazos a mano alzada) ---------- */
+const TOOLS=[['none','Ninguna'],['hl','Resaltador'],['mbox','Recuadro con marcatextos'],['ul','Subrayado'],['ul2','Doble subrayado'],['box','Recuadro'],['circ','Círculo'],['arrow','Flecha'],['strike','Tachado'],['cross','Cancelar'],['star','Estrella'],['check','Palomita'],['pen','Lápiz libre'],['note','Nota'],['erase','Borrador']];
+let tool='none',dDrag=null;
+$('#tools').innerHTML=TOOLS.map(([k,t])=>`<button data-tool="${k}" class="${k==='none'?'on':''}">${t}</button>`).join('');
+$('#tools').onclick=e=>{const k=e.target.dataset.tool;if(!k)return;tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===k));
+ document.querySelectorAll('.pcard canvas').forEach(c=>c.classList.toggle('draw',k!=='none'));if(k==='hl'&&$('#dCol').value==='#f08a3c')$('#dCol').value='#ffd84d';if(k==='mbox'&&$('#dCol').value==='#ffd84d')$('#dCol').value='#f08a3c'};
+const decorOf=i=>(S.project.decor||[]).filter(d=>d.page===i);
+function jit(seed){const R=rng(seed);return a=>(R()*2-1)*a}
+function wline(x,x1,y1,x2,y2,J,amp){const L=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.round(L/18)),nx=-(y2-y1)/(L||1),ny=(x2-x1)/(L||1);
+ x.moveTo(x1+J(amp*0.6),y1+J(amp*0.6));for(let i=1;i<=n;i++){const t=i/n,o=i<n?J(amp):J(amp*0.6);x.lineTo(x1+(x2-x1)*t+nx*o,y1+(y2-y1)*t+ny*o)}}
+function handText(ctx,str,x,y,col,f,seed){const st=S.project.settings,P=S.profile,sc=st.size/xHeight()*f,R=rng(seed);let cx=x;
+ for(const ch of str){if(ch===' '){cx+=st.wordSp*f;continue}const list=P.glyphs[ch];
+  if(!list||!list.length){ctx.save();ctx.fillStyle='#d0241b';ctx.font=`${st.size*f*1.2}px Georgia,serif`;ctx.fillText(ch,cx,y);cx+=st.size*f;ctx.restore();continue}
+  if(cx>x&&ASTA.test(ch))cx+=st.size*f*0.2;
+  const g=list[Math.floor(R()*list.length)];ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=st.inkOp;ctx.translate(cx,y);ctx.rotate((R()*2-1)*st.rot*Math.PI/180);
+  const sj=1+(R()*2-1)*st.scl/100;ctx.translate(0,(R()*2-1)*st.base);drawGlyph(ctx,g,col,sc*sj,1+Math.floor(R()*1e9));ctx.restore();cx+=g.w*sc*sj+st.letterSp*f}return cx-x}
+/* ---------- Trazos a mano: pluma (como las letras) y marcatextos (pasadas translúcidas) ---------- */
+function densify(P,step){const o=[P[0]];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/step));for(let k=1;k<=n;k++)o.push([a+(c-a)*k/n,b+(d-b)*k/n])}return o}
+function tremble(P,R,amp,freq){const p1=R()*6.28,p2=R()*6.28,f1=freq*(0.7+R()*0.6),f2=freq*(2.2+R()*2);let s=0;const o=[];
+ for(let i=0;i<P.length;i++){if(i)s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const a=Math.min(i,P.length-2),dx=P[a+1][0]-P[a][0],dy=P[a+1][1]-P[a][1],L=Math.hypot(dx,dy)||1;
+  const off=amp*(Math.sin(s*f1+p1)*0.75+Math.sin(s*f2+p2)*0.25);o.push([P[i][0]-dy/L*off,P[i][1]+dx/L*off])}return o}
+function offFor(P,pad){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+ x0=Math.floor(x0-pad);y0=Math.floor(y0-pad);const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(x1+pad-x0));c.height=Math.max(2,Math.ceil(y1+pad-y0));const g=c.getContext('2d');g.translate(-x0,-y0);return{c,g,x0,y0}}
+let GRANO=null;function grano(){if(!GRANO){GRANO=document.createElement('canvas');GRANO.width=GRANO.height=64;const g=GRANO.getContext('2d'),id=g.createImageData(64,64),R=rng(5);
+ for(let i=0;i<4096;i++)id.data[i*4+3]=(R()**3)*120|0;g.putImageData(id,0,0)}return GRANO}
+/* Pluma: grosor según presión, entrada más gruesa, salida que se adelgaza, temblor, grano, partes que se transparentan */
+function penStroke(ctx,pts,col,w,seed){if(!pts||pts.length<2)return;const st=S.project.settings,nat=(st.nat==null?60:+st.nat)/100,err=(+st.err||0)/100,R=rng(seed);
+ const P=tremble(densify(pts,1.5),R,0.35+0.9*nat,0.03),o=offFor(P,w*2+6),x=o.g;x.strokeStyle=col;x.lineCap='round';x.lineJoin='round';
+ const q1=R()*6.28,q2=R()*6.28,ent=1.1+0.25*R(),sal=0.35+0.4*R();let s=0;const tot=P.length-1;
+ for(let i=1;i<=tot;i++){s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const t=i/tot;let k=1+0.22*nat*Math.sin(s*0.045+q1)+0.1*nat*Math.sin(s*0.16+q2);
+  if(t<0.05)k*=ent;if(t>0.88)k*=1-(1-sal)*(t-0.88)/0.12;x.lineWidth=Math.max(0.5,w*k);x.beginPath();x.moveTo(P[i-1][0],P[i-1][1]);x.lineTo(P[i][0],P[i][1]);x.stroke()}
+ x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';
+ const A=P[0],B=P[tot],gr=x.createLinearGradient(A[0]-o.x0,A[1]-o.y0,B[0]-o.x0,B[1]-o.y0),fa=0.3*nat*R();R()<0.5?(gr.addColorStop(0,`rgba(0,0,0,${fa})`),gr.addColorStop(1,'rgba(0,0,0,0)')):(gr.addColorStop(0,'rgba(0,0,0,0)'),gr.addColorStop(1,`rgba(0,0,0,${fa})`));
+ x.fillStyle=gr;x.fillRect(0,0,o.c.width,o.c.height);
+ for(let i=0,n=Math.round(s/80*nat*1.6);i<n;i++){const p=P[Math.floor(R()*P.length)],r=w*(1.5+R()*2.5),px=p[0]-o.x0,py=p[1]-o.y0,rg=x.createRadialGradient(px,py,0,px,py,r);
+  rg.addColorStop(0,`rgba(0,0,0,${0.15+R()*0.35})`);rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(px-r,py-r,2*r,2*r)}
+ x.globalAlpha=0.5+0.5*nat;x.fillStyle=x.createPattern(grano(),'repeat');x.fillRect(0,0,o.c.width,o.c.height);x.globalAlpha=1;
+ if(R()<err*0.35&&s>40){const p=P[Math.floor(tot*(0.2+R()*0.6))];x.fillStyle='rgba(0,0,0,0.9)';x.beginPath();x.arc(p[0]-o.x0,p[1]-o.y0,w*0.8,0,6.28);x.fill()}
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=0.93;ctx.drawImage(o.c,o.x0,o.y0);ctx.restore()}
+/* Marcatextos: cada pasada es una franja translúcida pareja (sin borde oscuro), con vetas de punta gastada y tinta acumulada en los extremos.
+   Las pasadas se componen por multiplicación: donde una se encima a otra, se nota que se pintó dos veces. */
+function markerPass(ctx,pts,col,w,seed,alpha){const R=rng(seed),P=tremble(densify(pts,2),R,0.6+R()*0.8,0.018),o=offFor(P,w+6),x=o.g;
+ x.filter='blur(0.5px)';x.strokeStyle=col;x.lineCap='butt';x.lineJoin='round';x.lineWidth=w*(0.94+R()*0.1);x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+ x.fillStyle=col;for(const[e,f]of[[P[0],P[1]],[P[P.length-1],P[P.length-2]]]){const an=Math.atan2(f[1]-e[1],f[0]-e[0]);x.save();x.translate(e[0],e[1]);x.rotate(an);x.beginPath();x.ellipse(0,0,w*0.18,w*0.5,0,0,6.28);x.fill();x.restore()}
+ x.filter='none';x.globalCompositeOperation='destination-out';
+ for(let k=0,n=2+Math.floor(R()*3);k<n;k++){const off=(R()*2-1)*w*0.38;x.globalAlpha=0.1+R()*0.18;x.lineWidth=0.6+R()*1.2;x.strokeStyle='#000';x.beginPath();
+  const a0=Math.floor(R()*P.length*0.3),a1=Math.floor(P.length*(0.6+R()*0.4));for(let i=a0;i<a1-1;i++){const dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],L=Math.hypot(dx,dy)||1,px=P[i][0]-dy/L*off,py=P[i][1]+dx/L*off;i===a0?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()}
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=alpha;ctx.drawImage(o.c,o.x0,o.y0);
+ ctx.globalAlpha=alpha*0.28;ctx.fillStyle=col;for(const e of[P[0],P[P.length-1]]){ctx.beginPath();ctx.ellipse(e[0],e[1],w*0.22,w*0.42,0,0,6.28);ctx.fill()}ctx.restore()}
+function drawDecor(x,d){const sd=parseInt(hash(d.id),36),R=rng(sd),J=a=>(R()*2-1)*a,{x1,y1,x2,y2}=d,col=d.col,w=d.w||2;let n=0;const S2=()=>sd+(++n)*7919;
+ const l=Math.min(x1,x2),r=Math.max(x1,x2),t=Math.min(y1,y2),b=Math.max(y1,y2),pen=(P)=>penStroke(x,P,col,w,S2());
+ switch(d.t){
+  case 'hl':{const h=Math.max(8,b-t),wm=Math.min(Math.max(10,w*4),h+2),np=Math.max(1,Math.ceil((h-wm)/(wm*0.72))+1);
+   for(let i=0;i<np;i++){const yc=np===1?(t+b)/2:t+wm/2+i*(h-wm)/(np-1)+J(1.5);markerPass(x,[[l+J(5),yc+J(1.5)],[r+J(6),yc+J(2.5)]],col,wm,S2(),0.5)}
+   if(R()<0.35){const yc=(t+b)/2+J(h*0.3),a0=l+(r-l)*R()*0.5;markerPass(x,[[a0,yc],[a0+(r-l)*(0.25+R()*0.35),yc+J(2)]],col,wm*0.9,S2(),0.42)}break}
+  case 'mbox':{const wm=Math.max(6,w*2),o=wm*0.55;
+   markerPass(x,[[l-o+J(3),t+J(2)],[r+o+J(3),t+J(3)]],col,wm,S2(),0.55);markerPass(x,[[r+J(2),t-o+J(3)],[r+J(3),b+o+J(3)]],col,wm,S2(),0.55);
+   markerPass(x,[[r+o+J(3),b+J(2)],[l-o+J(3),b+J(3)]],col,wm,S2(),0.55);markerPass(x,[[l+J(2),b+o+J(3)],[l+J(3),t-o+J(3)]],col,wm,S2(),0.55);break}
+  case 'ul':pen([[l+J(2),y2+J(1)],[r+J(4),y2+J(3)]]);break;
+  case 'ul2':pen([[l+J(2),y2+J(1)],[r+J(4),y2+J(2)]]);pen([[l+J(5),y2+w*2.6+5+J(1.5)],[r+J(5),y2+w*2.6+5+J(2.5)]]);break;
+  case 'strike':pen([[l,(t+b)/2+J(2)],[r,(t+b)/2+J(3)]]);break;
+  case 'cross':pen([[l,t],[r,b]]);pen([[l,b],[r,t]]);break;
+  case 'box':{const o=4+R()*4;pen([[l-o,t+J(1.5)],[r+o*0.6,t+J(2)]]);pen([[r+J(1.5),t-o*0.6],[r+J(2),b+o]]);pen([[r+o*0.5,b+J(1.5)],[l-o*0.8,b+J(2)]]);pen([[l+J(1.5),b+o*0.7],[l+J(2),t-o]]);break}
+  case 'circ':{const cx=(l+r)/2,cy=(t+b)/2,rx=(r-l)/2+Math.min(6,(r-l)/4+1),ry=(b-t)/2+Math.min(6,(b-t)/4+1),s0=R()*6.28,P=[];
+   for(let k=0,N=Math.max(24,Math.round((rx+ry)*0.8));k<=N*1.12;k++){const an=s0+k/N*6.28,f=1+J(0.025)+0.05*(k/N);P.push([cx+Math.cos(an)*rx*f,cy+Math.sin(an)*ry*f])}pen(P);break}
+  case 'arrow':{pen([[x1,y1],[x2,y2]]);const an=Math.atan2(y2-y1,x2-x1),hs=9+w*3;for(const s of [-1,1])pen([[x2+J(1),y2+J(1)],[x2-Math.cos(an+s*(0.42+J(0.08)))*hs*(0.85+R()*0.3),y2-Math.sin(an+s*(0.42+J(0.08)))*hs*(0.85+R()*0.3)]]);break}
+  case 'star':{const cx=(l+r)/2,cy=(t+b)/2,Rr=Math.max(8,Math.max(r-l,b-t)/2),P=[];for(let k=0;k<=5;k++){const an=-Math.PI/2+k*4*Math.PI/5;P.push([cx+Math.cos(an)*Rr+J(Rr*0.07),cy+Math.sin(an)*Rr+J(Rr*0.07)])}P.push([P[1][0]*0.25+P[0][0]*0.75,P[1][1]*0.25+P[0][1]*0.75]);pen(P);break}
+  case 'check':{const cw=Math.max(14,r-l),ch=Math.max(14,b-t);pen([[l,t+ch*0.55],[l+cw*0.35+J(2),b],[r+J(2),t]]);break}
+  case 'pen':pen(d.pts||[]);break;
+  case 'note':handText(x,d.text||'',x1,y1,col,d.f||0.8,sd);break}}
+function decorBBox(d){if(d.t==='pen'){const xs=d.pts.map(p=>p[0]),ys=d.pts.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+ if(d.t==='note'){const st=S.project.settings,f=d.f||0.8;return[d.x1,d.y1-st.size*f*2,d.x1+(d.text||'').length*st.size*f*1.1,d.y1+st.size*f]}
+ return[Math.min(d.x1,d.x2),Math.min(d.y1,d.y2),Math.max(d.x1,d.x2),Math.max(d.y1,d.y2)]}
+function cvPt(c,e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+function hookCanvas(c){c.onpointerdown=e=>{if(tool==='none')return;const i=+c.closest('.pcard').dataset.i,[px,py]=cvPt(c,e);
+  if(tool==='erase'){const list=decorOf(i).reverse();const hit=list.find(d=>{const[a,b,cc,dd]=decorBBox(d);return px>=a-12&&px<=cc+12&&py>=b-12&&py<=dd+12});if(hit){S.project.decor=S.project.decor.filter(d=>d!==hit);scheduleSave();renderAll()}return}
+  if(tool==='note'){const text=prompt('Texto de la nota (se escribe con la caligrafía del perfil):');if(!text)return;const f=prompt('Tamaño relativo de la nota (0.4 – 2):','0.8');
+   S.project.decor.push({id:uid(),page:i,t:'note',x1:px,y1:py,text,f:clamp(+f||0.8,0.3,3),col:$('#dCol').value});scheduleSave();renderAll();return}
+  dDrag={id:uid(),page:i,t:tool,x1:px,y1:py,x2:px,y2:py,pts:tool==='pen'?[[px,py]]:undefined,col:$('#dCol').value,w:+$('#dW').value};c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!dDrag)return;const[px,py]=cvPt(c,e);dDrag.x2=px;dDrag.y2=py;if(dDrag.pts)dDrag.pts.push([Math.round(px),Math.round(py)]);const x=c.getContext('2d');drawPage(x,S.layout,dDrag.page);drawDecor(x,dDrag)};
+ c.onpointerup=()=>{if(!dDrag)return;const d=dDrag;dDrag=null;if(d.t!=='pen'&&Math.hypot(d.x2-d.x1,d.y2-d.y1)<4&&!['star','check'].includes(d.t)){renderAll();return}
+  if(['star','check'].includes(d.t)&&Math.hypot(d.x2-d.x1,d.y2-d.y1)<4){d.x1-=14;d.y1-=14;d.x2+=14;d.y2+=14}
+  S.project.decor.push(d);scheduleSave();renderAll()}}
+$('#dUndo').onclick=()=>{if(S.project.decor.length){S.project.decor.pop();scheduleSave();renderAll()}};
+$('#dClear').onclick=()=>{const n=prompt(`¿De qué página quieres borrar todas las decoraciones? (1–${S.layout.pages.length})`);const i=(+n)-1;if(!(i>=0))return;
+ const k=decorOf(i).length;if(!k){toast('Esa página no tiene decoraciones.');return}if(!confirm(`Se borrarán ${k} decoración(es) de la página ${i+1}. ¿Continuar?`))return;S.project.decor=S.project.decor.filter(d=>d.page!==i);scheduleSave();renderAll()};
+
+/* ---------- Editor ---------- */
+$('#txt').oninput=()=>{S.project.text=$('#txt').value;scheduleSave();scheduleRender()};
+function insertText(str){const ta=$('#txt');ta.focus();if(!document.execCommand('insertText',false,str)){ta.setRangeText(str,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}}
+document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>insertText(b.dataset.mk));
+$('[data-wrap]').onclick=()=>{const ta=$('#txt'),sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);insertText(`[RECONSTRUCCIÓN PROBABLE: ${sel||'texto deducido'}]`)};
+$('#txtFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)insertText((await readFile(f,true)).replace(/\r/g,''))};
+function buildSettings(){const st=S.project.settings,box=$('#settings'),mas=$('#settingsMas');box.innerHTML='';mas.innerHTML='';
+ for(const [k,label,type,a,b,step] of SPEC){const row=document.createElement('label');row.className='set';let inp;
+  if(type==='select'){inp=document.createElement('select');a.forEach(o=>inp.add(new Option(o,o)));inp.value=st[k]}
+  else{inp=document.createElement('input');inp.type=type==='check'?'checkbox':type;if(type==='check')inp.checked=!!st[k];else{if(type==='range'){inp.min=a;inp.max=b;inp.step=step}inp.value=st[k]}}
+  const out=document.createElement('output');if(type==='range')out.textContent=st[k];
+  if(k==='page')out.textContent=S.templImg?'(plantilla)':'';
+  const sp=document.createElement('span');sp.textContent=label;row.append(sp,inp,out);
+  inp.oninput=inp.onchange=()=>{st[k]=type==='check'?inp.checked:type==='range'?+inp.value:inp.value;if(type==='range')out.textContent=inp.value;scheduleSave();scheduleRender()};(BASICOS.includes(k)?box:mas).append(row)}}
+
+/* ---------- Control de calidad y exportación ---------- */
+function renderQC(){const L=S.layout;if(!L)return;const iss=L.iss,n=L.pages.length,cur=L.pages.map((_,i)=>pageSig(L,i)),ap=cur.filter(s=>S.project.approved.includes(s)).length;
+ const miss=[...iss.missing.entries()];
+ $('#qc').innerHTML=`<table class="qc">
+ <tr><th>Páginas</th><td>${n} · aprobadas: <b>${ap}/${n}</b></td></tr>
+ <tr><th>Caracteres sin glifo</th><td>${miss.length?miss.map(([c,k])=>`<span class="cc no">${esc(c===' '?'␠':c)}</span>×${k}`).join(' ')+'<br><span class="muted">Se dibujan en rojo. Enséñaselos en «Mi letra» o corrige el texto; no se sustituyen automáticamente.</span>':'<span style="color:var(--ok)">Ninguno</span>'}</td></tr>
+ <tr><th>Palabras que exceden el margen</th><td>${iss.overflow||'Ninguna'}</td></tr>
+ <tr><th>Marcas documentales</th><td>Ilegibles: ${iss.illeg} · Fragmentos faltantes: ${iss.miss} · Caracteres reconstruidos: ${iss.recon}</td></tr>
+ <tr><th>Fondo</th><td>${S.template?'Plantilla «'+esc(S.template.name)+'» ('+S.template.w+'×'+S.template.h+' px)':'Papel generado, '+esc(S.project.settings.page)}</td></tr>
+ <tr><th>Perfil</th><td>«${esc(S.profile.name)}» · ${Object.values(S.profile.glyphs).reduce((a,v)=>a+v.length,0)} glifos · ${S.profile.samples.length} muestra(s) original(es)</td></tr></table>
+ <p class="hint">Revisa y aprueba cada hoja en «Escribir». Cualquier cambio en el texto o los ajustes de una página anula su aprobación.</p>`}
+function approvedIdx(){const L=S.layout;return L.pages.map((_,i)=>i).filter(i=>S.project.approved.includes(pageSig(L,i)))}
+function pageCanvas(i){const L=S.layout,c=document.createElement('canvas');c.width=L.W;c.height=L.H;drawPage(c.getContext('2d'),L,i);return c}
+function needApproved(){renderAll();const idx=approvedIdx();if(!idx.length){alert('No hay páginas aprobadas. Revisa cada página en «Editor y vista previa» y marca «Aprobada» las que quieras exportar.');return null}
+ const bad=idx.filter(i=>S.layout.pages[i].some(t=>t.kind==='missing'));if(bad.length&&!confirm(`Las páginas ${bad.map(i=>i+1).join(', ')} tienen caracteres sin glifo (en rojo). ¿Exportar de todos modos?`))return null;return idx}
+async function exportImages(fmt){const idx=needApproved();if(!idx)return;const base=safeName(S.project.name);
+ for(const i of idx){const blob=await new Promise(r=>pageCanvas(i).toBlob(r,fmt==='png'?'image/png':'image/jpeg',0.93));download(`${base} - reconstruccion - pag ${i+1}.${fmt}`,blob);await sleep(300)}toast(`${idx.length} página(s) exportada(s).`)}
+$('#exPNG').onclick=()=>exportImages('png');$('#exJPG').onclick=()=>exportImages('jpg');
+$('#exPDF').onclick=()=>{if(!window.jspdf){alert('No se pudo cargar la librería de PDF (necesita internet). Exporta en PNG o JPG.');return}const idx=needApproved();if(!idx)return;
+ const L=S.layout,o=L.W>L.H?'l':'p',doc=new window.jspdf.jsPDF({orientation:o,unit:'px',format:[L.W,L.H],hotfixes:['px_scaling'],compress:true});
+ idx.forEach((i,k)=>{if(k)doc.addPage([L.W,L.H],o);doc.addImage(pageCanvas(i).toDataURL('image/jpeg',0.92),'JPEG',0,0,L.W,L.H)});
+ doc.setProperties({title:S.project.name+' (reconstrucción)',subject:'Reproducción / reconstrucción digital — no es un documento original',creator:'Taller de Reconstrucción Caligráfica',keywords:'reconstruccion, reproduccion, copia'});
+ doc.save(`${safeName(S.project.name)} - reconstruccion.pdf`)};
+$('#exTXT').onclick=()=>{renderAll();const L=S.layout,t=S.project.text,iss=L.iss;
+ const reading=t.replace(/\[RECONSTRUCCI[OÓ]N(?: PROBABLE)?\s*:\s*([^\]]*)\]/gi,'⟨$1⟩').replace(/\[ILEGIBLE\]/gi,'[…]').replace(/\[(FRAGMENTO )?FALTANTE\]/gi,'[—]');
+ const out=`TRANSCRIPCIÓN Y REGISTRO DE RECONSTRUCCIÓN
+Proyecto: ${S.project.name}
+Perfil caligráfico: ${S.profile.name}
+Fecha de exportación: ${today()}
+Fondo: ${S.template?'plantilla «'+S.template.name+'»':'papel generado'}
+
+CONVENCIONES
+[ILEGIBLE] — contenido que no puede determinarse.
+[FRAGMENTO FALTANTE] — información insuficiente para restaurar.
+[RECONSTRUCCIÓN PROBABLE: texto] — hipótesis fundamentada, no confirmada.
+
+RESUMEN
+Páginas: ${L.pages.length} · Ilegibles: ${iss.illeg} · Faltantes: ${iss.miss} · Caracteres reconstruidos: ${iss.recon}
+Caracteres sin glifo en el catálogo: ${[...iss.missing.keys()].join(' ')||'ninguno'}
+
+NOTAS DEL PERFIL
+${S.profile.notes||'(sin notas)'}
+
+=== TRANSCRIPCIÓN DIPLOMÁTICA (con marcas) ===
+${t}
+
+=== VERSIÓN DE LECTURA (las reconstrucciones van entre ⟨ ⟩; […] ilegible; [—] faltante) ===
+${reading}
+`;download(`${safeName(S.project.name)} - transcripcion e informe.txt`,new Blob([out],{type:'text/plain;charset=utf-8'}))};
+
+/* ---------- Versiones ---------- */
+function renderVersions(){const v=S.project.versions||[];$('#versions').innerHTML=v.length?v.slice().reverse().map(x=>`<li><b>${esc(x.note||'Sin nota')}</b><span class="muted">${esc(x.t)}</span><button data-r="${x.id}">Restaurar</button><button data-d="${x.id}">Eliminar</button></li>`).join(''):'<li class="muted">Aún no hay versiones guardadas.</li>'}
+function snapshot(note){const p=S.project;p.versions=p.versions||[];p.versions.push({id:uid(),t:new Date().toLocaleString(),note,text:p.text,settings:structuredClone(p.settings),decor:structuredClone(p.decor||[]),profileId:p.profileId,templateId:p.templateId});if(p.versions.length>60)p.versions.shift()}
+$('#verSave').onclick=()=>{snapshot($('#verNote').value.trim());$('#verNote').value='';scheduleSave();renderVersions();toast('Versión guardada.')};
+$('#versions').onclick=async e=>{const r=e.target.dataset.r,d=e.target.dataset.d,p=S.project;
+ if(d){p.versions=p.versions.filter(v=>v.id!==d);scheduleSave();renderVersions()}
+ if(r){const v=p.versions.find(x=>x.id===r);if(!v)return;snapshot('Automática: antes de restaurar');p.text=v.text;p.settings={...DEF,...structuredClone(v.settings)};p.decor=structuredClone(v.decor||[]);$('#txt').value=p.text;
+  if(v.profileId!==S.profile.id){const pr=await DB.get('profiles',v.profileId);if(pr){await saveNow();p.profileId=pr.id;await loadProfile(pr)}}
+  await setTemplate(v.templateId);buildSettings();await refreshLists();renderVersions();scheduleSave();renderAll();toast('Versión restaurada (la anterior quedó guardada en el historial).')}};
+
+/* ---------- Proyectos ---------- */
+async function refreshLists(){const pj=await DB.all('projects'),pf=await DB.all('profiles'),tp=await DB.all('templates');
+ $('#projSel').innerHTML=pj.map(p=>`<option value="${p.id}">${esc(p.id===S.project.id?S.project.name:p.name)}</option>`).join('');$('#projSel').value=S.project.id;
+ $('#profSel').innerHTML=pf.map(p=>`<option value="${p.id}">${esc(p.id===S.profile.id?S.profile.name:p.name)}</option>`).join('');$('#profSel').value=S.profile.id;
+ $('#tplSel').innerHTML='<option value="">(Papel generado)</option>'+tp.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('#tplSel').value=S.project.templateId||''}
+async function openProject(id){const p=await DB.get('projects',id);if(!p)return;p.settings={...DEF,...p.settings};p.versions=p.versions||[];p.approved=p.approved||[];p.decor=p.decor||[];S.project=p;try{localStorage.setItem('trc-last',id)}catch(e){}
+ let prof=p.profileId&&await DB.get('profiles',p.profileId);if(!prof){prof=(await DB.all('profiles'))[0]||mkProfile('Mi caligrafía');await DB.put('profiles',prof);p.profileId=prof.id}
+ await loadProfile(prof);await setTemplate(p.templateId);$('#txt').value=p.text;$('#projName').value=p.name;buildSettings();await refreshLists();renderVersions();renderAll()}
+$('#projSel').onchange=async()=>{await saveNow();await openProject($('#projSel').value)};
+$('#projName').oninput=()=>{S.project.name=$('#projName').value||'Sin nombre';const o=$('#projSel').selectedOptions[0];if(o)o.textContent=S.project.name;scheduleSave()};
+$('#projNew').onclick=async()=>{const n=prompt('Nombre del nuevo proyecto:','Nuevo proyecto');if(!n)return;await saveNow();const p=mkProject(n,S.profile.id);await DB.put('projects',p);await openProject(p.id)};
+$('#projDel').onclick=async()=>{const all=await DB.all('projects');if(all.length<2){alert('Debe existir al menos un proyecto.');return}
+ if(!confirm(`¿Eliminar definitivamente el proyecto «${S.project.name}» y su historial? El perfil y las plantillas se conservan.`))return;await DB.del('projects',S.project.id);await openProject(all.find(p=>p.id!==S.project.id).id)};
+$('#projExp').onclick=async()=>{await saveNow();download(`${safeName(S.project.name)} - proyecto.json`,new Blob([JSON.stringify({format:'taller-caligrafico-proyecto',version:1,exported:today(),project:S.project,profile:S.profile,template:S.template})],{type:'application/json'}))};
+$('#projImpB').onclick=()=>$('#projImp').click();
+$('#projImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await readFile(f,true));if(j.format!=='taller-caligrafico-proyecto'||!j.project)throw new Error('no es un proyecto de este taller');
+ await saveNow();if(j.profile)await DB.put('profiles',j.profile);if(j.template)await DB.put('templates',j.template);await DB.put('projects',j.project);await openProject(j.project.id);toast('Proyecto importado.')}catch(err){alert('No se pudo importar: '+err.message)}};
+window.addEventListener('beforeunload',()=>{if(svP||svF)saveNow()});
+
+/* ---------- Inicio ---------- */
+(async()=>{await DB.open();let list=await DB.all('projects'),last=null;try{last=localStorage.getItem('trc-last')}catch(e){}
+ if(!list.length){const prof=mkProfile('Mi caligrafía');await DB.put('profiles',prof);const p=mkProject('Primer proyecto',prof.id);p.text=SAMPLE_TEXT;await DB.put('projects',p);list=[p]}
+ await openProject(list.some(p=>p.id===last)?last:list[0].id)})();
+
+/* ---------- Sello «Documento no oficial»: abajo de cada hoja, sin tapar el texto, siempre ---------- */
+function selloAlto(H){return Math.round(Math.max(64,H*0.045))}
+function sello(ctx,W,H,i,n){const u=Math.max(W,H)/1754,f1=Math.round(15*u+4),f2=Math.round(12*u+3),y2=H-Math.round(26*u+8),y1=y2-f2-Math.round(6*u+2);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+ const t1='DOCUMENTO NO OFICIAL · Reproducción digital, no es un original',t2=`Perfil «${S.profile.name}» · ${today()} · hoja ${i+1} de ${n}`;
+ ctx.font=`700 ${f1}px system-ui,"Segoe UI",sans-serif`;const w1=ctx.measureText(t1).width;ctx.font=`${f2}px system-ui,"Segoe UI",sans-serif`;const w2=ctx.measureText(t2).width;
+ const bw=Math.max(w1,w2)+f1*2,bh=f1+f2+Math.round(18*u+6),bx=W/2-bw/2,by=y1-f1-Math.round(7*u+2);
+ ctx.fillStyle='rgba(255,255,255,.82)';ctx.strokeStyle='rgba(126,23,53,.55)';ctx.lineWidth=Math.max(1,1.2*u);
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,bh/2);else ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#7E1735';ctx.font=`700 ${f1}px system-ui,"Segoe UI",sans-serif`;ctx.fillText(t1,W/2,y1);
+ ctx.fillStyle='rgba(60,40,70,.85)';ctx.font=`${f2}px system-ui,"Segoe UI",sans-serif`;ctx.fillText(t2,W/2,y2);ctx.restore()}
+
+/* ---------- Lo que necesita Lorena: los pasos grandes, el resumen de su letra y aprobar todo de un jalón ---------- */
+const BASICOS=['paperType','size','ink','nat','page'];
+function resumenLetra(){const P=S.profile;if(!P)return;const ks=Object.keys(P.glyphs||{}).filter(k=>P.glyphs[k].length);
+ $('#rLetras').textContent=ks.length;$('#rMuestras').textContent=(P.samples||[]).length;
+ const faltan=[...'abcdefghijklmnñopqrstuvwxyzáéíóú0123456789'].filter(c=>!ks.includes(c));
+ const fal=$('#rFaltan');fal.innerHTML='';
+ if(!ks.length){fal.textContent='Todavía no tiene letras. Carga tu letra guardada o enséñale letras desde una foto.';return}
+ if(!faltan.length){fal.textContent='Ya tiene todas las minúsculas, acentos y números.';return}
+ fal.append('Le faltan (salen en rojo al escribir): ');for(const c of faltan){const sp=document.createElement('span');sp.className='cc';sp.textContent=c;fal.append(sp)}}
+const _renderCatalog=renderCatalog;renderCatalog=function(){_renderCatalog();resumenLetra()};
+document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.abre).click());
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const n=document.querySelector(`nav button[data-tab="${b.dataset.ir}"]`);n.click();window.scrollTo({top:0})});
+$('#apTodas').onclick=()=>{renderAll();const L=S.layout;if(!L||!L.pages.length)return;S.project.approved=L.pages.map((_,k)=>pageSig(L,k));scheduleSave();renderAll();$('#exPDF').click()};
+</script>
+</body>
+</html>

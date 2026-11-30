@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>La moto, explicada</title>
+<style>html,body{margin:0;background:#170A26;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+/* LA MOTO, EXPLICADA PARA PENDEJOS (CON AMOR) — video didáctico para Carlos.
+   Todo se dibuja con código (Carlos lo autorizó para este video). La línea de tiempo sale de
+   guion.json + voz/duraciones.json: cada renglón dura lo que dura su voz.
+   node herramientas/video/armar.mjs cursos/moto/index.html <salida.mp4> */
+const W = 1280, H = 720, cv = document.getElementById('c'), x = cv.getContext('2d');
+const C = { fondo: '#170A26', fondo2: '#26113D', morado: '#AC27FF', lila: '#C77DFF', vino: '#7E1735', hueso: '#F3EEF5', gris: '#9B93A6',
+  amarillo: '#FFC94D', verde: '#46D18C', rojo: '#FF4D5E', azul: '#4DB3FF', naranja: '#FF9A3D', llanta: '#1B1622', metal: '#C9C3D1', piel: '#E8B48A' };
+const LETRA = '"Carlito","Liberation Sans",Arial,sans-serif';
+const ease = (p) => p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+
+/* ───────── línea de tiempo ───────── */
+let G, LIN = [], ESC = [], DUR = 0, CHOQUES = [];
+const TITULOS = { intro: 'La moto', arma1: 'Paso 1 · el cuadro', choque1: 'Prueba de manejo', manubrio: 'Paso 2 · manubrio', choque2: 'Prueba de manejo 2',
+  frenos: 'Paso 3 · frenos', suspension: 'Paso 4 · suspensión', motor: 'Paso 5 · el motor', ciclo: 'Los 4 tiempos', dostiempos: 'Dos tiempos y cilindrada',
+  alimentacion: 'Gasolina', transmision: 'Transmisión', electrico: 'Lo eléctrico', patita: 'La patita', controles: 'Los controles', cambios: 'Los cambios',
+  botones: 'Los botones', automatica: 'La automática', abs: 'Frenos ABS', tipos: 'Tipos de moto', historia: 'Historia', equipo: 'El equipo',
+  m_revisar: 'Estándar · revisión', m_subir: 'Estándar · subirse', m_neutral: 'Estándar · neutral', m_llave: 'Estándar · la llave', m_prender: 'Estándar · encender',
+  m_patada: 'Estándar · de patada', m_salir: 'Estándar · arrancar', m_salir2: 'Estándar · arrancar', m_cambios: 'Estándar · cambios', m_curva: 'Estándar · curvas',
+  m_frenar: 'Estándar · frenar', m_emergencia: 'Estándar · emergencia', m_apagar: 'Estándar · estacionar', a_prender: 'Automática · encender',
+  a_salir: 'Automática · manejar', leyes: 'Reglas de tránsito', cierre: 'Listo' };
+async function cargar(){
+  G = await (await fetch('guion.json')).json();
+  let d = {}; try { d = await (await fetch('voz/duraciones.json?' + Date.now())).json(); } catch(e) {}
+  let t = 1.0, prev = null;
+  for(const l of G.lineas){
+    if(prev && prev !== l.esc) t += 0.7;
+    const dur = d[l.id] || Math.max(1.6, l.txt.split(/\s+/).length / 2.8);
+    LIN.push({ ...l, t0: t, dur }); t += dur + 0.35;
+    if(prev !== l.esc) ESC.push({ esc: l.esc, t0: LIN[LIN.length - 1].t0, lineas: [] });
+    ESC[ESC.length - 1].lineas.push(LIN[LIN.length - 1]);
+    prev = l.esc;
+  }
+  for(let i = 0; i < ESC.length; i++) ESC[i].t1 = i + 1 < ESC.length ? ESC[i + 1].t0 : t;
+  DUR = t + 2.5;
+  CHOQUES = [ESC.find(e => e.esc === 'manubrio').t0, ESC.find(e => e.esc === 'frenos').t0];
+  const sonidos = LIN.map(l => ['voz/' + l.id + '.mp3', l.t0, 1, 'voz']);
+  CHOQUES.forEach(tc => sonidos.push(['../../herramientas/video/efectos/golpe.wav', tc, 0.9, 'fx']));
+  ESC.forEach((e, i) => { if(i) sonidos.push(['../../herramientas/video/efectos/whoosh.wav', e.t0 - 0.25, 0.25, 'fx']); });
+  const ap = ESC.find(e => e.esc === 'm_salir2'); if(ap) sonidos.push(['../../herramientas/video/efectos/golpe.wav', ap.lineas[0].t0 + ap.lineas[0].dur * 0.55, 0.35, 'fx']);
+  window.VIDEO = { w: W, h: H, fps: 24, dur: DUR, sonidos };
+}
+
+/* ───────── utilidades de dibujo ───────── */
+function rr(X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function T(s, X, Y, o = {}){ x.font = `${o.peso || 700} ${o.tam || 28}px ${LETRA}`; x.fillStyle = o.color || C.hueso; x.textAlign = o.al || 'left'; x.textBaseline = o.base || 'alphabetic'; x.globalAlpha = o.a ?? 1; x.fillText(s, X, Y); x.globalAlpha = 1; }
+function envolver(s, ancho, tam, peso = 700){ x.font = `${peso} ${tam}px ${LETRA}`; const pal = s.split(' '), out = []; let r = '';
+  for(const p of pal){ const k = r ? r + ' ' + p : p; if(x.measureText(k).width > ancho && r){ out.push(r); r = p; } else r = k; } if(r) out.push(r); return out; }
+function flecha(x1, y1, x2, y2, color = C.amarillo, g = 4){ x.strokeStyle = color; x.fillStyle = color; x.lineWidth = g; x.lineCap = 'round'; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1), s = 6 + g * 2; x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - s * Math.cos(a - .45), y2 - s * Math.sin(a - .45)); x.lineTo(x2 - s * Math.cos(a + .45), y2 - s * Math.sin(a + .45)); x.closePath(); x.fill(); }
+/* etiqueta con flecha hacia una pieza; a = aparición 0..1 */
+function etiqueta(s, X, Y, tx, ty, a = 1, color = C.amarillo){ if(a <= 0) return; x.globalAlpha = a; flecha(X, Y, lerp(X, tx, ease(a)), lerp(Y, ty, ease(a)), color, 3);
+  x.font = `700 26px ${LETRA}`; const w = x.measureText(s).width + 24; rr(X - w / 2, Y - 22, w, 40, 12); x.fillStyle = color; x.fill(); T(s, X, Y + 7, { al: 'center', tam: 26, color: C.fondo, a }); x.globalAlpha = 1; }
+function chip(s, X, Y, color = C.morado, tam = 26, a = 1){ x.globalAlpha = a; x.font = `700 ${tam}px ${LETRA}`; const w = x.measureText(s).width + tam; rr(X - w / 2, Y - tam * .85, w, tam * 1.6, tam * .5); x.fillStyle = color; x.fill(); x.globalAlpha = 1; T(s, X, Y + tam * .3, { al: 'center', tam, a }); }
+function tarjeta(X, Y, w, h, color = '#2E1748', borde = C.morado){ rr(X, Y, w, h, 22); x.fillStyle = color; x.fill(); x.strokeStyle = borde; x.lineWidth = 3; x.stroke(); }
+function palomita(X, Y, r, color = C.fondo){ x.strokeStyle = color; x.lineWidth = r * .28; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(X - r * .5, Y); x.lineTo(X - r * .12, Y + r * .4); x.lineTo(X + r * .55, Y - r * .45); x.stroke(); }
+function tache(X, Y, r, color = C.fondo){ x.strokeStyle = color; x.lineWidth = r * .28; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - r * .45, Y - r * .45); x.lineTo(X + r * .45, Y + r * .45); x.moveTo(X + r * .45, Y - r * .45); x.lineTo(X - r * .45, Y + r * .45); x.stroke(); }
+function corazon(X, Y, r, color = C.rojo){ x.fillStyle = color; x.beginPath(); x.moveTo(X, Y + r * .9); x.bezierCurveTo(X - r * 1.6, Y - r * .2, X - r * .6, Y - r * 1.3, X, Y - r * .4); x.bezierCurveTo(X + r * .6, Y - r * 1.3, X + r * 1.6, Y - r * .2, X, Y + r * .9); x.fill(); }
+function estrellas(X, Y, t, n = 5, r = 40){ for(let i = 0; i < n; i++){ const a = t * 3 + i * Math.PI * 2 / n; const sx = X + Math.cos(a) * r, sy = Y + Math.sin(a) * r * .4; estrella(sx, sy, 9, C.amarillo); } }
+function estrella(X, Y, r, color){ x.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; x.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } x.closePath(); x.fillStyle = color; x.fill(); }
+function pum(X, Y, p, texto = '¡PUM!'){ if(p <= 0 || p >= 1) return; const s = ease(clamp(p * 3)) * (1 - clamp((p - .75) * 4)); x.save(); x.translate(X, Y); x.scale(s, s); x.rotate(-.12);
+  x.beginPath(); for(let i = 0; i < 24; i++){ const a = i * Math.PI / 12, q = i % 2 ? 70 : 120; x.lineTo(Math.cos(a) * q * 1.3, Math.sin(a) * q * .8); } x.closePath(); x.fillStyle = C.amarillo; x.fill(); x.strokeStyle = C.rojo; x.lineWidth = 6; x.stroke();
+  T(texto, 0, 18, { al: 'center', tam: 58, color: C.vino, peso: 900 }); x.restore(); }
+
+/* ───────── el piso, la casa ───────── */
+function piso(Y = 560, mov = 0){ x.fillStyle = '#2A1840'; x.fillRect(0, Y, W, H - Y); x.strokeStyle = '#4A2D6B'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, Y); x.lineTo(W, Y); x.stroke();
+  x.strokeStyle = 'rgba(255,201,77,.5)'; x.lineWidth = 6; x.setLineDash([50, 40]); x.lineDashOffset = mov; x.beginPath(); x.moveTo(0, Y + 40); x.lineTo(W, Y + 40); x.stroke(); x.setLineDash([]); }
+function casa(X, Y, golpe = 0){ x.save(); x.translate(X, Y); if(golpe) x.rotate(Math.sin(golpe * 40) * .02 * (1 - golpe));
+  x.fillStyle = '#D9B98C'; x.fillRect(-120, -220, 240, 220); x.fillStyle = C.vino; x.beginPath(); x.moveTo(-145, -215); x.lineTo(0, -320); x.lineTo(145, -215); x.closePath(); x.fill();
+  x.fillStyle = '#6B3E1F'; rr(-30, -110, 60, 110, 6); x.fill(); x.fillStyle = C.amarillo; x.beginPath(); x.arc(18, -55, 5, 0, 7); x.fill();
+  for(const wx of [-85, 55]){ x.fillStyle = '#7FD3FF'; x.fillRect(wx, -180, 40, 40); x.strokeStyle = '#FFF'; x.lineWidth = 4; x.strokeRect(wx, -180, 40, 40); x.beginPath(); x.moveTo(wx + 20, -180); x.lineTo(wx + 20, -140); x.moveTo(wx, -160); x.lineTo(wx + 40, -160); x.stroke(); }
+  if(golpe > 0){ x.strokeStyle = '#3A2A1A'; x.lineWidth = 3; x.beginPath(); x.moveTo(-120, -60); x.lineTo(-95, -80); x.lineTo(-105, -100); x.lineTo(-80, -125); x.moveTo(-95, -80); x.lineTo(-70, -70); x.stroke(); }
+  x.restore(); }
+
+/* ───────── la moto ─────────
+   o: { piezas:Set|'todo', rot, hi:'pieza', estilo, patita, caballete, inclina, frenoLuz }  · centro entre ruedas, piso en y=0 */
+const TODAS = ['ruedas', 'cuadro', 'horquilla', 'manubrio', 'frenos', 'suspension', 'motor', 'tanque', 'asiento', 'escape', 'cadena', 'faro', 'calavera', 'espejos', 'tablero', 'salpicaderas', 'direccionales'];
+function tiene(o, p){ return o.piezas === 'todo' || (o.piezas && o.piezas.has(p)); }
+function rueda(X, Y, R, rot, hi){ x.fillStyle = C.llanta; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); x.strokeStyle = hi ? C.amarillo : '#3A3344'; x.lineWidth = hi ? 6 : 3; x.stroke();
+  x.fillStyle = '#5C5468'; x.beginPath(); x.arc(X, Y, R * .72, 0, 7); x.fill(); x.fillStyle = C.llanta; x.beginPath(); x.arc(X, Y, R * .62, 0, 7); x.fill();
+  x.strokeStyle = C.metal; x.lineWidth = 3; for(let i = 0; i < 5; i++){ const a = rot + i * Math.PI * 2 / 5; x.beginPath(); x.moveTo(X + Math.cos(a) * R * .12, Y + Math.sin(a) * R * .12); x.lineTo(X + Math.cos(a) * R * .64, Y + Math.sin(a) * R * .64); x.stroke(); }
+  x.fillStyle = C.metal; x.beginPath(); x.arc(X, Y, R * .14, 0, 7); x.fill(); }
+function tubo(pts, color, g){ x.strokeStyle = color; x.lineWidth = g; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }
+function resorte(x1, y1, x2, y2, n, comp = 0){ const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; x.beginPath(); x.moveTo(x1, y1);
+  for(let i = 1; i < n; i++){ const p = i / n, s = (i % 2 ? 1 : -1) * 9; x.lineTo(x1 + dx * p + nx * s, y1 + dy * p + ny * s); } x.lineTo(x2, y2); x.strokeStyle = C.amarillo; x.lineWidth = 4; x.stroke(); }
+function moto(X, Y, esc = 1, o = {}){
+  const est = o.estilo || 'trabajo';
+  if(est === 'scooter' || est === 'cub' || est === 'vespa') return motoneta(X, Y, esc, o);
+  x.save(); x.translate(X, Y); x.scale(esc, esc); x.rotate(o.inclina || 0);
+  const R = est === 'cross' || est === 'doble' ? 56 : 50, ra = [-120, -R], fr = est === 'chopper' ? [150, -R] : [125, -R], rot = o.rot || 0, hi = o.hi || '';
+  const alto = est === 'cross' ? -30 : est === 'doble' ? -18 : est === 'chopper' ? 22 : 0;
+  const glow = (p) => hi === p ? C.amarillo : null;
+  if(o.varilla){ tubo([ra, fr], C.metal, 10); }
+  if(tiene(o, 'salpicaderas')){ x.strokeStyle = est === 'cross' ? C.morado : '#3E3550'; x.lineWidth = 7; x.beginPath(); x.arc(fr[0], fr[1], R + 8, Math.PI * 1.1, Math.PI * 1.75); x.stroke(); x.beginPath(); x.arc(ra[0], ra[1], R + 8, Math.PI * 1.3, Math.PI * 1.85); x.stroke(); }
+  if(tiene(o, 'escape')) tubo([[20, -45], [-60, -34], [-160, -64 + alto * .2]], glow('escape') || '#8C8597', 10);
+  if(tiene(o, 'cuadro')) tubo([ra, [-30, -55], [30, -42], [100, -122 + alto], [92, -152 + alto], [-60, -122 + alto], [-130, -122 + alto]], glow('cuadro') || '#6E6680', 8), tubo([[-30, -55], [-60, -122 + alto]], glow('cuadro') || '#6E6680', 7);
+  if(tiene(o, 'cadena')){ const c = glow('cadena') || '#B8B0C4'; x.strokeStyle = c; x.lineWidth = 3; x.beginPath(); x.moveTo(-8, -64); x.lineTo(ra[0], ra[1] - 17); x.moveTo(-8, -46); x.lineTo(ra[0], ra[1] + 17); x.stroke();
+    x.setLineDash([4, 4]); x.lineDashOffset = -rot * 20; x.lineWidth = 5; x.beginPath(); x.moveTo(-8, -64); x.lineTo(ra[0], ra[1] - 17); x.stroke(); x.setLineDash([]);
+    x.fillStyle = c; x.beginPath(); x.arc(-8, -55, 9, 0, 7); x.fill(); x.beginPath(); x.arc(ra[0], ra[1], 17, 0, 7); x.fill(); }
+  if(tiene(o, 'suspension')){ const cmp = o.comp || 0; tubo([[-62, -122 + alto], [-98, -66]], '#4A4258', 6); resorte(-64, -118 + alto + cmp * 10, -96, -70, 9, cmp); }
+  if(tiene(o, 'ruedas')){ rueda(ra[0], ra[1], R, rot, hi === 'ruedas'); rueda(fr[0], fr[1], R, rot, hi === 'ruedas'); }
+  if(tiene(o, 'frenos')){ const c = glow('frenos') || C.metal; x.strokeStyle = c; x.lineWidth = 4; x.beginPath(); x.arc(fr[0], fr[1], 22, 0, 7); x.stroke(); for(let i = 0; i < 6; i++){ const a = rot + i; x.fillStyle = c; x.beginPath(); x.arc(fr[0] + Math.cos(a) * 15, fr[1] + Math.sin(a) * 15, 2.5, 0, 7); x.fill(); }
+    x.fillStyle = glow('frenos') || C.rojo; rr(fr[0] - 30, fr[1] - 24, 14, 22, 4); x.fill(); x.fillStyle = glow('frenos') || '#5A5266'; x.beginPath(); x.arc(ra[0], ra[1], 20, 0, 7); x.fill(); }
+  if(tiene(o, 'horquilla')){ const c = glow('horquilla') || C.metal, top = est === 'chopper' ? [70, -175] : [94, -150 + alto]; tubo([top, fr], c, 7); tubo([[top[0] - 7, top[1] + 2], [fr[0] - 7, fr[1]]], c, 5);
+    if(hi === 'suspension') resorte(lerp(top[0], fr[0], .35), lerp(top[1], fr[1], .35), lerp(top[0], fr[0], .7), lerp(top[1], fr[1], .7), 8); }
+  if(tiene(o, 'motor')){ const c = glow('motor'); x.fillStyle = c || '#4E465C'; rr(-35, -102, 80, 62, 10); x.fill(); x.fillStyle = c || '#7A7290'; x.save(); x.translate(20, -95); x.rotate(-.35); rr(-14, -34, 36, 40, 5); x.fill();
+    x.strokeStyle = '#2E2838'; x.lineWidth = 2; for(let k = 0; k < 4; k++){ x.beginPath(); x.moveTo(-14, -28 + k * 8); x.lineTo(22, -28 + k * 8); x.stroke(); } x.restore(); }
+  if(est === 'deportiva' || est === 'turismo'){ x.fillStyle = est === 'turismo' ? '#3F6FB0' : C.rojo; x.beginPath(); x.moveTo(140, -100); x.quadraticCurveTo(150, -175, 100, -185); x.lineTo(20, -130); x.lineTo(10, -60); x.lineTo(90, -50); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(160,220,255,.7)'; x.beginPath(); x.moveTo(100, -185); x.lineTo(est === 'turismo' ? 85 : 95, est === 'turismo' ? -235 : -200); x.lineTo(75, -170); x.closePath(); x.fill(); }
+  if(est === 'turismo'){ x.fillStyle = '#2F2A3A'; rr(-185, -150, 70, 70, 10); x.fill(); rr(-160, -205, 60, 45, 10); x.fill(); }
+  if(tiene(o, 'tanque')){ x.fillStyle = glow('tanque') || (est === 'cross' ? '#E9E4E4' : est === 'electrica' ? C.azul : C.morado); x.beginPath(); x.moveTo(-8, -122 + alto); x.quadraticCurveTo(2, -162 + alto, 40, -160 + alto); x.quadraticCurveTo(84, -158 + alto, 90, -126 + alto); x.closePath(); x.fill();
+    if(est === 'electrica'){ x.fillStyle = C.amarillo; x.beginPath(); x.moveTo(44, -158 + alto); x.lineTo(30, -136 + alto); x.lineTo(42, -136 + alto); x.lineTo(34, -120 + alto); x.lineTo(54, -144 + alto); x.lineTo(42, -144 + alto); x.closePath(); x.fill(); } }
+  if(tiene(o, 'asiento')){ x.fillStyle = glow('asiento') || '#1E1828'; rr(est === 'chopper' ? -110 : -128, -134 + alto + (est === 'chopper' ? 20 : 0), est === 'deportiva' ? 100 : 122, 14, 7); x.fill(); }
+  if(tiene(o, 'manubrio')){ const c = glow('manubrio') || '#2E2838', top = est === 'chopper' ? [70, -175] : [94, -150 + alto]; const bar = est === 'deportiva' ? [[top[0], top[1]], [top[0] - 18, top[1] + 4]] : est === 'chopper' ? [[top[0], top[1]], [top[0] - 6, top[1] - 40], [top[0] - 34, top[1] - 44]] : [[top[0], top[1]], [top[0] - 4, top[1] - 16], [top[0] - 30, top[1] - 22]];
+    tubo(bar, c, 7); const g = bar[bar.length - 1]; x.fillStyle = c; rr(g[0] - 14, g[1] - 7, 18, 14, 6); x.fill(); }
+  if(tiene(o, 'espejos')){ const c = glow('espejos') || C.metal; tubo([[82, -168 + alto], [74, -196 + alto]], c, 3); x.fillStyle = c; x.beginPath(); x.ellipse(72, -202 + alto, 11, 7, -.3, 0, 7); x.fill(); }
+  if(tiene(o, 'tablero')){ x.fillStyle = glow('tablero') || '#2E2838'; rr(92, -178 + alto, 24, 18, 5); x.fill(); x.fillStyle = C.verde; x.beginPath(); x.arc(104, -169 + alto, 3, 0, 7); x.fill(); }
+  if(tiene(o, 'faro')){ x.fillStyle = glow('faro') || '#FFF4C2'; x.beginPath(); x.ellipse(118, -138 + alto, 9, 14, 0, 0, 7); x.fill(); if(o.luz){ x.fillStyle = 'rgba(255,244,194,.25)'; x.beginPath(); x.moveTo(124, -146 + alto); x.lineTo(320, -190); x.lineTo(320, -40); x.closePath(); x.fill(); } }
+  if(tiene(o, 'calavera')){ x.fillStyle = glow('calavera') || (o.frenoLuz ? '#FF2E44' : '#9E2433'); rr(-142, -132 + alto, 14, 11, 3); x.fill(); if(o.frenoLuz){ x.fillStyle = 'rgba(255,46,68,.35)'; x.beginPath(); x.arc(-140, -126 + alto, 24, 0, 7); x.fill(); } }
+  if(tiene(o, 'direccionales')){ const on = o.dir && Math.floor((o.reloj || 0) * 3) % 2 === 0; x.fillStyle = glow('direccionales') || (on ? C.naranja : '#8A5A2A'); x.beginPath(); x.arc(108, -122 + alto, 5, 0, 7); x.arc(-138, -112 + alto, 5, 0, 7); x.fill(); }
+  if(o.patita){ tubo([[-22, -42], [-48, 0]], hi === 'patita' ? C.amarillo : '#8C8597', 6); }
+  if(o.caballete){ tubo([[-40, -40], [-52, 0]], hi === 'caballete' ? C.amarillo : '#8C8597', 6); tubo([[-28, -40], [-16, 0]], hi === 'caballete' ? C.amarillo : '#8C8597', 6); }
+  if(est === 'cross'){ x.fillStyle = '#FFF'; rr(100, -140, 26, 30, 4); x.fill(); T('1', 113, -117, { al: 'center', tam: 24, color: '#111' }); }
+  if(o.bateria){ x.fillStyle = hi === 'bateria' ? C.amarillo : '#2F7D5B'; rr(-70, -112, 28, 22, 3); x.fill(); }
+  x.restore(); }
+function motoneta(X, Y, esc, o){
+  x.save(); x.translate(X, Y); x.scale(esc, esc); x.rotate(o.inclina || 0);
+  const est = o.estilo, R = est === 'cub' ? 44 : 36, ra = [-110, -R], fr = [115, -R], hi = o.hi || '';
+  if(est === 'cub'){ tubo([[-30, -55], [60, -110], [96, -150]], '#6E6680', 8); x.fillStyle = C.rojo; x.beginPath(); x.moveTo(30, -62); x.quadraticCurveTo(60, -130, 98, -146); x.lineTo(104, -118); x.quadraticCurveTo(70, -100, 58, -58); x.closePath(); x.fill(); x.fillStyle = '#1E1828'; rr(-120, -120, 110, 14, 7); x.fill();
+    x.fillStyle = '#4E465C'; rr(-25, -80, 60, 40, 8); x.fill(); }
+  else { x.fillStyle = est === 'vespa' ? '#8FD3C1' : C.morado; x.beginPath(); x.moveTo(-150, -90); x.quadraticCurveTo(-150, -140, -95, -138); x.lineTo(-20, -130); x.lineTo(-10, -62); x.lineTo(60, -58); x.lineTo(88, -150); x.lineTo(112, -146); x.lineTo(110, -60); x.quadraticCurveTo(80, -30, 40, -32); x.lineTo(-120, -36); x.quadraticCurveTo(-150, -50, -150, -90); x.closePath(); x.fill();
+    x.fillStyle = '#1E1828'; rr(-128, -150, 110, 16, 8); x.fill(); x.fillStyle = '#5A5266'; rr(-10, -66, 66, 8, 3); x.fill(); }
+  rueda(ra[0], ra[1], R, o.rot || 0, false); rueda(fr[0], fr[1], R, o.rot || 0, false);
+  const top = [96, -158]; tubo([top, fr], C.metal, 6); tubo([[top[0], top[1]], [top[0] - 4, top[1] - 14], [top[0] - 30, top[1] - 20]], '#2E2838', 7);
+  x.fillStyle = '#FFF4C2'; x.beginPath(); x.ellipse(110, -140, 8, 12, 0, 0, 7); x.fill(); x.fillStyle = '#9E2433'; rr(-156, -100, 10, 10, 3); x.fill();
+  if(o.caballete){ tubo([[-40, -36], [-52, 0]], hi === 'caballete' ? C.amarillo : '#8C8597', 6); tubo([[-26, -36], [-14, 0]], hi === 'caballete' ? C.amarillo : '#8C8597', 6); }
+  if(o.cvt){ x.strokeStyle = C.amarillo; x.lineWidth = 4; x.beginPath(); x.ellipse(-60, -50, 50, 16, 0, 0, 7); x.stroke(); }
+  x.restore(); }
+
+/* ───────── Pancho ───────── */
+function casco(X, Y, r, color = C.morado){ x.fillStyle = color; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.fillStyle = '#20162E'; rr(X - r * .1, Y - r * .45, r * 1.05, r * .6, r * .25); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; rr(X + r * .1, Y - r * .38, r * .5, r * .12, 3); x.fill(); }
+function piloto(X, Y, esc = 1, o = {}){ /* sentado en la moto (mismas coordenadas que moto()) */
+  x.save(); x.translate(X, Y); x.scale(esc, esc); x.rotate(o.inclina || 0); const sc = o.estilo === 'scooter' ? 1 : 0, dy = sc ? -14 : 0;
+  tubo([[-55, -140 + dy], [12, -122 + dy], [14, sc ? -66 : -60]], '#2B3A67', 16); x.fillStyle = '#1B1622'; rr(4, (sc ? -70 : -64), 30, 12, 5); x.fill();
+  tubo([[-55, -140 + dy], [-14, -210 + dy]], C.vino, 26); tubo([[-18, -200 + dy], [24, -175 + dy], [62, -168 + (o.brazoY || 0)]], C.vino, 12);
+  x.fillStyle = C.piel; x.beginPath(); x.arc(64, -168 + (o.brazoY || 0), 7, 0, 7); x.fill();
+  if(o.sinCasco){ x.fillStyle = C.piel; x.beginPath(); x.arc(-4, -236 + dy, 20, 0, 7); x.fill(); x.fillStyle = '#3A2414'; x.beginPath(); x.arc(-6, -244 + dy, 20, Math.PI, 0); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(6, -238 + dy, 2.5, 0, 7); x.fill(); }
+  else casco(-2, -236 + dy, 24, o.casco);
+  x.restore(); }
+function pancho(X, Y, esc = 1, o = {}){ /* parado; o: { saluda, casco, guantes, chamarra, botas, chanclas, cara } */
+  x.save(); x.translate(X, Y); x.scale(esc, esc); const t = o.reloj || 0;
+  const pie = o.botas ? '#1B1622' : o.chanclas ? C.piel : '#5A3A2A';
+  tubo([[-14, -110], [-18, -8]], '#2B3A67', 18); tubo([[14, -110], [18, -8]], '#2B3A67', 18);
+  x.fillStyle = pie; rr(-34, -12, 30, 12, 5); x.fill(); rr(6, -12, 30, 12, 5); x.fill();
+  if(o.chanclas){ x.fillStyle = C.azul; rr(-36, -4, 34, 5, 2); x.fill(); rr(4, -4, 34, 5, 2); x.fill(); }
+  x.fillStyle = o.chamarra ? '#2E2838' : C.vino; rr(-30, -200, 60, 100, 18); x.fill(); if(o.chamarra){ x.strokeStyle = C.morado; x.lineWidth = 4; x.beginPath(); x.moveTo(0, -196); x.lineTo(0, -104); x.stroke(); }
+  const ola = o.saluda ? Math.sin(t * 8) * .35 : 0; const mano = o.guantes ? '#1B1622' : C.piel;
+  x.save(); x.translate(26, -190); x.rotate(o.saluda ? -2.3 + ola : .15); tubo([[0, 0], [0, 70]], o.chamarra ? '#2E2838' : C.vino, 14); x.fillStyle = mano; x.beginPath(); x.arc(0, 76, 9, 0, 7); x.fill(); x.restore();
+  x.save(); x.translate(-26, -190); x.rotate(-.15); tubo([[0, 0], [0, 70]], o.chamarra ? '#2E2838' : C.vino, 14); x.fillStyle = mano; x.beginPath(); x.arc(0, 76, 9, 0, 7); x.fill(); x.restore();
+  if(o.casco) casco(0, -232, 34);
+  else { x.fillStyle = C.piel; x.beginPath(); x.arc(0, -232, 30, 0, 7); x.fill(); x.fillStyle = '#3A2414'; x.beginPath(); x.arc(0, -240, 30, Math.PI, 0); x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.arc(-10, -230, 3.5, 0, 7); x.arc(10, -230, 3.5, 0, 7); x.fill(); x.strokeStyle = '#111'; x.lineWidth = 3; x.beginPath(); x.arc(0, -220, 10, .2, Math.PI - .2); x.stroke(); }
+  x.restore(); }
+
+/* ───────── fondos y textos fijos ───────── */
+function fondo(){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.fondo2); g.addColorStop(1, C.fondo); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.globalAlpha = .06; x.fillStyle = C.lila; for(let i = 0; i < 18; i++){ x.beginPath(); x.arc((i * 211) % W, (i * 97) % 520 + 30, 2 + (i % 3), 0, 7); x.fill(); } x.globalAlpha = 1; }
+function subtitulo(l, a){ if(!l) return; const lineas = envolver(l.txt, 1080, 27, 600); const h = 26 + lineas.length * 34; const Y = H - h - 14;
+  x.globalAlpha = a; rr(70, Y, W - 140, h, 18); x.fillStyle = 'rgba(12,6,20,.86)'; x.fill(); x.strokeStyle = l.voz === 'Pancho' ? C.amarillo : C.morado; x.lineWidth = 3; x.stroke();
+  chip(l.voz === 'Pancho' ? 'PANCHO' : 'NARRADOR', 150, Y - 2, l.voz === 'Pancho' ? '#B07A12' : C.vino, 16, a);
+  lineas.forEach((s, i) => T(s, W / 2, Y + 38 + i * 34, { al: 'center', tam: 27, peso: 600, a })); x.globalAlpha = 1; }
+function encabezado(esc, a){ const s = TITULOS[esc] || ''; x.globalAlpha = a; x.font = `800 24px ${LETRA}`; const w = x.measureText(s).width + 40; rr(24, 20, w, 42, 21); x.fillStyle = C.vino; x.fill(); x.globalAlpha = 1; T(s, 44, 49, { tam: 24, peso: 800, a }); }
+
+/* ───────── escenas ───────── */
+/* s: { t (desde que empezó la escena), d (duración), li (renglón actual), lt (tiempo en el renglón), ld (duración del renglón), L (renglones) } */
+const E = {};
+const enLinea = (s, i) => s.li > i ? 1 : s.li < i ? 0 : clamp(s.lt / Math.max(.5, s.L[i].dur));
+const apar = (s, i, dur = .6) => s.li > i ? 1 : s.li < i ? 0 : ease(s.lt / dur);
+
+E.intro = (s) => { piso(560); const a = ease(s.t / 1.2);
+  x.save(); x.translate(640, 170); x.scale(.7 + .3 * a, .7 + .3 * a); x.globalAlpha = a; T('LA MOTO', 0, 0, { al: 'center', tam: 120, peso: 900, color: C.hueso }); T('explicada para pendejos', 0, 58, { al: 'center', tam: 44, peso: 800, color: C.lila }); T('(con amor)', 0, 104, { al: 'center', tam: 34, peso: 700, color: C.amarillo }); x.restore(); x.globalAlpha = 1;
+  const b = apar(s, 1, 1); moto(lerp(1500, 880, b), 560, 1.2, { piezas: 'todo', rot: -s.t * 6 * (1 - b) });
+  if(s.li >= 1) pancho(lerp(-200, 330, apar(s, 1, 1)), 560, 1.15, { saluda: s.li >= 2, reloj: s.t }); };
+E.arma1 = (s) => { piso(560); const caer = (k) => 560 - 600 * (1 - ease(clamp((s.t - k) / .7)));
+  x.save(); x.translate(640, 0); rueda(-170, caer(.2) - 66, 66, 0, s.li === 0); rueda(170, caer(.6) - 66, 66, 0, s.li === 0); x.restore();
+  if(s.li === 0 && s.lt > s.ld * .55 || s.li > 0){ const p = s.li > 0 ? 1 : ease((s.lt - s.ld * .55) / .6); x.save(); x.translate(640, 494); tubo([[-170 * p, 0], [170 * p, 0]], C.metal, 12); x.restore(); }
+  if(s.li === 0) etiqueta('2 ruedas', 640, 240, 470, 440, apar(s, 0, .8));
+  if(s.li >= 1){ const p = apar(s, 1, 1); x.globalAlpha = p; moto(640, 560, 1.32, { piezas: new Set(['ruedas', 'cuadro']) }); x.globalAlpha = 1; etiqueta('cuadro / chasis', 640, 180, 640, 380, clamp(p * 1.5)); } };
+E.choque1 = (s) => { const p = clamp(s.t / s.d), mx = lerp(150, 900, Math.pow(p, 1.4)); piso(560, -mx * 2); casa(1080, 560);
+  moto(mx, 560, 1, { varilla: true, piezas: new Set(['ruedas']), rot: mx / 50 }); piloto(mx, 560 - 10, 1, { sinCasco: true });
+  if(s.li >= 1){ T('¿y cómo giro?', mx, 260, { al: 'center', tam: 34, color: C.amarillo }); } };
+function choqueYMoto(s, piezas, hi, etiq){ /* primer segundo y medio: el choque; luego, la moto con la pieza nueva */
+  piso(560); const c = clamp(s.t / 1.6);
+  if(c < 1){ casa(1080, 560, c); moto(940, 560, 1, { varilla: !piezas.has('cuadro'), piezas: new Set([...piezas].filter(p => p !== hi)), inclina: -.6 * ease(c * 2) }); pum(980, 330, c); estrellas(940, 300, s.t); return; }
+  const a = ease((s.t - 1.6) / .8); x.globalAlpha = a; moto(640, 560, 1.45, { piezas, hi }); x.globalAlpha = 1; etiq && etiq(a); }
+E.manubrio = (s) => choqueYMoto(s, new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio']), s.li === 0 ? 'manubrio' : '', (a) => { etiqueta('manubrio', 420, 170, 735, 315, a); etiqueta('horquilla', 1000, 230, 790, 400, a); });
+E.choque2 = (s) => { const p = clamp(s.t / s.d), mx = lerp(150, 900, Math.pow(p, 1.3)); piso(560, -mx * 2); casa(1080, 560);
+  moto(mx, 560, 1, { piezas: new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio']), rot: mx / 50 }); piloto(mx, 560, 1, { sinCasco: true });
+  if(s.li === 0 && s.lt > s.ld * .4) chip('tiene manubrio', mx, 250, C.verde, 26); if(s.li >= 1) corazon(1080, 200, 30); };
+E.frenos = (s) => { if(s.li === 0){ choqueYMoto(s, new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio', 'frenos']), 'frenos', (a) => {
+      x.globalAlpha = a; T('ADELANTE', 830, 140, { al: 'center', tam: 30, color: C.amarillo }); x.fillStyle = C.amarillo; rr(780, 160, 100, 22, 8); x.fill(); T('70 %', 830, 220, { al: 'center', tam: 44 });
+      T('ATRÁS', 450, 140, { al: 'center', tam: 30, color: C.lila }); x.fillStyle = C.lila; rr(420, 160, 43, 22, 8); x.fill(); T('30 %', 450, 220, { al: 'center', tam: 44 }); flecha(560, 300, 720, 300, C.naranja, 6); T('el peso se va adelante', 640, 280, { al: 'center', tam: 24, color: C.naranja }); x.globalAlpha = 1; }); return; }
+  piso(600); const a = apar(s, 1, .8), t = s.t;
+  /* disco */ x.save(); x.globalAlpha = a; x.translate(380, 330); tarjeta(-210, -200, 420, 400); T('DISCO', 0, -150, { al: 'center', tam: 40 }); x.rotate(t * 2); x.strokeStyle = C.metal; x.lineWidth = 16; x.beginPath(); x.arc(0, 20, 90, 0, 7); x.stroke();
+  for(let i = 0; i < 8; i++){ x.fillStyle = '#2E1748'; x.beginPath(); x.arc(Math.cos(i * .785) * 90, 20 + Math.sin(i * .785) * 90, 5, 0, 7); x.fill(); } x.restore();
+  const ap = (Math.sin(t * 2.5) + 1) / 2; x.save(); x.globalAlpha = a; x.fillStyle = C.rojo; rr(380 + 70, 330 - 60 - 10 * ap, 46, 80, 10); x.fill(); T('pinza', 380 + 93, 330 + 60, { al: 'center', tam: 22, color: C.rojo }); x.restore();
+  /* tambor */ x.save(); x.globalAlpha = a; x.translate(900, 330); tarjeta(-210, -200, 420, 400); T('TAMBOR', 0, -150, { al: 'center', tam: 40 }); x.strokeStyle = C.metal; x.lineWidth = 14; x.beginPath(); x.arc(0, 20, 110, 0, 7); x.stroke();
+  const ab = 6 + ap * 14; x.strokeStyle = C.amarillo; x.lineWidth = 14; x.beginPath(); x.arc(0, 20, 80 + ab, -2.6, -.5); x.stroke(); x.beginPath(); x.arc(0, 20, 80 + ab, .5, 2.6); x.stroke(); T('balatas', 0, 30, { al: 'center', tam: 24, color: C.amarillo }); x.restore();
+  T('frena mejor', 380, 505, { al: 'center', tam: 28, color: C.verde, a }); T('más barato', 900, 505, { al: 'center', tam: 28, color: C.verde, a }); };
+E.suspension = (s) => { const t = s.t, mx = 640; piso(560); const tope = (t * 160) % 1500 - 200; x.fillStyle = C.amarillo; x.beginPath(); x.ellipse(1280 - tope, 560, 60, 18, 0, Math.PI, 0); x.fill();
+  const d = Math.abs(1280 - tope - mx), c = clamp(1 - d / 120), salto = -c * 28; moto(mx, 560 + salto, 1.4, { piezas: new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio', 'frenos', 'suspension']), comp: c, hi: 'suspension', rot: -t * 5 });
+  etiqueta('resortes + aceite', 940, 180, 800, 360 + salto, 1); etiqueta('amortiguador', 330, 180, 520, 330 + salto, 1); if(c > .5) T('¡tope!', 1280 - tope, 500, { al: 'center', tam: 30, color: C.amarillo }); };
+E.motor = (s) => { piso(560); const P = new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio', 'frenos', 'suspension']);
+  if(s.li === 0){ const mx = 300 + s.t * 40; moto(mx, 560, 1.3, { piezas: P, rot: -mx / 60 }); piloto(mx, 560, 1.3, { sinCasco: true }); const pata = Math.sin(s.t * 6) * 20; tubo([[mx + 30, 520], [mx - 40 + pata, 560]], '#2B3A67', 14); T('...empujando con los pies', 900, 250, { al: 'center', tam: 32, color: C.lila }); return; }
+  P.add('motor'); P.add('escape'); P.add('cadena'); P.add('tanque'); P.add('asiento'); moto(640, 560, 1.5, { piezas: P, hi: 'motor' }); etiqueta('MOTOR', 640, 170, 650, 420, apar(s, 1, .8)); };
+function cilindro(X, Y, esc, fase, o = {}){ /* fase 0..4 a lo largo del ciclo: 0-1 admisión, 1-2 compresión, 2-3 explosión, 3-4 escape */
+  x.save(); x.translate(X, Y); x.scale(esc, esc); const giro = fase * Math.PI, py = -Math.cos(giro) * 60; /* py: posición del pistón (−60 arriba) */
+  const etapa = Math.floor(fase) % 4, dentro = fase % 1;
+  const colores = ['rgba(77,179,255,.55)', 'rgba(77,179,255,.85)', 'rgba(255,140,40,.85)', 'rgba(150,140,160,.7)'];
+  x.fillStyle = colores[etapa]; x.fillRect(-60, -170, 120, 110 + py + 60 - 10);
+  if(etapa === 2 && dentro < .35){ x.fillStyle = `rgba(255,220,80,${.9 - dentro * 2})`; x.beginPath(); x.arc(0, -150, 40 + dentro * 160, 0, 7); x.fill(); }
+  x.strokeStyle = C.metal; x.lineWidth = 10; x.beginPath(); x.moveTo(-66, -180); x.lineTo(-66, 120); x.moveTo(66, -180); x.lineTo(66, 120); x.stroke(); x.fillStyle = '#4E465C'; x.fillRect(-80, -205, 160, 28);
+  const va = etapa === 0 ? 14 : 0, ve = etapa === 3 ? 14 : 0; x.fillStyle = C.azul; x.fillRect(-48, -186 + va, 34, 8); tubo([[-31, -205], [-31, -186 + va]], C.azul, 5); x.fillStyle = '#9B93A6'; x.fillRect(14, -186 + ve, 34, 8); tubo([[31, -205], [31, -186 + ve]], '#9B93A6', 5);
+  x.fillStyle = C.amarillo; x.fillRect(-4, -210, 8, 20); if(etapa === 2 && dentro < .2) estrella(0, -175, 16, C.amarillo);
+  x.fillStyle = '#7A7290'; rr(-58, -60 + py - 0, 116, 60, 6); x.fill(); x.strokeStyle = '#3A3344'; x.lineWidth = 3; for(let k = 0; k < 3; k++){ x.beginPath(); x.moveTo(-58, -50 + py + k * 8); x.lineTo(58, -50 + py + k * 8); x.stroke(); }
+  const cx = Math.sin(giro) * 38, cy = 150 - Math.cos(giro) * 38; tubo([[0, -30 + py], [cx, cy]], C.metal, 12); x.strokeStyle = '#5C5468'; x.lineWidth = 6; x.beginPath(); x.arc(0, 150, 48, 0, 7); x.stroke(); x.fillStyle = C.metal; x.beginPath(); x.arc(cx, cy, 9, 0, 7); x.fill();
+  if(o.flechas !== false){ T('aire+gasolina', -95, -230, { al: 'center', tam: 18, color: C.azul }); T('humo', 95, -230, { al: 'center', tam: 18, color: C.gris }); }
+  x.restore(); return etapa; }
+E.ciclo = (s) => { const nombres = ['1 · ADMISIÓN', '2 · COMPRESIÓN', '3 · EXPLOSIÓN', '4 · ESCAPE'], apodos = ['chupa', 'aprieta', 'explota', 'escupe'], col = [C.azul, C.lila, C.naranja, C.gris];
+  let fase; if(s.li === 0){ const p = clamp(s.lt / s.ld); fase = p * 4 * .999; } else fase = (s.lt * (1.2 + s.lt * .5)) % 4;
+  const et = cilindro(380, 365, 1.0, fase);
+  nombres.forEach((n, i) => { const on = i === et; tarjeta(720, 120 + i * 92, 470, 76, on ? col[i] : '#2E1748', col[i]); T(n, 745, 166 + i * 92, { tam: 30, color: on ? C.fondo : C.hueso }); T(apodos[i], 1170, 166 + i * 92, { al: 'right', tam: 30, color: on ? C.fondo : col[i] }); });
+  if(s.li >= 1){ const rpm = 1000 + 6000 * clamp(s.lt / 4); x.save(); x.translate(960, 530); x.globalAlpha = apar(s, 1); x.strokeStyle = '#3A3344'; x.lineWidth = 14; x.beginPath(); x.arc(0, 0, 70, Math.PI, 0); x.stroke(); x.strokeStyle = C.rojo; x.beginPath(); x.arc(0, 0, 70, -.5, 0); x.stroke();
+    const a = Math.PI + Math.PI * rpm / 10000; tubo([[0, 0], [Math.cos(a) * 62, Math.sin(a) * 62]], C.amarillo, 5); T(Math.round(rpm) + ' RPM', 0, 40, { al: 'center', tam: 26 }); T('tacómetro', 0, -82, { al: 'center', tam: 20, color: C.lila }); x.restore(); x.globalAlpha = 1; } };
+E.dostiempos = (s) => { if(s.li === 0){ const f = (s.t * 2.2) % 4; cilindro(330, 375, .88, f, { flechas: false }); cilindro(930, 375, .88, (s.t * 4.4) % 4, { flechas: false });
+    T('4 TIEMPOS', 330, 110, { al: 'center', tam: 40 }); T('2 TIEMPOS', 930, 110, { al: 'center', tam: 40 }); T('limpio · ahorrador', 330, 150, { al: 'center', tam: 24, color: C.verde }); T('ligero · bravo · humo · aceite+gasolina', 930, 150, { al: 'center', tam: 22, color: C.naranja });
+    for(let k = 0; k < 6; k++){ const p = ((s.t * .8 + k / 6) % 1); x.globalAlpha = .5 * (1 - p); x.fillStyle = '#A8A0B4'; x.beginPath(); x.arc(1060 + p * 120, 200 - p * 40, 16 + p * 30, 0, 7); x.fill(); } x.globalAlpha = 1; return; }
+  const cc = [['110', 110, 'trabajo'], ['150', 150, 'trabajo'], ['250', 250, 'intermedia'], ['600', 600, 'grande'], ['1000+', 1000, 'deportiva grande']]; T('CILINDRADA (cc = centímetros cúbicos)', 640, 120, { al: 'center', tam: 34 });
+  cc.forEach(([n, v, d], i) => { const a = ease(clamp((s.lt - i * .6) / .6)); const h = 340 * v / 1000 * a; x.fillStyle = [C.verde, C.verde, C.amarillo, C.naranja, C.rojo][i]; rr(170 + i * 200, 510 - h, 120, h, 10); x.fill(); T(n, 230 + i * 200, 500 - h, { al: 'center', tam: 34 }); T(d, 230 + i * 200, 545, { al: 'center', tam: 20, color: C.lila }); }); };
+E.alimentacion = (s) => { piso(560); moto(420, 560, 1.4, { piezas: 'todo', hi: 'tanque' }); etiqueta('tanque', 420, 150, 480, 345, 1);
+  const a = apar(s, 0, 1); for(let k = 0; k < 5; k++){ const p = (s.t * .7 + k / 5) % 1; x.fillStyle = C.amarillo; x.globalAlpha = a * (1 - p); x.beginPath(); x.arc(470 - p * 30, 360 + p * 70, 6, 0, 7); x.fill(); } x.globalAlpha = 1;
+  const b = apar(s, 0, 1.5); x.globalAlpha = b; tarjeta(800, 120, 400, 180); T('CARBURADOR', 1000, 170, { al: 'center', tam: 32 }); T('clásico · mecánico', 1000, 210, { al: 'center', tam: 24, color: C.lila }); T('a veces pide «ahogador»', 1000, 250, { al: 'center', tam: 22, color: C.amarillo });
+  tarjeta(800, 320, 400, 180); T('INYECCIÓN', 1000, 370, { al: 'center', tam: 32 }); T('electrónica · precisa', 1000, 410, { al: 'center', tam: 24, color: C.lila }); T('arranca mejor en frío', 1000, 450, { al: 'center', tam: 22, color: C.verde });
+  for(let k = 0; k < 8; k++){ const p = (s.t * 2 + k / 8) % 1; x.fillStyle = C.azul; x.beginPath(); x.arc(1150 + Math.cos(k) * p * 30, 470 + p * 20, 3, 0, 7); x.fill(); } x.globalAlpha = 1; };
+function engrane(X, Y, r, dientes, giro, color){ x.save(); x.translate(X, Y); x.rotate(giro); x.fillStyle = color; x.beginPath(); for(let i = 0; i < dientes * 2; i++){ const a = i * Math.PI / dientes, q = i % 2 ? r : r + 10; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); x.fill();
+  x.fillStyle = C.fondo; x.beginPath(); x.arc(0, 0, r * .3, 0, 7); x.fill(); x.restore(); }
+E.transmision = (s) => { const t = s.t;
+  if(s.li === 0){ const ap = (Math.sin(t * 1.2) + 1) / 2 > .5; const sep = ap ? 50 : 0; T(ap ? 'CLUTCH APRETADO = DESCONECTADO' : 'CLUTCH SUELTO = CONECTADO', 640, 130, { al: 'center', tam: 34, color: ap ? C.rojo : C.verde });
+    x.save(); x.translate(640, 360); for(let k = 0; k < 4; k++){ const lado = k < 2 ? -1 : 1; x.fillStyle = k % 2 ? C.lila : C.metal; rr(-70 + k * 36 + (k >= 2 ? sep : 0) - 10, -130, 22, 260, 8); x.fill(); } x.restore();
+    engrane(330, 360, 60, 12, t * 4, C.morado); T('motor', 330, 470, { al: 'center', tam: 26 }); engrane(950, 360, 60, 12, ap ? 0 : t * 4, ap ? '#5A5266' : C.verde); T('rueda', 950, 470, { al: 'center', tam: 26 }); return; }
+  if(s.li === 1){ T('PRIMERA', 330, 130, { al: 'center', tam: 40, color: C.amarillo }); T('mucha fuerza · poca velocidad', 330, 170, { al: 'center', tam: 22, color: C.lila });
+    engrane(250, 360, 40, 8, t * 3, C.morado); engrane(250 + 40 + 90 + 12, 360, 90, 18, -t * 3 * 40 / 90, C.amarillo);
+    T('QUINTA', 950, 130, { al: 'center', tam: 40, color: C.verde }); T('poca fuerza · mucha velocidad', 950, 170, { al: 'center', tam: 22, color: C.lila });
+    engrane(880, 360, 90, 18, t * 1.5, C.morado); engrane(880 + 90 + 40 + 12, 360, 40, 8, -t * 1.5 * 90 / 40, C.verde); T('como los cambios de una bici', 640, 530, { al: 'center', tam: 28, color: C.amarillo }); return; }
+  piso(600); moto(640, 600, 1.7, { piezas: 'todo', hi: 'cadena', rot: -t * 4 }); etiqueta('cadena + catarinas', 640, 160, 460, 470, apar(s, 2)); etiqueta('¡lubrícala!', 1050, 220, 560, 480, apar(s, 2, 1.5), C.verde); };
+E.electrico = (s) => { piso(560); const lista = ['bateria', 'faro', 'calavera', 'direccionales', 'espejos', 'tablero']; const nom = { bateria: 'batería', faro: 'faro', calavera: 'calavera (se prende al frenar)', direccionales: 'direccionales', espejos: 'espejos', tablero: 'tablero' };
+  const k = Math.min(lista.length - 1, Math.floor(clamp(s.t / (s.d * .75)) * lista.length)); const hi = lista[k];
+  moto(560, 560, 1.6, { piezas: 'todo', bateria: true, hi, frenoLuz: hi === 'calavera', dir: hi === 'direccionales', reloj: s.t, luz: hi === 'faro' });
+  chip(nom[hi], 640, 140, C.morado, 32);
+  if(hi === 'tablero' || s.t > s.d * .8){ x.save(); x.translate(1060, 360); tarjeta(-150, -110, 300, 220, '#0E0816', C.lila); x.strokeStyle = '#3A3344'; x.lineWidth = 10; x.beginPath(); x.arc(-55, 10, 55, Math.PI * .8, Math.PI * 2.2); x.stroke(); tubo([[-55, 10], [-55 + Math.cos(-.8) * 45, 10 + Math.sin(-.8) * 45]], C.rojo, 4); T('km/h', -55, 50, { al: 'center', tam: 18 });
+    x.fillStyle = C.verde; x.beginPath(); x.arc(70, -30, 26, 0, 7); x.fill(); T('N', 70, -20, { al: 'center', tam: 32, color: C.fondo, peso: 900 }); T('neutral', 70, 22, { al: 'center', tam: 18, color: C.verde }); x.fillStyle = C.amarillo; rr(30, 50, 80, 14, 4); x.fill(); T('gasolina', 70, 88, { al: 'center', tam: 16, color: C.amarillo }); x.restore(); } };
+E.patita = (s) => { piso(560); const cab = s.lt > s.ld * .5 && s.li === 0; moto(cab ? 640 : 640, 560, 1.6, { piezas: 'todo', patita: !cab, caballete: cab, hi: cab ? 'caballete' : 'patita', inclina: cab ? 0 : -.08 }); etiqueta(cab ? 'caballete central' : 'pata lateral (patita)', 340, 260, cab ? 570 : 590, 530, 1);
+  if(s.t > s.d * .7) chip('patita abajo = la moto se apaga al meter cambio', 640, 130, C.vino, 26); };
+/* manubrio visto desde arriba */
+function manubrioArriba(o = {}){ const hi = o.hi || [], on = (k) => hi.includes(k), t = o.reloj || 0; x.save(); x.translate(640, 240);
+  tubo([[-420, 0], [420, 0]], '#4E465C', 26); x.fillStyle = '#2E2838'; rr(-60, -50, 120, 80, 14); x.fill(); x.fillStyle = '#0E0816'; rr(-48, -40, 96, 56, 10); x.fill(); x.fillStyle = C.verde; x.beginPath(); x.arc(24, -12, 12, 0, 7); x.fill(); T('N', 24, -4, { al: 'center', tam: 16, color: C.fondo, peso: 900 });
+  const puno = (X, k) => { x.fillStyle = on(k) ? C.amarillo : '#1B1622'; rr(X - 70, -22, 140, 44, 18); x.fill(); };
+  puno(-360, 'puñoI'); const gira = on('acelerador') ? Math.sin(t * 3) * .5 + .5 : 0; puno(360, 'acelerador'); if(on('acelerador')){ x.strokeStyle = C.fondo; x.lineWidth = 4; for(let k = 0; k < 5; k++){ const xx = 300 + ((k * 28 + gira * 28) % 140); x.beginPath(); x.moveTo(xx, -20); x.lineTo(xx, 20); x.stroke(); } }
+  const palanca = (X, k, lado) => { x.save(); x.translate(X, 10); x.rotate(lado * (on(k) ? .05 : .25)); x.fillStyle = on(k) ? (k === 'freno' || k === 'frenoT' ? C.rojo : C.amarillo) : C.metal; rr(lado < 0 ? -190 : 0, 18, 190, 18, 9); x.fill(); x.restore(); };
+  if(!o.sinClutch) palanca(-270, 'clutch', -1); else palanca(-270, 'frenoT', -1); palanca(270, 'freno', 1);
+  x.fillStyle = on('arranque') ? C.amarillo : '#3A3344'; rr(250, -76, 46, 36, 8); x.fill(); x.fillStyle = on('paro') ? C.rojo : '#8E2A36'; rr(310, -76, 46, 36, 8); x.fill();
+  x.fillStyle = on('luces') ? C.amarillo : '#3A3344'; rr(-356, -76, 46, 36, 8); x.fill(); x.fillStyle = on('direcc') ? C.naranja : '#3A3344'; rr(-300, -76, 46, 36, 8); x.fill(); x.fillStyle = on('claxon') ? C.lila : '#3A3344'; rr(-244, -76, 46, 36, 8); x.fill();
+  x.restore(); }
+function pedales(o = {}){ const hi = o.hi || [], on = (k) => hi.includes(k); x.save(); x.translate(640, 470); tarjeta(-470, -60, 940, 130, '#1E0F30', '#4A2D6B');
+  T('PIE IZQUIERDO', -260, -20, { al: 'center', tam: 22, color: C.lila }); T('PIE DERECHO', 260, -20, { al: 'center', tam: 22, color: C.lila });
+  x.fillStyle = on('cambios') ? C.amarillo : C.metal; rr(-340, 10, 160, 22, 10); x.fill(); T('cambios', -260, 60, { al: 'center', tam: 22 });
+  x.fillStyle = on('frenoP') ? C.rojo : C.metal; rr(180, 10, 160, 22, 10); x.fill(); T('freno trasero', 260, 60, { al: 'center', tam: 22 }); x.restore(); }
+E.controles = (s) => { const t = s.t; let hi = [];
+  if(s.li === 0) hi = ['clutch', 'freno', 'acelerador', 'cambios', 'frenoP'].slice(0, 1 + Math.floor(t * 1.5) % 5);
+  if(s.li === 1){ hi = s.lt < s.ld * .5 ? ['acelerador'] : ['freno']; }
+  if(s.li === 2){ const p = s.lt / s.ld; hi = p < .33 ? ['clutch'] : p < .66 ? ['frenoP'] : ['cambios']; }
+  manubrioArriba({ hi, reloj: t }); pedales({ hi });
+  const et = { clutch: ['CLUTCH', 280, 345], freno: ['FRENO DELANTERO', 1000, 345], acelerador: ['ACELERADOR · gíralo hacia ti', 1000, 345], cambios: ['CAMBIOS', 380, 365], frenoP: ['FRENO TRASERO', 900, 365] };
+  hi.slice(-1).forEach(k => { const [n, X, Y] = et[k]; chip(n, X, Y - (k === 'acelerador' ? 0 : 0), k.startsWith('freno') ? C.rojo : C.vino, 26); });
+  T('MANO IZQUIERDA', 280, 125, { al: 'center', tam: 24, color: C.lila }); T('MANO DERECHA', 1000, 125, { al: 'center', tam: 24, color: C.lila }); };
+E.cambios = (s) => { const orden = ['5', '4', '3', '2', 'N', '1']; const seq = ['N', '1', 'N', '2', '3', '4', '5']; const k = seq[Math.min(seq.length - 1, Math.floor(clamp(s.lt / s.ld) * seq.length))];
+  x.save(); x.translate(380, 330); tarjeta(-120, -230, 240, 460); orden.forEach((n, i) => { const on = n === k; const Y = -175 + i * 70; x.fillStyle = on ? (n === 'N' ? C.verde : C.amarillo) : '#3A2554'; rr(-70, Y - 32, 140, 64, 16); x.fill(); T(n, 0, Y + 14, { al: 'center', tam: 40, color: on ? C.fondo : C.hueso, peso: 900 }); }); x.restore();
+  flecha(560, 450, 560, 540, C.amarillo, 6); T('1 = pisas ABAJO', 600, 510, { tam: 30, color: C.amarillo }); flecha(560, 320, 560, 150, C.verde, 6); T('2-3-4-5 = levantas ARRIBA', 600, 240, { tam: 30, color: C.verde }); T('N = medio toque entre 1 y 2', 600, 390, { tam: 30, color: C.verde });
+  const ang = k === '1' ? .35 : k === 'N' ? 0 : -.3; x.save(); x.translate(1050, 380); x.rotate(ang); x.fillStyle = C.metal; rr(-10, -12, 160, 24, 12); x.fill(); x.restore(); x.fillStyle = '#2B3A67'; x.save(); x.translate(1050, 380); x.rotate(ang); rr(100, -46, 70, 30, 12); x.fill(); x.restore(); T('pie izquierdo', 1110, 460, { al: 'center', tam: 22, color: C.lila }); };
+E.botones = (s) => { const p = s.lt / s.ld; const hi = s.li === 0 ? (p < .3 ? ['arranque'] : p < .7 ? ['paro'] : ['luces', 'direcc', 'claxon']) : ['arranque', 'paro'];
+  manubrioArriba({ hi, reloj: s.t }); const e = { arranque: 'ARRANQUE', paro: 'PARO DE MOTOR (rojo)', luces: 'LUCES · DIRECCIONALES · CLAXON' };
+  if(hi.includes('arranque') && hi.length === 1) chip(e.arranque, 913, 110, C.vino); if(hi.includes('paro') && hi.length === 1){ chip(e.paro, 973, 110, C.rojo); T('en OFF no prende', 973, 360, { al: 'center', tam: 28, color: C.rojo }); }
+  if(hi.includes('luces')) chip(e.luces, 340, 110, C.vino); if(s.li === 1) chip('ARRANQUE  ·  PARO', 940, 110, C.vino); };
+E.automatica = (s) => { const t = s.t; piso(560);
+  if(s.li === 0){ motoneta(640, 560, 1.7, { estilo: 'scooter' }); chip('sin clutch · sin cambios', 640, 130, C.verde, 32); T('acelera y frena. ya.', 640, 190, { al: 'center', tam: 30, color: C.amarillo }); return; }
+  if(s.li === 1){ const v = (Math.sin(t * .9) + 1) / 2; const r1 = 40 + v * 50, r2 = 90 - v * 50; T('CVT · variador', 640, 120, { al: 'center', tam: 40 }); T(v < .5 ? 'despacio' : 'rápido', 640, 165, { al: 'center', tam: 28, color: v < .5 ? C.amarillo : C.verde });
+    x.save(); x.translate(640, 360); x.strokeStyle = C.morado; x.lineWidth = 30; x.beginPath(); x.arc(-200, 0, r1, 0, 7); x.stroke(); x.beginPath(); x.arc(200, 0, r2, 0, 7); x.stroke();
+    x.strokeStyle = C.amarillo; x.lineWidth = 8; x.beginPath(); x.moveTo(-200, -r1 - 15); x.lineTo(200, -r2 - 15); x.moveTo(-200, r1 + 15); x.lineTo(200, r2 + 15); x.stroke(); T('motor', -200, 190, { al: 'center', tam: 26 }); T('rueda', 200, 190, { al: 'center', tam: 26 }); x.restore(); return; }
+  if(s.li === 2){ manubrioArriba({ hi: s.lt < s.ld * .5 ? ['frenoT'] : ['freno'], sinClutch: true, reloj: t }); chip(s.lt < s.ld * .5 ? 'IZQUIERDA = FRENO TRASERO' : 'DERECHA = FRENO DELANTERO', 640, 400, C.rojo, 32); T('sin pedales: pies en la plataforma', 640, 480, { al: 'center', tam: 28, color: C.lila }); return; }
+  motoneta(640, 560, 1.6, { estilo: 'cub' }); chip('SEMIAUTOMÁTICA (tipo cub)', 640, 130, C.vino, 32); T('cambios con el pie · sin clutch en la mano', 640, 190, { al: 'center', tam: 28, color: C.amarillo }); };
+E.abs = (s) => { const t = s.t; piso(560);
+  if(s.li === 0){ const p = clamp(s.lt / s.ld); const mx = lerp(300, 820, ease(p)); x.strokeStyle = '#111'; x.lineWidth = 10; x.beginPath(); x.moveTo(500, 562); x.lineTo(mx + 120, 562); x.stroke();
+    moto(mx, 560, 1.3, { piezas: 'todo', rot: 2, inclina: p > .75 ? -(p - .75) * 2.4 : 0 }); piloto(mx, 560, 1.3, { inclina: p > .75 ? -(p - .75) * 2.4 : 0 }); chip('¡LLANTA BLOQUEADA!', 640, 140, C.rojo, 34); if(p > .8) pum(mx + 80, 380, (p - .8) * 5, '¡ZAS!'); return; }
+  if(s.li === 1){ T('ABS: suelta y aprieta solito, muchas veces por segundo', 640, 120, { al: 'center', tam: 30 }); x.save(); x.translate(140, 460); x.strokeStyle = C.lila; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -260); x.lineTo(0, 0); x.lineTo(1000, 0); x.stroke();
+    T('presión del freno', 10, -270, { tam: 20, color: C.lila }); x.strokeStyle = C.amarillo; x.lineWidth = 5; x.beginPath(); for(let i = 0; i <= 1000; i += 4){ const tt = i / 1000; const y = tt < .15 ? -tt / .15 * 200 : -200 + (Math.sin(i / 14 - t * 8) > 0 ? 60 : 0); x.lineTo(i * clamp(s.lt / 2 + .05) , y); } x.stroke(); x.restore();
+    rueda(1120, 230, 60, t * 8, true); T('sigue girando', 1120, 330, { al: 'center', tam: 24, color: C.verde }); return; }
+  [['SIN ABS', 'tú dosificas con los dedos', C.naranja], ['CBS', 'un freno mete un poco el otro', C.amarillo], ['ABS', 'antibloqueo · salva vidas', C.verde]].forEach(([n, d, c], i) => { const a = ease(clamp((s.lt - i * .8) / .6)); x.globalAlpha = a; tarjeta(90 + i * 380, 180, 340, 300, '#2E1748', c); T(n, 260 + i * 380, 290, { al: 'center', tam: 54, color: c, peso: 900 });
+    envolver(d, 290, 26).forEach((ln, j) => T(ln, 260 + i * 380, 360 + j * 32, { al: 'center', tam: 26 })); x.globalAlpha = 1; }); if(s.lt > 2.6) chip('si puedes elegir: ABS', 640, 530, C.verde, 30); };
+E.tipos = (s) => { const grupos = [[['trabajo', 'trabajo / urbana'], ['scooter', 'motoneta'], ['deportiva', 'deportiva']], [['naked', 'naked'], ['chopper', 'chopper / cruiser'], ['turismo', 'turismo'], ['doble', 'doble propósito'], ['cross', 'cross']], [['electrica', 'eléctrica']]];
+  const g = grupos[Math.min(2, s.li)]; const n = g.length; const p = clamp(s.lt / Math.max(1, s.ld * .85));
+  g.forEach(([est, nom], i) => { const a = ease(clamp((p * n - i) * 1.5)); if(a <= 0) return; const cols = Math.min(n, 3), fila = Math.floor(i / 3), col = i % 3, filas = Math.ceil(n / 3);
+    const cw = 1100 / cols, X = 90 + cw * col + cw / 2, Y = filas === 1 ? 470 : 280 + fila * 210, esc = filas === 1 ? (n === 1 ? 1.6 : 1.05) : .62;
+    x.globalAlpha = a; moto(X, Y, esc, { piezas: 'todo', estilo: est === 'naked' ? 'trabajo' : est }); chip(nom, X, Y + 40, C.vino, filas === 1 ? 28 : 22, a); x.globalAlpha = 1; }); };
+E.historia = (s) => { const hitos = [['1867', 'bicis de vapor', 'vapor'], ['1885', 'Reitwagen · Daimler', 'reit'], ['1894', 'Hildebrand & Wolfmüller', 'hw'], ['1901 · 1903', 'Indian · Harley-Davidson', 'trabajo'], ['1946', 'Vespa', 'vespa'], ['1958 · 1988', 'Super Cub · primer ABS', 'cub']];
+  const k = Math.min(5, s.li); x.strokeStyle = C.lila; x.lineWidth = 6; x.beginPath(); x.moveTo(80, 540); x.lineTo(1200, 540); x.stroke();
+  hitos.forEach(([a, n], i) => { const X = 140 + i * 200, on = i === k, vis = i <= k; x.fillStyle = vis ? (on ? C.amarillo : C.morado) : '#3A2554'; x.beginPath(); x.arc(X, 540, on ? 18 : 12, 0, 7); x.fill(); if(vis) T(a, X, 520, { al: 'center', tam: on ? 28 : 22, color: on ? C.amarillo : C.lila }); });
+  const [a, n, e] = hitos[k]; const ap = apar(s, k, .7); x.globalAlpha = ap; T(a, 640, 120, { al: 'center', tam: 64, peso: 900, color: C.amarillo }); T(n, 640, 170, { al: 'center', tam: 34 });
+  if(e === 'vapor'){ moto(640, 450, 1.1, { piezas: new Set(['ruedas', 'cuadro', 'manubrio', 'asiento']) }); x.fillStyle = '#5C5468'; rr(590, 310, 70, 90, 12); x.fill(); for(let j = 0; j < 4; j++){ const q = (s.t * .6 + j / 4) % 1; x.globalAlpha = ap * (1 - q); x.fillStyle = '#DDD'; x.beginPath(); x.arc(620 - q * 60, 300 - q * 90, 14 + q * 24, 0, 7); x.fill(); } }
+  else if(e === 'reit'){ x.save(); x.translate(640, 450); x.scale(1.1, 1.1); x.fillStyle = '#8A5A2A'; rr(-130, -110, 260, 24, 6); x.fill(); rueda(-110, -50, 50, 0); rueda(110, -50, 50, 0); x.strokeStyle = '#8A5A2A'; x.lineWidth = 10; x.beginPath(); x.moveTo(-110, -50); x.lineTo(-60, -110); x.moveTo(110, -50); x.lineTo(80, -110); x.stroke(); rueda(-30, -20, 20, 0); rueda(40, -20, 20, 0); x.fillStyle = '#4E465C'; rr(-40, -86, 60, 40, 6); x.fill(); x.restore(); T('madera · rueditas de apoyo', 640, 260, { al: 'center', tam: 26, color: C.lila, a: ap }); }
+  else if(e === 'hw'){ moto(640, 450, 1.1, { piezas: new Set(['ruedas', 'cuadro', 'horquilla', 'manubrio', 'tanque', 'asiento', 'motor']) }); chip('la primera en llamarse «Motorrad»', 640, 250, C.vino, 26, ap); }
+  else moto(640, 450, 1.1, { piezas: 'todo', estilo: e }); x.globalAlpha = 1; if(k === 5 && s.lt > s.ld * .5) chip('más de 100 millones vendidas', 900, 300, C.verde, 26); };
+E.equipo = (s) => { piso(560); const p = s.li === 0 ? clamp(s.lt / s.ld) : 1; const tiene = (k) => p > k;
+  pancho(400, 560, 1.4, { casco: tiene(.15), guantes: tiene(.45), chamarra: tiene(.55), botas: tiene(.75), chanclas: !tiene(.75), reloj: s.t });
+  const lista = [['casco certificado y ABROCHADO', .15], ['guantes', .45], ['chamarra resistente', .55], ['pantalón largo', .65], ['zapatos que cubran el tobillo', .75]];
+  lista.forEach(([n, k], i) => { const a = ease(clamp((p - k) * 6)); x.globalAlpha = a; x.fillStyle = C.verde; x.beginPath(); x.arc(720, 170 + i * 70, 16, 0, 7); x.fill(); palomita(720, 170 + i * 70, 22); T(n, 750, 180 + i * 70, { tam: 30, a }); x.globalAlpha = 1; });
+  if(s.li === 0 && p > .85){ T('chanclas', 720, 530, { tam: 30, color: C.rojo }); x.strokeStyle = C.rojo; x.lineWidth = 5; x.beginPath(); x.moveTo(710, 520); x.lineTo(850, 520); x.stroke(); }
+  if(s.li >= 1){ chip('los accidentes no saben que vas a la tienda', 760, 530, C.rojo, 26, apar(s, 2)); } };
+
+/* ───────── MANEJO ───────── */
+function panel(paso, titulo, a = 1){ x.globalAlpha = a; tarjeta(690, 90, 550, 440, '#22103A', C.morado); x.fillStyle = C.amarillo; x.beginPath(); x.arc(745, 150, 32, 0, 7); x.fill(); T(String(paso), 745, 163, { al: 'center', tam: 34, color: C.fondo, peso: 900, a });
+  envolver(titulo, 440, 32, 800).forEach((l, i) => T(l, 795, 140 + i * 36, { tam: 32, peso: 800, a })); x.globalAlpha = 1; }
+function escenaManejo(s, o){ piso(560, o.mov || 0); const est = o.estilo || 'trabajo'; const X = o.x ?? 330;
+  if(o.sinPiloto) { (est === 'scooter' ? motoneta : moto)(X, 560, 1.25, { piezas: 'todo', estilo: est, patita: o.patita, caballete: o.caballete, rot: o.rot || 0, frenoLuz: o.frenoLuz, inclina: o.inclina, dir: o.dir, reloj: s.t }); if(o.parado) pancho(X - 175, 560, 1, { casco: true, guantes: true, chamarra: true, botas: true }); }
+  else { (est === 'scooter' ? motoneta : moto)(X, 560, 1.25, { piezas: 'todo', estilo: est, patita: o.patita, caballete: o.caballete, rot: o.rot || 0, frenoLuz: o.frenoLuz, inclina: o.inclina, dir: o.dir, reloj: s.t }); piloto(X, 560, 1.25, { inclina: o.inclina, estilo: est }); } }
+function check(lista, p, X = 730, Y = 230, d = 56){ lista.forEach((n, i) => { const a = ease(clamp((p * lista.length - i) * 1.5)); x.globalAlpha = a; x.fillStyle = C.verde; x.beginPath(); x.arc(X + 10, Y + i * d - 8, 15, 0, 7); x.fill(); palomita(X + 10, Y + i * d - 8, 20); T(n, X + 40, Y + i * d, { tam: 28, a }); x.globalAlpha = 1; }); }
+E.m_revisar = (s) => { escenaManejo(s, { sinPiloto: true, parado: true, patita: true, inclina: -.08 }); panel(0, 'Revisión rápida (30 segundos)'); check(['llantas con aire', 'frenos que aprieten', 'luces y direccionales', 'gasolina y aceite', 'cadena tensa y lubricada'], clamp(s.lt / s.ld)); };
+E.m_subir = (s) => { const p = clamp(s.lt / s.ld); escenaManejo(s, { sinPiloto: p < .4, parado: p < .4, patita: p < .75, inclina: p < .75 ? -.08 : 0 }); panel(1, 'Súbete por la IZQUIERDA'); T('el escape (derecha) quema', 965, 300, { al: 'center', tam: 30, color: C.rojo }); check(['endereza la moto', 'levanta la patita (pie izq.)'], clamp((p - .4) * 2), 730, 380); };
+E.m_neutral = (s) => { escenaManejo(s, { sinPiloto: true, parado: true, x: 330 + Math.sin(s.t) * 30, rot: Math.sin(s.t) * 2 }); panel(2, 'Pon NEUTRAL');
+  x.fillStyle = C.verde; x.beginPath(); x.arc(965, 330, 70, 0, 7); x.fill(); T('N', 965, 358, { al: 'center', tam: 80, color: C.fondo, peso: 900 }); T('rueda libre: la puedes mover caminando', 965, 450, { al: 'center', tam: 24, color: C.verde }); };
+function llave(X, Y, ang){ x.save(); x.translate(X, Y); tarjeta(-120, -120, 240, 240, '#0E0816', C.lila); ['LOCK', 'OFF', 'ON'].forEach((n, i) => { const a = -Math.PI / 2 + (i - 1) * .9; T(n, Math.cos(a) * 90, Math.sin(a) * 90 + 8, { al: 'center', tam: 22, color: i === 2 ? C.verde : C.lila }); });
+  x.rotate(ang); x.fillStyle = C.metal; rr(-12, -70, 24, 90, 8); x.fill(); x.beginPath(); x.arc(0, 30, 32, 0, 7); x.fill(); x.restore(); }
+E.m_llave = (s) => { escenaManejo(s, {}); panel(3, 'Llave: quita el seguro y ponla en ON'); const p = clamp(s.lt / s.ld); llave(870, 360, lerp(-.9, .9, ease(clamp(p * 1.6))));
+  x.save(); x.translate(1110, 360); x.fillStyle = p > .6 ? C.verde : C.rojo; rr(-50, -40, 100, 80, 12); x.fill(); T(p > .6 ? 'RUN' : 'OFF', 0, 12, { al: 'center', tam: 32, color: C.fondo, peso: 900 }); T('paro de motor', 0, 70, { al: 'center', tam: 18 }); x.restore(); };
+E.m_prender = (s) => { const vib = s.li >= 1 || s.lt > s.ld * .6 ? Math.sin(s.t * 60) * 1.5 : 0; x.save(); x.translate(0, vib); escenaManejo(s, {}); x.restore();
+  if(s.li === 1){ pum(560, 300, clamp(s.lt / s.ld), '¡BRRRUM!'); }
+  if(s.li === 2){ panel(5, 'Déjala calentar ~30 segundos'); const p = clamp(s.lt / s.ld); x.strokeStyle = C.amarillo; x.lineWidth = 16; x.beginPath(); x.arc(965, 340, 80, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); x.stroke(); T(Math.round(p * 30) + ' s', 965, 356, { al: 'center', tam: 44 }); return; }
+  panel(4, 'Clutch apretado + botón de arranque'); check(['aprieta el clutch', 'botón de arranque', 'SIN acelerar', 'fría y de carburador: choke'], clamp(s.lt / s.ld), 730, 250); };
+E.m_patada = (s) => { escenaManejo(s, {}); panel('4b', 'De patada'); const p = clamp(s.lt / s.ld);
+  x.save(); x.translate(965, 380); const ang = p < .35 ? lerp(-.6, -.25, p / .35) : p < .6 ? -.25 : p < .75 ? lerp(-.25, .9, (p - .6) / .15) : lerp(.9, -.6, (p - .75) / .25); x.rotate(ang); x.fillStyle = C.metal; rr(-8, -8, 150, 16, 8); x.fill(); x.fillStyle = '#1B1622'; rr(120, -18, 40, 36, 8); x.fill(); x.restore();
+  x.fillStyle = '#4E465C'; x.beginPath(); x.arc(965, 380, 20, 0, 7); x.fill();
+  T(p < .35 ? '1 · empuja suave hasta que se ponga duro' : p < .6 ? '(ahí está la compresión)' : p < .8 ? '2 · ¡PATADA larga hasta abajo!' : '3 · deja que regrese', 965, 280, { al: 'center', tam: 26, color: p < .6 ? C.lila : C.amarillo }); T('cuida tu tobillo', 965, 500, { al: 'center', tam: 24, color: C.rojo }); };
+function graficaClutch(p){ x.save(); x.translate(760, 450); x.strokeStyle = C.lila; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -180); x.lineTo(0, 0); x.lineTo(420, 0); x.stroke(); T('soltar el clutch →', 300, 30, { al: 'center', tam: 20, color: C.lila }); T('avanza', -10, -190, { tam: 20, color: C.lila });
+  x.fillStyle = 'rgba(255,201,77,.25)'; x.fillRect(160, -180, 90, 180); T('punto de fricción', 205, -150, { al: 'center', tam: 18, color: C.amarillo });
+  x.strokeStyle = C.verde; x.lineWidth = 5; x.beginPath(); for(let i = 0; i <= 420 * p; i += 4){ const q = i / 420; const y = q < .4 ? 0 : -170 * clamp((q - .4) / .45); x.lineTo(i, y); } x.stroke(); x.restore(); }
+E.m_salir = (s) => { if(s.li === 0){ escenaManejo(s, { dir: true }); panel(6, 'Primera y mira'); check(['clutch a fondo', 'pisa abajo: 1ª (clac)', 'espejos', 'voltea sobre el hombro', 'direccional'], clamp(s.lt / s.ld)); return; }
+  const p = clamp(s.lt / s.ld); escenaManejo(s, { x: 330 + ease(clamp((p - .5) * 2)) * 120, rot: -ease(clamp((p - .5) * 2)) * 6 }); panel(7, 'Suelta el clutch DESPACIO'); graficaClutch(p); };
+E.m_salir2 = (s) => { const p = clamp(s.lt / s.ld);
+  if(s.li === 0){ const brinco = p > .5 && p < .65 ? -Math.sin((p - .5) / .15 * Math.PI) * 40 : 0; x.save(); x.translate(0, brinco); escenaManejo(s, { inclina: brinco ? -.15 : 0 }); x.restore(); panel('!', 'Si lo sueltas de golpe…'); if(p > .55) pum(400, 300, (p - .55) * 3, '¡SE APAGÓ!'); return; }
+  escenaManejo(s, {}); panel('?', s.li === 1 ? '¿Ya la descompuse?' : 'Neutral, prende y otra vez, despacito'); if(s.li === 1){ T('no.', 965, 330, { al: 'center', tam: 70, peso: 900, color: C.verde }); T('a todos se nos ha apagado', 965, 390, { al: 'center', tam: 28 }); } if(s.li === 2) check(['neutral', 'vuelve a prender', 'clutch despacito'], p, 730, 300); };
+E.m_cambios = (s) => { const t = s.t, p = clamp(s.lt / s.ld); escenaManejo(s, { mov: -t * 200, rot: -t * 8 });
+  if(s.li === 0){ panel(8, 'Subir de cambio'); check(['cierra el acelerador', 'aprieta el clutch', 'levanta la palanca', 'suelta el clutch', 'acelera otra vez'], p); return; }
+  if(s.li === 1){ panel(9, '¿Cuándo cambiar?'); const g = Math.min(4, Math.floor(p * 5)); const rpm = 2500 + ((p * 5) % 1) * 3800; x.save(); x.translate(860, 360); x.strokeStyle = '#3A3344'; x.lineWidth = 14; x.beginPath(); x.arc(0, 0, 90, Math.PI, 0); x.stroke(); x.strokeStyle = C.verde; x.beginPath(); x.arc(0, 0, 90, Math.PI * 1.4, Math.PI * 1.6); x.stroke();
+    const a = Math.PI + Math.PI * rpm / 10000; tubo([[0, 0], [Math.cos(a) * 80, Math.sin(a) * 80]], C.amarillo, 6); T(Math.round(rpm / 100) * 100 + ' RPM', 0, 44, { al: 'center', tam: 24 }); T('4000-6000: cambia', 0, -108, { al: 'center', tam: 20, color: C.verde }); x.restore();
+    const vel = [['1ª', 'hasta ~15'], ['2ª', '~25'], ['3ª', '~40'], ['4ª', '~55'], ['5ª', '+']]; vel.forEach(([n, v], i) => { x.fillStyle = i === g ? C.amarillo : '#3A2554'; rr(1010, 250 + i * 50, 200, 42, 10); x.fill(); T(n + '  ' + v + ' km/h', 1110, 279 + i * 50, { al: 'center', tam: 20, color: i === g ? C.fondo : C.hueso }); }); T('aprox. · oye tu motor', 965, 510, { al: 'center', tam: 22, color: C.lila }); return; }
+  panel(10, 'Bajar de cambio'); check(['si se jalonea: te pide bajar', 'clutch', 'pisa la palanca ABAJO', 'suelta el clutch'], p); };
+E.m_curva = (s) => { x.fillStyle = '#2A1840'; x.fillRect(0, 60, W, 600); const t = s.t, p = clamp(s.t / s.d); x.save(); x.translate(0, -70);
+  x.strokeStyle = '#4A2D6B'; x.lineWidth = 120; x.beginPath(); x.moveTo(100, 600); x.lineTo(400, 600); x.quadraticCurveTo(650, 600, 650, 350); x.lineTo(650, 80); x.stroke(); x.strokeStyle = 'rgba(255,201,77,.5)'; x.lineWidth = 5; x.setLineDash([30, 30]); x.beginPath(); x.moveTo(100, 600); x.lineTo(400, 600); x.quadraticCurveTo(650, 600, 650, 350); x.lineTo(650, 80); x.stroke(); x.setLineDash([]);
+  
+  const q = (p * 1.3) % 1; let px, py, ang; if(q < .35){ px = lerp(100, 400, q / .35); py = 600; ang = 0; } else if(q < .7){ const u = (q - .35) / .35; px = (1 - u) * (1 - u) * 400 + 2 * u * (1 - u) * 650 + u * u * 650; py = (1 - u) * (1 - u) * 600 + 2 * u * (1 - u) * 600 + u * u * 350; ang = -u * Math.PI / 2; } else { px = 650; py = lerp(350, 80, (q - .7) / .3); ang = -Math.PI / 2; }
+  x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = C.morado; rr(-30, -12, 60, 24, 10); x.fill(); x.fillStyle = C.amarillo; x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); x.restore();
+  x.fillStyle = 'rgba(255,77,94,.35)'; x.fillRect(250, 540, 120, 120); T('FRENA AQUÍ', 310, 520, { al: 'center', tam: 24, color: C.rojo }); x.restore(); T('MIRA LA SALIDA', 800, 170, { tam: 32, color: C.verde }); flecha(780, 160, 680, 120, C.verde, 4);
+  x.save(); x.translate(1000, 390); tarjeta(-200, -150, 400, 300, '#22103A', C.amarillo); T('CONTRAMANILLAR', 0, -105, { al: 'center', tam: 30, color: C.amarillo }); tubo([[-130, 0], [130, 0]], C.metal, 18); const em = Math.sin(t * 2) > 0; flecha(130, em ? 50 : 0, 130, em ? -60 : -50, C.verde, 6); T('empuja DERECHA → va a la DERECHA', 0, 100, { al: 'center', tam: 20 }); T('(arriba de ~20 km/h)', 0, 128, { al: 'center', tam: 18, color: C.lila }); x.restore(); };
+E.m_frenar = (s) => { const p = clamp(s.lt / s.ld); const v = 1 - ease(p); escenaManejo(s, { mov: -s.t * 200 * v, rot: -s.t * 8 * v, frenoLuz: p > .1 }); panel(11, 'Frenar suave'); check(['cierra el acelerador', 'los 2 frenos, poco a poco', 'baja cambios', 'clutch antes de parar', 'pie IZQUIERDO al suelo'], p); };
+E.m_emergencia = (s) => { const p = clamp(s.lt / s.ld);
+  if(s.li <= 1){ escenaManejo(s, { frenoLuz: true }); panel('!', s.li === 0 ? 'Frenado de emergencia' : 'Sin ABS / con ABS'); if(s.li === 0) check(['moto DERECHA, no inclinada', 'los 2 frenos fuerte y progresivo', 'exprime, no agarres de golpe', 'aprieta el clutch'], p);
+    else { T('SIN ABS', 840, 250, { tam: 28, color: C.naranja }); T('adelante se bloquea → suelta y aprieta', 840, 290, { tam: 22 }); T('atrás se bloquea → mantenla así', 840, 325, { tam: 22 }); T('CON ABS', 840, 390, { tam: 28, color: C.verde }); T('aprieta con todo', 840, 430, { tam: 22 }); T('mira a DÓNDE QUIERES IR', 840, 490, { tam: 24, color: C.amarillo }); } return; }
+  const fr = s.li === 3 ? 1 : clamp((p - .3) * 2); const mx = s.li === 3 ? 820 : lerp(200, 820, ease(clamp(p * 1.4))); piso(560, -mx * 2); casa(1080, 560); moto(mx, 560, 1, { piezas: 'todo', frenoLuz: fr > 0, rot: -mx / 40 }); piloto(mx, 560, 1, {});
+  if(s.li === 3){ T('¡NO SE ESTAMPÓ!', 640, 150, { al: 'center', tam: 60, color: C.verde, peso: 900 }); estrellas(640, 200, s.t, 6, 260); } };
+E.m_apagar = (s) => { const p = clamp(s.lt / s.ld); escenaManejo(s, { sinPiloto: p > .7, parado: p > .7, patita: p > .55, inclina: p > .55 ? -.08 : 0 }); panel(12, 'Estacionar'); check(['detente', 'neutral', 'llave en OFF', 'baja la patita', 'bájate por la izquierda'], p); };
+E.a_prender = (s) => { const p = clamp(s.lt / s.ld);
+  if(s.li === 0){ escenaManejo(s, { estilo: 'scooter', caballete: p < .6, sinPiloto: p < .3, parado: p < .3 }); panel(1, 'Automática: bájala del caballete'); check(['siéntate', 'empuja hacia adelante', 'baja sola'], clamp((p - .2) * 1.4), 730, 300); return; }
+  escenaManejo(s, { estilo: 'scooter' }); panel(2, 'El truco: freno + botón'); manubrioMini(p); };
+function manubrioMini(p){ x.save(); x.translate(965, 380); x.scale(.55, .55); x.translate(-640, -240); manubrioArriba({ hi: p < .5 ? ['frenoT'] : ['frenoT', 'arranque'], sinClutch: true }); x.restore(); T('aprieta un freno', 965, 470, { al: 'center', tam: 26, color: C.rojo }); T('y luego el botón', 965, 505, { al: 'center', tam: 26, color: C.amarillo }); }
+E.a_salir = (s) => { const p = clamp(s.lt / s.ld);
+  if(s.li === 0){ escenaManejo(s, { estilo: 'scooter', x: 330 + ease(clamp((p - .6) * 2.5)) * 100, rot: -p * 4 }); panel('!', 'Aquí no hay neutral'); T('acelerador = se va', 965, 280, { al: 'center', tam: 30, color: C.rojo }); T('nunca aceleres parado', 965, 330, { al: 'center', tam: 26 }); T('ni con alguien enfrente', 965, 370, { al: 'center', tam: 26 }); check(['suelta el freno', 'acelera suavecito'], clamp((p - .55) * 2.2), 760, 440); return; }
+  if(s.li === 1){ escenaManejo(s, { estilo: 'scooter' }); panel('?', '¿Y los cambios?'); T('no hay', 965, 330, { al: 'center', tam: 60, peso: 900, color: C.amarillo }); T('solo acelera y frena', 965, 390, { al: 'center', tam: 30 }); return; }
+  if(s.li === 2){ escenaManejo(s, { estilo: 'scooter', mov: -s.t * 150, rot: -s.t * 6, frenoLuz: p > .5 }); panel(3, 'Acelera y frena con las 2 manos'); x.save(); x.translate(965, 360); x.scale(.55, .55); x.translate(-640, -240); manubrioArriba({ hi: ['frenoT', 'freno'], sinClutch: true }); x.restore(); T('izq. = atrás · der. = adelante', 965, 470, { al: 'center', tam: 24, color: C.amarillo }); return; }
+  escenaManejo(s, { estilo: 'scooter', sinPiloto: true, parado: true, caballete: p > .5 }); panel(4, 'Al caballete: técnica, no fuerza'); check(['pisa la pata del caballete', 'jala hacia atrás de la manija'], p, 730, 300); };
+E.leyes = (s) => { const g = [[['casco para los 2, siempre', 1], ['licencia de motociclista', 1], ['placas, tarjeta y seguro', 1], ['máximo 2 personas', 1], ['niños adelante', 0]],
+  [['luces encendidas siempre', 1], ['respeta semáforos y límites', 1], ['banqueta o ciclovía', 0], ['entre carriles (prohibido en muchos lados)', 0], ['cada estado tiene su reglamento', 1]], [['haz que te vean', 1]]][Math.min(2, s.li)];
+  const p = clamp(s.lt / s.ld); if(s.li === 2){ T('LA REGLA DE ORO', 640, 220, { al: 'center', tam: 40, color: C.amarillo }); T('maneja como si nadie te viera', 640, 320, { al: 'center', tam: 56, peso: 900 }); T('(porque muchos coches no te ven)', 640, 390, { al: 'center', tam: 32, color: C.lila }); return; }
+  g.forEach(([n, ok], i) => { const a = ease(clamp((p * g.length - i) * 1.5)); x.globalAlpha = a; x.fillStyle = ok ? C.verde : C.rojo; x.beginPath(); x.arc(260, 150 + i * 80, 24, 0, 7); x.fill(); (ok ? palomita : tache)(260, 150 + i * 80, 30); T(n, 310, 162 + i * 80, { tam: 36, a }); x.globalAlpha = 1; }); };
+E.cierre = (s) => { piso(560); const a = ease(s.t / 1); T('YA SABES', 640, 150, { al: 'center', tam: 70, peso: 900, a }); T('casco · práctica en un lugar vacío · paciencia', 640, 205, { al: 'center', tam: 30, color: C.lila, a });
+  moto(760, 560, 1.3, { piezas: 'todo', rot: -s.t * 4 }); piloto(760, 560, 1.3, {}); casa(1150, 560);
+  if(s.li >= 2){ const b = apar(s, 2, .8); T('GRUPO MAZI', 300, 420, { al: 'center', tam: 64, peso: 900, color: C.morado, a: b }); T('si no existe la herramienta, se construye', 300, 465, { al: 'center', tam: 22, color: C.lila, a: b }); } };
+
+/* ───────── pintar ───────── */
+function sacudida(t){ for(const tc of CHOQUES){ const d = t - tc; if(d >= 0 && d < .5) return Math.sin(d * 80) * 14 * (1 - d / .5); } return 0; }
+window.pintar = (t) => {
+  fondo(); if(!LIN.length) return;
+  let ei = ESC.length - 1; for(let i = 0; i < ESC.length; i++){ if(t < ESC[i].t1){ ei = i; break; } }
+  const e = ESC[ei]; let li = 0; for(let i = 0; i < e.lineas.length; i++) if(t >= e.lineas[i].t0) li = i;
+  const l = e.lineas[li]; const s = { t: Math.max(0, t - e.t0), d: e.t1 - e.t0, li, lt: Math.max(0, t - l.t0), ld: l.dur, L: e.lineas };
+  const sh = sacudida(t); x.save(); x.translate(sh, sh * .4);
+  try { (E[e.esc] || (() => {}))(s); } catch(err){ console.error(e.esc, err.message); }
+  x.restore();
+  const fin = t > DUR - 2.2; const enVoz = t >= l.t0 && t <= l.t0 + l.dur + .3;
+  if(!fin) encabezado(e.esc, 1); if(enVoz) subtitulo(l, clamp((t - l.t0) / .2) * clamp((l.t0 + l.dur + .3 - t) / .2));
+  if(t < .6) { x.fillStyle = `rgba(23,10,38,${1 - t / .6})`; x.fillRect(0, 0, W, H); }
+  if(t > DUR - 1) { x.fillStyle = `rgba(23,10,38,${clamp(t - (DUR - 1))})`; x.fillRect(0, 0, W, H); }
+};
+window.listo = cargar().then(() => document.fonts.ready);
+</script></body></html>

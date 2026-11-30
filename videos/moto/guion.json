@@ -1,0 +1,507 @@
+{
+ "titulo": "La moto, explicada para pendejos (con amor)",
+ "voces": {
+  "Narrador": "google:Fenrir",
+  "Pancho": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "esc": "intro",
+   "txt": "Bienvenidos a: la moto, explicada para pendejos. Con mucho amor. Hoy vas a aprender qué es una moto, cómo funciona por dentro, de dónde salió, y cómo se maneja una estándar y una automática."
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "esc": "intro",
+   "txt": "Y para eso tenemos a nuestro voluntario: Pancho. Pancho no sabe nada. Pancho es como tú. Saluda, Pancho."
+  },
+  {
+   "id": "03",
+   "voz": "Pancho",
+   "esc": "intro",
+   "txt": "¡Quiubo! Yo nomás quiero una moto, wey."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "esc": "arma1",
+   "txt": "Muy bien. Paso uno para hacer una moto: pones dos ruedas, y una varilla en medio que las una. Felicidades, ya tienes una moto."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "esc": "arma1",
+   "txt": "Bueno, más o menos. Esa varilla se llama el cuadro, o chasis. Es el esqueleto: ahí se agarra absolutamente todo lo demás."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "esc": "choque1",
+   "txt": "Ahora, Pancho se sube a su moto, se avienta por la bajada, y oh no, enfrente hay una casa. ¿Cómo gira? No gira."
+  },
+  {
+   "id": "07",
+   "voz": "Pancho",
+   "esc": "choque1",
+   "txt": "¡Ay, nooo!"
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "esc": "manubrio",
+   "txt": "Chingadazo. Para que no vuelva a pasar, le ponemos un manubrio, que mueve la rueda de adelante con dos tubos llamados horquilla. Ahora sí puede dar vuelta."
+  },
+  {
+   "id": "09",
+   "voz": "Narrador",
+   "esc": "choque2",
+   "txt": "Pero como Pancho es pendejo, ve la casa, tiene manubrio, y decide irse derecho."
+  },
+  {
+   "id": "10",
+   "voz": "Pancho",
+   "esc": "choque2",
+   "txt": "Es que me gustó la casa."
+  },
+  {
+   "id": "11",
+   "voz": "Narrador",
+   "esc": "frenos",
+   "txt": "Otro madrazo. Así que le ponemos frenos. Uno en cada rueda. El de adelante es el que más frena: hace como el setenta por ciento del trabajo, porque al frenar todo el peso se va hacia adelante."
+  },
+  {
+   "id": "12",
+   "voz": "Narrador",
+   "esc": "frenos",
+   "txt": "Hay frenos de disco, que son un plato con unas pinzas que lo aprietan, y frenos de tambor, que son unas balatas que empujan por dentro de un tambor. El de disco frena mejor; el de tambor es más barato."
+  },
+  {
+   "id": "13",
+   "voz": "Narrador",
+   "esc": "suspension",
+   "txt": "Luego Pancho pasa un tope y casi se le salen los dientes. Por eso existe la suspensión: la horquilla de adelante tiene resortes y aceite, y atrás hay uno o dos amortiguadores. Se tragan los golpes para que la llanta no se despegue del piso."
+  },
+  {
+   "id": "14",
+   "voz": "Narrador",
+   "esc": "motor",
+   "txt": "Pero hasta ahorita Pancho baja empujando con los pies como en patín del diablo. Le falta lo más importante: el motor."
+  },
+  {
+   "id": "15",
+   "voz": "Narrador",
+   "esc": "motor",
+   "txt": "El motor de casi todas las motos es de cuatro tiempos. Adentro hay un cilindro, y dentro de él un pistón que sube y baja. Y hace cuatro cosas, en orden:"
+  },
+  {
+   "id": "16",
+   "voz": "Narrador",
+   "esc": "ciclo",
+   "txt": "Uno, admisión: el pistón baja y chupa aire con gasolina. Dos, compresión: sube y lo aprieta. Tres, explosión: la bujía echa una chispa, todo explota y empuja el pistón hacia abajo con mucha fuerza. Cuatro, escape: sube otra vez y saca el humo por el escape."
+  },
+  {
+   "id": "17",
+   "voz": "Narrador",
+   "esc": "ciclo",
+   "txt": "Para que no se te olvide: chupa, aprieta, explota y escupe. Esto pasa miles de veces por minuto. Esas son las revoluciones, las RPM, y las ves en una aguja del tablero llamada tacómetro."
+  },
+  {
+   "id": "18",
+   "voz": "Narrador",
+   "esc": "dostiempos",
+   "txt": "También existen los motores de dos tiempos, que hacen todo eso en solo dos movimientos. Son más ligeros y más bravos, pero ensucian más, echan más humo y la gasolina lleva aceite mezclado. Hoy casi solo los ves en motos de cross y en motos viejitas."
+  },
+  {
+   "id": "19",
+   "voz": "Narrador",
+   "esc": "dostiempos",
+   "txt": "Y el tamaño del motor se mide en centímetros cúbicos. Una moto de trabajo trae de ciento diez a ciento cincuenta. Una deportiva grande trae mil o más. Más centímetros cúbicos, más fuerza, y más madrazo si no sabes."
+  },
+  {
+   "id": "20",
+   "voz": "Narrador",
+   "esc": "alimentacion",
+   "txt": "La gasolina vive en el tanque, arriba, entre tus piernas. Para mezclarla con el aire hay dos sistemas: el carburador, que es el clásico y mecánico, y la inyección electrónica, que es más precisa y arranca mejor en frío."
+  },
+  {
+   "id": "21",
+   "voz": "Narrador",
+   "esc": "transmision",
+   "txt": "Ahora, la fuerza del motor tiene que llegar a la llanta de atrás. Primero pasa por el clutch, o embrague: unos discos que conectan o desconectan el motor de las ruedas. Si aprietas el clutch, el motor gira, pero no empuja."
+  },
+  {
+   "id": "22",
+   "voz": "Narrador",
+   "esc": "transmision",
+   "txt": "Luego pasa por la caja de velocidades. Las velocidades son engranes de distintos tamaños. Primera tiene mucha fuerza pero poca velocidad, para arrancar. Quinta tiene poca fuerza pero mucha velocidad, para carretera. Igual que los cambios de una bici."
+  },
+  {
+   "id": "23",
+   "voz": "Narrador",
+   "esc": "transmision",
+   "txt": "Y al final, una cadena con dos estrellas dentadas, las catarinas, lleva el giro hasta la rueda trasera. Algunas motos usan banda o un eje, pero la cadena es la más común. Hay que lubricarla, o se come sola."
+  },
+  {
+   "id": "24",
+   "voz": "Narrador",
+   "esc": "electrico",
+   "txt": "Y lo eléctrico: una batería, el faro de adelante, la calavera de atrás que se prende más fuerte al frenar, las direccionales, el claxon, los espejos, y el tablero, con el velocímetro, el tacómetro, la gasolina y un foquito verde con una N, que significa neutral."
+  },
+  {
+   "id": "25",
+   "voz": "Narrador",
+   "esc": "patita",
+   "txt": "Ah, y la patita. La pata lateral, para estacionarla de ladito. Muchas motos traen además un caballete central, para dejarla derechita. Si arrancas con la patita abajo, muchas motos se apagan solas, para que no te mates en la primera curva."
+  },
+  {
+   "id": "26",
+   "voz": "Narrador",
+   "esc": "controles",
+   "txt": "Ahora, lo más importante para manejar: los controles. Memorízalos, porque son cuatro extremidades haciendo cuatro cosas distintas, como baterista."
+  },
+  {
+   "id": "27",
+   "voz": "Narrador",
+   "esc": "controles",
+   "txt": "Mano derecha: el puño derecho es el acelerador. Lo giras hacia ti y la moto acelera. Y la palanca de la derecha es el freno delantero, el fuerte."
+  },
+  {
+   "id": "28",
+   "voz": "Narrador",
+   "esc": "controles",
+   "txt": "Mano izquierda: la palanca de la izquierda es el clutch. Pie derecho: un pedal, el freno trasero. Pie izquierdo: la palanca de cambios."
+  },
+  {
+   "id": "29",
+   "voz": "Narrador",
+   "esc": "cambios",
+   "txt": "Los cambios van así: uno abajo y los demás arriba. Pisas hacia abajo, primera. Levantas, segunda, tercera, cuarta, quinta. Y el neutral está escondido entre primera y segunda, a medio toque. Por eso se dice: uno, ene, dos, tres, cuatro, cinco."
+  },
+  {
+   "id": "30",
+   "voz": "Narrador",
+   "esc": "botones",
+   "txt": "En el manubrio también hay botones. A la derecha: el botón de arranque, y un interruptor rojo de paro de motor. Si está en apagado, la moto no prende y vas a jurar que está descompuesta. A la izquierda: luces, direccionales y claxon."
+  },
+  {
+   "id": "31",
+   "voz": "Narrador",
+   "esc": "automatica",
+   "txt": "Hasta aquí todo era de la moto estándar. Ahora, la automática, la de tipo scooter, la motoneta. Esa no tiene clutch ni cambios: tú nada más aceleras y frenas."
+  },
+  {
+   "id": "32",
+   "voz": "Narrador",
+   "esc": "automatica",
+   "txt": "¿Cómo le hace? Tiene una transmisión de variador, la CVT: dos poleas con una banda en medio que cambian de tamaño solas según la velocidad. Es como tener infinitas velocidades, y tú ni te enteras."
+  },
+  {
+   "id": "33",
+   "voz": "Narrador",
+   "esc": "automatica",
+   "txt": "Y ojo: en la automática, como no hay clutch, la palanca izquierda es el freno trasero, y la derecha sigue siendo el freno delantero. No hay pedales. Los pies van en la plataforma, como en sillón."
+  },
+  {
+   "id": "34",
+   "voz": "Narrador",
+   "esc": "automatica",
+   "txt": "Y existe un punto medio: las semiautomáticas, tipo cub, como la clásica motito de los repartidores. Tienen cambios con el pie pero no tienen clutch en la mano: el clutch se mueve solito cuando pisas el cambio."
+  },
+  {
+   "id": "35",
+   "voz": "Narrador",
+   "esc": "abs",
+   "txt": "Ahora, el ABS. Cuando frenas muy fuerte de golpe, la llanta se puede bloquear: deja de girar y se patina. Si se te bloquea la de adelante, lo más seguro es que te caigas."
+  },
+  {
+   "id": "36",
+   "voz": "Narrador",
+   "esc": "abs",
+   "txt": "El ABS es un sistema antibloqueo: unos sensores ven que la llanta se va a trabar, y suelta y aprieta el freno muchas veces por segundo, solito, para que la llanta siga girando y tú sigas en control. Si sientes que la palanca vibra al frenar fuerte, es el ABS trabajando. Es normal."
+  },
+  {
+   "id": "37",
+   "voz": "Narrador",
+   "esc": "abs",
+   "txt": "Sin ABS, eres tú el que tiene que dosificar el freno con los dedos. Hay otro sistema, el CBS o freno combinado, que al apretar un freno también mete un poco el otro. Si puedes elegir, elige ABS. Salva vidas, literal."
+  },
+  {
+   "id": "38",
+   "voz": "Narrador",
+   "esc": "tipos",
+   "txt": "Ahora, tipos de moto. La de trabajo o urbana, la más común en México: barata, rendidora y aguantadora. La motoneta automática, para la ciudad. La deportiva, agachadita, hecha para correr."
+  },
+  {
+   "id": "39",
+   "voz": "Narrador",
+   "esc": "tipos",
+   "txt": "La naked, que es una deportiva sin carenado, encuerada. La chopper o cruiser, bajita y con los pies hacia adelante, estilo Harley. La de turismo, enorme y cómoda para viajar. La doble propósito, para asfalto y terracería. Y la de cross, para brincar en tierra."
+  },
+  {
+   "id": "40",
+   "voz": "Narrador",
+   "esc": "tipos",
+   "txt": "Y ya hay eléctricas: sin gasolina, sin cambios, silenciosas, y con mucha fuerza desde el arranque."
+  },
+  {
+   "id": "41",
+   "voz": "Narrador",
+   "esc": "historia",
+   "txt": "Un poquito de historia. Por ahí de mil ochocientos sesenta y siete ya había bicicletas con motor de vapor, en Francia y en Estados Unidos. Imagínate traer una caldera entre las piernas."
+  },
+  {
+   "id": "42",
+   "voz": "Narrador",
+   "esc": "historia",
+   "txt": "En mil ochocientos ochenta y cinco, Gottlieb Daimler y Wilhelm Maybach hicieron en Alemania la Reitwagen: el primer vehículo con motor de gasolina en dos ruedas. Era de madera y traía rueditas de apoyo. Fue un prototipo."
+  },
+  {
+   "id": "43",
+   "voz": "Narrador",
+   "esc": "historia",
+   "txt": "La primera moto que se fabricó en serie, para venderse, fue la Hildebrand y Wolfmüller, en mil ochocientos noventa y cuatro, en Alemania. Y fue la primera en llamarse Motorrad: moto."
+  },
+  {
+   "id": "44",
+   "voz": "Narrador",
+   "esc": "historia",
+   "txt": "Luego vinieron las grandes: Indian en mil novecientos uno, y Harley Davidson en mil novecientos tres, en Estados Unidos. Después de la guerra, en Italia, nació la Vespa, la motoneta más famosa del mundo."
+  },
+  {
+   "id": "45",
+   "voz": "Narrador",
+   "esc": "historia",
+   "txt": "En mil novecientos cincuenta y ocho llegó la Honda Super Cub, el vehículo de motor más vendido de la historia, con más de cien millones. Y en mil novecientos ochenta y ocho, BMW puso el primer ABS en una moto de producción."
+  },
+  {
+   "id": "46",
+   "voz": "Narrador",
+   "esc": "equipo",
+   "txt": "Antes de manejar: el equipo. El casco es obligatorio, certificado y abrochado. Un casco sin abrochar es un sombrero caro. Guantes, chamarra resistente, pantalón largo y zapatos cerrados que cubran el tobillo. Nada de chanclas, Pancho."
+  },
+  {
+   "id": "47",
+   "voz": "Pancho",
+   "esc": "equipo",
+   "txt": "¿Y si voy aquí nomás a la tienda?"
+  },
+  {
+   "id": "48",
+   "voz": "Narrador",
+   "esc": "equipo",
+   "txt": "Los accidentes no saben que vas a la tienda. Ponte el casco."
+  },
+  {
+   "id": "49",
+   "voz": "Narrador",
+   "esc": "m_revisar",
+   "txt": "Ahora sí: a manejar la estándar. Paso cero, revisión rápida: llantas con aire, frenos que aprieten, luces y direccionales que prendan, que haya gasolina y aceite, y la cadena tensa y lubricada. Treinta segundos que te pueden salvar."
+  },
+  {
+   "id": "50",
+   "voz": "Narrador",
+   "esc": "m_subir",
+   "txt": "Te subes por el lado izquierdo, del lado contrario al escape, que quema. Agarras el manubrio, enderezas la moto y levantas la patita con el pie izquierdo."
+  },
+  {
+   "id": "51",
+   "voz": "Narrador",
+   "esc": "m_neutral",
+   "txt": "Pones neutral: con la moto apagada puedes mover la palanca hasta que la sientas suelta y la moto ruede libre al empujarla. Cuando pongas la llave se prenderá el foquito verde de la N. Así la puedes mover caminando hasta tu punto de salida."
+  },
+  {
+   "id": "52",
+   "voz": "Narrador",
+   "esc": "m_llave",
+   "txt": "Metes la llave. Si el manubrio estaba con seguro, la giras para desbloquearlo, y luego la pones en encendido, ON. Revisa que el interruptor rojo de paro esté en marcha, RUN."
+  },
+  {
+   "id": "53",
+   "voz": "Narrador",
+   "esc": "m_prender",
+   "txt": "Aprieta el clutch, por costumbre y por seguridad, y presiona el botón de arranque. Sin acelerar. Si es de carburador y está fría, quizás necesites el ahogador, el choke, un ratito."
+  },
+  {
+   "id": "54",
+   "voz": "Narrador",
+   "esc": "m_patada",
+   "txt": "¿Y si es de patada? Sacas el pedal de arranque del lado derecho. Lo empujas suave hasta sentir que se pone duro: ahí está la compresión. Y desde ahí le das una patada larga y firme, hasta abajo, sin miedo. Una patada a medias no prende, y te puede regresar el pedal al tobillo."
+  },
+  {
+   "id": "55",
+   "voz": "Pancho",
+   "esc": "m_prender",
+   "txt": "¡Ya prendió! ¡Brrrum!"
+  },
+  {
+   "id": "56",
+   "voz": "Narrador",
+   "esc": "m_prender",
+   "txt": "Déjala calentar unos treinta segundos. Y ahora viene lo que todo mundo teme: arrancar."
+  },
+  {
+   "id": "57",
+   "voz": "Narrador",
+   "esc": "m_salir",
+   "txt": "Aprieta el clutch hasta el fondo. Pisa la palanca hacia abajo: primera. Vas a sentir un clac. Mira tus espejos, voltea sobre tu hombro, y pon la direccional."
+  },
+  {
+   "id": "58",
+   "voz": "Narrador",
+   "esc": "m_salir",
+   "txt": "Ahora suelta el clutch muy despacio. En algún momento vas a sentir que la moto quiere avanzar: ese es el punto de fricción. Ahí le das un poquito de acelerador, sigues soltando el clutch poco a poco, y la moto avanza. Y subes los pies."
+  },
+  {
+   "id": "59",
+   "voz": "Narrador",
+   "esc": "m_salir2",
+   "txt": "Si sueltas el clutch de golpe, la moto da un brinco y se apaga. O peor, si aceleras mucho, se levanta de adelante. Pancho, como es pendejo, lo soltó de golpe."
+  },
+  {
+   "id": "60",
+   "voz": "Pancho",
+   "esc": "m_salir2",
+   "txt": "¡Se apagó! ¿Ya la descompuse?"
+  },
+  {
+   "id": "61",
+   "voz": "Narrador",
+   "esc": "m_salir2",
+   "txt": "No, no la descompusiste. Neutral, vuelve a prender, y otra vez, despacito. A todos se nos ha apagado."
+  },
+  {
+   "id": "62",
+   "voz": "Narrador",
+   "esc": "m_cambios",
+   "txt": "Para subir de cambio: cierras el acelerador, aprietas el clutch, levantas la palanca con el pie, sueltas el clutch y vuelves a acelerar. Todo en un segundo, suavecito. Con práctica se hace solo."
+  },
+  {
+   "id": "63",
+   "voz": "Narrador",
+   "esc": "m_cambios",
+   "txt": "¿Cuándo cambiar? Si el motor suena muy chillón y el tacómetro va alto, sube de cambio. En una moto de trabajo suele ser como entre cuatro mil y seis mil revoluciones, pero cada moto es distinta: oye el motor. Para principiante, más o menos: primera hasta quince, segunda hasta veinticinco, tercera hasta cuarenta, y así."
+  },
+  {
+   "id": "64",
+   "voz": "Narrador",
+   "esc": "m_cambios",
+   "txt": "Y si vas despacio en un cambio alto, la moto se jalonea y tiembla: te está pidiendo que bajes. Para bajar: clutch, pisas la palanca hacia abajo, sueltas el clutch."
+  },
+  {
+   "id": "65",
+   "voz": "Narrador",
+   "esc": "m_curva",
+   "txt": "Las curvas. Frena antes de entrar, no adentro. Mira hacia la salida de la curva, no al piso, porque la moto va a donde miras. Y un secreto: arriba de unos veinte kilómetros por hora, para girar a la derecha empujas el manubrio derecho hacia adelante. Suena al revés, pero así se inclina la moto. Se llama contramanillar."
+  },
+  {
+   "id": "66",
+   "voz": "Narrador",
+   "esc": "m_frenar",
+   "txt": "Frenar suave: cierras el acelerador, aprietas los dos frenos poco a poco, la palanca derecha y el pedal derecho, y vas bajando cambios. Antes de detenerte, aprietas el clutch para que no se apague, y apoyas el pie izquierdo. El derecho se queda en el freno."
+  },
+  {
+   "id": "67",
+   "voz": "Narrador",
+   "esc": "m_emergencia",
+   "txt": "Frenar de golpe, en emergencia: con la moto derechita, no inclinada, aprieta los dos frenos fuerte pero progresivo. Exprímelos, no los agarres de madrazo. Y aprieta el clutch."
+  },
+  {
+   "id": "68",
+   "voz": "Narrador",
+   "esc": "m_emergencia",
+   "txt": "Sin ABS: si sientes que la de adelante se bloquea, sueltas un instante y vuelves a apretar. Si la de atrás se bloquea yendo derecho, mantenla así hasta parar. Con ABS: aprieta con todo y deja que el ABS haga su chamba. Y mira hacia donde quieres ir, no a lo que vas a chocar."
+  },
+  {
+   "id": "69",
+   "voz": "Narrador",
+   "esc": "m_emergencia",
+   "txt": "Pancho, ahí viene la casa otra vez. Frenos."
+  },
+  {
+   "id": "70",
+   "voz": "Pancho",
+   "esc": "m_emergencia",
+   "txt": "¡Frené! ¡No me estampé! ¡Mamá, mírame!"
+  },
+  {
+   "id": "71",
+   "voz": "Narrador",
+   "esc": "m_apagar",
+   "txt": "Para estacionar: te detienes, pones neutral, giras la llave a apagado, bajas la patita, y te bajas por la izquierda. Y si quieres, pones el seguro del manubrio. Listo: manejaste una estándar."
+  },
+  {
+   "id": "72",
+   "voz": "Narrador",
+   "esc": "a_prender",
+   "txt": "Ahora la automática. Más fácil, pero con sus trucos. Revisión rápida, casco, y te subes. Muchas se guardan en el caballete central: te sientas, empujas hacia adelante y la moto baja sola."
+  },
+  {
+   "id": "73",
+   "voz": "Narrador",
+   "esc": "a_prender",
+   "txt": "Llave a encendido, interruptor en marcha. Y aquí está el truco: muchas automáticas solo arrancan si aprietas una de las palancas de freno al presionar el botón. Es para que no salgas disparada. Aprietas freno, botón, y prende."
+  },
+  {
+   "id": "74",
+   "voz": "Narrador",
+   "esc": "a_salir",
+   "txt": "Ojo, que aquí no hay neutral. En cuanto giras el acelerador, la moto se va. Así que nunca le aceleres estando parado ni con la moto en el caballete con alguien enfrente. Para salir: suelta el freno, gira el acelerador suavecito, y vas."
+  },
+  {
+   "id": "75",
+   "voz": "Pancho",
+   "esc": "a_salir",
+   "txt": "¿Y los cambios?"
+  },
+  {
+   "id": "76",
+   "voz": "Narrador",
+   "esc": "a_salir",
+   "txt": "No hay cambios, Pancho. Solo acelera suave y frena con las dos manos: la izquierda es atrás y la derecha es adelante. Para frenar de emergencia, igual: moto derecha, aprietas las dos palancas fuerte y progresivo."
+  },
+  {
+   "id": "77",
+   "voz": "Narrador",
+   "esc": "a_salir",
+   "txt": "Para estacionar: te detienes, quitas la llave, y la subes al caballete: pisas la pata del caballete con el pie derecho y jalas la moto hacia atrás con la manija de atrás. Es más técnica que fuerza."
+  },
+  {
+   "id": "78",
+   "voz": "Narrador",
+   "esc": "leyes",
+   "txt": "Y unas reglas de tránsito básicas. Casco para ti y para quien va atrás, siempre. Licencia de motociclista, placas, tarjeta de circulación y seguro. Máximo dos personas en la moto. Nada de niños adelante."
+  },
+  {
+   "id": "79",
+   "voz": "Narrador",
+   "esc": "leyes",
+   "txt": "Luces encendidas siempre, de día y de noche. Respeta semáforos y límites de velocidad. No vayas por la banqueta, ni por la ciclovía. Y meterte entre los carriles de los coches está prohibido en muchos lugares. Cada estado tiene su reglamento: en otro video vemos el de Querétaro a fondo."
+  },
+  {
+   "id": "80",
+   "voz": "Narrador",
+   "esc": "leyes",
+   "txt": "Y la regla de oro: maneja como si nadie te viera. Porque de verdad, muchos coches no te ven. Haz que te vean."
+  },
+  {
+   "id": "81",
+   "voz": "Narrador",
+   "esc": "cierre",
+   "txt": "Y eso es todo. Ya sabes de dónde salió la moto, qué tiene, cómo funciona, la diferencia entre estándar y automática, qué es el ABS, y cómo se maneja. Ahora: casco, práctica en un lugar vacío, y mucha paciencia."
+  },
+  {
+   "id": "82",
+   "voz": "Pancho",
+   "esc": "cierre",
+   "txt": "Gracias. Ya no me voy a estampar contra la casa."
+  },
+  {
+   "id": "83",
+   "voz": "Narrador",
+   "esc": "cierre",
+   "txt": "Eso dices siempre, Pancho. Esto fue Grupo Mazi."
+  }
+ ]
+}
