@@ -4,7 +4,7 @@
      Kepler en cada instante, y por eso no se acumula error aunque corran mil años.
    · «Masa del Sol» cambia el periodo con la tercera ley (T = 2π√(a³/GM)): con la misma órbita, más masa = años más cortos.
    · Los planetas son texturas reales (Solar System Scope, CC BY 4.0) puestas sobre una esfera que gira.
-   Prueba: node fisica/pruebas-solar.mjs */
+   Lo usan la app (fisica/app.js) y Mazi VR (vr/fisica/sistema.js). Prueba: node fisica/pruebas-solar.mjs */
 
 export const UA = 1.495978707e11, GM_SOL = 1.32712440018e20, DIA = 86400;
 /* a (UA), e, T (años), radio (km), g (m/s²), ϖ longitud del perihelio (°), L longitud media J2000 (°), giro (días, − = al revés) */
@@ -72,10 +72,14 @@ function anillo(g, x, y, r, delante){
 }
 
 /* marco: de UA a pantalla. «todos» comprime la distancia (raíz) para que quepan los ocho y se vean los de adentro */
+/* la escala de distancias de cada vista, de 0 a 1 (la usan el 2D y la VR): «todos» con raíz para que quepan los ocho */
+export function radial(vista){
+  const rMax = vista === 'interiores' ? 1.72 : 30.6;
+  return { rMax, f: vista === 'todos' ? (r) => Math.sqrt(r / rMax) : (r) => r / rMax };
+}
 export function marco(vista, W, H, abajo = 0){
   const cx = W / 2, cy = (H - abajo) / 2, R = Math.min(W, H - abajo) / 2 - 18;
-  const rMax = vista === 'interiores' ? 1.72 : 30.6;
-  const f = vista === 'todos' ? (r) => Math.sqrt(r / rMax) * R : (r) => r / rMax * R;
+  const { rMax, f: f1 } = radial(vista), f = (r) => f1(r) * R;
   const P = (x, y) => { const r = Math.hypot(x, y); if(r < 1e-9) return [cx, cy]; const k = f(r) / r; return [cx + x * k, cy - y * k]; };
   return { P, cx, cy, R, rMax, visible: (p) => p.a * (1 + p.e) <= rMax * 1.001 };
 }

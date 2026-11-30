@@ -4,7 +4,7 @@
    · Cada tiro deja su rastro de su color y su marca donde cayó (hasta 5) para comparar, como en la VR.
    · Nada se dibuja antes: el rastro y la gráfica aparecen conforme pasa el tiempo.
    · Los controles se crean UNA vez y sólo se muestran, ocultan o repintan (regla 13: cero parpadeo). */
-import { PLANETAS, VISTAS, periodoDias, posicion, simSolar, dibujarSolar, cargarSprites, marco } from './solar.js';
+import { PLANETAS, VISTAS, periodoDias, posicion, simSolar, dibujarSolar, cargarSprites, marco } from '../vr/fisica/solar.js';
 import { estado, resumen, trayectoria, simular, enInstante, enTiempo, circular, plano, pendulo, resorte, choque, OBJETOS, LUGARES } from '../vr/fisica/motor.js';
 
 const RAD = Math.PI / 180;
