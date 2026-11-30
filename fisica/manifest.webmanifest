@@ -1,0 +1,31 @@
+{
+  "name": "Simulador de física · Grupo Mazi",
+  "short_name": "Física",
+  "description": "Tiro parabólico, caída libre, MRU, MRUA, péndulo, resorte, choques y más.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#170A26",
+  "theme_color": "#170A26",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../marca/paloma-2026/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../marca/paloma-2026/icono-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -134,7 +134,7 @@ function cambiarModo(k){
   for(const [m, box] of Object.entries(filas)) box.classList.toggle('oculto', m !== k);
   const T = TEMAS[k]; $('#gObjeto').classList.toggle('oculto', !T.objeto); $('#gLugar').classList.toggle('oculto', !T.lugar);
   $('#gAire').classList.toggle('oculto', !T.aire); $('#gRebote').classList.toggle('oculto', !T.rebote);
-  $('#lanzar').textContent = T.tiro ? 'Lanzar' : 'Empezar';
+  $('#lanzarTxt').textContent = T.tiro ? 'Lanzar' : 'Empezar';
   marcarChips(); armarBotonesGrafica(); preparar();
 }
 function armarBotonesGrafica(){
@@ -173,16 +173,20 @@ function guardarRastro(){
 /* ═══ DIBUJO ═══ */
 const cv = $('#escena'), g = cv.getContext('2d'), cg = $('#grafica'), gg = cg.getContext('2d');
 let W = 0, H = 0, GW = 0, GH = 0, DPR = 1;
+const PC = matchMedia('(min-width:1100px) and (min-height:600px)');
 function medir(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  const w = cv.clientWidth, h = Math.round(Math.min(440, Math.max(230, w * .62)));
-  if(Math.round(w * DPR) !== cv.width || Math.round(h * DPR) !== cv.height){ cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h + 'px'; }
-  W = w; H = h;
-  const gw = cg.clientWidth, gh = Math.round(Math.min(260, Math.max(170, gw * .45)));
-  if(Math.round(gw * DPR) !== cg.width || Math.round(gh * DPR) !== cg.height){ cg.width = Math.round(gw * DPR); cg.height = Math.round(gh * DPR); cg.style.height = gh + 'px'; }
-  GW = gw; GH = gh;
+  /* en computadora el alto lo pone el acomodo (pantalla completa); en el teléfono sale del ancho */
+  const pc = PC.matches;
+  const ajusta = (c, alto) => { if(pc) c.style.height = ''; const w = c.clientWidth, h = pc ? Math.max(120, c.clientHeight) : alto(w);
+    /* asignar width BORRA el lienzo aunque sea el mismo número (regla 12): sólo si cambió */
+    if(Math.round(w * DPR) !== c.width || Math.round(h * DPR) !== c.height){ c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
+    if(!pc) c.style.height = h + 'px'; return [w, h]; };
+  [W, H] = ajusta(cv, (w) => Math.round(Math.min(440, Math.max(230, w * .62))));
+  [GW, GH] = ajusta(cg, (w) => Math.round(Math.min(260, Math.max(170, w * .45))));
 }
-new ResizeObserver(() => { medir(); pintar(); }).observe(cv);
+const ro = new ResizeObserver(() => { medir(); pintar(); }); ro.observe(cv); ro.observe(cg);
+PC.addEventListener('change', () => { medir(); pintar(); });
 
 const pasoBonito = (rango, n = 5) => { const b = rango / n, p = 10 ** Math.floor(Math.log10(b)), f = b / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; };
 function flecha(x1, y1, x2, y2, color, ancho = 3){
@@ -329,4 +333,28 @@ function pintarGrafica(){
 
 crearControles(); medir();
 S.modo = ''; cambiarModo('parabolico');
-window.__fisica = { S, TEMAS, lanzar, cambiarModo };   /* para las pruebas */
+window.__fisica = { S, TEMAS, lanzar, cambiarModo };
+
+/* ═══ TECLADO (para la computadora) ═══ Espacio o Enter lanza · L lento · B borra · ↑↓ o 1-0 cambian de tema.
+   Si el foco está en un deslizador, las flechas son suyas (mueven el valor), no del tema. */
+const LISTA = Object.keys(TEMAS);
+addEventListener('keydown', (e) => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const enRango = e.target.matches?.('input[type=range]'), enBoton = e.target.matches?.('button');
+  const k = e.key.toLowerCase();
+  if(k === ' ' || (k === 'enter' && !enBoton)){ e.preventDefault(); lanzar(); return; }
+  if(k === 'l'){ $('#lento').click(); return; }
+  if(k === 'b'){ $('#borrar').click(); return; }
+  if(!enRango && (k === 'arrowdown' || k === 'arrowup')){ e.preventDefault(); const i = LISTA.indexOf(S.modo) + (k === 'arrowdown' ? 1 : -1); cambiarModo(LISTA[(i + LISTA.length) % LISTA.length]); $(`#temas [data-modo="${S.modo}"]`).scrollIntoView({ block: 'nearest' }); return; }
+  if(/^[0-9]$/.test(k)){ cambiarModo(LISTA[(+k + 9) % 10]); }
+});
+/* los atajos se dicen en cada botón de tema (title) para descubrirlos con el ratón */
+[...$('#temas').children].forEach((b, i) => { b.title = `Tecla ${(i + 1) % 10}`; });
+
+/* ═══ INSTALAR COMO APP ═══ en Chrome y Edge de la computadora queda como programa con su ícono y abre sin internet.
+   El botón sale sólo cuando el navegador lo permite; en el iPhone es Compartir → Agregar a inicio. */
+let pideInstalar = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pideInstalar = e; $('#instalar').classList.remove('oculto'); });
+$('#instalar').onclick = async () => { if(!pideInstalar) return; pideInstalar.prompt(); await pideInstalar.userChoice.catch(() => {}); pideInstalar = null; $('#instalar').classList.add('oculto'); };
+addEventListener('appinstalled', () => $('#instalar').classList.add('oculto'));
+if('serviceWorker' in navigator && !navigator.webdriver) navigator.serviceWorker.register('sw.js').catch(() => {});   /* para las pruebas */
