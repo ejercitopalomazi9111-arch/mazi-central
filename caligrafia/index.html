@@ -298,6 +298,7 @@ kbd{background:#eee;border-radius:3px;padding:0 4px;font-size:12px}
     <div class="row" style="margin-top:14px">
       <button id="apTodas" class="pri grande">Ya las revisé: descargar PDF</button>
     </div>
+    <p class="hint" id="exEstado" aria-live="polite"></p>
     <div class="descargas">
       <button id="exPDF">Sólo las aprobadas en PDF</button><button id="exPNG">Imágenes PNG</button><button id="exJPG">Imágenes JPG</button>
       <button id="exTXT">Texto e informe (.txt)</button>
@@ -852,11 +853,18 @@ function needApproved(){renderAll();const idx=approvedIdx();if(!idx.length){aler
 async function exportImages(fmt){const idx=needApproved();if(!idx)return;const base=safeName(S.project.name);
  for(const i of idx){const blob=await new Promise(r=>pageCanvas(i).toBlob(r,fmt==='png'?'image/png':'image/jpeg',0.93));download(`${base} - reconstruccion - pag ${i+1}.${fmt}`,blob);await sleep(300)}toast(`${idx.length} página(s) exportada(s).`)}
 $('#exPNG').onclick=()=>exportImages('png');$('#exJPG').onclick=()=>exportImages('jpg');
-$('#exPDF').onclick=()=>{if(!window.jspdf){alert('No se pudo cargar la librería de PDF (necesita internet). Exporta en PNG o JPG.');return}const idx=needApproved();if(!idx)return;
- const L=S.layout,o=L.W>L.H?'l':'p',doc=new window.jspdf.jsPDF({orientation:o,unit:'px',format:[L.W,L.H],hotfixes:['px_scaling'],compress:true});
- idx.forEach((i,k)=>{if(k)doc.addPage([L.W,L.H],o);doc.addImage(pageCanvas(i).toDataURL('image/jpeg',0.92),'JPEG',0,0,L.W,L.H)});
- doc.setProperties({title:S.project.name+' (reconstrucción)',subject:'Reproducción / reconstrucción digital — no es un documento original',creator:'Taller de Reconstrucción Caligráfica',keywords:'reconstruccion, reproduccion, copia'});
- doc.save(`${safeName(S.project.name)} - reconstruccion.pdf`)};
+/* PDF: hoja por hoja dejando respirar a la página (con 40+ hojas se congelaba más de un minuto sin decir nada)
+   y en JPEG 0.78 (43 hojas pesaban 26 MB a 0.92) */
+let armando=false;
+async function exportarPDF(idx){if(!window.jspdf){alert('No se pudo cargar la librería de PDF. Exporta en PNG o JPG.');return}if(armando)return;armando=true;
+ const est=$('#exEstado'),btns=[...document.querySelectorAll('#apTodas,#exPDF,#exPNG,#exJPG')];btns.forEach(b=>b.disabled=true);
+ try{const L=S.layout,o=L.W>L.H?'l':'p',doc=new window.jspdf.jsPDF({orientation:o,unit:'px',format:[L.W,L.H],hotfixes:['px_scaling'],compress:true});
+  for(let k=0;k<idx.length;k++){est.textContent=`Armando tu PDF: hoja ${k+1} de ${idx.length}…`;await sleep(0);if(k)doc.addPage([L.W,L.H],o);doc.addImage(pageCanvas(idx[k]).toDataURL('image/jpeg',0.78),'JPEG',0,0,L.W,L.H)}
+  doc.setProperties({title:S.project.name+' (reconstrucción)',subject:'Reproducción / reconstrucción digital — no es un documento original',creator:'Taller de Reconstrucción Caligráfica',keywords:'reconstruccion, reproduccion, copia'});
+  est.textContent='Guardando…';await sleep(0);doc.save(`${safeName(S.project.name)} - reconstruccion.pdf`);est.textContent=`Listo: ${idx.length} hoja(s) en PDF.`}
+ catch(err){console.error(err);est.textContent='No se pudo armar el PDF: '+err.message}
+ finally{armando=false;btns.forEach(b=>b.disabled=false)}}
+$('#exPDF').onclick=()=>{const idx=needApproved();if(idx)exportarPDF(idx)};
 $('#exTXT').onclick=()=>{renderAll();const L=S.layout,t=S.project.text,iss=L.iss;
  const reading=t.replace(/\[RECONSTRUCCI[OÓ]N(?: PROBABLE)?\s*:\s*([^\]]*)\]/gi,'⟨$1⟩').replace(/\[ILEGIBLE\]/gi,'[…]').replace(/\[(FRAGMENTO )?FALTANTE\]/gi,'[—]');
  const out=`TRANSCRIPCIÓN Y REGISTRO DE RECONSTRUCCIÓN
@@ -942,7 +950,9 @@ function resumenLetra(){const P=S.profile;if(!P)return;const ks=Object.keys(P.gl
 const _renderCatalog=renderCatalog;renderCatalog=function(){_renderCatalog();resumenLetra()};
 document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.abre).click());
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const n=document.querySelector(`nav button[data-tab="${b.dataset.ir}"]`);n.click();window.scrollTo({top:0})});
-$('#apTodas').onclick=()=>{renderAll();const L=S.layout;if(!L||!L.pages.length)return;S.project.approved=L.pages.map((_,k)=>pageSig(L,k));scheduleSave();renderAll();$('#exPDF').click()};
+$('#apTodas').onclick=()=>{const L=layout();S.layout=L;if(!L.pages.length)return;const miss=L.iss&&L.iss.missing?L.iss.missing.size:0;
+ if(miss&&!confirm('Hay letras que tu perfil todavía no tiene y salen en rojo. ¿Descargar así?'))return;
+ S.project.approved=L.pages.map((_,k)=>pageSig(L,k));scheduleSave();exportarPDF(L.pages.map((_,k)=>k)).then(()=>scheduleRender())};
 
 /* ---------- PDF o foto → texto (Carlos, 30 nov): pdf.js lee el texto de un PDF hecho en compu; si una página es imagen
    (escaneo o foto), Tesseract la lee en español. Las dos librerías van en vendor/ y se cargan sólo cuando se usan. ---------- */
@@ -974,7 +984,7 @@ async function leerArchivo(f){const partes=[];
   if(txt.trim())partes.push(txt.trim())}
  return partes}
 $('#pdfFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const partes=await leerArchivo(f),nuevo=partes.join('\n\n');
+ try{const partes=await leerArchivo(f),nuevo=partes.join('\n\n').normalize('NFC').replace(/[\u0300-\u036f]/g,'');
   if(!nuevo.trim()){estadoPDF('No encontré texto en ese archivo.');toast('No encontré texto en ese archivo.');return}
   const ta=$('#txt'),actual=ta.value.trim();
   if(!actual||actual===SAMPLE_TEXT.trim()||confirm('¿Reemplazo el texto que ya tienes?\n\nAceptar = reemplazar · Cancelar = agregarlo al final'))ta.value=nuevo;else ta.value=ta.value.replace(/\s*$/,'')+'\n\n'+nuevo;
