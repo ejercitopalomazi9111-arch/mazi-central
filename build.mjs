@@ -72,6 +72,10 @@ const VA = [
   /* Quitar fondos, sola: la misma pieza de Presentaciones (recorte.js) sin
      abrir una presentación. Lee su motor de ../presentaciones/. */
   'fondos',
+  /* Taller de letra (Carlos, 29 nov; rediseño de Luna, 30 nov): reconstruir y reproducir manuscritos con la
+     caligrafía de quien los escribió. Cada hoja exportada lleva abajo el sello «Documento no oficial», que no
+     se puede quitar. jsPDF y opentype.js van en vendor/. Los perfiles de letra de personas reales NO van aquí. */
+  'caligrafia',
   /* Carteles para redes: marca + producto → anuncios en seis estilos y a lote.
      Lee las texturas, los iconos y el quitafondos de ../presentaciones/, y el
      lector de Excel de ../tienda/. */
