@@ -123,7 +123,7 @@ def _(i, ch):
     p = punto(i); s = trazo(i, XH * 1.3); return junta((s, 0, -XH * 0.45), (p, 0, 0)), '! ← trazo de la «l» + punto'
 RECETAS['¡'] = lambda i, ch: (gira(RECETAS['!'](i, ch)[0], 180, base=lambda r: alto(r) * 0.6), '¡ ← «!» de cabeza')
 # mayúsculas: la minúscula o el número parecidos, en grande; las que no tienen pareja, con trazos juntos
-for may, de in [('O', '0'), ('U', 'u'), ('W', 'w'), ('X', 'x'), ('Z', 'z'), ('M', 'm'), ('N', 'n'), ('Ñ', 'ñ'), ('V', 'v'), ('Y', 'y'), ('J', 'j'), ('C', 'c'), ('S', 's'), ('Ó', 'ó'), ('Ú', 'ú'), ('Á', 'á'), ('É', 'é')]:
+for may, de in [('O', '0'), ('U', 'u'), ('W', 'w'), ('X', 'x'), ('Z', 'z'), ('M', 'm'), ('N', 'n'), ('Ñ', 'ñ'), ('V', 'v'), ('Y', 'y'), ('C', 'c'), ('S', 's'), ('Ó', 'ó'), ('Ú', 'ú'), ('Á', 'á'), ('É', 'é')]:
     def hacer(i, ch, de=de):
         g = RECETAS[de](i, de)[0] if de in RECETAS and not GL.get(de) else cual(de, i)
         # sólo un poco más grande que la minúscula (como se escribe a mano): estirarla 2.5 veces rompe el trazo
@@ -132,6 +132,13 @@ for may, de in [('O', '0'), ('U', 'u'), ('W', 'w'), ('X', 'x'), ('Z', 'z'), ('M'
         r = adelgaza(escala(g, f), f); return r, f'{ch} ← «{de}» un poco más grande'
     RECETAS[may] = hacer
 RECETAS['Q'] = lambda i, ch: (junta((escala(cual('0', i), CAP / max(1, cual('0', i)['b'])), 0, 0), (gira(trazo(i, XH * 0.6), 40), ancho(cual('0', i)) * CAP / max(1, cual('0', i)['b']) * 0.55, XH * 0.15)), 'Q ← «0» en grande + trazo')
+def jota(i):
+    palo = trazo(i, CAP * 0.78); palo = con_base(palo, alto(palo))
+    cola = a_alto(corte(cual('c', i), 0, 1, 0.45, 1), XH * 0.75); cola = con_base(cola, alto(cola) * 0.75)
+    barra = guion(i + 1, XH * 1.0); barra = con_base(barra, alto(barra))
+    x = ancho(cola) * 0.72; sube = alto(cola) * 0.35
+    return junta((cola, 0, 0), (palo, x - ancho(palo) * 0.3, -sube))  # sin raya arriba: con el palo inclinado parecía «7»
+RECETAS['J'] = lambda i, ch: (jota(i), 'J ← trazo de la «l» + curva de la «c»')
 RECETAS['I'] = lambda i, ch: (a_alto(cual('l', i), CAP), 'I ← «l»')
 RECETAS['Í'] = lambda i, ch: (junta((a_alto(cual('l', i), CAP), 0, 0), (acento(i), 2, -CAP * 1.08)), 'Í ← «l» + trazo')
 RECETAS['L'] = lambda i, ch: (junta((a_alto(cual('l', i), CAP), 0, 0), (a_alto(cual('-', i), XH * 0.35), ancho(cual('l', i)) * 0.3, XH * 0.1)), 'L ← «l» + «-»')
@@ -141,7 +148,46 @@ RECETAS['R'] = lambda i, ch: (junta((RECETAS['P'](i, ch)[0], 0, 0), (a_alto(gira
 RECETAS['F'] = lambda i, ch: (junta((a_alto(cual('l', i), CAP), 0, 0), (a_alto(cual('-', i), XH * 0.35), 1, -CAP * 0.95), (a_alto(cual('-', i + 1), XH * 0.3), 1, -CAP * 0.5)), 'F ← «l» + dos «-»')
 RECETAS['G'] = lambda i, ch: (junta((cual('C', i), 0, 0), (a_alto(cual('-', i), XH * 0.3), ancho(cual('C', i)) * 0.5, -CAP * 0.35)), 'G ← «C» + «-»')
 
-faltan = [c for c in 'abcdefghijklmnñopqrstuvwxyzáéíóúüABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚ0123456789.,;:¿?¡!' if not GL.get(c)]
+# signos de matemáticas (30 nov, para las soluciones de Fundamentos Matemáticos): también con trazos de la misma mano
+def con_base(c, b): c = dict(c); c['b'] = b; return c
+def guion(i, largo=None):
+    g = cual('-', i); return g if largo is None else escala(g, largo / max(1, ancho(g)))
+for s in '−–': RECETAS[s] = lambda i, ch: (cual('-', i), f'{ch} ← «-»')
+RECETAS['—'] = lambda i, ch: (junta((guion(i), 0, 0), (guion(i + 1), ancho(guion(i)) * 0.8, 0)), '— ← dos «-»')
+RECETAS['/'] = lambda i, ch: (con_base(gira(trazo(i, ASC * 0.9), -22), ASC * 0.85), '/ ← trazo de la «l» inclinado')
+RECETAS['|'] = lambda i, ch: (con_base(trazo(i, ASC * 1.0), ASC * 0.9), '| ← trazo de la «l»')
+RECETAS['·'] = lambda i, ch: (con_base(escala(punto(i), 0.7), alto(escala(punto(i), 0.7)) + XH * 0.35), '· ← punto a media altura')
+RECETAS['°'] = lambda i, ch: (con_base(a_alto(cual('o', i), XH * 0.45), XH * 1.2), '° ← «o» chiquita arriba')
+for s, d, arriba in [('²', '2', True), ('₀', '0', False), ('₁', '1', False), ('₂', '2', False)]:
+    def hacer(i, ch, d=d, arriba=arriba):
+        g = a_alto(cual(d, i), XH * 0.62); return con_base(g, alto(g) + (XH * 0.65 if arriba else -XH * 0.3)), f'{ch} ← «{d}» chiquito'
+    RECETAS[s] = hacer
+RECETAS['>'] = lambda i, ch: (a_alto(gira(cual('v', i), 90), XH * 0.9), '> ← «v» girada')
+RECETAS['<'] = lambda i, ch: (a_alto(gira(cual('v', i), -90), XH * 0.9), '< ← «v» girada')
+RECETAS['→'] = lambda i, ch: (junta((guion(i, XH * 1.6), 0, -XH * 0.42), (a_alto(gira(cual('v', i), 90), XH * 0.55), XH * 1.2, -XH * 0.2)), '→ ← «-» + «v» girada')
+def onda(i, w):
+    m = cual('m', i); o = corte(m, 0.05, 0.95, 0, 0.55); o = escala(o, w / max(1, ancho(o)))
+    return {'a': np.array(Image.fromarray(o['a'].astype(np.uint8)).resize((ancho(o), max(2, int(XH * 0.25))), Image.LANCZOS)).astype(np.float32), 'b': 0}
+RECETAS['≈'] = lambda i, ch: (junta((onda(i, XH * 0.95), 0, -XH * 0.65), (onda(i + 1, XH * 0.95), 0, -XH * 0.25)), '≈ ← dos ondas de la «m»')
+RECETAS['✓'] = lambda i, ch: (escala(cual('v', i), 1.15), '✓ ← «v»')
+RECETAS['√'] = lambda i, ch: (junta((cual('v', i), 0, 0), (guion(i, XH * 1.3), ancho(cual('v', i)) * 0.8, -XH * 1.15)), '√ ← «v» + «-»')
+RECETAS['θ'] = lambda i, ch: (junta((a_alto(cual('0', i), ASC * 0.95), 0, 0), (guion(i, XH * 0.7), XH * 0.15, -ASC * 0.42)), 'θ ← «0» + «-»')
+RECETAS['π'] = lambda i, ch: (junta((guion(i, XH * 1.2), 0, -XH * 0.95), (trazo(i, XH * 0.85), XH * 0.15, 0), (trazo(i + 1, XH * 0.85), XH * 0.75, 0)), 'π ← «-» + dos trazos de la «l»')
+RECETAS['μ'] = lambda i, ch: (junta((cual('u', i), 0, 0), (trazo(i, XH * 0.7), 0, XH * 0.6)), 'μ ← «u» + trazo')
+RECETAS['['] = lambda i, ch: (junta((trazo(i, ASC), 0, 0), (guion(i, XH * 0.5), 0, -ASC + 1), (guion(i + 1, XH * 0.5), 0, 1)), '[ ← trazo + dos «-»')
+RECETAS[']'] = lambda i, ch: (espejo(RECETAS['['](i, ch)[0]), '] ← «[» al espejo')
+RECETAS['±'] = lambda i, ch: (junta((cual('+', i), 0, -XH * 0.25), (guion(i, ancho(cual('+', i))), 0, XH * 0.15)), '± ← «+» + «-»')
+RECETAS['≠'] = lambda i, ch: (junta((cual('=', i), 0, 0), (a_alto(gira(trazo(i, XH), -22), XH * 1.05), ancho(cual('=', i)) * 0.3, XH * 0.1)), '≠ ← «=» + trazo')
+RECETAS['×'] = lambda i, ch: (a_alto(cual('x', i) if GL.get('x') else RECETAS['x'](i, 'x')[0], XH * 0.7), '× ← «x» chiquita')
+RECETAS['⇔'] = lambda i, ch: (junta((RECETAS['<'](i, '<')[0], 0, 0), (guion(i, XH * 1.1), XH * 0.5, -XH * 0.6), (guion(i + 1, XH * 1.1), XH * 0.5, -XH * 0.25), (RECETAS['>'](i, '>')[0], XH * 1.4, 0)), '⇔ ← «<» + dos «-» + «>»')
+RECETAS['ı'] = lambda i, ch: (sin_punto_i(i), 'ı ← «i» sin punto')
+
+# el «(» de la muestra trae pegado un pedazo de cuadrícula: se arma limpio con el «)» al espejo (el original se conserva en `descartadas`)
+if GL.get(')') and GL.get('('):
+    P.setdefault('descartadas', {})['('] = GL['(']; del GL['(']
+RECETAS['('] = lambda i, ch: (espejo(cual(')', i)), '( ← «)» al espejo')
+
+faltan = [c for c in 'abcdefghijklmnñopqrstuvwxyzáéíóúüABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚ0123456789.,;:¿?¡!()−–—/|·°²₀₁₂<>→⇔≈✓√θπμ[]±≠×ı' if not GL.get(c)]
 hechas = []
 for ch in faltan:
     if ch not in RECETAS: print('sin receta:', ch); continue
