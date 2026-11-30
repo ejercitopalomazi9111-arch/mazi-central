@@ -93,7 +93,7 @@ canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-acti
         <div class="acciones">
           <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
           <button id="lento" aria-pressed="false">Lento<span class="tecla">L</span></button>
-          <button id="borrar">Borrar<span class="tecla">B</span></button>
+          <button id="borrar"><span id="borrarTxt">Borrar</span><span class="tecla">B</span></button>
         </div>
       </div>
       <div class="card graf" style="margin-top:14px">
@@ -106,6 +106,8 @@ canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-acti
       <div class="card">
         <h2>Ajustes</h2>
         <div id="params"></div>
+        <div class="grupo oculto" id="gPlaneta"><h3>Planeta</h3><div class="chips" id="planetas"></div></div>
+        <div class="grupo oculto" id="gVista"><h3>Vista</h3><div class="chips" id="vistas"></div></div>
         <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
         <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
         <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
