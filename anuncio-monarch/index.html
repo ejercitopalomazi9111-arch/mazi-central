@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MONARCH · anuncio</title>
+<meta name="theme-color" content="#170A26">
+<meta name="robots" content="noindex">
+<!-- El anuncio de MONARCH para el profesor (Carlos, 30 nov: «link please»). Los videos salen de videos/monarch/
+     (herramientas/video/armar.mjs + firmar.sh) en su copia de menos de 25 MB, el tope por archivo de Cloudflare. -->
+<style>
+:root{--fondo:#170A26;--panel:#22113A;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--vino:#7E1735;--naranja:#F7A23B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:980px;margin:0 auto}
+h1{margin:4px 0 2px;font-size:40px;font-weight:900;letter-spacing:.05em;color:var(--naranja)}
+.sub{margin:0 0 22px;color:var(--suave);font-size:17px}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:12px;margin-bottom:18px}
+.card h2{margin:4px 4px 10px;font-size:19px}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000}
+.acc{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acc a{flex:1 1 160px;text-align:center;text-decoration:none;color:var(--texto);background:var(--vino);border-radius:12px;padding:13px 14px;font-weight:800;min-height:48px}
+.acc a.sec{background:transparent;border:1px solid var(--linea);font-weight:600}
+.pie{color:var(--suave);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>MONARCH</h1>
+  <p class="sub">Una mariposa · nueve materias</p>
+
+  <section class="card">
+    <h2>Español · 3:07</h2>
+    <video controls playsinline preload="metadata" poster="portada-es.jpg" src="MONARCH-es.mp4"></video>
+    <div class="acc"><a href="MONARCH-es.mp4" download>Descargar</a><a class="sec" href="../vr/?monarca">Abrir MONARCH</a></div>
+  </section>
+
+  <section class="card">
+    <h2>English · 3:04</h2>
+    <video controls playsinline preload="metadata" poster="portada-en.jpg" src="MONARCH-en.mp4"></video>
+    <div class="acc"><a href="MONARCH-en.mp4" download>Download</a><a class="sec" href="../vr/?monarca">Open MONARCH</a></div>
+  </section>
+
+  <p class="pie">Hecho por Carlos · Grupo Mazi. Música: «Inspired», Kevin MacLeod (incompetech.com), CC BY 4.0.</p>
+</main>
+</body>
+</html>
