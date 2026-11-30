@@ -4,6 +4,7 @@
    · Cada tiro deja su rastro de su color y su marca donde cayó (hasta 5) para comparar, como en la VR.
    · Nada se dibuja antes: el rastro y la gráfica aparecen conforme pasa el tiempo.
    · Los controles se crean UNA vez y sólo se muestran, ocultan o repintan (regla 13: cero parpadeo). */
+import { PLANETAS, VISTAS, periodoDias, posicion, simSolar, dibujarSolar, cargarSprites, marco } from './solar.js';
 import { estado, resumen, trayectoria, simular, enInstante, enTiempo, circular, plano, pendulo, resorte, choque, OBJETOS, LUGARES } from '../vr/fisica/motor.js';
 
 const RAD = Math.PI / 180;
@@ -25,17 +26,20 @@ const TEMAS = {
   plano: { nombre: 'Plano inclinado', params: [['ang', 'Ángulo', 0, 60, 5, '°', 30], ['mu', 'Fricción μ', 0, 1, .05, '', .2], ['F', 'Empuje', 0, 50, 5, 'N', 0]], lugar: true, objeto: true },
   pendulo: { nombre: 'Péndulo y energía', params: [['L', 'Largo', .5, 5, .5, 'm', 2], ['th0', 'Ángulo', 5, 80, 5, '°', 30]], lugar: true, objeto: true },
   resorte: { nombre: 'Resorte (Hooke)', params: [['k', 'Constante k', 5, 200, 5, 'N/m', 40], ['x0', 'Estirado', .1, 1, .1, 'm', .4]], objeto: true },
+  solar: { nombre: 'Sistema solar', params: [['vel', 'Velocidad del tiempo', 1, 365, 1, 'días/s', 20], ['ms', 'Masa del Sol', .5, 3, .1, '×', 1]], solar: true },
   choque: { nombre: 'Choques', params: [['v1', 'Velocidad 1', 0, 10, 1, 'm/s', 3], ['m2', 'Masa del 2', .1, 5, .1, 'kg', 1], ['v2', 'Velocidad 2', -5, 5, 1, 'm/s', 0]], objeto: true, rebote: 'Al chocar' },
 };
 for(const k of TIROS) Object.assign(TEMAS[k], { lugar: true, objeto: true, aire: true, rebote: 'Al caer' });
 
-const S = { modo: 'parabolico', objeto: 'balon', lugar: 'tierra', aire: 1, rebote: true, lento: false, p: {}, sim: null, t: 0, corriendo: false, rastros: [], grafica: 0 };
+{ const sol = TEMAS.solar; delete TEMAS.solar; TEMAS.solar = sol; }
+const S = { modo: 'parabolico', planeta: 'tierra', vista: 0, objeto: 'balon', lugar: 'tierra', aire: 1, rebote: true, lento: false, p: {}, sim: null, t: 0, corriendo: false, rastros: [], grafica: 0 };
 for(const [m, T] of Object.entries(TEMAS)) S.p[m] = Object.fromEntries(T.params.map((q) => [q[0], q[6]]));
 const ctxSim = () => { const L = LUGARES[S.lugar], o = OBJETOS[S.objeto]; return { g: L.g, rho: L.rho * AIRES[S.aire][0], objeto: o, m: o.m, rebote: S.rebote }; };
 
 /* ═══ LAS CUENTAS (todas del motor) ═══ cada sim trae puntos con t y lo que se dibuja; tFin; y lo de la tarjeta */
 function calcular(){
   const m = S.modo, p = S.p[m], c = ctxSim();
+  if(m === 'solar') return simSolar(S.planeta, p.ms);
   if(TIROS.includes(m)){
     const r = simular(m, { ...p, g: c.g, rho: c.rho, objeto: c.objeto, rebote: c.rebote });
     const sinAire = c.rho > 0 ? simular(m, { ...p, g: c.g, rho: 0, objeto: c.objeto, rebote: false }) : null;
@@ -51,11 +55,20 @@ function calcular(){
   if(m === 'resorte'){ const s = resorte({ k: p.k, m: c.m, x0: p.x0 }); return { ...s, x0: p.x0, tFin: s.tVuelo }; }
   if(m === 'choque'){ const s = choque({ m1: c.m, m2: p.m2, v1: p.v1, v2: p.v2, pegan: !c.rebote }); return { ...s, m1: c.m, m2: p.m2, pegan: !c.rebote, tFin: s.tVuelo }; }
 }
-const enT = (t) => TIROS.includes(S.modo) ? enInstante(S.sim, t) : enTiempo(S.sim, t);
+const enT = (t) => S.modo === 'solar' ? solarEn(t) : TIROS.includes(S.modo) ? enInstante(S.sim, t) : enTiempo(S.sim, t);
+
+/* el punto de la gráfica del sistema solar: la vuelta se repite, así que se lee el tiempo módulo el año del planeta */
+const solarEn = (t) => { const s = S.sim, tt = ((t % s.T) + s.T) % s.T, q = posicion(s.p, tt, { ms: S.p.solar.ms }); return { t: tt, r: q.r, v: q.v }; };
+const fechaDe = (dias) => new Date(Date.now() + dias * 864e5).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+const anios = (d) => d >= 730 ? `${f2(d / 365.25)} años` : `${f2(d)} días`;
 
 /* ═══ LO QUE DICE LA TARJETA ═══ */
 function resultados(){
   const s = S.sim, m = S.modo, o = OBJETOS[S.objeto].nombre, L = LUGARES[S.lugar].nombre;
+  if(m === 'solar'){ const p = s.p, luz = p.a * 499.005 / 60;
+    return [`${p.nombre}: a ${f2(p.a)} UA (${f2(p.a * 149.6)} millones de km)`, `su año dura ${anios(s.T)}${S.p.solar.ms !== 1 ? ' (con el Sol real: ' + anios(periodoDias(p)) + ')' : ''}`,
+      `rapidez media ${f2(s.vm)} km/s`, `más cerca ${f2(s.rp)} UA a ${f2(s.vp)} km/s · más lejos ${f2(s.ra)} UA a ${f2(s.va)} km/s`,
+      `gravedad en su superficie ${f2(p.g)} m/s²`, `la luz del Sol tarda ${luz >= 60 ? f2(luz / 60) + ' h' : f2(luz) + ' min'} en llegar`]; }
   if(TIROS.includes(m)){
     const r = [`${o} en ${L}`, `tardó ${f2(s.tPrimero)} s en tocar el piso`];
     if(m === 'parabolico') r.push(`alcance ${f2(s.primero)} m`);
@@ -77,7 +90,7 @@ function resultados(){
   if(m === 'choque') return !s.chocan ? ['No alcanzan a chocar', 'sube la velocidad 1'] : [`${s.pegan ? 'Se pegan' : 'Rebotan'}: v₁′ = ${f2(s.u1)} m/s`, `v₂′ = ${f2(s.u2)} m/s`, `p antes ${f2(s.pAntes)} = p después ${f2(s.pDespues)} kg·m/s`, s.pegan ? `se pierden ${f2(s.EcAntes - s.EcDespues)} J de energía` : 'la energía también se conserva'];
 }
 function formula(){
-  const s = S.sim; if(s.formula) return s.formula; const r = s.resumen || {};
+  const s = S.sim; if(S.modo === 'solar') return 'T² = a³  (T en años, a en UA)\nv = √(G·M·(2/r − 1/a))     F = G·M·m / r²'; if(s.formula) return s.formula; const r = s.resumen || {};
   return [r.formula, r.formulaV].filter(Boolean).join('\n');
 }
 
@@ -91,6 +104,9 @@ function graficas(){
   if(m === 'plano') return [['Velocidad contra tiempo', 'v (m/s)', [[(q) => q.v, C.azul, 'v']]], ['Distancia contra tiempo', 's (m)', [[(q) => q.s, C.naranja, 'recorrido']]]];
   if(m === 'pendulo') return [['Energía contra tiempo', 'E (J)', [[(q) => q.Ec, C.naranja, 'cinética'], [(q) => q.Ep, C.lila, 'potencial'], [(q) => q.Ec + q.Ep, C.texto, 'total']]]];
   if(m === 'resorte') return [['Posición contra tiempo', 'x (m)', [[(q) => q.x, C.naranja, 'x']], true], ['Fuerza contra tiempo', 'F (N)', [[(q) => q.F, C.rojo, 'F = −kx']], true]];
+  /* sin forzar el cero: así se ve que la órbita es elipse (más cerca = más rápido). Los lentos, en años */
+  if(m === 'solar'){ const largo = S.sim.T > 730, fx = largo ? (q) => q.t / 365.25 : null, ex = largo ? 't (años)' : 't (días)';
+    return [['Distancia al Sol contra tiempo', 'r (UA)', [[(q) => q.r, C.naranja, 'distancia']], true, fx, ex], ['Rapidez contra tiempo', 'v (km/s)', [[(q) => q.v, C.azul, 'rapidez']], true, fx, ex]]; }
   if(m === 'choque') return [['Velocidades contra tiempo', 'v (m/s)', [[(q) => q.v1, C.naranja, 'objeto 1'], [(q) => q.v2, C.azul, 'objeto 2']], true]];
 }
 
@@ -111,17 +127,23 @@ function crearControles(){
     $('#params').append(box); filas[k] = box;
   }
   const chips = (cont, lista, clave) => lista.forEach(([v, nom]) => { const b = document.createElement('button'); b.textContent = nom; b.dataset.v = v;
-    b.onclick = () => { S[clave] = clave === 'aire' ? +v : v; marcarChips(); preparar(); }; $(cont).append(b); });
+    b.onclick = () => { S[clave] = clave === 'aire' || clave === 'vista' ? +v : v; if(clave === 'planeta') verPlaneta(); marcarChips(); preparar(); }; $(cont).append(b); });
   chips('#objetos', Object.entries(OBJETOS).map(([k, o]) => [k, o.nombre]), 'objeto');
   chips('#lugares', Object.entries(LUGARES).map(([k, l]) => [k, l.nombre]), 'lugar');
   chips('#aires', AIRES.map(([v, n], i) => [i, n]), 'aire');
+  chips('#planetas', Object.entries(PLANETAS).map(([k, p]) => [k, p.nombre]), 'planeta');
+  chips('#vistas', VISTAS.map(([, n], i) => [i, n]), 'vista');
   $('#rebote').onclick = () => { S.rebote = !S.rebote; marcarChips(); preparar(); };
   $('#lanzar').onclick = lanzar;
   $('#lento').onclick = () => { S.lento = !S.lento; $('#lento').classList.toggle('on', S.lento); $('#lento').setAttribute('aria-pressed', S.lento); };
-  $('#borrar').onclick = () => { S.rastros = []; preparar(); };
+  $('#borrar').onclick = () => { S.rastros = []; if(S.modo === 'solar') S.t = 0; preparar(); };
+  /* tocar un planeta en la escena lo elige */
+  cv.addEventListener('click', (e) => { if(S.modo !== 'solar' || !donde) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let mejor = null, dm = 28; for(const [k, [px, py, r]] of Object.entries(donde)){ const d = Math.hypot(px - x, py - y) - r; if(d < dm){ dm = d; mejor = k; } }
+    if(mejor && mejor !== S.planeta){ S.planeta = mejor; marcarChips(); preparar(); } });
 }
 function marcarChips(){
-  for(const [cont, clave] of [['#objetos', 'objeto'], ['#lugares', 'lugar'], ['#aires', 'aire']])
+  for(const [cont, clave] of [['#objetos', 'objeto'], ['#lugares', 'lugar'], ['#aires', 'aire'], ['#planetas', 'planeta'], ['#vistas', 'vista']])
     for(const b of $(cont).children) b.classList.toggle('on', String(S[clave]) === b.dataset.v);
   const T = TEMAS[S.modo]; $('#rebote').classList.toggle('on', S.rebote); $('#rebote').setAttribute('aria-pressed', S.rebote);
   $('#rebote').textContent = S.modo === 'choque' ? (S.rebote ? 'Rebotan' : 'Se pegan') : (S.rebote ? 'Con rebote' : 'Sin rebote');
@@ -129,12 +151,15 @@ function marcarChips(){
   /* en la Luna no hay aire: los botones del aire se ven pero no cambian nada, y se dice */
 }
 function cambiarModo(k){
-  if(k === S.modo) return; S.modo = k; S.rastros = []; S.grafica = 0;
+  if(k === S.modo) return; cancelAnimationFrame(rafa); rafa = 0; S.modo = k; S.rastros = []; S.grafica = 0; medir();
   for(const b of $('#temas').children) b.classList.toggle('on', b.dataset.modo === k);
   for(const [m, box] of Object.entries(filas)) box.classList.toggle('oculto', m !== k);
   const T = TEMAS[k]; $('#gObjeto').classList.toggle('oculto', !T.objeto); $('#gLugar').classList.toggle('oculto', !T.lugar);
   $('#gAire').classList.toggle('oculto', !T.aire); $('#gRebote').classList.toggle('oculto', !T.rebote);
-  $('#lanzar').textContent = T.tiro ? 'Lanzar' : 'Empezar';
+  $('#gPlaneta').classList.toggle('oculto', !T.solar); $('#gVista').classList.toggle('oculto', !T.solar);
+  $('#borrarTxt').textContent = T.solar ? 'Hoy' : 'Borrar';
+  if(T.solar){ S.t = 0; S.corriendo = true; } else S.corriendo = false;
+  textoLanzar();
   marcarChips(); armarBotonesGrafica(); preparar();
 }
 function armarBotonesGrafica(){
@@ -145,22 +170,33 @@ function armarBotonesGrafica(){
 }
 function marcarGrafica(){ [...$('#grafBotones').children].forEach((b, i) => b.classList.toggle('on', i === S.grafica)); }
 
+/* si el planeta elegido no cabe en la vista, se abre la que sí lo enseña */
+function verPlaneta(){ const p = PLANETAS[S.planeta]; if(VISTAS[S.vista][0] === 'interiores' && p.a > 2) S.vista = 1; }
+const textoLanzar = () => { $('#lanzarTxt').textContent = TEMAS[S.modo].solar ? (S.corriendo ? 'Pausa' : 'Seguir') : TEMAS[S.modo].tiro ? 'Lanzar' : 'Empezar'; };
+
 /* ═══ PREPARAR, LANZAR Y EL RELOJ ═══ */
 function preparar(){
-  S.sim = calcular(); S.t = 0; S.corriendo = false; $('#lanzar').disabled = false;
+  /* en el sistema solar mover un control NO detiene ni regresa el tiempo: el sistema sigue girando */
+  const solar = S.modo === 'solar';
+  S.sim = calcular(); if(!solar){ S.t = 0; S.corriendo = false; } $('#lanzar').disabled = false;
+  if(solar){ andar(); if(VISTAS[S.vista][0] === 'interiores' && PLANETAS[S.planeta].a > 2) S.vista = 1; }
   const r = resultados(), ul = $('#resultado');
   while(ul.children.length < r.length) ul.append(document.createElement('li'));
   [...ul.children].forEach((li, i) => { li.classList.toggle('oculto', i >= r.length); if(r[i]) li.textContent = r[i]; });
   $('#formula').textContent = formula();
-  const L = LUGARES[S.lugar]; $('#nota').textContent = TEMAS[S.modo].aire && L.rho === 0 && S.aire > 0 ? `En ${L.nombre} no hay aire: cae igual que sin aire.` : TEMAS[S.modo].lugar ? `${L.nombre}: g = ${f2(L.g)} m/s²` : '';
+  const L = LUGARES[S.lugar]; $('#nota').textContent = solar ? 'Distancias y órbitas reales (los tamaños de los planetas no: no se verían). Arranca con los planetas donde están hoy. Lo morado es el área que barre en 1/16 de su año: siempre la misma (2.ª ley de Kepler). Texturas: Solar System Scope, CC BY 4.0.' : TEMAS[S.modo].aire && L.rho === 0 && S.aire > 0 ? `En ${L.nombre} no hay aire: cae igual que sin aire.` : TEMAS[S.modo].lugar ? `${L.nombre}: g = ${f2(L.g)} m/s²` : '';
   pintar();
 }
-let ultimo = 0, rafa = 0;
-function lanzar(){ if(S.corriendo) return; S.sim = calcular(); S.t = 0; S.corriendo = true; $('#lanzar').disabled = true; ultimo = performance.now(); cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso); }
+/* el sistema solar anda solo: el reloj corre aunque esté en pausa (los planetas siguen girando sobre sí mismos) */
+function andar(){ if(rafa && S.modo === 'solar') return; ultimo = performance.now(); cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso); }
+function lanzar(){ if(S.modo === 'solar'){ S.corriendo = !S.corriendo; textoLanzar(); andar(); return; }
+  if(S.corriendo) return; S.sim = calcular(); S.t = 0; S.corriendo = true; $('#lanzar').disabled = true; ultimo = performance.now(); cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso); }
 function paso(ahora){
-  const dt = Math.min(.05, (ahora - ultimo) / 1000) * (S.lento ? .25 : 1); ultimo = ahora; S.t = Math.min(S.sim.tFin, S.t + dt);
+  const dt = Math.min(.05, (ahora - ultimo) / 1000) * (S.lento ? .25 : 1); ultimo = ahora;
+  if(S.modo === 'solar'){ if(S.corriendo) S.t += dt * S.p.solar.vel; pintar(); rafa = requestAnimationFrame(paso); return; }
+  S.t = Math.min(S.sim.tFin, S.t + dt);
   pintar();
-  if(S.t >= S.sim.tFin){ S.corriendo = false; $('#lanzar').disabled = false; guardarRastro(); pintar(); return; }
+  if(S.t >= S.sim.tFin){ S.corriendo = false; rafa = 0; $('#lanzar').disabled = false; guardarRastro(); pintar(); return; }
   rafa = requestAnimationFrame(paso);
 }
 function guardarRastro(){
@@ -173,16 +209,21 @@ function guardarRastro(){
 /* ═══ DIBUJO ═══ */
 const cv = $('#escena'), g = cv.getContext('2d'), cg = $('#grafica'), gg = cg.getContext('2d');
 let W = 0, H = 0, GW = 0, GH = 0, DPR = 1;
+let ultimo = 0, rafa = 0;
+const PC = matchMedia('(min-width:1100px) and (min-height:600px)');
 function medir(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  const w = cv.clientWidth, h = Math.round(Math.min(440, Math.max(230, w * .62)));
-  if(Math.round(w * DPR) !== cv.width || Math.round(h * DPR) !== cv.height){ cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h + 'px'; }
-  W = w; H = h;
-  const gw = cg.clientWidth, gh = Math.round(Math.min(260, Math.max(170, gw * .45)));
-  if(Math.round(gw * DPR) !== cg.width || Math.round(gh * DPR) !== cg.height){ cg.width = Math.round(gw * DPR); cg.height = Math.round(gh * DPR); cg.style.height = gh + 'px'; }
-  GW = gw; GH = gh;
+  /* en computadora el alto lo pone el acomodo (pantalla completa); en el teléfono sale del ancho */
+  const pc = PC.matches;
+  const ajusta = (c, alto) => { if(pc) c.style.height = ''; const w = c.clientWidth, h = pc ? Math.max(120, c.clientHeight) : alto(w);
+    /* asignar width BORRA el lienzo aunque sea el mismo número (regla 12): sólo si cambió */
+    if(Math.round(w * DPR) !== c.width || Math.round(h * DPR) !== c.height){ c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
+    if(!pc) c.style.height = h + 'px'; return [w, h]; };
+  [W, H] = ajusta(cv, (w) => S.modo === 'solar' ? Math.round(Math.min(560, Math.max(280, w * .95))) : Math.round(Math.min(440, Math.max(230, w * .62))));
+  [GW, GH] = ajusta(cg, (w) => Math.round(Math.min(260, Math.max(170, w * .45))));
 }
-new ResizeObserver(() => { medir(); pintar(); }).observe(cv);
+const ro = new ResizeObserver(() => { medir(); pintar(); }); ro.observe(cv); ro.observe(cg);
+PC.addEventListener('change', () => { medir(); pintar(); });
 
 const pasoBonito = (rango, n = 5) => { const b = rango / n, p = 10 ** Math.floor(Math.log10(b)), f = b / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; };
 function flecha(x1, y1, x2, y2, color, ancho = 3){
@@ -215,8 +256,13 @@ function reglaV(T, M){
   for(let y = 0; y <= M.maxY + 1e-9; y += cada){ const py = T.Y(y); g.beginPath(); g.moveTo(x0, py); g.lineTo(x0 + 6, py); g.stroke(); texto(f2(y), x0 - 4, py + 4, C.suave, 11, 'right'); }
   texto('altura (m)', x0 + 10, 14, C.suave, 11);
 }
+let donde = null;
 function pintar(){
-  if(!S.sim || !W) return; const m = S.modo, s = S.sim, q = enT(S.t);
+  if(!S.sim || !W) return;
+  if(S.modo === 'solar'){ g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#0C0618'; g.fillRect(0, 0, W, H);
+    donde = dibujarSolar(g, W, H, S, performance.now(), C); const q = posicion(S.sim.p, S.t, { ms: S.p.solar.ms });
+    $('#lectura').textContent = `${fechaDe(S.t)} · ${S.sim.p.nombre} a ${f2(q.r)} UA · ${f2(q.v)} km/s`; pintarGrafica(); return; }
+  const m = S.modo, s = S.sim, q = enT(S.t);
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = C.fondo; g.fillRect(0, 0, W, H);
   const o = OBJETOS[S.objeto], col = o.color;
   if(TEMAS[m].tiro){
@@ -310,7 +356,7 @@ function pintarGrafica(){
   $('#grafTitulo').textContent = titulo;
   const leg = $('#leyenda'); while(leg.children.length < 3) leg.append(document.createElement('span'));
   [...leg.children].forEach((sp, i) => { sp.classList.toggle('oculto', i >= series.length || series.length < 2); if(series[i]) sp.innerHTML = `<i style="background:${series[i][1]}"></i>${series[i][2]}`; });
-  const P = S.sim.puntos, X = fx || ((q) => q.t);
+  const P = S.sim.puntos, X = fx || ((q) => q.t), tG = S.modo === 'solar' ? solarEn(S.t).t : S.t;
   let y0 = Infinity, y1 = -Infinity, x1 = 0; for(const q of P){ for(const [f] of series){ const v = f(q); if(v < y0) y0 = v; if(v > y1) y1 = v; } x1 = Math.max(x1, X(q)); }
   if(!neg) y0 = Math.min(0, y0); if(y1 - y0 < 1e-6){ y1 = y0 + 1; } const pad = (y1 - y0) * .08; y1 += pad; if(neg) y0 -= pad;
   const izq = 44, der = 12, arr = 24, aba = 30, w = GW - izq - der, h = GH - arr - aba, X2 = (v) => izq + v / Math.max(1e-6, x1) * w, Y2 = (v) => arr + (y1 - v) / (y1 - y0) * h;
@@ -323,10 +369,37 @@ function pintarGrafica(){
   gg.textAlign = 'left'; gg.fillText(ejeY, 6, 13); gg.textAlign = 'right'; gg.fillText(ejeX || 't (s)', GW - der, GH - 4);
   if(y0 < 0 && y1 > 0){ gg.strokeStyle = C.suave; gg.beginPath(); gg.moveTo(izq, Y2(0)); gg.lineTo(GW - der, Y2(0)); gg.stroke(); }
   for(const [f, c] of series){ gg.strokeStyle = c; gg.lineWidth = 2.5; gg.beginPath(); let prim = true;
-    for(const q of P){ if(q.t > S.t + 1e-9) break; const xx = X2(X(q)), yy = Y2(f(q)); prim ? gg.moveTo(xx, yy) : gg.lineTo(xx, yy); prim = false; }
-    if(S.t > 0){ const q = enT(S.t); gg.lineTo(X2(X(q)), Y2(f(q))); } gg.stroke(); }
+    for(const q of P){ if(q.t > tG + 1e-9) break; const xx = X2(X(q)), yy = Y2(f(q)); prim ? gg.moveTo(xx, yy) : gg.lineTo(xx, yy); prim = false; }
+    if(tG > 0){ const q = enT(S.t); gg.lineTo(X2(X(q)), Y2(f(q))); } gg.stroke();
+    /* en el sistema solar la vuelta se repite: un punto marca dónde va */
+    if(S.modo === 'solar'){ const q = enT(S.t); gg.fillStyle = c; gg.beginPath(); gg.arc(X2(X(q)), Y2(f(q)), 4, 0, 7); gg.fill(); } }
 }
 
+cargarSprites(new URL('medios/planetas/', import.meta.url).href).then(() => pintar());
 crearControles(); medir();
 S.modo = ''; cambiarModo('parabolico');
-window.__fisica = { S, TEMAS, lanzar, cambiarModo };   /* para las pruebas */
+window.__fisica = { S, TEMAS, lanzar, cambiarModo };
+
+/* ═══ TECLADO (para la computadora) ═══ Espacio o Enter lanza · L lento · B borra · ↑↓ o 1-0 cambian de tema.
+   Si el foco está en un deslizador, las flechas son suyas (mueven el valor), no del tema. */
+const LISTA = Object.keys(TEMAS);
+addEventListener('keydown', (e) => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const enRango = e.target.matches?.('input[type=range]'), enBoton = e.target.matches?.('button');
+  const k = e.key.toLowerCase();
+  if(k === ' ' || (k === 'enter' && !enBoton)){ e.preventDefault(); lanzar(); return; }
+  if(k === 'l'){ $('#lento').click(); return; }
+  if(k === 'b'){ $('#borrar').click(); return; }
+  if(!enRango && (k === 'arrowdown' || k === 'arrowup')){ e.preventDefault(); const i = LISTA.indexOf(S.modo) + (k === 'arrowdown' ? 1 : -1); cambiarModo(LISTA[(i + LISTA.length) % LISTA.length]); $(`#temas [data-modo="${S.modo}"]`).scrollIntoView({ block: 'nearest' }); return; }
+  if(/^[0-9]$/.test(k)){ cambiarModo(LISTA[(+k + 9) % 10]); }
+});
+/* los atajos se dicen en cada botón de tema (title) para descubrirlos con el ratón */
+[...$('#temas').children].forEach((b, i) => { if(i < 10) b.title = `Tecla ${(i + 1) % 10}`; });
+
+/* ═══ INSTALAR COMO APP ═══ en Chrome y Edge de la computadora queda como programa con su ícono y abre sin internet.
+   El botón sale sólo cuando el navegador lo permite; en el iPhone es Compartir → Agregar a inicio. */
+let pideInstalar = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pideInstalar = e; $('#instalar').classList.remove('oculto'); });
+$('#instalar').onclick = async () => { if(!pideInstalar) return; pideInstalar.prompt(); await pideInstalar.userChoice.catch(() => {}); pideInstalar = null; $('#instalar').classList.add('oculto'); };
+addEventListener('appinstalled', () => $('#instalar').classList.add('oculto'));
+if('serviceWorker' in navigator && !navigator.webdriver) navigator.serviceWorker.register('sw.js').catch(() => {});   /* para las pruebas */

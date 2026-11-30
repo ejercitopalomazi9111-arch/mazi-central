@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Simulador de física</title>
 <meta name="theme-color" content="#170A26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../marca/paloma-2026/icono-512.png">
+<link rel="apple-touch-icon" href="../marca/paloma-2026/icono-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--fondo:#170A26;--panel:#22113A;--panel2:#2C1748;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--lila:#C77DFF;--vino:#7E1735;--naranja:#F7A23B;--azul:#5BC0EB;--verde:#9BE564;--rojo:#FF5A6E;--rad:14px}
 *{box-sizing:border-box}
@@ -49,12 +53,35 @@ canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-acti
 .nota{font-size:13px;color:var(--suave);margin:8px 0 0}
 .leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px;color:var(--suave)}
 .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#instalar{background:var(--morado);border-color:var(--morado);color:#fff;font-weight:700;font-size:13px;min-height:34px;padding:6px 12px}
+.tecla{display:none}
+/* ═══ COMPUTADORA (30 nov, Carlos: «la app, pero ahora de computadora»): pantalla completa sin bajar.
+   Temas a la izquierda, escena y gráfica al centro, ajustes y resultados a la derecha. ═══ */
+@media (min-width:1100px) and (min-height:600px){
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  header{max-width:none;width:100%;padding:10px 20px;border-bottom:1px solid var(--linea)}
+  main{max-width:none;width:100%;flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;padding:14px 20px 16px}
+  .temas{flex-direction:column;overflow:auto;padding:0;gap:4px}
+  .temas button{text-align:left;min-height:40px;border-color:transparent;background:transparent}
+  .temas button:hover{background:var(--panel2)}
+  .temas button.on{background:var(--morado)}
+  .lay{grid-template-columns:minmax(0,1fr) 340px;min-height:0;gap:16px}
+  .lay > div:first-child{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .lay > div:first-child > .card{display:flex;flex-direction:column;min-height:0}
+  .escena{flex:1.45 1 0}
+  .graf{flex:1 1 0;margin-top:0!important}
+  .escena canvas,.graf canvas{flex:1 1 0;min-height:0;height:auto}
+  .lay > div:last-child{overflow-y:auto;min-height:0;padding-right:4px}
+  .acciones{flex-wrap:nowrap}
+  .tecla{display:inline-block;margin-left:8px;font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.35);opacity:.8;vertical-align:2px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Simulador de física</h1>
-  <a href="../vr/">Abrir en Mazi VR</a>
+  <button id="instalar" class="oculto">Instalar</button>
+  <a href="../vr/?fisica">Abrir en Mazi VR</a>
 </header>
 <main>
   <nav class="temas" id="temas" aria-label="Temas"></nav>
@@ -64,9 +91,9 @@ canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-acti
         <canvas id="escena" aria-label="Animación del movimiento"></canvas>
         <p id="lectura" aria-live="off"></p>
         <div class="acciones">
-          <button class="lanzar" id="lanzar">Lanzar</button>
-          <button id="lento" aria-pressed="false">Lento</button>
-          <button id="borrar">Borrar</button>
+          <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
+          <button id="lento" aria-pressed="false">Lento<span class="tecla">L</span></button>
+          <button id="borrar"><span id="borrarTxt">Borrar</span><span class="tecla">B</span></button>
         </div>
       </div>
       <div class="card graf" style="margin-top:14px">
@@ -79,6 +106,8 @@ canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-acti
       <div class="card">
         <h2>Ajustes</h2>
         <div id="params"></div>
+        <div class="grupo oculto" id="gPlaneta"><h3>Planeta</h3><div class="chips" id="planetas"></div></div>
+        <div class="grupo oculto" id="gVista"><h3>Vista</h3><div class="chips" id="vistas"></div></div>
         <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
         <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
         <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
