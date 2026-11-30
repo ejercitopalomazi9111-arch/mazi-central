@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>MONARCH · anuncio para el docente</title>
+<!-- ANUNCIO DE MONARCH PARA EL PROFESOR (Carlos, 30 nov: «un video donde se muestre todo lo de todas mis materias, en inglés
+     y español, 3 minutos cada uno, un anuncio publicitario para mi profesor que explique todo»).
+     Tomas reales de Mazi VR (capturas.mjs), fotos reales del ciclo (SidPix y USFWS), voz Charon (Google) y música de
+     Kevin MacLeod (CC BY 4.0). ?l=es | ?l=en.
+       node herramientas/video/armar.mjs videos/monarch/index.html videos/monarch/salida/monarch-es.mp4   (QUERY=l=en para inglés)
+     y luego herramientas/video/firmar.sh para la firma de Grupo Mazi. -->
+<style>
+  html,body{margin:0;background:#0E0618}
+  #v{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0E0618;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+  .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:transform,opacity}
+  #sombra{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,6,24,.55) 0%,rgba(14,6,24,0) 22%,rgba(14,6,24,0) 55%,rgba(14,6,24,.82) 100%)}
+  #velo{position:absolute;inset:0;background:#170A26;opacity:0}
+  #chip{position:absolute;left:70px;top:58px;display:flex;align-items:center;gap:18px;opacity:0}
+  #chip .n{font:800 30px/1 system-ui,sans-serif;color:#170A26;background:#F7A23B;border-radius:14px;padding:12px 16px}
+  #chip .m{font:800 64px/1 system-ui,sans-serif;letter-spacing:.01em;text-shadow:0 4px 18px rgba(0,0,0,.55)}
+  #puntos{position:absolute;right:70px;top:76px;display:flex;gap:12px;opacity:0}
+  #puntos i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.28)}
+  #puntos i.on{background:#AC27FF;box-shadow:0 0 0 4px rgba(172,39,255,.35)}
+  #puntos i.ya{background:#C77DFF}
+  #dato{position:absolute;left:0;right:0;bottom:250px;text-align:center;opacity:0}
+  #dato span{display:inline-block;font:800 62px/1.15 system-ui,sans-serif;padding:18px 36px;border-radius:22px;background:rgba(23,10,38,.82);border:3px solid #AC27FF;box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:1600px}
+  #sub{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:1560px;text-align:center;font:600 38px/1.32 system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.6)}
+  #titulo{position:absolute;left:0;right:0;top:330px;text-align:center;opacity:0}
+  #titulo h1{margin:0;font:900 190px/1 system-ui,sans-serif;letter-spacing:.06em;color:#F7A23B;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+  #titulo p{margin:18px 0 0;font:700 54px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.7)}
+  #ciclo{position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:34px}
+  #ciclo figure{margin:0;width:330px;background:#F4EEF2;padding:14px 14px 12px;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;color:#170A26;text-align:center}
+  #ciclo img{width:100%;height:330px;object-fit:cover;border-radius:4px;display:block}
+  #ciclo figcaption{font:800 32px/1.2 system-ui,sans-serif;margin-top:10px}
+  #split{position:absolute;inset:0;display:flex;opacity:0}
+  #split div{position:relative;flex:1;overflow:hidden}
+  #split img{width:100%;height:100%;object-fit:cover}
+  #split b{position:absolute;left:50%;top:60px;transform:translateX(-50%);font:800 56px/1 system-ui,sans-serif;background:#7E1735;padding:14px 30px;border-radius:16px}
+  #split div+div{border-left:6px solid #AC27FF}
+  #cierre{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:90px;opacity:0}
+  #cierre .izq h1{margin:0;font:900 150px/1 system-ui,sans-serif;letter-spacing:.06em;color:#F7A23B}
+  #cierre .izq p{margin:16px 0 0;font:700 50px/1.2 system-ui,sans-serif}
+  #cierre .izq small{display:block;margin-top:26px;font:600 34px/1.3 system-ui,sans-serif;color:#C9B6DA}
+  #cierre .qr{width:330px;height:330px;background:#fff;padding:22px;border-radius:24px}
+  #cierre .qr svg{width:100%;height:100%;display:block}
+  #creditos{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:500 22px/1.4 system-ui,sans-serif;color:#C9B6DA;opacity:0}
+</style></head>
+<body><div id="v">
+  <div id="fotos"></div>
+  <div id="split"><div><img id="sEs"><b>Español</b></div><div><img id="sEn"><b>English</b></div></div>
+  <div id="sombra"></div><div id="velo"></div>
+  <div id="ciclo"></div>
+  <div id="titulo"><h1>MONARCH</h1><p id="tituloSub"></p></div>
+  <div id="chip"><span class="n" id="chipN"></span><span class="m" id="chipM"></span></div>
+  <div id="puntos"></div>
+  <div id="dato"><span id="datoT"></span></div>
+  <div id="sub"></div>
+  <div id="cierre"><div class="izq"><h1>MONARCH</h1><p id="cierreSub"></p><small id="liga"></small><small id="hecho"></small></div><div class="qr" id="qr"></div></div>
+  <div id="creditos"></div>
+</div>
+<script src="../../vr/monarca/vendor/qrcode-1.4.4.min.js"></script>
+<script>
+const L = new URLSearchParams(location.search).get('l') === 'en' ? 'en' : 'es';
+const T = (o) => (typeof o === 'string' ? o : o[L]);
+const LIGA = 'https://mazi-central.palomazi9111.workers.dev/vr/?monarca';
+const MAT = { bio: 1, qui: 2, fis: 3, mat: 4, ef: 5, eti: 6, steam: 7, comp: 8, com: 9 };
+/* qué se ve en cada renglón del guion. fotos: tomas (es-/en- según el idioma; las que empiezan con «=» van tal cual) */
+const ESC = {
+  intro: { fotos: ['bienvenida'], titulo: { es: 'Una mariposa · nueve materias', en: 'One butterfly · nine subjects' } },
+  que: { fotos: ['mariposa', 'flores'], dato: { es: 'Cabeza · manos · mirada · control', en: 'Head · hands · gaze · controller' } },
+  idiomas: { split: true, dato: { es: 'Español · English · sin internet', en: 'Spanish · English · works offline' } },
+  bio: { materia: { es: 'Biología', en: 'Biology' }, fotos: ['ciclo-1'], ciclo: [['huevo.jpg', { es: 'Huevo', en: 'Egg' }], ['sidpix-05.jpg', { es: 'Oruga', en: 'Caterpillar' }], ['sidpix-11.jpg', { es: 'Crisálida', en: 'Chrysalis' }], ['sidpix-20.jpg', { es: 'Mariposa', en: 'Butterfly' }]] },
+  qui: { materia: { es: 'Química', en: 'Chemistry' }, fotos: ['mariposa-2', '=ciclo:sidpix-05.jpg'], dato: { es: 'Algodoncillo → cardenólidos → defensa', en: 'Milkweed → cardenolides → defense' } },
+  fis: { materia: { es: 'Física', en: 'Physics' }, fotos: ['santuario', 'tala'], dato: { es: 'v = d / t  ·  80 a 160 km por día', en: 'v = d / t  ·  80 to 160 km a day' } },
+  mat: { materia: { es: 'Matemáticas', en: 'Math' }, fotos: ['ciclo-3', 'final'], dato: { es: '×2,000 su masa  ·  +64 % colonias', en: '×2,000 its mass  ·  +64% colonies' } },
+  ef: { materia: { es: 'Educación física', en: 'Physical education' }, fotos: ['cuerpo'], dato: { es: '60 kg  ·  3,000 km  ·  METs y calorías', en: '60 kg  ·  3,000 km  ·  METs and calories' } },
+  eti: { materia: { es: 'Ética', en: 'Ethics' }, fotos: ['decision', 'tala'], dato: { es: 'Talar  ·  Conservar  ·  Turismo', en: 'Log  ·  Protect  ·  Tourism' } },
+  steam: { materia: 'STEAM', fotos: ['flores', 'maceta'], dato: { es: 'Mapa  ·  flores  ·  maceta con tus manos', en: 'Map  ·  flowers  ·  a pot with your hands' } },
+  comp: { materia: { es: 'Mantenimiento de cómputo', en: 'Computer maintenance' }, fotos: ['funciona'], dato: { es: 'Giroscopio  ·  cámara  ·  procesador', en: 'Gyroscope  ·  camera  ·  processor' } },
+  com: { materia: { es: 'Expresión y comunicación', en: 'Expression and communication' }, fotos: ['campo', 'materias'], dato: { es: 'Segunda persona  ·  ironía  ·  fuentes', en: 'Second person  ·  irony  ·  sources' } },
+  eval: { fotos: ['cuestionario'], dato: { es: '8 preguntas  ·  puntaje  ·  modo exposición', en: '8 questions  ·  score  ·  exhibition mode' } },
+  extra: { fotos: ['=fisica-tiro', '=fisica-solar', '=app-solar'], dato: { es: 'Simulador de física  ·  sistema solar', en: 'Physics simulator  ·  solar system' } },
+  cierre: { cierre: true },
+};
+/* cuánto se acerca cada toma y hacia dónde: acercar empuja fuera del cuadro los subtítulos propios de Monarch (abajo),
+   que se enciman con los del anuncio; las de paneles (cuestionario, materias…) se acercan menos para que se lean */
+const ZOOM = { _: [1.33, '50% 36%'], funciona: [1.1, '50% 28%'], materias: [1.1, '50% 28%'], cuestionario: [1.12, '50% 22%'], decision: [1.2, '50% 40%'], cuerpo: [1.2, '50% 40%'],
+  flores: [1.18, '50% 42%'], maceta: [1.18, '50% 45%'], '=fisica-tiro': [1.03, '50% 50%'], '=fisica-solar': [1.03, '50% 50%'], '=app-solar': [1.02, '50% 50%'], '=ciclo:sidpix-05.jpg': [1.05, '50% 50%'] };
+const src = (f) => f.startsWith('=ciclo:') ? '../../vr/monarca/medios/ciclo/' + f.slice(7) : f.startsWith('=') ? 'tomas/' + f.slice(1) + '.jpg' : `tomas/${L}-${f}.jpg`;
+const $ = (s) => document.querySelector(s);
+const imgs = {};
+function img(f){ if(imgs[f]) return imgs[f]; const i = document.createElement('img'); i.className = 'foto'; i.src = src(f); $('#fotos').append(i); return (imgs[f] = i); }
+const dur = (u) => new Promise((ok) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => ok(a.duration); a.onerror = () => ok(3); a.src = u; });
+const suave = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+let PL = [];   /* la línea de tiempo: { id, esc, txt, t0, t1 } */
+window.listo = (async () => {
+  const g = await (await fetch(`${L}/guion.json`)).json();
+  let t = 2.2;
+  for(const l of g.lineas){
+    const d = await dur(`${L}/voz/${l.id}.mp3`);
+    if(MAT[l.esc]) t += .35;   /* un respiro antes de cada materia */
+    PL.push({ ...l, t0: t, t1: t + d }); t += d + .55;
+  }
+  /* las fotos que se usan, ya decodificadas (si no, el primer cuadro de cada una sale en negro) */
+  const todas = new Set(); for(const p of PL){ const E = ESC[p.esc]; (E.fotos || []).forEach((f) => todas.add(f)); if(E.ciclo) E.ciclo.forEach(([f]) => todas.add('=ciclo:' + f)); }
+  await Promise.all([...todas].map((f) => img(f).decode().catch(() => {})));
+  const cy = $('#ciclo'); for(const p of PL){ const E = ESC[p.esc]; if(E.ciclo) for(const [f, n] of E.ciclo){ const fig = document.createElement('figure'); fig.innerHTML = `<img src="${src('=ciclo:' + f)}"><figcaption>${T(n)}</figcaption>`; cy.append(fig); } }
+  await Promise.all([...cy.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+  $('#sEs').src = 'tomas/es-bienvenida.jpg'; $('#sEn').src = 'tomas/en-bienvenida.jpg'; await Promise.all([$('#sEs').decode(), $('#sEn').decode()]).catch(() => {});
+  for(let i = 0; i < 9; i++) $('#puntos').append(document.createElement('i'));
+  const q = qrcode(0, 'M'); q.addData(LIGA); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  $('#liga').textContent = LIGA.replace('https://', '');
+  $('#hecho').textContent = L === 'en' ? 'Made by Carlos · Grupo Mazi' : 'Hecho por Carlos · Grupo Mazi';
+  $('#cierreSub').textContent = T(ESC.intro.titulo); $('#tituloSub').textContent = T(ESC.intro.titulo);
+  $('#creditos').textContent = L === 'en'
+    ? 'Music: “Inspired”, Kevin MacLeod (incompetech.com), CC BY 4.0 · Life-cycle photos: SidPix (CC BY 2.0), USFWS · Planet textures: Solar System Scope (CC BY 4.0) · Sources: WWF Mexico, CONANP, Monarch Joint Venture, NPS'
+    : 'Música: «Inspired», Kevin MacLeod (incompetech.com), CC BY 4.0 · Fotos del ciclo: SidPix (CC BY 2.0), USFWS · Texturas: Solar System Scope (CC BY 4.0) · Fuentes: WWF México, CONANP, Monarch Joint Venture, NPS';
+  const fin = PL.at(-1).t1 + 3.2;
+  window.VIDEO = { w: 1920, h: 1080, fps: 30, dur: fin,
+    musica: { archivo: '/tmp/claude-0/musica/Inspired.mp3', desde: 0, vol: .26, entrada: .6, fin: 3 },
+    sonidos: PL.map((p) => [`${L}/voz/${p.id}.mp3`, p.t0, 1, 'voz']) };
+})();
+
+/* cuadro t */
+let subPuesto = '', datoPuesto = '', chipPuesto = '';
+window.pintar = (t) => {
+  const i = Math.max(0, PL.findIndex((p, k) => t < (PL[k + 1]?.t0 ?? Infinity))), p = PL[i], E = ESC[p.esc];
+  const ini = i === 0 ? 0 : p.t0 - .4, fin = PL[i + 1] ? PL[i + 1].t0 - .4 : Infinity, largo = (isFinite(fin) ? fin : p.t1 + 3) - ini;
+  /* FOTOS: las de este renglón se reparten su tiempo; cada una entra fundiéndose y se acerca despacio (Ken Burns) */
+  const vis = new Map();
+  const ponerDe = (Ex, a, b, peso) => { const F = Ex.fotos || []; F.forEach((f, k) => { const s0 = a + (b - a) * k / F.length, s1 = a + (b - a) * (k + 1) / F.length; const op = Math.min(suave((t - s0) / .7), k < F.length - 1 ? 1 - suave((t - s1) / .7) : 1); if(op > 0) vis.set(f, Math.max(vis.get(f) || 0, op * peso)); }); };
+  ponerDe(E, ini, isFinite(fin) ? fin : p.t1 + 3, 1);
+  const pa = PL[i - 1]; if(pa && t < ini + .7){ const Ea = ESC[pa.esc]; const F = Ea.fotos || []; if(F.length) vis.set(F.at(-1), Math.max(vis.get(F.at(-1)) || 0, 1 - suave((t - ini) / .7))); }
+  for(const [f, el] of Object.entries(imgs)){
+    const op = vis.get(f) || 0; el.style.opacity = op;
+    if(op > 0){ const k = (t - ini) / Math.max(1, largo), Z = ZOOM[f] || ZOOM._, z = Z[0] + .07 * k, dx = (f.length % 2 ? -1 : 1) * 16 * k;
+      el.style.transformOrigin = Z[1]; el.style.transform = `scale(${z.toFixed(4)}) translateX(${dx.toFixed(2)}px)`; }
+  }
+  /* ESPAÑOL E INGLÉS lado a lado */
+  $('#split').style.opacity = E.split ? suave((t - ini) / .6) * (isFinite(fin) ? 1 - suave((t - fin + .3) / .5) : 1) : 0;
+  /* CICLO: las cuatro fotos entran una por una a lo largo del renglón */
+  const figs = [...$('#ciclo').children];
+  figs.forEach((fg, k) => { if(!E.ciclo){ fg.style.opacity = 0; return; } const s = p.t0 + (p.t1 - p.t0) * (.12 + .2 * k); const o = suave((t - s) / .6) * (isFinite(fin) ? 1 - suave((t - fin + .4) / .5) : 1); fg.style.opacity = o; fg.style.transform = `translateY(${((1 - suave((t - s) / .6)) * 50).toFixed(1)}px) rotate(${(k % 2 ? 2 : -2)}deg)`; });
+  $('#velo').style.opacity = E.ciclo ? .55 * suave((t - ini) / .6) : E.cierre ? suave((t - p.t0 + .4) / .8) : 0;
+  /* TÍTULO de la entrada */
+  $('#titulo').style.opacity = E.titulo ? suave((t - .3) / .9) * (isFinite(fin) ? 1 - suave((t - fin + .5) / .6) : 1) : 0;
+  $('#titulo').style.transform = `scale(${(1 + .05 * suave((t - .3) / 4)).toFixed(4)})`;
+  /* MATERIA (chip) y los nueve puntos */
+  const n = MAT[p.esc], chip = n ? `${n} / 9|${T(E.materia)}` : '';
+  if(chip !== chipPuesto){ chipPuesto = chip; if(n){ $('#chipN').textContent = `${n} / 9`; $('#chipM').textContent = T(E.materia); } }
+  const chipOp = n ? suave((t - p.t0 + .2) / .5) * (isFinite(fin) ? 1 - suave((t - fin + .25) / .35) : 1) : 0;
+  $('#chip').style.opacity = chipOp; $('#chip').style.transform = `translateX(${((1 - suave((t - p.t0 + .2) / .5)) * -40).toFixed(1)}px)`;
+  const enMaterias = p.esc in MAT || ['eval'].includes(p.esc);
+  $('#puntos').style.opacity = enMaterias ? 1 : 0;
+  [...$('#puntos').children].forEach((d, k) => { d.className = n === k + 1 ? 'on' : (n ? k + 1 < n : p.esc === 'eval') ? 'ya' : ''; });
+  /* EL DATO grande */
+  const dt = E.dato ? T(E.dato) : '';
+  if(dt !== datoPuesto){ datoPuesto = dt; $('#datoT').textContent = dt; }
+  const dOp = dt ? suave((t - p.t0 - .5) / .5) * (isFinite(fin) ? 1 - suave((t - fin + .25) / .35) : 1) : 0;
+  $('#dato').style.opacity = dOp; $('#dato').style.transform = `translateY(${((1 - suave((t - p.t0 - .5) / .5)) * 24).toFixed(1)}px)`;
+  /* SUBTÍTULO: la frase que se está diciendo (el renglón entero, se lee a su ritmo) */
+  const st = E.cierre ? '' : (t >= p.t0 - .1 && t <= p.t1 + .3 ? p.txt : '');
+  if(st !== subPuesto){ subPuesto = st; $('#sub').textContent = st; }
+  /* CIERRE: QR y liga */
+  $('#cierre').style.opacity = E.cierre ? suave((t - p.t0 + .2) / .8) : 0;
+  $('#creditos').style.opacity = E.cierre ? suave((t - p.t0 - 1) / .8) : 0;
+};
+</script>
+</body></html>
