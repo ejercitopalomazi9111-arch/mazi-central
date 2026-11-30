@@ -1,0 +1,98 @@
+{
+ "titulo": "MONARCH · anuncio para el docente",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "esc": "intro",
+   "txt": "Esto es MONARCH: la historia de una mariposa monarca, en realidad virtual. Una sola mariposa, y nueve materias adentro."
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "esc": "que",
+   "txt": "Funciona con un teléfono dentro de un visor. Tu cabeza mueve la vista, la cámara ve tus manos, y eliges apuntando y pellizcando, mirando fijo un botón, o con un control."
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "esc": "idiomas",
+   "txt": "Se juega en español o en inglés, con un narrador de voz real, y una vez abierto funciona sin internet."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "esc": "bio",
+   "txt": "Biología. El alumno ve el ciclo de vida completo, con fotos reales, día por día: huevo, oruga, crisálida y mariposa. La metamorfosis, la diapausa, y una migración que hacen varias generaciones."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "esc": "qui",
+   "txt": "Química. La oruga sólo come algodoncillo, que trae unas sustancias amargas llamadas cardenólidos. Las guarda en su cuerpo, y por eso casi ningún animal se la quiere comer."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "esc": "fis",
+   "txt": "Física. Velocidad igual a distancia entre tiempo: viajan de ochenta a ciento sesenta kilómetros por día, y más de tres mil en total. Y el frío del santuario las deja casi quietas, ahorrando energía."
+  },
+  {
+   "id": "07",
+   "voz": "Narrador",
+   "esc": "mat",
+   "txt": "Matemáticas. Proporciones y porcentajes con datos reales: la oruga aumenta unas dos mil veces su masa, y las colonias crecieron sesenta y cuatro por ciento en la última temporada."
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "esc": "ef",
+   "txt": "Educación física. ¿Y si fueras tú? Una persona de sesenta kilos recorre esos tres mil kilómetros, caminando o corriendo. Con METs y calorías, el alumno compara cuál gasta más energía en total."
+  },
+  {
+   "id": "09",
+   "voz": "Narrador",
+   "esc": "eti",
+   "txt": "Ética. Tu familia tiene oyameles junto al santuario, y una empresa ofrece pagar por talarlos. Talar, conservar o turismo: el alumno decide, y cada decisión tiene consecuencias."
+  },
+  {
+   "id": "10",
+   "voz": "Narrador",
+   "esc": "steam",
+   "txt": "STEAM. El mapa de la ruta, plantar flores con las manos para que llegue la mariposa, y una maceta donde de verdad siembra, cubre y riega."
+  },
+  {
+   "id": "11",
+   "voz": "Narrador",
+   "esc": "comp",
+   "txt": "Mantenimiento de cómputo. El visor es un teléfono: el giroscopio sigue la cabeza, la cámara ve las manos y el procesador dibuja todo muchas veces por segundo. Y aprende a cuidarlo: sin sol directo, lente limpia, y descanso si se calienta."
+  },
+  {
+   "id": "12",
+   "voz": "Narrador",
+   "esc": "com",
+   "txt": "Expresión y comunicación. Un narrador en segunda persona, con preguntas, con ironía y con datos que tienen fuente. Amable al principio, y con más chispa cuando el alumno se distrae."
+  },
+  {
+   "id": "13",
+   "voz": "Narrador",
+   "esc": "eval",
+   "txt": "Al final, un cuestionario de ocho preguntas de todas las materias, con su puntaje. Y para el docente, modo exposición: el alumno no se sale hasta terminar."
+  },
+  {
+   "id": "14",
+   "voz": "Narrador",
+   "esc": "extra",
+   "txt": "Y para física hay más: un simulador con tiro parabólico, caída libre, péndulo, choques, y hasta el sistema solar con sus órbitas reales."
+  },
+  {
+   "id": "15",
+   "voz": "Narrador",
+   "esc": "cierre",
+   "txt": "MONARCH. Una mariposa, nueve materias. Hecho por Carlos, con Grupo Mazi."
+  }
+ ]
+}
