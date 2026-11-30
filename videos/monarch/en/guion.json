@@ -1,0 +1,98 @@
+{
+ "titulo": "MONARCH · ad for the teacher",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "esc": "intro",
+   "txt": "This is MONARCH: the story of a monarch butterfly, in virtual reality. One single butterfly, and nine school subjects inside."
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "esc": "que",
+   "txt": "It runs on a phone inside a headset. Your head moves the view, the camera sees your hands, and you choose by pointing and pinching, by looking at a button, or with a controller."
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "esc": "idiomas",
+   "txt": "It plays in Spanish or in English, with a real narrator voice, and once it is open it works without internet."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "esc": "bio",
+   "txt": "Biology. Students watch the whole life cycle, with real photos, day by day: egg, caterpillar, chrysalis and butterfly. Metamorphosis, diapause, and a migration that takes several generations."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "esc": "qui",
+   "txt": "Chemistry. The caterpillar only eats milkweed, which carries bitter substances called cardenolides. It stores them in its body, so almost no animal wants to eat it."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "esc": "fis",
+   "txt": "Physics. Speed equals distance over time: they travel eighty to one hundred sixty kilometers a day, and more than three thousand in total. And the cold of the sanctuary keeps them almost still, saving energy."
+  },
+  {
+   "id": "07",
+   "voz": "Narrador",
+   "esc": "mat",
+   "txt": "Math. Ratios and percentages with real data: the caterpillar grows about two thousand times its mass, and the colonies grew sixty-four percent last season."
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "esc": "ef",
+   "txt": "Physical education. What if it were you? A sixty kilo person travels those three thousand kilometers, walking or running. With METs and calories, students compare which one burns more energy in total."
+  },
+  {
+   "id": "09",
+   "voz": "Narrador",
+   "esc": "eti",
+   "txt": "Ethics. Your family owns fir trees next to the sanctuary, and a company offers to pay to log them. Log, protect or tourism: the student decides, and every choice has consequences."
+  },
+  {
+   "id": "10",
+   "voz": "Narrador",
+   "esc": "steam",
+   "txt": "STEAM. The route map, planting flowers with your hands so the butterfly arrives, and a pot where you really dig, sow, cover and water."
+  },
+  {
+   "id": "11",
+   "voz": "Narrador",
+   "esc": "comp",
+   "txt": "Computer maintenance. The headset is a phone: the gyroscope follows your head, the camera sees your hands, and the processor draws everything many times per second. And students learn to take care of it: no direct sun, a clean lens, and a break if it gets hot."
+  },
+  {
+   "id": "12",
+   "voz": "Narrador",
+   "esc": "com",
+   "txt": "Expression and communication. A second-person narrator, with questions, irony and facts that have a source. Kind at first, and a little cheekier when the student gets distracted."
+  },
+  {
+   "id": "13",
+   "voz": "Narrador",
+   "esc": "eval",
+   "txt": "At the end, an eight-question quiz from every subject, with a score. And for the teacher, exhibition mode: students cannot leave until they finish."
+  },
+  {
+   "id": "14",
+   "voz": "Narrador",
+   "esc": "extra",
+   "txt": "And there is more for physics: a simulator with projectile motion, free fall, a pendulum, collisions, and even the solar system with its real orbits."
+  },
+  {
+   "id": "15",
+   "voz": "Narrador",
+   "esc": "cierre",
+   "txt": "MONARCH. One butterfly, nine subjects. Made by Carlos, with Grupo Mazi."
+  }
+ ]
+}
