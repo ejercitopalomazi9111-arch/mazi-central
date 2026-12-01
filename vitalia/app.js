@@ -399,7 +399,7 @@ function panelSueno(s){
     <button class="bt vidrio ancho" id="sEjemplo" style="margin-top:14px">${ico('sparkle')}Ver una noche de ejemplo</button>`;
   const dormido = s.tiras.filter((t) => t.e !== 'despierto').reduce((a, t) => a + t.min, 0) || 1, falta = Math.round(m.sueno * 60 - s.horas * 60);
   const enCama = s.tiras.reduce((a, t) => a + t.min, 0), mitad = hhmm(s.inicio + enCama * 3e4);
-  return `<div class="t-cab"><h2>${s.ejemplo ? 'Noche de ejemplo' : 'Tu última noche'}</h2>${s.ejemplo ? '<span class="ejemplo">EJEMPLO</span>' : ''}</div>
+  return `<div class="t-cab"><h2>${s.ejemplo ? 'Noche de ejemplo' : s.prueba ? 'Prueba corta' : 'Tu última noche'}</h2>${s.ejemplo ? '<span class="ejemplo">EJEMPLO</span>' : s.prueba ? '<span class="ejemplo">NO SE GUARDÓ</span>' : ''}</div>
     <div class="ps-cab"><div class="puntaje"><svg viewBox="0 0 104 104" aria-hidden="true">${anillo(46, 6, '#ffffff1a', '#A99CFF', 'sArco')}</svg><div class="c"><b class="num" id="sPts">${s.puntaje}</b><small>calidad</small></div></div>
       <div class="ps-datos"><b>${durTxt(s.horas * 60)}</b><span>dormido · de ${s.acosto} a ${s.desperto}</span><span>${falta > 10 ? `Te faltaron ${durTxt(falta)} para tu meta` : 'Cumpliste tu meta de sueño'}</span></div></div>
     ${hipnograma(s)}<div class="hipno-eje"><span>${hhmm(s.inicio)}</span><span>${mitad}</span><span>${hhmm(s.fin)}</span></div>
@@ -413,7 +413,7 @@ function panelSueno(s){
 function pSueno(v){
   const m = meta(), ult = ultimoSueno();
   v.innerHTML = `${cabHero({ g: 'sueno', cls: 'noche', eti: 'SleepCare', titulo: 'Sueño', icono: 'moon-star', atras: vuelta('salud'),
-      grande: ult ? `${nf.format(ult.horas)}<small>h la última noche</small>` : '', sub: ult ? `Tu meta: ${nf.format(m.sueno)} h` : 'Esta noche empieza tu seguimiento' })}
+      grande: `<span id="sHoras">${ult ? nf.format(ult.horas) : '—'}</span><small>h la última noche</small>`, sub: `<span id="sSub">Tu meta: ${nf.format(m.sueno)} h</span>` })}
     <div id="sRecupera"></div>
     <section class="panel-sueno"><div class="meta-sueno"><div><h2>Tu meta</h2><small>horas de sueño cada noche</small></div>
         <div class="paso"><button class="mini-bt luz" id="sMenos" aria-label="Media hora menos">${ico('minus')}</button><b class="num" id="sMeta">${nf.format(m.sueno)} h</b><button class="mini-bt luz" id="sMasMeta" aria-label="Media hora más">${ico('plus')}</button></div></div>
@@ -431,9 +431,13 @@ function pSueno(v){
     $('#sSemana', v).innerHTML = barras(horas, dias.map((d) => LETRA[d.getDay()]), { fmt: (x) => nf.format(x) + ' h' });
     $('#sProm', v).textContent = con.length ? `Promedio: ${nf.format(con.reduce((a, b) => a + b, 0) / con.length)} horas (tu meta: ${nf.format(meta().sueno)})` : 'Todavía no hay noches apuntadas.';
   };
-  const nuevaNoche = (reg) => { D.sueno = [reg, ...D.sueno.filter((s) => s.fecha !== reg.fecha || s.auto !== reg.auto)].slice(0, 120); guardar(); panel.innerHTML = panelSueno(reg); animar(); semana(); };
+  /* una prueba de unos minutos se enseña pero no se guarda: si no, el inicio diría «dormiste 0 h» */
+  const nuevaNoche = (reg) => {
+    if(!reg.prueba){ D.sueno = [reg, ...D.sueno.filter((s) => s.fecha !== reg.fecha || s.auto !== reg.auto)].slice(0, 120); guardar(); $('#sHoras', v).textContent = nf.format(reg.horas); }
+    panel.innerHTML = panelSueno(reg); animar(); semana(); panel.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  };
   panel.addEventListener('click', (e) => { if(e.target.closest('#sEjemplo')){ panel.innerHTML = panelSueno(nocheARegistro(nocheDeEjemplo())); animar(); panel.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' }); } });
-  const cambiaMeta = (d) => { const x = cl(meta().sueno + d, 4, 12); D.perfil.metas = { ...meta(), sueno: x }; guardar(); $('#sMeta', v).textContent = nf.format(x) + ' h'; semana(); };
+  const cambiaMeta = (d) => { const x = cl(meta().sueno + d, 4, 12); D.perfil.metas = { ...meta(), sueno: x }; guardar(); $('#sMeta', v).textContent = nf.format(x) + ' h'; $('#sSub', v).textContent = `Tu meta: ${nf.format(x)} h`; semana(); };
   $('#sMenos', v).addEventListener('click', () => cambiaMeta(-.5)); $('#sMasMeta', v).addEventListener('click', () => cambiaMeta(.5));
   $('#sEmpezar', v).addEventListener('click', () => empezarNoche(nuevaNoche));
   /* si la página se cerró a media noche, lo escuchado hasta ahí no se pierde */
@@ -501,8 +505,8 @@ async function empezarNoche(listo){
     ov.hidden = true; ov.innerHTML = '';
     if(!conResultado){ brindis('Seguimiento cancelado'); return; }
     n.fin = Date.now();
-    const reg = nocheARegistro(n); listo(reg);
-    brindis((n.fin - n.inicio) < 20 * 6e4 ? 'Fue muy poco tiempo: la gráfica sale corta' : `Dormiste ${durTxt(reg.horas * 60)}`);
+    const reg = nocheARegistro(n); reg.prueba = (n.fin - n.inicio) < 15 * 6e4; listo(reg);
+    brindis(reg.prueba ? 'Fue una prueba corta: se ve, pero no se guarda' : `Dormiste ${durTxt(reg.horas * 60)}`);
   };
   $('#snDesperte').addEventListener('click', () => terminar(true));
   let cancelo = 0;
@@ -906,6 +910,24 @@ function apertura(){
   };
   a.addEventListener('click', cerrar);
   setTimeout(cerrar, 2500);
+}
+
+/* ── el toque: la onda sale del dedo y lo tocado rebota al soltar (sin volver a crear nada: sólo una clase y una gota) ── */
+const TOCABLE = '.bt, .mini-bt, .op, .toc, .mod, .ind, .chk, .cara, .sos button, nav.barra a, .hero .atras';
+if(!reducido){
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest(TOCABLE); if(!el || el.disabled) return;
+    if(getComputedStyle(el).overflow !== 'hidden') return;
+    const r = el.getBoundingClientRect(), o = document.createElement('span');
+    o.className = 'onda-toque'; o.style.left = (e.clientX - r.left) + 'px'; o.style.top = (e.clientY - r.top) + 'px';
+    o.style.setProperty('--r', Math.ceil(Math.hypot(r.width, r.height) / 8));
+    el.prepend(o); setTimeout(() => o.remove(), 650);
+  }, { passive: true });
+  document.addEventListener('pointerup', (e) => {
+    const el = e.target.closest(TOCABLE); if(!el) return;
+    el.classList.remove('rebote'); void el.offsetWidth; el.classList.add('rebote');
+    el.addEventListener('animationend', () => el.classList.remove('rebote'), { once: true });
+  }, { passive: true });
 }
 
 /* ── arranque ── */
