@@ -51,6 +51,7 @@
      y crema. La foto es real (SidPix, CC BY 2.0, la misma del ciclo de vida de MONARCH) ═══ */
   #mMonarca{ position:fixed; inset:0; z-index:8; overflow:auto; background:#120A06; color:#FFF3E0; touch-action:pan-y; -webkit-user-select:none }
   #mMonarca[hidden]{ display:none }
+  #mMonarca.cargando #mEntrar{ animation:mLatido .9s ease-in-out infinite; opacity:.9 } #mMonarca.cargando .mFila{ opacity:.4; pointer-events:none }
   #mMonarca .mFoto{ position:fixed; inset:-6%; background:url(monarca/medios/ciclo/sidpix-20.jpg) center 35%/cover; filter:saturate(1.15) brightness(.78); animation:mZoom 18s ease-in-out infinite alternate }
   #mMonarca::before{ content:""; position:fixed; inset:0; z-index:1; background:linear-gradient(180deg, rgba(18,10,6,.25) 0%, rgba(18,10,6,.55) 45%, rgba(18,10,6,.96) 78%) }
   #mMonarca .mCaja{ position:relative; z-index:2; min-height:100%; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; padding:max(28px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom)); max-width:520px; margin:0 auto }
@@ -153,8 +154,12 @@ if(MONARCA){ const mm = $('#mMonarca'); mm.hidden = false; $('#entrada').style.v
     for(const b of document.querySelectorAll('.mIdioma button')) b.classList.toggle('on', b.dataset.l === mIdioma); document.documentElement.lang = mIdioma === 'en' ? 'en' : 'es-MX'; };
   for(const b of document.querySelectorAll('.mIdioma button')) b.onclick = () => { mIdioma = b.dataset.l; try{ localStorage.setItem('monarca.idioma', mIdioma); }catch{} pintarM(); };
   pintarM();
-  const entrarM = (visor) => { mVisor = visor; mm.hidden = true; $('#entrada').style.visibility = '';
+  /* (1 dic, Carlos: «en cada cambio de pantalla me muestra el antiguo») el menú de Mazi VR ya no se asoma mientras carga:
+     el de MONARCH se queda puesto con «Un momento…» hasta que la experiencia ya está adentro */
+  const entrarM = (visor) => { if(mm.classList.contains('cargando')) return; mVisor = visor; mm.classList.add('cargando');
+    $('#mEntrar').textContent = mIdioma === 'en' ? 'One moment…' : 'Un momento…';
     if(!visor) V.ponerPantalla(true);
+    new MutationObserver((ms, ob) => { if(document.body.classList.contains('dentro')){ ob.disconnect(); mm.hidden = true; } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     $('#bEntrar').click(); };
   $('#mEntrar').onclick = () => entrarM(true);
   $('#mSinVisor').onclick = () => entrarM(false);
@@ -163,6 +168,8 @@ if(MONARCA){ const mm = $('#mMonarca'); mm.hidden = false; $('#entrada').style.v
    el error de la captura del 30 nov). Si el teléfono tiene el giro bloqueado, «seguir así» la dibuja acostada como antes */
 function arrancarMonarca(){
   const mon = window.__monarca; if(!mon) return;
+  /* si se entró sin el menú (las pruebas, o el «volver» tras recargarse), el idioma se sigue eligiendo dentro del visor */
+  if(!document.querySelector('#mMonarca')?.classList.contains('cargando')) return;
   const dePie = () => innerHeight > innerWidth;
   const esperar = mVisor && dePie();
   mon.inicio = { idioma: mIdioma, esperar };
@@ -189,7 +196,7 @@ try{ const L = JSON.parse(localStorage.getItem('mazivr.errores') || '[]'), u = L
 /* LA VERSIÓN (Carlos, 19 nov: «un mensajito que diga la versión en la que estás y que se actualizó»). Va igual que la
    de sw.js (pruebas-sinred.mjs lo revisa). La primera vez que se abre una versión nueva dice «actualizada»; y si el
    trabajador de fondo ya trae una más nueva que esta página, recarga sola (sólo en la entrada, una vez) */
-const VERSION = 66;
+const VERSION = 67;
 { let antes = 0; try{ antes = +localStorage.getItem('mazivr.version') || 0; if(antes !== VERSION) localStorage.setItem('mazivr.version', VERSION); }catch{}
   const el = $('#version'); el.textContent = antes < VERSION ? `v${VERSION} · actualizada` : `v${VERSION}`; el.classList.toggle('nueva', antes < VERSION); }
 const versionSW = (n) => { if(!(n > VERSION) || document.body.classList.contains('dentro')) return;
