@@ -678,6 +678,8 @@ dependemos.
 
    | un SVG pegado en la página trae sus degradados (`fill="url(#g1)"`) y se pinta igual que suelto | el `id` es de TODA la página: el video de AULEX tenía un título con `id="g1"` y la pluma de arriba del ala buscó su color en el título | el logo salió sin la pluma más larga del ala, sin un solo error; lo vio Carlos en el video. `vivo.js` les pone apellido propio a los ids al cargar. **Y ojo al renombrar:** `fill="#F6ECFF"` también empieza con `#` y es un color; sólo `href` apunta a un id sin `url()` (la primera versión pintó «GRUP» de negro) |
 
+   | «quitar el último» de una lista de comidas quita lo último que agregué | la lista va por tiempo de comida y lo agregado cae en el tiempo de LA HORA DEL RELOJ: a las 7 a.m. la gelatina cayó en Desayuno, arriba de la Comida | la prueba de Vitalia pasó de noche y falló de mañana, 2 de 3, con la app sana. Se toca la fila por su nombre (`locator('li', { hasText })`), nunca por posición en algo que ordena la hora |
+
    Cuando una de éstas aparezca otra vez, se agrega el renglón antes de cerrar el commit.
 
 13. **CERO PARPADEO. Nunca, jamás, de los jamases** (Carlos, 14 nov, por el ajedrez de CARYMO). Tocar algo o que

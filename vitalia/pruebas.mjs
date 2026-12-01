@@ -111,7 +111,8 @@ await pg.click('#cMano'); await pg.waitForSelector('dialog[open]');
 await pg.fill('#mNom', 'Gelatina'); await pg.fill('#mKcal', '70'); await pg.click('dialog[open] [data-ok]'); await pg.waitForTimeout(150);
 ok(/200/.test(await pg.textContent('#cTot')), 'agregar a mano: 70 kcal más, 200 en total');
 await foto('04-comida');
-await pg.locator('#cHoy [data-q]').last().click(); await pg.waitForTimeout(100);
+/* la gelatina cae en el tiempo de la hora actual (en la mañana, Desayuno, ANTES que la comida): se quita por su nombre */
+await pg.locator('#cHoy li', { hasText: 'Gelatina' }).locator('[data-q]').click(); await pg.waitForTimeout(100);
 ok(/130/.test(await pg.textContent('#cTot')) && !/Gelatina/.test(await pg.textContent('#cHoy')), 'y quitarla regresa a 130');
 
 console.log('Sueño');
