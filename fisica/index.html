@@ -9,117 +9,183 @@
 <link rel="icon" href="../marca/paloma-2026/icono-512.png">
 <link rel="apple-touch-icon" href="../marca/paloma-2026/icono-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<!-- 1 dic (Carlos): «que sea una sola pantalla, sin tener que cambiar entre rapidez, altura, etc. Donde te muestre todas
+     las estadísticas al mismo tiempo. Las gráficas. Y que yo pueda seleccionar cuál se queda y cuál se va… comparar dos
+     objetos… y a todo ponle aceleración». Todo se ve a la vez: escena, medidas en vivo, gráficas y resultados. -->
 <style>
-:root{--fondo:#170A26;--panel:#22113A;--panel2:#2C1748;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--lila:#C77DFF;--vino:#7E1735;--naranja:#F7A23B;--azul:#5BC0EB;--verde:#9BE564;--rojo:#FF5A6E;--rad:14px}
+:root{--fondo:#170A26;--panel:#22113A;--panel2:#2C1748;--hondo:#1C0E30;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--lila:#C77DFF;--vino:#7E1735;--naranja:#F7A23B;--azul:#5BC0EB;--verde:#9BE564;--rojo:#FF5A6E;--rad:14px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px calc(8px) calc(16px + env(safe-area-inset-left));max-width:1200px;margin:0 auto}
-header h1{margin:0;font-size:19px;font-weight:800;flex:1}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px 8px;max-width:1500px;margin:0 auto}
+header h1{margin:0;font-size:19px;font-weight:800;flex:1;min-width:0}
 header a{color:var(--suave);text-decoration:none;font-size:13px;border:1px solid var(--linea);border-radius:10px;padding:7px 11px;white-space:nowrap}
-main{max-width:1200px;margin:0 auto;padding:0 16px 24px}
-.temas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;scroll-snap-type:x proximity}
-.temas::-webkit-scrollbar{display:none}
-.temas button{flex:none;scroll-snap-align:start}
-button{font:inherit;color:var(--texto);background:var(--panel2);border:1px solid var(--linea);border-radius:12px;padding:9px 13px;min-height:42px;cursor:pointer;touch-action:manipulation}
+main{max-width:1500px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+button{font:inherit;font-size:15px;overflow-wrap:normal;white-space:nowrap;color:var(--texto);background:var(--panel2);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation}
 button.on{background:var(--morado);border-color:var(--morado);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
-.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-@media (min-width:900px){.lay{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--rad);padding:12px}
-.escena{position:relative}
-canvas{display:block;width:100%;border-radius:10px;background:#1C0E30;touch-action:pan-y}
-#lectura{min-height:22px;margin:8px 2px 0;font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}
-.acciones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acciones .lanzar{flex:1 1 160px;background:var(--vino);border-color:var(--vino);font-weight:800;font-size:17px;min-height:52px}
-.acciones button{min-height:52px}
-.grupo{margin:10px 0 4px}
-.grupo h3{margin:0 0 6px;font-size:13px;color:var(--suave);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{padding:7px 11px;min-height:38px;font-size:14px}
-.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.oculto{display:none!important}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--rad);padding:12px;min-width:0}
+.card > h2{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card > h2 small{font-weight:600;color:var(--suave);font-size:12px}
+/* temas: fila que se desliza en el teléfono */
+.temas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 2px;scroll-snap-type:x proximity}
+.temas::-webkit-scrollbar{display:none}
+.temas button{flex:none;scroll-snap-align:start;font-size:14px;min-height:40px;padding:7px 12px}
+/* escena */
+.escena{display:flex;flex-direction:column;gap:10px}
+canvas{display:block;width:100%;border-radius:10px;background:var(--hondo)}
+#escena{touch-action:pan-y}
+.acciones{display:flex;gap:8px}
+.acciones button{min-height:50px;padding:6px 10px;flex:0 1 auto;min-width:0}
+.acciones .lanzar{flex:1 1 auto;background:var(--vino);border-color:var(--vino);font-weight:800;font-size:17px}
+#comparar.on{background:var(--azul);border-color:var(--azul);color:#0E1A2A}
+/* medidas en vivo */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.tile{background:var(--hondo);border-radius:10px;padding:7px 8px 6px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tile .tl{font-size:11.5px;color:var(--suave);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
+.tile b small{font-size:11px;font-weight:600;color:var(--suave);margin-left:3px}
+.tile .va{color:var(--texto)}
+body.cmp .tile .va{color:var(--naranja)}
+.tile .vb{color:var(--azul)}
+.tile.a{box-shadow:inset 3px 0 0 var(--verde)}
+/* gráficas */
+.verGraf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.verGraf button{min-height:36px;padding:5px 10px;font-size:13px}
+.grafs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.gcard{background:var(--hondo);border-radius:10px;padding:8px 8px 6px;min-width:0;display:flex;flex-direction:column}
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-height:28px}
+.ghead h3{margin:0;font-size:13.5px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghead button{min-height:28px;min-width:32px;padding:0 8px;font-size:16px;line-height:1;background:transparent;border-color:transparent;color:var(--suave)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--suave);margin-top:4px}
+.leg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.leg i.dash{background-image:linear-gradient(90deg,currentColor 55%,transparent 0)!important;background-size:6px 3px;background-color:transparent!important}
+.gcard canvas{height:150px;background:transparent;touch-action:pan-y;cursor:ew-resize}
+.pista{font-size:12px;color:var(--suave);margin:6px 2px 0}
+/* ajustes */
+.lado{display:flex;gap:6px;margin-bottom:6px}
+.lado button{flex:1;min-height:42px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.lado button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.lado button.on{background:var(--panel2);border-color:currentColor}
+.lado button[data-l="A"]{color:var(--naranja)}
+.lado button[data-l="B"]{color:var(--azul)}
+.lado button span{color:var(--texto)}
+.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin:6px 0}
 .param label{font-size:14px}
 .param output{font-weight:800;font-variant-numeric:tabular-nums;color:var(--naranja)}
-.param input{grid-column:1/-1;width:100%;accent-color:var(--morado);height:30px}
-#resultado{margin:0;padding-left:18px}
-#resultado li{margin:3px 0;font-variant-numeric:tabular-nums}
-#resultado li:first-child{font-weight:800;color:var(--naranja);list-style:none;margin-left:-18px}
-.formula{margin-top:10px;padding:10px;border-radius:10px;background:#1C0E30;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--lila);overflow-x:auto;white-space:pre-wrap}
-.graf h2,.card h2{margin:0 0 8px;font-size:16px}
-.grafHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.grafHead h2{margin:0;flex:1}
-.grafHead button{min-height:34px;padding:5px 10px;font-size:13px}
-.oculto{display:none!important}
+body.ladoB .param output{color:var(--azul)}
+.param input{grid-column:1/-1;width:100%;accent-color:var(--morado);height:30px;margin:0}
+.grupo{margin:8px 0 2px}
+.grupo h3{margin:0 0 5px;font-size:12.5px;color:var(--suave);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 10px;min-height:38px;font-size:14px}
+.notaComun{font-size:13px;color:var(--suave);margin:4px 0}
+/* resultados */
+#veredicto{margin:0 0 8px;padding:9px 10px;border-radius:10px;background:var(--hondo);font-weight:700;font-size:15px}
+#veredicto b{color:var(--verde)}
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.res th{font-size:12px;color:var(--suave);font-weight:600;text-align:right;padding:2px 4px}
+table.res th:first-child{text-align:left}
+table.res td{padding:5px 4px;border-top:1px solid var(--linea);text-align:right;font-weight:700;white-space:nowrap}
+table.res td:first-child{text-align:left;font-weight:500;white-space:normal;color:var(--suave)}
+table.res td.va{color:var(--texto)}
+body.cmp table.res td.va{color:var(--naranja)}
+table.res td.vb{color:var(--azul)}
+table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
+.formula{margin-top:10px;padding:10px;border-radius:10px;background:var(--hondo);font:600 13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--lila);white-space:pre-wrap}
 .nota{font-size:13px;color:var(--suave);margin:8px 0 0}
-.leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px;color:var(--suave)}
-.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #instalar{background:var(--morado);border-color:var(--morado);color:#fff;font-weight:700;font-size:13px;min-height:34px;padding:6px 12px}
 .tecla{display:none}
-/* ═══ COMPUTADORA (30 nov, Carlos: «la app, pero ahora de computadora»): pantalla completa sin bajar.
-   Temas a la izquierda, escena y gráfica al centro, ajustes y resultados a la derecha. ═══ */
-@media (min-width:1100px) and (min-height:600px){
+
+/* ═══ TELÉFONO Y TABLETA: una columna; primero lo que se mira (escena, medidas, gráficas) y luego lo que se mueve ═══ */
+.colIzq,.colCentro,.colDer{display:contents}
+.temas{order:1}.escena{order:2}#cMedidas{order:3}#cGraficas{order:4}#cAjustes{order:5}#cResultados{order:6}
+@media (min-width:640px){ .grafs{grid-template-columns:repeat(2,minmax(0,1fr))} .tiles{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))} }
+/* ═══ COMPUTADORA: todo en una pantalla, sin bajar ═══
+   izquierda: temas y ajustes · centro: escena y gráficas · derecha: medidas en vivo y resultados */
+@media (min-width:1100px) and (min-height:620px){
   body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
-  header{max-width:none;width:100%;padding:10px 20px;border-bottom:1px solid var(--linea)}
-  main{max-width:none;width:100%;flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;padding:14px 20px 16px}
-  .temas{flex-direction:column;overflow:auto;padding:0;gap:4px}
-  .temas button{text-align:left;min-height:40px;border-color:transparent;background:transparent}
-  .temas button:hover{background:var(--panel2)}
-  .temas button.on{background:var(--morado)}
-  .lay{grid-template-columns:minmax(0,1fr) 340px;min-height:0;gap:16px}
-  .lay > div:first-child{display:flex;flex-direction:column;gap:14px;min-height:0}
-  .lay > div:first-child > .card{display:flex;flex-direction:column;min-height:0}
-  .escena{flex:1.45 1 0}
-  .graf{flex:1 1 0;margin-top:0!important}
-  .escena canvas,.graf canvas{flex:1 1 0;min-height:0;height:auto}
-  .lay > div:last-child{overflow-y:auto;min-height:0;padding-right:4px}
+  .colIzq,.colCentro,.colDer{order:0}
+  header{max-width:none;width:100%;padding:9px 18px;border-bottom:1px solid var(--linea)}
+  main{max-width:none;width:100%;flex:1;min-height:0;padding:12px 18px 14px;gap:14px;
+    grid-template-columns:270px minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);grid-template-areas:"izq centro der"}
+  .colIzq{grid-area:izq;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:4px}
+  .colCentro{grid-area:centro;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .colDer{grid-area:der;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:4px}
+  .temas{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:5px}
+  .temas button{min-height:36px;padding:5px 8px;font-size:13px;text-align:left}
+  .escena{flex:1 1 0;min-height:0}
+  .escena canvas{flex:1 1 0;min-height:0}
+  #cGraficas{flex:1.25 1 0;min-height:0;display:flex;flex-direction:column}
+  #cGraficas .pista{display:none}
+  #cGraficas > h2{margin-bottom:6px}
+  .grafs{flex:1;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start}
+  .gcard canvas{height:132px}
+  @media (max-height:820px){ .gcard canvas{height:100px} .verGraf{margin-bottom:6px} .verGraf button{min-height:30px;padding:3px 9px} }
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .acciones{flex-wrap:nowrap}
-  .tecla{display:inline-block;margin-left:8px;font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.35);opacity:.8;vertical-align:2px}
+  .tecla{display:inline-block;margin-left:7px;font:600 11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:6px;border:1px solid rgba(255,255,255,.35);opacity:.8;vertical-align:2px}
 }
+@media (max-width:380px){ .acciones button{font-size:14px;padding:6px 8px} }
 </style>
 </head>
 <body>
 <header>
   <h1>Simulador de física</h1>
   <button id="instalar" class="oculto">Instalar</button>
-  <a href="../vr/?fisica">Abrir en Mazi VR</a>
+  <a href="../vr/?fisica">Mazi VR</a>
 </header>
 <main>
-  <nav class="temas" id="temas" aria-label="Temas"></nav>
-  <div class="lay">
-    <div>
-      <div class="card escena">
-        <canvas id="escena" aria-label="Animación del movimiento"></canvas>
-        <p id="lectura" aria-live="off"></p>
-        <div class="acciones">
-          <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
-          <button id="lento" aria-pressed="false">Lento<span class="tecla">L</span></button>
-          <button id="borrar"><span id="borrarTxt">Borrar</span><span class="tecla">B</span></button>
-        </div>
+  <div class="colIzq">
+    <nav class="temas" id="temas" aria-label="Temas"></nav>
+    <section class="card" id="cAjustes">
+      <h2>Ajustes</h2>
+      <div class="lado oculto" id="lado" role="group" aria-label="Qué objeto ajustas">
+        <button data-l="A" class="on" aria-pressed="true"><i style="background:var(--naranja)"></i><span id="ladoA">A</span></button>
+        <button data-l="B" aria-pressed="false"><i style="background:var(--azul)"></i><span id="ladoB">B</span></button>
       </div>
-      <div class="card graf" style="margin-top:14px">
-        <div class="grafHead"><h2 id="grafTitulo">Gráfica</h2><span id="grafBotones" class="chips"></span></div>
-        <canvas id="grafica" aria-label="Gráfica contra el tiempo"></canvas>
-        <div class="leyenda" id="leyenda"></div>
+      <div id="params"></div>
+      <p class="notaComun oculto" id="notaComun">El tiempo y la masa del Sol son los mismos para los dos.</p>
+      <div class="grupo oculto" id="gPlaneta"><h3>Planeta</h3><div class="chips" id="planetas"></div></div>
+      <div class="grupo oculto" id="gVista"><h3>Vista</h3><div class="chips" id="vistas"></div></div>
+      <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
+      <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
+      <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
+      <div class="grupo" id="gRebote"><h3 id="reboteTit">Al caer</h3><div class="chips"><button id="rebote" aria-pressed="true">Con rebote</button></div></div>
+    </section>
+  </div>
+  <div class="colCentro">
+    <section class="card escena">
+      <canvas id="escena" aria-label="Animación del movimiento"></canvas>
+      <div class="acciones">
+        <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
+        <button id="comparar" aria-pressed="false">Comparar<span class="tecla">C</span></button>
+        <button id="lento" aria-pressed="false">Lento<span class="tecla">L</span></button>
+        <button id="borrar"><span id="borrarTxt">Borrar</span><span class="tecla">B</span></button>
       </div>
-    </div>
-    <div>
-      <div class="card">
-        <h2>Ajustes</h2>
-        <div id="params"></div>
-        <div class="grupo oculto" id="gPlaneta"><h3>Planeta</h3><div class="chips" id="planetas"></div></div>
-        <div class="grupo oculto" id="gVista"><h3>Vista</h3><div class="chips" id="vistas"></div></div>
-        <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
-        <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
-        <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
-        <div class="grupo" id="gRebote"><h3 id="reboteTit">Rebote</h3><div class="chips"><button id="rebote" aria-pressed="true">Con rebote</button></div></div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2>Resultados</h2>
-        <ul id="resultado"></ul>
-        <div class="formula" id="formula"></div>
-        <p class="nota" id="nota"></p>
-      </div>
-    </div>
+    </section>
+    <section class="card" id="cGraficas">
+      <h2>Gráficas <small>toca una para quitarla o ponerla</small></h2>
+      <div class="verGraf" id="verGraf" role="group" aria-label="Qué gráficas se ven"></div>
+      <div class="grafs" id="grafs"></div>
+      <p class="pista">Desliza el dedo sobre una gráfica para ver cualquier instante.</p>
+    </section>
+  </div>
+  <div class="colDer">
+    <section class="card" id="cMedidas">
+      <h2>En vivo <small id="medT"></small></h2>
+      <div id="tiles"></div>
+    </section>
+    <section class="card" id="cResultados">
+      <h2>Resultados</h2>
+      <p id="veredicto" class="oculto"></p>
+      <table class="res"><thead><tr><th></th><th id="thA">A</th><th id="thB" class="oculto">B</th></tr></thead><tbody id="res"></tbody></table>
+      <div class="formula" id="formula"></div>
+      <p class="nota" id="nota"></p>
+    </section>
   </div>
 </main>
 <script type="module" src="app.js"></script>
