@@ -25,5 +25,6 @@ sí(r.idioma === 'en' && ['cuenta', 'tutorial', 'escenas'].includes(r.fase), `al
 sí(!r.cuarto, 'adentro de MONARCH no se ve el Tem Shop (con la cámara ya prendida)');
 await p.evaluate(() => __vr.ponerMixta(false));
 sí(await p.evaluate(() => !__vr.cuarto.visible), 'aunque la cámara vuelva a poner la vista virtual, el Tem Shop no regresa');
+sí(await p.evaluate(() => !window.__temshop), 'con el link de MONARCH el Tem Shop ni se carga');
 sí(!errores.length, `cero errores${errores.length ? ': ' + errores[0] : ''}`);
 await b.close(); console.log(`${ok} bien · ${mal} mal`); process.exit(mal ? 1 : 0);
