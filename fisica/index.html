@@ -36,7 +36,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lila);outline-o
 /* escena */
 .escena{display:flex;flex-direction:column;gap:10px}
 canvas{display:block;width:100%;border-radius:10px;background:var(--hondo)}
-#escena{touch-action:pan-y}
+#lienzo{position:relative;border-radius:10px;overflow:hidden;background:var(--hondo);touch-action:pan-y}
+#lienzo canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent}
+#escena3d{display:none}
+#lienzo.tres #escena3d{display:block}
 .acciones{display:flex;gap:8px}
 .acciones button{min-height:50px;padding:6px 10px;flex:0 1 auto;min-width:0}
 .acciones .lanzar{flex:1 1 auto;background:var(--vino);border-color:var(--vino);font-weight:800;font-size:17px}
@@ -67,7 +70,9 @@ body.cmp .tile .va{color:var(--naranja)}
 .pista{font-size:12px;color:var(--suave);margin:6px 2px 0}
 /* ajustes */
 .lado{display:flex;gap:6px;margin-bottom:6px}
-.lado button{flex:1;min-height:42px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.lado button{flex:1 1 0;min-width:0;min-height:42px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.lado button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lado button i{flex:none}
 .lado button i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .lado button.on{background:var(--panel2);border-color:currentColor}
 .lado button[data-l="A"]{color:var(--naranja)}
@@ -118,7 +123,7 @@ table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
   .temas{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:5px}
   .temas button{min-height:36px;padding:5px 8px;font-size:13px;text-align:left}
   .escena{flex:1 1 0;min-height:0}
-  .escena canvas{flex:1 1 0;min-height:0}
+  #lienzo{flex:1 1 0;min-height:0}
   #cGraficas{flex:1.25 1 0;min-height:0;display:flex;flex-direction:column}
   #cGraficas .pista{display:none}
   #cGraficas > h2{margin-bottom:6px}
@@ -154,12 +159,14 @@ table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
       <div class="grupo" id="gObjeto"><h3>Objeto</h3><div class="chips" id="objetos"></div></div>
       <div class="grupo" id="gLugar"><h3>Lugar</h3><div class="chips" id="lugares"></div></div>
       <div class="grupo" id="gAire"><h3>Aire</h3><div class="chips" id="aires"></div></div>
+      <div class="grupo oculto" id="gCohete"><h3>Motor</h3><div class="chips" id="motores"></div><h3 style="margin-top:8px">Tanque</h3><div class="chips" id="tanques"></div>
+        <h3 style="margin-top:8px">Piezas</h3><div class="chips"><button id="aletas" aria-pressed="true">Aletas</button><button id="paracaidas" aria-pressed="true">Paracaídas</button></div></div>
       <div class="grupo" id="gRebote"><h3 id="reboteTit">Al caer</h3><div class="chips"><button id="rebote" aria-pressed="true">Con rebote</button></div></div>
     </section>
   </div>
   <div class="colCentro">
     <section class="card escena">
-      <canvas id="escena" aria-label="Animación del movimiento"></canvas>
+      <div id="lienzo"><canvas id="escena3d" aria-hidden="true"></canvas><canvas id="escena" aria-label="Animación del movimiento"></canvas></div>
       <div class="acciones">
         <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
         <button id="comparar" aria-pressed="false">Comparar<span class="tecla">C</span></button>
@@ -188,6 +195,7 @@ table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
     </section>
   </div>
 </main>
+<script type="importmap">{ "imports": { "three": "../vr/vendor/three.module.min.js" } }</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

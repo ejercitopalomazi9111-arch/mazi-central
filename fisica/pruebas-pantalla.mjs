@@ -10,8 +10,8 @@ import { createRequire } from 'module';
 const require = createRequire('/opt/node22/lib/node_modules/'); const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8765';
 let ok = 0, mal = 0; const sí = (c, t) => { c ? ok++ : mal++; console.log(c ? '✓' : '✗', t); };
-const b = await chromium.launch();
-const TEMAS = ['parabolico', 'vertical', 'caida', 'mrua', 'mru', 'circular', 'plano', 'pendulo', 'resorte', 'choque', 'solar'];
+const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+const TEMAS = ['parabolico', 'vertical', 'caida', 'mrua', 'mru', 'circular', 'plano', 'pendulo', 'resorte', 'choque', 'cohete', 'solar'];
 
 async function abrir(w, h){
   const p = await b.newPage({ viewport: { width: w, height: h } }), errores = [];
@@ -39,7 +39,10 @@ const desborde = (p) => p.evaluate(() => { const W = innerWidth, fuera = [];
     sí(d.tiles >= 7 && d.acel >= 1 && d.vacias === 0 && d.acelGraf && d.graf >= 4 && (!cmp || d.conB) && d.filas >= 4 && !fuera.length,
       `${m}${cmp ? ' · comparando' : ''}: ${d.tiles} medidas (${d.acel} de aceleración), ${d.graf} gráficas a la vez, ${d.filas} resultados${fuera.length ? ' · SE SALE: ' + fuera.join(', ') : ''}`);
   }
-  sí(errores.length === 0, `cero errores de consola en los 22 recorridos${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
+  /* cambiar de tema SIN dejar de comparar (así tronaba: «Cannot read properties of undefined (reading '_t')») */
+  for(const m of ['caida', 'pendulo', 'cohete', 'solar', 'mrua']) await p.evaluate((m) => __fisica.cambiarModo(m), m);
+  sí(await p.evaluate(() => __fisica.S.comparar && !!__fisica.S.sim.B), 'cambiar de tema mientras comparas sigue comparando, sin tronar');
+  sí(errores.length === 0, `cero errores de consola en los 24 recorridos${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
 
   /* comparar: el balón contra la piedra en caída libre, con aire */
   await p.evaluate(() => { __fisica.alternarComparar(false); __fisica.cambiarModo('caida'); __fisica.alternarComparar(true); });

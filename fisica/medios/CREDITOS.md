@@ -9,7 +9,7 @@ Todo es de licencia abierta. Nada lo dibujó Luna: son modelos hechos por artist
 | `modelos/personas/persona.glb`, `persona-b.glb` (+ `Textures/colormap.png`) | personas con animaciones (caminar, correr, caer, saltar, sentarse) | Kenney, «Mini Characters», CC0 (kenney.nl) |
 | `modelos/animales/perro.glb`, `gato.glb`, `vaca.glb` (+ `Textures/colormap.png`) | animales | Kenney, «Cube Pets», CC0 (kenney.nl) |
 | `modelos/vehiculos/coche.glb`, `camion.glb` | coche y camión | Kenney, «Car Kit», CC0 (kenney.nl), copia de github.com/kidscancode/3d_car_sphere |
-| `pisos/pasto.jpg` | pasto | Poly Haven «Grass Ground», CC0 |
+| `pisos/pasto.jpg` | pasto | Poly Haven «Leafy Grass», CC0 |
 | `pisos/asfalto.jpg` | asfalto | Poly Haven «Asphalt 02», CC0 |
 | `pisos/madera.jpg` | piso de madera | Poly Haven «Wood Floor», CC0 |
 | `planetas/*.webp` | planetas | Solar System Scope, CC BY 4.0 |

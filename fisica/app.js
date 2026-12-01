@@ -11,7 +11,9 @@
    · Deslizar el dedo sobre una gráfica lleva todo a ese instante (para leer los números con calma).
    · Los controles y las tarjetas se crean UNA vez y sólo se muestran, ocultan o reescriben (regla 13: cero parpadeo). */
 import { PLANETAS, VISTAS, UA, GM_SOL, periodoDias, posicion, simSolar, dibujarSolar, cargarSprites, marco } from '../vr/fisica/solar.js';
-import { resumen, trayectoria, simular, enInstante, enTiempo, circular, plano, pendulo, resorte, choque, kArrastre, vTerminal, OBJETOS, LUGARES } from '../vr/fisica/motor.js';
+import { resumen, trayectoria, simular, enInstante, enTiempo, circular, plano, pendulo, resorte, choque, vTerminal, OBJETOS, LUGARES } from '../vr/fisica/motor.js';
+import { crearEscena3D } from './escena3d.js';
+import { simCohete, armado, MOTORES, TANQUES } from './cohete.js';
 
 const RAD = Math.PI / 180;
 const C = { fondo: '#1C0E30', linea: '#3E2862', suave: '#C9B6DA', texto: '#F4EEF2', naranja: '#F7A23B', azul: '#5BC0EB', verde: '#9BE564', rojo: '#FF5A6E', lila: '#C77DFF', morado: '#AC27FF', amarillo: '#FFE066' };
@@ -20,6 +22,14 @@ const COLORES = ['#F7A23B', '#5BC0EB', '#9BE564', '#FF5A6E', '#C77DFF'];
 const $ = (s) => document.querySelector(s);
 const AIRES = [[0, 'Sin aire'], [1, 'Normal'], [5, 'Espeso'], [25, 'Muy espeso']];
 const TIROS = ['parabolico', 'vertical', 'caida'];
+/* LOS OBJETOS (Carlos, 1 dic: «camiones, coches, personas, algunos animales»). Los primeros cinco son los del motor (los
+   comparte con Mazi VR); los demás sólo viven aquí. m: masa (kg) · d: diámetro que da el área que le pega al aire (m)
+   · cd: qué tan «aerodinámico» · e: cuánto rebota. Valores típicos medidos, redondeados. */
+const OBJ = { balon: OBJETOS.balon, basquet: { nombre: 'Básquet', m: .62, d: .24, cd: .47, e: .82, color: '#E8772E' }, beisbol: OBJETOS.beisbol, americano: OBJETOS.americano, manzana: OBJETOS.manzana, piedra: OBJETOS.piedra,
+  persona: { nombre: 'Persona', m: 70, d: .94, cd: 1, e: .05, color: '#C77DFF' }, perro: { nombre: 'Perro', m: 25, d: .44, cd: 1, e: .1, color: '#D8A86A' }, gato: { nombre: 'Gato', m: 4, d: .25, cd: 1, e: .15, color: '#F4EEF2' },
+  vaca: { nombre: 'Vaca', m: 600, d: 1.38, cd: 1, e: .05, color: '#FFFFFF' }, coche: { nombre: 'Coche', m: 1200, d: 1.67, cd: .32, e: .1, color: '#FF5A6E' }, camion: { nombre: 'Camión', m: 8000, d: 3.19, cd: .7, e: .05, color: '#5BC0EB' } };
+/* cada tema arranca con su objeto (y cada lado recuerda el que le pusiste en cada tema) */
+const DEF_OBJ = { parabolico: 'balon', vertical: 'basquet', caida: 'balon', mrua: 'coche', mru: 'persona', circular: 'balon', plano: 'persona', pendulo: 'persona', resorte: 'piedra', choque: 'balon' };
 const CHOQUE_DT = .06;   /* el choque dura 6 centésimas (lo típico de dos pelotas): con eso sale su aceleración y su fuerza media */
 
 /* números con decimales fijos según el tamaño: no bailan de ancho mientras corren */
@@ -38,38 +48,41 @@ const TEMAS = {
   parabolico: { nombre: 'Tiro parabólico', params: [['v0', 'Velocidad', 1, 30, 1, 'm/s', 15], ['angulo', 'Ángulo', 5, 85, 5, '°', 45], ['h', 'Altura', 0, 20, 1, 'm', 0]] },
   vertical: { nombre: 'Tiro vertical', params: [['v0', 'Velocidad', 1, 30, 1, 'm/s', 15], ['h', 'Altura', 0, 20, 1, 'm', 0]] },
   caida: { nombre: 'Caída libre', params: [['h', 'Altura', 1, 60, 1, 'm', 20]] },
-  mrua: { nombre: 'MRUA', params: [['v0', 'Velocidad inicial', 0, 20, 1, 'm/s', 2], ['a', 'Aceleración', -5, 5, .5, 'm/s²', 1.5], ['m', 'Masa del coche', 100, 2000, 100, 'kg', 1000]], linea: true },
-  mru: { nombre: 'MRU', params: [['v', 'Velocidad', .5, 10, .5, 'm/s', 3], ['m', 'Masa del coche', 100, 2000, 100, 'kg', 1000]], linea: true },
+  mrua: { nombre: 'MRUA', params: [['v0', 'Velocidad inicial', 0, 20, 1, 'm/s', 2], ['a', 'Aceleración', -5, 5, .5, 'm/s²', 1.5]], linea: true, objeto: true },
+  mru: { nombre: 'MRU', params: [['v', 'Velocidad', .5, 10, .5, 'm/s', 3]], linea: true, objeto: true },
   circular: { nombre: 'Circular (MCU)', params: [['r', 'Radio', .5, 5, .5, 'm', 2], ['T', 'Periodo', 1, 10, .5, 's', 4]], objeto: true, periodico: true },
   plano: { nombre: 'Plano inclinado', params: [['ang', 'Ángulo', 0, 60, 5, '°', 30], ['mu', 'Fricción μ', 0, 1, .05, '', .2], ['F', 'Empuje', 0, 50, 5, 'N', 0]], lugar: true, objeto: true, aparte: true },
   pendulo: { nombre: 'Péndulo y energía', params: [['L', 'Largo', .5, 5, .5, 'm', 2], ['th0', 'Ángulo', 5, 80, 5, '°', 30]], lugar: true, objeto: true, periodico: true, aparte: true },
   resorte: { nombre: 'Resorte (Hooke)', params: [['k', 'Constante k', 5, 200, 5, 'N/m', 40], ['x0', 'Estirado', .1, 1, .1, 'm', .4]], objeto: true, periodico: true, aparte: true },
   choque: { nombre: 'Choques', params: [['v1', 'Velocidad 1', 0, 10, 1, 'm/s', 3], ['m2', 'Masa del 2', .1, 5, .1, 'kg', 1], ['v2', 'Velocidad 2', -5, 5, 1, 'm/s', 0]], objeto: true, rebote: 'Al chocar', aparte: true },
+  cohete: { nombre: 'Cohete', params: [['n', 'Tanques', 1, 4, 1, '', 1], ['inc', 'Inclinación', 0, 30, 1, '°', 4], ['viento', 'Viento estable', 0, 30, 1, 'm/s', 3], ['vel', 'Velocidad del tiempo', 1, 20, 1, '×', 5, true]], lugar: true, cohete: true },
   solar: { nombre: 'Sistema solar', params: [['vel', 'Velocidad del tiempo', 1, 365, 1, 'días/s', 20, true], ['ms', 'Masa del Sol', .5, 3, .1, '×', 1, true]], solar: true },
 };
 for(const k of TIROS) Object.assign(TEMAS[k], { tiro: true, lugar: true, objeto: true, aire: true, rebote: 'Al caer' });
 const LISTA = Object.keys(TEMAS);
 
 /* ═══ EL ESTADO ═══ cada lado (A y B) trae sus propios ajustes; el reloj, la vista y «lento» son de los dos */
-const nuevoLado = () => ({ p: Object.fromEntries(LISTA.map((m) => [m, Object.fromEntries(TEMAS[m].params.map((q) => [q[0], q[6]]))])), objeto: 'balon', lugar: 'tierra', aire: 1, rebote: true, planeta: 'tierra' });
+function hacerLado(o){ o.objs ??= { ...DEF_OBJ }; Object.defineProperty(o, 'objeto', { get(){ return this.objs[S.modo] ?? 'balon'; }, set(v){ this.objs[S.modo] = v; }, configurable: true, enumerable: false }); return o; }
+const nuevoLado = () => hacerLado({ p: Object.fromEntries(LISTA.map((m) => [m, Object.fromEntries(TEMAS[m].params.map((q) => [q[0], q[6]]))])), lugar: 'tierra', aire: 1, rebote: true, planeta: 'tierra', cohete: { motor: 'chispa', tanque: 'chico', aletas: true, paracaidas: true } });
 const S = { modo: '', comparar: false, lado: 'A', X: { A: nuevoLado(), B: nuevoLado() }, sim: {}, vista: 0, lento: false, t: 0, corriendo: false, rastros: [], ver: {} };
 try { Object.assign(S.ver, JSON.parse(localStorage.getItem('fisica-ver') || '{}')); } catch {}
 const lados = () => S.comparar ? ['A', 'B'] : ['A'];
 const conf = (l = S.lado) => S.X[l];
 const P = (l, m = S.modo) => { const p = S.X[l].p[m]; if(m !== 'solar') return p; return { ...p, vel: S.X.A.p.solar.vel, ms: S.X.A.p.solar.ms }; };
-const ctxDe = (L) => { const lu = LUGARES[L.lugar], o = OBJETOS[L.objeto]; return { g: lu.g, rho: lu.rho * AIRES[L.aire][0], objeto: o, m: o.m, rebote: L.rebote }; };
+const ctxDe = (L) => { const lu = LUGARES[L.lugar], o = OBJ[L.objeto]; return { g: lu.g, rho: lu.rho * AIRES[L.aire][0], objeto: o, m: o.m, rebote: L.rebote }; };
 function nombreLado(l){
   const L = S.X[l], m = S.modo;
   if(m === 'solar') return PLANETAS[L.planeta].nombre;
-  if(TEMAS[m].linea) return 'Coche';
   if(m === 'choque') return S.X[l].rebote ? 'Rebotan' : 'Se pegan';
-  return OBJETOS[L.objeto].nombre + (S.comparar && TEMAS[m].lugar && S.X.A.lugar !== S.X.B.lugar ? ` (${LUGARES[L.lugar].nombre})` : '');
+  if(m === 'cohete'){ const c = L.cohete, n = L.p.cohete.n; return `${MOTORES[c.motor].nombre} · ${n} ${n === 1 ? 'tanque' : 'tanques'}`; }
+  return OBJ[L.objeto].nombre + (S.comparar && TEMAS[m].lugar && S.X.A.lugar !== S.X.B.lugar ? ` (${LUGARES[L.lugar].nombre})` : '');
 }
 
 /* ═══ LAS CUENTAS (todas del motor) ═══ dur: cuánto debe durar la ventana (para que A y B corran el mismo tiempo) */
 function calcular(l, dur){
   const m = S.modo, L = S.X[l], p = P(l), c = ctxDe(L);
   if(m === 'solar'){ const s = simSolar(L.planeta, p.ms); return { ...s, tFin: s.T }; }
+  if(m === 'cohete'){ const lu = LUGARES[L.lugar], cfg = { ...L.cohete, tanques: p.n, inclinacion: p.inc, viento: p.viento }, s = simCohete(cfg, { g: lu.g, rho: lu.rho }, L.lugar); return { ...s, cfg, c: { m: s.A.m0, g: lu.g } }; }
   if(TEMAS[m].tiro){
     const r = simular(m, { ...p, g: c.g, rho: c.rho, objeto: c.objeto, rebote: c.rebote });
     const sinAire = c.rho > 0 ? simular(m, { ...p, g: c.g, rho: 0, objeto: c.objeto, rebote: false }) : null;
@@ -101,7 +114,7 @@ function medir(l, q){
     const Ec = .5 * M * v * v, Ep = M * c.g * q.y;
     return { t: q.t, x: q.x, y: q.y, v, vx: q.vx, vy: q.vy, a, ax, ay, Ec, Ep, Em: Ec + Ep, p: M * v, F: M * a, Fa: M * k * v * v, ang: Math.atan2(q.vy, q.vx) / RAD };
   }
-  if(m === 'mru' || m === 'mrua'){ const mm = P(l).m, v = q.vx, a = q.ax; return { t: q.t, x: q.x, v, a, Ec: .5 * mm * v * v, p: mm * v, F: mm * a }; }
+  if(m === 'mru' || m === 'mrua'){ const mm = c.m, v = q.vx, a = q.ax; return { t: q.t, x: q.x, v, a, Ec: .5 * mm * v * v, p: mm * v, F: mm * a }; }
   if(m === 'circular'){ const w = s.w, ax = -w * w * q.x, ay = -w * w * q.y, vx = -w * q.y, vy = w * q.x;
     return { t: q.t, x: q.x, y: q.y, vx, vy, v: s.v, w, a: s.ac, ax, ay, F: M * s.ac, Ec: .5 * M * s.v * s.v, p: M * s.v, ang: ((q.th / RAD) % 360 + 360) % 360 }; }
   if(m === 'plano'){ const mueve = s.semueve && q.t < s.tBajar - 1e-9, a = mueve ? s.a : 0, v = q.v, h = (s.L - q.s) * Math.sin(s.th);
@@ -114,6 +127,7 @@ function medir(l, q){
     let v1 = q.v1, v2 = q.v2; if(en){ const f = (q.t - s.tChoque + CHOQUE_DT / 2) / CHOQUE_DT; v1 = P(l).v1 + (s.u1 - P(l).v1) * f; v2 = P(l).v2 + (s.u2 - P(l).v2) * f; }
     const Ec1 = .5 * s.m1 * v1 * v1, Ec2 = .5 * s.m2 * v2 * v2;
     return { t: q.t, x1: q.x1, x2: q.x2, v1, v2, a1: en ? (s.u1 - P(l).v1) / CHOQUE_DT : 0, a2: en ? (s.u2 - P(l).v2) / CHOQUE_DT : 0, p1: s.m1 * v1, p2: s.m2 * v2, pt: s.m1 * v1 + s.m2 * v2, Ec1, Ec2, Ect: Ec1 + Ec2, F: en ? s.m1 * (s.u1 - P(l).v1) / CHOQUE_DT : 0 }; }
+  if(m === 'cohete') return { t: q.t, h: q.y / 1000, dx: q.x / 1000, v: q.v, vy: q.vy, a: q.a, ag: q.a / 9.80665, E: q.E / 1000, Fg: q.Fg / 1000, Fd: q.Fd / 1000, m: q.m, pc: q.pc, rho: q.rho, g: q.g, q: q.q / 1000, mach: q.mach, ang: q.ang, para: q.para, x: q.x, y: q.y };
   if(m === 'solar'){ const ms = P(l).ms, rM = q.r * UA, GM = GM_SOL * ms, v = q.v;
     return { t: q.t, r: q.r, rkm: rM / 1e9, v, a: GM / (rM * rM) * 1000, Ec: v * v / 2, Ep: -GM / rM / 1e6, Em: v * v / 2 - GM / rM / 1e6, luz: q.r * 499.005 / 60 }; }
 }
@@ -138,7 +152,7 @@ function enSerie(l, t){
 
 /* ═══ QUÉ SE MIDE Y QUÉ SE GRAFICA EN CADA TEMA ═══
    medidas: [campo, nombre, unidad, ¿es aceleración?]   gráficas: [clave, título, unidad, [[campo, nombre, color]], { libre, x, xNombre }] */
-const G = { pos: 'Posición', tray: 'Trayectoria', vel: 'Velocidad', acel: 'Aceleración', ener: 'Energía', mom: 'Cantidad de movimiento', fuerza: 'Fuerzas', ang: 'Ángulo', dist: 'Distancia al Sol' };
+const G = { masa: 'Masa', aire: 'Aire', pos: 'Posición', tray: 'Trayectoria', vel: 'Velocidad', acel: 'Aceleración', ener: 'Energía', mom: 'Cantidad de movimiento', fuerza: 'Fuerzas', ang: 'Ángulo', dist: 'Distancia al Sol' };
 function definicion(m){
   const E = [['Ec', 'cinética', C.naranja], ['Ep', 'potencial', C.lila], ['Em', 'total', C.texto]];
   if(TEMAS[m].tiro){ const parab = m === 'parabolico';
@@ -161,6 +175,10 @@ function definicion(m){
     graficas: [['pos', 'Posición', 'm', [['x', 'x', C.naranja]], { libre: true }], ['vel', 'Velocidad', 'm/s', [['v', 'v', C.azul]], { libre: true }], ['acel', 'Aceleración', 'm/s²', [['a', 'a', C.verde]], { libre: true }], ['ener', 'Energía', 'J', E], ['fuerza', 'Fuerza', 'N', [['F', 'F = −k·x', C.rojo]], { libre: true }], ['mom', 'Cantidad de movimiento', 'kg·m/s', [['p', 'p', C.amarillo]], { libre: true }]] };
   if(m === 'choque') return { medidas: [['t', 'Tiempo', 's'], ['x1', 'Posición 1', 'm'], ['x2', 'Posición 2', 'm'], ['v1', 'Velocidad 1', 'm/s'], ['v2', 'Velocidad 2', 'm/s'], ['a1', 'Aceleración 1', 'm/s²', 1], ['a2', 'Aceleración 2', 'm/s²', 1], ['F', 'Fuerza del choque', 'N'], ['p1', 'Cant. mov. 1', 'kg·m/s'], ['p2', 'Cant. mov. 2', 'kg·m/s'], ['pt', 'Cant. mov. total', 'kg·m/s'], ['Ec1', 'E. cinética 1', 'J'], ['Ec2', 'E. cinética 2', 'J'], ['Ect', 'E. cinética total', 'J']],
     graficas: [['pos', 'Posición', 'm', [['x1', 'objeto 1', C.naranja], ['x2', 'objeto 2', C.azul]], { libre: true }], ['vel', 'Velocidad', 'm/s', [['v1', 'objeto 1', C.naranja], ['v2', 'objeto 2', C.azul]], { libre: true }], ['acel', 'Aceleración', 'm/s²', [['a1', 'objeto 1', C.naranja], ['a2', 'objeto 2', C.azul]], { libre: true }], ['mom', 'Cantidad de movimiento', 'kg·m/s', [['p1', 'objeto 1', C.naranja], ['p2', 'objeto 2', C.azul], ['pt', 'total', C.texto]], { libre: true }], ['ener', 'Energía cinética', 'J', [['Ec1', 'objeto 1', C.naranja], ['Ec2', 'objeto 2', C.azul], ['Ect', 'total', C.texto]]]] };
+  if(m === 'cohete') return { medidas: [['t', 'Tiempo', 's'], ['h', 'Altura', 'km'], ['dx', 'Distancia', 'km'], ['v', 'Rapidez', 'm/s'], ['vy', 'Vel. vertical', 'm/s'], ['a', 'Aceleración', 'm/s²', 1], ['ag', 'Aceleración', 'g', 1], ['E', 'Empuje', 'kN'], ['Fg', 'Peso', 'kN'], ['Fd', 'Arrastre del aire', 'kN'],
+      ['m', 'Masa', 'kg'], ['pc', 'Combustible', '%'], ['g', 'Gravedad', 'm/s²'], ['rho', 'Densidad del aire', 'kg/m³'], ['q', 'Presión dinámica', 'kPa'], ['mach', 'Mach', ''], ['ang', 'Inclinación', '°']],
+    graficas: [['pos', 'Altura', 'km', [['h', 'altura', C.naranja]]], ['tray', 'Trayectoria (altura contra distancia)', 'km', [['h', 'altura', C.verde]], { x: 'dx', xNombre: 'distancia (km)', libre: true }], ['vel', 'Velocidad', 'm/s', [['v', 'rapidez', C.azul], ['vy', 'vertical', C.lila]], { libre: true }],
+      ['acel', 'Aceleración', 'm/s²', [['a', 'a', C.verde]]], ['fuerza', 'Fuerzas', 'kN', [['E', 'empuje', C.naranja], ['Fg', 'peso', C.rojo], ['Fd', 'aire', C.azul]]], ['masa', 'Masa (se quema el combustible)', 'kg', [['m', 'masa', C.amarillo]]], ['aire', 'Densidad del aire', 'kg/m³', [['rho', 'ρ', C.azul]]]] };
   if(m === 'solar') return { medidas: [['t', 'Día de su año', 'días', 0, 0], ['r', 'Distancia al Sol', 'UA'], ['rkm', 'Distancia', 'mill. km'], ['v', 'Rapidez', 'km/s'], ['a', 'Aceleración', 'mm/s²', 1], ['luz', 'Luz del Sol', 'min'], ['Ec', 'E. cinética/kg', 'MJ'], ['Ep', 'E. potencial/kg', 'MJ'], ['Em', 'E. total/kg', 'MJ']],
     graficas: [['dist', 'Distancia al Sol', 'UA', [['r', 'r', C.naranja]], { libre: true }], ['vel', 'Rapidez', 'km/s', [['v', 'v', C.azul]], { libre: true }], ['acel', 'Aceleración (gravedad del Sol)', 'mm/s²', [['a', 'a = G·M/r²', C.verde]], { libre: true }], ['ener', 'Energía por kilo', 'MJ/kg', [['Ec', 'cinética', C.naranja], ['Ep', 'potencial', C.lila], ['Em', 'total', C.texto]], { libre: true }]] };
 }
@@ -177,8 +195,8 @@ function resultados(l){
     if(s.sinAire) r.push(['Sin aire tardaría', s.sinAire.tPrimero, 's'], ...(m === 'parabolico' ? [['Sin aire llegaría a', s.sinAire.primero, 'm']] : []));
     r.push(['Masa', c.m, 'kg'], ['Gravedad', c.g, 'm/s²']);
     return r; }
-  if(m === 'mru'){ const p = P(l); return [['Velocidad', p.v, 'm/s', 'mayor'], ['Aceleración', 0, 'm/s²'], ['Recorre en 5 s', p.v * 5, 'm', 'mayor'], ['Tarda en 10 m', 10 / p.v, 's', 'menor'], ['Cant. de movimiento', p.m * p.v, 'kg·m/s'], ['Energía cinética', .5 * p.m * p.v * p.v, 'J']]; }
-  if(m === 'mrua'){ const p = P(l), r = [['Velocidad inicial', p.v0, 'm/s'], ['Aceleración', p.a, 'm/s²'], ['Fuerza neta', p.m * p.a, 'N']];
+  if(m === 'mru'){ const p = { ...P(l), m: s.c.m }; return [['Velocidad', p.v, 'm/s', 'mayor'], ['Aceleración', 0, 'm/s²'], ['Recorre en 5 s', p.v * 5, 'm', 'mayor'], ['Tarda en 10 m', 10 / p.v, 's', 'menor'], ['Cant. de movimiento', p.m * p.v, 'kg·m/s'], ['Energía cinética', .5 * p.m * p.v * p.v, 'J']]; }
+  if(m === 'mrua'){ const p = { ...P(l), m: s.c.m }, r = [['Velocidad inicial', p.v0, 'm/s'], ['Aceleración', p.a, 'm/s²'], ['Fuerza neta', p.m * p.a, 'N']];
     if(s.resumen.tAlto) r.push(['Se detiene a los', s.resumen.tAlto, 's'], ['Distancia de frenado', s.resumen.distanciaAlto, 'm', 'menor']);
     else r.push(['Velocidad a los 5 s', p.v0 + p.a * 5, 'm/s', 'mayor'], ['Recorre en 5 s', p.v0 * 5 + .5 * p.a * 25, 'm', 'mayor']);
     const vf = Math.max(0, ...sr.map((q) => Math.abs(q.v))); r.push(['Energía cinética máx.', .5 * p.m * vf * vf, 'J']); return r; }
@@ -190,6 +208,10 @@ function resultados(l){
   if(m === 'choque'){ if(!s.chocan) return [['No alcanzan a chocar', 0, '']];
     return [['Velocidad 1 después', s.u1, 'm/s'], ['Velocidad 2 después', s.u2, 'm/s'], ['Cant. de mov. antes', s.pAntes, 'kg·m/s'], ['Cant. de mov. después', s.pDespues, 'kg·m/s'], ['Energía antes', s.EcAntes, 'J'], ['Energía después', s.EcDespues, 'J'], ['Energía perdida', s.EcAntes - s.EcDespues, 'J', 'menor'],
       ['Impulso sobre el 1', s.m1 * (s.u1 - P(l).v1), 'N·s'], ['Fuerza media (choque de 0.06 s)', Math.abs(s.m1 * (s.u1 - P(l).v1)) / CHOQUE_DT, 'N', 'mayor'], ['Chocan a los', s.tChoque, 's', 'menor']]; }
+  if(m === 'cohete'){ const A = s.A; if(s.noDespega) return [['No despega: el empuje no alcanza el peso', 0, ''], ['Empuje', A.E / 1000, 'kN'], ['Peso al despegar', A.m0 * s.c.g / 1000, 'kN'], ['Empuje / peso', s.twr, '']];
+    return [['Altura máxima', s.hMax / 1000, 'km', 'mayor'], ['Empuje / peso al despegar', s.twr, ''], ['Δv ideal (Tsiolkovsky)', A.dv, 'm/s'], ['Quema el combustible en', A.tQuema, 's'], ['Rapidez al apagarse', s.vSeco ?? 0, 'm/s'], ['Rapidez máxima', s.vMax, 'm/s', 'mayor'], ['Mach máximo', s.machMax, ''],
+      ['Aceleración máxima', s.aMax / 9.80665, 'g'], ['Presión dinámica máx.', s.qMax / 1000, 'kPa'], ['Llega a la cima a los', s.apogeo?.t ?? 0, 's'], ['Tiempo de vuelo', s.tFin, 's'], ['Rapidez al tocar suelo', s.vSuelo, 'm/s', 'menor'], ['Distancia al caer', s.alcance / 1000, 'km'],
+      ['Masa al despegar', A.m0, 'kg'], ['Masa sin combustible', A.seca, 'kg'], ['Combustible', A.comb, 'kg']]; }
   if(m === 'solar'){ const p = s.p, aU = (r) => GM_SOL * P(l).ms / (r * UA) ** 2 * 1000;
     return [['Su año dura', s.T / 365.25, 'años', 'menor'], ['Distancia media', p.a, 'UA'], ['Más cerca', s.rp, 'UA'], ['Más lejos', s.ra, 'UA'], ['Rapidez media', s.vm, 'km/s', 'mayor'], ['Rapidez más cerca', s.vp, 'km/s'], ['Rapidez más lejos', s.va, 'km/s'],
       ['Acel. más cerca', aU(s.rp), 'mm/s²'], ['Acel. más lejos', aU(s.ra), 'mm/s²'], ['Excentricidad', p.e, ''], ['Gravedad en su suelo', p.g, 'm/s²'], ['La luz del Sol tarda', p.a * 499.005 / 60, 'min']]; }
@@ -206,9 +228,10 @@ function veredicto(){
   if(m === 'pendulo' || m === 'resorte') return gana(a.T, b.T, true, 'oscila más rápido (periodo más corto)', 's');
   if(m === 'choque') return gana(a.EcAntes - a.EcDespues, b.EcAntes - b.EcDespues, true, 'pierde menos energía', 'J');
   if(m === 'solar') return gana(a.T, b.T, true, 'da la vuelta al Sol más rápido', 'días');
+  if(m === 'cohete') return gana(a.hMax / 1000, b.hMax / 1000, false, 'sube más alto', 'km');
 }
 function formula(){
-  const m = S.modo, s = S.sim.A; if(m === 'solar') return 'T² = a³  (T en años, a en UA)\nv = √(G·M·(2/r − 1/a))     a = G·M / r²';
+  const m = S.modo, s = S.sim.A; if(m === 'cohete') return 'F = E − m·g(h) − ½·ρ(h)·Cd·A·v²\nṁ = E / (Isp·g₀)     Δv = Isp·g₀·ln(m₀ / m)\ng(h) = g₀·(R / (R + h))²     ρ(h) = ρ₀·e^(−h / H)'; if(m === 'solar') return 'T² = a³  (T en años, a en UA)\nv = √(G·M·(2/r − 1/a))     a = G·M / r²';
   if(TEMAS[m].tiro) return [s.resumen.formula, 'v = √(vx² + vy²)     a = −g − (k·|v|)·v     k = ρ·Cd·A / 2m', 'Ec = ½·m·v²     Ep = m·g·h     p = m·v'].join('\n');
   if(m === 'mru' || m === 'mrua') return [s.resumen.formula, s.resumen.formulaV, 'F = m·a     p = m·v     Ec = ½·m·v²'].filter(Boolean).join('\n');
   if(m === 'circular') return s.formula + '\nF = m·v² / r     ω = v / r';
@@ -220,6 +243,7 @@ function formula(){
 function nota(){
   const m = S.modo, L = conf('A'), lu = LUGARES[L.lugar];
   if(m === 'solar') return 'Distancias y órbitas reales (los tamaños de los planetas no: no se verían). Arranca con los planetas donde están hoy. Lo morado es el área que barre en 1/16 de su año: siempre la misma (2.ª ley de Kepler). Texturas: Solar System Scope, CC BY 4.0.';
+  if(m === 'cohete'){ const s = S.sim.A; return `${s.noDespega ? 'Muy pesado: quita tanques o pon el motor Titán. ' : s.espacio ? '¡Llegó al espacio (más de 100 km)! ' : ''}${!s.noDespega && s.vSuelo > 30 ? `Se estrelló a ${f2(s.vSuelo)} m/s${L.cohete.paracaidas ? ' (bajaba tan rápido que el paracaídas no alcanzó a frenarlo)' : ''}. ` : ''}Viento estable de ${f2(P('A').viento)} m/s. Sin aletas el aire lo voltea. Piezas: Kenney Space Kit, CC0.`; }
   if(TEMAS[m].aire && lu.rho === 0 && L.aire > 0) return `En ${lu.nombre} no hay aire: cae igual que sin aire.`;
   if(TEMAS[m].tiro) return `Flecha azul: velocidad. Flecha verde: aceleración. ${lu.nombre}: g = ${f2(lu.g)} m/s².`;
   if(m === 'choque') return 'Se toma que el choque dura 0.06 s para sacar la aceleración y la fuerza media.';
@@ -245,19 +269,26 @@ function crearControles(){
   }
   const chips = (cont, lista, clave) => lista.forEach(([v, nom]) => { const b = document.createElement('button'); b.textContent = nom; b.dataset.v = v;
     b.onclick = () => { if(clave === 'vista') S.vista = +v; else conf()[clave] = clave === 'aire' ? +v : v; if(clave === 'planeta') verPlaneta(); marcarChips(); preparar(); }; $(cont).append(b); });
-  chips('#objetos', Object.entries(OBJETOS).map(([k, o]) => [k, o.nombre]), 'objeto');
+  chips('#objetos', Object.entries(OBJ).map(([k, o]) => [k, o.nombre]), 'objeto');
   chips('#lugares', Object.entries(LUGARES).map(([k, l]) => [k, l.nombre]), 'lugar');
   chips('#aires', AIRES.map(([, n], i) => [i, n]), 'aire');
   chips('#planetas', Object.entries(PLANETAS).map(([k, p]) => [k, p.nombre]), 'planeta');
   chips('#vistas', VISTAS.map(([, n], i) => [i, n]), 'vista');
   $('#rebote').onclick = () => { conf().rebote = !conf().rebote; marcarChips(); preparar(); };
+  /* las piezas del cohete */
+  const pieza = (cont, lista, clave) => lista.forEach(([v, nom]) => { const b = document.createElement('button'); b.textContent = nom; b.dataset.v = v; b.onclick = () => { conf().cohete[clave] = v; marcarChips(); preparar(); }; $(cont).append(b); });
+  pieza('#motores', Object.entries(MOTORES).map(([k, o]) => [k, `${o.nombre} · ${f2(o.E / 1000)} kN`]), 'motor');
+  pieza('#tanques', Object.entries(TANQUES).map(([k, o]) => [k, o.nombre]), 'tanque');
+  for(const k of ['aletas', 'paracaidas']) $('#' + k).onclick = () => { conf().cohete[k] = !conf().cohete[k]; marcarChips(); preparar(); };
   for(const b of $('#lado').children) b.onclick = () => elegirLado(b.dataset.l);
   $('#lanzar').onclick = lanzar;
   $('#comparar').onclick = () => alternarComparar();
   $('#lento').onclick = () => { S.lento = !S.lento; $('#lento').classList.toggle('on', S.lento); $('#lento').setAttribute('aria-pressed', S.lento); };
   $('#borrar').onclick = () => { S.rastros = []; S.t = 0; S.corriendo = false; if(S.modo === 'solar') S.corriendo = true; textoLanzar(); preparar(); };
   /* tocar un planeta en la escena lo elige (para el lado que se está ajustando) */
-  cv.addEventListener('click', (e) => { if(S.modo !== 'solar' || !donde) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  caja.addEventListener('click', (e) => { if(S.modo !== 'solar') return; const b = caja.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    if(E3){ const k = E3.elegir(x, y); if(k && k !== conf().planeta){ conf().planeta = k; marcarChips(); preparar(); } return; }
+    if(!donde) return;
     let mejor = null, dm = 28; for(const [k, [px, py, r]] of Object.entries(donde)){ const d = Math.hypot(px - x, py - y) - r; if(d < dm){ dm = d; mejor = k; } }
     if(mejor && mejor !== conf().planeta){ conf().planeta = mejor; marcarChips(); preparar(); } });
 }
@@ -265,6 +296,8 @@ function marcarChips(){
   const L = conf();
   for(const [cont, v] of [['#objetos', L.objeto], ['#lugares', L.lugar], ['#aires', L.aire], ['#planetas', L.planeta], ['#vistas', S.vista]])
     for(const b of $(cont).children){ const on = String(v) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  for(const [cont, v] of [['#motores', L.cohete.motor], ['#tanques', L.cohete.tanque]]) for(const b of $(cont).children){ const on = v === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  for(const k of ['aletas', 'paracaidas']){ $('#' + k).classList.toggle('on', L.cohete[k]); $('#' + k).setAttribute('aria-pressed', L.cohete[k]); }
   const T = TEMAS[S.modo]; $('#rebote').classList.toggle('on', L.rebote); $('#rebote').setAttribute('aria-pressed', L.rebote);
   $('#rebote').textContent = S.modo === 'choque' ? (L.rebote ? 'Rebotan' : 'Se pegan') : (L.rebote ? 'Con rebote' : 'Sin rebote');
   $('#reboteTit').textContent = T.rebote || 'Rebote';
@@ -282,11 +315,12 @@ function alternarComparar(si = !S.comparar){
   S.comparar = si; document.body.classList.toggle('cmp', si);
   $('#comparar').classList.toggle('on', si); $('#comparar').setAttribute('aria-pressed', si); $('#lado').classList.toggle('oculto', !si);
   if(si){ /* B nace como copia de A con otro objeto (o planeta): lo clásico, ¿cuál cae más rápido? */
-    const A = S.X.A, B = S.X.B = JSON.parse(JSON.stringify(A)), obs = Object.keys(OBJETOS), pls = Object.keys(PLANETAS), m = S.modo;
-    B.objeto = A.objeto === 'piedra' ? 'balon' : 'piedra'; B.planeta = pls[(pls.indexOf(A.planeta) + 1) % pls.length];
+    const A = S.X.A, B = S.X.B = hacerLado(JSON.parse(JSON.stringify(A))), obs = Object.keys(OBJ), pls = Object.keys(PLANETAS), m = S.modo;
+    B.objeto = TEMAS[m].linea ? (A.objeto === 'coche' ? 'camion' : 'coche') : A.objeto === 'piedra' ? 'balon' : 'piedra'; B.planeta = pls[(pls.indexOf(A.planeta) + 1) % pls.length];
     if(m === 'mru') B.p.mru.v = Math.min(10, A.p.mru.v * 1.5); if(m === 'mrua') B.p.mrua.a = A.p.mrua.a === 3 ? 1.5 : 3;
     if(m === 'pendulo') B.p.pendulo.L = A.p.pendulo.L === 4 ? 2 : 4; if(m === 'circular') B.p.circular.T = A.p.circular.T === 2 ? 4 : 2;
     if(m === 'choque') B.rebote = !A.rebote;
+    if(m === 'cohete'){ B.cohete = { ...A.cohete, motor: A.cohete.motor === 'chispa' ? 'titan' : 'chispa' }; }
     if(obs.indexOf(B.objeto) < 0) B.objeto = 'balon';
     S.lado = 'B'; S.rastros = [];
   } else S.lado = 'A';
@@ -298,15 +332,17 @@ function cambiarModo(k){
   for(const [m, box] of Object.entries(filas)) box.classList.toggle('oculto', m !== k);
   const T = TEMAS[k]; $('#gObjeto').classList.toggle('oculto', !T.objeto); $('#gLugar').classList.toggle('oculto', !T.lugar);
   $('#gAire').classList.toggle('oculto', !T.aire); $('#gRebote').classList.toggle('oculto', !T.rebote);
-  $('#gPlaneta').classList.toggle('oculto', !T.solar); $('#gVista').classList.toggle('oculto', !T.solar);
+  $('#gPlaneta').classList.toggle('oculto', !T.solar); $('#gVista').classList.toggle('oculto', !T.solar); $('#gCohete').classList.toggle('oculto', !T.cohete);
   $('#borrarTxt').textContent = T.solar ? 'Hoy' : 'Borrar';
   S.corriendo = !!T.solar;
-  if(S.comparar){ S.comparar = false; alternarComparar(true); }
-  textoLanzar(); marcarChips(); armarTemaUI(); medirLienzo(); preparar();
+  armarTemaUI();
+  /* si venía comparando, B se vuelve a armar para este tema (después de crear sus tarjetas) */
+  if(S.comparar){ S.comparar = false; alternarComparar(true); return; }
+  textoLanzar(); marcarChips(); medirLienzo(); preparar();
 }
 /* si el planeta elegido no cabe en la vista, se abre la que sí lo enseña */
 function verPlaneta(){ for(const l of lados()) if(VISTAS[S.vista][0] === 'interiores' && PLANETAS[S.X[l].planeta].a > 2) S.vista = 1; }
-const textoLanzar = () => { $('#lanzarTxt').textContent = TEMAS[S.modo].solar ? (S.corriendo ? 'Pausa' : 'Seguir') : TEMAS[S.modo].tiro ? 'Lanzar' : 'Empezar'; };
+const textoLanzar = () => { $('#lanzarTxt').textContent = TEMAS[S.modo].solar ? (S.corriendo ? 'Pausa' : 'Seguir') : TEMAS[S.modo].tiro || TEMAS[S.modo].cohete ? 'Lanzar' : 'Empezar'; };
 
 /* las tarjetas de medidas, la tabla de resultados y las gráficas de cada tema: una vez por tema, luego sólo se muestran */
 const grafs = {};
@@ -378,7 +414,7 @@ function lanzar(){ if(S.modo === 'solar'){ S.corriendo = !S.corriendo; textoLanz
 function paso(ahora){
   const dt = Math.min(.05, (ahora - ultimo) / 1000) * (S.lento ? .25 : 1); ultimo = ahora;
   if(S.modo === 'solar'){ if(S.corriendo) S.t += dt * S.X.A.p.solar.vel; pintar(); rafa = requestAnimationFrame(paso); return; }
-  const fin = tFinal(); S.t = Math.min(fin, S.t + dt);
+  const fin = tFinal(); S.t = Math.min(fin, S.t + dt * (S.modo === 'cohete' ? S.X.A.p.cohete.vel : 1));
   pintar();
   if(S.t >= fin){ S.corriendo = false; rafa = 0; $('#lanzar').disabled = false; guardarRastro(); pintar(); return; }
   rafa = requestAnimationFrame(paso);
@@ -386,31 +422,36 @@ function paso(ahora){
 function guardarRastro(){
   const T = TEMAS[S.modo]; if(S.comparar || !(T.tiro || T.linea)) return;
   const s = S.sim.A, pts = s.puntos.filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map((q) => [q.x, q.y ?? 0]);
-  S.rastros.push({ pts, color: COLORES[S.rastros.length % COLORES.length], cae: T.tiro ? s.primero : null, nombre: OBJETOS[S.X.A.objeto].nombre });
+  S.rastros.push({ pts, color: COLORES[S.rastros.length % COLORES.length], cae: T.tiro ? s.primero : null, nombre: OBJ[S.X.A.objeto].nombre });
   if(S.rastros.length > 5) S.rastros.shift();
 }
 
 /* ═══ LIENZOS ═══ */
-const cv = $('#escena'), g = cv.getContext('2d');
+const cv = $('#escena'), g = cv.getContext('2d'), caja = $('#lienzo');
+/* la escena con profundidad: si el teléfono no puede con WebGL, se queda el dibujo 2D */
+let E3 = null; try { E3 = new URLSearchParams(location.search).has('2d') ? null : crearEscena3D($('#escena3d')); } catch(e){ console.warn('sin 3D', e); E3 = null; }
+if(E3){ caja.classList.add('tres'); E3.alListo(() => pintar()); }
 let W = 0, H = 0, DPR = 1, ultimo = 0, rafa = 0, donde = null;
 const PC = matchMedia('(min-width:1100px) and (min-height:620px)');
 function medirLienzo(){
-  DPR = Math.min(2, window.devicePixelRatio || 1); const pc = PC.matches, m = S.modo || 'parabolico', w = cv.clientWidth; if(!w) return;
-  if(pc) cv.style.height = '';
+  DPR = Math.min(2, window.devicePixelRatio || 1); const pc = PC.matches, m = S.modo || 'parabolico', w = caja.clientWidth; if(!w) return;
+  if(pc) caja.style.height = '';
   /* en el teléfono el alto sale del ancho: lo que se ve de pie (péndulo, sol) más alto; con dos aparte, el doble */
   const dos = S.comparar && TEMAS[m].aparte && w < 640;
   const k = m === 'solar' ? .95 : m === 'pendulo' || m === 'circular' || m === 'vertical' || m === 'caida' ? .78 : m === 'mru' || m === 'mrua' ? (S.comparar ? .64 : .42) : .62;
-  const h = pc ? Math.max(160, cv.clientHeight) : Math.round(Math.min(dos ? 720 : 520, Math.max(220, w * k * (dos ? 1.55 : 1))));
+  /* en 3D todo cabe en el mismo cuadro (A y B van en carriles, uno detrás del otro): un poco más alto que ancho entre 3 y 4 */
+  const h = pc ? Math.max(160, caja.clientHeight) : E3 ? Math.round(Math.min(600, Math.max(280, w * (S.comparar ? .98 : .86)))) : Math.round(Math.min(dos ? 720 : 520, Math.max(220, w * k * (dos ? 1.55 : 1))));
   if(Math.round(w * DPR) !== cv.width || Math.round(h * DPR) !== cv.height){ cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); }
-  if(!pc) cv.style.height = h + 'px'; W = w; H = h;
+  if(!pc) caja.style.height = h + 'px'; W = w; H = h;
+  if(E3) E3.medir(w, h, DPR);
 }
 function medirGrafica(gr){
   const w = gr.cv.clientWidth, h = gr.cv.clientHeight; if(!w || !h) return false;
   if(Math.round(w * DPR) !== gr.cv.width || Math.round(h * DPR) !== gr.cv.height){ gr.cv.width = Math.round(w * DPR); gr.cv.height = Math.round(h * DPR); }
   gr.W = w; gr.H = h; return true;
 }
-const ro = new ResizeObserver((ents) => { for(const e of ents){ if(e.target === cv) medirLienzo(); else { const gr = Object.values(grafs).find((q) => q.cv === e.target); if(gr) medirGrafica(gr); } } pintar(); });
-ro.observe(cv);
+const ro = new ResizeObserver((ents) => { for(const e of ents){ if(e.target === caja) medirLienzo(); else { const gr = Object.values(grafs).find((q) => q.cv === e.target); if(gr) medirGrafica(gr); } } pintar(); });
+ro.observe(caja);
 PC.addEventListener('change', () => { medirLienzo(); pintar(); });
 
 /* ═══ DIBUJO DE LA ESCENA ═══ */
@@ -448,13 +489,14 @@ function escalas(campoV = 'v', campoA = 'a'){
 }
 /* dibuja en un pedazo del lienzo como si fuera todo (para poner A y B aparte) */
 function enVista(vp, fn){ const W0 = W, H0 = H; g.save(); g.translate(vp.x, vp.y); g.beginPath(); g.rect(0, 0, vp.w, vp.h); g.clip(); W = vp.w; H = vp.h; try { fn(); } finally { W = W0; H = H0; g.restore(); } }
-const colDe = (l) => S.comparar ? LADO_COL[l] : (TEMAS[S.modo].linea ? C.naranja : OBJETOS[S.X[l].objeto].color);
+const colDe = (l) => S.comparar ? LADO_COL[l] : OBJ[S.X[l].objeto].color;
 
 function pintar(){
   if(!S.sim.A || !W) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
   const m = S.modo, T = TEMAS[m];
-  if(m === 'solar') escenaSolar();
+  if(E3){ armar3D(); E3.cuadro(S.t, OV); if(m !== 'solar') texto(`t = ${fmt(S.t, 2)} s`, W - 10, 20, C.texto, 13, 'right', 700); else fecha3D(); }
+  else if(m === 'solar') escenaSolar();
   else { g.fillStyle = C.fondo; g.fillRect(0, 0, W, H);
     if(T.tiro) escenaTiro(); else if(T.linea) escenaLinea(); else if(m === 'circular') escenaCircular();
     else { const ls = lados(), dos = ls.length === 2, vert = W < 640, vps = !dos ? [{ x: 0, y: 0, w: W, h: H }] : vert ? [{ x: 0, y: 0, w: W, h: H / 2 }, { x: 0, y: H / 2, w: W, h: H / 2 }] : [{ x: 0, y: 0, w: W / 2, h: H }, { x: W / 2, y: 0, w: W / 2, h: H }];
@@ -467,6 +509,46 @@ function pintar(){
   for(const gr of Object.values(grafs)) if(gr.def && S.ver[gr.key] !== false) pintarGrafica(gr);
 }
 
+/* ═══ LA ESCENA 3D ═══ lo que necesita saber de cada lado, y lo que se dibuja encima (números, velocímetro, energía) */
+function armar3D(){
+  const m = S.modo, tipo = TEMAS[m].tiro ? 'tiros' : TEMAS[m].linea ? 'linea' : m, coh = m === 'cohete';
+  E3.armar({ modo: m, tipo, comparar: S.comparar, vista: VISTAS[S.vista][0], crudo, enSerie,
+    lados: lados().map((l) => ({ l, objeto: m === 'solar' ? S.X[l].planeta : coh ? JSON.stringify(S.X[l].cohete) : S.X[l].objeto, cfg: S.X[l].cohete, motorModelo: MOTORES[S.X[l].cohete.motor].modelo, tanqueModelo: TANQUES[S.X[l].cohete.tanque].modelo, obj: OBJ[S.X[l].objeto], sim: S.sim[l], serie: S.sim[l].serie, P: P(l), col: colDe(l), nombre: nombreLado(l),
+      firma: JSON.stringify([P(l), S.X[l].lugar, S.X[l].aire, S.X[l].rebote, S.sim[l].tFin]) })) });
+}
+function fecha3D(){ const f = new Date(Date.now() + S.t * 864e5).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); texto(f, W - 10, H - 12, C.texto, 13, 'right', 700);
+  if(S.comparar){ let y = 8; for(const l of ['A', 'B']){ pastilla(`${l} · ${nombreLado(l)}`, 8, y, LADO_COL[l]); y += 24; } } }
+/* texto con contorno oscuro: se lee sobre pasto, asfalto o madera */
+function rotulo(t, x, y, color, tam = 12, al = 'left'){ g.font = `700 ${tam}px system-ui,-apple-system,sans-serif`; g.textAlign = al; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,5,20,.85)'; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); }
+const OV = {
+  flecha(F, t, color){ if(!F.g.visible || !F.tip) return; const [x, y, vis] = E3.proyectar(F.tip); if(!vis) return; const al = x > W - 70 ? 'right' : 'left'; rotulo(t, x + (al === 'left' ? 6 : -6), y - 4, color, 11.5, al); },
+  etiqueta(v, t, color){ const [x, y, vis] = E3.proyectar(v); if(!vis) return; g.font = '700 12px system-ui,sans-serif'; const w = g.measureText(t).width + 18, x0 = Math.max(4, Math.min(W - w - 4, x - w / 2));
+    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x0, y - 22, w, 20, 10) : g.rect(x0, y - 22, w, 20); g.fill(); g.fillStyle = color; g.beginPath(); g.arc(x0 + 9, y - 12, 3.5, 0, 7); g.fill(); texto(t, x0 + 16, y - 8, C.texto, 12, 'left', 700); },
+  texto(v, t, color, al = 'center'){ const [x, y, vis] = E3.proyectar(v); if(!vis || x < 0 || x > W) return; rotulo(t, x + (al === 'right' ? -8 : 0), y + 4, color, 11, al); },
+  /* el velocímetro (Carlos: «el carro de MRUA jamás se ve el aumento de velocidad») */
+  velocimetro(s, v, vMax, i){ const R = Math.min(42, W * .11), cx = 12 + R + i * (2 * R + 20), cy = 34 + R, a0 = Math.PI * .8, a1 = Math.PI * 2.2, tope = Math.max(1, Math.ceil(vMax / 5) * 5), f = Math.min(1, Math.abs(v) / tope), an = a0 + (a1 - a0) * f;
+    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.arc(cx, cy, R + 8, 0, 7); g.fill();
+    g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(201,182,218,.25)'; g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
+    g.strokeStyle = s.col; g.beginPath(); g.arc(cx, cy, R, a0, an); g.stroke();
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(244,238,242,.6)'; for(let k = 0; k <= 5; k++){ const a = a0 + (a1 - a0) * k / 5; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 9), cy + Math.sin(a) * (R - 9)); g.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); g.stroke(); }
+    g.strokeStyle = C.texto; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * (R - 8), cy + Math.sin(an) * (R - 8)); g.stroke(); g.fillStyle = C.texto; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
+    texto(fmt(v, 1), cx, cy + R * .55, C.texto, 15, 'center', 800); texto('m/s', cx, cy + R * .55 + 12, C.suave, 10, 'center'); if(S.comparar) texto(s.l, cx, cy - R * .3, s.col, 12, 'center', 800); },
+  /* el tablero del cohete: altura, rapidez, combustible y qué está pasando */
+  cohete(s, md, i, q, t){ const sim = s.sim, ancho = Math.min(168, (W - 24) / (S.comparar ? 2 : 1.6)), x0 = 8 + i * (ancho + 8), y0 = 30, alto = 92;
+    let fase = t <= 0 ? 'En la torre' : sim.noDespega ? 'No despega: muy pesado' : t >= sim.tFin ? (sim.vSuelo > 30 ? `Se estrelló a ${f2(sim.vSuelo)} m/s` : 'Aterrizó') : md.E > 0 ? 'Motor encendido' : md.para > .5 ? 'Paracaídas abierto' : md.vy > 0 ? 'Sin combustible: sigue subiendo' : 'Cayendo';
+    if(md.h >= 100 && t < sim.tFin) fase += ' · ¡en el espacio!';
+    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, ancho, alto, 10) : g.rect(x0, y0, ancho, alto); g.fill();
+    if(S.comparar) texto(s.l, x0 + ancho - 10, y0 + 16, s.col, 12, 'right', 800);
+    texto(md.h >= 1 ? `${fmt(md.h, 2)} km` : `${fmt(md.h * 1000, 0)} m`, x0 + 10, y0 + 26, C.texto, 20, 'left', 800);
+    texto(`${fmt(md.v, 0)} m/s · Mach ${fmt(md.mach, 2)}`, x0 + 10, y0 + 44, C.azul, 12, 'left', 700);
+    texto(`a ${fmt(md.ag, 2)} g`, x0 + 10, y0 + 60, C.verde, 12, 'left', 700);
+    const bw = ancho - 20; g.fillStyle = 'rgba(201,182,218,.25)'; g.fillRect(x0 + 10, y0 + 68, bw, 6); g.fillStyle = md.pc > 20 ? C.naranja : C.rojo; g.fillRect(x0 + 10, y0 + 68, bw * Math.max(0, md.pc) / 100, 6);
+    texto(fase, x0 + 10, y0 + 86, C.texto, 11, 'left', 600); },
+  energia(s, md, i){ const ancho = W < 420 ? 78 : 104, bx = i ? W - ancho - 6 : 6, bot = H - 30, top = bot - 74, bw = (ancho - 16) / 3, Et = Math.max(1e-9, S.sim[s.l].Etotal);
+    g.fillStyle = 'rgba(12,5,20,.62)'; g.beginPath(); g.roundRect ? g.roundRect(bx, top - 18, ancho, bot - top + 46, 8) : g.rect(bx, top - 18, ancho, bot - top + 46); g.fill();
+    texto(S.comparar ? `Energía ${s.l} (J)` : 'Energía (J)', bx + ancho / 2, top - 5, S.comparar ? s.col : C.suave, 10.5, 'center', 700);
+    [['Cin.', md.Ec, C.naranja], ['Pot.', md.Ep, C.lila], ['Total', md.Em, C.texto]].forEach(([nm, v, c], k) => { const x0 = bx + 5 + k * (bw + 3), h = (bot - top - 6) * Math.max(0, v) / Et; g.fillStyle = c; g.fillRect(x0, bot - h, bw, h); texto(nm, x0 + bw / 2, bot + 12, C.suave, 9.5, 'center'); texto(f2(v), x0 + bw / 2, bot + 24, C.texto, 10, 'center', 700); }); },
+};
 function escenaSolar(){
   const A = S.X.A, adap = { p: { solar: { ms: P('A').ms } }, vista: S.vista, planeta: A.planeta, t: S.t };
   g.fillStyle = '#0C0618'; g.fillRect(0, 0, W, H);
@@ -654,7 +736,7 @@ function pintarGrafica(gr){
 cargarSprites(new URL('medios/planetas/', import.meta.url).href).then(() => pintar());
 crearControles(); medirLienzo();
 cambiarModo('parabolico');
-window.__fisica = { S, TEMAS, lanzar, cambiarModo, alternarComparar, elegirLado, preparar, enSerie, grafs };
+window.__fisica = { S, TEMAS, E3, pintar, lanzar, cambiarModo, alternarComparar, elegirLado, preparar, enSerie, grafs };
 
 /* ═══ TECLADO (para la computadora) ═══ Espacio o Enter lanza · L lento · B borra · C compara · X cambia de A a B ·
    ↑↓ o 1-0 cambian de tema. Si el foco está en un deslizador, las flechas son suyas (mueven el valor), no del tema. */
