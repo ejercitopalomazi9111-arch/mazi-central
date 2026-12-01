@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VITALIA 360</title>
+<meta name="description" content="Tu salud, conectada en un solo lugar.">
+<meta name="theme-color" content="#F4FAF8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VITALIA 360">
+<link rel="preload" href="letra/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{ font-family:"Nunito"; src:url(letra/nunito-latin-700-normal.woff2) format("woff2"); font-weight:700; font-display:swap }
+  @font-face{ font-family:"Nunito"; src:url(letra/nunito-latin-800-normal.woff2) format("woff2"); font-weight:800 900; font-display:swap }
+  @font-face{ font-family:"Inter"; src:url(letra/inter.woff2) format("woff2"); font-weight:400 800; font-display:swap }
+  :root{
+    --menta:#2BA88A; --menta-osc:#1C7D66; --menta-suave:#E3F5EF; --verde-suave:#EEF8E9;
+    --azul:#2463C9; --azul-osc:#1A4C9C; --azul-suave:#E8F0FC;
+    --tinta:#12313A; --tenue:#56707A; --linea:#DCE9E6; --fondo:#F4FAF8; --blanco:#fff;
+    --vino:#B3261E; --vino-suave:#FCE9E7; --ambar:#8A5A00; --ambar-suave:#FFF4D9;
+    --g-marca:linear-gradient(140deg,#21A386 0%,#1A879A 55%,#2463C9 100%);
+    --g-agua:linear-gradient(150deg,#2F84E6,#1D4FB0); --g-sueno:linear-gradient(165deg,#2E2B78 0%,#16143D 60%,#0E0C2A 100%);
+    --g-pasos:linear-gradient(150deg,#1F9A66,#10705A); --g-animo:linear-gradient(150deg,#E0703F,#B3325F);
+    --g-comida:linear-gradient(150deg,#3B944A,#1D6E57); --g-meds:linear-gradient(150deg,#6B5CE3,#3F2FB0);
+    --g-salud:linear-gradient(150deg,#D7436A,#9C1F4A); --g-familia:linear-gradient(150deg,#1C8EAF,#145F82);
+    --g-ai:linear-gradient(150deg,#C2410C,#7B2FC9); --g-gris:linear-gradient(150deg,#5E7680,#34474F);
+    --radio:22px; --sombra:0 1px 2px #12313A12, 0 8px 24px #12313A12; --sombra-2:0 18px 40px -12px #12313A55;
+    --nav:84px; --rapido:cubic-bezier(.2,.8,.2,1); --resorte:cubic-bezier(.34,1.56,.64,1);
+    --titulo:"Nunito", system-ui, sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  html{ -webkit-text-size-adjust:100%; background:var(--fondo) }
+  body{ margin:0; background:var(--fondo); color:var(--tinta); font-family:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:18px; line-height:1.5; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased }
+  button, input, select, textarea{ font-family:inherit; font-size:18px; color:inherit }
+  h1, h2, h3{ font-family:var(--titulo); letter-spacing:-.01em }
+  svg.i{ width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  .oculto{ position:absolute; top:0; left:0; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+  .num{ font-variant-numeric:tabular-nums }
+
+  /* ── armazón ── */
+  #vista{ max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 12px) 16px calc(var(--nav) + env(safe-area-inset-bottom) + 32px); outline:none }
+  .sup{ display:flex; align-items:center; gap:10px; margin:2px 0 10px }
+  .marca{ display:flex; align-items:center; gap:10px; font-family:var(--titulo); font-weight:900; letter-spacing:.02em; font-size:19px; color:var(--tinta) }
+  .marca b{ color:var(--menta) }
+  .logo{ width:42px; height:42px; flex:none } .logo svg{ width:100%; height:100%; display:block }
+  .yo{ margin-left:auto; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:var(--g-marca); color:#fff; font-family:var(--titulo); font-weight:900; font-size:18px; text-decoration:none; box-shadow:var(--sombra) }
+  .saludo h1{ margin:0; font-size:28px; line-height:1.15; font-weight:900 } .saludo p{ margin:2px 0 14px; color:var(--tenue); font-size:16px }
+  .saludo p::first-letter{ text-transform:uppercase }
+
+  /* la barra de abajo: lo elegido crece, lo de al lado se achica */
+  nav.barra{ position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 10px); z-index:5; max-width:560px; margin:0 auto; height:72px; padding:0 6px;
+    background:rgba(255,255,255,.93); -webkit-backdrop-filter:saturate(1.6) blur(14px); backdrop-filter:saturate(1.6) blur(14px);
+    border-radius:26px; box-shadow:0 10px 30px -8px #12313A40, inset 0 0 0 1px #12313A0d; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-items:center; view-transition-name:barra }
+  nav.barra[hidden]{ display:none }
+  nav.barra .burbuja{ position:absolute; top:7px; left:0; width:0; height:58px; border-radius:20px; background:var(--g-marca); box-shadow:0 8px 20px -6px #1A879Aaa; transition:transform .5s var(--resorte), width .5s var(--resorte) }
+  nav.barra a{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; height:60px; border-radius:18px;
+    color:var(--tenue); text-decoration:none; font-size:12px; font-weight:700; text-align:center; transition:transform .45s var(--resorte), color .3s }
+  nav.barra a svg.i{ width:25px; height:25px }
+  nav.barra a.activo{ color:#fff }
+  nav.barra a span{ white-space:nowrap }
+
+  /* ── piezas ── */
+  .tarjeta{ background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:18px; margin-bottom:14px }
+  .tarjeta h2{ margin:0 0 8px; font-size:21px; line-height:1.2 }
+  .tarjeta p{ margin:0 }
+  .t-cab{ display:flex; align-items:center; gap:12px; margin-bottom:10px }
+  .t-cab h2{ margin:0; flex:1; min-width:0 }
+  .ico{ display:grid; place-items:center; width:46px; height:46px; flex:none; border-radius:15px; background:var(--menta-suave); color:var(--menta-osc) }
+  .ico.azul{ background:var(--azul-suave); color:var(--azul-osc) } .ico.verde{ background:var(--verde-suave); color:#2F7A37 }
+  .ico.ambar{ background:var(--ambar-suave); color:var(--ambar) } .ico.vino{ background:var(--vino-suave); color:var(--vino) }
+  .ico.morado{ background:#EEEBFD; color:#4A3BC0 }
+  .tenue{ color:var(--tenue) } .chico{ font-size:15px } .fuerte{ font-weight:800 }
+  .seccion{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:24px 4px 10px; font-family:var(--titulo); font-size:21px; font-weight:900 }
+  .seccion small{ font-family:"Inter"; font-size:14px; font-weight:600; color:var(--tenue) }
+
+  /* lo que tocas crece */
+  .toc{ position:relative; overflow:hidden; isolation:isolate; transition:scale .3s var(--resorte), box-shadow .3s } .toc:active{ scale:1.04; box-shadow:var(--sombra-2) }
+  /* el toque: una onda de luz sale de donde pusiste el dedo, y al soltar la pieza rebota */
+  .onda-toque{ position:absolute; z-index:-1; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:currentColor; opacity:.18; pointer-events:none; animation:onda-toque .6s var(--rapido) forwards }
+  .bt.prim .onda-toque, .bt.luna .onda-toque, .mod .onda-toque, .ia .onda-toque, .sos .onda-toque{ background:#fff; opacity:.3 }
+  @keyframes onda-toque{ to{ transform:scale(var(--r, 30)); opacity:0 } }
+  .rebote{ animation:rebote .55s var(--rapido) }
+  @keyframes rebote{ 0%{ scale:.94 } 40%{ scale:1.06 } 65%{ scale:.985 } 85%{ scale:1.01 } 100%{ scale:1 } }
+  .bt{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:54px; padding:10px 20px; border-radius:18px;
+    border:2px solid var(--linea); background:var(--blanco); color:var(--tinta); font-weight:800; cursor:pointer; text-decoration:none; text-align:center;
+    position:relative; overflow:hidden; isolation:isolate; box-shadow:inset 0 -3px 0 #12313A10, 0 2px 4px #12313A12;
+    transition:scale .25s var(--resorte), translate .2s var(--rapido), box-shadow .25s, background .2s }
+  .bt:active{ scale:.96; translate:0 2px; box-shadow:inset 0 -1px 0 #12313A10, 0 1px 2px #12313A12 }
+  .bt.prim{ background:var(--g-marca); border-color:transparent; color:#fff; box-shadow:inset 0 1px 0 #ffffff4d, inset 0 -3px 0 #0000002a, 0 12px 24px -10px #1A879Abb }
+  .bt.prim:active{ box-shadow:inset 0 1px 0 #ffffff4d, inset 0 -1px 0 #0000002a, 0 4px 10px -6px #1A879Abb }
+  .bt.vidrio{ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.3); color:#fff }
+  .bt.luna{ background:linear-gradient(150deg,#8F8BFF,#5B4FD6); border-color:transparent; color:#fff; box-shadow:inset 0 1px 0 #ffffff55, inset 0 -3px 0 #0000002e, 0 14px 30px -12px #5B4FD6 }
+  .bt.peligro{ border-color:#F0C4BF; color:var(--vino) }
+  .bt.ancho{ width:100% }
+  .bt[disabled]{ opacity:.45; pointer-events:none }
+  .fila{ display:flex; gap:10px; flex-wrap:wrap } .fila > *{ flex:1 1 140px; min-width:0 }
+
+  label.campo{ display:block; margin-bottom:14px; font-weight:700; font-size:16px }
+  label.campo > span{ display:block; margin-bottom:6px }
+  .entrada{ width:100%; min-height:54px; padding:12px 16px; border-radius:16px; border:2px solid var(--linea); background:var(--blanco); font-size:18px; transition:border-color .2s, box-shadow .2s }
+  .entrada:focus{ outline:none; border-color:var(--menta); box-shadow:0 0 0 4px #2BA88A2e }
+  textarea.entrada{ min-height:120px; resize:vertical; line-height:1.5 }
+  .ayuda{ display:block; margin-top:4px; font-weight:400; font-size:15px; color:var(--tenue) }
+  :focus-visible{ outline:3px solid #2463C9; outline-offset:2px }
+  .opciones{ display:grid; grid-template-columns:repeat(auto-fit, minmax(98px, 1fr)); gap:8px }
+  .op{ position:relative; overflow:hidden; isolation:isolate; min-height:54px; padding:8px; border-radius:16px; border:2px solid var(--linea); background:var(--blanco); font-weight:800; cursor:pointer; box-shadow:inset 0 -2px 0 #12313A0d;
+    transition:transform .35s var(--resorte), background .2s, border-color .2s, color .2s }
+  .op[aria-pressed="true"]{ border-color:transparent; background:var(--g-marca); color:#fff; transform:scale(1.05); box-shadow:0 8px 18px -8px #1A879A }
+  .pronto{ position:relative; overflow:hidden; display:inline-block; padding:3px 11px; border-radius:999px; background:var(--ambar-suave); color:var(--ambar); font-size:13px; font-weight:800; white-space:nowrap }
+  .pronto::after{ content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.7) 50%, transparent 70%); transform:translateX(-100%); animation:brillo 2.8s ease-in-out infinite }
+  @keyframes brillo{ 60%, 100%{ transform:translateX(100%) } }
+  .aviso{ display:flex; gap:10px; align-items:flex-start; padding:13px 15px; border-radius:16px; background:var(--azul-suave); color:var(--azul-osc); font-size:15px; margin:14px 0 }
+  .aviso.ambar{ background:var(--ambar-suave); color:var(--ambar) } .aviso.vino{ background:var(--vino-suave); color:var(--vino) }
+  .paso{ display:flex; align-items:center; gap:10px } .paso b{ font-family:var(--titulo); font-size:30px; font-weight:900; min-width:64px; text-align:center }
+
+  /* ── el encabezado de cada pantalla: la tarjeta que tocaste se convierte en él ── */
+  .hero{ position:relative; overflow:hidden; border-radius:28px; padding:16px 18px 22px; color:#fff; margin-bottom:16px; box-shadow:0 20px 40px -18px #12313A80; isolation:isolate }
+  .hero::after{ content:""; position:absolute; right:-60px; top:-70px; width:220px; height:220px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.2), transparent); z-index:-1 }
+  .hero .arriba{ display:flex; align-items:center; gap:10px; margin-bottom:14px }
+  .hero .atras{ display:grid; place-items:center; width:46px; height:46px; border-radius:16px; background:rgba(255,255,255,.18); color:#fff; flex:none; transition:transform .3s var(--resorte) }
+  .hero .atras:active{ transform:scale(1.12) }
+  .hero .eti{ font-size:13px; font-weight:800; opacity:.92; letter-spacing:.06em; text-transform:uppercase }
+  .hero h1{ margin:0; font-size:32px; line-height:1.1; font-weight:900 }
+  .hero .ico-h{ display:grid; place-items:center; width:52px; height:52px; border-radius:18px; background:rgba(255,255,255,.2); margin-left:auto; flex:none }
+  .hero .ico-h svg.i{ width:28px; height:28px }
+  .hero .grande{ font-family:var(--titulo); font-weight:900; font-size:54px; line-height:1; margin-top:14px; letter-spacing:-.02em }
+  .hero .grande small{ font-size:20px; font-weight:800; opacity:.9; margin-left:6px; letter-spacing:0 }
+  .hero p{ margin:6px 0 0; opacity:.95; font-size:16px }
+
+  /* las piezas de abajo suben en cascada, saliendo del encabezado */
+  .sube{ animation:subir .55s var(--rapido) both; animation-delay:calc(var(--i, 0) * 60ms + 90ms) }
+  @keyframes subir{ from{ opacity:0; transform:translateY(26px) scale(.97) } to{ opacity:1; transform:none } }
+
+  /* ── inicio ── */
+  .dia{ background:var(--g-marca); padding:18px }
+  .dia .fila-dia{ display:flex; align-items:center; gap:16px }
+  .anillo-dia{ position:relative; width:116px; height:116px; flex:none }
+  .anillo-dia svg{ width:100%; height:100%; transform:rotate(-90deg) }
+  .anillo-dia .c{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1 }
+  .anillo-dia b{ font-family:var(--titulo); font-size:34px; font-weight:900 } .anillo-dia small{ display:block; font-size:12px; font-weight:700; opacity:.92; margin-top:3px }
+  .metricas{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0 }
+  .metricas div{ background:rgba(255,255,255,.16); border-radius:14px; padding:8px 10px; min-width:0 }
+  .metricas b{ display:block; font-family:var(--titulo); font-size:20px; font-weight:900; line-height:1.15 } .metricas small{ font-size:12px; font-weight:600; opacity:.92 }
+
+  /* el carrusel: la tarjeta del centro grande, las de al lado más chicas */
+  .carrusel{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px calc(50% - 120px) 18px; margin:0 -16px; scrollbar-width:none; -webkit-overflow-scrolling:touch }
+  .carrusel::-webkit-scrollbar{ display:none }
+  .mod{ flex:none; width:240px; height:190px; scroll-snap-align:center; border-radius:26px; padding:18px; color:#fff; text-decoration:none; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; box-shadow:0 18px 34px -16px #12313A99; transform-origin:50% 70%; will-change:transform; isolation:isolate }
+  .mod::after{ content:""; position:absolute; right:-50px; bottom:-60px; width:180px; height:180px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.22), transparent); z-index:-1 }
+  .mod .ico-m{ display:grid; place-items:center; width:48px; height:48px; border-radius:16px; background:rgba(255,255,255,.2) }
+  .mod .ico-m svg.i{ width:27px; height:27px }
+  .mod b{ font-family:var(--titulo); font-size:34px; font-weight:900; line-height:1; margin-top:auto }
+  .mod span{ font-size:15px; font-weight:700; opacity:.95 }
+  .puntos{ display:flex; justify-content:center; gap:6px; margin:-6px 0 6px }
+  .puntos i{ width:8px; height:8px; border-radius:6px; background:#12313A26; transition:width .4s var(--resorte), background .3s }
+  .puntos i.on{ width:24px; background:var(--menta) }
+
+  .rejilla{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:14px }
+  .rapida{ background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:14px; display:flex; flex-direction:column; gap:6px; min-width:0; color:inherit; text-decoration:none }
+  .rapida .ico{ width:40px; height:40px } .rapida b{ font-family:var(--titulo); font-size:26px; font-weight:900; line-height:1.1 } .rapida small{ color:var(--tenue); font-size:14px; line-height:1.3 }
+  .rapida .bt{ min-height:48px; padding:6px 10px; font-size:16px; margin-top:auto }
+  .barrita{ height:8px; border-radius:6px; background:var(--fondo); overflow:hidden } .barrita i{ display:block; height:100%; border-radius:6px; background:var(--g-marca); transition:width .6s var(--resorte) }
+  .modulos{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px }
+  .modulo{ display:flex; align-items:center; gap:10px; min-height:66px; padding:10px; border-radius:18px; background:var(--blanco); box-shadow:var(--sombra); color:inherit; text-decoration:none; font-weight:800; font-size:15px; line-height:1.2 }
+  .modulo .ico{ width:40px; height:40px; border-radius:13px } .modulo .ico svg.i{ width:22px; height:22px }
+  .modulo span{ min-width:0; overflow-wrap:normal; word-break:normal } .modulo > span:last-child{ flex:1 } .modulo small{ display:block; font-weight:600; font-size:13px; color:var(--tenue) }
+  .ia{ display:block; color:#fff; text-decoration:none; background:var(--g-ai); position:relative; overflow:hidden }
+  .ia::before{ content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.2) 50%, transparent 70%); transform:translateX(-100%); animation:brillo 3.4s ease-in-out infinite 1s }
+  .ia .ico{ background:rgba(255,255,255,.2); color:#fff } .ia .pronto{ background:rgba(255,255,255,.22); color:#fff } .ia p{ opacity:.92 }
+
+  /* ── gráficas ── */
+  .barras{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:7px; align-items:end; height:150px; margin-top:10px }
+  .barras div{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0 }
+  .barras i{ display:block; width:100%; max-width:34px; border-radius:10px 10px 6px 6px; background:#2BA88A55; min-height:4px; transform-origin:bottom; animation:crecer .7s var(--resorte) both; animation-delay:calc(var(--i) * 50ms + 200ms); transition:height .5s var(--resorte) }
+  .barras i.hoy{ background:var(--g-marca) } .barras small{ font-size:13px; color:var(--tenue); margin-top:5px; font-weight:700 }
+  @keyframes crecer{ from{ transform:scaleY(0) } }
+
+  /* agua con ola */
+  .vaso{ position:relative; width:220px; height:220px; margin:4px auto 12px; border-radius:50%; background:#EAF3FE; box-shadow:inset 0 0 0 8px #fff, 0 16px 36px -14px #1D4FB088; overflow:hidden }
+  .vaso .ola{ position:absolute; left:0; width:200%; height:120%; top:100%; transition:top .9s var(--resorte) }
+  .vaso .ola svg{ position:absolute; left:0; top:-17px; width:100%; height:18px; display:block }
+  .vaso .ola .w1{ animation:ola 3s linear infinite } .vaso .ola .w2{ animation:ola 5s linear infinite reverse; opacity:.5 }
+  .vaso .ola .cuerpo{ position:absolute; left:0; right:0; top:0; bottom:0; background:linear-gradient(#3D8DF0,#1D4FB0) }
+  @keyframes ola{ to{ transform:translateX(-50%) } }
+  .vaso .c{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; z-index:2; color:var(--tinta); transition:color .4s }
+  .vaso .c.claro{ color:#fff }
+  .vaso b{ display:block; font-family:var(--titulo); font-size:62px; font-weight:900; line-height:1 } .vaso small{ font-weight:700; font-size:15px }
+  .gota{ position:absolute; left:50%; top:22px; width:18px; height:24px; margin-left:-9px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#3D8DF0; z-index:3; pointer-events:none; animation:caer .7s cubic-bezier(.5,0,1,.6) forwards }
+  @keyframes caer{ to{ transform:translateY(130px) scale(.6); opacity:0 } }
+
+  /* ── sueño: noche estilo despertador ── */
+  .noche{ background:var(--g-sueno); color:#ECEAFF }
+  .estrellas{ position:absolute; inset:0; z-index:-1; background-image:radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 60%, #fffb, transparent), radial-gradient(1px 1px at 40% 75%, #fff9, transparent), radial-gradient(1px 1px at 55% 45%, #fff, transparent), radial-gradient(1.5px 1.5px at 12% 80%, #fffa, transparent), radial-gradient(1px 1px at 92% 12%, #fff, transparent), radial-gradient(1px 1px at 30% 8%, #fffc, transparent); animation:titilar 4s ease-in-out infinite alternate }
+  @keyframes titilar{ to{ opacity:.5 } }
+  .panel-sueno{ background:#16143D; color:#ECEAFF; border-radius:26px; padding:18px; margin-bottom:14px; box-shadow:0 20px 40px -20px #0E0C2A }
+  .panel-sueno h2{ margin:0; font-size:21px; color:#fff }
+  .panel-sueno .tenue, .panel-sueno small{ color:#B9B6E8 }
+  .ps-cab{ display:flex; align-items:center; gap:14px; margin:12px 0 14px }
+  .puntaje{ position:relative; width:104px; height:104px; flex:none } .puntaje svg{ width:100%; height:100%; transform:rotate(-90deg) }
+  .puntaje .c{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1 } .puntaje b{ font-family:var(--titulo); font-size:34px; font-weight:900; color:#fff } .puntaje small{ font-size:12px; font-weight:700; margin-top:3px; display:block }
+  .ps-datos{ flex:1; min-width:0; display:grid; gap:6px } .ps-datos b{ font-family:var(--titulo); font-size:30px; font-weight:900; color:#fff; line-height:1 } .ps-datos span{ font-size:15px }
+  .hipno{ width:100%; height:120px; display:block; margin:4px 0 2px }
+  .hipno .tiras{ animation:revelar 1.5s var(--rapido) both .25s } @keyframes revelar{ from{ clip-path:inset(0 100% 0 0) } to{ clip-path:inset(0 0 0 0) } }
+  .puntaje circle.arco, .anillo-dia circle.arco{ transition:stroke-dashoffset 1.2s var(--rapido) .2s }
+  .hipno-eje{ display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:#B9B6E8 }
+  .etapas{ display:grid; gap:9px; margin-top:14px }
+  .etapa{ display:grid; grid-template-columns:86px minmax(0, 1fr) auto; align-items:center; gap:10px; font-size:14px; font-weight:700 }
+  .etapa .b{ height:10px; border-radius:6px; background:#ffffff14; overflow:hidden } .etapa .b i{ display:block; height:100%; border-radius:6px; transform-origin:left; animation:llenar .9s var(--resorte) both; animation-delay:calc(var(--i) * 90ms + 200ms) }
+  @keyframes llenar{ from{ transform:scaleX(0) } }
+  .etapa em{ font-style:normal; color:#fff; font-variant-numeric:tabular-nums }
+  .chips{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:14px }
+  .chip{ background:#ffffff10; border-radius:16px; padding:10px; text-align:center; min-width:0 } .chip svg.i{ width:22px; height:22px; color:#C9C2FF } .chip b{ display:block; font-family:var(--titulo); font-size:22px; font-weight:900; color:#fff; line-height:1.1 } .chip small{ font-size:12px; font-weight:700; line-height:1.2; display:block }
+  .ejemplo{ display:inline-block; padding:3px 10px; border-radius:999px; background:#F2A65A33; color:#FFD3A6; font-size:12px; font-weight:800; letter-spacing:.04em }
+  .meta-sueno{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  .mini-bt.luz{ background:#ffffff14; border-color:#ffffff2a; color:#fff }
+
+  /* el modo noche: pantalla oscura mientras duermes */
+  #noche{ position:fixed; inset:0; z-index:30; background:radial-gradient(120% 70% at 50% 0%, #1B1850 0%, #08071C 70%); color:#C9C6F5; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 24px); text-align:center; animation:fundir .6s ease-out }
+  #noche[hidden]{ display:none }
+  #noche .hora{ font-family:var(--titulo); font-size:76px; font-weight:900; color:#E8E6FF; line-height:1; letter-spacing:-.02em; margin-top:18px }
+  #noche .lleva{ font-size:16px; font-weight:700; margin-top:8px }
+  .onda-noche{ display:flex; align-items:center; justify-content:center; gap:5px; height:90px; margin:18px 0 }
+  .onda-noche i{ display:block; width:6px; height:80px; border-radius:4px; background:linear-gradient(#A99CFF,#5B4FD6); transform:scaleY(.06); transition:transform .12s linear; opacity:.85 }
+  .escucha{ display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:#A99CFF }
+  .escucha i{ width:10px; height:10px; border-radius:50%; background:#7CE0B8; animation:latido 1.6s ease-in-out infinite }
+  @keyframes latido{ 50%{ transform:scale(1.6); opacity:.5 } }
+  #noche .chips{ width:100%; max-width:420px } #noche .chip b{ color:#E8E6FF }
+  #noche .pie-noche{ width:100%; max-width:420px; display:grid; gap:10px }
+  #noche .nota{ font-size:13px; color:#8C88C4; line-height:1.4 }
+
+  /* listas */
+  .lista{ list-style:none; margin:0; padding:0 }
+  .lista li{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--linea) }
+  .lista li:first-child{ border-top:0 }
+  .lista .txt{ flex:1; min-width:0 } .lista .txt b{ display:block } .lista .txt small{ display:block; color:var(--tenue); font-size:15px }
+  .panel-sueno .lista li{ border-color:#ffffff1a }
+  .mini-bt{ display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:16px; border:2px solid var(--linea); background:var(--blanco); cursor:pointer; color:var(--tinta);
+    position:relative; overflow:hidden; isolation:isolate; box-shadow:inset 0 -2px 0 #12313A10, 0 2px 4px #12313A10;
+    transition:scale .25s var(--resorte), background .2s, border-color .2s; text-decoration:none }
+  .mini-bt:active{ scale:.9 } .mini-bt.quitar{ color:var(--vino) }
+
+  /* la línea del día de los medicamentos */
+  .linea-dia{ list-style:none; margin:0; padding:0; position:relative }
+  .linea-dia::before{ content:""; position:absolute; left:23px; top:30px; bottom:30px; width:3px; border-radius:3px; background:var(--linea) }
+  .linea-dia li{ position:relative; display:flex; align-items:center; gap:14px; padding:6px 0 }
+  .chk{ position:relative; z-index:1; display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:50%; border:3px solid var(--linea); background:var(--blanco); cursor:pointer; color:#fff;
+    transition:background .3s, border-color .3s, transform .4s var(--resorte) }
+  .chk svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .35s ease-out .1s }
+  .chk[aria-pressed="true"]{ background:var(--g-meds); border-color:transparent; transform:scale(1.08) } .chk[aria-pressed="true"] svg{ stroke-dashoffset:0 }
+  .chk:active{ scale:.9 }
+  .linea-dia .txt{ flex:1; min-width:0; padding:10px 14px; border-radius:16px; background:var(--fondo); transition:background .3s } .linea-dia .txt b{ display:block } .linea-dia .txt small{ color:var(--tenue); font-size:15px }
+  .linea-dia li.hecha .txt{ background:#EEEBFD }
+
+  /* comida */
+  .dona{ display:flex; align-items:center; gap:16px }
+  .dona .graf{ position:relative; width:136px; height:136px; flex:none } .dona svg{ width:100%; height:100%; transform:rotate(-90deg) }
+  .dona circle{ transition:stroke-dasharray .8s var(--resorte), stroke-dashoffset .8s var(--resorte) }
+  .dona .c{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1 } .dona .c b{ font-family:var(--titulo); font-size:30px; font-weight:900 } .dona .c small{ display:block; font-size:12px; color:var(--tenue); font-weight:700; margin-top:3px }
+  .macros{ flex:1; display:grid; gap:7px; min-width:0 }
+  .macro{ font-size:14px; font-weight:700 } .macro .tx{ display:flex; justify-content:space-between; gap:6px } .macro .b{ height:8px; border-radius:6px; background:var(--fondo); overflow:hidden; margin-top:3px } .macro .b i{ display:block; height:100%; border-radius:6px; transition:width .8s var(--resorte) }
+  .resultados li{ animation:subir .4s var(--rapido) both; animation-delay:calc(var(--i, 0) * 35ms) }
+
+  /* ánimo: la carita elegida crece, las de al lado se achican */
+  .caras{ display:flex; justify-content:space-between; align-items:flex-start; gap:2px; padding:12px 0 4px }
+  .cara{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 0; width:20%; min-width:0; border:0; background:none; cursor:pointer; font-size:13px; font-weight:800; color:var(--tenue); line-height:1.15;
+    transition:transform .5s var(--resorte), color .3s, opacity .3s }
+  .cara .bola-c{ display:grid; place-items:center; width:54px; height:54px; border-radius:50%; background:var(--fondo); color:var(--tinta); transition:background .3s, box-shadow .3s }
+  .cara svg.i{ width:32px; height:32px }
+  .cara[aria-pressed="true"]{ color:var(--tinta) } .cara[aria-pressed="true"] .bola-c{ background:var(--g-animo); color:#fff; box-shadow:0 10px 20px -8px #B3325F }
+  .respira{ position:relative; display:grid; place-items:center; height:250px; overflow:hidden }
+  .bola{ position:relative; z-index:1; display:grid; place-items:center; width:116px; height:116px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #9BE7CF, var(--menta)); color:#fff; font-family:var(--titulo); font-weight:900;
+    transition:transform 4s ease-in-out; text-align:center; padding:8px; font-size:19px; box-shadow:0 14px 30px -10px #1C7D66 }
+  .bola.grande{ transform:scale(1.75) }
+  .onda{ position:absolute; width:116px; height:116px; border-radius:50%; border:2px solid #2BA88A55; animation:onda 3s ease-out infinite } .onda.b{ animation-delay:1.5s }
+  @keyframes onda{ from{ transform:scale(1); opacity:1 } to{ transform:scale(2.1); opacity:0 } }
+
+  /* familia: el botón de emergencia late */
+  .sos{ position:relative; display:grid; place-items:center; width:190px; height:190px; margin:8px auto 4px }
+  .sos .anillo{ position:absolute; inset:0; border-radius:50%; background:#D7436A2e; animation:latir 2.4s ease-out infinite } .sos .anillo.b{ animation-delay:1.2s }
+  @keyframes latir{ from{ transform:scale(.68); opacity:1 } to{ transform:scale(1.2); opacity:0 } }
+  .sos button{ position:relative; z-index:1; width:140px; height:140px; border-radius:50%; border:0; background:var(--g-salud); color:#fff; font-family:var(--titulo); font-weight:900; font-size:17px; line-height:1.15; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:10px; box-shadow:0 16px 34px -12px #9C1F4A; transition:transform .35s var(--resorte) }
+  .sos button{ overflow:hidden; isolation:isolate } .sos button:active{ scale:.95 } .sos button svg.i{ width:34px; height:34px } .sos button[disabled]{ opacity:.7 }
+
+  /* mi salud */
+  .ind{ text-align:left; border:0; font:inherit; cursor:pointer; background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:14px; min-width:0; color:inherit; transition:transform .3s var(--resorte) }
+  .ind{ position:relative; overflow:hidden; isolation:isolate } .ind:active{ scale:1.04 }
+  .ind .ico{ width:40px; height:40px; margin-bottom:8px } .ind b{ display:block; font-family:var(--titulo); font-size:26px; font-weight:900; line-height:1.1 } .ind small{ display:block; color:var(--tenue); font-size:14px; line-height:1.3 }
+
+  /* hojas que suben desde abajo */
+  dialog{ border:0; padding:0; margin:auto auto 0; width:100%; max-width:640px; max-height:92dvh; border-radius:28px 28px 0 0; color:var(--tinta); background:var(--blanco);
+    box-shadow:0 -20px 60px #12313A40 }
+  dialog[open]{ animation:hoja-sube .45s var(--rapido) }
+  dialog.cierra{ animation:hoja-baja .22s ease-in forwards }
+  dialog::backdrop{ background:#12313A80 }
+  dialog[open]::backdrop{ animation:fundir .3s ease-out }
+  @keyframes hoja-sube{ from{ transform:translateY(100%) } } @keyframes hoja-baja{ to{ transform:translateY(100%) } } @keyframes fundir{ from{ opacity:0 } }
+  .hoja{ padding:10px 18px calc(env(safe-area-inset-bottom) + 18px); overflow:auto; max-height:92dvh }
+  .hoja::before{ content:""; display:block; width:44px; height:5px; border-radius:4px; background:var(--linea); margin:0 auto 14px }
+  .hoja h2{ margin:0 0 12px; font-size:24px }
+
+  /* bienvenida por pasos */
+  .bien .logo-g{ width:104px; height:104px; margin:12px auto 6px } .bien .logo-g svg{ width:100%; height:100%; display:block }
+  .bien h1{ text-align:center; font-size:30px; line-height:1.12; margin:4px 0 6px; font-weight:900 }
+  .bien .lema{ text-align:center; color:var(--tenue); margin:0 0 14px }
+  .pasos-b{ display:flex; justify-content:center; gap:8px; margin-bottom:14px }
+  .pasos-b i{ width:10px; height:10px; border-radius:6px; background:var(--linea); transition:width .45s var(--resorte), background .3s } .pasos-b i.on{ width:30px; background:var(--menta) }
+  .pantallas{ overflow:clip; margin:0 -16px } .tira{ display:flex; transition:transform .6s var(--rapido) } .tira > section{ flex:none; width:100%; padding:0 16px; transition:opacity .4s }
+  .tira > section[inert]{ opacity:.25 }
+
+  .pie{ margin:24px 4px 0; font-size:14px; color:var(--tenue); text-align:center }
+  .brindis{ position:fixed; left:50%; bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 18px); transform:translate(-50%, 20px) scale(.9); z-index:40; background:var(--tinta); color:#fff;
+    padding:12px 18px; border-radius:16px; font-weight:700; font-size:16px; max-width:calc(100vw - 32px); box-shadow:var(--sombra-2); opacity:0; transition:opacity .25s, transform .4s var(--resorte); pointer-events:none }
+  .brindis.si{ opacity:1; transform:translate(-50%, 0) scale(1) }
+
+  /* ── la apertura ── */
+  #apertura{ position:fixed; inset:0; z-index:50; display:grid; place-items:center; transition:opacity .45s ease }
+  #apertura .fondo{ position:absolute; inset:0; background:radial-gradient(120% 80% at 50% 30%, #FFFFFF 0%, #EAF7F3 55%, #DDEFF5 100%); transition:opacity .55s ease }
+  #apertura .centro{ position:relative }
+  #apertura.vuela .fondo, #apertura.vuela .nombre, #apertura.vuela .lema{ opacity:0 !important; transition:opacity .4s ease }
+  #apertura.fuera{ opacity:0; pointer-events:none }
+  #apertura .centro{ text-align:center; transition:opacity .3s }
+  #apertura .logo-a{ width:170px; height:170px; margin:0 auto 18px }
+  #apertura .logo-a svg{ width:100%; height:100%; display:block }
+  #apertura .vl-aro{ stroke-dasharray:480; stroke-dashoffset:480; animation:trazo 1.1s var(--rapido) forwards .1s }
+  #apertura .vl-hoja{ transform-box:fill-box; transform-origin:50% 100%; transform:scale(0); animation:brote .7s var(--resorte) forwards }
+  #apertura .vl-hoja-i{ animation-delay:.45s } #apertura .vl-hoja-d{ animation-delay:.6s }
+  #apertura .vl-vena{ opacity:0; animation:aparece .4s forwards 1s }
+  #apertura .vl-pulso{ stroke-dasharray:240; stroke-dashoffset:240; animation:trazo .8s ease-in-out forwards 1s }
+  #apertura .vl-punto{ transform-box:fill-box; transform-origin:center; transform:scale(0); animation:brote .45s var(--resorte) forwards 1.15s }
+  @keyframes trazo{ to{ stroke-dashoffset:0 } } @keyframes brote{ to{ transform:scale(1) } } @keyframes aparece{ to{ opacity:1 } }
+  #apertura .nombre{ font-family:var(--titulo); font-weight:900; font-size:40px; letter-spacing:.04em; color:var(--tinta); display:flex; justify-content:center }
+  #apertura .nombre span{ display:inline-block; opacity:0; transform:translateY(20px); animation:letra .5s var(--resorte) forwards; animation-delay:calc(1.3s + var(--i) * 45ms) }
+  #apertura .nombre span.m{ color:var(--menta) }
+  @keyframes letra{ to{ opacity:1; transform:none } }
+  #apertura .lema{ margin-top:8px; color:var(--tenue); font-weight:600; opacity:0; animation:aparece .6s forwards 1.9s }
+
+  /* transiciones entre pantallas: adelante entra de la derecha, atrás de la izquierda; la tarjeta tocada se vuelve el encabezado */
+  ::view-transition-old(root){ animation:.28s ease-in both vt-sale }
+  ::view-transition-new(root){ animation:.42s var(--rapido) both vt-entra }
+  html.atras::view-transition-old(root){ animation-name:vt-sale-atras } html.atras::view-transition-new(root){ animation-name:vt-entra-atras }
+  ::view-transition-group(hero){ animation-duration:.55s; animation-timing-function:var(--rapido) }
+  ::view-transition-old(hero), ::view-transition-new(hero){ height:100%; width:100%; object-fit:cover; animation-duration:.4s }
+  ::view-transition-group(barra){ animation:none } ::view-transition-old(barra){ display:none } ::view-transition-new(barra){ animation:none }
+  @keyframes vt-sale{ to{ opacity:0; transform:translateX(-30px) scale(.98) } } @keyframes vt-entra{ from{ opacity:0; transform:translateX(40px) } }
+  @keyframes vt-sale-atras{ to{ opacity:0; transform:translateX(30px) scale(.98) } } @keyframes vt-entra-atras{ from{ opacity:0; transform:translateX(-40px) } }
+  .entra #vista{ animation:vt-entra .42s var(--rapido) both } .entra.atras #vista{ animation-name:vt-entra-atras }
+
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){ transition:none !important; animation:none !important }
+    #apertura *{ stroke-dashoffset:0 !important; transform:none !important; opacity:1 !important } }
+  @media (max-width:369px){ .cara{ font-size:11px } .cara .bola-c{ width:46px; height:46px } .cara svg.i{ width:28px; height:28px } .modulos{ grid-template-columns:minmax(0, 1fr) } .metricas{ grid-template-columns:minmax(0, 1fr) } .anillo-dia{ width:96px; height:96px } .anillo-dia b{ font-size:28px }
+    nav.barra a span{ font-size:11px } .etapa{ grid-template-columns:72px minmax(0, 1fr) auto } .chips{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) } .hero .grande{ font-size:46px } #noche .hora{ font-size:60px } }
+  @media (min-width:700px){ .rejilla{ grid-template-columns:repeat(4, minmax(0, 1fr)) } .modulos{ grid-template-columns:repeat(3, minmax(0, 1fr)) } }
+</style>
+</head>
+<body>
+<main id="vista" tabindex="-1"></main>
+<nav class="barra" id="barra" aria-label="Menú principal" hidden></nav>
+<div id="noche" hidden></div>
+<div class="brindis" id="brindis" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">VITALIA 360 necesita JavaScript para funcionar.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -77,3 +77,12 @@
 /vr/*
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
+
+# VITALIA 360 (1 dic): el sueño escucha con el micrófono, «Mandar mi ubicación» y HealthMap usan la ubicación,
+# NutriScan la cámara, el podómetro el acelerómetro y la báscula/banda el Bluetooth. Sin esto, publicado no jala nada de eso.
+/vitalia/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), bluetooth=(self), payment=()
+/vitalia2/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), bluetooth=(self), payment=()
