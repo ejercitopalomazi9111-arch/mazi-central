@@ -203,14 +203,20 @@ const llenarAnillo = (el, frac) => { const C = Number(el.getAttribute('stroke-da
 
 /* ═════════ Bienvenida (tres pasos) y perfil ═════════ */
 const ACTIVIDAD = ['Poca', 'Moderada', 'Mucha'];
-const OBJETIVO = ['Mejorar mis hábitos', 'Mantener mi peso', 'Orientación para comer mejor'];
+const OBJETIVO = ['Mejorar mis hábitos', 'Mantener mi peso', 'Bajar de peso', 'Subir de peso', 'Orientación para comer mejor'];
+const SEXO = ['Mujer', 'Hombre', 'Prefiero no decir'];
+const PRESUPUESTO = ['Normal', 'Económico'];
 const sel = (id, ops, v) => `<select class="entrada" id="${id}">${ops.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
 const perfilTu = (p = {}) => `<label class="campo"><span>¿Cómo te llamas?</span><input class="entrada" id="fNombre" autocomplete="given-name" maxlength="40" value="${esc(p.nombre)}"></label>
   <div class="fila"><label class="campo"><span>Edad</span><input class="entrada" id="fEdad" type="number" inputmode="numeric" min="1" max="120" value="${esc(p.edad)}"></label>
   <label class="campo"><span>Actividad física</span>${sel('fActividad', ACTIVIDAD, p.actividad || 'Moderada')}</label></div>
-  <label class="campo"><span>Tu objetivo</span>${sel('fObjetivo', OBJETIVO, p.objetivo || OBJETIVO[0])}</label>`;
+  <label class="campo"><span>Tu objetivo</span>${sel('fObjetivo', OBJETIVO, p.objetivo || OBJETIVO[0])}</label>
+  <div class="fila"><label class="campo"><span>Peso (kg)</span><input class="entrada" id="fPeso" type="number" inputmode="decimal" min="25" max="300" step="0.1" value="${esc(p.peso)}"></label>
+  <label class="campo"><span>Estatura (cm)</span><input class="entrada" id="fEstatura" type="number" inputmode="numeric" min="100" max="230" value="${esc(p.estatura)}"></label></div>
+  <label class="campo"><span>Sexo</span>${sel('fSexo', SEXO, p.sexo || 'Prefiero no decir')}<small class="ayuda">Sólo para calcular tus calorías del día.</small></label>`;
 const perfilComida = (p = {}) => `<label class="campo"><span>Alimentos que no consumes</span><input class="entrada" id="fNo" maxlength="160" placeholder="Ej. lácteos, carne de cerdo" value="${esc(p.noConsume)}"><small class="ayuda">Sepáralos con comas.</small></label>
-  <label class="campo"><span>Alergias o intolerancias</span><input class="entrada" id="fAlergias" maxlength="160" placeholder="Ej. cacahuate, gluten" value="${esc(p.alergias)}"></label>`;
+  <label class="campo"><span>Alergias o intolerancias</span><input class="entrada" id="fAlergias" maxlength="160" placeholder="Ej. cacahuate, gluten" value="${esc(p.alergias)}"></label>
+  <label class="campo"><span>Presupuesto para tus menús</span>${sel('fPresupuesto', PRESUPUESTO, p.presupuesto || 'Normal')}</label>`;
 const perfilMetas = (p = {}) => { const m = { agua: 8, sueno: 8, pasos: 6000, ...(p.metas || {}) };
   return `<div class="fila"><label class="campo"><span>Meta de agua</span><input class="entrada" id="fMAgua" type="number" inputmode="numeric" min="1" max="20" value="${m.agua}"><small class="ayuda">Vasos de 250 ml</small></label>
   <label class="campo"><span>Meta de sueño</span><input class="entrada" id="fMSueno" type="number" inputmode="decimal" min="4" max="12" step="0.5" value="${m.sueno}"><small class="ayuda">Horas</small></label></div>
@@ -220,6 +226,8 @@ function leerPerfil(v){
   return { nombre: $('#fNombre', v).value.trim().slice(0, 40), edad: $('#fEdad', v).value ? num('#fEdad', '', 1, 120) : '',
     actividad: $('#fActividad', v).value, objetivo: $('#fObjetivo', v).value,
     noConsume: $('#fNo', v).value.trim(), alergias: $('#fAlergias', v).value.trim(),
+    peso: $('#fPeso', v).value ? num('#fPeso', '', 25, 300) : '', estatura: $('#fEstatura', v).value ? num('#fEstatura', '', 100, 230) : '',
+    sexo: $('#fSexo', v).value, presupuesto: $('#fPresupuesto', v).value,
     metas: { agua: Math.round(num('#fMAgua', 8, 1, 20)), sueno: num('#fMSueno', 8, 4, 12), pasos: Math.round(num('#fMPasos', 6000, 500, 40000)) } };
 }
 function pBienvenida(v){
@@ -855,10 +863,14 @@ function pFamilia(v){
       <div id="fUbicRes" style="text-align:left"></div></section>
     <section class="tarjeta"><h2>Contactos de emergencia</h2><ul class="lista" id="fLista"></ul>
       <button class="bt ancho" id="fAgregar" style="margin-top:10px">${ico('plus')}Agregar contacto</button></section>
-    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('hand-heart')}</span><h2>Cuidar en familia</h2>${pronto}</div>
-      <ul class="lista"><li>${ico('shield-check')}<span class="txt">Compartir con un familiar sólo lo que tú elijas (medicamentos, presión, glucosa).</span></li>
-      <li>${ico('bell')}<span class="txt">Que tu cuidador reciba un aviso si no marcaste una toma.</span></li>
-      <li>${ico('map-pin')}<span class="txt">Alerta de emergencia con tu ubicación en vivo.</span></li></ul></section>`;
+    <div id="fTarde"></div>
+    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('hand-heart')}</span><h2>Cuidar en familia</h2></div>
+      <p class="tenue chico">Manda a un familiar sólo lo que tú elijas.</p>
+      <div class="opciones" id="fQue" style="margin:12px 0">${[['meds', 'Medicinas de hoy'], ['ind', 'Presión y glucosa'], ['sueno', 'Sueño'], ['animo', 'Ánimo']].map(([k, t]) => `<button class="op" data-que="${k}" aria-pressed="${k !== 'animo'}">${t}</button>`).join('')}</div>
+      <button class="bt prim ancho" id="fCompartir2">${ico('message-circle')}Compartir por WhatsApp</button></section>
+    <section class="tarjeta"><div class="t-cab"><span class="ico vino">${ico('siren')}</span><h2>Emergencia</h2></div>
+      <a class="bt peligro ancho" href="tel:911" style="margin-bottom:10px">${ico('phone')}Llamar al 911</a>
+      <p class="tenue chico">Al mandar tu ubicación arriba, te salen tus contactos para avisarles uno por uno.</p></section>`;
   const lista = () => { $('#fLista', v).innerHTML = D.contactos.length ? D.contactos.map((c) => `<li><span class="ico azul">${ico('user')}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.parentesco)} · ${esc(c.tel)}</small></span>
       <a class="mini-bt" href="tel:${soloDigitos(c.tel)}" aria-label="Llamar a ${esc(c.nombre)}">${ico('phone')}</a><a class="mini-bt" href="${wa(c.tel, 'Hola, te escribo desde VITALIA 360.')}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(c.nombre)}">${ico('message-circle')}</a>
       <button class="mini-bt quitar" data-q="${c.id}" aria-label="Quitar a ${esc(c.nombre)}">${ico('trash')}</button></li>`).join('') : '<li><span class="txt tenue">Agrega a alguien de confianza para llamarle o mandarle tu ubicación de un toque.</span></li>'; };
@@ -891,6 +903,23 @@ function pFamilia(v){
       $('#fCompartir', res)?.addEventListener('click', () => navigator.share({ title: 'Mi ubicación', text: txt }).catch(() => {}));
     }, () => { bt.disabled = false; bt.lastChild.textContent = 'Mandar mi ubicación'; res.innerHTML = `<div class="aviso vino">${ico('info')}<span>No pudimos saber dónde estás. Revisa que la ubicación esté activada para el navegador.</span></div>`; }, { enableHighAccuracy: true, timeout: 15000 });
   });
+  /* lo que se comparte: el familiar recibe un resumen hecho aquí, por el WhatsApp de la persona */
+  $('#fQue', v).addEventListener('click', (e) => { const b = e.target.closest('[data-que]'); if(b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  $('#fCompartir2', v).addEventListener('click', () => {
+    const que = $$('[data-que][aria-pressed="true"]', v).map((b) => b.dataset.que), hoy = leerDia(claveDia()), ds = dosisDeHoy(), r = [];
+    if(que.includes('meds')) r.push(ds.length ? `Medicinas de hoy: ${ds.filter((x) => x.tomada).length} de ${ds.length} tomas (${ds.map((x) => `${x.h} ${x.m.nombre}${x.tomada ? ' (tomada)' : ''}`).join(', ')})` : 'Medicinas: ninguna apuntada');
+    if(que.includes('ind')){ const pr = D.indicadores.find((x) => x.tipo === 'presion'), gl = D.indicadores.find((x) => x.tipo === 'glucosa'); r.push(`Presión: ${pr ? `${pr.valor}/${pr.valor2} (${fechaCorta(pr.t)})` : 'sin dato'} · Glucosa: ${gl ? `${gl.valor} mg/dL (${fechaCorta(gl.t)})` : 'sin dato'}`); }
+    if(que.includes('sueno')){ const su = D.sueno[0]; r.push(`Sueño: ${su ? `${nf.format(su.horas)} h la última noche` : 'sin dato'}`); }
+    if(que.includes('animo')) r.push(`Ánimo de hoy: ${CARAS.find(([n]) => n === hoy.animo)?.[1] || 'sin dato'}`);
+    if(!r.length){ brindis('Elige qué compartir'); return; }
+    const txt = `Mi resumen de VITALIA 360 (${fechaLarga()}):\n` + r.join('\n');
+    hoja(`<h2>¿A quién se lo mandas?</h2>${D.contactos.length ? D.contactos.map((c) => `<a class="bt ancho" style="margin-bottom:8px" href="${wa(c.tel, txt)}" target="_blank" rel="noopener">${ico('message-circle')}${esc(c.nombre)}</a>`).join('') : '<p class="tenue">Agrega primero un contacto de confianza.</p>'}
+      <a class="bt ancho" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ico('message-circle')}Elegir en WhatsApp</a>`);
+  });
+  /* si una toma ya va tarde por más de una hora, se propone avisarle a alguien */
+  const tarde = dosisDeHoy().filter((x) => !x.tomada && minDe(x.h) < new Date().getHours() * 60 + new Date().getMinutes() - 60);
+  if(tarde.length && D.contactos.length){ const c = D.contactos[0], t = `Hola ${c.nombre}, te aviso desde VITALIA 360: no he marcado ${tarde.map((x) => `${x.m.nombre} de las ${x.h}`).join(' y ')}.`;
+    $('#fTarde', v).innerHTML = `<div class="aviso ambar">${ico('bell')}<span>No has marcado ${esc(tarde.map((x) => `${x.m.nombre} de las ${x.h}`).join(' y '))}. <a href="${wa(c.tel, t)}" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Avisar a ${esc(c.nombre)}</a></span></div>`; }
   lista();
 }
 
@@ -913,9 +942,12 @@ function pPerfil(v){
       <a class="bt ancho" href="#privacidad" style="margin-bottom:10px">${ico('lock')}Aviso de privacidad</a>
       <button class="bt ancho" id="pDescargar" style="margin-bottom:10px">${ico('download')}Descargar mis datos</button>
       <button class="bt peligro ancho" id="pBorrar">${ico('trash')}<span>Borrar todos mis datos</span></button></section>
-    <section class="tarjeta"><div class="t-cab"><span class="ico ambar">${ico('star')}</span><h2>Tu plan</h2></div>
-      <p><b>Gratuito:</b> hábitos, medicamentos, agua, pasos, sueño e historial básico.</p>
-      <p class="tenue" style="margin-top:6px"><b>Premium</b> ${pronto}: menús con VITALIA AI, reportes avanzados, familia ampliada y conexión con relojes y básculas.</p></section>
+    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('user')}</span><h2>Cuenta Mazi</h2></div><div id="pCuenta"></div></section>
+    <section class="tarjeta"><div class="t-cab"><span class="ico ambar">${ico('star')}</span><h2>Tu plan</h2><span class="pronto" id="pPlanEt">${D.premium ? 'Premium' : 'Gratuito'}</span></div>
+      <ul class="lista planes"><li><span class="txt"><b>Gratuito</b><small>Hábitos, medicamentos, agua, pasos, sueño e historial.</small></span></li>
+      <li><span class="txt"><b>Premium · $79 al mes</b><small>Menús de la semana con VITALIA AI, foto del plato sin límite, reporte para el médico, familia ampliada y conexión con básculas y bandas.</small></span></li></ul>
+      <button class="bt prim ancho" id="pPremium" style="margin-top:12px">${ico('star')}<span>${D.premium ? 'Volver al plan gratuito' : 'Probar Premium 7 días'}</span></button>
+      <p class="chico tenue" style="margin-top:8px">Demostración: la prueba no cobra nada.</p></section>
     ${PIE}<p class="pie">Demo · versión 2.0</p>`;
   $('#pGuardar', v).addEventListener('click', () => {
     const n = leerPerfil(v);
@@ -926,6 +958,12 @@ function pPerfil(v){
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
     a.download = `vitalia-mis-datos-${claveDia()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); brindis('Descargando tus datos');
   });
+  const cuentaUI = () => { $('#pCuenta', v).innerHTML = conCuenta() ? `<p>Entraste como <b>${esc(usuarioCuenta())}</b>. La IA de la foto del plato y de las preguntas ya funciona.</p><button class="bt ancho" id="pSalir" style="margin-top:12px">Salir de mi cuenta</button>`
+      : '<p class="tenue chico">Con tu cuenta Mazi (gratis) se activa la IA: la foto del plato y las preguntas a VITALIA AI. Tus datos de salud siguen sólo en este teléfono.</p><button class="bt prim ancho" id="pEntrar" style="margin-top:12px">Crear cuenta o entrar</button>';
+    $('#pSalir', v)?.addEventListener('click', () => { cerrarSesion(); cuentaUI(); brindis('Saliste de tu cuenta'); });
+    $('#pEntrar', v)?.addEventListener('click', () => hojaCuenta({ ...H(), alEntrar: () => setTimeout(cuentaUI, 50) })); };
+  cuentaUI();
+  $('#pPremium', v).addEventListener('click', (e) => { D.premium = !D.premium; guardar(); e.currentTarget.lastChild.textContent = D.premium ? 'Volver al plan gratuito' : 'Probar Premium 7 días'; $('#pPlanEt', v).textContent = D.premium ? 'Premium' : 'Gratuito'; brindis(D.premium ? 'Premium activado por 7 días' : 'Plan gratuito'); });
   let pidio = 0;
   $('#pBorrar', v).addEventListener('click', (e) => {
     const b = e.currentTarget;
@@ -936,6 +974,11 @@ function pPerfil(v){
 
 /* ═════════ Próximamente ═════════ */
 function pPronto(v, id){
+  const nuevo = { vitaliaai: '#ai', healthmap: '#mapa', fitlife: '#fit', vitashop: '#tienda' }[id];
+  if(nuevo){ v.innerHTML = ''; setTimeout(() => location.replace(nuevo), 0); return; }
+  return pProntoViejo(v, id);
+}
+function pProntoViejo(v, id){
   const x = MODULOS.find((m) => m.id === id && m.pronto) || MODULOS.find((m) => m.id === 'vitaliaai'), p = D.perfil;
   v.innerHTML = `${cabHero({ g: x.g, eti: x.que, titulo: x.nombre, icono: x.icono, atras: vuelta('inicio'), sub: 'Próximamente en VITALIA 360' })}
     <section class="tarjeta" style="text-align:center"><span class="ico ${x.cls}" style="width:72px;height:72px;margin:6px auto 12px;border-radius:22px">${ico(x.icono)}</span>
@@ -946,6 +989,71 @@ function pPronto(v, id){
       <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('shield-check')}</span><h2>Lo que VITALIA AI nunca hará</h2></div>
       <ul class="lista">${['Diagnosticar enfermedades.', 'Cambiar dosis de medicamentos.', 'Recomendar suspender un tratamiento.', 'Prometer resultados exactos de glucosa o de peso.'].map((t) => `<li>${ico('x')}<span class="txt">${t}</span></li>`).join('')}</ul>
       <p class="chico tenue" style="margin-top:8px">Con diabetes, enfermedad renal, embarazo o trastornos de la conducta alimentaria, un profesional de la salud revisa las recomendaciones.</p></section>` : ''}${PIE}`;
+}
+
+/* ═════════ VITALIA AI · menús, súper y preguntas ═════════ */
+const H = () => ({ $, $$, esc, ico, nf, n0, D: () => D, guardar, dia, leerDia, claveDia, meta, cabHero, hoja, brindis, vuelta, avisosDe, PIE, contar, llenarAnillo, anillo, reducido, nuevoId, hhmm, durTxt, ultimos7, barras, LETRA, TIEMPOS });
+let cambiosMenu = {}, semillaMenu = '';
+const DIA_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const TIEMPO_DE = { desayuno: 'Desayuno', colacion1: 'Colación', comida: 'Comida', colacion2: 'Colación', cena: 'Cena' };
+function pAI(v){
+  const p = D.perfil, k = caloriasDia(p), prohibido = (n) => avisosDe(n).length > 0;
+  if(!semillaMenu) semillaMenu = claveDia();
+  const menu = (i) => menuDelDia({ kcal: k.kcal, prohibido, presupuesto: p.presupuesto, azar: semilla(semillaMenu + ':' + i), cambios: i === 0 ? cambiosMenu : {} });
+  let vista = 'hoy';
+  v.innerHTML = `${cabHero({ g: 'ai', eti: 'VITALIA AI', titulo: 'Tu menú', icono: 'sparkles', atras: vuelta('inicio'), grande: `${n0.format(k.kcal)}<small>kcal al día</small>`, sub: k.calculado ? 'Con tu peso, estatura, edad y actividad' : 'Referencia general: pon tu peso y estatura en Perfil' })}
+    <div class="opciones" id="aiVista" style="margin-bottom:14px">${[['hoy', 'Hoy'], ['semana', 'Semana'], ['super', 'Súper']].map(([x, t]) => `<button class="op" data-vista="${x}" aria-pressed="${x === 'hoy'}">${t}</button>`).join('')}</div>
+    <div id="aiMenu"></div>
+    <section class="tarjeta"><div class="t-cab"><span class="ico ambar">${ico('sparkles')}</span><h2>Pregúntale a VITALIA</h2></div>
+      <label class="campo"><span class="oculto">Tu pregunta</span><textarea class="entrada" id="aiPregunta" maxlength="1500" placeholder="Ej. ¿Qué ceno si salgo tarde del trabajo?"></textarea></label>
+      <button class="bt prim ancho" id="aiPreguntar">${ico('sparkles')}<span>Preguntar</span></button><div id="aiRespuesta" aria-live="polite"></div></section>
+    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('shield-check')}</span><h2>Lo que VITALIA AI nunca hará</h2></div>
+      <ul class="lista">${['Diagnosticar enfermedades.', 'Cambiar dosis de medicamentos.', 'Recomendar suspender un tratamiento.', 'Prometer resultados exactos de glucosa o de peso.'].map((t) => `<li>${ico('x')}<span class="txt">${t}</span></li>`).join('')}</ul>
+      <p class="chico tenue" style="margin-top:8px">Con diabetes, enfermedad renal, embarazo o trastornos de la conducta alimentaria, un profesional de la salud revisa las recomendaciones.</p></section>${PIE}`;
+  const caja = $('#aiMenu', v);
+  const filaItem = (t, x) => { const a = alimento(x.id); return `<li data-fila="${t.k}:${x.i}"><span class="txt"><b>${esc(a.nombre)}</b><small>${nf.format(x.porciones)} × ${esc(a.porcion)} · ${n0.format(a.kcal * x.porciones)} kcal</small></span><button class="mini-bt" data-cambia="${t.k}:${x.i}" aria-label="Cambiar ${esc(a.nombre)}">${ico('sliders-horizontal')}</button></li>`; };
+  const tarjetaTiempo = (t) => `<section class="tarjeta menu-t" data-t="${t.k}"><div class="t-cab"><h2>${t.nombre}</h2><span class="tenue chico num">${n0.format(t.kcal)} kcal</span></div><ul class="lista">${t.items.map((x) => filaItem(t, x)).join('')}</ul>
+    <button class="bt ancho" data-anota="${t.k}" style="margin-top:8px">${ico('plus')}Apuntar en mi día</button></section>`;
+  const pinta = () => {
+    if(vista === 'hoy'){ const d = menu(0), tot = totalDia(d);
+      caja.innerHTML = `<div class="tarjeta menu-res"><div class="metricas-claras"><div><b class="num">${n0.format(tot.kcal)}</b><small>kcal</small></div><div><b class="num">${tot.prot} g</b><small>proteína</small></div><div><b class="num">${tot.fibra} g</b><small>fibra</small></div><div><b class="num">$${n0.format(costoDia(d))}</b><small>aprox.</small></div></div>
+        <button class="bt ancho" id="aiOtro" style="margin-top:12px">${ico('sparkle')}Otro menú</button></div>${d.map(tarjetaTiempo).join('')}`; }
+    else if(vista === 'semana'){ const hoy = new Date().getDay();
+      caja.innerHTML = Array.from({ length: 7 }, (_, i) => { const d = menu(i);
+        return `<section class="tarjeta"><div class="t-cab"><h2>${i ? DIA_SEMANA[(hoy + i) % 7] : 'Hoy'}</h2><span class="tenue chico num">${n0.format(totalDia(d).kcal)} kcal · $${n0.format(costoDia(d))}</span></div>
+          <ul class="lista">${d.map((t) => `<li><span class="txt"><b>${t.nombre}</b><small>${t.items.map((x) => esc(alimento(x.id).nombre)).join(', ')}</small></span></li>`).join('')}</ul></section>`; }).join(''); }
+    else { const l = listaSuper(Array.from({ length: 7 }, (_, i) => menu(i))), total = l.reduce((s2, x) => s2 + x.costo, 0);
+      caja.innerHTML = `<section class="tarjeta"><div class="t-cab"><h2>Lista del súper</h2><span class="tenue chico">7 días</span></div>
+        <ul class="lista">${l.map((x) => `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><input type="checkbox" style="width:22px;height:22px;flex:none"><span class="txt"><b>${esc(x.nombre)}</b><small>${nf.format(x.porciones)} × ${esc(x.porcion)}</small></span></label><span class="num tenue">$${n0.format(x.costo)}</span></li>`).join('')}</ul>
+        <p class="fuerte" style="text-align:right;margin-top:10px">Total aproximado: $${n0.format(total)}</p>
+        <button class="bt prim ancho" id="aiCompartir" style="margin-top:12px">${ico('message-circle')}Mandar la lista por WhatsApp</button></section>`;
+      $('#aiCompartir', v).addEventListener('click', () => open(`https://wa.me/?text=${encodeURIComponent('Lista del súper (VITALIA 360):\n' + l.map((x) => `- ${x.nombre}: ${nf.format(x.porciones)} × ${x.porcion}`).join('\n'))}`, '_blank', 'noopener')); }
+  };
+  $('#aiVista', v).addEventListener('click', (e) => { const b = e.target.closest('[data-vista]'); if(!b) return; vista = b.dataset.vista; $$('[data-vista]', v).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); });
+  caja.addEventListener('click', (e) => {
+    if(e.target.closest('#aiOtro')){ semillaMenu += '+'; cambiosMenu = {}; pinta(); brindis('Menú nuevo'); return; }
+    const c = e.target.closest('[data-cambia]');
+    if(c){ /* sólo cambia esa fila: lo demás del menú se queda quieto */
+      cambiosMenu[c.dataset.cambia] = (cambiosMenu[c.dataset.cambia] || 0) + 1;
+      const [tk] = c.dataset.cambia.split(':'), t = menu(0).find((x) => x.k === tk), sec = $(`.menu-t[data-t="${tk}"]`, caja);
+      t.items.forEach((x) => { const li = $(`[data-fila="${tk}:${x.i}"]`, sec), a = alimento(x.id); if(!li) return; $('b', li).textContent = a.nombre; $('small', li).textContent = `${nf.format(x.porciones)} × ${a.porcion} · ${n0.format(a.kcal * x.porciones)} kcal`; li.classList.remove('rebote'); void li.offsetWidth; li.classList.add('rebote'); });
+      $('.t-cab .num', sec).textContent = `${n0.format(t.kcal)} kcal`; return; }
+    const an = e.target.closest('[data-anota]');
+    if(an){ const t = menu(0).find((x) => x.k === an.dataset.anota);
+      for(const x of t.items){ const a = alimento(x.id), m = (y) => Math.round((y || 0) * x.porciones * 10) / 10;
+        dia().comidas.push({ id: nuevoId(), nombre: a.nombre, cantidad: `${nf.format(x.porciones)} × ${a.porcion}`, tiempo: TIEMPO_DE[t.k], kcal: m(a.kcal), carb: m(a.carb), prot: m(a.prot), grasa: m(a.grasa), fibra: m(a.fibra), azucar: m(a.azucar) }); }
+      guardar(); brindis(`${t.nombre} apuntada en tu día`); }
+  });
+  $('#aiPreguntar', v).addEventListener('click', async (e) => {
+    const b = e.currentTarget, q = $('#aiPregunta', v).value.trim(), r = $('#aiRespuesta', v);
+    if(!q){ brindis('Escribe tu pregunta'); return; }
+    if(!conCuenta()){ hojaCuenta({ ...H(), alEntrar: () => {} }); brindis('Crea tu cuenta Mazi para preguntarle a la IA'); return; }
+    b.disabled = true; b.lastChild.textContent = 'Pensando…'; r.innerHTML = '';
+    try{ const t = await preguntar(q, p); r.innerHTML = `<p class="respuesta-ia">${esc(t)}</p>`; }
+    catch(x){ r.innerHTML = `<div class="aviso vino">${ico('info')}<span>${esc(x.message)}</span></div>`; if(x.cuenta) hojaCuenta({ ...H(), alEntrar: () => {} }); }
+    finally{ b.disabled = false; b.lastChild.textContent = 'Preguntar'; }
+  });
+  pinta();
 }
 
 /* ═════════ La apertura: el logo se dibuja y vuela a su lugar ═════════ */
