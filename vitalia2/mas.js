@@ -7,6 +7,7 @@
 /* ═════════ FitLife · rutinas ═════════
    Fotos: Free Exercise DB (yuhonas, dominio público / Unlicense). Cada ejercicio trae dos fotos: alternarlas enseña
    el movimiento. Las instrucciones están escritas aquí, en español. */
+import { rutaA } from './emergencia.js';
 export const EJERCICIOS = {
   Bodyweight_Squat: ['Sentadilla', 'Pies al ancho de los hombros. Baja como si te sentaras, espalda recta y rodillas detrás de las puntas. Sube empujando con los talones.'],
   Pushups: ['Lagartija', 'Manos un poco más abiertas que los hombros y el cuerpo en línea. Baja el pecho y sube. Si cuesta, apoya las rodillas.'],
@@ -144,10 +145,14 @@ export function lugaresDeOverpass(j, lat, lon){
   }).filter(Boolean).sort((a, b) => a.km - b.km);
 }
 let leaflet = null;
-const cargarLeaflet = () => leaflet || (leaflet = new Promise((ok, mal) => {
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.append(css);
-  const s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => { leaflet = null; mal(new Error('No cargó el mapa')); }; document.head.append(s);
-}));
+/* el mapa se arma DESPUÉS de que su hoja de estilos cargó: sin ella los cuadros no se acomodan y en el iPhone sólo se
+   veía el fondo con dos puntos (Carlos, 1 dic) */
+const cargarLeaflet = () => leaflet || (leaflet = Promise.all([
+  new Promise((ok) => { const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; css.onload = css.onerror = ok; document.head.append(css); }),
+  new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => mal(new Error('No cargó el mapa')); document.head.append(s); }),
+]).then(([, L]) => L).catch((e) => { leaflet = null; throw e; }));
+/* el color de cada tipo de lugar, para su pin */
+const COLOR_TIPO = { Hospital: '#D7436A', Clínica: '#E0703F', Consultorio: '#6B5CE3', Farmacia: '#2BA88A', Dentista: '#1C8EAF', Psicología: '#7B2FC9', Nutrición: '#3B944A', Laboratorio: '#2463C9', Fisioterapia: '#C2410C' };
 export function pMapa(v, H){
   const { $, $$, esc, ico, cabHero, vuelta } = H;
   v.innerHTML = `${cabHero({ g: 'salud', eti: 'HealthMap', titulo: 'Cerca de ti', icono: 'map-pin', atras: vuelta('inicio'), sub: 'Clínicas, hospitales, farmacias y especialistas' })}
@@ -155,16 +160,23 @@ export function pMapa(v, H){
       <div class="fila" style="margin-top:12px"><button class="bt prim" id="hmBuscar">${ico('navigation')}Buscar cerca de mí</button></div>
       <div class="opciones hm-radio" id="hmRadio">${[1, 3, 5].map((k) => `<button class="op" data-km="${k}" aria-pressed="${k === 3}">${k} km</button>`).join('')}</div>
       <p class="chico tenue" id="hmEstado" style="margin-top:10px">Toca «Buscar cerca de mí». Tu ubicación sólo se usa para esta búsqueda.</p></section>
+    <div id="hmCercano"></div>
     <div class="carrusel-chips" id="hmFiltros" hidden></div>
     <ul class="lista hm-lista" id="hmLista"></ul>
     <p class="pie">Datos de lugares: colaboradores de OpenStreetMap. Revisa horarios por teléfono antes de ir.</p>`;
-  let km = 3, lugares = [], filtro = 'todos', mapa = null, capa = null, yo = null;
+  let km = 3, lugares = [], filtro = 'todos', mapa = null, capa = null, yo = null, capaYo = null, marcas = {};
   const pinta = () => {
     const vis = lugares.filter((l) => filtro === 'todos' || TIPOS_SALUD[l.tipo][0] === filtro);
-    $('#hmLista', v).innerHTML = vis.slice(0, 40).map((l) => `<li class="hm-lugar"><span class="ico vino">${ico(TIPOS_SALUD[l.tipo][1])}</span><span class="txt"><b>${esc(l.nombre)}</b><small>${TIPOS_SALUD[l.tipo][0]} · ${l.km < 1 ? Math.round(l.km * 1000) + ' m' : l.km.toFixed(1) + ' km'}${l.calle ? ' · ' + esc(l.calle) : ''}${l.horario ? ' · ' + esc(l.horario) : ''}</small></span>
-      ${l.tel ? `<a class="mini-bt" href="tel:${esc(l.tel.replace(/[^\d+]/g, ''))}" aria-label="Llamar a ${esc(l.nombre)}">${ico('phone')}</a>` : ''}<a class="mini-bt" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(l.nombre)}">${ico('navigation')}</a></li>`).join('')
+    $('#hmLista', v).innerHTML = vis.slice(0, 40).map((l) => `<li class="hm-lugar" data-id="${l.id}"><span class="ico vino">${ico(TIPOS_SALUD[l.tipo][1])}</span><span class="txt"><b>${esc(l.nombre)}</b><small>${TIPOS_SALUD[l.tipo][0]} · ${l.km < 1 ? Math.round(l.km * 1000) + ' m' : l.km.toFixed(1) + ' km'}${l.calle ? ' · ' + esc(l.calle) : ''}${l.horario ? ' · ' + esc(l.horario) : ''}</small><span class="rutas"><a href="${rutaA(l.lat, l.lon).maps}" target="_blank" rel="noopener" aria-label="Ruta a ${esc(l.nombre)} en Google Maps">${ico('route')}Maps</a><a href="${rutaA(l.lat, l.lon).waze}" target="_blank" rel="noopener" aria-label="Ruta a ${esc(l.nombre)} en Waze">${ico('car')}Waze</a></span></span>
+      ${l.tel ? `<a class="mini-bt" href="tel:${esc(l.tel.replace(/[^\d+]/g, ''))}" aria-label="Llamar a ${esc(l.nombre)}">${ico('phone')}</a>` : ''}</li>`).join('')
       || '<li><span class="txt tenue">No encontramos lugares de ese tipo tan cerca. Prueba con más kilómetros.</span></li>';
-    if(mapa && window.L){ capa?.remove(); capa = window.L.layerGroup(vis.slice(0, 60).map((l) => window.L.circleMarker([l.lat, l.lon], { radius: 8, color: '#fff', weight: 2, fillColor: '#D7436A', fillOpacity: 1 }).bindPopup(`<b>${esc(l.nombre)}</b><br>${TIPOS_SALUD[l.tipo][0]}`))).addTo(mapa); }
+    if(mapa && window.L){ const L = window.L; capa?.remove(); marcas = {};
+      capa = L.layerGroup(vis.slice(0, 60).map((l) => { const [t, ic] = TIPOS_SALUD[l.tipo], r = rutaA(l.lat, l.lon);
+        const m = L.marker([l.lat, l.lon], { icon: L.divIcon({ className: 'hm-pin', html: `<span style="--c:${COLOR_TIPO[t] || '#D7436A'}">${ico(ic)}</span>`, iconSize: [40, 48], iconAnchor: [20, 46], popupAnchor: [0, -42] }), title: l.nombre })
+          .bindPopup(`<b>${esc(l.nombre)}</b><br><small>${t} · ${l.km < 1 ? Math.round(l.km * 1000) + ' m' : l.km.toFixed(1) + ' km'}</small><div class="hm-pop"><a href="${r.maps}" target="_blank" rel="noopener">Maps</a><a href="${r.waze}" target="_blank" rel="noopener">Waze</a></div>`);
+        marcas[l.id] = m; return m; })).addTo(mapa);
+      const puntos = vis.slice(0, 60).map((l) => [l.lat, l.lon]); if(yo) puntos.push([yo.lat, yo.lon]);
+      if(puntos.length > 1) mapa.fitBounds(puntos, { padding: [36, 36], maxZoom: 16 }); else if(yo) mapa.setView([yo.lat, yo.lon], 15); }
   };
   const buscar = async (lat, lon) => {
     yo = { lat, lon }; $('#hmEstado', v).textContent = 'Buscando lugares cerca…';
@@ -173,15 +185,29 @@ export function pMapa(v, H){
       const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
       if(!r.ok) throw new Error('El servicio de mapas está ocupado (' + r.status + '). Prueba en un minuto.');
       lugares = lugaresDeOverpass(await r.json(), lat, lon);
+      const h = lugares.find((l) => l.tipo === 'hospital') || lugares.find((l) => l.tipo === 'clinic'), rh = h && rutaA(h.lat, h.lon);
+      $('#hmCercano', v).innerHTML = h ? `<section class="tarjeta hm-cercano"><div class="t-cab"><span class="ico vino">${ico('heart-pulse')}</span><h2>${TIPOS_SALUD[h.tipo][0]} más cercano</h2></div>
+        <p class="fuerte">${esc(h.nombre)}</p><p class="chico tenue">${h.km < 1 ? Math.round(h.km * 1000) + ' m' : h.km.toFixed(1) + ' km'} de ti</p>
+        <div class="fila" style="margin-top:12px"><a class="bt prim" href="${rh.maps}" target="_blank" rel="noopener">${ico('route')}Maps</a><a class="bt" href="${rh.waze}" target="_blank" rel="noopener">${ico('car')}Waze</a></div></section>` : '';
       $('#hmEstado', v).textContent = `${lugares.length} lugares a menos de ${km} km.`;
       const tipos = [...new Set(lugares.map((l) => TIPOS_SALUD[l.tipo][0]))];
       const f = $('#hmFiltros', v); f.hidden = !tipos.length;
       f.innerHTML = ['todos', ...tipos].map((t) => `<button class="op" data-f="${t}" aria-pressed="${t === filtro}">${t === 'todos' ? 'Todos' : t}</button>`).join('');
       try{
         const L = await cargarLeaflet();
-        if(!mapa){ mapa = L.map($('#hmMapa', v), { zoomControl: false, attributionControl: true }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Datos: OpenStreetMap' }).addTo(mapa); }
-        mapa.setView([lat, lon], km <= 1 ? 15 : km <= 3 ? 14 : 13);
-        L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#2463C9', fillOpacity: 1 }).addTo(mapa).bindPopup('Aquí estás');
+        if(!mapa){
+          mapa = L.map($('#hmMapa', v), { zoomControl: false, attributionControl: true });
+          /* el dibujo del mapa: Esri (sin llave). Los de OpenStreetMap le contestaban «Access blocked» al iPhone de Carlos (el «fondo
+             naranja» eran sus rayas amarillas y negras) y los de CARTO ya piden llave; OSM queda de respaldo si Esri falla */
+          let capaMapa = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Mapa: Esri · Datos: OpenStreetMap y otros' });
+          let fallas = 0; capaMapa.on('tileerror', () => { if(++fallas !== 5) return; mapa.removeLayer(capaMapa);
+            capaMapa = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Datos: OpenStreetMap' }).addTo(mapa); });
+          capaMapa.addTo(mapa); L.control.zoom({ position: 'bottomright' }).addTo(mapa);
+        }
+        mapa.setView([lat, lon], km <= 1 ? 15 : km <= 3 ? 14 : 13); mapa.invalidateSize();
+        capaYo?.remove();
+        capaYo = L.layerGroup([L.circle([lat, lon], { radius: km * 1000, color: '#2463C9', weight: 1.5, opacity: .5, fillColor: '#2463C9', fillOpacity: .06, interactive: false }),
+          L.marker([lat, lon], { icon: L.divIcon({ className: 'hm-yo', html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, zIndexOffset: 1000 })]).addTo(mapa);
       }catch{}
       pinta();
     }catch(e){ $('#hmEstado', v).textContent = e.message.startsWith('El servicio') ? e.message : 'No hay conexión con el servicio de mapas. Prueba otra vez.'; }
@@ -194,6 +220,8 @@ export function pMapa(v, H){
       { enableHighAccuracy: true, timeout: 15000 });
   });
   $('#hmRadio', v).addEventListener('click', (e) => { const b = e.target.closest('[data-km]'); if(!b) return; km = +b.dataset.km; $$('[data-km]', v).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if(yo) buscar(yo.lat, yo.lon); });
+  $('#hmLista', v).addEventListener('click', (e) => { if(e.target.closest('a')) return; const li = e.target.closest('[data-id]'); const m = li && marcas[li.dataset.id]; if(!m || !mapa) return;
+    mapa.flyTo(m.getLatLng(), 16, { duration: .8 }); m.openPopup(); $('#hmMapa', v).scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('#hmFiltros', v).addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if(!b) return; filtro = b.dataset.f; $$('[data-f]', v).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); });
 }
 

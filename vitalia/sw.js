@@ -1,7 +1,7 @@
 /* VITALIA 360 · trabajador de fondo: primero la red (siempre la versión nueva), y lo guardado sólo si no hay internet.
    Así nunca se mezclan archivos de dos versiones. */
-const V = 'vitalia-v2';
-const APP = ['./', './app.js', './iconos.js', './alimentos.js', './sueno.js', './letra/nunito-latin-700-normal.woff2', './letra/nunito-latin-800-normal.woff2', './letra/inter.woff2', './manifest.webmanifest', './icono-192.png', './icono-512.png'];
+const V = 'vitalia-v3';
+const APP = ['./', './app.js', './iconos.js', './alimentos.js', './sueno.js', './emergencia.js', './letra/nunito-latin-700-normal.woff2', './letra/nunito-latin-800-normal.woff2', './letra/inter.woff2', './manifest.webmanifest', './icono-192.png', './icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for(const k of await caches.keys()) if(k !== V) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {

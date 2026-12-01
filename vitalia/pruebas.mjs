@@ -28,7 +28,7 @@ const S = await import('./sueno.js');
   ok(S.calidad(quieta, 8 * 3600, 8) >= 80 && quieta.dormidoMin > 7.5 * 60, 'una noche sin ruidos: dormida casi entera y calidad alta'); }
 
 const pg = await ctx.newPage(); const err = []; pg.on('pageerror', (e) => err.push(e.message)); pg.on('console', (m) => { if(m.type() === 'error') err.push(m.text()); });
-const foto = async (x) => { if(process.env.FOTOS) await pg.screenshot({ path: `${process.env.FOTOS}/${x}.png`, fullPage: true }); };
+const foto = async (x) => { if(process.env.FOTOS){ await pg.evaluate(() => document.querySelector('#brindis')?.classList.remove('si')); await pg.waitForTimeout(350); } if(process.env.FOTOS) await pg.screenshot({ path: `${process.env.FOTOS}/${x}.png`, fullPage: true }); };
 const desborde = () => pg.evaluate(() => {
   /* lo que vive dentro de un carrusel o de los pasos de la bienvenida se sale a propósito: su contenedor lo recorta */
   const recortado = (e) => { for(let p = e.parentElement; p && p !== document.body; p = p.parentElement){ const o = getComputedStyle(p).overflowX; if(o !== 'visible') return true; } return false; };
@@ -70,8 +70,11 @@ await pg.reload({ waitUntil: 'load' });
 ok((await pg.textContent('#iAgua [data-n]')) === '2', 'al volver a abrir, lo guardado sigue ahí');
 await pg.click('#iCarrusel .mod[data-vt="agua"]'); await pg.waitForTimeout(900);
 ok(await pg.evaluate(() => location.hash) === '#agua' && /Agua/.test(await pg.textContent('.hero h1')), 'tocar la tarjeta de Agua del carrusel abre Agua (la tarjeta se vuelve el encabezado)');
-await pg.click('#aMas');
+await pg.click('#aMas'); await pg.waitForTimeout(600); await foto('09-agua');
 ok((await pg.textContent('#aN')) === '3' && /750 ml/.test(await pg.textContent('#aMl')), 'en Agua: 3 vasos = 750 ml');
+await pg.waitForTimeout(1000);
+{ const h = await pg.evaluate(() => { const s = document.querySelector('#aOla svg').getBoundingClientRect(), c = document.querySelector('#aOla .cuerpo').getBoundingClientRect(); return c.top - s.bottom; });
+  ok(h <= 1, `la ola va pegada al agua, sin raya blanca en medio (hueco ${h.toFixed(1)} px)`); }
 await pg.click('#aMenos');
 ok((await pg.textContent('#aN')) === '2', 'y se puede quitar uno');
 
@@ -117,7 +120,7 @@ ok(/130/.test(await pg.textContent('#cTot')) && !/Gelatina/.test(await pg.textCo
 
 console.log('Sueño');
 await ir('#sueno');
-await pg.click('#sEjemplo'); await pg.waitForTimeout(400);
+await pg.click('#sEjemplo'); await pg.waitForTimeout(400); await foto('08-sueno');
 ok(/EJEMPLO/.test(await pg.textContent('#sPanel')) && await pg.locator('#sPanel .hipno rect').count() > 10 && /Profundo/.test(await pg.textContent('#sPanel')) && /roncando/.test(await pg.textContent('#sPanel')), 'la noche de ejemplo enseña calidad, hipnograma, etapas y ronquidos');
 ok(!(await pg.evaluate(() => JSON.parse(localStorage.vitalia360).sueno.length)), 'y no se guarda como noche de verdad');
 await pg.click('#sEmpezar'); await pg.waitForSelector('#noche:not([hidden])', { timeout: 5000 });
@@ -140,12 +143,13 @@ await pg.fill('#pPasos', '5200'); await pg.fill('#pMin', '35');
 ok(/3\.9 km/.test(await pg.textContent('#pKm')), '5,200 pasos ≈ 3.9 km');
 await pg.click('#pGuardar'); await pg.waitForTimeout(100);
 await ir('#inicio');
+await foto('02b-inicio');
 ok(/5,200/.test(await pg.textContent('.rejilla')) && /35 min/.test(await pg.textContent('.rejilla')) && /7\.5 h/.test(await pg.textContent('.rejilla')), 'el inicio resume pasos, minutos y sueño');
 ok(/30 minutos/.test(await pg.textContent('#vista')), 'con 35 minutos, el recordatorio de actividad la felicita');
 await ir('#animo');
 await pg.click('[data-n="4"]');
 ok(await pg.getAttribute('[data-n="4"]', 'aria-pressed') === 'true', 'el ánimo «Bien» queda marcado');
-await pg.fill('#nTexto', 'Hoy salí a caminar con mi nieta.'); await pg.click('#nGuardar'); await pg.waitForTimeout(100);
+await pg.fill('#nTexto', 'Hoy salí a caminar con mi nieta.'); await pg.click('#nGuardar'); await pg.waitForTimeout(100); await foto('15-animo');
 ok(/caminar con mi nieta/.test(await pg.textContent('#nDiario')), 'la nota se guarda en el diario');
 await pg.click('#nRespira'); await pg.waitForTimeout(300);
 ok((await pg.textContent('#nBola')) === 'Inhala' && /Detener/.test(await pg.textContent('#nRespira')), 'la respiración arranca: «Inhala»');
@@ -175,6 +179,12 @@ ok(await pg.getAttribute('#fLista a[href^="tel:"]', 'href') === 'tel:4421234567'
 await ctx.setGeolocation({ latitude: 20.5888, longitude: -100.3899 });
 await pg.click('#fUbic'); await pg.waitForSelector('#fUbicRes a', { timeout: 5000 });
 ok(/20\.588800%2C-100\.389900/.test(await pg.getAttribute('#fUbicRes a[href*="wa.me"]', 'href')), '«Mandar mi ubicación» arma el mensaje con el mapa para Laura');
+ok(/waze\.com\/ul\?q=hospital&ll=20\.5888/.test(await pg.getAttribute('#fUbicRes a[href*="waze"]', 'href')) && /google\.com\/maps\/search\/hospital/.test(await pg.getAttribute('#fUbicRes a[href*="maps/search"]', 'href')), 'la alerta da la ruta al hospital en Google Maps y en Waze');
+await pg.waitForSelector('#fMic .onda-mic', { timeout: 5000 }); await pg.waitForTimeout(1600);
+ok(/Micrófono abierto/.test(await pg.textContent('#fMic')) && (await pg.textContent('#fMicT')) !== '00:00', 'la alerta abre el micrófono y va contando lo que graba');
+await foto('16-alerta');
+await pg.click('#fMicParar'); await pg.waitForSelector('#fMic.listo audio', { timeout: 5000 });
+ok(await pg.evaluate(async () => { const a = document.querySelector('#fMic audio'); const r = await fetch(a.src); return (await r.blob()).size > 500; }) && await pg.locator('#fMic a[download]').count() === 1, 'al detenerla queda el audio para oírlo, mandarlo o guardarlo');
 await foto('06-familia');
 
 console.log('Perfil y privacidad');

@@ -49,7 +49,7 @@ await ctx.route('**/sala.palomazi9111.workers.dev/**', async (r) => {
   const u = r.request().url();
   if(/comunidad\/registro/.test(u)) return r.fulfill({ json: { bien: true, token: 'tok-prueba', recuperacion: 'ABCD-EFGH-IJKL', yo: { usuario: 'rosa_v', nombre: 'Rosa' } } });
   if(/carymo\/ia-texto/.test(u)){ const c = JSON.parse(r.request().postData() || '{}'); pedidosIA.push(c);
-    if(c.imagenes?.length) return r.fulfill({ json: { bien: true, texto: '{"platillos":[{"nombre":"Tacos de bistec","porcion":"3 piezas","kcal":480,"carb":42,"prot":30,"grasa":20,"fibra":5,"azucar":2},{"nombre":"Quesadilla","porcion":"1 pieza","kcal":230,"carb":20,"prot":10,"grasa":12,"fibra":1,"azucar":1}],"nota":"Buen plato."}' } });
+    if(c.imagenes?.length) return r.fulfill({ json: { bien: true, texto: '{"platillos":[{"nombre":"Tacos de bistec","porcion":"3 piezas","ingredientes":["Tortilla de maíz","Bistec de res","Cebolla","Cilantro"],"kcal":480,"carb":42,"prot":30,"grasa":20,"fibra":5,"azucar":2},{"nombre":"Quesadilla","porcion":"1 pieza","kcal":230,"carb":20,"prot":10,"grasa":12,"fibra":1,"azucar":1}],"nota":"Buen plato."}' } });
     return r.fulfill({ json: { bien: true, texto: 'Una cena ligera: un caldo de pollo con verdura y una tortilla.' } }); }
   return r.fulfill({ status: 404, json: { bien: false } });
 });
@@ -57,11 +57,15 @@ await ctx.route('**/overpass-api.de/**', (r) => r.fulfill({ json: { elements: [
   { type: 'node', id: 1, lat: 20.5899, lon: -100.3899, tags: { amenity: 'pharmacy', name: 'Farmacia Centro', phone: '+52 442 000 0000', opening_hours: '24/7' } },
   { type: 'way', id: 2, center: { lat: 20.5950, lon: -100.3950 }, tags: { amenity: 'hospital', name: 'Hospital General' } },
   { type: 'node', id: 3, lat: 20.5910, lon: -100.3880, tags: { healthcare: 'psychologist', name: 'Consultorio de Psicología' } }] } }));
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-await ctx.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN49u4FAAV6Ar0ZVE0bAAAAAElFTkSuQmCC', 'base64');  /* un mosaico gris verdoso, como el papel del mapa */
+/* los mosaicos: de mentira en la prueba; con FOTOS=… se bajan de verdad (con curl, que sí sale por el proxy) para que las capturas tengan mapa */
+const { execFileSync } = await import('node:child_process');
+const mosaico = (r) => { if(process.env.FOTOS){ try{ return r.fulfill({ body: execFileSync('curl', ['-s', '-f', '-H', 'Referer: https://mazi-central.palomazi9111.workers.dev/', r.request().url()], { maxBuffer: 1 << 22 }), contentType: /arcgis/.test(r.request().url()) ? 'image/jpeg' : 'image/png' }); }catch{} } return r.fulfill({ body: PNG, contentType: 'image/png' }); };
+await ctx.route('**/tile.openstreetmap.org/**', mosaico);
+await ctx.route('**/server.arcgisonline.com/**', mosaico);
 
 const pg = await ctx.newPage(); const err = []; pg.on('pageerror', (e) => err.push(e.message)); pg.on('console', (m) => { if(m.type() === 'error') err.push(m.text()); });
-const foto = async (x) => { if(process.env.FOTOS) await pg.screenshot({ path: `${process.env.FOTOS}/${x}.png`, fullPage: true }); };
+const foto = async (x) => { if(process.env.FOTOS){ await pg.evaluate(() => document.querySelector('#brindis')?.classList.remove('si')); await pg.waitForTimeout(350); } if(process.env.FOTOS) await pg.screenshot({ path: `${process.env.FOTOS}/${x}.png`, fullPage: true }); };
 const ir = async (h) => { await pg.evaluate((x) => { location.hash = x; }, h); await pg.waitForTimeout(250); };
 const datos = () => pg.evaluate(() => JSON.parse(localStorage.vitalia360));
 const bajada = async (accion) => { const [d] = await Promise.all([pg.waitForEvent('download'), accion()]); return fs.readFile(await d.path(), 'utf8'); };
@@ -74,6 +78,7 @@ await pg.fill('#fNo', 'lácteos'); await pg.fill('#fAlergias', 'cacahuate'); awa
 await pg.check('#fAcepto'); await pg.click('#fEmpezar'); await pg.waitForTimeout(500);
 ok(/Rosa/.test(await pg.textContent('.saludo h1')) && (await datos()).perfil.peso === 68, 'entra con su nombre, peso y estatura');
 ok(!/Próximamente/.test(await pg.textContent('#vista')), 'en el inicio ya no dice «Próximamente» en ningún lado');
+await foto('09-inicio');
 
 console.log('VITALIA AI');
 await pg.click('.ia'); await pg.waitForTimeout(800);
@@ -94,14 +99,21 @@ ok(/Crea tu cuenta Mazi/.test(await pg.textContent('dialog[open]')), 'sin cuenta
 await pg.fill('#kNombre', 'Rosa'); await pg.fill('#kUsuario', 'rosa_v'); await pg.fill('#kClave', 'secreta123'); await pg.click('#kListo'); await pg.waitForTimeout(300);
 ok(/ABCD-EFGH-IJKL/.test(await pg.textContent('dialog[open]')), 'al crearla enseña su código de recuperación');
 await pg.click('dialog[open] [data-cerrar]'); await pg.waitForTimeout(300);
-await pg.click('#aiPreguntar'); await pg.waitForSelector('.respuesta-ia');
+await pg.click('#aiPreguntar'); await pg.waitForSelector('.respuesta-ia'); await foto('17-ia');
 ok(/caldo de pollo/.test(await pg.textContent('.respuesta-ia')) && /NUNCA diagnosticas/.test(pedidosIA.at(-1).sistema), 'con cuenta, VITALIA AI contesta (y lleva sus reglas de seguridad)');
 
 console.log('NutriScan con foto');
 await pg.click('#barra a[data-tab="escanear"]'); await pg.waitForTimeout(400);
+ok(await pg.evaluate(() => { const i = document.querySelector('#cEjemplo img'); return i.complete && i.naturalWidth > 0; }) && await pg.locator('.tarjeta .ingredientes > span').count() === 6, 'la tarjeta de la foto enseña un plato de verdad con sus 6 ingredientes');
+await pg.click('#cVerEjemplo'); await pg.waitForSelector('dialog[open] [data-ok]');
+ok(/Tacos de elote con tocino/.test(await pg.textContent('dialog[open]')) && /Elote asado/.test(await pg.textContent('dialog[open]')) && /EJEMPLO/.test(await pg.textContent('dialog[open]')), '«Ver análisis» enseña el ejemplo con platillo, ingredientes y calorías, marcado como ejemplo');
+await pg.click('dialog[open] [data-cerrar]'); await pg.waitForTimeout(300);
+await foto('19-plato');
 const jpg = await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#c84'; x.fillRect(0, 0, 400, 300); return c.toDataURL('image/jpeg').split(',')[1]; });
 await pg.setInputFiles('#cFoto', { name: 'plato.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpg, 'base64') });
 await pg.waitForSelector('dialog[open] [data-ok]', { timeout: 8000 });
+await foto('18-nutriscan');
+ok(/Bistec de res/.test(await pg.textContent('dialog[open]')), 'la IA describe los ingredientes de cada platillo');
 ok(/Tacos de bistec/.test(await pg.textContent('dialog[open]')) && /no consumes: lacteos/.test(await pg.textContent('dialog[open]')), 'la foto regresa los platillos y marca la quesadilla por los lácteos');
 ok(pedidosIA.at(-1).imagenes?.[0]?.mime === 'image/jpeg', 'la foto va achicada en JPEG');
 await pg.locator('dialog[open] [data-i="1"]').uncheck(); await pg.click('dialog[open] [data-ok]'); await pg.waitForTimeout(300);
@@ -125,7 +137,12 @@ console.log('HealthMap');
 await ir('#mapa'); await pg.click('#hmBuscar');
 await pg.waitForSelector('.hm-lugar', { timeout: 8000 }); await pg.waitForTimeout(600);
 ok(await pg.locator('.hm-lugar').count() === 3 && /Farmacia Centro/.test(await pg.locator('.hm-lugar').first().textContent()), 'encuentra 3 lugares cerca, el más cercano primero');
-ok(await pg.locator('.leaflet-container').count() === 1 && await pg.locator('.leaflet-interactive').count() >= 3, 'y los pone en el mapa');
+ok(await pg.locator('.hm-lugar a[href*="waze.com/ul?ll="]').count() === 3 && /Hospital General/.test(await pg.textContent('#hmCercano')) && /waze\.com\/ul\?ll=20\.595/.test(await pg.getAttribute('#hmCercano a[href*="waze"]', 'href')), 'cada lugar trae su ruta en Maps y en Waze, y arriba la del hospital más cercano');
+ok(await pg.locator('.leaflet-container').count() === 1 && await pg.locator('.hm-pin').count() === 3 && await pg.locator('.hm-yo').count() === 1, 'y los pone en el mapa con su pin, y a ti con tu punto');
+ok(await pg.evaluate(() => { const t = document.querySelector('.leaflet-tile'); return !!t && getComputedStyle(t).position === 'absolute' && getComputedStyle(document.querySelector('.leaflet-pane')).position === 'absolute'; }), 'los cuadros del mapa ya llevan su estilo (sin él, en el iPhone sólo se veía el fondo)');
+await pg.locator('.hm-lugar .txt b', { hasText: 'Hospital General' }).click(); await pg.waitForTimeout(1200);
+ok(/Hospital General/.test(await pg.textContent('.leaflet-popup')) && await pg.locator('.leaflet-popup a[href*="waze"]').count() === 1, 'tocar un lugar de la lista lleva el mapa ahí y abre su ruta en Maps y Waze');
+await pg.click('.leaflet-popup-close-button').catch(() => {});
 await pg.click('[data-f="Hospital"]');
 ok(await pg.locator('.hm-lugar').count() === 1 && /dir\/\?api=1&destination=20\.595/.test(await pg.getAttribute('.hm-lugar a[href*="google"]', 'href')), 'filtra hospitales y da «Cómo llegar»');
 await foto('13-mapa');
@@ -135,6 +152,7 @@ await ir('#tienda');
 ok(/no consumes: lacteos/.test(await pg.textContent('[data-p="p4"]')) && /Promoción/.test(await pg.textContent('#tLista')), 'marca lo que no consume y las promociones como promoción');
 await pg.click('[data-mas="p6"]'); await pg.click('[data-mas="p6"]'); await pg.click('[data-mas="p12"]'); await pg.waitForTimeout(150);
 ok(/3 productos · \$325/.test(await pg.textContent('#tCarrito')), 'el carrito suma 3 productos: $325');
+await foto('16-tienda');
 await pg.click('#tCarrito'); await pg.waitForSelector('dialog[open] [data-pedir]');
 await pg.click('dialog[open] [data-pedir]');
 ok(/a dónde/.test(await pg.textContent('#cErr')), 'sin dirección no hace el pedido');
@@ -157,6 +175,7 @@ const vivos = Number((await pg.textContent('#pVivo')).replace(/\D/g, ''));
 ok(vivos >= 4, `el contador cuenta los pasos del sensor en vivo (${vivos})`);
 await pg.click('#pContar'); await pg.waitForTimeout(150);
 ok(Number((await pg.inputValue('#pPasos')) || 0) === vivos, 'al detenerlo los suma a los pasos de hoy');
+if(process.env.FOTOS){ await pg.evaluate(() => { const d = JSON.parse(localStorage.vitalia360), k = Object.keys(d.dias).sort().at(-1); Object.assign(d.dias[k], { agua: 6, pasos: 5400, minutos: 35, animo: 4 }); localStorage.vitalia360 = JSON.stringify(d); }); await pg.reload({ waitUntil: 'load' }); await ir('#inicio'); await pg.waitForTimeout(1500); await foto('09-inicio'); }
 
 console.log('Mi salud, consultas y Bluetooth');
 await ir('#salud'); await pg.click('#hBLE'); await pg.waitForTimeout(150);

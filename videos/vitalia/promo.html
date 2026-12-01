@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VITALIA 360 · promo</title>
+<!-- VIDEO PROMO de VITALIA 360, una composición para las dos versiones (Carlos, 1 dic: «un video para cada uno pero
+     EXCESIVAMENTE DINÁMICO, muchísimo movimiento»). La v1 se arma sin nada y la v2 con ?v=2:
+       node herramientas/video/armar.mjs videos/vitalia/promo.html salida-v1.mp4
+       QUERY=v=2 node herramientas/video/armar.mjs videos/vitalia/promo.html salida-v2.mp4
+     Las pantallas son CAPTURAS DE LA APP DE VERDAD, sacadas por sus pruebas:
+       FOTOS=… node vitalia/pruebas.mjs   ·   FOTOS=… node vitalia2/pruebas.mjs   (y pasadas a JPEG en capturas/)
+     La voz manda el reloj: cada escena empieza cuando empieza su frase (voz/duraciones.json). -->
+<style>
+  @font-face{ font-family:"Nunito"; src:url(../../vitalia/letra/nunito-latin-800-normal.woff2) format("woff2"); font-weight:800 900 }
+  @font-face{ font-family:"Inter"; src:url(../../vitalia/letra/inter.woff2) format("woff2"); font-weight:400 800 }
+  *{ box-sizing:border-box; margin:0; padding:0 }
+  html,body{ width:1080px; height:1920px; overflow:hidden; background:#06121A }
+  body{ font-family:"Nunito", sans-serif; color:#fff; -webkit-font-smoothing:antialiased }
+  #mundo{ position:absolute; inset:0; overflow:hidden }
+  #fondo{ position:absolute; inset:-200px; background:var(--fondo, linear-gradient(150deg,#21A386,#1A879A 55%,#2463C9)) }
+  .mancha{ position:absolute; width:900px; height:900px; border-radius:50%; filter:blur(90px); opacity:.3; mix-blend-mode:screen }
+  #rayas{ position:absolute; inset:-600px; background:repeating-linear-gradient(115deg, #ffffff10 0 40px, transparent 40px 120px) }
+  #rayos{ position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px; border-radius:50%;
+    background:repeating-conic-gradient(#ffffff22 0 6deg, transparent 6deg 18deg); opacity:0;
+    -webkit-mask:radial-gradient(circle, #000 10%, transparent 62%); mask:radial-gradient(circle, #000 10%, transparent 62%) }
+  #lineas{ position:absolute; inset:0 }
+  #lineas i{ position:absolute; height:6px; border-radius:3px; background:linear-gradient(90deg, transparent, #ffffffcc); opacity:0 }
+  #chispas i{ position:absolute; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 0 18px #fff }
+  #camara{ position:absolute; inset:0; transform-origin:50% 50% }
+  .escena{ position:absolute; inset:0; display:none; perspective:2200px }
+
+  /* el teléfono */
+  .tel{ position:absolute; left:50%; top:50%; width:572px; height:1196px; margin:-598px 0 0 -286px; border-radius:84px; padding:22px;
+    background:linear-gradient(145deg,#2a3138,#0b0f12 40%,#1b2228); box-shadow:0 70px 120px -30px #000b, inset 0 0 0 3px #ffffff22, inset 0 0 0 9px #000;
+    transform-style:preserve-3d }
+  .tel .pant{ position:relative; width:100%; height:100%; border-radius:64px; overflow:hidden; background:#F4F8F7 }
+  .tel .pant img{ position:absolute; left:0; top:0; width:100%; display:block }
+  .tel .pant img.b{ opacity:0 }
+  .tel .isla{ position:absolute; left:50%; top:40px; width:150px; height:42px; margin-left:-75px; border-radius:24px; background:#000; z-index:3 }
+  .tel .brillo{ position:absolute; inset:22px; border-radius:64px; pointer-events:none; z-index:2;
+    background:linear-gradient(120deg, #ffffff38 0%, transparent 30%, transparent 70%, #ffffff14 100%) }
+
+  /* letras que caen de golpe */
+  .palabras{ position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:4px; z-index:5; text-align:center }
+  .pal{ font-weight:900; font-size:150px; line-height:.92; letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap;
+    text-shadow:6px 0 0 #ff2d7a88, -6px 0 0 #18e0ff88, 0 0 30px #0009, 0 18px 40px #000a }
+  .pal.chica{ font-size:96px }
+  .pal.mini{ font-size:66px; letter-spacing:0 }
+  .pal .ac{ color:#B9FFE6 }
+  .chip{ position:absolute; z-index:6; padding:22px 34px; border-radius:40px; background:#fffffff2; color:#0E2A33; font-family:"Inter"; font-weight:800; font-size:42px;
+    box-shadow:0 26px 50px -16px #000a, inset 0 -5px 0 #0000001f; white-space:nowrap; display:flex; align-items:center; gap:16px }
+  .chip i{ width:22px; height:22px; border-radius:50%; background:var(--c, #2BA88A); box-shadow:0 0 0 7px color-mix(in srgb, var(--c, #2BA88A) 25%, transparent) }
+
+  /* túnel y muro de pantallas */
+  .carta{ position:absolute; left:50%; top:50%; width:330px; height:714px; margin:-357px 0 0 -165px; border-radius:44px; overflow:hidden;
+    background:#fff center top / cover no-repeat; box-shadow:0 30px 60px -20px #000c, 0 0 0 6px #0b0f12 }
+  #muro{ position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d }
+
+  /* el logo de VITALIA */
+  .logo{ position:absolute; left:50%; top:50%; width:520px; height:520px; margin:-360px 0 0 -260px; z-index:6 }
+  .logo .disco{ position:absolute; inset:-60px; border-radius:50%; background:radial-gradient(circle, #fff 0 55%, #ffffff00 70%) }
+  .logo svg{ position:relative; width:100%; height:100%; overflow:visible }
+  .nombre{ position:absolute; left:0; right:0; top:1200px; text-align:center; font-weight:900; font-size:138px; letter-spacing:-.02em; z-index:6;
+    text-shadow:0 20px 40px #0006; white-space:nowrap }
+  .nombre span{ display:inline-block }
+  .nombre .n3{ color:#B9FFE6 }
+  .lema{ position:absolute; left:0; right:0; top:1420px; text-align:center; font-family:"Inter"; font-weight:700; font-size:54px; z-index:6; opacity:.95 }
+  .velo{ position:absolute; left:50%; top:1080px; width:1500px; height:1500px; margin:-750px; border-radius:50%; z-index:5; background:radial-gradient(circle, #06303Bee 0 30%, #06303B00 66%) }
+  .onda{ position:absolute; left:50%; top:50%; width:200px; height:200px; margin:-100px; border-radius:50%; border:14px solid #fff; opacity:0; z-index:4 }
+
+  /* adornos de escena */
+  .radar{ position:absolute; left:50%; top:50%; width:600px; height:600px; margin:-300px; border-radius:50%; border:10px solid var(--c,#fff); opacity:0; z-index:1 }
+  .barrido{ position:absolute; left:22px; right:22px; height:160px; z-index:3; border-radius:12px;
+    background:linear-gradient(180deg, transparent, #31F5C177 70%, #B9FFE6 96%, transparent); mix-blend-mode:screen }
+  .estrella{ position:absolute; width:6px; height:6px; border-radius:50%; background:#fff }
+  #flash{ position:absolute; inset:0; background:#fff; opacity:0; z-index:20; pointer-events:none }
+  #rgb{ position:absolute; inset:0; z-index:19; pointer-events:none; opacity:0; mix-blend-mode:screen;
+    background:linear-gradient(90deg, #ff2d7a55, transparent 20%, transparent 80%, #18e0ff55) }
+  #grano{ position:absolute; inset:-100px; z-index:21; opacity:.07; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") }
+  #viñeta{ position:absolute; inset:0; z-index:18; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, #0008 100%) }
+</style>
+</head>
+<body>
+<div id="mundo">
+  <div id="fondo"><div class="mancha" id="m1"></div><div class="mancha" id="m2"></div><div class="mancha" id="m3"></div><div id="rayas"></div></div>
+  <div id="rayos"></div>
+  <div id="lineas"></div>
+  <div id="camara"></div>
+  <div id="chispas"></div>
+  <div id="viñeta"></div><div id="rgb"></div><div id="flash"></div><div id="grano"></div>
+</div>
+<script>window.listo = new Promise((r) => { window.__listo = r; });</script>
+<script type="module">
+const V2 = new URLSearchParams(location.search).get('v') === '2';
+const CARPETA = V2 ? '../vitalia2/' : './', CAP = (n) => (n.startsWith('v1:') ? './capturas/' + n.slice(3) : CARPETA + 'capturas/' + n) + '.jpg';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), p = (t, a, b) => cl((t - a) / (b - a));
+const oe = (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), ioc = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const ob = (x, s = 2.2) => { const c3 = s + 1; return 1 + c3 * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+const el = (tag, cls, padre, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; padre?.append(e); return e; };
+const $ = (s) => document.querySelector(s), vis = (e, si) => { e.style.display = si ? '' : 'none'; };
+const azar = (() => { let s = 91; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+
+/* ── los dos guiones ── */
+const G = {
+  marca: 'linear-gradient(150deg,#21A386,#1A879A 55%,#2463C9)',
+  agua: 'linear-gradient(150deg,#2F84E6,#1D4FB0)', sueno: 'linear-gradient(165deg,#2E2B78,#16143D 60%,#0E0C2A)',
+  animo: 'linear-gradient(150deg,#E0703F,#B3325F)', comida: 'linear-gradient(150deg,#3B944A,#1D6E57)',
+  meds: 'linear-gradient(150deg,#6B5CE3,#3F2FB0)', salud: 'linear-gradient(150deg,#D7436A,#9C1F4A)',
+  familia: 'linear-gradient(150deg,#1C8EAF,#145F82)', ai: 'linear-gradient(150deg,#C2410C,#7B2FC9)', fit: 'linear-gradient(160deg,#0F3B36,#06201D)',
+};
+const TODAS = V2 ? ['09-inicio', '10-menu', '18-nutriscan', '12-fit', '13-mapa', '16-tienda', '14-reporte', '11-comida', '17-ia', 'v1:08-sueno', 'v1:09-agua', 'v1:06-familia']
+  : ['02b-inicio', '09-agua', '03-medicamentos', '04-comida', '15-animo', '08-sueno', '06-familia', '05-salud', '07-modo-noche', '01-bienvenida'];
+const ESCENAS = V2 ? [
+  { voz: '01', tipo: 'logo', fondo: G.ai, sub: ['AHORA,', 'CON INTELIGENCIA'] },
+  { voz: '02', tipo: 'tel', fondo: G.ai, pantallas: [['10-menu', 0, 1500], ['17-ia', 0, 2400]], cambio: .5, giro: 1,
+    palabras: [[0, 'TU MENÚ'], [.12, 'A TU MEDIDA', 'chica'], [.55, 'TU SÚPER'], [.68, 'CON PRECIO', 'chica']], arriba: true,
+    chips: [[.2, '2,000 kcal al día', -1, 380, '#C2410C'], [.38, '5 tiempos', 1, 980, '#7B2FC9'], [.75, 'Total de la semana', -1, 1350, '#2BA88A']] },
+  { voz: '03', tipo: 'tel', fondo: G.comida, pantallas: [['18-nutriscan', 0, 0]], escaner: true,
+    palabras: [[0, 'TÓMALE'], [.15, 'FOTO']], arriba: true,
+    chips: [[.45, 'Tacos · 480 kcal', 1, 900, '#3B944A'], [.6, 'Quesadilla · 230 kcal', -1, 1100, '#C2410C']] },
+  { voz: '04', tipo: 'tel', fondo: G.fit, pantallas: [['12-fit', 0, 0]], giro: 2, palabras: [[0, 'RUTINAS'], [.3, 'EN CASA', 'chica']], arriba: true,
+    chips: [[.4, '39 s', 1, 1000, '#31F5C1']] },
+  { voz: '05', tipo: 'tel', fondo: G.salud, pantallas: [['13-mapa', 0, 500]], radar: '#ffffff', palabras: [[0, 'CERCA'], [.2, 'DE TI', 'chica']], arriba: true,
+    chips: [[.3, 'Farmacia Centro', -1, 900, '#D7436A'], [.5, 'Hospital General', 1, 1150, '#9C1F4A']] },
+  { voz: '06', tipo: 'tel', fondo: G.familia, pantallas: [['16-tienda', 0, 1600], ['14-reporte', 0, 0]], cambio: .5, giro: 1,
+    palabras: [[0, 'TU TIENDA'], [.5, 'TU REPORTE'], [.62, 'PARA TU MÉDICO', 'mini']], arriba: true,
+    chips: [[.22, '3 productos · $325', 1, 1150, '#1C8EAF'], [.72, 'Imprimir o PDF', -1, 1250, '#2BA88A']] },
+  { voz: '07', tipo: 'cierre', fondo: G.marca, lema: 'Todo. En un solo lugar.' },
+] : [
+  { voz: '01', tipo: 'gancho', fondo: G.marca, palabras: [[0, 'TU SALUD.'], [.38, 'TODA.'], [.6, 'EN UN SOLO', 'chica'], [.75, 'LUGAR.', 'chica']] },
+  { voz: '02', tipo: 'logo', fondo: G.marca },
+  { voz: '03', tipo: 'montaje', items: [['09-agua', 'AGUA', G.agua, 0], ['03-medicamentos', 'MEDICINAS', G.meds, 0], ['04-comida', 'COMIDA', G.comida, 500], ['15-animo', 'ÁNIMO', G.animo, 0]] },
+  { voz: '04', tipo: 'tel', fondo: G.sueno, noche: true, pantallas: [['07-modo-noche', 0, 0], ['08-sueno', 250, 1150]], cambio: .38, giro: 1,
+    palabras: [[0, 'ESCUCHA'], [.12, 'TU NOCHE', 'chica']], arriba: true,
+    chips: [[.42, 'Ronquidos', -1, 760, '#9B8CFF'], [.55, 'Movimiento', 1, 980, '#5FD9B5'], [.72, '7 h 18 min', -1, 1240, '#FFB547']] },
+  { voz: '05', tipo: 'tel', fondo: G.familia, pantallas: [['06-familia', 0, 0]], radar: '#ffffff', palabras: [[0, 'TU FAMILIA'], [.55, 'CON UN TOQUE', 'chica']], arriba: true,
+    chips: [[.4, 'Ubicación enviada', 1, 1150, '#2BA88A']] },
+  { voz: '06', tipo: 'cierre', fondo: G.marca, lema: 'Tu salud, conectada.' },
+];
+
+/* la voz manda el reloj */
+const DURA = await (await fetch(CARPETA + 'voz/duraciones.json')).json();
+let reloj = .7; for(const e of ESCENAS){ e.ini = reloj; e.dv = DURA[e.voz]; reloj += e.dv + .3; }
+ESCENAS.forEach((e, k) => { e.fin = ESCENAS[k + 1]?.ini ?? Infinity; });
+ESCENAS[0].ini = 0;
+const ULT = ESCENAS.at(-1), DUR = ULT.ini + ULT.dv + 2.4;
+const voz0 = (e) => e === ESCENAS[0] ? .7 : e.ini;      /* la primera arranca en 0 en pantalla pero su voz a los .7 s */
+
+/* ── el logo de VITALIA, en línea (cada copia con sus propios ids) ── */
+const SVG = await (await fetch('../../vitalia/logo.svg')).text();
+const logoEn = (padre, k) => { const d = el('div', 'logo', padre, `<div class="disco"></div>${SVG.replaceAll('vl-', 'k' + k + 'vl-')}`);
+  const s = d.querySelector('svg'), q = (c) => s.querySelector('.k' + k + c);
+  const aro = q('vl-aro'), pulso = q('vl-pulso'); [aro, pulso].forEach((x) => { const L = x.getTotalLength(); x.style.strokeDasharray = L; x.dataset.l = L; });
+  return { d, aro, pulso, hi: q('vl-hoja-i'), hd: q('vl-hoja-d'), vena: q('vl-vena'), punto: q('vl-punto') }; };
+const pintaLogo = (L, u) => {                   /* u = segundos desde que empieza a dibujarse */
+  const qa = ioc(p(u, 0, .55)); L.aro.style.strokeDashoffset = L.aro.dataset.l * (1 - qa);
+  const h1 = ob(p(u, .15, .55)), h2 = ob(p(u, .25, .65));
+  L.hi.style.transform = `scale(${h1}) rotate(${(1 - h1) * -30}deg)`; L.hd.style.transform = `scale(${h2}) rotate(${(1 - h2) * 30}deg)`;
+  [L.hi, L.hd].forEach((x) => { x.style.transformOrigin = '100px 160px'; x.style.transformBox = 'view-box'; });
+  L.vena.style.opacity = p(u, .5, .7);
+  const qp = oe(p(u, .45, .9)); L.pulso.style.strokeDashoffset = L.pulso.dataset.l * (1 - qp);
+  const pp = ob(p(u, .6, .85), 4); L.punto.style.transform = `scale(${pp})`; L.punto.style.transformOrigin = '179.4px 72.7px'; L.punto.style.transformBox = 'view-box';
+  /* vive: late con el pulso y respira */
+  const late = Math.pow(Math.max(0, Math.sin(u * 5.2)), 12) * .06 * p(u, 1, 1.3);
+  L.d.style.transform = `scale(${1 + late + Math.sin(u * 2.1) * .015}) rotate(${Math.sin(u * 1.3) * 2}deg)`;
+  L.d.querySelector('.disco').style.transform = `scale(${oe(p(u, -.05, .35))})`;
+};
+const nombreEn = (padre) => el('div', 'nombre', padre, [...'VITALIA'].map((c) => `<span>${c}</span>`).join('') + '<span>&nbsp;</span><span class="n3">360</span>');
+const pintaNombre = (N, u) => [...N.children].forEach((s, k) => { const q = ob(p(u, k * .05, k * .05 + .4), 3);
+  s.style.opacity = cl(q * 3); s.style.transform = `translateY(${(1 - q) * -260}px) rotate(${(1 - q) * (k % 2 ? 25 : -25)}deg) scale(${.4 + .6 * q})`;
+  if(u > 1) s.style.transform += ` translateY(${Math.sin(u * 4 + k * .7) * 8}px)`; });
+
+/* ── el teléfono ── */
+const telEn = (padre) => { const t = el('div', 'tel', padre, '<div class="pant"><img class="a"><img class="b"></div><div class="isla"></div><div class="brillo"></div>');
+  return { t, a: t.querySelector('img.a'), b: t.querySelector('img.b'), pant: t.querySelector('.pant') }; };
+const ESC = 528 / 780;                                   /* px de la captura → px en la pantalla del teléfono */
+const ponSrc = async (img, n) => { if(img.dataset.n === n) return; img.dataset.n = n; img.src = CAP(n); try{ await img.decode(); }catch{} };
+const desliza = (img, y) => { img.style.transform = `translateY(${-y * ESC}px)`; };
+
+/* palabras que caen de golpe: devuelve el «golpe» de esta pantalla para sacudir la cámara */
+const palabrasEn = (padre, lista, arriba) => { const c = el('div', 'palabras', padre); c.style.top = arriba ? '120px' : '';
+  if(!arriba) { c.style.top = '50%'; c.style.transform = 'translateY(-50%)'; }
+  return lista.map(([f, txt, tam]) => ({ f, e: el('div', 'pal' + (tam ? ' ' + tam : ''), c, txt) })); };
+const pintaPalabras = (P, u, L, sale) => { let golpe = 0;
+  P.forEach(({ f, e }, k) => { const a = f * L, q = p(u, a, a + .28); golpe = Math.max(golpe, Math.max(0, 1 - (u - a) / .25) * (u >= a ? 1 : 0));
+    const b = ob(q, 1.6), s = ioc(sale);
+    e.style.opacity = (u >= a ? 1 : 0) * (1 - s);
+    e.style.transform = `scale(${2.8 - 1.8 * b}) rotate(${(1 - b) * (k % 2 ? 9 : -9)}deg) translateX(${s * (k % 2 ? 1400 : -1400)}px)`;
+    e.style.filter = `blur(${(1 - oe(q)) * 18}px)`; });
+  return golpe; };
+const chipsEn = (padre, lista) => lista.map(([f, txt, lado, y, c]) => { const e = el('div', 'chip', padre, `<i></i>${txt}`); e.style.setProperty('--c', c); e.style.top = y + 'px';
+  e.style[lado < 0 ? 'left' : 'right'] = '40px'; return { f, e, lado }; });
+const pintaChips = (C, u, L, sale) => C.forEach(({ f, e, lado }, k) => { const a = f * L, q = ob(p(u, a, a + .45), 2.6), s = ioc(sale);
+  e.style.opacity = cl(q * 2) * (1 - s);
+  e.style.transform = `translateX(${(1 - q) * lado * 700 + s * lado * 900}px) rotate(${(1 - q) * lado * 14 + Math.sin(u * 3 + k) * 2}deg) translateY(${Math.sin(u * 2.4 + k * 2) * 14}px) scale(${.6 + .4 * cl(q)})`; });
+
+/* ── arma las escenas ── */
+const cam = $('#camara');
+for(const [k, E] of ESCENAS.entries()){
+  E.el = el('div', 'escena', cam);
+  if(E.tipo === 'gancho'){
+    E.cartas = Array.from({ length: 14 }, (_, i) => { const c = el('div', 'carta', E.el); c.style.backgroundImage = `url(${CAP(TODAS[i % TODAS.length])})`;
+      return { c, ang: i * 2.4, r: 560 + (i % 3) * 140, z0: i / 14 }; });
+    E.P = palabrasEn(E.el, E.palabras, false);
+  }
+  if(E.tipo === 'logo'){
+    E.ondas = [0, 1, 2].map(() => el('div', 'onda', E.el));
+    E.L = logoEn(E.el, k); E.N = nombreEn(E.el);
+    if(E.sub) E.P = palabrasEn(E.el, [[.38, E.sub[0], 'mini'], [.55, E.sub[1], 'chica']], false), E.P.forEach(({ e }) => { e.parentElement.style.top = '1440px'; e.parentElement.style.transform = ''; });
+  }
+  if(E.tipo === 'montaje'){
+    E.T = telEn(E.el); E.T.t.style.marginTop = '-720px';
+    E.P = E.items.map(([, txt]) => { const w = el('div', 'palabras', E.el); w.style.top = '1520px'; return el('div', 'pal', w, txt); });
+  }
+  if(E.tipo === 'tel'){
+    if(E.radar) E.radares = [0, 1, 2, 3].map(() => { const r = el('div', 'radar', E.el); r.style.setProperty('--c', E.radar); r.style.top = '1130px'; return r; });
+    if(E.noche) E.estrellas = Array.from({ length: 60 }, () => { const s = el('div', 'estrella', E.el); s.style.left = azar() * 1080 + 'px'; s.style.top = azar() * 1920 + 'px'; s.dataset.f = azar() * 6; return s; });
+    E.T = telEn(E.el); E.T.t.style.marginTop = '-420px';
+    if(E.escaner) E.bar = el('div', 'barrido', E.T.t);
+    E.P = palabrasEn(E.el, E.palabras, true); E.C = chipsEn(E.el, E.chips || []);
+  }
+  if(E.tipo === 'cierre'){
+    E.muro = el('div', '', E.el); E.muro.id = 'muro';
+    E.cartas = [];
+    for(let col = 0; col < 7; col++) for(let fila = 0; fila < 7; fila++){ const c = el('div', 'carta', E.muro); c.style.backgroundImage = `url(${CAP(TODAS[(col * 3 + fila * 5) % TODAS.length])})`; E.cartas.push({ c, col, fila }); }
+    E.velo = el('div', 'velo', E.el);
+    E.ondas = [0, 1, 2].map(() => el('div', 'onda', E.el));
+    E.L = logoEn(E.el, k); E.N = nombreEn(E.el); E.lemaEl = el('div', 'lema', E.el, E.lema);
+  }
+}
+/* manchas, rayas y chispas de fondo */
+const LIN = Array.from({ length: 26 }, () => { const i = el('i', '', $('#lineas')); return { i, y: azar() * 1920, v: 1800 + azar() * 2600, w: 200 + azar() * 500, f: azar() }; });
+const CHI = Array.from({ length: 40 }, () => ({ i: el('i', '', $('#chispas')), x: azar() * 1080, y: azar() * 1920, v: 60 + azar() * 160, f: azar() * 7, s: .4 + azar() }));
+['#m1', '#m2', '#m3'].forEach((s, k) => { $(s).style.background = ['#7CFFD8', '#5AA8FF', '#FF8FD1'][k]; });
+
+/* los cortes: cada inicio de escena es un golpe (sacudida, destello y latigazo) */
+const CORTES = ESCENAS.slice(1).map((e) => e.ini);
+/* lo que sale se va a la izquierda acelerando; lo que entra llega desde la derecha frenando */
+const latigo = (t) => { for(const c of CORTES){ const d = t - c; if(d > -.22 && d < .22){ const q = 1 - Math.abs(d) / .22; return { x: (d < 0 ? -1 : 1) * Math.pow(q, 2) * 1500, bl: q * 26 }; } } return { x: 0, bl: 0 }; };
+
+window.pintar = async (t) => {
+  let golpe = 0, fondo = ESCENAS[0].fondo; $('#rayos').style.opacity = 0;
+  for(const E of ESCENAS){
+    const en = t >= E.ini && t < E.fin; E.el.style.display = en ? 'block' : 'none'; if(!en) continue;
+    const u = t - voz0(E), L = E.dv, sale = p(t, E.fin - .2, E.fin + .15);
+    if(t >= E.ini - .05) fondo = E.fondo || fondo;
+
+    if(E.tipo === 'gancho'){
+      E.cartas.forEach(({ c, ang, r, z0 }, i) => { const z = ((z0 + t * .55) % 1); const Z = -3800 + z * 4600, a = ang + t * .9;
+        c.style.transform = `translate3d(${Math.cos(a) * r}px, ${Math.sin(a) * r * 1.3}px, ${Z}px) rotateY(${Math.sin(a) * 40}deg) rotateZ(${Math.cos(a) * 12}deg)`;
+        c.style.opacity = cl(z * 4) * cl((1 - z) * 6) * .75; });
+      golpe = Math.max(golpe, pintaPalabras(E.P, u, L, sale));
+    }
+    if(E.tipo === 'logo' || E.tipo === 'cierre'){
+      const u0 = t - E.ini;
+      if(E.tipo === 'cierre'){
+        const q = oe(p(u0, 0, 1.2));
+        E.muro.style.transform = `translateZ(${-900 + q * 300}px) rotateX(${52 - q * 10}deg) rotateZ(${-28 + Math.sin(t * .4) * 4}deg)`;
+        E.cartas.forEach(({ c, col, fila }) => { const dir = col % 2 ? 1 : -1, y = ((fila * 780 + dir * u0 * 520) % (7 * 780) + 7 * 780) % (7 * 780) - 3.5 * 780;
+          c.style.transform = `translate3d(${(col - 3) * 400}px, ${y}px, ${Math.sin(u0 * 2 + col + fila) * 60}px)`; c.style.opacity = .55 + .45 * oe(p(u0, (col + fila) * .04, (col + fila) * .04 + .5)); });
+      }
+      const ul = E.tipo === 'cierre' ? u0 - .5 : u0 + .05;
+      if(E.velo) E.velo.style.opacity = oe(p(ul, -.2, .4));
+      pintaLogo(E.L, ul); pintaNombre(E.N, ul - .35);
+      const sl = ob(p(ul, 0, .5), 3); E.L.d.style.transform += ` scale(${.2 + .8 * sl})`; E.L.d.style.opacity = cl(sl * 3) * (1 - ioc(sale));
+      E.N.style.opacity = 1 - ioc(sale);
+      E.ondas.forEach((o, k) => { const q = p(ul, .3 + k * .12, 1.3 + k * .12); o.style.opacity = (q > 0 && q < 1) ? (1 - q) * .8 : 0; o.style.transform = `scale(${1 + q * 9})`; o.style.marginTop = '-200px'; });
+      golpe = Math.max(golpe, Math.max(0, 1 - Math.abs(ul - .35) / .25));
+      if(E.P) golpe = Math.max(golpe, pintaPalabras(E.P, u, L, sale));
+      if(E.lemaEl){ const q = oe(p(ul, 1.1, 1.6)); E.lemaEl.style.opacity = q * (1 - p(t, DUR - .5, DUR)); E.lemaEl.style.transform = `translateY(${(1 - q) * 60}px)`; E.el.style.opacity = 1 - p(t, DUR - .45, DUR); }
+      $('#rayos').style.opacity = .8 * oe(p(ul, .2, .6)) * (1 - ioc(sale));
+      $('#rayos').style.transform = `rotate(${t * 40}deg) scale(${1 + Math.sin(t * 3) * .05})`;
+    }
+    if(E.tipo === 'montaje'){
+      const n = E.items.length, paso = L / n, i = cl(Math.floor(u / paso), 0, n - 1), uu = u - i * paso;
+      const [cap, , g, baja] = E.items[i]; await ponSrc(E.T.a, cap);
+      desliza(E.T.a, baja * oe(p(uu, .2, paso)));
+      fondo = g;
+      /* latigazo de giro entre pantalla y pantalla */
+      const g1 = i > 0 ? 1 - oe(p(uu, 0, .32)) : 0, entra = ob(p(u, -.2, .35));
+      E.T.t.style.transform = `translateY(${(1 - entra) * 1400}px) rotateY(${g1 * (i % 2 ? 180 : -180) + Math.sin(t * 2.2) * 9}deg) rotateZ(${Math.sin(t * 1.7) * 3 + (i % 2 ? 4 : -4) * g1}deg) scale(${.95 + .08 * Math.pow(Math.max(0, 1 - uu / .3), 2)}) translateX(${ioc(sale) * -1400}px)`;
+      E.P.forEach((e, k) => { const en = k === i; e.style.display = en ? '' : 'none'; if(!en) return; const q = ob(p(uu, 0, .25), 1.6);
+        e.style.transform = `scale(${2.6 - 1.6 * q}) rotate(${(1 - q) * (k % 2 ? 8 : -8)}deg)`; e.style.filter = `blur(${(1 - oe(p(uu, 0, .25))) * 16}px)`; e.style.opacity = 1 - ioc(sale); });
+      golpe = Math.max(golpe, Math.max(0, 1 - uu / .22));
+    }
+    if(E.tipo === 'tel'){
+      const P = E.pantallas, cb = (E.cambio ?? 2) * L, dos = P.length > 1 && u >= cb, cur = P[dos ? 1 : 0];
+      const ua = dos ? u - cb : u, tramo = dos ? L - cb + .5 : (P.length > 1 ? cb : L + .5);
+      await ponSrc(E.T.a, cur[0]);
+      desliza(E.T.a, cur[1] + (cur[2] - cur[1]) * ioc(p(ua, .15, tramo)));
+      const entra = ob(p(t, E.ini - .1, E.ini + .45), 1.4), gz = dos ? 1 - oe(p(ua, 0, .4)) : 0;
+      const ry = Math.sin(t * 1.6) * 14 + gz * 360 * (E.giro || 1), rx = 8 + Math.sin(t * 1.1) * 6;
+      E.T.t.style.transform = `translateY(${(1 - entra) * 1500}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${Math.sin(t * .9) * 3 + (1 - entra) * 20}deg) scale(${1.1 + .07 * Math.max(0, 1 - ua / .3)}) translateX(${ioc(sale) * 1500}px)`;
+      golpe = Math.max(golpe, pintaPalabras(E.P, u, L, sale)); pintaChips(E.C, u, L, sale);
+      if(dos) golpe = Math.max(golpe, Math.max(0, 1 - ua / .2));
+      if(E.radares) E.radares.forEach((r, k) => { const q = ((u * .7 + k / 4) % 1); r.style.opacity = (1 - q) * .55 * (1 - sale); r.style.transform = `scale(${.3 + q * 2.6})`; });
+      if(E.estrellas) E.estrellas.forEach((s) => { s.style.opacity = (.3 + .7 * Math.abs(Math.sin(t * 2 + +s.dataset.f))) * (1 - sale); s.style.transform = `translateY(${-t * 30 * (1 + (+s.dataset.f % 1))}px)`; });
+      if(E.bar){ const q = (u * .9) % 1; E.bar.style.top = (140 + q * 520) + 'px'; E.bar.style.opacity = u > .1 ? 1 : 0; }
+    }
+  }
+  /* fondo: color de la escena, manchas que nadan, rayas que corren */
+  $('#fondo').style.setProperty('--fondo', fondo);
+  [['#m1', 1, .7], ['#m2', -1, .9], ['#m3', 1, 1.3]].forEach(([s, d, v], k) => { $(s).style.transform = `translate(${300 + Math.sin(t * v + k) * 420 * d}px, ${400 + k * 500 + Math.cos(t * v * .8 + k) * 380}px)`; });
+  $('#rayas').style.transform = `translateX(${(t * 260) % 340}px)`;
+  const vel = 1 + golpe * 2;
+  LIN.forEach((l) => { const x = ((l.f * 3000 + t * l.v) % 3000) - 900; l.i.style.left = x + 'px'; l.i.style.top = l.y + 'px'; l.i.style.width = l.w * vel + 'px'; l.i.style.opacity = .22 + golpe * .5; });
+  CHI.forEach((c) => { const y = ((c.y - t * c.v) % 1920 + 1920) % 1920; c.i.style.transform = `translate(${c.x + Math.sin(t * 1.5 + c.f) * 40}px, ${y}px) scale(${c.s})`; c.i.style.opacity = .25 + .35 * Math.abs(Math.sin(t * 2 + c.f)); });
+
+  /* cámara: latigazo entre escenas, sacudida en cada golpe, zoom que respira */
+  const { x, bl } = latigo(t);
+  const sx = Math.sin(t * 71) * 18 * golpe, sy = Math.cos(t * 63) * 18 * golpe;
+  cam.style.transform = `translate(${x + sx}px, ${sy}px) scale(${1 + golpe * .06 + Math.sin(t * 1.4) * .01}) rotate(${Math.sin(t * 53) * golpe * 1.2}deg)`;
+  cam.style.filter = bl > .5 ? `blur(${bl}px)` : 'none';
+  const fl = CORTES.map((c) => Math.max(0, 1 - Math.abs(t - c) / .07)).reduce((a, b) => Math.max(a, b), 0);
+  $('#flash').style.opacity = fl * .55 + Math.max(0, 1 - t / .25) * .9;
+  $('#rgb').style.opacity = golpe * .9;
+  $('#grano').style.transform = `translate(${(Math.floor(t * 24) * 37) % 100 - 50}px, ${(Math.floor(t * 24) * 53) % 100 - 50}px)`;
+};
+
+/* ── el sonido: voz, latigazos y golpes ── */
+const FX = '../../herramientas/video/efectos/';
+const sonidos = ESCENAS.map((e) => [CARPETA + 'voz/' + e.voz + '.mp3', voz0(e), 1, 'voz']);
+for(const c of CORTES) sonidos.push([FX + 'whoosh.wav', c - .25, .9], [FX + 'golpe.wav', c, .45]);
+for(const E of ESCENAS){
+  const a = voz0(E);
+  if(E.palabras) E.palabras.forEach(([f]) => sonidos.push([FX + 'golpe.wav', a + f * E.dv, .3]));
+  if(E.chips) E.chips.forEach(([f]) => sonidos.push([FX + 'toque.wav', a + f * E.dv, .5]));
+  if(E.tipo === 'montaje') E.items.forEach((_, k) => k && sonidos.push([FX + 'whoosh.wav', a + k * E.dv / E.items.length - .1, .55]));
+  if(E.tipo === 'logo' || E.tipo === 'cierre'){ const ul = E.tipo === 'cierre' ? E.ini + .5 : E.ini - .05; sonidos.push([FX + 'subida.wav', ul - .5, .35], [FX + 'golpe.wav', ul + .35, .85], [FX + 'ding.wav', ul + .9, .5]); }
+}
+sonidos.push([FX + 'timbre.wav', DUR - 1.4, .45]);
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: DUR, musica: { archivo: '/tmp/claude-0/musica/Getting_it_Done.mp3', desde: 0, vol: .55, entrada: .05, fin: 2.2 }, sonidos };
+
+await document.fonts.load('900 100px Nunito'); await document.fonts.load('800 40px Inter'); await document.fonts.ready;
+await Promise.all([...new Set(TODAS.concat(ESCENAS.flatMap((e) => (e.pantallas || []).map((x) => x[0]).concat((e.items || []).map((x) => x[0])))))].map((n) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = CAP(n); })));
+await window.pintar(0);
+window.__listo();
+</script>
+</body>
+</html>

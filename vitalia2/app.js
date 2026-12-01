@@ -14,6 +14,7 @@
    Los datos se guardan SÓLO en este teléfono (localStorage): la demo no manda datos de salud a ningún servidor.
    Cero parpadeo: tocar algo cambia sólo lo que cambió; cada pantalla se arma una vez al entrar. */
 import { ICONOS } from './iconos.js';
+import { nuevaGrabadora, reloj, rutaHospital } from './emergencia.js';
 import { ALIMENTOS } from './alimentos.js';
 import { Oido, estimarEtapas, calidad, nocheDeEjemplo, reclasificar, ETAPAS, ORDEN_ETAPAS } from './sueno.js';
 import { pFit, pMapa, pTienda, pConsultas, icsMedicinas, bajarICS, podometro, conectarBLE } from './mas.js';
@@ -573,13 +574,22 @@ function avisosDe(nombre){
   return [...new Set(r)];
 }
 /* referencia diaria aproximada para las barras (adulto, 2,000 kcal) */
+/* el plato de ejemplo de NutriScan (foto CC0 en fotos/, ver fotos/CREDITOS.md): lo que la IA contestaría, ya escrito */
+const EJEMPLO_PLATO = { nota: 'Un plato con verdura y proteína; la crema y el tocino suben la grasa, con medida van bien.', platillos: [
+  { nombre: 'Tacos de elote con tocino', porcion: '2 piezas', ingredientes: ['Tortilla de maíz', 'Elote asado', 'Tocino', 'Crema', 'Cebolla', 'Cilantro'], kcal: 420, carb: 46, prot: 14, grasa: 20, fibra: 6, azucar: 5 }] };
 const MACROS = [['carb', 'Carbohidratos', 275, '#F2A65A'], ['prot', 'Proteína', 50, '#2463C9'], ['grasa', 'Grasa', 70, '#2BA88A'], ['fibra', 'Fibra', 25, '#7CC576'], ['azucar', 'Azúcares', 50, '#D7436A']];
 function pComida(v){
   const R = 54, C = 2 * Math.PI * R;
   v.innerHTML = `${cabHero({ g: 'comida', eti: 'NutriScan', titulo: 'Comida', icono: 'salad', grande: `<span id="cGrande">0</span><small>kcal hoy</small>`, sub: 'Lo que comes hoy, con sus nutrientes' })}
     <section class="tarjeta"><div class="t-cab"><span class="ico verde">${ico('camera')}</span><h2>Foto de tu plato</h2></div>
-      <p class="tenue">Toma una foto y VITALIA calcula calorías y nutrientes aproximados.</p>
-      <label class="bt prim ancho" style="margin-top:12px">${ico('camera')}<span>Tomar foto</span><input type="file" id="cFoto" accept="image/*" capture="environment" class="oculto"></label></section>
+      <p class="tenue">Tómale foto a tu comida: VITALIA ve cada platillo, sus ingredientes y sus calorías aproximadas.</p>
+      <figure class="ej-plato" id="cEjemplo"><img src="fotos/plato-ejemplo.jpg" alt="Ejemplo: dos tacos de elote con tocino" width="900" height="600">
+        <span class="ej-eti">EJEMPLO</span><span class="ej-barrido" aria-hidden="true"></span>
+        <figcaption><b>${EJEMPLO_PLATO.platillos[0].nombre}</b><span>${EJEMPLO_PLATO.platillos[0].porcion} · ${EJEMPLO_PLATO.platillos[0].kcal} kcal aprox.</span></figcaption></figure>
+      <p class="fuerte chico" style="margin:12px 0 6px">Ingredientes que ve</p>
+      <div class="ingredientes">${EJEMPLO_PLATO.platillos[0].ingredientes.map((x, i) => `<span style="--i:${i}">${x}</span>`).join('')}</div>
+      <label class="bt prim ancho" style="margin-top:14px">${ico('camera')}<span>Tomar foto</span><input type="file" id="cFoto" accept="image/*" capture="environment" class="oculto"></label>
+      <button class="bt ancho" id="cVerEjemplo" style="margin-top:10px">${ico('sparkle')}Ver análisis</button></section>
     <section class="tarjeta"><h2>Hoy llevas</h2><div id="cTot"><div class="dona"><div class="graf"><svg viewBox="0 0 136 136" aria-hidden="true"><circle cx="68" cy="68" r="${R}" fill="none" stroke="#EEF4F2" stroke-width="14"/>
         ${['carb', 'prot', 'grasa'].map((k, i) => `<circle data-arco="${k}" cx="68" cy="68" r="${R}" fill="none" stroke="${MACROS[i][3]}" stroke-width="14" stroke-dasharray="0 ${C.toFixed(1)}" stroke-dashoffset="0"/>`).join('')}</svg>
         <div class="c"><b class="num" id="cKcal">0</b><small>kcal</small></div></div>
@@ -638,12 +648,23 @@ function pComida(v){
     let url; try{ url = await achicar(f); }catch(x){ brindis(x.message); return; }
     const d = hoja(`<h2>Tu plato</h2><img class="plato-foto" src="${url}" alt="Foto de tu comida"><div id="pfRes" class="pf-cargando"><span class="giro"></span>VITALIA está viendo tu plato…</div>`);
     try{
-      const r = await leerPlato(url), res = $('#pfRes', d);
+      const r = await leerPlato(url);
+      resultadoPlato(d, r);
+    }catch(x){ const res = $('#pfRes', d); if(res){ res.className = ''; res.innerHTML = `<div class="aviso vino">${ico('info')}<span>${esc(x.message)}</span></div>${x.cuenta ? '<button class="bt prim ancho" data-cuenta>Entrar o crear cuenta</button>' : ''}`;
+      $('[data-cuenta]', d)?.addEventListener('click', () => { d.close(); setTimeout(() => hojaCuenta(H()), 240); }); } }
+  });
+  /* el ejemplo: la foto de un plato de verdad con su análisis ya hecho, para ver cómo funciona sin cuenta */
+  $('#cVerEjemplo', v).addEventListener('click', () => {
+    const d = hoja(`<h2>Tu plato <span class="ejemplo">EJEMPLO</span></h2><img class="plato-foto" src="fotos/plato-ejemplo.jpg" alt="Dos tacos de elote con tocino"><div id="pfRes"></div>`);
+    resultadoPlato(d, EJEMPLO_PLATO);
+  });
+  function resultadoPlato(d, r){
+      const res = $('#pfRes', d);
       if(!res) return;
       res.className = '';
       if(!r.platillos.length){ res.innerHTML = `<p>${esc(r.nota || 'No alcanzo a ver comida en la foto.')}</p><button class="bt ancho" data-cerrar style="margin-top:12px">Cerrar</button>`; $('[data-cerrar]', d).addEventListener('click', () => d.close()); return; }
       res.innerHTML = `${r.nota ? `<p class="tenue chico" style="margin-bottom:8px">${esc(r.nota)}</p>` : ''}<ul class="lista">${r.platillos.map((p, i) => { const av = avisosDe(p.nombre);
-        return `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><input type="checkbox" data-i="${i}" checked style="width:24px;height:24px;flex:none"><span class="txt"><b>${esc(p.nombre)}</b><small>${esc(p.porcion)} · ${n0.format(p.kcal)} kcal${av.length ? ` · <span style="color:var(--vino);font-weight:700">no consumes: ${esc(av.join(', '))}</span>` : ''}</small></span></label></li>`; }).join('')}</ul>
+        return `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><input type="checkbox" data-i="${i}" checked style="width:24px;height:24px;flex:none"><span class="txt"><b>${esc(p.nombre)}</b><small>${esc(p.porcion)} · ${n0.format(p.kcal)} kcal${av.length ? ` · <span style="color:var(--vino);font-weight:700">no consumes: ${esc(av.join(', '))}</span>` : ''}</small>${p.ingredientes?.length ? `<span class="ingredientes chicos">${p.ingredientes.map((x) => `<span>${esc(x)}</span>`).join('')}</span>` : ''}<small>${['carb', 'prot', 'grasa'].map((k, j) => `${['Carb.', 'Prot.', 'Grasa'][j]} ${n0.format(p[k] || 0)} g`).join(' · ')}</small></span></label></li>`; }).join('')}</ul>
         <p class="fuerte" style="margin:14px 0 6px">¿En qué comida?</p><div class="opciones" id="pfT">${TIEMPOS.map((t) => `<button class="op" aria-pressed="${t === tiempoDeAhora()}" data-t="${t}">${t}</button>`).join('')}</div>
         <p class="chico tenue" style="margin-top:10px">Estimado por foto: puede variar con la porción y la preparación.</p>
         <div class="fila" style="margin-top:14px"><button class="bt" data-cerrar>Cancelar</button><button class="bt prim" data-ok>Agregar</button></div>`;
@@ -656,9 +677,7 @@ function pComida(v){
         for(const p of elegidos) dia().comidas.push({ id: nuevoId(), nombre: p.nombre, cantidad: p.porcion, tiempo: t, kcal: p.kcal, carb: p.carb, prot: p.prot, grasa: p.grasa, fibra: p.fibra, azucar: p.azucar, foto: true });
         guardar(); pinta(); d.close(); brindis(elegidos.length ? `${elegidos.length} ${elegidos.length === 1 ? 'alimento agregado' : 'alimentos agregados'}` : 'No elegiste nada');
       });
-    }catch(x){ const res = $('#pfRes', d); if(res){ res.className = ''; res.innerHTML = `<div class="aviso vino">${ico('info')}<span>${esc(x.message)}</span></div>${x.cuenta ? '<button class="bt prim ancho" data-cuenta>Entrar o crear cuenta</button>' : ''}`;
-      $('[data-cuenta]', d)?.addEventListener('click', () => { d.close(); setTimeout(() => hojaCuenta(H()), 240); }); } }
-  });
+  }
   $('#cMano', v).addEventListener('click', () => hoja(`<h2>Agregar a mano</h2>
       <label class="campo"><span>¿Qué comiste?</span><input class="entrada" id="mNom" maxlength="60"></label>
       <label class="campo"><span>Calorías aproximadas</span><input class="entrada" id="mKcal" type="number" inputmode="numeric" min="0" max="5000"></label>
@@ -857,8 +876,8 @@ const soloDigitos = (t) => String(t || '').replace(/\D/g, '');
 const wa = (tel, txt) => { let n = soloDigitos(tel); if(n.length === 10) n = '52' + n; return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; };
 function pFamilia(v){
   v.innerHTML = `${cabHero({ g: 'familia', eti: 'FamilyCare · SafeLocation', titulo: 'Familia', icono: 'users', sub: 'Tu gente de confianza, a un toque' })}
-    <section class="tarjeta" style="text-align:center"><h2>Mandar mi ubicación</h2>
-      <p class="tenue chico">Manda dónde estás a tus contactos. Sólo cuando tú lo pides.</p>
+    <section class="tarjeta" style="text-align:center"><h2>Alerta de emergencia</h2>
+      <p class="tenue chico">Un toque: manda dónde estás, abre el micrófono para grabar lo que pasa y te da la ruta al hospital.</p>
       <div class="sos"><span class="anillo"></span><span class="anillo b"></span><button id="fUbic">${ico('navigation')}<span>Mandar mi ubicación</span></button></div>
       <div id="fUbicRes" style="text-align:left"></div></section>
     <section class="tarjeta"><h2>Contactos de emergencia</h2><ul class="lista" id="fLista"></ul>
@@ -870,7 +889,7 @@ function pFamilia(v){
       <button class="bt prim ancho" id="fCompartir2">${ico('message-circle')}Compartir por WhatsApp</button></section>
     <section class="tarjeta"><div class="t-cab"><span class="ico vino">${ico('siren')}</span><h2>Emergencia</h2></div>
       <a class="bt peligro ancho" href="tel:911" style="margin-bottom:10px">${ico('phone')}Llamar al 911</a>
-      <p class="tenue chico">Al mandar tu ubicación arriba, te salen tus contactos para avisarles uno por uno.</p></section>`;
+      <p class="tenue chico">Con la alerta de arriba mandas tu ubicación a tus contactos, grabas lo que se oye y tienes la ruta al hospital.</p></section>`;
   const lista = () => { $('#fLista', v).innerHTML = D.contactos.length ? D.contactos.map((c) => `<li><span class="ico azul">${ico('user')}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.parentesco)} · ${esc(c.tel)}</small></span>
       <a class="mini-bt" href="tel:${soloDigitos(c.tel)}" aria-label="Llamar a ${esc(c.nombre)}">${ico('phone')}</a><a class="mini-bt" href="${wa(c.tel, 'Hola, te escribo desde VITALIA 360.')}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(c.nombre)}">${ico('message-circle')}</a>
       <button class="mini-bt quitar" data-q="${c.id}" aria-label="Quitar a ${esc(c.nombre)}">${ico('trash')}</button></li>`).join('') : '<li><span class="txt tenue">Agrega a alguien de confianza para llamarle o mandarle tu ubicación de un toque.</span></li>'; };
@@ -890,14 +909,45 @@ function pFamilia(v){
       D.contactos.push({ id: nuevoId(), nombre, parentesco: $('#cPar', d).value.trim() || 'Contacto', tel }); guardar(); d.close(); lista(); brindis('Contacto guardado');
     });
   }));
+  /* LA ALERTA, de un solo toque: tu ubicación, el MICRÓFONO ABIERTO grabando lo que se oye y la ruta al hospital */
+  let graba = null, rafMic = 0;
+  const panelMic = () => `<div class="mic-vivo" id="fMic"><div class="mic-cab"><span class="punto"></span><b>Micrófono abierto</b><span class="num" id="fMicT">00:00</span></div>
+      <div class="onda-mic" id="fMicOnda">${'<i></i>'.repeat(18)}</div>
+      <p class="chico">Se graba lo que se oye para que tus contactos sepan qué pasa. Se queda en tu teléfono hasta que tú lo mandes.</p>
+      <button class="bt peligro ancho" id="fMicParar">${ico('square')}Detener y mandar audio</button></div>`;
+  const animarMic = () => { const barras = $$('#fMicOnda i', v);
+    const paso = () => { if(!graba?.grabando || !barras[0]?.isConnected) return; const n = graba.nivel(), ms = Date.now();
+      barras.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(.08, Math.min(1, .1 + n * (.6 + .8 * Math.abs(Math.sin(ms / 140 + i * .9)))))})`; });
+      const t = $('#fMicT', v), r = reloj(graba.segundos); if(t && t.textContent !== r) t.textContent = r; rafMic = requestAnimationFrame(paso); };
+    paso(); };
+  const audioListo = (f, seg) => { const m = $('#fMic', v); if(!m) return;
+    if(!f || !f.size){ m.innerHTML = '<p class="chico">No se alcanzó a grabar audio.</p>'; return; }
+    const url = URL.createObjectURL(f), compartible = !!navigator.canShare?.({ files: [f] });
+    m.classList.add('listo');
+    m.innerHTML = `<div class="mic-cab"><span class="ico vino">${ico('mic')}</span><b>Audio de la alerta</b><span class="num">${reloj(seg)}</span></div>
+      <audio controls src="${url}" style="width:100%;margin:10px 0"></audio>
+      ${compartible ? `<button class="bt prim ancho" id="fAudioMandar">${ico('message-circle')}Mandar audio</button>` : ''}
+      <a class="bt ancho" href="${url}" download="${f.name}" style="margin-top:8px">${ico('download')}Guardar audio</a>`;
+    $('#fAudioMandar', v)?.addEventListener('click', () => navigator.share({ files: [f], title: 'Alerta de VITALIA 360', text: 'Audio de mi alerta de emergencia (VITALIA 360).' }).catch(() => {})); };
+  /* si sale de la pantalla con el micrófono abierto, se suelta el micrófono */
+  addEventListener('hashchange', () => { if(graba?.grabando){ cancelAnimationFrame(rafMic); graba.detener(); } }, { once: true });
   $('#fUbic', v).addEventListener('click', () => {
-    const res = $('#fUbicRes', v), bt = $('#fUbic', v);
+    if(!$('#fMicHueco', v)) $('#fUbicRes', v).innerHTML = '<div id="fMicHueco"></div><div id="fUbicLista"></div>';
+    if(!graba?.grabando && !$('#fMic.listo', v)){
+      graba = nuevaGrabadora(); $('#fMicHueco', v).innerHTML = panelMic();
+      graba.empezar().then(animarMic).catch((e) => { $('#fMicHueco', v).innerHTML = `<div class="aviso ambar">${ico('mic')}<span>${esc(e.name === 'NotAllowedError' ? 'No diste permiso al micrófono: la alerta sigue, pero sin audio.' : e.message)}</span></div>`; });
+      $('#fMicParar', v).addEventListener('click', async () => { const s = graba.segundos; cancelAnimationFrame(rafMic); audioListo(await graba.detener(), s); });
+    }
+    const res = $('#fUbicLista', v), bt = $('#fUbic', v);
     if(!navigator.geolocation){ res.innerHTML = `<div class="aviso vino">${ico('info')}<span>Este teléfono no deja saber la ubicación.</span></div>`; return; }
     bt.disabled = true; bt.lastChild.textContent = 'Buscando…';
     navigator.geolocation.getCurrentPosition((p) => {
       bt.disabled = false; bt.lastChild.textContent = 'Mandar mi ubicación';
       const url = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`, txt = `Esta es mi ubicación ahora (VITALIA 360): ${url}`;
-      res.innerHTML = `<p class="chico tenue" style="margin:12px 0 8px">Tu ubicación está lista. ¿A quién se la mandas?</p>
+      const ruta = rutaHospital(p.coords.latitude, p.coords.longitude);
+      res.innerHTML = `<p class="fuerte chico" style="margin:14px 0 8px">Ruta al hospital más cercano</p>
+        <div class="fila"><a class="bt" href="${ruta.maps}" target="_blank" rel="noopener">${ico('route')}Maps</a><a class="bt" href="${ruta.waze}" target="_blank" rel="noopener">${ico('car')}Waze</a></div>
+        <p class="chico tenue" style="margin:14px 0 8px">Tu ubicación está lista. ¿A quién se la mandas?</p>
         ${D.contactos.map((c) => `<a class="bt ancho" style="margin-bottom:8px" href="${wa(c.tel, txt)}" target="_blank" rel="noopener">${ico('message-circle')}${esc(c.nombre)} por WhatsApp</a>`).join('')}
         ${navigator.share ? `<button class="bt ancho" id="fCompartir">${ico('navigation')}Otra app</button>` : `<a class="bt ancho" href="${url}" target="_blank" rel="noopener">${ico('map-pin')}Ver en el mapa</a>`}`;
       $('#fCompartir', res)?.addEventListener('click', () => navigator.share({ title: 'Mi ubicación', text: txt }).catch(() => {}));
@@ -929,7 +979,7 @@ const AVISO = `<div class="chico" style="line-height:1.55">
   <p><b>Qué datos usa:</b> nombre, edad, preferencias de alimentación, alergias, hábitos (agua, sueño, pasos, ánimo), medicamentos, indicadores de salud y contactos de emergencia. Los datos de salud son <b>datos personales sensibles</b> (Ley Federal de Protección de Datos Personales en Posesión de los Particulares).</p>
   <p><b>Para qué:</b> sólo para mostrarte tus registros, recordatorios y resúmenes dentro de la app.</p>
   <p><b>Dónde se guardan:</b> en esta versión, <b>sólo en tu teléfono</b>. No se mandan a ningún servidor ni se comparten con nadie. Tu ubicación sólo se usa cuando tú tocas «Mandar mi ubicación».</p>
-  <p><b>Micrófono:</b> sólo se usa mientras el seguimiento de sueño está prendido. No se graba audio: se mide qué tan fuerte suena y se descarta al instante.</p>
+  <p><b>Micrófono:</b> en el seguimiento de sueño no se graba audio: se mide qué tan fuerte suena y se descarta al instante. En la <b>alerta de emergencia</b> sí se graba lo que se oye, sólo cuando tú la activas; el audio se queda en tu teléfono y sólo sale si tú lo mandas.</p>
   <p><b>Tus derechos ARCO</b> (acceso, rectificación, cancelación y oposición): puedes ver y corregir todo en la app, descargar una copia de tus datos y borrarlos por completo desde Perfil.</p>
   <p><b>Importante:</b> VITALIA 360 es una herramienta de organización y bienestar. No da diagnósticos, no cambia dosis y no sustituye la atención médica.</p></div>`;
 function pPrivacidad(v){ v.innerHTML = `${cabHero({ g: 'gris', eti: 'Tus datos', titulo: 'Privacidad', icono: 'lock', atras: vuelta('perfil') })}<section class="tarjeta">${AVISO}</section>`; }

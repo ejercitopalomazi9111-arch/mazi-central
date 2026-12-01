@@ -183,7 +183,8 @@
   /* agua con ola */
   .vaso{ position:relative; width:220px; height:220px; margin:4px auto 12px; border-radius:50%; background:#EAF3FE; box-shadow:inset 0 0 0 8px #fff, 0 16px 36px -14px #1D4FB088; overflow:hidden }
   .vaso .ola{ position:absolute; left:0; width:200%; height:120%; top:100%; transition:top .9s var(--resorte) }
-  .vaso .ola svg{ position:absolute; left:0; top:-17px; width:100%; height:18px; display:block }
+  /* la ola vive DENTRO de su tira (que ya está a -17 px): si el SVG también se corría -17, la cresta flotaba 17 px arriba del agua con una raya blanca en medio */
+  .vaso .ola svg{ display:block; width:100%; height:18px }
   .vaso .ola .w1{ animation:ola 3s linear infinite } .vaso .ola .w2{ animation:ola 5s linear infinite reverse; opacity:.5 }
   .vaso .ola .cuerpo{ position:absolute; left:0; right:0; top:0; bottom:0; background:linear-gradient(#3D8DF0,#1D4FB0) }
   @keyframes ola{ to{ transform:translateX(-50%) } }
@@ -281,6 +282,25 @@
   @keyframes onda{ from{ transform:scale(1); opacity:1 } to{ transform:scale(2.1); opacity:0 } }
 
   /* familia: el botón de emergencia late */
+  /* la alerta con el micrófono abierto */
+  /* los pines del mapa: una gota de color con el ícono del tipo de lugar; tú, un punto azul que late */
+  .hm-pin{ background:none; border:0 } .hm-pin span{ display:grid; place-items:center; width:40px; height:40px; border-radius:50% 50% 50% 6px; transform:rotate(-45deg);
+    background:var(--c); border:3px solid #fff; box-shadow:0 6px 14px -4px #12313A88 } .hm-pin svg.i{ width:20px; height:20px; color:#fff; transform:rotate(45deg) }
+  .hm-yo{ background:none; border:0 } .hm-yo i{ display:block; width:22px; height:22px; border-radius:50%; background:#2463C9; border:4px solid #fff; box-shadow:0 0 0 0 #2463C966, 0 4px 10px #12313A55; animation:hm-late 1.8s ease-out infinite }
+  @keyframes hm-late{ to{ box-shadow:0 0 0 22px #2463C900, 0 4px 10px #12313A55 } }
+  .hm-pop{ display:flex; gap:8px; margin-top:8px } .hm-pop a{ flex:1; text-align:center; padding:8px 10px; border-radius:10px; background:var(--g-marca); color:#fff !important; font-weight:800; text-decoration:none }
+  .leaflet-popup-content{ font-family:"Inter", system-ui, sans-serif; font-size:15px; margin:12px 14px }
+  .hm-lugar{ cursor:pointer }
+  .hm-lugar .rutas{ display:flex; gap:8px; margin-top:8px }
+  .hm-lugar .rutas a{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:14px; background:var(--fondo); color:var(--tinta); font-weight:800; font-size:14px; text-decoration:none; border:2px solid var(--linea) }
+  .hm-lugar .rutas a svg.i{ width:18px; height:18px }
+  .mic-vivo{ margin-top:14px; padding:14px; border-radius:20px; background:#FDECF1; color:var(--tinta); text-align:left; border:2px solid #D7436A55 }
+  .mic-vivo .mic-cab{ display:flex; align-items:center; gap:10px; font-weight:800 } .mic-vivo .mic-cab .num{ margin-left:auto; font-variant-numeric:tabular-nums; color:#9C1F4A }
+  .mic-vivo .punto{ width:14px; height:14px; border-radius:50%; background:#E0284F; box-shadow:0 0 0 0 #E0284F88; animation:mic-late 1.2s ease-out infinite }
+  @keyframes mic-late{ to{ box-shadow:0 0 0 14px #E0284F00 } }
+  .onda-mic{ display:flex; align-items:center; justify-content:center; gap:5px; height:64px; margin:10px 0 }
+  .onda-mic i{ display:block; width:7px; height:60px; border-radius:4px; background:linear-gradient(#F26A8D,#B3325F); transform:scaleY(.08); transition:transform .1s linear }
+  .mic-vivo p{ margin:0 0 10px } .mic-vivo.listo{ background:var(--blanco); border-color:var(--linea) }
   .sos{ position:relative; display:grid; place-items:center; width:190px; height:190px; margin:8px auto 4px }
   .sos .anillo{ position:absolute; inset:0; border-radius:50%; background:#D7436A2e; animation:latir 2.4s ease-out infinite } .sos .anillo.b{ animation-delay:1.2s }
   @keyframes latir{ from{ transform:scale(.68); opacity:1 } to{ transform:scale(1.2); opacity:0 } }
@@ -384,6 +404,19 @@
   .carrito-bt{ position:sticky; bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 18px); z-index:4 }
   .carrito-bt[hidden]{ display:none }
   .podo{ margin:12px auto 14px } .podo b{ display:block; font-family:var(--titulo); font-size:56px; font-weight:900; line-height:1 } .podo small{ color:var(--tenue); font-weight:700 }
+  /* NutriScan: el plato de ejemplo, con la línea que lo «escanea» y sus ingredientes */
+  .ej-plato{ position:relative; margin:14px 0 0; border-radius:22px; overflow:hidden; aspect-ratio:3/2; background:#EEF4F2; box-shadow:0 18px 30px -18px #12313A99 }
+  .ej-plato img{ display:block; width:100%; height:100%; object-fit:cover }
+  .ej-plato .ej-eti{ position:absolute; top:12px; left:12px; padding:4px 10px; border-radius:10px; background:#12313Acc; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em }
+  .ej-plato .ej-barrido{ position:absolute; left:0; right:0; top:0; height:34%; background:linear-gradient(180deg, transparent, #31F5C155 75%, #B9FFE6 97%, transparent); animation:ej-barre 2.6s ease-in-out infinite alternate; pointer-events:none }
+  @keyframes ej-barre{ from{ transform:translateY(-40%) } to{ transform:translateY(230%) } }
+  .ej-plato figcaption{ position:absolute; left:0; right:0; bottom:0; padding:28px 14px 12px; display:flex; flex-direction:column; color:#fff; background:linear-gradient(transparent, #0B2A23dd) }
+  .ej-plato figcaption b{ font-family:var(--titulo); font-size:20px; font-weight:900 } .ej-plato figcaption span{ font-size:14px; opacity:.92 }
+  .ingredientes{ display:flex; flex-wrap:wrap; gap:8px }
+  .ingredientes > span{ padding:7px 12px; border-radius:999px; background:var(--menta-suave); color:var(--menta-osc); font-size:14px; font-weight:800; animation:ing-entra .5s var(--resorte) both; animation-delay:calc(var(--i, 0) * 70ms) }
+  .ingredientes.chicos{ gap:5px; margin:4px 0 2px } .ingredientes.chicos > span{ padding:3px 8px; font-size:12px; animation:none }
+  @keyframes ing-entra{ from{ opacity:0; transform:translateY(8px) scale(.8) } }
+  @media (prefers-reduced-motion: reduce){ .ej-plato .ej-barrido{ animation:none; display:none } .ingredientes > span{ animation:none } }
   .plato-foto{ width:100%; max-height:240px; object-fit:cover; border-radius:18px; margin-bottom:12px }
   .pf-cargando{ display:flex; align-items:center; gap:12px; padding:14px 0; font-weight:700; color:var(--tenue) }
   .giro{ width:22px; height:22px; border-radius:50%; border:3px solid var(--linea); border-top-color:var(--menta); animation:girar .8s linear infinite } @keyframes girar{ to{ transform:rotate(360deg) } }
@@ -406,6 +439,27 @@
   @media (max-width:369px){ .cara{ font-size:11px } .cara .bola-c{ width:46px; height:46px } .cara svg.i{ width:28px; height:28px } .modulos{ grid-template-columns:minmax(0, 1fr) } .metricas{ grid-template-columns:minmax(0, 1fr) } .anillo-dia{ width:96px; height:96px } .anillo-dia b{ font-size:28px }
     nav.barra a span{ font-size:11px } .etapa{ grid-template-columns:72px minmax(0, 1fr) auto } .chips{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) } .hero .grande{ font-size:46px } #noche .hora{ font-size:60px } }
   @media (min-width:700px){ .rejilla{ grid-template-columns:repeat(4, minmax(0, 1fr)) } .modulos{ grid-template-columns:repeat(3, minmax(0, 1fr)) } }
+
+  /* ── LA PIEL DE LA V2 (Carlos, 1 dic: «estiliza más la versión 2») ──
+     aurora de fondo que se mueve lento, tarjetas de vidrio claro (sin desenfoque: en el iPhone cuesta en cada cuadro),
+     barra oscura, saludo con degradado y un brillo que cruza los encabezados de vez en cuando */
+  html, body{ background:#EAF4F2 }
+  body::before{ content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none;
+    background:radial-gradient(38% 32% at 14% 8%, #6FE3C2a8, transparent 70%), radial-gradient(42% 36% at 92% 18%, #8DB6FF90, transparent 70%),
+      radial-gradient(48% 40% at 55% 98%, #C6A6FF80, transparent 70%), radial-gradient(30% 26% at 5% 70%, #FFD3A880, transparent 70%);
+    animation:v2-aurora 26s ease-in-out infinite alternate }
+  @keyframes v2-aurora{ to{ transform:translate(5%, -4%) rotate(10deg) scale(1.1) } }
+  .tarjeta{ background:rgba(255,255,255,.84); border:1px solid rgba(255,255,255,.9); box-shadow:inset 0 1px 0 #fff, 0 1px 2px #12313A10, 0 16px 36px -16px #12313A40 }
+  .saludo h1{ background:linear-gradient(100deg, #0F2E37 0%, #158E86 55%, #2463C9 100%); -webkit-background-clip:text; background-clip:text; color:transparent }
+  nav.barra{ background:rgba(12,30,38,.9); box-shadow:0 20px 44px -12px #0B1E25aa, inset 0 0 0 1px #ffffff1a }
+  nav.barra a{ color:#B4CBD0 } nav.barra a.activo{ color:#fff }
+  nav.barra .burbuja{ background:linear-gradient(140deg, #2FD3A6, #1A879A 55%, #3B7BF0); box-shadow:0 8px 24px -4px #2FD3A6aa, inset 0 1px 0 #ffffff55 }
+  .hero{ box-shadow:0 26px 46px -20px #12313Aaa, inset 0 1px 0 #ffffff45 }
+  .hero::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(105deg, transparent 35%, #ffffff30 48%, transparent 62%);
+    transform:translateX(-110%); animation:v2-brillo 6s ease-in-out infinite }
+  @keyframes v2-brillo{ 0%, 62%{ transform:translateX(-110%) } 100%{ transform:translateX(110%) } }
+  .mod{ box-shadow:0 22px 40px -18px #12313Acc, inset 0 1px 0 #ffffff40 }
+  @media (prefers-reduced-motion: reduce){ body::before, .hero::before{ animation:none } }
 </style>
 </head>
 <body>
