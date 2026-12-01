@@ -1,0 +1,13 @@
+{
+ "titulo": "AULEX Consultores · video cotización (los tres paquetes y la campaña de $3,000 al mes)",
+ "voces": { "Narrador": "google:Charon" },
+ "lineas": [
+  { "id": "01", "voz": "Narrador", "txt": "¿Cuántos cursos se le van, por no contestar a tiempo?" },
+  { "id": "02", "voz": "Narrador", "txt": "Para AULEX Consultores, preparamos tres paquetes." },
+  { "id": "03", "voz": "Narrador", "txt": "Arranque: dos mil quinientos pesos. Respuestas automáticas en WhatsApp, su constancia en PDF y seis diseños para redes." },
+  { "id": "04", "voz": "Narrador", "txt": "Consultora en línea: seis mil novecientos. Un asistente que contesta y agenda sus cursos solo, constancias con código QR, la bitácora de cada curso, y su sesión de fotos." },
+  { "id": "05", "voz": "Narrador", "txt": "Consultora completa: doce mil novecientos. Además, su página con catálogo de cursos, dos videos, y el formato DC-3 listo para su firma." },
+  { "id": "06", "voz": "Narrador", "txt": "Y para mantener su campaña activa: tres mil pesos al mes." },
+  { "id": "07", "voz": "Narrador", "txt": "Grupo Mazi. Si no existe la herramienta, se construye la herramienta." }
+ ]
+}
