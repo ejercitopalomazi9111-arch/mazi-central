@@ -1,0 +1,15 @@
+{
+  "name": "VITALIA 360",
+  "short_name": "VITALIA",
+  "description": "Tu salud, conectada en un solo lugar.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4FAF8",
+  "theme_color": "#2BA88A",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
