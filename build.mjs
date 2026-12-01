@@ -30,6 +30,7 @@ const VA = [
   'sala', 'carymo', 'campana', 'cerebro', 'entorno', 'bodega', 'demo', 'laboratorio',
   'jabonera', 'cv',
   'web',                                        // la página nueva de Grupo Mazi (29 de octubre)
+  'vitalia',                                    // VITALIA 360: demo de app de salud para un cliente (1 de diciembre)
   /* Urban Pest: SÓLO el chat central (Carlos, 11 nov: «publica todo para ir probando»).
      El bot vive en el servidor de La Sala (/api/urban); su código no se publica. */
   'urban-pest/chat',
