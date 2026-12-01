@@ -157,7 +157,7 @@ export function pMapa(v, H){
       <p class="chico tenue" id="hmEstado" style="margin-top:10px">Toca «Buscar cerca de mí». Tu ubicación sólo se usa para esta búsqueda.</p></section>
     <div class="carrusel-chips" id="hmFiltros" hidden></div>
     <ul class="lista hm-lista" id="hmLista"></ul>
-    <p class="pie">Datos de lugares © colaboradores de OpenStreetMap. Revisa horarios por teléfono antes de ir.</p>`;
+    <p class="pie">Datos de lugares: colaboradores de OpenStreetMap. Revisa horarios por teléfono antes de ir.</p>`;
   let km = 3, lugares = [], filtro = 'todos', mapa = null, capa = null, yo = null;
   const pinta = () => {
     const vis = lugares.filter((l) => filtro === 'todos' || TIPOS_SALUD[l.tipo][0] === filtro);
@@ -179,7 +179,7 @@ export function pMapa(v, H){
       f.innerHTML = ['todos', ...tipos].map((t) => `<button class="op" data-f="${t}" aria-pressed="${t === filtro}">${t === 'todos' ? 'Todos' : t}</button>`).join('');
       try{
         const L = await cargarLeaflet();
-        if(!mapa){ mapa = L.map($('#hmMapa', v), { zoomControl: false, attributionControl: true }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa); }
+        if(!mapa){ mapa = L.map($('#hmMapa', v), { zoomControl: false, attributionControl: true }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Datos: OpenStreetMap' }).addTo(mapa); }
         mapa.setView([lat, lon], km <= 1 ? 15 : km <= 3 ? 14 : 13);
         L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#2463C9', fillOpacity: 1 }).addTo(mapa).bindPopup('Aquí estás');
       }catch{}
@@ -352,13 +352,14 @@ export function nuevoContador(){
 export async function podometro(H, alPaso){
   const { brindis } = H;
   if(typeof DeviceMotionEvent === 'undefined'){ brindis('Este teléfono no tiene sensor de movimiento'); return null; }
-  if(typeof DeviceMotionEvent.requestPermission === 'function'){
-    try{ if(await DeviceMotionEvent.requestPermission() !== 'granted'){ brindis('Sin permiso del sensor de movimiento'); return null; } }catch{ brindis('Sin permiso del sensor de movimiento'); return null; }
-  }
-  const c = nuevoContador();
-  const oir = (e) => { const a = e.accelerationIncludingGravity; if(!a || a.x == null) return; alPaso(c.muestra(a.x, a.y, a.z, e.timeStamp || performance.now())); };
+  /* el iPhone pide permiso; otros navegadores también traen la función y a veces contestan que no aunque sí manden
+     datos. Por eso se escucha de todos modos y, si en 3 s no llega nada, se dice qué revisar. */
+  if(typeof DeviceMotionEvent.requestPermission === 'function'){ try{ await DeviceMotionEvent.requestPermission(); }catch{} }
+  const c = nuevoContador(); let llego = false;
+  const oir = (e) => { const a = e.accelerationIncludingGravity; if(!a || a.x == null) return; llego = true; alPaso(c.muestra(a.x, a.y, a.z, e.timeStamp || performance.now())); };
   addEventListener('devicemotion', oir);
-  return { parar(){ removeEventListener('devicemotion', oir); return c.pasos; } };
+  const vigia = setTimeout(() => { if(!llego) brindis('No llegan datos del sensor: revisa el permiso de movimiento'); }, 3000);
+  return { parar(){ clearTimeout(vigia); removeEventListener('devicemotion', oir); return c.pasos; } };
 }
 
 /* ═════════ Báscula o banda de pulso por Bluetooth (servicios estándar) ═════════

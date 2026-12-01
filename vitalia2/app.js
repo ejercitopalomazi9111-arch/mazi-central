@@ -866,7 +866,7 @@ function pFamilia(v){
     <div id="fTarde"></div>
     <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('hand-heart')}</span><h2>Cuidar en familia</h2></div>
       <p class="tenue chico">Manda a un familiar sólo lo que tú elijas.</p>
-      <div class="opciones" id="fQue" style="margin:12px 0">${[['meds', 'Medicinas de hoy'], ['ind', 'Presión y glucosa'], ['sueno', 'Sueño'], ['animo', 'Ánimo']].map(([k, t]) => `<button class="op" data-que="${k}" aria-pressed="${k !== 'animo'}">${t}</button>`).join('')}</div>
+      <div class="opciones" id="fQue" style="margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))">${[['meds', 'Medicinas'], ['ind', 'Presión'], ['sueno', 'Sueño'], ['animo', 'Ánimo']].map(([k, t]) => `<button class="op" data-que="${k}" aria-pressed="${k !== 'animo'}">${t}</button>`).join('')}</div>
       <button class="bt prim ancho" id="fCompartir2">${ico('message-circle')}Compartir por WhatsApp</button></section>
     <section class="tarjeta"><div class="t-cab"><span class="ico vino">${ico('siren')}</span><h2>Emergencia</h2></div>
       <a class="bt peligro ancho" href="tel:911" style="margin-bottom:10px">${ico('phone')}Llamar al 911</a>
