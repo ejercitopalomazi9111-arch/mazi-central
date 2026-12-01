@@ -242,7 +242,13 @@ export function montarMonarca(V){
   let cuentaT0 = 0, cuentaN = -1;
   function pedirIdioma(){
     st.fase = 'idioma'; narr.callar(); limpiarEscena(); ponerCielo('alps_field'); V.cuarto.visible = false;
-    const cod = espejo.abrir();
+    const cod = espejo.abrir(); m.codigo = cod;
+    /* (1 dic, Carlos: «desde el link me abra un menú inicial… y al darle entrar inicie») el idioma ya se eligió en el menú de
+       la página: aquí no se vuelve a preguntar. Si el teléfono todavía no va de lado en el visor, espera (esperar: true) y la
+       página llama a m.empezarCuenta() en cuanto se gira; si no, la cuenta de 5 s arranca de una vez */
+    if(m.inicio){ const { idioma, esperar } = m.inicio; m.inicio = null; st.idioma = idioma === 'en' ? 'en' : 'es'; st.fase = 'listo'; narr.precargar(); V.despertarAudio?.();
+      rot.mensaje('MONARCH', [L(UI.ponte), `${st.idioma === 'en' ? 'Teacher' : 'Docente'}: ${cod}`]);
+      ponerBotones([boton(L(UI.listoOperador), empezarCuenta, .7)], -.2); if(!esperar) empezarCuenta(); return; }
     rot.mensaje('MONARCH', ['Idioma · Language', `Docente · Teacher: ${cod}`]);
     ponerBotones([boton('Español', () => elegirIdioma('es'), .6), boton('English', () => elegirIdioma('en'), .6)], -.2);
   }
@@ -267,6 +273,7 @@ export function montarMonarca(V){
   }
   function empezarHistoria(){ st.fase = 'escenas'; st.escena = 0; mostrar(0); }
   /* para las pruebas y para el docente: entrar directo a la historia (o al tutorial) */
+  m.empezarCuenta = () => { if(st.fase === 'listo') empezarCuenta(); };
   m.arrancar = ({ idioma = 'es', tutorial = false } = {}) => { st.idioma = idioma; if(tutorial) empezarTutorial(); else empezarHistoria(); };
 
   /* ── las escenas ── */
