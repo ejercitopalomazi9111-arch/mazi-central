@@ -16,6 +16,9 @@
 import { ICONOS } from './iconos.js';
 import { ALIMENTOS } from './alimentos.js';
 import { Oido, estimarEtapas, calidad, nocheDeEjemplo, reclasificar, ETAPAS, ORDEN_ETAPAS } from './sueno.js';
+import { pFit, pMapa, pTienda, pConsultas, icsMedicinas, bajarICS, podometro, conectarBLE } from './mas.js';
+import { conCuenta, usuarioCuenta, cerrarSesion, achicar, leerPlato, preguntar, hojaCuenta } from './ia.js';
+import { caloriasDia, menuDelDia, totalDia, costoDia, listaSuper, semilla, alimento, TIEMPOS_MENU } from './menus.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,22 +87,23 @@ const MODULOS = [
   { id: 'myhealth', nombre: 'MyHealth', que: 'Historial de salud', icono: 'heart-pulse', cls: 'vino', g: 'salud', ruta: '#salud' },
   { id: 'familycare', nombre: 'FamilyCare', que: 'Contactos y apoyo', icono: 'users', cls: 'azul', g: 'familia', ruta: '#familia' },
   { id: 'safelocation', nombre: 'SafeLocation', que: 'Mandar mi ubicación', icono: 'navigation', cls: 'vino', g: 'familia', ruta: '#familia' },
-  { id: 'vitaliaai', nombre: 'VITALIA AI', que: 'Menús con IA', icono: 'sparkles', cls: 'ambar', g: 'ai', pronto: true,
+  { id: 'vitaliaai', nombre: 'VITALIA AI', que: 'Menús y preguntas', icono: 'sparkles', cls: 'ambar', g: 'ai', ruta: '#ai',
     desc: 'Menús diarios o semanales, desayunos, comidas, cenas y colaciones, sustituciones de alimentos, nutrientes aproximados y tu lista del súper, según tus gustos, alergias y presupuesto.' },
-  { id: 'healthmap', nombre: 'HealthMap', que: 'Servicios cercanos', icono: 'map-pin', cls: 'vino', g: 'gris', pronto: true,
+  { id: 'healthmap', nombre: 'HealthMap', que: 'Servicios cercanos', icono: 'map-pin', cls: 'vino', g: 'salud', ruta: '#mapa',
     desc: 'Clínicas, hospitales, farmacias, nutriólogos, psicólogos y centros especializados cerca de ti, con su ubicación y contacto.' },
-  { id: 'fitlife', nombre: 'FitLife', que: 'Rutinas de ejercicio', icono: 'dumbbell', cls: 'verde', g: 'gris', pronto: true,
+  { id: 'fitlife', nombre: 'FitLife', que: 'Rutinas de ejercicio', icono: 'dumbbell', cls: 'verde', g: 'pasos', ruta: '#fit',
     desc: 'Rutinas para casa o gimnasio con videos de cada ejercicio, adaptadas a tu condición física, y tu avance semana a semana.' },
-  { id: 'vitashop', nombre: 'VitaShop', que: 'Tienda de bienestar', icono: 'shopping-bag', cls: 'ambar', g: 'gris', pronto: true,
+  { id: 'vitashop', nombre: 'VitaShop', que: 'Tienda de bienestar', icono: 'shopping-bag', cls: 'ambar', g: 'ai', ruta: '#tienda',
     desc: 'Productos de alimentación, higiene, ejercicio y monitoreo de salud que respetan lo que tú indicas que no consumes. Las promociones siempre van marcadas como tales.' },
 ];
-const rutaMod = (x) => x.pronto ? '#pronto/' + x.id : x.ruta;
-const vtMod = (x) => x.pronto ? x.id : x.ruta.slice(1);
+const rutaMod = (x) => x.ruta;
+const vtMod = (x) => x.ruta.slice(1);
 
 /* ═════════ armazón: rutas, barra de abajo y transiciones ═════════ */
 const PESTANAS = [['inicio', 'house', 'Inicio'], ['escanear', 'scan-line', 'Escanear'], ['salud', 'heart-pulse', 'Mi salud'], ['familia', 'users', 'Familia'], ['perfil', 'user', 'Perfil']];
-const PESTANA_DE = { agua: 'salud', sueno: 'salud', pasos: 'salud', meds: 'salud', animo: 'salud', pronto: 'inicio', privacidad: 'perfil' };
-const RUTAS = { inicio: pInicio, escanear: pComida, salud: pSalud, familia: pFamilia, perfil: pPerfil, agua: pAgua, sueno: pSueno, pasos: pPasos, meds: pMeds, animo: pAnimo, pronto: pPronto, privacidad: pPrivacidad };
+const PESTANA_DE = { agua: 'salud', sueno: 'salud', pasos: 'salud', meds: 'salud', animo: 'salud', consultas: 'salud', ai: 'inicio', mapa: 'inicio', fit: 'inicio', tienda: 'inicio', pronto: 'inicio', privacidad: 'perfil' };
+const RUTAS = { inicio: pInicio, escanear: pComida, salud: pSalud, familia: pFamilia, perfil: pPerfil, agua: pAgua, sueno: pSueno, pasos: pPasos, meds: pMeds, animo: pAnimo, pronto: pPronto, privacidad: pPrivacidad,
+  ai: (v) => pAI(v), mapa: (v) => pMapa(v, H()), fit: (v) => pFit(v, H()), tienda: (v) => pTienda(v, H()), consultas: (v) => pConsultas(v, H()) };
 const iPest = (r) => PESTANAS.findIndex((p) => p[0] === r);
 const rutaDe = (h) => { const r = (h || '').slice(1).split('/')[0]; return RUTAS[r] ? r : 'inicio'; };
 let rutaActual = null, rutaPrevia = null, fuenteVT = null;
@@ -310,10 +314,10 @@ function pInicio(v){
     </div>
     <section class="tarjeta"><div class="t-cab"><span class="ico verde">${ico('timer')}</span><h2>Muévete un poco</h2></div>
       <p>${hoy.minutos >= 30 ? 'Ya llevas 30 minutos de actividad hoy. ¡Muy bien!' : CONSEJOS[new Date().getDate() % CONSEJOS.length]}</p></section>
-    <a class="tarjeta ia toc" href="#pronto/vitaliaai" data-vt="vitaliaai"><div class="t-cab"><span class="ico">${ico('sparkles')}</span><h2>VITALIA AI</h2>${pronto}</div>
-      <p>Menús y lista del súper hechos para ti, con lo que comes y lo que no.</p></a>
+    <a class="tarjeta ia toc" href="#ai" data-vt="ai"><div class="t-cab"><span class="ico">${ico('sparkles')}</span><h2>VITALIA AI</h2>${ico('chevron-right')}</div>
+      <p>Tu menú de hoy y tu lista del súper, con lo que comes y lo que no.</p></a>
     <div class="seccion">Todo VITALIA</div>
-    <div class="modulos">${MODULOS.map((x) => `<a class="modulo toc" href="${rutaMod(x)}" data-vt="${vtMod(x)}"><span class="ico ${x.cls}">${ico(x.icono)}</span><span>${x.nombre}<small>${x.pronto ? 'Próximamente' : x.que}</small></span></a>`).join('')}</div>${PIE}`;
+    <div class="modulos">${MODULOS.map((x) => `<a class="modulo toc" href="${rutaMod(x)}" data-vt="${vtMod(x)}"><span class="ico ${x.cls}">${ico(x.icono)}</span><span>${x.nombre}<small>${x.que}</small></span></a>`).join('')}</div>${PIE}`;
   /* el resumen del día cuenta hasta su valor y el anillo se llena */
   const pct = porcentajeDia();
   contar($('#dPct', v), pct); llenarAnillo($('#dArco', v), pct / 100);
@@ -350,7 +354,8 @@ function pAgua(v){
       <p class="tenue" id="aMl"></p>
       <div class="fila" style="margin-top:12px"><button class="bt" id="aMenos" aria-label="Quitar un vaso">${ico('minus')}Quitar</button><button class="bt prim" id="aMas">${ico('plus')}1 vaso</button></div></section>
     <section class="tarjeta"><h2>Esta semana</h2><div id="aSemana"></div></section>
-    <div class="aviso">${ico('bell')}<span>Avisos al teléfono para tomar agua: ${pronto}</span></div>`;
+    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('bell')}</span><h2>Recordatorios</h2></div><p class="tenue chico">Un aviso cada dos horas, de 9 a 7, en el calendario de tu teléfono: suena aunque la app esté cerrada.</p>
+      <button class="bt ancho" id="aRecordar" style="margin-top:12px">${ico('bell')}Agregar a mi calendario</button></section>`;
   /* las dos olas son tiras de 200 %; su contenedor se mueve, el SVG dentro de cada una se desliza */
   $$('#aOla > span', v).forEach((s) => { s.style.cssText = 'position:absolute;left:0;top:-17px;width:100%;height:18px;display:block'; s.firstChild.style.cssText = 'width:100%;height:18px;display:block'; });
   const pinta = (anim) => {
@@ -362,6 +367,7 @@ function pAgua(v){
     else { const ult = $('#aSemana .barras div:last-child i', v), vals = dias.map((d) => leerDia(claveDia(d)).agua), max = Math.max(1, ...vals); $$('#aSemana .barras i', v).forEach((x, i) => { x.style.height = Math.max(2, Math.round(vals[i] / max * 100)) + '%'; }); void ult; }
   };
   const gota = () => { if(reducido) return; const g = document.createElement('i'); g.className = 'gota'; $('#aVaso', v).append(g); setTimeout(() => g.remove(), 750); };
+  $('#aRecordar', v).addEventListener('click', () => { bajarICS('vitalia-agua.ics', icsMedicinas([], { agua: true })); brindis('Ábrelo para agregarlo a tu calendario'); });
   $('#aMas', v).addEventListener('click', () => { dia().agua += 1; guardar(); gota(); pinta(false); if(dia().agua === m.agua) brindis('¡Cumpliste tu meta de agua!'); });
   $('#aMenos', v).addEventListener('click', () => { const d = dia(); if(d.agua > 0){ d.agua -= 1; guardar(); pinta(false); } });
   pinta();
@@ -523,10 +529,22 @@ function pPasos(v){
       <p class="chico tenue" style="margin:-4px 0 12px">Distancia aproximada: <b id="pKm" class="num"></b></p>
       <button class="bt prim ancho" id="pGuardar">Guardar</button></section>
     <section class="tarjeta"><h2>Pasos de la semana</h2><p class="tenue chico">Tu meta: ${n0.format(m.pasos)} pasos al día</p><div id="pSemana"></div></section>
-    <div class="aviso">${ico('footprints')}<span>Contar los pasos solo, con el sensor del teléfono: ${pronto}</span></div>`;
+    <section class="tarjeta" style="text-align:center"><h2>Cuenta tus pasos</h2><p class="tenue chico">Prende el contador, guarda el teléfono en tu bolsillo y camina. Deja la app abierta.</p>
+      <div class="podo"><b class="num" id="pVivo">0</b><small>pasos contados</small></div>
+      <button class="bt prim ancho" id="pContar">${ico('footprints')}<span>Empezar a contar</span></button></section>`;
   const km = () => { $('#pKm', v).textContent = nf.format((Number($('#pPasos', v).value) || 0) * 0.75 / 1000) + ' km'; };
   const pinta = () => { const dias = ultimos7(); $('#pSemana', v).innerHTML = barras(dias.map((d) => leerDia(claveDia(d)).pasos), dias.map((d) => LETRA[d.getDay()])); };
   $('#pPasos', v).addEventListener('input', km);
+  /* el sensor del teléfono: lo contado se suma a los pasos de hoy al detenerlo */
+  let podo = null, previos = 0;
+  $('#pContar', v).addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    if(podo){ const n = podo.parar(); podo = null; b.lastChild.textContent = 'Empezar a contar'; if(n){ const d = dia(); d.pasos += n; guardar(); $('#pPasos', v).value = d.pasos; $('#pGrande', v).textContent = n0.format(d.pasos); km(); pinta(); brindis(`${n0.format(n)} pasos sumados`); } return; }
+    previos = 0; $('#pVivo', v).textContent = '0';
+    podo = await podometro(H(), (n) => { if(n !== previos){ previos = n; $('#pVivo', v).textContent = n0.format(n); } });
+    if(podo) b.lastChild.textContent = 'Detener y sumar';
+  });
+  addEventListener('hashchange', () => podo?.parar(), { once: true });
   $('#pGuardar', v).addEventListener('click', () => {
     const d = dia(); d.pasos = Math.max(0, Math.min(100000, Math.round(Number($('#pPasos', v).value) || 0))); d.minutos = Math.max(0, Math.min(1440, Math.round(Number($('#pMin', v).value) || 0)));
     guardar(); pinta(); $('#pGrande', v).textContent = n0.format(d.pasos); brindis(d.pasos >= m.pasos ? '¡Cumpliste tu meta de pasos!' : 'Guardado');
@@ -551,8 +569,9 @@ const MACROS = [['carb', 'Carbohidratos', 275, '#F2A65A'], ['prot', 'Proteína',
 function pComida(v){
   const R = 54, C = 2 * Math.PI * R;
   v.innerHTML = `${cabHero({ g: 'comida', eti: 'NutriScan', titulo: 'Comida', icono: 'salad', grande: `<span id="cGrande">0</span><small>kcal hoy</small>`, sub: 'Lo que comes hoy, con sus nutrientes' })}
-    <section class="tarjeta"><div class="t-cab"><span class="ico verde">${ico('camera')}</span><h2>Foto de tu plato</h2>${pronto}</div>
-      <p class="tenue">Toma una foto y VITALIA calcula calorías y nutrientes. Mientras tanto, búscalo en la lista.</p></section>
+    <section class="tarjeta"><div class="t-cab"><span class="ico verde">${ico('camera')}</span><h2>Foto de tu plato</h2></div>
+      <p class="tenue">Toma una foto y VITALIA calcula calorías y nutrientes aproximados.</p>
+      <label class="bt prim ancho" style="margin-top:12px">${ico('camera')}<span>Tomar foto</span><input type="file" id="cFoto" accept="image/*" capture="environment" class="oculto"></label></section>
     <section class="tarjeta"><h2>Hoy llevas</h2><div id="cTot"><div class="dona"><div class="graf"><svg viewBox="0 0 136 136" aria-hidden="true"><circle cx="68" cy="68" r="${R}" fill="none" stroke="#EEF4F2" stroke-width="14"/>
         ${['carb', 'prot', 'grasa'].map((k, i) => `<circle data-arco="${k}" cx="68" cy="68" r="${R}" fill="none" stroke="${MACROS[i][3]}" stroke-width="14" stroke-dasharray="0 ${C.toFixed(1)}" stroke-dashoffset="0"/>`).join('')}</svg>
         <div class="c"><b class="num" id="cKcal">0</b><small>kcal</small></div></div>
@@ -604,6 +623,34 @@ function pComida(v){
   });
   res.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if(b) elegir(ALIMENTOS.find((a) => a.id === b.dataset.a)); });
   $('#cBuscar', v).addEventListener('input', buscar);
+  /* la foto: se achica aquí, la IA dice qué hay y la persona elige qué agregar */
+  $('#cFoto', v).addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; e.target.value = ''; if(!f) return;
+    if(!conCuenta()){ hojaCuenta(H()); brindis('Crea tu cuenta Mazi para que la IA vea tu foto'); return; }
+    let url; try{ url = await achicar(f); }catch(x){ brindis(x.message); return; }
+    const d = hoja(`<h2>Tu plato</h2><img class="plato-foto" src="${url}" alt="Foto de tu comida"><div id="pfRes" class="pf-cargando"><span class="giro"></span>VITALIA está viendo tu plato…</div>`);
+    try{
+      const r = await leerPlato(url), res = $('#pfRes', d);
+      if(!res) return;
+      res.className = '';
+      if(!r.platillos.length){ res.innerHTML = `<p>${esc(r.nota || 'No alcanzo a ver comida en la foto.')}</p><button class="bt ancho" data-cerrar style="margin-top:12px">Cerrar</button>`; $('[data-cerrar]', d).addEventListener('click', () => d.close()); return; }
+      res.innerHTML = `${r.nota ? `<p class="tenue chico" style="margin-bottom:8px">${esc(r.nota)}</p>` : ''}<ul class="lista">${r.platillos.map((p, i) => { const av = avisosDe(p.nombre);
+        return `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><input type="checkbox" data-i="${i}" checked style="width:24px;height:24px;flex:none"><span class="txt"><b>${esc(p.nombre)}</b><small>${esc(p.porcion)} · ${n0.format(p.kcal)} kcal${av.length ? ` · <span style="color:var(--vino);font-weight:700">no consumes: ${esc(av.join(', '))}</span>` : ''}</small></span></label></li>`; }).join('')}</ul>
+        <p class="fuerte" style="margin:14px 0 6px">¿En qué comida?</p><div class="opciones" id="pfT">${TIEMPOS.map((t) => `<button class="op" aria-pressed="${t === tiempoDeAhora()}" data-t="${t}">${t}</button>`).join('')}</div>
+        <p class="chico tenue" style="margin-top:10px">Estimado por foto: puede variar con la porción y la preparación.</p>
+        <div class="fila" style="margin-top:14px"><button class="bt" data-cerrar>Cancelar</button><button class="bt prim" data-ok>Agregar</button></div>`;
+      let t = tiempoDeAhora();
+      d.addEventListener('click', (ev) => {
+        const bt = ev.target.closest('[data-t]'); if(bt){ t = bt.dataset.t; $$('[data-t]', d).forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); }
+        if(ev.target.closest('[data-cerrar]')) d.close();
+        if(!ev.target.closest('[data-ok]')) return;
+        const elegidos = $$('[data-i]', d).filter((c) => c.checked).map((c) => r.platillos[+c.dataset.i]);
+        for(const p of elegidos) dia().comidas.push({ id: nuevoId(), nombre: p.nombre, cantidad: p.porcion, tiempo: t, kcal: p.kcal, carb: p.carb, prot: p.prot, grasa: p.grasa, fibra: p.fibra, azucar: p.azucar, foto: true });
+        guardar(); pinta(); d.close(); brindis(elegidos.length ? `${elegidos.length} ${elegidos.length === 1 ? 'alimento agregado' : 'alimentos agregados'}` : 'No elegiste nada');
+      });
+    }catch(x){ const res = $('#pfRes', d); if(res){ res.className = ''; res.innerHTML = `<div class="aviso vino">${ico('info')}<span>${esc(x.message)}</span></div>${x.cuenta ? '<button class="bt prim ancho" data-cuenta>Entrar o crear cuenta</button>' : ''}`;
+      $('[data-cuenta]', d)?.addEventListener('click', () => { d.close(); setTimeout(() => hojaCuenta(H()), 240); }); } }
+  });
   $('#cMano', v).addEventListener('click', () => hoja(`<h2>Agregar a mano</h2>
       <label class="campo"><span>¿Qué comiste?</span><input class="entrada" id="mNom" maxlength="60"></label>
       <label class="campo"><span>Calorías aproximadas</span><input class="entrada" id="mKcal" type="number" inputmode="numeric" min="0" max="5000"></label>
@@ -631,7 +678,9 @@ function pMeds(v){
     <section class="tarjeta"><h2>Mis medicamentos</h2><ul class="lista" id="mLista"></ul>
       <button class="bt prim ancho" id="mAgregar" style="margin-top:10px">${ico('plus')}Agregar medicamento</button></section>
     <div class="aviso">${ico('info')}<span>VITALIA no cambia dosis ni horarios: apunta lo que te indicó tu médico.</span></div>
-    <div class="aviso">${ico('bell')}<span>Avisos en el teléfono a la hora de cada toma: ${pronto}</span></div>`;
+    <section class="tarjeta"><div class="t-cab"><span class="ico morado">${ico('bell')}</span><h2>Avisos a la hora de cada toma</h2></div>
+      <p class="tenue chico">Se agregan a la alarma del calendario de tu teléfono: suenan aunque VITALIA esté cerrada. Si cambias horarios, vuelve a agregarlos.</p>
+      <button class="bt ancho" id="mCalendario" style="margin-top:12px">${ico('bell')}Agregar a mi calendario</button></section>`;
   const cuenta = () => { const ds = dosisDeHoy(), t = ds.filter((x) => x.tomada).length;
     $('#mCuenta', v).textContent = ds.length ? `Llevas ${t} de ${ds.length} tomas.` : 'Agrega un medicamento para ver tus tomas de hoy.';
     $('#mGrande', v).textContent = t; $('#mDe', v).textContent = `de ${ds.length} tomas hoy`; };
@@ -650,6 +699,7 @@ function pMeds(v){
     b.setAttribute('aria-pressed', String(si)); b.closest('li').classList.toggle('hecha', si); cuenta(); if(si) brindis('Toma apuntada'); });
   $('#mLista', v).addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if(b) editarMed(D.meds.find((m) => m.id === b.dataset.e), pinta); });
   $('#mAgregar', v).addEventListener('click', () => editarMed(null, pinta));
+  $('#mCalendario', v).addEventListener('click', () => { if(!D.meds.length){ brindis('Primero agrega un medicamento'); return; } bajarICS('vitalia-medicinas.ics', icsMedicinas(D.meds)); brindis('Ábrelo para agregarlo a tu calendario'); });
   pinta();
 }
 function editarMed(m0, listo){
@@ -746,7 +796,9 @@ function pSalud(v){
     <div class="rejilla" id="hTiles"></div>
     <section class="tarjeta"><h2>Historial</h2><div class="opciones" id="hTipos" style="margin-bottom:6px">${Object.entries(INDICADORES).map(([k, x], i) => `<button class="op" data-k="${k}" aria-pressed="${i === 0}">${x.corto || x.nombre.split(' ')[0]}</button>`).join('')}</div>
       <div id="hGraf"></div><ul class="lista" id="hLista"></ul></section>
-    <section class="tarjeta"><div class="t-cab"><span class="ico">${ico('calendar')}</span><h2>Consultas y reportes</h2>${pronto}</div><p class="tenue">Tus citas médicas y reportes en PDF para llevarle a tu médico.</p></section>
+    <a class="tarjeta toc" href="#consultas" data-vt="consultas" style="display:block;color:inherit;text-decoration:none"><div class="t-cab"><span class="ico">${ico('calendar')}</span><h2>Consultas y reportes</h2>${ico('chevron-right')}</div><p class="tenue">Tus citas médicas y el reporte en PDF para llevarle a tu médico.</p></a>
+    <section class="tarjeta"><div class="t-cab"><span class="ico azul">${ico('activity')}</span><h2>Báscula o banda de pulso</h2></div><p class="tenue chico">Conecta por Bluetooth una báscula o una banda de pulso y el dato se apunta solo.</p>
+      <button class="bt ancho" id="hBLE" style="margin-top:12px">${ico('activity')}Conectar aparato</button><p class="chico tenue" id="hBLEm" style="margin-top:8px"></p></section>
     <div class="aviso">${ico('info')}<span>Comparte estos datos con tu médico. VITALIA guarda tus registros, no da diagnósticos.</span></div>`;
   let tipo = 'peso';
   const tiles = () => { $('#hTiles', v).innerHTML = Object.entries(INDICADORES).map(([k, x]) => { const regs = D.indicadores.filter((r) => r.tipo === k), u = regs[0];
@@ -781,6 +833,13 @@ function pSalud(v){
     const bn = e.target.closest('[data-nuevo]'); if(bn){ nuevo(bn.dataset.nuevo); return; }
     const bk = e.target.closest('[data-k]'); if(bk){ tipo = bk.dataset.k; $$('[data-k]', v).forEach((y) => y.setAttribute('aria-pressed', String(y === bk))); hist(); return; }
     const bq = e.target.closest('[data-q]'); if(bq){ D.indicadores = D.indicadores.filter((r) => r.id !== bq.dataset.q); guardar(); tiles(); hist(); }
+  });
+  let ultimoBLE = 0;
+  $('#hBLE', v).addEventListener('click', async () => {
+    try{ const n = await conectarBLE((tipo, valor) => { if(Date.now() - ultimoBLE < 5000) return; ultimoBLE = Date.now();
+        D.indicadores.unshift({ id: nuevoId(), tipo, valor, momento: '', nota: 'Bluetooth', t: Date.now() }); guardar(); tiles(); hist(); brindis(`${tipo === 'peso' ? 'Peso' : 'Pulso'}: ${nf.format(valor)} ${tipo === 'peso' ? 'kg' : 'lpm'}`); });
+      $('#hBLEm', v).textContent = `Conectado a ${n}. Los datos se apuntan solos.`; }
+    catch(x){ $('#hBLEm', v).textContent = x.name === 'NotFoundError' ? 'No elegiste ningún aparato.' : x.message; }
   });
   tiles(); hist();
 }
