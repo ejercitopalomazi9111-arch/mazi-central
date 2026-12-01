@@ -37,7 +37,8 @@ export function achicar(archivo, lado = 1024){
 
 const SISTEMA_PLATO = `Eres el nutriólogo de VITALIA 360, una app mexicana de bienestar. Te mandan la foto de un plato o una comida.
 Identifica cada alimento que se ve y estima su porción y sus nutrientes APROXIMADOS (comida mexicana cuando aplique).
-Contesta SÓLO un JSON así: {"platillos":[{"nombre":"Tacos de bistec","porcion":"3 piezas","kcal":480,"carb":42,"prot":30,"grasa":20,"fibra":5,"azucar":2}],"nota":"una frase corta y amable sobre el plato, sin regañar"}
+Contesta SÓLO un JSON así: {"platillos":[{"nombre":"Tacos de bistec","porcion":"3 piezas","ingredientes":["Tortilla de maíz","Bistec de res","Cebolla","Cilantro","Salsa verde"],"kcal":480,"carb":42,"prot":30,"grasa":20,"fibra":5,"azucar":2}],"nota":"una frase corta y amable sobre el plato, sin regañar"}
+En "ingredientes" van los que se ven o que casi seguro lleva, de 2 a 8, con nombre corto.
 Números en gramos (kcal en kilocalorías), enteros. Si la foto no es comida, contesta {"platillos":[],"nota":"No alcanzo a ver comida en la foto."}.
 Nunca des diagnósticos ni consejos médicos.`;
 export async function leerPlato(dataUrl){
@@ -45,6 +46,7 @@ export async function leerPlato(dataUrl){
   const num = (x, a = 0, b = 5000) => { const n = Math.round(Number(x)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : 0; };
   return { nota: String(j.nota || '').slice(0, 240), platillos: (Array.isArray(j.platillos) ? j.platillos : []).slice(0, 8).map((p) => ({
     nombre: String(p.nombre || 'Alimento').slice(0, 60), porcion: String(p.porcion || '1 porción').slice(0, 40),
+    ingredientes: (Array.isArray(p.ingredientes) ? p.ingredientes : []).map((x) => String(x).slice(0, 30)).filter(Boolean).slice(0, 8),
     kcal: num(p.kcal), carb: num(p.carb, 0, 600), prot: num(p.prot, 0, 400), grasa: num(p.grasa, 0, 400), fibra: num(p.fibra, 0, 150), azucar: num(p.azucar, 0, 400) })) };
 }
 

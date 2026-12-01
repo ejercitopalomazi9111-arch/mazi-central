@@ -14,6 +14,7 @@
    Los datos se guardan SÓLO en este teléfono (localStorage): la demo no manda datos de salud a ningún servidor.
    Cero parpadeo: tocar algo cambia sólo lo que cambió; cada pantalla se arma una vez al entrar. */
 import { ICONOS } from './iconos.js';
+import { nuevaGrabadora, reloj, rutaHospital } from './emergencia.js';
 import { ALIMENTOS } from './alimentos.js';
 import { Oido, estimarEtapas, calidad, nocheDeEjemplo, reclasificar, ETAPAS, ORDEN_ETAPAS } from './sueno.js';
 
@@ -790,8 +791,8 @@ const soloDigitos = (t) => String(t || '').replace(/\D/g, '');
 const wa = (tel, txt) => { let n = soloDigitos(tel); if(n.length === 10) n = '52' + n; return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`; };
 function pFamilia(v){
   v.innerHTML = `${cabHero({ g: 'familia', eti: 'FamilyCare · SafeLocation', titulo: 'Familia', icono: 'users', sub: 'Tu gente de confianza, a un toque' })}
-    <section class="tarjeta" style="text-align:center"><h2>Mandar mi ubicación</h2>
-      <p class="tenue chico">Manda dónde estás a tus contactos. Sólo cuando tú lo pides.</p>
+    <section class="tarjeta" style="text-align:center"><h2>Alerta de emergencia</h2>
+      <p class="tenue chico">Un toque: manda dónde estás, abre el micrófono para grabar lo que pasa y te da la ruta al hospital.</p>
       <div class="sos"><span class="anillo"></span><span class="anillo b"></span><button id="fUbic">${ico('navigation')}<span>Mandar mi ubicación</span></button></div>
       <div id="fUbicRes" style="text-align:left"></div></section>
     <section class="tarjeta"><h2>Contactos de emergencia</h2><ul class="lista" id="fLista"></ul>
@@ -819,14 +820,45 @@ function pFamilia(v){
       D.contactos.push({ id: nuevoId(), nombre, parentesco: $('#cPar', d).value.trim() || 'Contacto', tel }); guardar(); d.close(); lista(); brindis('Contacto guardado');
     });
   }));
+  /* LA ALERTA, de un solo toque: tu ubicación, el MICRÓFONO ABIERTO grabando lo que se oye y la ruta al hospital */
+  let graba = null, rafMic = 0;
+  const panelMic = () => `<div class="mic-vivo" id="fMic"><div class="mic-cab"><span class="punto"></span><b>Micrófono abierto</b><span class="num" id="fMicT">00:00</span></div>
+      <div class="onda-mic" id="fMicOnda">${'<i></i>'.repeat(18)}</div>
+      <p class="chico">Se graba lo que se oye para que tus contactos sepan qué pasa. Se queda en tu teléfono hasta que tú lo mandes.</p>
+      <button class="bt peligro ancho" id="fMicParar">${ico('square')}Detener y mandar audio</button></div>`;
+  const animarMic = () => { const barras = $$('#fMicOnda i', v);
+    const paso = () => { if(!graba?.grabando || !barras[0]?.isConnected) return; const n = graba.nivel(), ms = Date.now();
+      barras.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(.08, Math.min(1, .1 + n * (.6 + .8 * Math.abs(Math.sin(ms / 140 + i * .9)))))})`; });
+      const t = $('#fMicT', v), r = reloj(graba.segundos); if(t && t.textContent !== r) t.textContent = r; rafMic = requestAnimationFrame(paso); };
+    paso(); };
+  const audioListo = (f, seg) => { const m = $('#fMic', v); if(!m) return;
+    if(!f || !f.size){ m.innerHTML = '<p class="chico">No se alcanzó a grabar audio.</p>'; return; }
+    const url = URL.createObjectURL(f), compartible = !!navigator.canShare?.({ files: [f] });
+    m.classList.add('listo');
+    m.innerHTML = `<div class="mic-cab"><span class="ico vino">${ico('mic')}</span><b>Audio de la alerta</b><span class="num">${reloj(seg)}</span></div>
+      <audio controls src="${url}" style="width:100%;margin:10px 0"></audio>
+      ${compartible ? `<button class="bt prim ancho" id="fAudioMandar">${ico('message-circle')}Mandar audio</button>` : ''}
+      <a class="bt ancho" href="${url}" download="${f.name}" style="margin-top:8px">${ico('download')}Guardar audio</a>`;
+    $('#fAudioMandar', v)?.addEventListener('click', () => navigator.share({ files: [f], title: 'Alerta de VITALIA 360', text: 'Audio de mi alerta de emergencia (VITALIA 360).' }).catch(() => {})); };
+  /* si sale de la pantalla con el micrófono abierto, se suelta el micrófono */
+  addEventListener('hashchange', () => { if(graba?.grabando){ cancelAnimationFrame(rafMic); graba.detener(); } }, { once: true });
   $('#fUbic', v).addEventListener('click', () => {
-    const res = $('#fUbicRes', v), bt = $('#fUbic', v);
+    if(!$('#fMicHueco', v)) $('#fUbicRes', v).innerHTML = '<div id="fMicHueco"></div><div id="fUbicLista"></div>';
+    if(!graba?.grabando && !$('#fMic.listo', v)){
+      graba = nuevaGrabadora(); $('#fMicHueco', v).innerHTML = panelMic();
+      graba.empezar().then(animarMic).catch((e) => { $('#fMicHueco', v).innerHTML = `<div class="aviso ambar">${ico('mic')}<span>${esc(e.name === 'NotAllowedError' ? 'No diste permiso al micrófono: la alerta sigue, pero sin audio.' : e.message)}</span></div>`; });
+      $('#fMicParar', v).addEventListener('click', async () => { const s = graba.segundos; cancelAnimationFrame(rafMic); audioListo(await graba.detener(), s); });
+    }
+    const res = $('#fUbicLista', v), bt = $('#fUbic', v);
     if(!navigator.geolocation){ res.innerHTML = `<div class="aviso vino">${ico('info')}<span>Este teléfono no deja saber la ubicación.</span></div>`; return; }
     bt.disabled = true; bt.lastChild.textContent = 'Buscando…';
     navigator.geolocation.getCurrentPosition((p) => {
       bt.disabled = false; bt.lastChild.textContent = 'Mandar mi ubicación';
       const url = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`, txt = `Esta es mi ubicación ahora (VITALIA 360): ${url}`;
-      res.innerHTML = `<p class="chico tenue" style="margin:12px 0 8px">Tu ubicación está lista. ¿A quién se la mandas?</p>
+      const ruta = rutaHospital(p.coords.latitude, p.coords.longitude);
+      res.innerHTML = `<p class="fuerte chico" style="margin:14px 0 8px">Ruta al hospital más cercano</p>
+        <div class="fila"><a class="bt" href="${ruta.maps}" target="_blank" rel="noopener">${ico('route')}Maps</a><a class="bt" href="${ruta.waze}" target="_blank" rel="noopener">${ico('car')}Waze</a></div>
+        <p class="chico tenue" style="margin:14px 0 8px">Tu ubicación está lista. ¿A quién se la mandas?</p>
         ${D.contactos.map((c) => `<a class="bt ancho" style="margin-bottom:8px" href="${wa(c.tel, txt)}" target="_blank" rel="noopener">${ico('message-circle')}${esc(c.nombre)} por WhatsApp</a>`).join('')}
         ${navigator.share ? `<button class="bt ancho" id="fCompartir">${ico('navigation')}Otra app</button>` : `<a class="bt ancho" href="${url}" target="_blank" rel="noopener">${ico('map-pin')}Ver en el mapa</a>`}`;
       $('#fCompartir', res)?.addEventListener('click', () => navigator.share({ title: 'Mi ubicación', text: txt }).catch(() => {}));
@@ -841,7 +873,7 @@ const AVISO = `<div class="chico" style="line-height:1.55">
   <p><b>Qué datos usa:</b> nombre, edad, preferencias de alimentación, alergias, hábitos (agua, sueño, pasos, ánimo), medicamentos, indicadores de salud y contactos de emergencia. Los datos de salud son <b>datos personales sensibles</b> (Ley Federal de Protección de Datos Personales en Posesión de los Particulares).</p>
   <p><b>Para qué:</b> sólo para mostrarte tus registros, recordatorios y resúmenes dentro de la app.</p>
   <p><b>Dónde se guardan:</b> en esta versión, <b>sólo en tu teléfono</b>. No se mandan a ningún servidor ni se comparten con nadie. Tu ubicación sólo se usa cuando tú tocas «Mandar mi ubicación».</p>
-  <p><b>Micrófono:</b> sólo se usa mientras el seguimiento de sueño está prendido. No se graba audio: se mide qué tan fuerte suena y se descarta al instante.</p>
+  <p><b>Micrófono:</b> en el seguimiento de sueño no se graba audio: se mide qué tan fuerte suena y se descarta al instante. En la <b>alerta de emergencia</b> sí se graba lo que se oye, sólo cuando tú la activas; el audio se queda en tu teléfono y sólo sale si tú lo mandas.</p>
   <p><b>Tus derechos ARCO</b> (acceso, rectificación, cancelación y oposición): puedes ver y corregir todo en la app, descargar una copia de tus datos y borrarlos por completo desde Perfil.</p>
   <p><b>Importante:</b> VITALIA 360 es una herramienta de organización y bienestar. No da diagnósticos, no cambia dosis y no sustituye la atención médica.</p></div>`;
 function pPrivacidad(v){ v.innerHTML = `${cabHero({ g: 'gris', eti: 'Tus datos', titulo: 'Privacidad', icono: 'lock', atras: vuelta('perfil') })}<section class="tarjeta">${AVISO}</section>`; }

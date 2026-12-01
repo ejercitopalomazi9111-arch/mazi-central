@@ -183,7 +183,8 @@
   /* agua con ola */
   .vaso{ position:relative; width:220px; height:220px; margin:4px auto 12px; border-radius:50%; background:#EAF3FE; box-shadow:inset 0 0 0 8px #fff, 0 16px 36px -14px #1D4FB088; overflow:hidden }
   .vaso .ola{ position:absolute; left:0; width:200%; height:120%; top:100%; transition:top .9s var(--resorte) }
-  .vaso .ola svg{ position:absolute; left:0; top:-17px; width:100%; height:18px; display:block }
+  /* la ola vive DENTRO de su tira (que ya está a -17 px): si el SVG también se corría -17, la cresta flotaba 17 px arriba del agua con una raya blanca en medio */
+  .vaso .ola svg{ display:block; width:100%; height:18px }
   .vaso .ola .w1{ animation:ola 3s linear infinite } .vaso .ola .w2{ animation:ola 5s linear infinite reverse; opacity:.5 }
   .vaso .ola .cuerpo{ position:absolute; left:0; right:0; top:0; bottom:0; background:linear-gradient(#3D8DF0,#1D4FB0) }
   @keyframes ola{ to{ transform:translateX(-50%) } }
@@ -281,6 +282,14 @@
   @keyframes onda{ from{ transform:scale(1); opacity:1 } to{ transform:scale(2.1); opacity:0 } }
 
   /* familia: el botón de emergencia late */
+  /* la alerta con el micrófono abierto */
+  .mic-vivo{ margin-top:14px; padding:14px; border-radius:20px; background:#FDECF1; color:var(--tinta); text-align:left; border:2px solid #D7436A55 }
+  .mic-vivo .mic-cab{ display:flex; align-items:center; gap:10px; font-weight:800 } .mic-vivo .mic-cab .num{ margin-left:auto; font-variant-numeric:tabular-nums; color:#9C1F4A }
+  .mic-vivo .punto{ width:14px; height:14px; border-radius:50%; background:#E0284F; box-shadow:0 0 0 0 #E0284F88; animation:mic-late 1.2s ease-out infinite }
+  @keyframes mic-late{ to{ box-shadow:0 0 0 14px #E0284F00 } }
+  .onda-mic{ display:flex; align-items:center; justify-content:center; gap:5px; height:64px; margin:10px 0 }
+  .onda-mic i{ display:block; width:7px; height:60px; border-radius:4px; background:linear-gradient(#F26A8D,#B3325F); transform:scaleY(.08); transition:transform .1s linear }
+  .mic-vivo p{ margin:0 0 10px } .mic-vivo.listo{ background:var(--blanco); border-color:var(--linea) }
   .sos{ position:relative; display:grid; place-items:center; width:190px; height:190px; margin:8px auto 4px }
   .sos .anillo{ position:absolute; inset:0; border-radius:50%; background:#D7436A2e; animation:latir 2.4s ease-out infinite } .sos .anillo.b{ animation-delay:1.2s }
   @keyframes latir{ from{ transform:scale(.68); opacity:1 } to{ transform:scale(1.2); opacity:0 } }

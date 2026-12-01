@@ -1,0 +1,13 @@
+{
+ "titulo": "VITALIA 360 · video promo v2 (muy dinámico)",
+ "voces": { "Narrador": "google:Orus" },
+ "lineas": [
+  { "id": "01", "voz": "Narrador", "txt": "VITALIA trescientos sesenta. Ahora, con inteligencia." },
+  { "id": "02", "voz": "Narrador", "txt": "Tu menú de la semana, hecho a tu medida. Y tu lista del súper, con precio." },
+  { "id": "03", "voz": "Narrador", "txt": "Tómale foto a tu plato, y sabe lo que comes." },
+  { "id": "04", "voz": "Narrador", "txt": "Rutinas guiadas en casa." },
+  { "id": "05", "voz": "Narrador", "txt": "Farmacias y hospitales, cerca de ti." },
+  { "id": "06", "voz": "Narrador", "txt": "Tu tienda de bienestar. Y un reporte listo para tu médico." },
+  { "id": "07", "voz": "Narrador", "txt": "VITALIA trescientos sesenta. Todo. En un solo lugar." }
+ ]
+}
