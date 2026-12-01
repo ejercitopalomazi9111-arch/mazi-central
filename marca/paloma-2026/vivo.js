@@ -32,6 +32,15 @@ export async function crearPaloma(contenedor, { reloj = 'auto', brillo = true, f
   const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   contenedor.innerHTML = texto || await (await fetch(SVG_URL)).text();
   const svg = contenedor.querySelector('svg');
+  /* los degradados se llaman g1, g2…: si la página ya trae algo con ese id (en el video de AULEX era un título),
+     la pluma busca su color en el título y sale sin pintar. Cada logo les pone apellido propio. */
+  const apellido = 'pm' + Math.random().toString(36).slice(2, 7) + '-';
+  for(const d of svg.querySelectorAll('[id]')) d.id = apellido + d.id;
+  for(const e of svg.querySelectorAll('*')) for(const a of ['fill', 'stroke', 'filter', 'clip-path', 'mask', 'href', 'xlink:href']){
+    const v = e.getAttribute(a); if(!v || !v.includes('#')) continue;
+    /* ojo: «#F6ECFF» también empieza con # y es un COLOR; sólo href apunta a un id sin url() */
+    e.setAttribute(a, a.endsWith('href') ? v.replace(/^#(.+)/, `#${apellido}$1`) : v.replace(/url\(#([^)]+)\)/g, `url(#${apellido}$1)`));
+  }
   svg.style.overflow = 'visible'; svg.style.display = 'block'; svg.style.width = '100%'; svg.style.height = 'auto';
   /* el halo del archivo es una copia quieta de las piezas: aquí no sirve (se quedaría atrás). El brillo sale de
      una sombra de color sobre todo el dibujo, que sí sigue a cada cristal */
@@ -84,9 +93,14 @@ export async function crearPaloma(contenedor, { reloj = 'auto', brillo = true, f
          un poco, suben, bajan, como un ser vivo fantasioso»): cada pieza flota con su propio ritmo; el cuerpo y la
          estrella no, porque son los que mandan. La pluma de la cabeza sí, y un poco más. */
       if(!manda || p.plumaCabeza){ const lv = p.plumaCabeza ? 1.5 : 1;
-        ty += Math.sin(t * 1.3 + p.fase * 1.7) * 7 * E.respira * lv;
-        tx += Math.cos(t * .9 + p.fase * 1.3) * 2.5 * E.respira * lv;
-        tr += Math.sin(t * 1.1 + p.fase) * 1.2 * E.respira * lv; }
+        ty += Math.sin(t * 1.3 + p.fase * 1.7) * 10 * E.respira * lv;
+        tx += Math.cos(t * .9 + p.fase * 1.3) * 4 * E.respira * lv;
+        tr += Math.sin(t * 1.1 + p.fase) * 2.2 * E.respira * lv;
+        /* REBOTE (Carlos, 1 dic: «más bouncing, más movimiento y dinamismo»): cada cristal da un brinquito seco a su
+           propio ritmo; el resorte flojo de abajo lo deja pasarse y regresar, y eso se lee como rebote */
+        const brinco = Math.pow(Math.max(0, Math.sin(t * 1.7 + p.fase * 2.3)), 8) * (p.papel === 'letra' ? .5 : 1);   /* las letras, la mitad: que MAZI se siga leyendo */
+        ty -= brinco * 16 * E.respira * lv; tx += p.dir.x * brinco * 6 * E.respira; tr += brinco * 4 * E.respira * Math.sin(p.fase * 5);
+        ts += brinco * .05 * E.respira; }
       if(p.papel === 'estrella') ts = 1 + .07 * E.respira * Math.sin(t * 2.2);
       /* 2 · abrirse: cada cristal se va hacia fuera y gira un poco, como hechizo que se expande */
       if(E.abre && !manda){ const a = E.abre; tx += p.dir.x * (60 + p.dist * .38) * a - p.dir.y * 40 * a * Math.sin(p.fase); ty += p.dir.y * (60 + p.dist * .38) * a + p.dir.x * 40 * a * Math.sin(p.fase);
@@ -106,11 +120,12 @@ export async function crearPaloma(contenedor, { reloj = 'auto', brillo = true, f
         else { const vol = Math.sin(Math.PI * w) * 70;                       /* un arco al volar, no línea recta */
           tx = mezcla(tx, f.x - p.c.x - p.dir.y * vol, w); ty = mezcla(ty, f.y - p.c.y + p.dir.x * vol - vol * .4, w);
           tr = mezcla(tr, f.r, w); ts = mezcla(ts, f.s, w); } }
-      /* el resorte */
-      p.vx += (k * (tx - p.x) - amort * p.vx) * dt; p.x += p.vx * dt;
-      p.vy += (k * (ty - p.y) - amort * p.vy) * dt; p.y += p.vy * dt;
-      p.vr += (k * (tr - p.r) - amort * p.vr) * dt; p.r += p.vr * dt;
-      p.vs += (k * (ts - p.s) - amort * p.vs) * dt; p.s += p.vs * dt;
+      /* el resorte: las plumas con uno más flojo (se pasan y regresan: rebotan); la cabeza y la estrella, firmes */
+      const am = manda || quieto ? amort : amort * .55;
+      p.vx += (k * (tx - p.x) - am * p.vx) * dt; p.x += p.vx * dt;
+      p.vy += (k * (ty - p.y) - am * p.vy) * dt; p.y += p.vy * dt;
+      p.vr += (k * (tr - p.r) - am * p.vr) * dt; p.r += p.vr * dt;
+      p.vs += (k * (ts - p.s) - am * p.vs) * dt; p.s += p.vs * dt;
       p.el.style.transform = `translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${p.r.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
     }
     E.ondas = E.ondas.filter((o) => t - o.t < 2.5);

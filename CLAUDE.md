@@ -235,7 +235,8 @@ que nos distingue.
   cabeza, enorme**, sin la estrella y con su pico de abajo adentro (Carlos, 15 nov).
 - **En TODA animación donde salga el logo, las plumas y cristales LEVITAN** (Carlos, 15 nov): se separan un
   poco, suben y bajan, cada uno a su ritmo, como un ser vivo fantasioso. **La pluma suelta de la cabeza
-  también levita.** El cuerpo y la estrella mandan y se quedan casi quietos. Ya lo hace
+  también levita.** El cuerpo y la estrella mandan y se quedan casi quietos. **Y rebotan** (Carlos, 1 dic: «más
+  bouncing, más dinamismo»): brinquito seco por cristal y resorte flojo; las letras, la mitad para que MAZI se lea. Ya lo hace
   `marca/paloma-2026/vivo.js`: se usa ése, no un logo estático. `marca/paloma-2026/logo-icono.svg`; para papel,
   `logo-plano.svg` (sin brillo).
 - *(historia)* **La voz de la casa era Chris** (ElevenLabs `iP95p4xoKVk53GoZ742B`, la del anuncio 07 «La
@@ -674,6 +675,8 @@ dependemos.
    | en una sesión `immersive-ar` el lienzo de la página se esconde porque se pinta en el búfer de la capa | eso es Chrome de Android; el App Clip de Variant (polyfill sobre ARKit) da `capa.framebuffer = null`: el búfer ES el lienzo, y lo que se ve encima de la cámara es la página | en el iPhone sólo se veía la cámara, con Mazi VR corriendo atrás (sonaba al mirar). `ar.enLienzo` en `vr/arcore.js`; la prueba falsa de AR traía `framebuffer = null` y por eso imitaba al iPhone sin que nadie lo notara |
 
    | si Monarch corre fluido en la computadora, en el teléfono también | en el App Clip del iPhone, con ARKit usando la cámara, «Flores» iba a **2 cuadros por segundo**: los cinco cielos 360° eran de 4096×2048 (~43 MB cada uno en la tarjeta gráfica) y ninguno se soltaba al cambiar de escena; los triángulos (27 mil) no eran el problema | se midió con el diagnóstico del espejo del docente (cps, cámara/s, retraso, ms de MediaPipe), no a ojo. En pantallas de dedo van cielos de 2048 (`-2k.webp`) y se suelta el anterior; en el App Clip, modo ligero (resolución 1.2, sin MSAA, cámara a 640, MediaPipe máximo 10/s) |
+
+   | un SVG pegado en la página trae sus degradados (`fill="url(#g1)"`) y se pinta igual que suelto | el `id` es de TODA la página: el video de AULEX tenía un título con `id="g1"` y la pluma de arriba del ala buscó su color en el título | el logo salió sin la pluma más larga del ala, sin un solo error; lo vio Carlos en el video. `vivo.js` les pone apellido propio a los ids al cargar. **Y ojo al renombrar:** `fill="#F6ECFF"` también empieza con `#` y es un color; sólo `href` apunta a un id sin `url()` (la primera versión pintó «GRUP» de negro) |
 
    Cuando una de éstas aparezca otra vez, se agrega el renglón antes de cerrar el commit.
 
