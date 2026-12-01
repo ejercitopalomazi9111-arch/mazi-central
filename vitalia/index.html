@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VITALIA 360</title>
+<meta name="description" content="Tu salud, conectada en un solo lugar.">
+<meta name="theme-color" content="#2BA88A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VITALIA 360">
+<style>
+  :root{
+    --menta:#2BA88A; --menta-osc:#1C7D66; --menta-suave:#E3F5EF; --verde:#7CC576; --verde-suave:#EEF8E9;
+    --azul:#2463C9; --azul-osc:#1A4C9C; --azul-suave:#E8F0FC;
+    --tinta:#15323A; --tenue:#56707A; --linea:#D7E6E3; --fondo:#F4FAF8; --blanco:#fff;
+    --vino:#B3261E; --vino-suave:#FCE9E7; --ambar:#8A5A00; --ambar-suave:#FFF4D9;
+    --radio:18px; --sombra:0 1px 2px #15323A14, 0 6px 18px #15323A12;
+    --nav:76px;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  html{ -webkit-text-size-adjust:100% }
+  body{ margin:0; background:var(--fondo); color:var(--tinta); font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size:18px; line-height:1.5; overflow-wrap:anywhere }
+  button, input, select, textarea{ font-family:inherit; font-size:18px; color:inherit }
+  svg.i{ width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  .oculto{ position:absolute; top:0; left:0; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+
+  /* armazón */
+  #vista{ max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 16px) 16px calc(var(--nav) + env(safe-area-inset-bottom) + 24px) }
+  .cab{ display:flex; align-items:center; gap:12px; margin:4px 0 18px }
+  .cab h1{ margin:0; font-size:28px; line-height:1.15; letter-spacing:-.01em }
+  .cab p{ margin:2px 0 0; color:var(--tenue); font-size:16px }
+  .atras{ display:grid; place-items:center; width:48px; height:48px; flex:none; border:0; border-radius:50%; background:var(--blanco); box-shadow:var(--sombra); cursor:pointer }
+  .marca{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; color:var(--menta-osc); font-size:16px }
+  .marca .logo{ display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:var(--menta); color:#fff }
+  .marca .logo svg.i{ width:22px; height:22px }
+
+  nav.barra{ position:fixed; left:0; right:0; bottom:0; z-index:5; background:var(--blanco); border-top:1px solid var(--linea);
+    padding:6px 6px calc(env(safe-area-inset-bottom) + 6px); display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)) }
+  nav.barra[hidden]{ display:none }
+  nav.barra a{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; min-height:60px; border-radius:14px;
+    color:var(--tenue); text-decoration:none; font-size:13px; font-weight:600; text-align:center }
+  nav.barra a.activo{ color:var(--azul-osc); background:var(--azul-suave) }
+  nav.barra svg.i{ width:26px; height:26px }
+
+  /* piezas */
+  .tarjeta{ background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:16px; margin-bottom:14px }
+  .tarjeta h2{ margin:0 0 6px; font-size:20px; line-height:1.25 }
+  .tarjeta p{ margin:0 }
+  .t-cab{ display:flex; align-items:center; gap:12px; margin-bottom:10px }
+  .t-cab h2{ margin:0; flex:1; min-width:0 }
+  .ico{ display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:14px; background:var(--menta-suave); color:var(--menta-osc) }
+  .ico.azul{ background:var(--azul-suave); color:var(--azul-osc) } .ico.verde{ background:var(--verde-suave); color:#3E7F38 }
+  .ico.ambar{ background:var(--ambar-suave); color:var(--ambar) } .ico.vino{ background:var(--vino-suave); color:var(--vino) }
+  .tenue{ color:var(--tenue) } .chico{ font-size:15px } .fuerte{ font-weight:800 }
+  .seccion{ margin:24px 4px 10px; font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--tenue) }
+  .num{ font-variant-numeric:tabular-nums }
+
+  .bt{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:10px 18px; border-radius:16px;
+    border:2px solid var(--linea); background:var(--blanco); color:var(--tinta); font-weight:700; cursor:pointer; text-decoration:none; text-align:center }
+  .bt.prim{ background:var(--azul); border-color:var(--azul); color:#fff }
+  .bt.menta{ background:var(--menta); border-color:var(--menta); color:#fff }
+  .bt.peligro{ border-color:#F0C4BF; color:var(--vino) }
+  .bt.ancho{ width:100% } .bt:active{ transform:scale(.98) }
+  .bt[disabled]{ opacity:.45; pointer-events:none }
+  .fila{ display:flex; gap:10px; flex-wrap:wrap } .fila > *{ flex:1 1 140px; min-width:0 }
+
+  label.campo{ display:block; margin-bottom:14px; font-weight:700; font-size:16px }
+  label.campo > span{ display:block; margin-bottom:6px }
+  .entrada{ width:100%; min-height:52px; padding:12px 14px; border-radius:14px; border:2px solid var(--linea); background:var(--blanco); font-size:18px }
+  .entrada:focus{ outline:3px solid #2463C955; border-color:var(--azul) }
+  textarea.entrada{ min-height:120px; resize:vertical; line-height:1.5 }
+  .ayuda{ display:block; margin-top:4px; font-weight:400; font-size:15px; color:var(--tenue) }
+  :focus-visible{ outline:3px solid #2463C9; outline-offset:2px }
+
+  .opciones{ display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:8px }
+  .op{ min-height:52px; padding:8px; border-radius:14px; border:2px solid var(--linea); background:var(--blanco); font-weight:700; cursor:pointer }
+  .op[aria-pressed="true"]{ border-color:var(--azul); background:var(--azul-suave); color:var(--azul-osc) }
+
+  /* inicio */
+  .saludo h1{ font-size:30px }
+  .rejilla{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:14px }
+  .mini{ display:block; background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:14px; color:inherit; text-decoration:none; min-width:0 }
+  .mini .ico{ width:40px; height:40px; margin-bottom:8px }
+  .mini b{ display:block; font-size:26px; line-height:1.1 } .mini small{ display:block; color:var(--tenue); font-size:15px }
+  .mini .accion{ margin-top:10px; width:100%; min-height:48px }
+  .barrita{ height:10px; border-radius:6px; background:var(--menta-suave); overflow:hidden; margin-top:8px }
+  .barrita > i{ display:block; height:100%; width:0; background:var(--menta); border-radius:6px; transition:width .3s ease-out }
+  .modulos{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px }
+  .modulo{ display:flex; align-items:center; gap:10px; min-height:64px; padding:10px 12px; border-radius:16px; background:var(--blanco); box-shadow:var(--sombra);
+    color:inherit; text-decoration:none; font-weight:700; font-size:16px; line-height:1.2 }
+  .modulo .ico{ width:40px; height:40px } .modulo span{ min-width:0 } .modulo small{ display:block; font-weight:600; font-size:13px; color:var(--tenue) }
+  .pronto{ display:inline-block; padding:2px 10px; border-radius:999px; background:var(--ambar-suave); color:var(--ambar); font-size:13px; font-weight:800 }
+  .aviso{ display:flex; gap:10px; padding:12px 14px; border-radius:14px; background:var(--azul-suave); color:var(--azul-osc); font-size:15px; margin:14px 0 }
+  .aviso.ambar{ background:var(--ambar-suave); color:var(--ambar) } .aviso.vino{ background:var(--vino-suave); color:var(--vino) }
+
+  /* gráficas */
+  .barras{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; align-items:end; height:140px; margin-top:8px }
+  .barras div{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0 }
+  .barras i{ display:block; width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:var(--menta); min-height:3px }
+  .barras i.hoy{ background:var(--azul) } .barras small{ font-size:13px; color:var(--tenue); margin-top:4px }
+  .anillo{ display:grid; place-items:center; margin:6px auto 12px; width:200px; height:200px; position:relative }
+  .anillo svg{ position:absolute; inset:0; transform:rotate(-90deg) }
+  .anillo .centro{ text-align:center } .anillo b{ display:block; font-size:44px; line-height:1 } .anillo small{ color:var(--tenue) }
+
+  /* listas */
+  .lista{ list-style:none; margin:0; padding:0 }
+  .lista li{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--linea) }
+  .lista li:first-child{ border-top:0 }
+  .lista .txt{ flex:1; min-width:0 } .lista .txt b{ display:block } .lista .txt small{ display:block; color:var(--tenue); font-size:15px }
+  .mini-bt{ display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:14px; border:2px solid var(--linea); background:var(--blanco); cursor:pointer; color:var(--tinta) }
+  .mini-bt.hecho{ background:var(--menta); border-color:var(--menta); color:#fff }
+  .mini-bt.quitar{ color:var(--vino) }
+  .totales{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; text-align:center }
+  .totales div{ background:var(--menta-suave); border-radius:14px; padding:10px 4px } .totales b{ display:block; font-size:22px } .totales small{ font-size:13px; color:var(--tenue) }
+
+  /* ánimo y respiración */
+  .caras{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px }
+  .cara{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 2px; border-radius:14px; border:2px solid var(--linea); background:var(--blanco); cursor:pointer; font-size:13px; font-weight:700 }
+  .cara svg.i{ width:34px; height:34px } .cara[aria-pressed="true"]{ border-color:var(--menta); background:var(--menta-suave); color:var(--menta-osc) }
+  .respira{ display:grid; place-items:center; height:240px }
+  .bola{ display:grid; place-items:center; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #8FE0C9, var(--menta)); color:#fff; font-weight:800;
+    transition:transform 4s ease-in-out; text-align:center; padding:8px; font-size:16px }
+  .bola.grande{ transform:scale(1.8) }
+
+  dialog{ border:0; border-radius:22px; padding:0; width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); box-shadow:0 20px 60px #0004; color:var(--tinta) }
+  dialog::backdrop{ background:#15323A88 }
+  .hoja{ padding:18px; overflow:auto; max-height:calc(100dvh - 32px) }
+  .hoja h2{ margin:0 0 12px; font-size:22px }
+  .pie{ margin:22px 4px 0; font-size:14px; color:var(--tenue); text-align:center }
+  .brindis{ position:fixed; left:50%; bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px); transform:translateX(-50%); z-index:9; background:var(--tinta); color:#fff;
+    padding:12px 18px; border-radius:14px; font-weight:700; font-size:16px; max-width:calc(100vw - 32px); box-shadow:var(--sombra); opacity:0; transition:opacity .2s; pointer-events:none }
+  .brindis.si{ opacity:1 }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important } }
+  @media (min-width:700px){ .rejilla{ grid-template-columns:repeat(3, minmax(0, 1fr)) } .modulos{ grid-template-columns:repeat(3, minmax(0, 1fr)) } }
+</style>
+</head>
+<body>
+<main id="vista" tabindex="-1"></main>
+<nav class="barra" id="barra" aria-label="Menú principal" hidden></nav>
+<div class="brindis" id="brindis" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">VITALIA 360 necesita JavaScript para funcionar.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
