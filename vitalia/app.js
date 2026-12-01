@@ -39,7 +39,7 @@ function brindis(t){ const b = $('#brindis'); b.textContent = t; b.classList.add
 /* ── los módulos del proyecto ── */
 const MODULOS = [
   { id: 'nutriscan', nombre: 'NutriScan', que: 'Comida y nutrientes', icono: 'scan-line', cls: 'verde', ruta: '#escanear' },
-  { id: 'meditime', nombre: 'MediTime', que: 'Medicamentos', icono: 'pill', cls: 'azul', ruta: '#meds' },
+  { id: 'meditime', nombre: 'MediTime', que: 'Medicinas', icono: 'pill', cls: 'azul', ruta: '#meds' },
   { id: 'hydrolife', nombre: 'HydroLife', que: 'Agua', icono: 'droplet', cls: 'azul', ruta: '#agua' },
   { id: 'sleepcare', nombre: 'SleepCare', que: 'Sueño', icono: 'moon', cls: '', ruta: '#sueno' },
   { id: 'steptrack', nombre: 'StepTrack', que: 'Pasos y actividad', icono: 'footprints', cls: 'verde', ruta: '#pasos' },
@@ -173,7 +173,7 @@ function pInicio(v){
         <div class="barrita"><i data-b style="width:${Math.min(100, hoy.agua / m.agua * 100)}%"></i></div><button class="bt accion" data-agua>${ico('plus')}1 vaso</button></div>
       <a class="mini" href="#pasos"><span class="ico verde">${ico('footprints')}</span><b class="num">${n0.format(hoy.pasos)}</b><small>pasos de ${n0.format(m.pasos)}</small><div class="barrita"><i style="width:${Math.min(100, hoy.pasos / m.pasos * 100)}%"></i></div></a>
       <a class="mini" href="#sueno"><span class="ico">${ico('moon')}</span><b class="num">${sueno ? nf.format(sueno.horas) + ' h' : '—'}</b><small>${sueno ? 'dormiste la última vez' : 'apunta cómo dormiste'}</small></a>
-      <a class="mini" href="#animo"><span class="ico ambar">${ico(cara ? 'animo-' + cara[0] : 'brain')}</span><b>${cara ? cara[1] : '¿Cómo estás?'}</b><small>${cara ? 'tu ánimo de hoy' : 'registra tu ánimo'}</small></a>
+      <a class="mini" href="#animo"><span class="ico ambar">${ico(cara ? 'animo-' + cara[0] : 'brain')}</span><b class="palabra">${cara ? cara[1] : '¿Cómo estás?'}</b><small>${cara ? 'tu ánimo de hoy' : 'registra tu ánimo'}</small></a>
       <a class="mini" href="#escanear"><span class="ico verde">${ico('utensils')}</span><b class="num">${n0.format(kcal)}</b><small>kcal de comida hoy</small></a>
       <a class="mini" href="#pasos"><span class="ico verde">${ico('activity')}</span><b class="num">${n0.format(hoy.minutos)} min</b><small>de actividad hoy</small></a>
     </div>
@@ -285,7 +285,7 @@ function pComida(v){
     <section class="tarjeta"><h2>Agregar un alimento</h2>
       <label class="campo" style="margin-bottom:8px"><span class="oculto">Buscar alimento</span><input class="entrada" id="cBuscar" type="search" placeholder="Busca: tortilla, pollo, manzana…" autocomplete="off"></label>
       <ul class="lista" id="cRes"></ul>
-      <button class="bt ancho" id="cMano" style="margin-top:8px">${ico('pencil')}No está en la lista: agregar a mano</button></section>
+      <button class="bt ancho" id="cMano" style="margin-top:8px">${ico('pencil')}Agregar a mano</button></section>
     <section class="tarjeta"><h2>Hoy llevas</h2><div class="totales" id="cTot"></div><p class="chico tenue" style="margin-top:10px">Valores aproximados: cambian con la porción, los ingredientes y la preparación.</p></section>
     <section class="tarjeta"><h2>Lo que comiste</h2><div id="cHoy"></div></section>`;
   const res = $('#cRes', v);
@@ -297,8 +297,8 @@ function pComida(v){
   };
   const pinta = () => {
     const cs = leerDia(claveDia()).comidas || [], s = (k) => cs.reduce((t, c) => t + (c[k] || 0), 0);
-    $('#cTot', v).innerHTML = [['kcal', 'kcal', 0], ['carb', 'carbohidratos (g)'], ['prot', 'proteína (g)'], ['grasa', 'grasa (g)'], ['fibra', 'fibra (g)'], ['azucar', 'azúcares (g)']]
-      .map(([k, t]) => `<div><b class="num">${k === 'kcal' ? n0.format(s(k)) : nf.format(s(k))}</b><small>${t}</small></div>`).join('');
+    $('#cTot', v).innerHTML = [['kcal', 'Calorías'], ['carb', 'Carbohidratos'], ['prot', 'Proteína'], ['grasa', 'Grasa'], ['fibra', 'Fibra'], ['azucar', 'Azúcares']]
+      .map(([k, t]) => `<div><b class="num">${k === 'kcal' ? n0.format(s(k)) : nf.format(s(k)) + ' g'}</b><small>${t}</small></div>`).join('');
     $('#cHoy', v).innerHTML = cs.length ? TIEMPOS.filter((t) => cs.some((c) => c.tiempo === t)).map((t) => `<p class="fuerte" style="margin:10px 0 0">${t}</p><ul class="lista">${cs.filter((c) => c.tiempo === t).map((c) =>
       `<li><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.cantidad)} · ${n0.format(c.kcal)} kcal</small></span><button class="mini-bt quitar" data-q="${c.id}" aria-label="Quitar ${esc(c.nombre)}">${ico('trash')}</button></li>`).join('')}</ul>`).join('')
       : '<p class="tenue">Todavía no apuntas nada hoy.</p>';
@@ -441,7 +441,7 @@ const INDICADORES = {
   peso: { nombre: 'Peso', unidad: 'kg', icono: 'scale', min: 2, max: 400, paso: '0.1' },
   presion: { nombre: 'Presión arterial', unidad: 'mmHg', icono: 'gauge', doble: ['Sistólica (alta)', 'Diastólica (baja)'], min: 30, max: 300, paso: '1' },
   glucosa: { nombre: 'Glucosa', unidad: 'mg/dL', icono: 'droplets', min: 20, max: 700, paso: '1', momento: ['En ayunas', 'Después de comer', 'Otro momento'] },
-  pulso: { nombre: 'Frecuencia cardiaca', unidad: 'lpm', icono: 'heart', min: 20, max: 250, paso: '1' },
+  pulso: { nombre: 'Frecuencia cardiaca', corto: 'Pulso', unidad: 'lpm', icono: 'heart', min: 20, max: 250, paso: '1' },
 };
 const valorTxt = (r) => r.tipo === 'presion' ? `${r.valor}/${r.valor2}` : nf.format(r.valor);
 function linea(regs){
@@ -455,7 +455,7 @@ function pSalud(v){
     <div class="modulos" style="margin-bottom:14px">${MODULOS.filter((x) => ['meditime', 'hydrolife', 'sleepcare', 'steptrack', 'mindcare', 'nutriscan'].includes(x.id)).map((x) => `<a class="modulo" href="${x.ruta}"><span class="ico ${x.cls}">${ico(x.icono)}</span><span>${x.que}<small>${x.nombre}</small></span></a>`).join('')}</div>
     <div class="seccion">Indicadores</div>
     <div class="rejilla" id="hTiles"></div>
-    <section class="tarjeta"><h2>Historial</h2><div class="opciones" id="hTipos" style="margin-bottom:6px">${Object.entries(INDICADORES).map(([k, x], i) => `<button class="op" data-k="${k}" aria-pressed="${i === 0}">${x.nombre.split(' ')[0]}</button>`).join('')}</div>
+    <section class="tarjeta"><h2>Historial</h2><div class="opciones" id="hTipos" style="margin-bottom:6px">${Object.entries(INDICADORES).map(([k, x], i) => `<button class="op" data-k="${k}" aria-pressed="${i === 0}">${x.corto || x.nombre.split(' ')[0]}</button>`).join('')}</div>
       <div id="hGraf"></div><ul class="lista" id="hLista"></ul></section>
     <section class="tarjeta"><div class="t-cab"><span class="ico">${ico('calendar')}</span><h2>Consultas y reportes</h2>${pronto}</div><p class="tenue">Tus citas médicas y reportes en PDF para llevarle a tu médico.</p></section>
     <div class="aviso">${ico('info')}<span>Comparte estos datos con tu médico. VITALIA guarda tus registros, no da diagnósticos.</span></div>`;

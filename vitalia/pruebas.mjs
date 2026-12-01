@@ -149,6 +149,18 @@ for(const w of [390, 320]){
   await pg.setViewportSize({ width: w, height: 760 });
   const malas = [];
   for(const h of pantallas){ await ir(h); const d = await desborde(); if(d.ancho > w || d.malos.length) malas.push(`${h} ${d.ancho} ${d.malos.join(' ')}`); }
+  const cortes = [];
+  for(const h of pantallas){ await ir(h); cortes.push(...(await pg.evaluate(() => [...document.querySelectorAll('.modulo > span, .op, .mini b, .totales div, .cara, .bt')].filter((e) => {
+    if(!e.getBoundingClientRect().width) return false;
+    const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), c = e.getBoundingClientRect();
+    /* el texto no se sale de su caja, y ninguna palabra se partió a la mitad (cada palabra cabe en el ancho de la caja) */
+    if(t.right > c.right + 1 || t.left < c.left - 1) return true;
+    const cx = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(e), cabe = c.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1;
+    const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let nodo;
+    while((nodo = tw.nextNode())){ const f = getComputedStyle(nodo.parentElement); cx.font = `${f.fontWeight} ${f.fontSize} ${f.fontFamily}`; if(nodo.textContent.split(/\s+/).some((w) => cx.measureText(w).width > cabe)) return true; }
+    return false;
+  }).map((e) => location.hash + ' «' + e.innerText.replace(/\s+/g, ' ').slice(0, 24) + '»')))); }
+  ok(!cortes.length, `a ${w} px ningún texto se sale de su caja ni se parte a la mitad de una palabra` + (cortes.length ? ': ' + cortes.slice(0, 5).join(' | ') : ''));
   ok(!malas.length, `a ${w} px nada se sale de lado en las ${pantallas.length} pantallas` + (malas.length ? ': ' + malas.join(' | ') : ''));
 }
 await pg.setViewportSize({ width: 390, height: 844 });
