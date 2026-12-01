@@ -678,6 +678,8 @@ dependemos.
 
    | un SVG pegado en la página trae sus degradados (`fill="url(#g1)"`) y se pinta igual que suelto | el `id` es de TODA la página: el video de AULEX tenía un título con `id="g1"` y la pluma de arriba del ala buscó su color en el título | el logo salió sin la pluma más larga del ala, sin un solo error; lo vio Carlos en el video. `vivo.js` les pone apellido propio a los ids al cargar. **Y ojo al renombrar:** `fill="#F6ECFF"` también empieza con `#` y es un color; sólo `href` apunta a un id sin `url()` (la primera versión pintó «GRUP» de negro) |
 
+   | apagar el cuarto (`V.cuarto.visible = false`) al entrar a una vista lo deja apagado | la cámara llega DESPUÉS de entrar y `abrirCamara` llama `ponerMixta(AJ.mixta)`, que hace `cuarto.visible = !mixta`: el Tem Shop volvía detrás de la mariposa. Y la escena del mapa (`cielo: null`) lo prendía a propósito | Carlos: «el fondo todavía es el Tem Shop», en el teléfono y en la compu (las dos tienen cámara). Ahora la vista pide `V.apagarCuarto(true)` y `ponerMixta` lo respeta; `vr/pruebas-monarca-menu.mjs` entra con cámara falsa |
+
    Cuando una de éstas aparezca otra vez, se agrega el renglón antes de cerrar el commit.
 
 13. **CERO PARPADEO. Nunca, jamás, de los jamases** (Carlos, 14 nov, por el ajedrez de CARYMO). Tocar algo o que

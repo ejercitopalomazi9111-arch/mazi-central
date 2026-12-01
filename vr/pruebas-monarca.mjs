@@ -11,7 +11,7 @@ await ctx.addInitScript(() => { try{ localStorage.setItem('mazivr.ajustes', JSON
 const p = await ctx.newPage(); const errores = []; p.on('pageerror', (e) => errores.push(e.message));
 p.on('console', (m) => { if(m.type() === 'error' && !/favicon|getUserMedia|Permission|NotAllowed|NotFound|Requested device|espejo|status of 404/i.test(m.text())) errores.push(m.text()); });
 let ok = 0, mal = 0; const sí = (c, t) => { c ? ok++ : mal++; console.log(c ? '✓' : '✗', t); };
-await p.goto(BASE + '/vr/?monarca', { waitUntil: 'networkidle' }); await p.click('#bEntrar');
+await p.goto(BASE + '/vr/?monarca', { waitUntil: 'networkidle' }); await p.evaluate(() => document.querySelector('#bEntrar').click());   /* el botón viejo (detrás del menú de MONARCH): entra sin elegir idioma en el menú */
 await p.waitForFunction(() => window.__vr?.ahora() === 'monarca', null, { timeout: 20000 });
 await p.evaluate(() => window.__monarca.armado); await p.waitForTimeout(1500);
 let e = await p.evaluate(() => ({ kiosco: __vr.kiosco.activo, atras: __monarca.atras, botones: __monarca.elegibles().map((m) => m.userData.panel.titulo) }));
