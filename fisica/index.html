@@ -187,9 +187,17 @@ table.res td.gana{background:#DCFCE7;border-radius:6px;box-shadow:inset 0 0 0 1p
   .colDer{grid-area:der;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:2px 6px 8px 2px}
   .temas{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:7px;padding:2px}
   .temas button{min-height:36px;padding:5px 8px;font-size:13px;text-align:left}
-  .escena{flex:1 1 0;min-height:0}
-  #lienzo{flex:1 1 0;min-height:0}
-  #cGraficas{flex:1.25 1 0;min-height:0;display:flex;flex-direction:column}
+  .escena{flex:1.2 1 0;min-height:0;gap:8px}
+  #lienzo{flex:1 1 0;min-height:150px}
+  #cGraficas{flex:1 1 0;min-height:200px;display:flex;flex-direction:column}
+  /* en computadora el reloj va en el mismo renglón que los botones, y «adivina» encima de la escena, sin robarle alto */
+  .escena{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  .escena #lienzo{grid-row:1;grid-column:1;height:100%}
+  .escena .reto{grid-row:1;grid-column:1;align-self:start;justify-self:start;margin:8px;z-index:3;position:relative;padding:5px 8px;background:rgba(255,232,199,.93);max-width:calc(100% - 16px)}
+  .escena .acciones{grid-row:2}
+  .escena .tiempo{grid-row:3}
+  .escena .vel button{min-height:30px}
+  .reto button{min-height:30px;padding:2px 8px}
   #cGraficas .pista{display:none}
   #cGraficas > h2{margin-bottom:6px}
   .grafs{flex:1;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;padding:2px 2px 6px}
