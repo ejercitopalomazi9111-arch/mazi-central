@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>AULEX Consultores · video cotización (Grupo Mazi)</title>
+<!-- VIDEO COTIZACIÓN para AULEX Consultores (consultora de protección civil y seguridad laboral, Querétaro).
+     Carlos, 1 de diciembre: «un video cotización cortito, como el de Smiley's, pero con más diseño».
+     Los tres paquetes ($2,500 · $6,900 · $12,900) y la campaña de $3,000 al mes; voz google:Charon (voces de la casa).
+     La foto de perfil del cliente (avatar.png) NO va en el repo: el repo es público.
+     Armar:  python3 -m http.server 8765  (en la raíz)  y  node herramientas/video/armar.mjs videos/aulex/cotizacion.html /tmp/claude-0/aulex/AULEX-video.mp4
+     Música: «Inspired», Kevin MacLeod (incompetech.com), CC BY 4.0. -->
+<style>
+@font-face{font-family:"Mazi"; src:url(../../sitio/fuente/mazi.woff2) format("woff2")}
+:root{ --vacio:#170A26; --sup:#22102F; --linea:#3A2550; --hueso:#F4EEF6; --apagado:#A897B6; --vino:#7E1735; --vino-c:#B0294F; --techo:#AC27FF; --lila:#C77DFF; --wa:#25D366 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ width:1080px; height:1920px; overflow:hidden; background:var(--vacio); color:var(--hueso); font-family:Inter, sans-serif }
+.capa{ position:absolute; inset:0; overflow:hidden }
+svg.i{ width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none }
+#fondo{ background:radial-gradient(85% 55% at 50% 32%, #3A1550 0%, #20102E 52%, var(--vacio) 88%) }
+#halo{ position:absolute; left:50%; top:40%; width:1500px; height:1500px; margin:-750px 0 0 -750px; border-radius:50%; background:radial-gradient(closest-side, rgba(176,41,79,.42), rgba(172,39,255,.12) 55%, transparent) }
+#rejilla{ position:absolute; inset:-200px; background-image:linear-gradient(rgba(244,238,246,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(244,238,246,.055) 1px, transparent 1px); background-size:90px 90px;
+  -webkit-mask:radial-gradient(60% 50% at 50% 50%, #000, transparent); mask:radial-gradient(60% 50% at 50% 50%, #000, transparent) }
+.cinta{ position:absolute; left:0; right:0; top:0; height:14px; background:linear-gradient(90deg, var(--vacio) 0 55%, var(--vino) 55% 88%, var(--techo) 88%) }
+.titulo{ position:absolute; left:70px; right:70px; font-family:"Inter Display", Inter, sans-serif; font-weight:900; letter-spacing:-.04em; line-height:.95; text-align:center }
+.titulo em{ font-style:normal; color:var(--lila) }
+.eti{ position:absolute; left:0; right:0; text-align:center; font-weight:800; font-size:32px; letter-spacing:.18em; text-transform:uppercase; color:var(--apagado) }
+/* gancho: los avisos que nadie contesta */
+.aviso{ position:absolute; left:110px; right:110px; display:flex; gap:24px; align-items:center; padding:26px 30px; border-radius:34px; background:rgba(255,255,255,.96); color:#1b1222; box-shadow:0 30px 70px -20px rgba(0,0,0,.8) }
+.aviso .ic{ width:76px; height:76px; border-radius:20px; background:var(--wa); color:#fff; display:grid; place-items:center; font-size:46px }
+.aviso b{ display:block; font-size:34px } .aviso span{ display:block; font-size:30px; color:#5c5466 } .aviso .h{ margin-left:auto; align-self:flex-start; font-size:26px; color:#8a8294 }
+/* presentación */
+.duo{ position:absolute; left:0; right:0; top:560px; display:flex; justify-content:center; align-items:center; gap:70px }
+.duo .av{ width:300px; height:300px; border-radius:50%; background:url(avatar.png) center/cover; box-shadow:0 0 0 10px rgba(199,125,255,.25), 0 40px 90px -20px rgba(0,0,0,.9) }
+.duo .x{ font-size:90px; color:var(--apagado); font-weight:300 }
+#slot1{ width:300px; height:352px; position:relative }
+#gmLogo{ position:absolute; inset:0 }
+.tres{ position:absolute; left:90px; right:90px; top:1240px; display:flex; gap:22px; justify-content:center }
+.tres div{ flex:1; padding:26px 10px; border-radius:30px; background:var(--sup); box-shadow:inset 0 0 0 2px var(--linea); text-align:center; font-weight:800; font-size:34px }
+.tres div small{ display:block; font-size:44px; font-weight:900; color:var(--lila); margin-top:6px; letter-spacing:-.02em }
+/* las tarjetas de precio */
+.tarjeta{ position:absolute; left:80px; right:80px; padding:64px 60px 56px; border-radius:60px; background:linear-gradient(160deg, #2B1438, #1A0D24);
+  box-shadow:inset 0 0 0 2px var(--linea), 0 80px 160px -40px rgba(0,0,0,.9), 0 0 220px -70px rgba(176,41,79,.8) }
+.tarjeta.reco{ box-shadow:inset 0 0 0 4px var(--vino-c), 0 80px 160px -40px rgba(0,0,0,.9), 0 0 240px -50px rgba(176,41,79,.95) }
+.tarjeta .num{ position:absolute; right:56px; top:48px; font-family:"Inter Display"; font-weight:900; font-size:150px; line-height:1; color:rgba(244,238,246,.07) }
+.tarjeta .nom{ font-weight:800; font-size:40px; letter-spacing:.12em; text-transform:uppercase; color:var(--lila) }
+.tarjeta .cifra{ font-family:"Inter Display"; font-weight:900; font-size:190px; letter-spacing:-.05em; line-height:.88; margin:20px 0 10px; font-variant-numeric:tabular-nums }
+.tarjeta .una{ font-size:32px; color:var(--apagado); font-weight:600; margin-bottom:34px }
+.tarjeta ul{ list-style:none; display:grid; gap:22px }
+.tarjeta li{ display:flex; align-items:center; gap:22px; font-size:42px; font-weight:700; letter-spacing:-.015em; line-height:1.15 }
+.tarjeta li i{ flex:none; width:58px; height:58px; border-radius:50%; background:var(--vino-c); display:grid; place-items:center; font-size:34px; color:#fff; font-style:normal }
+.tarjeta li.no{ color:var(--apagado); font-weight:600 } .tarjeta li.no i{ background:#3A2550 }
+.sello{ position:absolute; top:-30px; left:50%; transform:translateX(-50%); padding:14px 34px; border-radius:99px; background:var(--vino-c); color:#fff; font-weight:900; font-size:30px; letter-spacing:.14em; white-space:nowrap; box-shadow:0 20px 50px -15px rgba(0,0,0,.8) }
+/* el teléfono con el asistente */
+.tel{ position:absolute; left:50%; width:560px; height:1000px; margin-left:-280px; border-radius:84px; background:linear-gradient(145deg,#3d3846,#141019 40%,#2b2533); padding:18px;
+  box-shadow:0 0 0 2px #4a4356, 0 70px 140px -30px rgba(0,0,0,.95), 0 0 160px -30px rgba(172,39,255,.55) }
+.tel .pant{ position:relative; width:100%; height:100%; border-radius:66px; overflow:hidden; background:#ECE5DD }
+.tel .barra{ display:flex; align-items:center; gap:16px; padding:70px 26px 20px; background:#075E54; color:#fff }
+.tel .barra .av{ width:66px; height:66px; border-radius:50%; background:url(avatar.png) center/cover; flex:none }
+.tel .barra b{ display:block; font-size:28px } .tel .barra span{ font-size:22px; opacity:.85 }
+.tel .chat{ position:absolute; left:0; right:0; top:170px; bottom:0; padding:22px 20px; display:flex; flex-direction:column; gap:16px }
+.msj{ max-width:82%; padding:16px 20px; border-radius:22px; font-size:27px; line-height:1.3; color:#1b1222; box-shadow:0 2px 4px rgba(0,0,0,.12) }
+.msj.yo{ align-self:flex-end; background:#DCF8C6; border-top-right-radius:6px } .msj.bot{ align-self:flex-start; background:#fff; border-top-left-radius:6px }
+.msj small{ display:block; font-size:19px; color:#7a7382; text-align:right; margin-top:4px }
+.escribe{ align-self:flex-start; padding:18px 24px; border-radius:22px; background:#fff; display:flex; gap:8px }
+.escribe i{ width:12px; height:12px; border-radius:50%; background:#9a93a3 }
+/* la constancia y las fichas */
+.constancia{ position:absolute; width:560px; padding:34px 36px; border-radius:30px; background:#FCF9FA; color:#170A26; box-shadow:0 50px 120px -30px rgba(0,0,0,.95) }
+.constancia .e{ font-size:22px; font-weight:800; letter-spacing:.18em; color:#7E1735 }
+.constancia b{ display:block; font-size:40px; font-weight:900; margin:8px 0 6px; letter-spacing:-.02em } .constancia span{ display:block; font-size:24px; color:#5E5466 }
+.constancia .qr{ position:absolute; right:30px; bottom:30px; width:130px; height:130px; display:grid; grid-template-columns:repeat(13, 1fr); gap:0; padding:8px; background:#fff; border:2px solid #E9E0E6; border-radius:10px }
+.constancia .qr i{ background:#170A26 } .constancia .qr i.b{ background:transparent }
+.ficha{ position:absolute; display:flex; align-items:center; gap:16px; padding:20px 30px; border-radius:99px; font-weight:800; font-size:36px; white-space:nowrap; background:var(--hueso); color:var(--vacio); box-shadow:0 24px 60px -18px rgba(0,0,0,.85) }
+.ficha.v{ background:var(--vino-c); color:#fff } .ficha svg.i{ font-size:42px }
+/* la mensualidad */
+#mes .grande{ position:absolute; left:0; right:0; top:560px; text-align:center; font-family:"Inter Display"; font-weight:900; font-size:290px; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums }
+#mes .al{ position:absolute; left:0; right:0; top:840px; text-align:center; font-size:64px; font-weight:800; color:var(--lila) }
+#mes .lista{ position:absolute; left:110px; right:110px; top:1040px; display:grid; gap:22px }
+#mes .lista div{ display:flex; align-items:center; gap:22px; padding:26px 32px; border-radius:30px; background:var(--sup); box-shadow:inset 0 0 0 2px var(--linea); font-size:40px; font-weight:700 }
+#mes .lista svg.i{ font-size:50px; color:var(--lila) }
+#mes .nota{ position:absolute; left:90px; right:90px; top:1600px; text-align:center; font-size:30px; color:var(--apagado) }
+/* el cierre */
+#cierre{ background:radial-gradient(80% 55% at 50% 40%, #3A1550, var(--vacio) 80%) }
+#slot2{ position:absolute; left:50%; top:300px; width:560px; height:657px; margin-left:-280px }
+#cierre .nombre{ position:absolute; left:0; right:0; top:990px; text-align:center; font-family:"Mazi", Inter; font-size:120px; letter-spacing:.02em; white-space:nowrap }
+#cierre .lema{ position:absolute; left:90px; right:90px; top:1050px; text-align:center; font-size:46px; font-weight:600; color:#d9cbe3; line-height:1.25 }
+#cierre .wa{ position:absolute; left:50%; top:1290px; transform:translateX(-50%); display:flex; align-items:center; gap:24px; padding:34px 60px; border-radius:99px;
+  background:var(--wa); color:#0b2a17; font-weight:900; font-size:64px; letter-spacing:-.02em; white-space:nowrap; box-shadow:0 30px 80px -20px rgba(37,211,102,.8) }
+#cierre .wa svg{ width:70px; height:70px }
+#cierre .correo{ position:absolute; left:0; right:0; top:1480px; text-align:center; font-size:38px; font-weight:600; color:var(--apagado) }
+#flash{ position:absolute; inset:0; background:#fff; opacity:0 }
+#grano{ position:absolute; inset:-50%; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); opacity:.05; mix-blend-mode:overlay }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></symbol><symbol id="i-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></symbol><symbol id="i-pen-line" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-file-check" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m9 15 2 2 4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol></defs></svg>
+
+<div class="capa" id="fondo"><div id="rejilla"></div><div id="halo"></div><div class="cinta"></div>
+  <!-- 1 · gancho -->
+  <div id="gancho">
+    <div class="aviso" style="top:250px"><span class="ic"><svg class="i"><use href="#i-message-circle"/></svg></span><div><b>Restaurante Los Arcos</b><span>¿Tienen curso de brigadas?</span></div><span class="h">9:14</span></div>
+    <div class="aviso" style="top:450px"><span class="ic"><svg class="i"><use href="#i-message-circle"/></svg></span><div><b>Plaza Norte</b><span>Necesitamos constancias…</span></div><span class="h">11:02</span></div>
+    <div class="aviso" style="top:650px"><span class="ic"><svg class="i"><use href="#i-message-circle"/></svg></span><div><b>Guardería Arcoíris</b><span>¿Cuánto cuesta primeros auxilios?</span></div><span class="h">16:47</span></div>
+    <div class="titulo" id="g1" style="top:1060px; font-size:120px">¿Cuántos cursos<br>se le van…</div>
+    <div class="titulo" id="g2" style="top:1330px; font-size:104px">por no contestar<br><em>a tiempo?</em></div>
+  </div>
+  <!-- 2 · la propuesta -->
+  <div id="prop">
+    <div class="eti" style="top:260px">Propuesta de Grupo Mazi</div>
+    <div class="titulo" style="top:330px; font-size:110px">Para <em>AULEX</em></div>
+    <div class="duo"><div class="av"></div><div class="x">+</div><div id="slot1"><div id="gmLogo"></div></div></div>
+    <div class="titulo" style="top:1040px; font-size:84px">Tres paquetes</div>
+    <div class="tres"><div>Arranque<small>$2,500</small></div><div>En línea<small>$6,900</small></div><div>Completa<small>$12,900</small></div></div>
+  </div>
+  <!-- 3 · arranque -->
+  <div class="tarjeta" id="p1" style="top:420px"><span class="num">1</span>
+    <div class="nom">Arranque</div><div class="cifra">$2,500</div><div class="una">un solo pago</div>
+    <ul><li><i><svg class="i"><use href="#i-check"/></svg></i>Respuestas automáticas en WhatsApp</li><li><i><svg class="i"><use href="#i-check"/></svg></i>Su constancia en PDF</li>
+      <li><i><svg class="i"><use href="#i-check"/></svg></i>6 diseños para redes</li><li class="no"><i><svg class="i"><use href="#i-x"/></svg></i>Los cursos se agendan a mano</li></ul></div>
+  <!-- 4 · consultora en línea -->
+  <div class="tarjeta reco" id="p2" style="top:150px; padding:54px 56px 46px"><span class="sello">RECOMENDADO</span><span class="num">2</span>
+    <div class="nom">Consultora en línea</div><div class="cifra" style="font-size:160px">$6,900</div><div class="una" style="margin-bottom:0">un solo pago · se agenda solo</div></div>
+  <div class="tel" id="tel" style="top:760px"><div class="pant">
+    <div class="barra"><span class="av"></span><div><b>AULEX Consultores</b><span>asistente · en línea</span></div></div>
+    <div class="chat">
+      <div class="msj yo" id="m1">Hola, ¿tienen curso de primeros auxilios?<small>10:31</small></div>
+      <div class="escribe" id="e1"><i></i><i></i><i></i></div>
+      <div class="msj bot" id="m2">¡Claro! ¿Para cuántas personas y qué día le acomoda?<small>10:31</small></div>
+      <div class="msj yo" id="m3">Somos 12, el jueves.<small>10:32</small></div>
+      <div class="escribe" id="e2"><i></i><i></i><i></i></div>
+      <div class="msj bot" id="m4">Listo: jueves 5 de mayo, 10:00 a.m. Al terminar, cada quien recibe su constancia con QR.<small>10:32</small></div>
+    </div></div></div>
+  <div class="constancia" id="const" style="left:440px; top:1150px"><div class="e">CONSTANCIA · FOLIO AX-0142</div><b>Primeros auxilios</b><span>Restaurante Los Arcos</span><span>12 participantes · 5 de mayo</span><span style="margin-top:22px">AULEX Consultores</span><div class="qr" id="qr"></div></div>
+  <div class="ficha" id="fb" style="left:60px; top:1080px"><svg class="i"><use href="#i-notebook-pen"/></svg>Bitácora de cursos</div>
+  <div class="ficha v" id="ff" style="left:120px; top:1600px"><svg class="i"><use href="#i-camera"/></svg>Sesión de fotos</div>
+  <!-- 5 · consultora completa -->
+  <div class="tarjeta" id="p3" style="top:300px"><span class="num">3</span>
+    <div class="nom">Consultora completa</div><div class="cifra">$12,900</div><div class="una">un solo pago, o en 2 o 3 pagos</div>
+    <ul><li><i><svg class="i"><use href="#i-check"/></svg></i>Todo lo de «en línea», más:</li><li><i><svg class="i"><use href="#i-globe"/></svg></i>Página con su catálogo</li>
+      <li><i><svg class="i"><use href="#i-clapperboard"/></svg></i>2 videos para anuncios</li><li><i><svg class="i"><use href="#i-pen-line"/></svg></i>Formato DC-3 listo</li></ul></div>
+  <!-- 6 · la mensualidad -->
+  <div id="mes">
+    <div class="eti" style="top:400px">Campaña activa</div>
+    <div class="grande" id="mesN">$3,000</div><div class="al">al mes</div>
+    <div class="lista"><div id="l1"><svg class="i"><use href="#i-megaphone"/></svg>12 publicaciones al mes</div><div id="l2"><svg class="i"><use href="#i-users"/></svg>Anuncios para negocios de Querétaro</div>
+      <div id="l3"><svg class="i"><use href="#i-shield-check"/></svg>Asistente siempre funcionando</div></div>
+    <div class="nota">La inversión en anuncios va aparte · Precios en pesos mexicanos</div>
+  </div>
+</div>
+<div class="capa" id="cierre">
+  <div id="slot2"></div>
+  <div class="lema">Si no existe la herramienta,<br>se construye la herramienta.</div>
+  <div class="wa"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>442 883 3786</div>
+  <div class="correo">grupomazi.oficial@gmail.com</div>
+</div>
+<div id="grano"></div><div id="flash"></div>
+<script>window.listo = new Promise((r) => { window.__listo = r; });</script>
+<script type="module">
+import { crearPaloma } from '../../marca/paloma-2026/vivo.js';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), p = (t, a, b) => cl((t - a) / (b - a));
+const oe = (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), ioc = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const ob = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const $ = (s) => document.querySelector(s), vis = (el, si) => { el.style.display = si ? '' : 'none'; };
+const entra = (el, t, a, b, { dy = 60, esc = 0, giro = 0, rebote = false } = {}) => {        /* aparece en a, se va en b */
+  const en = t >= a - .02 && t < b + .02; vis(el, en); if(!en) return 0;
+  const q = (rebote ? ob : oe)(p(t, a, a + .55)), s = ioc(p(t, b - .3, b));
+  el.style.opacity = cl(q) * (1 - s);
+  el.style.transform = `translateY(${(1 - q) * dy - s * 40}px) scale(${1 - esc * (1 - q)}) rotate(${giro * (1 - q)}deg)`;
+  return q;
+};
+
+/* la voz manda el reloj: cada frase empieza en V[n], armada con lo que dura cada audio */
+const DURA = await (await fetch('voz/duraciones.json')).json();
+const V = {}; let t0 = .4; for(let n = 1; n <= 7; n++){ const k = String(n).padStart(2, '0'); V[n] = t0; t0 += DURA[k] + (n === 6 ? .7 : .55); }
+const DUR = V[7] + DURA['07'] + 1.8;
+
+/* un QR de muestra (dibujo fijo, no se escanea) */
+{ const q = $('#qr'); let s = 7; for(let i = 0; i < 169; i++){ s = (s * 9301 + 49297) % 233280; const x = i % 13, y = Math.floor(i / 13);
+  const marco = (x < 3 && y < 3) || (x > 9 && y < 3) || (x < 3 && y > 9); const d = document.createElement('i'); if(!(marco || s / 233280 > .5)) d.className = 'b'; q.append(d); } }
+
+/* UN solo logo vivo que se muda de la presentación al cierre: dos copias en la misma página comparten los nombres de
+   sus degradados, y la segunda pintaba con los de la primera (escondida) y salía casi invisible */
+const PAL = await crearPaloma($('#gmLogo'), { reloj: 'manual', puntero: false });
+const mudar = (slot) => { const l = $('#gmLogo'); if(l.parentElement !== slot) slot.append(l); };
+
+window.pintar = async (t) => {
+  $('#halo').style.transform = `scale(${1 + Math.sin(t * 1.3) * .05})`;
+  $('#rejilla').style.transform = `translateY(${(t * 28) % 90}px)`;
+  const enFondo = t < V[7] - .1; vis($('#fondo'), enFondo);
+
+  /* 1 · gancho: los avisos se amontonan sin respuesta */
+  const g = $('#gancho'), enG = t < V[2]; vis(g, enG);
+  if(enG){
+    [...g.querySelectorAll('.aviso')].forEach((a, k) => { const q = ob(p(t, .1 + k * .35, .55 + k * .35)), s = ioc(p(t, V[2] - .4, V[2]));
+      a.style.opacity = cl(q) * (1 - s); a.style.transform = `translateX(${(1 - q) * (k % 2 ? 300 : -300)}px) rotate(${(k - 1) * 2 + Math.sin(t * 2 + k) * .6}deg) scale(${.9 + .1 * cl(q)})`; });
+    const q1 = oe(p(t, V[1], V[1] + .5)), q2 = oe(p(t, V[1] + 1.25, V[1] + 1.75)), s = ioc(p(t, V[2] - .4, V[2]));
+    $('#g1').style.opacity = q1 * (1 - s); $('#g1').style.transform = `translateY(${(1 - q1) * 70}px)`; $('#g1').style.filter = `blur(${(1 - q1) * 12}px)`;
+    $('#g2').style.opacity = q2 * (1 - s); $('#g2').style.transform = `translateY(${(1 - q2) * 70}px) scale(${1 + (1 - q2) * .15})`; $('#g2').style.filter = `blur(${(1 - q2) * 12}px)`;
+  }
+
+  /* 2 · la propuesta: su logo + el nuestro, y los tres precios */
+  const pr = $('#prop'), enP = t >= V[2] - .05 && t < V[3]; vis(pr, enP);
+  if(enP){
+    const s = ioc(p(t, V[3] - .35, V[3])), q = oe(p(t, V[2], V[2] + .6));
+    pr.style.opacity = 1 - s; pr.style.transform = `scale(${1 + s * .08})`;
+    pr.querySelectorAll('.eti, .titulo').forEach((e, k) => { const qk = oe(p(t, V[2] + k * .2, V[2] + .5 + k * .2)); e.style.opacity = qk; e.style.transform = `translateY(${(1 - qk) * 50}px)`; });
+    const qa = ob(p(t, V[2] + .2, V[2] + .8)); $('.duo .av').style.transform = `scale(${qa}) rotate(${(1 - qa) * -20}deg)`; $('.duo .av').style.opacity = cl(qa);
+    $('.duo .x').style.opacity = q;
+    mudar($('#slot1')); PAL.paso(t); $('#slot1').style.opacity = oe(p(t, V[2] + .4, V[2] + 1));
+    [...pr.querySelectorAll('.tres div')].forEach((d, k) => { const qd = ob(p(t, V[2] + 1.4 + k * .25, V[2] + 1.9 + k * .25)); d.style.opacity = cl(qd); d.style.transform = `translateY(${(1 - qd) * 80}px) scale(${.8 + .2 * qd})`; });
+  }
+
+  /* las tarjetas, con la cifra que cuenta hasta su número */
+  const tarjeta = (id, a, b, n) => {
+    const el = $(id), q = entra(el, t, a, b, { dy: 320, esc: .1, giro: -4 }); if(!q && el.style.display === 'none') return false;
+    const v = Math.round(n * oe(p(t, a + .15, a + 1.1)) / 50) * 50; el.querySelector('.cifra').textContent = '$' + v.toLocaleString('en-US');
+    [...el.querySelectorAll('li')].forEach((li, k) => { const ql = oe(p(t, a + 1.0 + k * .9, a + 1.4 + k * .9)); li.style.opacity = ql; li.style.transform = `translateX(${(1 - ql) * 70}px)`; });
+    return true;
+  };
+  tarjeta('#p1', V[3], V[4], 2500);
+  tarjeta('#p2', V[4], V[5], 6900);
+  tarjeta('#p3', V[5], V[6], 12900);
+
+  /* 4 · el asistente contesta y agenda, y sale la constancia */
+  const a = V[4];
+  entra($('#tel'), t, a + .3, V[5], { dy: 700 });
+  if(t >= a && t < V[5]){
+    const msj = [['#m1', a + .9], ['#e1', a + 1.6, a + 2.4], ['#m2', a + 2.4], ['#m3', a + 3.9], ['#e2', a + 4.5, a + 5.3], ['#m4', a + 5.3]];
+    for(const [s, ini, fin] of msj){ const el = $(s), en = t >= ini && (fin == null || t < fin); vis(el, en); if(!en) continue;
+      const q = ob(p(t, ini, ini + .35)); el.style.transform = `scale(${q})`; el.style.transformOrigin = el.classList.contains('yo') ? '100% 0' : '0 0'; el.style.opacity = cl(q);
+      if(s.startsWith('#e')) [...el.children].forEach((d, k) => { d.style.transform = `translateY(${Math.sin(t * 10 - k) * 5}px)`; }); }
+    const tel = $('#tel'); if(t > a + 1) tel.style.transform += ` rotate(${Math.sin(t * .9) * 1.2}deg)`;
+  }
+  entra($('#const'), t, a + 6.6, V[5], { dy: 260, giro: 8, rebote: true }); if(t > a + 7) $('#const').style.transform += ` rotate(${-4 + Math.sin(t * 1.4) * 1.5}deg)`;
+  entra($('#fb'), t, a + 8.2, V[5], { dy: 40, esc: .4, rebote: true });
+  entra($('#ff'), t, a + 9.6, V[5], { dy: 40, esc: .4, rebote: true });
+
+  /* 6 · la mensualidad */
+  const m = $('#mes'), enM = t >= V[6] - .05 && t < V[7]; vis(m, enM);
+  if(enM){
+    const s = ioc(p(t, V[7] - .35, V[7])), q = ob(p(t, V[6], V[6] + .6));
+    m.style.opacity = 1 - s;
+    $('#mesN').style.transform = `scale(${.6 + .4 * q})`; $('#mesN').style.opacity = cl(q);
+    $('#mesN').textContent = '$' + (Math.round(3000 * oe(p(t, V[6] + .1, V[6] + 1)) / 50) * 50).toLocaleString('en-US');
+    m.querySelectorAll('.eti, .al').forEach((e) => { e.style.opacity = oe(p(t, V[6] + .3, V[6] + .8)); });
+    ['#l1', '#l2', '#l3'].forEach((s2, k) => { const ql = oe(p(t, V[6] + 1 + k * .45, V[6] + 1.5 + k * .45)); $(s2).style.opacity = ql; $(s2).style.transform = `translateX(${(1 - ql) * (k % 2 ? 120 : -120)}px)`; });
+    m.querySelector('.nota').style.opacity = oe(p(t, V[6] + 2.4, V[6] + 2.9));
+  }
+
+  /* 7 · cierre con el logo vivo */
+  const c = $('#cierre'), enZ = t >= V[7] - .1; vis(c, enZ);
+  if(enZ){
+    const z = V[7]; mudar($('#slot2')); PAL.paso(t);
+    const qp = ob(p(t, z, z + .8)); $('#slot2').style.transform = `translateY(${(1 - qp) * 140}px) scale(${.6 + .4 * qp})`; $('#slot2').style.opacity = cl(qp);
+    $('#cierre .lema').style.opacity = oe(p(t, z + .9, z + 1.4));
+    const qw = ob(p(t, z + 1.6, z + 2.1)); $('#cierre .wa').style.transform = `translateX(-50%) scale(${qw})`; $('#cierre .wa').style.opacity = cl(qw);
+    $('#cierre .correo').style.opacity = oe(p(t, z + 2.1, z + 2.6));
+    c.style.opacity = 1 - p(t, DUR - .5, DUR);
+  }
+  const fl = [V[2], V[3], V[4], V[5], V[6], V[7]].map((x) => Math.max(0, 1 - Math.abs(t - x) / .08)).reduce((x, y) => Math.max(x, y), 0);
+  $('#flash').style.opacity = fl * .35;
+  $('#grano').style.transform = `translate(${(Math.floor(t * 24) * 37) % 160 - 80}px, ${(Math.floor(t * 24) * 53) % 160 - 80}px)`;
+};
+
+const FX = '../../herramientas/video/efectos/';
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: DUR,
+  musica: { archivo: '/tmp/claude-0/musica/Inspired.mp3', desde: 0, vol: .42, entrada: .2, fin: 2.4 },
+  sonidos: [
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => ['voz/0' + n + '.mp3', V[n], 1, 'voz']),
+    ...[0, 1, 2].map((k) => [FX + 'toque.wav', .1 + k * .35, .5]),
+    [FX + 'whoosh.wav', V[2] - .3, .8], ...[0, 1, 2].map((k) => [FX + 'toque.wav', V[2] + 1.4 + k * .25, .45]),
+    [FX + 'whoosh.wav', V[3] - .3, .8], [FX + 'ding.wav', V[3] + 1.1, .55],
+    [FX + 'whoosh.wav', V[4] - .3, .8], [FX + 'ding.wav', V[4] + 1.1, .55], [FX + 'toque.wav', V[4] + .9, .45], [FX + 'toque.wav', V[4] + 2.4, .45], [FX + 'toque.wav', V[4] + 3.9, .45], [FX + 'toque.wav', V[4] + 5.3, .45],
+    [FX + 'golpe.wav', V[4] + 6.6, .7], [FX + 'toque.wav', V[4] + 8.2, .5], [FX + 'toque.wav', V[4] + 9.6, .5],
+    [FX + 'whoosh.wav', V[5] - .3, .8], [FX + 'ding.wav', V[5] + 1.1, .55],
+    [FX + 'whoosh.wav', V[6] - .3, .8], [FX + 'subida.wav', V[6] + .1, .4], [FX + 'ding.wav', V[6] + 1, .55],
+    [FX + 'whoosh.wav', V[7] - .35, .9], [FX + 'timbre.wav', V[7] + 1.6, .5],
+  ] };
+await document.fonts.ready;
+await Promise.all(['avatar.png'].map((src) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; })));
+await window.pintar(0);
+window.__listo();
+</script>
+</body>
+</html>
