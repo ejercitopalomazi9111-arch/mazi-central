@@ -46,6 +46,45 @@
   html.acostado .capa-giro{ inset:auto !important; left:0; top:0; width:var(--alto-real) !important; height:var(--ancho-real) !important; transform-origin:0 0; transform:translateX(var(--ancho-real)) rotate(90deg) }
   /* con ARCore la página va de capa encima (dom-overlay): fondo transparente para que se vea lo pintado */
   html.en-ar, html.en-ar body{ background: transparent !important; }
+  /* ═══ EL MENÚ DE MONARCH (Carlos, 1 dic: «desde el link me abra un menú inicial personalizado para monarch con lo del
+     visor, colores, animaciones… y que tenga un botón para abrirlo como profesor»). Colores de la mariposa: naranja, negro
+     y crema. La foto es real (SidPix, CC BY 2.0, la misma del ciclo de vida de MONARCH) ═══ */
+  #mMonarca{ position:fixed; inset:0; z-index:8; overflow:auto; background:#120A06; color:#FFF3E0; touch-action:pan-y; -webkit-user-select:none }
+  #mMonarca[hidden]{ display:none }
+  #mMonarca.cargando #mEntrar{ animation:mLatido .9s ease-in-out infinite; opacity:.9 } #mMonarca.cargando .mFila{ opacity:.4; pointer-events:none }
+  #mMonarca .mFoto{ position:fixed; inset:-6%; background:url(monarca/medios/ciclo/sidpix-20.jpg) center 35%/cover; filter:saturate(1.15) brightness(.78); animation:mZoom 18s ease-in-out infinite alternate }
+  #mMonarca::before{ content:""; position:fixed; inset:0; z-index:1; background:linear-gradient(180deg, rgba(18,10,6,.25) 0%, rgba(18,10,6,.55) 45%, rgba(18,10,6,.96) 78%) }
+  #mMonarca .mCaja{ position:relative; z-index:2; min-height:100%; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; padding:max(28px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom)); max-width:520px; margin:0 auto }
+  #mMonarca .mSobre{ font-size:13px; font-weight:800; letter-spacing:.32em; text-transform:uppercase; color:#FDBA74; animation:mSube .7s .1s both }
+  #mMonarca .mTit{ font-size:clamp(46px, 15vw, 76px); font-weight:950; letter-spacing:.04em; line-height:.95; color:#FF8A1F; text-shadow:0 3px 0 #7A2E05, 0 10px 30px rgba(255,120,20,.35); animation:mSube .8s .2s both }
+  #mMonarca .mTit span{ display:inline-block; animation:mLetra 3.2s ease-in-out infinite }
+  #mMonarca .mSub{ font-size:17px; font-weight:650; color:#FFE6C7; animation:mSube .8s .3s both }
+  #mMonarca .mIdioma{ display:flex; gap:10px; animation:mSube .8s .4s both }
+  #mMonarca .mPasos{ list-style:none; padding:0; display:grid; gap:8px; animation:mSube .8s .5s both }
+  #mMonarca .mPasos li{ display:flex; align-items:center; gap:12px; font-weight:700; font-size:15.5px; padding:10px 12px; border-radius:14px; background:rgba(255,243,224,.08); box-shadow:inset 0 0 0 1px rgba(253,186,116,.25) }
+  #mMonarca .mPasos b{ flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#FF8A1F; color:#120A06; font-weight:900; box-shadow:0 3px 0 #9A3412 }
+  #mMonarca button, #mMonarca a.mB{ appearance:none; border:0; font:inherit; font-weight:850; cursor:pointer; text-decoration:none; color:#120A06; border-radius:16px; min-height:50px; padding:0 18px; display:inline-flex; align-items:center; justify-content:center;
+    background:linear-gradient(#FFF3E0, #FFE0B8); box-shadow:0 5px 0 #B9651B, 0 10px 20px -8px rgba(0,0,0,.6); transition:transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s; touch-action:manipulation }
+  #mMonarca button:active, #mMonarca a.mB:active{ transform:translateY(5px); box-shadow:0 0 0 #B9651B, 0 3px 6px -2px rgba(0,0,0,.6); transition-duration:.05s }
+  #mMonarca .mIdioma button{ flex:1; min-height:46px; background:rgba(255,243,224,.1); color:#FFE6C7; box-shadow:inset 0 0 0 2px rgba(253,186,116,.4), 0 4px 0 rgba(0,0,0,.35) }
+  #mMonarca .mIdioma button.on{ background:linear-gradient(#FFB45E, #FF8A1F); color:#120A06; box-shadow:0 4px 0 #9A3412; animation:mPrende .4s cubic-bezier(.34,1.56,.64,1) }
+  #mMonarca #mEntrar{ min-height:62px; font-size:22px; letter-spacing:.02em; color:#fff; background:linear-gradient(#FF9A3C, #E8590C); box-shadow:0 6px 0 #8A3006, 0 14px 28px -8px rgba(232,89,12,.8); animation:mSube .8s .6s both, mLatido 2.2s 1.6s ease-in-out infinite }
+  #mMonarca .mFila{ display:grid; grid-template-columns:1fr 1fr; gap:10px; animation:mSube .8s .7s both }
+  #mMonarca .mFila > *{ font-size:15.5px }
+  #mMonarca #mProfe{ background:linear-gradient(#2A1A10, #1C110A); color:#FDBA74; box-shadow:inset 0 0 0 2px #FDBA74, 0 5px 0 #000 }
+  #mMonarca .mCred{ font-size:11.5px; color:rgba(255,230,199,.6); text-align:center }
+  @keyframes mZoom{ from{ transform:scale(1) translate(0,0) } to{ transform:scale(1.12) translate(-2%, 2%) } }
+  @keyframes mSube{ from{ opacity:0; transform:translateY(22px) } to{ opacity:1; transform:none } }
+  @keyframes mLetra{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-5px) } }
+  @keyframes mLatido{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.035) } }
+  @keyframes mPrende{ 0%{ transform:scale(.92) } 60%{ transform:scale(1.06) } 100%{ transform:scale(1) } }
+  /* gira el teléfono: aparece si se entra con el visor y el teléfono sigue de pie */
+  #mGira{ position:fixed; inset:0; z-index:9; display:grid; place-items:center; gap:18px; padding:30px; text-align:center; background:rgba(18,10,6,.94); color:#FFF3E0; font-weight:800; font-size:21px }
+  #mGira[hidden]{ display:none }
+  #mGira .tel{ width:58px; height:100px; border-radius:12px; border:4px solid #FF8A1F; margin:0 auto; animation:mGiro 2.2s ease-in-out infinite }
+  #mGira button{ appearance:none; border:0; font:inherit; font-size:16px; font-weight:800; border-radius:14px; min-height:48px; padding:0 18px; color:#120A06; background:#FFE0B8; box-shadow:0 4px 0 #B9651B }
+  @keyframes mGiro{ 0%,20%{ transform:rotate(0) } 55%,85%{ transform:rotate(-90deg) } 100%{ transform:rotate(0) } }
+  @media (prefers-reduced-motion:reduce){ #mMonarca *, #mMonarca .mFoto, #mGira .tel{ animation:none !important } }
 </style>
 </head>
 <body>
@@ -63,6 +102,20 @@
     <label class="boton sec" style="display:inline-grid; place-items:center">Archivos<input id="iVideos" type="file" accept="video/*,audio/*" multiple hidden></label>
   </div>
 </div>
+<div id="mMonarca" hidden>
+  <div class="mFoto" aria-hidden="true"></div>
+  <div class="mCaja">
+    <p class="mSobre">Mazi VR presenta</p>
+    <h1 class="mTit" aria-label="MONARCH"></h1>
+    <p class="mSub" id="mSub">La migración de la mariposa monarca</p>
+    <div class="mIdioma" role="group" aria-label="Idioma"><button data-l="es">Español</button><button data-l="en">English</button></div>
+    <ol class="mPasos" id="mPasos"></ol>
+    <button id="mEntrar" type="button">Entrar</button>
+    <div class="mFila"><button id="mSinVisor" type="button">Sin visor</button><a class="mB" id="mProfe" href="operador.html">Abrir como profesor</a></div>
+    <p class="mCred">Foto: SidPix, CC BY 2.0</p>
+  </div>
+</div>
+<div id="mGira" hidden><div><div class="tel" aria-hidden="true"></div><p id="mGiraTxt" style="margin-top:22px">Gira el teléfono de lado y mételo al visor</p></div><button id="mGiraYa" type="button">Mi teléfono no gira: seguir así</button></div>
 <div id="gira">Gira el teléfono</div>
 <script type="module">
 import * as V from './vr.js';
@@ -85,6 +138,47 @@ const web = crearPantallaWeb(V); window.__web = web;
 const $ = (s) => document.querySelector(s);
 
 /* ── la entrada: un toque antes de meter el teléfono al visor (el iPhone exige un toque para giroscopio, cámara y sonido) ── */
+
+/* ═══ EL MENÚ DE MONARCH ═══ con ?monarca (el QR y el link de MONARCH) sale este menú en vez del de Mazi VR. «Entrar» usa el
+   mismo toque para pedir giroscopio, cámara y sonido (el iPhone sólo los da con un toque) y la historia arranca sola en el
+   idioma elegido. «Abrir como profesor» lleva a la pantalla del docente (operador.html). */
+const MONARCA = new URLSearchParams(location.search).has('monarca');
+let mIdioma = 'es', mVisor = true;
+if(MONARCA){ const mm = $('#mMonarca'); mm.hidden = false; $('#entrada').style.visibility = 'hidden';
+  try{ mIdioma = localStorage.getItem('monarca.idioma') || ((navigator.language || 'es').startsWith('en') ? 'en' : 'es'); }catch{}
+  $('.mTit').innerHTML = [...'MONARCH'].map((c, i) => `<span style="animation-delay:${i * .12}s">${c}</span>`).join('');
+  const TX = { es: { sub: 'La migración de la mariposa monarca', pasos: ['Sube el volumen', 'Toca «Entrar»', 'Gira el teléfono de lado y mételo al visor'], entrar: 'Entrar', sin: 'Sin visor', profe: 'Abrir como profesor', gira: 'Gira el teléfono de lado y mételo al visor', ya: 'Mi teléfono no gira: seguir así' },
+    en: { sub: 'The monarch butterfly migration', pasos: ['Turn the volume up', 'Tap «Enter»', 'Turn the phone sideways and put it in the headset'], entrar: 'Enter', sin: 'No headset', profe: 'Open as teacher', gira: 'Turn the phone sideways and put it in the headset', ya: 'My phone does not rotate: continue' } };
+  const pintarM = () => { const t = TX[mIdioma]; $('#mSub').textContent = t.sub; $('#mPasos').innerHTML = t.pasos.map((p, i) => `<li><b>${i + 1}</b>${p}</li>`).join('');
+    $('#mEntrar').textContent = t.entrar; $('#mSinVisor').textContent = t.sin; $('#mProfe').textContent = t.profe; $('#mGiraTxt').textContent = t.gira; $('#mGiraYa').textContent = t.ya;
+    for(const b of document.querySelectorAll('.mIdioma button')) b.classList.toggle('on', b.dataset.l === mIdioma); document.documentElement.lang = mIdioma === 'en' ? 'en' : 'es-MX'; };
+  for(const b of document.querySelectorAll('.mIdioma button')) b.onclick = () => { mIdioma = b.dataset.l; try{ localStorage.setItem('monarca.idioma', mIdioma); }catch{} pintarM(); };
+  pintarM();
+  /* (1 dic, Carlos: «en cada cambio de pantalla me muestra el antiguo») el menú de Mazi VR ya no se asoma mientras carga:
+     el de MONARCH se queda puesto con «Un momento…» hasta que la experiencia ya está adentro */
+  const entrarM = (visor) => { if(mm.classList.contains('cargando')) return; mVisor = visor; mm.classList.add('cargando');
+    $('#mEntrar').textContent = mIdioma === 'en' ? 'One moment…' : 'Un momento…';
+    if(!visor) V.ponerPantalla(true);
+    new MutationObserver((ms, ob) => { if(document.body.classList.contains('dentro')){ ob.disconnect(); mm.hidden = true; } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    $('#bEntrar').click(); };
+  $('#mEntrar').onclick = () => entrarM(true);
+  $('#mSinVisor').onclick = () => entrarM(false);
+}
+/* ya adentro: con visor, la historia espera a que el teléfono vaya de lado (si no, se veía acostada con el teléfono de pie:
+   el error de la captura del 30 nov). Si el teléfono tiene el giro bloqueado, «seguir así» la dibuja acostada como antes */
+function arrancarMonarca(){
+  const mon = window.__monarca; if(!mon) return;
+  /* si se entró sin el menú (las pruebas, o el «volver» tras recargarse), el idioma se sigue eligiendo dentro del visor */
+  if(!document.querySelector('#mMonarca')?.classList.contains('cargando')) return;
+  const dePie = () => innerHeight > innerWidth;
+  const esperar = mVisor && dePie();
+  mon.inicio = { idioma: mIdioma, esperar };
+  if(!esperar) return;
+  const g = $('#mGira'); g.hidden = false;
+  const listo = () => { if(g.hidden) return; g.hidden = true; removeEventListener('resize', alGirar); mon.empezarCuenta(); };
+  const alGirar = () => { if(!dePie()) setTimeout(listo, 400); };
+  addEventListener('resize', alGirar); $('#mGiraYa').onclick = listo;
+}
 const VIDEOS = [], CANCIONES = [];
 /* videos para el Cine y canciones para Música, del mismo botón */
 $('#iVideos').addEventListener('change', (e) => { for(const f of e.target.files){ const it = { nombre: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }; (/^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name) ? CANCIONES : VIDEOS).push(it); }
@@ -102,7 +196,7 @@ try{ const L = JSON.parse(localStorage.getItem('mazivr.errores') || '[]'), u = L
 /* LA VERSIÓN (Carlos, 19 nov: «un mensajito que diga la versión en la que estás y que se actualizó»). Va igual que la
    de sw.js (pruebas-sinred.mjs lo revisa). La primera vez que se abre una versión nueva dice «actualizada»; y si el
    trabajador de fondo ya trae una más nueva que esta página, recarga sola (sólo en la entrada, una vez) */
-const VERSION = 65;
+const VERSION = 68;
 { let antes = 0; try{ antes = +localStorage.getItem('mazivr.version') || 0; if(antes !== VERSION) localStorage.setItem('mazivr.version', VERSION); }catch{}
   const el = $('#version'); el.textContent = antes < VERSION ? `v${VERSION} · actualizada` : `v${VERSION}`; el.classList.toggle('nueva', antes < VERSION); }
 const versionSW = (n) => { if(!(n > VERSION) || document.body.classList.contains('dentro')) return;
@@ -176,7 +270,7 @@ $('#bEntrar').addEventListener('click', async () => {
   V.arrancar(); V.ir('inicio'); V.recentrar(); V.mirarAlEntrar(); V.hud('Bienvenido', 2);
   /* (27 nov, Carlos: «la mano fantasma sólo en Monarch, en el tutorial») aquí ya no sale */
   /* el QR de MONARCH XR trae ?monarca: directo a la experiencia y en modo exposición */
-  if(new URLSearchParams(location.search).has('monarca')){ window.__monarca.exposicion(true); V.ir('monarca'); }
+  if(new URLSearchParams(location.search).has('monarca')){ window.__monarca.exposicion(true); arrancarMonarca(); V.ir('monarca'); }
   /* la tarjeta «Simulador VR» de la Central trae ?fisica: directo al laboratorio (30 nov) */
   else if(new URLSearchParams(location.search).has('fisica')) V.ir('fisica');
   /* las manos cargan después (el modelo pesa ~8 MB): el visor ya se puede usar mientras */
@@ -281,7 +375,9 @@ async function montar(){
 
   /* OBJETOS: agarrar cajas y figuras, y una pistola que dispara doblando el índice (objetos.js) */
   window.__objetos = montarObjetos(V);
-  montarTemShop(V);
+  /* (1 dic, Carlos: «bloquea completamente el Tem Shop de MONARCH») con el link de MONARCH el Tem Shop ni se carga: no existe,
+     así que no hay forma de que se ponga encima de la mariposa. Y el cuarto del motor queda apagado desde el arranque */
+  if(MONARCA) V.apagarCuarto(true); else montarTemShop(V);
 
   /* MONARCH XR: la experiencia de la mariposa monarca (monarca/monarca.js); con ?monarca entra directo en modo exposición */
   montarMonarca(V);

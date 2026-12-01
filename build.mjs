@@ -125,7 +125,7 @@ const VA = [
      Los 10 temas de Mazi VR en 2D; el motor NO se copia: se importa de ../vr/fisica/motor.js. */
   'fisica',
   /* El anuncio de MONARCH para el profesor (Carlos, 30 nov: «link please»): página con los dos videos, de menos de 25 MB cada uno */
-  'anuncio-monarch',
+  'anuncio-monarch', 'monarch',
   /* La Sociedad de Alumnos del Rembrandt (Carlos, 15 de octubre): buzón,
      votaciones, eventos, chats, muro revisado, material, torneos, el panel de
      la sociedad y el reloj de clases. Habla con el servidor de Fadori y usa

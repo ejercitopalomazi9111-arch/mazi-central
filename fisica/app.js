@@ -14,11 +14,13 @@ import { PLANETAS, VISTAS, UA, GM_SOL, periodoDias, posicion, simSolar, dibujarS
 import { resumen, trayectoria, simular, enInstante, enTiempo, circular, plano, pendulo, resorte, choque, vTerminal, OBJETOS, LUGARES } from '../vr/fisica/motor.js';
 import { crearEscena3D } from './escena3d.js';
 import { simCohete, armado, MOTORES, TANQUES } from './cohete.js';
+import * as SON from './sonido.js';
 
 const RAD = Math.PI / 180;
-const C = { fondo: '#1C0E30', linea: '#3E2862', suave: '#C9B6DA', texto: '#F4EEF2', naranja: '#F7A23B', azul: '#5BC0EB', verde: '#9BE564', rojo: '#FF5A6E', lila: '#C77DFF', morado: '#AC27FF', amarillo: '#FFE066' };
+/* la paleta crema, blanco y naranja (1 dic); los colores de datos tienen contraste 5:1 o más sobre blanco */
+const C = { fondo: '#FFF7EC', linea: '#E6CBA8', suave: '#6B4A2E', texto: '#2A1608', naranja: '#E8590C', azul: '#1D4ED8', verde: '#15803D', rojo: '#B91C1C', lila: '#7C3AED', morado: '#7C3AED', amarillo: '#A16207' };
 const LADO_COL = { A: C.naranja, B: C.azul };
-const COLORES = ['#F7A23B', '#5BC0EB', '#9BE564', '#FF5A6E', '#C77DFF'];
+const COLORES = ['#E8590C', '#1D4ED8', '#15803D', '#B91C1C', '#7C3AED'];
 const $ = (s) => document.querySelector(s);
 const AIRES = [[0, 'Sin aire'], [1, 'Normal'], [5, 'Espeso'], [25, 'Muy espeso']];
 const TIROS = ['parabolico', 'vertical', 'caida'];
@@ -36,12 +38,15 @@ const CHOQUE_DT = .06;   /* el choque dura 6 centésimas (lo típico de dos pelo
 function fmt(n, dec){
   if(n == null || Number.isNaN(n)) return '—'; if(!Number.isFinite(n)) return n > 0 ? 'sin límite' : '−∞';
   const a = Math.abs(n), d = dec ?? (a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 1 : a >= .1 || a === 0 ? 2 : 3);
+  /* los números enormes (la energía de un camión, la altura del cohete en la Luna) no rompen la tarjeta: «3.60 M», «452 mil» */
+  if(dec == null && a >= 1e6) return (n < 0 ? '−' : '') + (a >= 1e9 ? (a / 1e9).toFixed(2) + ' mil M' : (a / 1e6).toFixed(a >= 1e8 ? 0 : 2) + ' M');
+  if(dec == null && a >= 1e4) return (n < 0 ? '−' : '') + (a / 1e3).toFixed(a >= 1e5 ? 0 : 1) + ' mil';
   let s = a >= 10000 ? Math.round(a).toLocaleString('es-MX') : a.toFixed(d);
   if(/^0\.?0*$/.test(s)) return '0' + (d ? '.' + '0'.repeat(d) : '');
   return (n < 0 ? '−' : '') + s;
 }
-const fmtR = (n) => Number.isInteger(n) && Math.abs(n) < 1e5 ? (n < 0 ? '−' : '') + Math.abs(n) : fmt(n);
-const f2 = (n) => (Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1').replace('-', '−');
+const fmtR = (n) => Number.isInteger(n) && Math.abs(n) < 1e4 ? (n < 0 ? '−' : '') + Math.abs(n) : fmt(n);
+const f2 = (n) => Math.abs(n) >= 1e4 ? fmt(n) : (Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1').replace('-', '−');
 
 /* ═══ LOS TEMAS ═══ params: [clave, nombre, mín, máx, paso, unidad, valor, común a A y B] */
 const TEMAS = {
@@ -64,7 +69,7 @@ const LISTA = Object.keys(TEMAS);
 /* ═══ EL ESTADO ═══ cada lado (A y B) trae sus propios ajustes; el reloj, la vista y «lento» son de los dos */
 function hacerLado(o){ o.objs ??= { ...DEF_OBJ }; Object.defineProperty(o, 'objeto', { get(){ return this.objs[S.modo] ?? 'balon'; }, set(v){ this.objs[S.modo] = v; }, configurable: true, enumerable: false }); return o; }
 const nuevoLado = () => hacerLado({ p: Object.fromEntries(LISTA.map((m) => [m, Object.fromEntries(TEMAS[m].params.map((q) => [q[0], q[6]]))])), lugar: 'tierra', aire: 1, rebote: true, planeta: 'tierra', cohete: { motor: 'chispa', tanque: 'chico', aletas: true, paracaidas: true } });
-const S = { modo: '', comparar: false, lado: 'A', X: { A: nuevoLado(), B: nuevoLado() }, sim: {}, vista: 0, lento: false, t: 0, corriendo: false, rastros: [], ver: {} };
+const S = { modo: '', comparar: false, lado: 'A', X: { A: nuevoLado(), B: nuevoLado() }, sim: {}, vista: 0, vel: 1, t: 0, adivina: null, racha: 0, corriendo: false, rastros: [], ver: {} };
 try { Object.assign(S.ver, JSON.parse(localStorage.getItem('fisica-ver') || '{}')); } catch {}
 const lados = () => S.comparar ? ['A', 'B'] : ['A'];
 const conf = (l = S.lado) => S.X[l];
@@ -159,7 +164,7 @@ function definicion(m){
     return { medidas: [['t', 'Tiempo', 's'], ...(parab ? [['x', 'Distancia x', 'm']] : []), ['y', 'Altura', 'm'], ['d', 'Recorrido', 'm'], ['v', 'Rapidez', 'm/s'], ...(parab ? [['vx', 'Vel. horizontal', 'm/s']] : []), ['vy', 'Vel. vertical', 'm/s'],
         ['a', 'Aceleración', 'm/s²', 1], ...(parab ? [['ax', 'Acel. horizontal', 'm/s²', 1]] : []), ['ay', 'Acel. vertical', 'm/s²', 1], ['Fa', 'Empuje del aire', 'N'], ['F', 'Fuerza neta', 'N'], ['p', 'Cant. de mov.', 'kg·m/s'], ['Ec', 'E. cinética', 'J'], ['Ep', 'E. potencial', 'J'], ['Em', 'E. total', 'J'], ...(parab ? [['ang', 'Dirección', '°']] : [])],
       graficas: [['pos', parab ? 'Posición (x y altura)' : 'Altura', 'm', parab ? [['x', 'x', C.naranja], ['y', 'altura', C.verde]] : [['y', 'altura', C.naranja]]],
-        ...(parab ? [['tray', 'Trayectoria (altura contra x)', 'm', [['y', 'altura', C.verde]], { x: 'x', xNombre: 'x (m)' }]] : []),
+        ...(parab ? [['tray', 'Trayectoria', 'm', [['y', 'altura', C.verde]], { x: 'x', xNombre: 'x (m)' }]] : []),
         ['vel', 'Velocidad', 'm/s', parab ? [['v', 'rapidez', C.azul], ['vx', 'horizontal', C.naranja], ['vy', 'vertical', C.lila]] : [['v', 'rapidez', C.azul], ['vy', 'vertical', C.lila]], { libre: true }],
         ['acel', 'Aceleración', 'm/s²', parab ? [['a', 'total', C.verde], ['ax', 'horizontal', C.naranja], ['ay', 'vertical', C.lila]] : [['a', 'total', C.verde], ['ay', 'vertical', C.lila]], { libre: true }],
         ['ener', 'Energía', 'J', E], ['fuerza', 'Fuerzas', 'N', [['F', 'neta', C.rojo], ['Fa', 'del aire', C.azul]]], ['mom', 'Cantidad de movimiento', 'kg·m/s', [['p', 'p = m·v', C.amarillo]]]] }; }
@@ -177,7 +182,7 @@ function definicion(m){
     graficas: [['pos', 'Posición', 'm', [['x1', 'objeto 1', C.naranja], ['x2', 'objeto 2', C.azul]], { libre: true }], ['vel', 'Velocidad', 'm/s', [['v1', 'objeto 1', C.naranja], ['v2', 'objeto 2', C.azul]], { libre: true }], ['acel', 'Aceleración', 'm/s²', [['a1', 'objeto 1', C.naranja], ['a2', 'objeto 2', C.azul]], { libre: true }], ['mom', 'Cantidad de movimiento', 'kg·m/s', [['p1', 'objeto 1', C.naranja], ['p2', 'objeto 2', C.azul], ['pt', 'total', C.texto]], { libre: true }], ['ener', 'Energía cinética', 'J', [['Ec1', 'objeto 1', C.naranja], ['Ec2', 'objeto 2', C.azul], ['Ect', 'total', C.texto]]]] };
   if(m === 'cohete') return { medidas: [['t', 'Tiempo', 's'], ['h', 'Altura', 'km'], ['dx', 'Distancia', 'km'], ['v', 'Rapidez', 'm/s'], ['vy', 'Vel. vertical', 'm/s'], ['a', 'Aceleración', 'm/s²', 1], ['ag', 'Aceleración', 'g', 1], ['E', 'Empuje', 'kN'], ['Fg', 'Peso', 'kN'], ['Fd', 'Arrastre del aire', 'kN'],
       ['m', 'Masa', 'kg'], ['pc', 'Combustible', '%'], ['g', 'Gravedad', 'm/s²'], ['rho', 'Densidad del aire', 'kg/m³'], ['q', 'Presión dinámica', 'kPa'], ['mach', 'Mach', ''], ['ang', 'Inclinación', '°']],
-    graficas: [['pos', 'Altura', 'km', [['h', 'altura', C.naranja]]], ['tray', 'Trayectoria (altura contra distancia)', 'km', [['h', 'altura', C.verde]], { x: 'dx', xNombre: 'distancia (km)', libre: true }], ['vel', 'Velocidad', 'm/s', [['v', 'rapidez', C.azul], ['vy', 'vertical', C.lila]], { libre: true }],
+    graficas: [['pos', 'Altura', 'km', [['h', 'altura', C.naranja]]], ['tray', 'Trayectoria', 'km', [['h', 'altura', C.verde]], { x: 'dx', xNombre: 'distancia (km)', libre: true }], ['vel', 'Velocidad', 'm/s', [['v', 'rapidez', C.azul], ['vy', 'vertical', C.lila]], { libre: true }],
       ['acel', 'Aceleración', 'm/s²', [['a', 'a', C.verde]]], ['fuerza', 'Fuerzas', 'kN', [['E', 'empuje', C.naranja], ['Fg', 'peso', C.rojo], ['Fd', 'aire', C.azul]]], ['masa', 'Masa (se quema el combustible)', 'kg', [['m', 'masa', C.amarillo]]], ['aire', 'Densidad del aire', 'kg/m³', [['rho', 'ρ', C.azul]]]] };
   if(m === 'solar') return { medidas: [['t', 'Día de su año', 'días', 0, 0], ['r', 'Distancia al Sol', 'UA'], ['rkm', 'Distancia', 'mill. km'], ['v', 'Rapidez', 'km/s'], ['a', 'Aceleración', 'mm/s²', 1], ['luz', 'Luz del Sol', 'min'], ['Ec', 'E. cinética/kg', 'MJ'], ['Ep', 'E. potencial/kg', 'MJ'], ['Em', 'E. total/kg', 'MJ']],
     graficas: [['dist', 'Distancia al Sol', 'UA', [['r', 'r', C.naranja]], { libre: true }], ['vel', 'Rapidez', 'km/s', [['v', 'v', C.azul]], { libre: true }], ['acel', 'Aceleración (gravedad del Sol)', 'mm/s²', [['a', 'a = G·M/r²', C.verde]], { libre: true }], ['ener', 'Energía por kilo', 'MJ/kg', [['Ec', 'cinética', C.naranja], ['Ep', 'potencial', C.lila], ['Em', 'total', C.texto]], { libre: true }]] };
@@ -230,6 +235,43 @@ function veredicto(){
   if(m === 'solar') return gana(a.T, b.T, true, 'da la vuelta al Sol más rápido', 'días');
   if(m === 'cohete') return gana(a.hMax / 1000, b.hMax / 1000, false, 'sube más alto', 'km');
 }
+/* ═══ ADIVINA (predice → mira → explica) ═══ la investigación (PhET, estudios de «predecir-observar-explicar») dice que se
+   aprende más si uno apuesta ANTES de ver. Al comparar: «¿quién gana?», y una racha de aciertos que se guarda. */
+function quienGana(){
+  const m = S.modo, a = S.sim.A, b = S.sim.B; if(!b) return null;
+  const g = (va, vb, menor) => Math.abs(va - vb) < 1e-6 ? 'E' : (menor ? va < vb : va > vb) ? 'A' : 'B';
+  if(TEMAS[m].tiro) return g(a.tPrimero, b.tPrimero, true); if(m === 'mru') return g(P('A').v, P('B').v, false);
+  if(m === 'mrua') return g(a.serie.pts.at(-1).x, b.serie.pts.at(-1).x, false); if(m === 'circular') return g(P('A').T, P('B').T, true);
+  if(m === 'plano') return !a.semueve && !b.semueve ? 'E' : !a.semueve ? 'B' : !b.semueve ? 'A' : g(a.tBajar, b.tBajar, true);
+  if(m === 'pendulo' || m === 'resorte') return g(a.T, b.T, true); if(m === 'choque') return g(a.EcAntes - a.EcDespues, b.EcAntes - b.EcDespues, true);
+  if(m === 'cohete') return g(a.hMax, b.hMax, false); return null;
+}
+const PREGUNTA = { parabolico: '¿Cuál toca el piso primero?', vertical: '¿Cuál toca el piso primero?', caida: '¿Cuál cae primero?', mru: '¿Cuál va más rápido?', mrua: '¿Cuál llega más lejos?', circular: '¿Cuál da la vuelta más rápido?', plano: '¿Cuál llega primero abajo?', pendulo: '¿Cuál oscila más rápido?', resorte: '¿Cuál oscila más rápido?', choque: '¿Cuál pierde menos energía?', cohete: '¿Cuál sube más alto?' };
+try { S.racha = +localStorage.getItem('fisica-racha') || 0; } catch {}
+function pintarAdivina(){
+  const box = $('#reto'), q = PREGUNTA[S.modo], ver = S.comparar && !!q; box.classList.toggle('oculto', !ver); if(!ver) return;
+  if(!box._armado){ box._armado = true; box.innerHTML = '<b></b><button data-g="A"></button><button data-g="B"></button><button data-g="E">Empate</button><span class="res"></span><small></small>';
+    for(const b of box.querySelectorAll('button')) b.onclick = () => { if(S.corriendo || S.t > 0){ niega(b); return; } S.adivina = b.dataset.g; pintarAdivina(); }; }
+  box.querySelector('b').textContent = q; const [bA, bB, bE] = box.querySelectorAll('button');
+  bA.textContent = 'A · ' + nombreLado('A'); bB.textContent = 'B · ' + nombreLado('B');
+  for(const b of [bA, bB, bE]){ const on = S.adivina === b.dataset.g; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  const r = box.querySelector('.res'); if(!S.adivina || S.t < tFinal() - 1e-9){ r.textContent = S.adivina ? 'Ahora lánzalo' : 'Apuesta antes de lanzar'; r.className = 'res'; }
+  box.querySelector('small').textContent = S.racha ? `racha ${S.racha}` : '';
+}
+function revisarAdivina(){
+  if(!S.comparar || !S.adivina) return; const g = quienGana(), r = $('#reto .res'), bien = g === S.adivina;
+  S.racha = bien ? S.racha + 1 : 0; try { localStorage.setItem('fisica-racha', S.racha); } catch {}
+  r.textContent = bien ? '¡Le atinaste!' : `Nop: ${g === 'E' ? 'empataron' : 'ganó ' + g}`; r.className = 'res ' + (bien ? 'si' : 'no'); bien ? SON.exito() : SON.fallo();
+  $('#reto small').textContent = S.racha ? `racha ${S.racha}` : ''; S.adivina = null;
+}
+
+/* ═══ DESCARGAR LOS DATOS ═══ una tabla para Excel (CSV con acentos) con cada instante de A y B */
+function bajarDatos(){
+  const D = definicion(S.modo), cols = D.medidas, filas = [['Lado', ...cols.map(([, n, u]) => u ? `${n} (${u})` : n)]];
+  for(const l of lados()) for(const q of S.sim[l].serie.pts) filas.push([`${l} · ${nombreLado(l)}`, ...cols.map(([c]) => q[c] == null ? '' : Number(q[c].toPrecision(6)))]);
+  const csv = '\ufeff' + filas.map((f) => f.map((v) => typeof v === 'string' && /[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `simulador-${S.modo}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); SON.exito();
+}
 function formula(){
   const m = S.modo, s = S.sim.A; if(m === 'cohete') return 'F = E − m·g(h) − ½·ρ(h)·Cd·A·v²\nṁ = E / (Isp·g₀)     Δv = Isp·g₀·ln(m₀ / m)\ng(h) = g₀·(R / (R + h))²     ρ(h) = ρ₀·e^(−h / H)'; if(m === 'solar') return 'T² = a³  (T en años, a en UA)\nv = √(G·M·(2/r − 1/a))     a = G·M / r²';
   if(TEMAS[m].tiro) return [s.resumen.formula, 'v = √(vx² + vy²)     a = −g − (k·|v|)·v     k = ρ·Cd·A / 2m', 'Ec = ½·m·v²     Ep = m·g·h     p = m·v'].join('\n');
@@ -262,7 +304,7 @@ function crearControles(){
       const f = document.createElement('div'); f.className = 'param'; f.dataset.comun = comun ? '1' : ''; const id = `p-${k}-${clave}`;
       f.innerHTML = `<label for="${id}">${nom}</label><output></output><input id="${id}" type="range" min="${mn}" max="${mx}" step="${paso}">`;
       const inp = f.querySelector('input'); inp._clave = clave; inp._uni = uni;
-      inp.oninput = () => { const l = comun ? 'A' : S.lado; S.X[l].p[k][clave] = +inp.value; f.querySelector('output').textContent = `${f2(+inp.value)} ${uni}`.trim(); preparar(); };
+      inp.oninput = () => { const l = comun ? 'A' : S.lado; S.X[l].p[k][clave] = +inp.value; const o = f.querySelector('output'); o.textContent = `${f2(+inp.value)} ${uni}`.trim(); relleno(inp); SON.tic(); o.classList.remove('salta'); void o.offsetWidth; o.classList.add('salta'); preparar(); };
       box.append(f);
     }
     $('#params').append(box); filas[k] = box;
@@ -283,8 +325,11 @@ function crearControles(){
   for(const b of $('#lado').children) b.onclick = () => elegirLado(b.dataset.l);
   $('#lanzar').onclick = lanzar;
   $('#comparar').onclick = () => alternarComparar();
-  $('#lento').onclick = () => { S.lento = !S.lento; $('#lento').classList.toggle('on', S.lento); $('#lento').setAttribute('aria-pressed', S.lento); };
-  $('#borrar').onclick = () => { S.rastros = []; S.t = 0; S.corriendo = false; if(S.modo === 'solar') S.corriendo = true; textoLanzar(); preparar(); };
+  for(const b of $('#vel').children) b.onclick = () => ponerVel(+b.dataset.v);
+  $('#reloj').oninput = () => { if(S.modo === 'solar') return; S.t = +$('#reloj').value / 1000 * tFinal(); S.corriendo = false; cancelAnimationFrame(rafa); rafa = 0; SON.callar(); SON.tic(); textoLanzar(); pintar(); };
+  $('#sonido').onclick = () => { const si = SON.alternar(); $('#sonido').classList.toggle('on', si); $('#sonido').setAttribute('aria-pressed', si); $('#sonido').textContent = si ? 'Sonido' : 'Sin sonido'; if(si){ SON.despertar(); SON.prende(); } };
+  $('#bajar').onclick = bajarDatos;
+  $('#borrar').onclick = () => { S.rastros = []; S.t = 0; S.corriendo = false; S.adivina = null; SON.callar(); if(S.modo === 'solar') S.corriendo = true; textoLanzar(); preparar(); };
   /* tocar un planeta en la escena lo elige (para el lado que se está ajustando) */
   caja.addEventListener('click', (e) => { if(S.modo !== 'solar') return; const b = caja.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if(E3){ const k = E3.elegir(x, y); if(k && k !== conf().planeta){ conf().planeta = k; marcarChips(); preparar(); } return; }
@@ -303,7 +348,7 @@ function marcarChips(){
   $('#reboteTit').textContent = T.rebote || 'Rebote';
   /* los deslizadores enseñan el valor del lado que se ajusta (el común, siempre el de A) */
   for(const f of filas[S.modo].children){ const inp = f.querySelector('input'), l = f.dataset.comun ? 'A' : S.lado, v = S.X[l].p[S.modo][inp._clave];
-    if(+inp.value !== v) inp.value = v; f.querySelector('output').textContent = `${f2(v)} ${inp._uni}`.trim();
+    if(+inp.value !== v) inp.value = v; relleno(inp); f.querySelector('output').textContent = `${f2(v)} ${inp._uni}`.trim();
     f.classList.toggle('oculto', !!f.dataset.comun && S.lado === 'B'); }
   $('#notaComun').classList.toggle('oculto', !(T.solar && S.lado === 'B'));
   for(const b of $('#lado').children){ const on = b.dataset.l === S.lado; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -327,7 +372,8 @@ function alternarComparar(si = !S.comparar){
   verPlaneta(); marcarChips(); S.t = 0; S.corriendo = S.modo === 'solar'; textoLanzar(); medirLienzo(); preparar();
 }
 function cambiarModo(k){
-  if(k === S.modo) return; cancelAnimationFrame(rafa); rafa = 0; S.modo = k; S.rastros = []; S.t = 0;
+  if(k === S.modo) return; cancelAnimationFrame(rafa); rafa = 0; cuentaAtras = 0; S.modo = k; S.rastros = []; S.t = 0; S.adivina = null; SON.callar(); $('#lanzar').classList.remove('corre');
+  $('.tiempo #reloj').classList.toggle('oculto', k === 'solar');
   for(const b of $('#temas').children){ const on = b.dataset.modo === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   for(const [m, box] of Object.entries(filas)) box.classList.toggle('oculto', m !== k);
   const T = TEMAS[k]; $('#gObjeto').classList.toggle('oculto', !T.objeto); $('#gLugar').classList.toggle('oculto', !T.lugar);
@@ -342,7 +388,7 @@ function cambiarModo(k){
 }
 /* si el planeta elegido no cabe en la vista, se abre la que sí lo enseña */
 function verPlaneta(){ for(const l of lados()) if(VISTAS[S.vista][0] === 'interiores' && PLANETAS[S.X[l].planeta].a > 2) S.vista = 1; }
-const textoLanzar = () => { $('#lanzarTxt').textContent = TEMAS[S.modo].solar ? (S.corriendo ? 'Pausa' : 'Seguir') : TEMAS[S.modo].tiro || TEMAS[S.modo].cohete ? 'Lanzar' : 'Empezar'; };
+const textoLanzar = () => { $('#lanzarTxt').textContent = TEMAS[S.modo].solar ? (S.corriendo ? 'Pausa' : 'Seguir') : S.corriendo ? (TEMAS[S.modo].cohete ? 'Volando…' : 'Corriendo…') : S.t > 0 && S.t < tFinal() - 1e-9 ? 'Seguir' : TEMAS[S.modo].tiro || TEMAS[S.modo].cohete ? 'Lanzar' : 'Empezar'; };
 
 /* las tarjetas de medidas, la tabla de resultados y las gráficas de cada tema: una vez por tema, luego sólo se muestran */
 const grafs = {};
@@ -389,7 +435,7 @@ function preparar(){
   S.sim = {}; for(const l of lados()) S.sim[l] = calcular(l);
   /* los periódicos y las rectas corren la misma ventana los dos (si no, uno se congelaría antes) */
   if(S.comparar && (T.periodico || T.linea || S.modo === 'choque')){ const dur = Math.max(S.sim.A.tFin, S.sim.B.tFin); for(const l of lados()) S.sim[l] = calcular(l, dur); }
-  for(const l of lados()) S.sim[l].serie = armarSerie(l);
+  for(const l of lados()){ S.sim[l].serie = armarSerie(l); S.sim[l].eventos = eventosDe(l); }
   if(!solar){ S.t = Math.min(S.t, tFinal()); if(!S.corriendo) S.t = 0; } else andar();
   for(const gr of Object.values(grafs)) gr.rango = null;
   /* resultados: filas creadas una vez por tema y sólo se reescriben */
@@ -397,7 +443,9 @@ function preparar(){
   while(filaRes.length < n){ const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td class="va"></td><td class="vb"></td>'; tb.append(tr); filaRes.push(tr); }
   filaRes.forEach((tr, i) => { const a = R.A[i], b = R.B?.[i]; tr.classList.toggle('oculto', i >= n);
     if(i >= n) return; const [nom, va, uni, mejor] = a || b, td = tr.children;
-    td[0].textContent = nom; td[1].textContent = a ? `${fmtR(a[1])} ${uni}`.trim() : '—'; td[2].textContent = b ? `${fmtR(b[1])} ${b[2]}`.trim() : ''; td[2].classList.toggle('oculto', !S.comparar);
+    td[0].textContent = nom; const ta = a ? `${fmtR(a[1])} ${uni}`.trim() : '—', tb2 = b ? `${fmtR(b[1])} ${b[2]}`.trim() : '';
+    for(const [td2, tx] of [[td[1], ta], [td[2], tb2]]) if(td2.textContent !== tx){ const viejo = td2.textContent; td2.textContent = tx; if(viejo){ td2.classList.remove('cambio'); void td2.offsetWidth; td2.classList.add('cambio'); } }
+    td[2].classList.toggle('oculto', !S.comparar);
     const gA = S.comparar && a && b && mejor && Math.abs(a[1] - b[1]) > 1e-9 && (mejor === 'menor' ? a[1] < b[1] : a[1] > b[1]), gB = S.comparar && a && b && mejor && Math.abs(a[1] - b[1]) > 1e-9 && !gA;
     td[1].classList.toggle('gana', !!gA); td[2].classList.toggle('gana', !!gB);
     if(a && a[0].startsWith('No ')){ td[1].textContent = ''; } });
@@ -405,18 +453,52 @@ function preparar(){
   const v = S.comparar ? veredicto() : ''; $('#veredicto').classList.toggle('oculto', !v); if(v) $('#veredicto').innerHTML = v;
   $('#formula').textContent = formula(); $('#nota').textContent = nota();
   for(const t of tilesDe[S.modo]._t) t.b.classList.toggle('oculto', !S.comparar);
-  marcarChips(); pintar();
+  pintarAdivina(); marcarChips(); textoLanzar(); pintar();
 }
 /* el sistema solar anda solo: el reloj corre aunque esté en pausa (los planetas siguen girando sobre sí mismos) */
 function andar(){ if(rafa && S.modo === 'solar') return; ultimo = performance.now(); cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso); }
-function lanzar(){ if(S.modo === 'solar'){ S.corriendo = !S.corriendo; textoLanzar(); andar(); return; }
-  if(S.corriendo) return; if(S.t >= tFinal() - 1e-9 || S.t === 0){ S.t = 0; } S.corriendo = true; $('#lanzar').disabled = true; ultimo = performance.now(); cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso); }
+let cuentaAtras = 0;
+function lanzar(){ SON.despertar(); if(S.modo === 'solar'){ S.corriendo = !S.corriendo; textoLanzar(); andar(); S.corriendo ? SON.prende() : SON.apaga(); return; }
+  /* ya va corriendo (o contando): no se puede, y se dice con la sacudida */
+  if(S.corriendo || cuentaAtras){ niega($('#lanzar')); return; }
+  if(S.t >= tFinal() - 1e-9 || S.t === 0){ S.t = 0; }
+  const arranca = () => { cuentaAtras = 0; S.corriendo = true; $('#lanzar').classList.add('corre'); textoLanzar(); ultimo = performance.now(); ultT = S.t; cancelAnimationFrame(rafa); rafa = requestAnimationFrame(paso);
+    if(S.modo === 'cohete') SON.despega(); else SON.lanzar(); };
+  /* el cohete cuenta 3, 2, 1 */
+  if(S.modo === 'cohete' && S.t === 0){ let n = 3; cuentaAtras = n; $('#lanzar').classList.add('corre'); const t1 = () => { if(!cuentaAtras) return; $('#lanzarTxt').textContent = n ? String(n) : '¡Despegue!'; SON.cuenta(!n); if(n === 0){ arranca(); return; } n--; cuentaAtras = n + 1; setTimeout(t1, 700); }; t1(); return; }
+  arranca(); }
+function niega(b){ SON.niega(); b.classList.remove('niega'); void b.offsetWidth; b.classList.add('niega'); }
+const VELS = [.25, .5, 1, 2];
+function ponerVel(v){ S.vel = v; for(const b of $('#vel').children){ const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+/* el relleno naranja del deslizador hasta donde va la perilla */
+function relleno(inp){ const p = (inp.value - inp.min) / Math.max(1e-9, inp.max - inp.min) * 100; inp.style.setProperty('--p', p + '%'); }
+/* ═══ LOS SONIDOS DE LA FÍSICA ═══ los golpes de cada tiro se apuntan al preparar; al correr suenan cuando el reloj los cruza */
+let ultT = 0;
+const MATERIAL = { balon: 'bola', basquet: 'bola', beisbol: 'bola', americano: 'bola', piedra: 'duro', manzana: 'blando', persona: 'blando', perro: 'blando', gato: 'blando', vaca: 'blando', coche: 'metal', camion: 'metal' };
+function eventosDe(l){
+  const m = S.modo, s = S.sim[l], ev = [];
+  if(TEMAS[m].tiro){ const mat = MATERIAL[S.X[l].objeto] || 'bola'; s.puntos.forEach((p, i) => { if(i && p.y === 0 && p.vy <= 0) ev.push({ t: p.t, f: () => SON.golpe(Math.abs(p.vy), mat) }); }); }
+  if(m === 'choque' && s.chocan) ev.push({ t: s.tChoque, f: () => SON.choque(Math.abs(P(l).v1 - P(l).v2)) });
+  if(m === 'plano' && s.semueve) ev.push({ t: s.tBajar, f: () => SON.golpe(s.vFin * .6, MATERIAL[S.X[l].objeto] || 'duro') });
+  if(m === 'cohete' && !s.noDespega){ if(s.tSeco) ev.push({ t: s.tSeco, f: () => SON.apaga() }); if(s.tPara) ev.push({ t: s.tPara, f: SON.paracaidas });
+    ev.push({ t: s.tFin, f: () => s.vSuelo > 30 ? SON.explota() : SON.golpe(s.vSuelo, 'duro') }); }
+  return ev;
+}
+function sonarCuadro(t0, t1){
+  for(const l of lados()){ for(const e of S.sim[l].eventos || []) if(e.t > t0 && e.t <= t1) e.f(); }
+  /* lo continuo: el aire por la rapidez, el motor del cohete, el motor del coche */
+  const m = S.modo, md = enSerie('A', t1), s = S.sim.A, vMax = Math.max(1, ...s.serie.pts.map((q) => Math.abs(q.v ?? 0)));
+  if(TEMAS[m].tiro || m === 'pendulo') SON.aire(Math.abs(md.v ?? 0) / Math.max(8, vMax), m === 'pendulo' ? .5 : (s.c?.rho ?? 1) > 0 ? 1 : 0);
+  if(m === 'cohete'){ SON.motor(md.E > 0 ? 1 : 0, Math.min(1, (md.rho ?? 0) / 1.225 * 3)); SON.aire(Math.min(1, (md.v ?? 0) / 600), Math.min(1, (md.rho ?? 0) / 1.225 * 4)); }
+  if(TEMAS[m].linea){ const o = S.X.A.objeto; if(o === 'coche' || o === 'camion') SON.coche(md.v, o === 'camion'); }
+}
 function paso(ahora){
-  const dt = Math.min(.05, (ahora - ultimo) / 1000) * (S.lento ? .25 : 1); ultimo = ahora;
+  const dt = Math.min(.05, (ahora - ultimo) / 1000) * S.vel; ultimo = ahora;
   if(S.modo === 'solar'){ if(S.corriendo) S.t += dt * S.X.A.p.solar.vel; pintar(); rafa = requestAnimationFrame(paso); return; }
   const fin = tFinal(); S.t = Math.min(fin, S.t + dt * (S.modo === 'cohete' ? S.X.A.p.cohete.vel : 1));
+  sonarCuadro(ultT, S.t); ultT = S.t;
   pintar();
-  if(S.t >= fin){ S.corriendo = false; rafa = 0; $('#lanzar').disabled = false; guardarRastro(); pintar(); return; }
+  if(S.t >= fin){ S.corriendo = false; rafa = 0; $('#lanzar').classList.remove('corre'); SON.callar(); textoLanzar(); guardarRastro(); revisarAdivina(); pintar(); return; }
   rafa = requestAnimationFrame(paso);
 }
 function guardarRastro(){
@@ -430,7 +512,21 @@ function guardarRastro(){
 const cv = $('#escena'), g = cv.getContext('2d'), caja = $('#lienzo');
 /* la escena con profundidad: si el teléfono no puede con WebGL, se queda el dibujo 2D */
 let E3 = null; try { E3 = new URLSearchParams(location.search).has('2d') ? null : crearEscena3D($('#escena3d')); } catch(e){ console.warn('sin 3D', e); E3 = null; }
-if(E3){ caja.classList.add('tres'); E3.alListo(() => pintar()); }
+/* ═══ GIRAR LA CÁMARA ═══ arrastrar gira (de lado en el teléfono: lo vertical sigue bajando la página), pellizcar o la rueda
+   acercan, «Centrar» la regresa. Se repinta sólo la escena, no las gráficas. */
+{ const pts = new Map(); let d0 = 0, movio = 0;
+  caja.addEventListener('pointerdown', (e) => { if(!E3) return; pts.set(e.pointerId, [e.clientX, e.clientY]); movio = 0; if(pts.size === 2){ const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  caja.addEventListener('pointermove', (e) => { if(!E3 || !pts.has(e.pointerId)) return; const [x0, y0] = pts.get(e.pointerId), dx = e.clientX - x0, dy = e.clientY - y0; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if(pts.size === 2){ const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(d0 > 0) E3.acercar(d0 / d); d0 = d; }
+    else { movio += Math.abs(dx) + Math.abs(dy); E3.girar(dx, e.pointerType === 'mouse' ? dy : 0); caja.classList.add('gira'); }
+    $('#centrar').classList.toggle('oculto', !E3.movida); pintarEscena(); });
+  const fin = (e) => { pts.delete(e.pointerId); if(!pts.size){ caja.classList.remove('gira'); d0 = 0; } };
+  caja.addEventListener('pointerup', fin); caja.addEventListener('pointercancel', fin); caja.addEventListener('pointerleave', fin);
+  caja.addEventListener('wheel', (e) => { if(!E3) return; e.preventDefault(); E3.acercar(Math.exp(e.deltaY * .0012)); $('#centrar').classList.toggle('oculto', !E3.movida); pintarEscena(); }, { passive: false });
+  caja.addEventListener('click', (e) => { if(movio > 8) e.stopImmediatePropagation(); }, true);
+  $('#centrar').onclick = () => { E3?.centrar(); $('#centrar').classList.add('oculto'); pintarEscena(); }; }
+const quitarCarga = () => { const c = $('#cargando'); if(!c || c.style.opacity === '0') return; c.style.opacity = '0'; setTimeout(() => c.remove(), 450); };
+if(E3){ caja.classList.add('tres'); E3.alListo(() => { quitarCarga(); pintar(); }); setTimeout(quitarCarga, 5000); } else quitarCarga();
 let W = 0, H = 0, DPR = 1, ultimo = 0, rafa = 0, donde = null;
 const PC = matchMedia('(min-width:1100px) and (min-height:620px)');
 function medirLienzo(){
@@ -495,7 +591,7 @@ function pintar(){
   if(!S.sim.A || !W) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
   const m = S.modo, T = TEMAS[m];
-  if(E3){ armar3D(); E3.cuadro(S.t, OV); if(m !== 'solar') texto(`t = ${fmt(S.t, 2)} s`, W - 10, 20, C.texto, 13, 'right', 700); else fecha3D(); }
+  if(E3){ pintarEscena(true); }
   else if(m === 'solar') escenaSolar();
   else { g.fillStyle = C.fondo; g.fillRect(0, 0, W, H);
     if(T.tiro) escenaTiro(); else if(T.linea) escenaLinea(); else if(m === 'circular') escenaCircular();
@@ -507,8 +603,18 @@ function pintar(){
   }
   pintarMedidas();
   for(const gr of Object.values(grafs)) if(gr.def && S.ver[gr.key] !== false) pintarGrafica(gr);
+  /* la barra del reloj y el avance dentro del botón de lanzar */
+  if(m !== 'solar'){ const f = Math.min(1, S.t / Math.max(1e-9, tFinal())), r = $('#reloj'), v = Math.round(f * 1000); if(+r.value !== v){ r.value = v; relleno(r); } $('#lanzar').style.setProperty('--avance', (S.corriendo ? f * 100 : 0) + '%'); }
 }
 
+/* sólo la escena 3D y lo que va encima (para girar la cámara o dejar respirar a las personas sin redibujar las gráficas) */
+function pintarEscena(yaLimpio){
+  if(!E3 || !S.sim.A || !W) return; if(!yaLimpio){ g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); }
+  armar3D(); E3.cuadro(S.t, OV); if(S.modo !== 'solar') rotulo(`t = ${fmt(S.t, 2)} s`, W - 10, 20, C.texto, 13, 'right'); else fecha3D();
+}
+/* las personas respiran aunque no corra nada (a 30 cuadros, sólo si la escena se ve y la pestaña está al frente) */
+{ let vis = true, k = 0; new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(caja);
+  const vivo = () => { requestAnimationFrame(vivo); if(!E3 || S.corriendo || !vis || document.hidden || !E3.vivos || S.modo === 'solar') return; if(++k % 2) return; pintarEscena(); }; requestAnimationFrame(vivo); }
 /* ═══ LA ESCENA 3D ═══ lo que necesita saber de cada lado, y lo que se dibuja encima (números, velocímetro, energía) */
 function armar3D(){
   const m = S.modo, tipo = TEMAS[m].tiro ? 'tiros' : TEMAS[m].linea ? 'linea' : m, coh = m === 'cohete';
@@ -516,36 +622,41 @@ function armar3D(){
     lados: lados().map((l) => ({ l, objeto: m === 'solar' ? S.X[l].planeta : coh ? JSON.stringify(S.X[l].cohete) : S.X[l].objeto, cfg: S.X[l].cohete, motorModelo: MOTORES[S.X[l].cohete.motor].modelo, tanqueModelo: TANQUES[S.X[l].cohete.tanque].modelo, obj: OBJ[S.X[l].objeto], sim: S.sim[l], serie: S.sim[l].serie, P: P(l), col: colDe(l), nombre: nombreLado(l),
       firma: JSON.stringify([P(l), S.X[l].lugar, S.X[l].aire, S.X[l].rebote, S.sim[l].tFin]) })) });
 }
-function fecha3D(){ const f = new Date(Date.now() + S.t * 864e5).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); texto(f, W - 10, H - 12, C.texto, 13, 'right', 700);
+function fecha3D(){ const f = new Date(Date.now() + S.t * 864e5).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); texto(f, W - 10, H - 12, '#FFF7EC', 13, 'right', 700);
   if(S.comparar){ let y = 8; for(const l of ['A', 'B']){ pastilla(`${l} · ${nombreLado(l)}`, 8, y, LADO_COL[l]); y += 24; } } }
 /* texto con contorno oscuro: se lee sobre pasto, asfalto o madera */
-function rotulo(t, x, y, color, tam = 12, al = 'left'){ g.font = `700 ${tam}px system-ui,-apple-system,sans-serif`; g.textAlign = al; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,5,20,.85)'; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); }
+/* texto con contorno claro (la paleta nueva es clara): se lee sobre pasto, asfalto, madera y cielo */
+function rotulo(t, x, y, color, tam = 12, al = 'left'){ g.font = `800 ${tam}px system-ui,-apple-system,sans-serif`; g.textAlign = al; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(255,250,242,.95)'; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); }
+const PANEL = 'rgba(255,250,242,.93)';
+function tarjeta(x, y, w, h, r = 10){ g.save(); g.shadowColor = 'rgba(110,60,10,.28)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = PANEL; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); g.restore(); g.strokeStyle = 'rgba(194,65,12,.25)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(x + .5, y + .5, w - 1, h - 1, r) : g.rect(x, y, w, h); g.stroke(); }
 const OV = {
   flecha(F, t, color){ if(!F.g.visible || !F.tip) return; const [x, y, vis] = E3.proyectar(F.tip); if(!vis) return; const al = x > W - 70 ? 'right' : 'left'; rotulo(t, x + (al === 'left' ? 6 : -6), y - 4, color, 11.5, al); },
   etiqueta(v, t, color){ const [x, y, vis] = E3.proyectar(v); if(!vis) return; g.font = '700 12px system-ui,sans-serif'; const w = g.measureText(t).width + 18, x0 = Math.max(4, Math.min(W - w - 4, x - w / 2));
-    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x0, y - 22, w, 20, 10) : g.rect(x0, y - 22, w, 20); g.fill(); g.fillStyle = color; g.beginPath(); g.arc(x0 + 9, y - 12, 3.5, 0, 7); g.fill(); texto(t, x0 + 16, y - 8, C.texto, 12, 'left', 700); },
+    tarjeta(x0, y - 22, w, 20, 10); g.fillStyle = color; g.beginPath(); g.arc(x0 + 9, y - 12, 3.5, 0, 7); g.fill(); texto(t, x0 + 16, y - 8, C.texto, 12, 'left', 800); },
   texto(v, t, color, al = 'center'){ const [x, y, vis] = E3.proyectar(v); if(!vis || x < 0 || x > W) return; rotulo(t, x + (al === 'right' ? -8 : 0), y + 4, color, 11, al); },
   /* el velocímetro (Carlos: «el carro de MRUA jamás se ve el aumento de velocidad») */
   velocimetro(s, v, vMax, i){ const R = Math.min(42, W * .11), cx = 12 + R + i * (2 * R + 20), cy = 34 + R, a0 = Math.PI * .8, a1 = Math.PI * 2.2, tope = Math.max(1, Math.ceil(vMax / 5) * 5), f = Math.min(1, Math.abs(v) / tope), an = a0 + (a1 - a0) * f;
-    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.arc(cx, cy, R + 8, 0, 7); g.fill();
-    g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(201,182,218,.25)'; g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
+    g.save(); g.shadowColor = 'rgba(110,60,10,.3)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = PANEL; g.beginPath(); g.arc(cx, cy, R + 8, 0, 7); g.fill(); g.restore();
+    g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#F1DDC3'; g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
     g.strokeStyle = s.col; g.beginPath(); g.arc(cx, cy, R, a0, an); g.stroke();
-    g.lineWidth = 1.5; g.strokeStyle = 'rgba(244,238,242,.6)'; for(let k = 0; k <= 5; k++){ const a = a0 + (a1 - a0) * k / 5; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 9), cy + Math.sin(a) * (R - 9)); g.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); g.stroke(); }
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(42,22,8,.45)'; for(let k = 0; k <= 5; k++){ const a = a0 + (a1 - a0) * k / 5; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 9), cy + Math.sin(a) * (R - 9)); g.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); g.stroke(); }
     g.strokeStyle = C.texto; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * (R - 8), cy + Math.sin(an) * (R - 8)); g.stroke(); g.fillStyle = C.texto; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
     texto(fmt(v, 1), cx, cy + R * .55, C.texto, 15, 'center', 800); texto('m/s', cx, cy + R * .55 + 12, C.suave, 10, 'center'); if(S.comparar) texto(s.l, cx, cy - R * .3, s.col, 12, 'center', 800); },
   /* el tablero del cohete: altura, rapidez, combustible y qué está pasando */
   cohete(s, md, i, q, t){ const sim = s.sim, ancho = Math.min(168, (W - 24) / (S.comparar ? 2 : 1.6)), x0 = 8 + i * (ancho + 8), y0 = 30, alto = 92;
     let fase = t <= 0 ? 'En la torre' : sim.noDespega ? 'No despega: muy pesado' : t >= sim.tFin ? (sim.vSuelo > 30 ? `Se estrelló a ${f2(sim.vSuelo)} m/s` : 'Aterrizó') : md.E > 0 ? 'Motor encendido' : md.para > .5 ? 'Paracaídas abierto' : md.vy > 0 ? 'Sin combustible: sigue subiendo' : 'Cayendo';
     if(md.h >= 100 && t < sim.tFin) fase += ' · ¡en el espacio!';
-    g.fillStyle = 'rgba(12,5,20,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, ancho, alto, 10) : g.rect(x0, y0, ancho, alto); g.fill();
+    const capa = md.h < 12 ? 'Troposfera' : md.h < 50 ? 'Estratosfera' : md.h < 80 ? 'Mesosfera' : md.h < 100 ? 'Termosfera' : 'Espacio (más allá de la línea de Kármán)';
+    if(S.modo === 'cohete' && LUGARES[S.X[s.l].lugar].rho > 0 && S.X[s.l].lugar === 'tierra') rotulo(capa, x0 + 10, y0 + alto + 14, '#2A1608', 11);
+    tarjeta(x0, y0, ancho, alto, 12);
     if(S.comparar) texto(s.l, x0 + ancho - 10, y0 + 16, s.col, 12, 'right', 800);
     texto(md.h >= 1 ? `${fmt(md.h, 2)} km` : `${fmt(md.h * 1000, 0)} m`, x0 + 10, y0 + 26, C.texto, 20, 'left', 800);
     texto(`${fmt(md.v, 0)} m/s · Mach ${fmt(md.mach, 2)}`, x0 + 10, y0 + 44, C.azul, 12, 'left', 700);
     texto(`a ${fmt(md.ag, 2)} g`, x0 + 10, y0 + 60, C.verde, 12, 'left', 700);
-    const bw = ancho - 20; g.fillStyle = 'rgba(201,182,218,.25)'; g.fillRect(x0 + 10, y0 + 68, bw, 6); g.fillStyle = md.pc > 20 ? C.naranja : C.rojo; g.fillRect(x0 + 10, y0 + 68, bw * Math.max(0, md.pc) / 100, 6);
+    const bw = ancho - 20; g.fillStyle = '#F1DDC3'; g.fillRect(x0 + 10, y0 + 68, bw, 6); g.fillStyle = md.pc > 20 ? C.naranja : C.rojo; g.fillRect(x0 + 10, y0 + 68, bw * Math.max(0, md.pc) / 100, 6);
     texto(fase, x0 + 10, y0 + 86, C.texto, 11, 'left', 600); },
   energia(s, md, i){ const ancho = W < 420 ? 78 : 104, bx = i ? W - ancho - 6 : 6, bot = H - 30, top = bot - 74, bw = (ancho - 16) / 3, Et = Math.max(1e-9, S.sim[s.l].Etotal);
-    g.fillStyle = 'rgba(12,5,20,.62)'; g.beginPath(); g.roundRect ? g.roundRect(bx, top - 18, ancho, bot - top + 46, 8) : g.rect(bx, top - 18, ancho, bot - top + 46); g.fill();
+    tarjeta(bx, top - 18, ancho, bot - top + 46, 10);
     texto(S.comparar ? `Energía ${s.l} (J)` : 'Energía (J)', bx + ancho / 2, top - 5, S.comparar ? s.col : C.suave, 10.5, 'center', 700);
     [['Cin.', md.Ec, C.naranja], ['Pot.', md.Ep, C.lila], ['Total', md.Em, C.texto]].forEach(([nm, v, c], k) => { const x0 = bx + 5 + k * (bw + 3), h = (bot - top - 6) * Math.max(0, v) / Et; g.fillStyle = c; g.fillRect(x0, bot - h, bw, h); texto(nm, x0 + bw / 2, bot + 12, C.suave, 9.5, 'center'); texto(f2(v), x0 + bw / 2, bot + 24, C.texto, 10, 'center', 700); }); },
 };
@@ -694,7 +805,7 @@ function dibujarTema(m, l, esc){
 /* ═══ MEDIDAS EN VIVO ═══ sólo se reescribe el texto que cambió */
 function pintarMedidas(){
   const box = tilesDe[S.modo]; if(!box) return; const ms = { A: enSerie('A', S.t), B: S.comparar ? enSerie('B', S.t) : null };
-  for(const t of box._t){ for(const l of lados()){ const v = ms[l][t.campo], s = `${fmt(v, t.dec)}<small>${t.uni}</small>`, el = l === 'A' ? t.a : t.b, k = l === 'A' ? 'ya' : 'yb';
+  for(const t of box._t){ for(const l of lados()){ const v = ms[l][t.campo], s = `<span>${fmt(v, t.dec)}</span><small>${t.uni}</small>`, el = l === 'A' ? t.a : t.b, k = l === 'A' ? 'ya' : 'yb';
     if(t[k] !== s){ t[k] = s; el.innerHTML = s; } } }
   const tt = S.modo === 'solar' ? `día ${fmt(ms.A.t, 0)} de ${fmt(S.sim.A.T, 0)}` : `t = ${fmt(S.t, 2)} s`; if($('#medT').textContent !== tt) $('#medT').textContent = tt;
 }
@@ -734,6 +845,18 @@ function pintarGrafica(gr){
 }
 
 cargarSprites(new URL('medios/planetas/', import.meta.url).href).then(() => pintar());
+/* ═══ TODO BOTÓN SE SIENTE ═══ al poner el dedo baja (y suena), al soltar rebota; al prenderse, brinca y suena a «sí»;
+   al apagarse, a «no». Sin tocar cada botón: se escucha a toda la página. */
+let apretado = null;
+document.addEventListener('pointerdown', (e) => { SON.despertar(); const b = e.target.closest('button'); if(!b) return; apretado = b; b.classList.add('apretado'); SON.toque(); }, { passive: true });
+const soltar = () => { if(!apretado) return; const b = apretado; apretado = null; b.classList.remove('apretado'); b.classList.remove('rebota'); void b.offsetWidth; b.classList.add('rebota'); };
+document.addEventListener('pointerup', soltar, { passive: true }); document.addEventListener('pointercancel', soltar, { passive: true });
+document.addEventListener('animationend', (e) => { const c = e.target.classList; if(e.animationName === 'rebota') c.remove('rebota'); if(e.animationName === 'niega') c.remove('niega'); if(e.animationName === 'prende') c.remove('prende'); if(e.animationName === 'salta') c.remove('salta'); });
+/* lo que se prende o se apaga, brinca (se ve en la clase «on», la ponga quien la ponga) */
+new MutationObserver((ms) => { for(const m of ms){ const b = m.target; if(b.tagName !== 'BUTTON') continue; const on = b.classList.contains('on'), antes = (m.oldValue || '').split(' ').includes('on');
+  if(on && !antes){ b.classList.add('prende'); if(b === apretado || b.matches(':hover')) SON.prende(); } else if(!on && antes && b.matches(':hover')) SON.apaga(); } })
+  .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+{ const si = SON.sonando(); $('#sonido').classList.toggle('on', si); $('#sonido').setAttribute('aria-pressed', si); $('#sonido').textContent = si ? 'Sonido' : 'Sin sonido'; }
 crearControles(); medirLienzo();
 cambiarModo('parabolico');
 window.__fisica = { S, TEMAS, E3, pintar, lanzar, cambiarModo, alternarComparar, elegirLado, preparar, enSerie, grafs };
@@ -745,7 +868,7 @@ addEventListener('keydown', (e) => {
   const enRango = e.target.matches?.('input[type=range]'), enBoton = e.target.matches?.('button');
   const k = e.key.toLowerCase();
   if(k === ' ' || (k === 'enter' && !enBoton)){ e.preventDefault(); lanzar(); return; }
-  if(k === 'l'){ $('#lento').click(); return; }
+  if(k === 'l'){ ponerVel(VELS[(VELS.indexOf(S.vel) + 1) % VELS.length]); SON.toque(); return; }
   if(k === 'b'){ $('#borrar').click(); return; }
   if(k === 'c'){ alternarComparar(); return; }
   if(k === 'x' && S.comparar){ elegirLado(S.lado === 'A' ? 'B' : 'A'); return; }

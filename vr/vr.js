@@ -247,9 +247,13 @@ function medirPared(){
   const giraCam = acostado && asp < 1;
   pared.scale.set(ancho, ancho / asp, 1); pared.rotation.z = (AJ.camVoltear ? Math.PI : 0) + (giraCam ? Math.PI / 2 : 0);
 }
+/* (1 dic, Carlos: «el fondo todavía es el Tem Shop») una vista puede apagar el cuarto (MONARCH): así, cuando la cámara
+   llega tarde y vuelve a poner la mixta, el Tem Shop ya no reaparece detrás de la mariposa */
+let sinCuarto = false;
+export function apagarCuarto(si){ sinCuarto = !!si; cuarto.visible = !AJ.mixta && !sinCuarto; }
 function ponerMixta(si){
   AJ.mixta = si; guardar();
-  cuarto.visible = !si; pared.visible = si && !!camTex;
+  cuarto.visible = !si && !sinCuarto; pared.visible = si && !!camTex;
   /* la cámara sigue prendida si las manos la usan, aunque no se vea */
   if(flujo) flujo.getVideoTracks().forEach((t) => { t.enabled = si || AJ.manos; });
   aro.visible = !si;

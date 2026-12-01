@@ -242,7 +242,13 @@ export function montarMonarca(V){
   let cuentaT0 = 0, cuentaN = -1;
   function pedirIdioma(){
     st.fase = 'idioma'; narr.callar(); limpiarEscena(); ponerCielo('alps_field'); V.cuarto.visible = false;
-    const cod = espejo.abrir();
+    const cod = espejo.abrir(); m.codigo = cod;
+    /* (1 dic, Carlos: «desde el link me abra un menú inicial… y al darle entrar inicie») el idioma ya se eligió en el menú de
+       la página: aquí no se vuelve a preguntar. Si el teléfono todavía no va de lado en el visor, espera (esperar: true) y la
+       página llama a m.empezarCuenta() en cuanto se gira; si no, la cuenta de 5 s arranca de una vez */
+    if(m.inicio){ const { idioma, esperar } = m.inicio; m.inicio = null; st.idioma = idioma === 'en' ? 'en' : 'es'; st.fase = 'listo'; narr.precargar(); V.despertarAudio?.();
+      rot.mensaje('MONARCH', [L(UI.ponte), `${st.idioma === 'en' ? 'Teacher' : 'Docente'}: ${cod}`]);
+      ponerBotones([boton(L(UI.listoOperador), empezarCuenta, .7)], -.2); if(!esperar) empezarCuenta(); return; }
     rot.mensaje('MONARCH', ['Idioma · Language', `Docente · Teacher: ${cod}`]);
     ponerBotones([boton('Español', () => elegirIdioma('es'), .6), boton('English', () => elegirIdioma('en'), .6)], -.2);
   }
@@ -267,6 +273,7 @@ export function montarMonarca(V){
   }
   function empezarHistoria(){ st.fase = 'escenas'; st.escena = 0; mostrar(0); }
   /* para las pruebas y para el docente: entrar directo a la historia (o al tutorial) */
+  m.empezarCuenta = () => { if(st.fase === 'listo') empezarCuenta(); };
   m.arrancar = ({ idioma = 'es', tutorial = false } = {}) => { st.idioma = idioma; if(tutorial) empezarTutorial(); else empezarHistoria(); };
 
   /* ── las escenas ── */
@@ -290,7 +297,8 @@ export function montarMonarca(V){
     const recuerdo = i !== ant ? memo.alEntrar(E.id) : null;
     const decir = () => narr.decir([...pre, 'e-' + E.id, ...(recuerdo ? [recuerdo] : [])]);
     limpiarEscena();
-    ponerCielo(E.cielo); V.cuarto.visible = !E.cielo; mapaP.malla.visible = !!E.mapa;
+    /* la escena del mapa no traía cielo y se veía el Tem Shop detrás: en MONARCH siempre hay cielo y nunca el cuarto */
+    ponerCielo(E.cielo || 'alps_field'); V.cuarto.visible = false; mapaP.malla.visible = !!E.mapa;
     mariposa.visible = E.monarca === 'vuela' || E.monarca === 'cerca'; colonia.visible = E.monarca === 'colonia'; tocoEco = false; papelDe(E);
     rot.titulo(L(E.titulo), materiasDe(E)); rot.claves((E.claves || []).map((c) => ({ ...c, grande: L(c.grande), chico: L(c.chico) }))); rot.fuente(fuenteDe(E.fuente)); rot.avanzar(0);
     const siguiente = () => mostrar(i + 1);
@@ -482,7 +490,7 @@ export function montarMonarca(V){
   let antes = null;
   m.entrar = () => {
     antes = { cuarto: V.cuarto.visible, tem: window.__temshop?.grupo.visible, mixta: V.AJ.mixta };
-    if(V.AJ.mixta) V.ponerMixta(false); V.cuarto.visible = false; if(window.__temshop) window.__temshop.grupo.visible = false;
+    if(V.AJ.mixta) V.ponerMixta(false); V.apagarCuarto?.(true); V.cuarto.visible = false; if(window.__temshop) window.__temshop.grupo.visible = false;
     if(st.fase === 'escenas') mostrar(st.escena); else pedirIdioma();
     /* ADENTRO DE MONARCH NO SE SALE (Carlos, 26 nov: «a cada rato te saca… apaga eso de que pueda salirme con el botón de
        atrás o con el gesto»): al entrar se cierra como en exposición. Sólo el docente sale (Opciones/PS 5 veces, o 5 toques
@@ -493,6 +501,7 @@ export function montarMonarca(V){
   m.salir = () => {
     narr.callar(); ev('salir'); subt.malla.visible = false; espejo.cerrar(); V.kiosco.activo = false; V.kiosco.alPS = null; if(tut.activo){ tut.activo = false; }
     if(st.fase !== 'escenas') st.fase = 'idioma';
+    V.apagarCuarto?.(false);
     if(antes){ V.cuarto.visible = antes.cuarto; if(window.__temshop) window.__temshop.grupo.visible = !!antes.tem; if(antes.mixta) V.ponerMixta(true); }
   };
   m.elegibles = () => [...botones, ...lugares, ...tut.elegibles(), ...maceta.elegibles()];

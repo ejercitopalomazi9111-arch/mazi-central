@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Simulador de física</title>
-<meta name="theme-color" content="#170A26">
+<meta name="theme-color" content="#FFF7EC">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../marca/paloma-2026/icono-512.png">
 <link rel="apple-touch-icon" href="../marca/paloma-2026/icono-512.png">
@@ -13,56 +13,110 @@
      las estadísticas al mismo tiempo. Las gráficas. Y que yo pueda seleccionar cuál se queda y cuál se va… comparar dos
      objetos… y a todo ponle aceleración». Todo se ve a la vez: escena, medidas en vivo, gráficas y resultados. -->
 <style>
-:root{--fondo:#170A26;--panel:#22113A;--panel2:#2C1748;--hondo:#1C0E30;--linea:#3E2862;--texto:#F4EEF2;--suave:#C9B6DA;--morado:#AC27FF;--lila:#C77DFF;--vino:#7E1735;--naranja:#F7A23B;--azul:#5BC0EB;--verde:#9BE564;--rojo:#FF5A6E;--rad:14px}
+/* PALETA (Carlos, 1 dic: «colores crema, blanco y naranja… mucho contraste, sombras, botones con la sombrita de que se ve
+   en 3D»). Contraste medido (WCAG): texto #2A1608 sobre crema 16:1; café suave #6B4A2E sobre blanco 7.9:1; blanco sobre el
+   naranja del botón principal #C2410C 5.2:1; naranja de texto #B4410A sobre blanco 5.7:1; azul #1D4ED8 6.7:1; verde 5:1. */
+:root{--fondo:#FFF7EC;--fondo2:#FDEBD3;--panel:#FFFFFF;--panel2:#FFF4E6;--hondo:#FBF0E1;--linea:#EBD2B2;--borde:#E2C29B;
+  --texto:#2A1608;--suave:#6B4A2E;--naranja:#E8590C;--naranjaO:#C2410C;--naranjaTx:#B4410A;--naranjaS:#8A3006;--crema:#FFE8C7;
+  --azul:#1D4ED8;--azulS:#1E3A8A;--verde:#15803D;--rojo:#B91C1C;--lila:#7C3AED;--amarillo:#A16207;
+  --sBtn:#D9B48A;--sombra:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -12px rgba(110,60,10,.35),0 2px 6px rgba(110,60,10,.10);
+  --rad:16px;--ease:cubic-bezier(.34,1.56,.64,1);--suave-ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--texto);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(1200px 500px at 15% -10%,#FFE2BC 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#FFEBD5 0,transparent 55%),var(--fondo)}
+::selection{background:#FDBA74;color:var(--texto)}
 header{display:flex;align-items:center;gap:8px;padding:12px 16px 8px;max-width:1500px;margin:0 auto}
-header h1{margin:0;font-size:19px;font-weight:800;flex:1;min-width:0}
-header a{color:var(--suave);text-decoration:none;font-size:13px;border:1px solid var(--linea);border-radius:10px;padding:7px 11px;white-space:nowrap}
+header h1{margin:0;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;flex:1;min-width:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+header h1 i{width:12px;height:12px;border-radius:4px;background:linear-gradient(135deg,#FB923C,var(--naranjaO));box-shadow:0 2px 0 var(--naranjaS);flex:none;animation:latido 2.4s ease-in-out infinite}
+header a{color:var(--suave);text-decoration:none;font-size:13px;font-weight:700;border-radius:12px;padding:8px 12px;white-space:nowrap;background:var(--panel);box-shadow:0 3px 0 var(--sBtn),0 4px 10px -6px rgba(110,60,10,.4);transition:transform .15s var(--ease),box-shadow .15s}
+header a:active{transform:translateY(3px);box-shadow:0 0 0 var(--sBtn)}
 main{max-width:1500px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-button{font:inherit;font-size:15px;overflow-wrap:normal;white-space:nowrap;color:var(--texto);background:var(--panel2);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation}
-button.on{background:var(--morado);border-color:var(--morado);font-weight:700}
-button:disabled{opacity:.55;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+
+/* ═══ BOTONES 3D: tienen grosor (sombra dura abajo); al pasar suben, al tocar bajan y al soltar rebotan ═══ */
+button{font:inherit;font-size:15px;font-weight:650;overflow-wrap:normal;white-space:nowrap;color:var(--texto);background:linear-gradient(#FFFFFF,#FFF6EA);border:1px solid var(--borde);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;
+  position:relative;box-shadow:0 4px 0 var(--sBtn),0 6px 14px -8px rgba(110,60,10,.45);transform:translateY(0);transition:transform .16s var(--ease),box-shadow .16s var(--suave-ease),background-color .2s,color .2s;user-select:none;-webkit-user-select:none}
+@media (hover:hover){ button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--sBtn),0 12px 18px -10px rgba(110,60,10,.5)} }
+button:not(:disabled):active,button.apretado{transform:translateY(4px)!important;box-shadow:0 0 0 var(--sBtn),0 2px 4px -2px rgba(110,60,10,.4)!important;transition-duration:.05s}
+button.rebota{animation:rebota .42s var(--ease)}
+button.on{background:linear-gradient(#FB7A2E,var(--naranjaO));border-color:var(--naranjaO);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--naranjaS),0 8px 16px -8px rgba(194,65,12,.7)}
+button.on.prende{animation:prende .45s var(--ease)}
+button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.6)}
+button.niega{animation:niega .38s ease}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FB923C;outline-offset:3px}
+@keyframes rebota{0%{transform:translateY(4px) scale(.98)}45%{transform:translateY(-4px) scale(1.03)}75%{transform:translateY(1px) scale(.995)}100%{transform:translateY(0) scale(1)}}
+@keyframes prende{0%{transform:scale(.92)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes niega{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes latido{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(8deg)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes aparece{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes brilla{0%{box-shadow:0 0 0 0 rgba(232,89,12,.45)}100%{box-shadow:0 0 0 14px rgba(232,89,12,0)}}
+@keyframes cambia{0%{background:#FFE1BF}100%{background:transparent}}
+@keyframes espera{0%{background-position:0 0}100%{background-position:40px 0}}
 .oculto{display:none!important}
-.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--rad);padding:12px;min-width:0}
-.card > h2{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--rad);padding:12px;min-width:0;box-shadow:var(--sombra);animation:entra .55s var(--suave-ease) both}
+.card:nth-of-type(2){animation-delay:.06s}
+#cMedidas{animation-delay:.1s}#cGraficas{animation-delay:.16s}#cAjustes{animation-delay:.2s}#cResultados{animation-delay:.24s}
+.card > h2{margin:0 0 8px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
 .card > h2 small{font-weight:600;color:var(--suave);font-size:12px}
+.card > h2::before{content:"";width:4px;height:16px;border-radius:3px;background:linear-gradient(var(--naranja),var(--naranjaO))}
 /* temas: fila que se desliza en el teléfono */
-.temas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 2px;scroll-snap-type:x proximity}
+.temas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px;scroll-snap-type:x proximity}
 .temas::-webkit-scrollbar{display:none}
 .temas button{flex:none;scroll-snap-align:start;font-size:14px;min-height:40px;padding:7px 12px}
 /* escena */
 .escena{display:flex;flex-direction:column;gap:10px}
-canvas{display:block;width:100%;border-radius:10px;background:var(--hondo)}
-#lienzo{position:relative;border-radius:10px;overflow:hidden;background:var(--hondo);touch-action:pan-y}
+canvas{display:block;width:100%;border-radius:10px}
+#lienzo{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(#CFE3F2,#F3E6D2);touch-action:pan-y;box-shadow:inset 0 0 0 1px rgba(110,60,10,.12),inset 0 -30px 40px -30px rgba(110,60,10,.25)}
 #lienzo canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent}
+#lienzo.tres{cursor:grab}#lienzo.tres.gira{cursor:grabbing}
 #escena3d{display:none}
 #lienzo.tres #escena3d{display:block}
+#lienzo .cargando{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--suave);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent) 0 0/40px 100%;animation:espera 1s linear infinite;pointer-events:none;transition:opacity .4s}
+#centrar{position:absolute;right:8px;bottom:8px;min-height:34px;padding:4px 10px;font-size:12.5px;z-index:2}
 .acciones{display:flex;gap:8px}
-.acciones button{min-height:50px;padding:6px 10px;flex:0 1 auto;min-width:0}
-.acciones .lanzar{flex:1 1 auto;background:var(--vino);border-color:var(--vino);font-weight:800;font-size:17px}
-#comparar.on{background:var(--azul);border-color:var(--azul);color:#0E1A2A}
+.acciones button{min-height:52px;padding:6px 10px;flex:0 1 auto;min-width:0}
+.acciones .lanzar{flex:1 1 auto;background:linear-gradient(#F97316,var(--naranjaO));border-color:var(--naranjaO);color:#fff;font-weight:900;font-size:18px;letter-spacing:.01em;box-shadow:0 5px 0 var(--naranjaS),0 10px 20px -8px rgba(194,65,12,.75);overflow:hidden}
+.acciones .lanzar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--avance,0%);background:rgba(255,255,255,.22);transition:width .1s linear}
+.acciones .lanzar.corre{animation:brilla 1.1s ease-out infinite}
+.acciones .lanzar:disabled{opacity:1;filter:none;cursor:progress}
+#comparar.on{background:linear-gradient(#3B6FF0,var(--azul));border-color:var(--azul);box-shadow:0 4px 0 var(--azulS),0 8px 16px -8px rgba(29,78,216,.7)}
+/* el reloj: barra para ir a cualquier instante y velocidades */
+.tiempo{display:flex;align-items:center;gap:8px}
+.tiempo input{flex:1;min-width:0}
+.vel{display:flex;gap:4px;flex:none}
+.vel button{min-height:34px;min-width:38px;padding:3px 7px;font-size:13px}
+/* adivina (predice, mira y explica) */
+.reto{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--crema);border:1px dashed #F5A55E;animation:aparece .35s var(--ease)}
+.reto b{font-size:14px;margin-right:2px}
+.reto button{min-height:36px;padding:4px 10px;font-size:13.5px}
+.reto .res{font-weight:800;font-size:14px}
+.reto .res.si{color:var(--verde)}.reto .res.no{color:var(--rojo)}
+.reto small{color:var(--suave);font-weight:600;margin-left:auto}
 /* medidas en vivo */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
-.tile{background:var(--hondo);border-radius:10px;padding:7px 8px 6px;min-width:0;display:flex;flex-direction:column;gap:1px}
-.tile .tl{font-size:11.5px;color:var(--suave);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
-.tile b small{font-size:11px;font-weight:600;color:var(--suave);margin-left:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.tile{background:linear-gradient(#FFFFFF,var(--hondo));border:1px solid var(--linea);border-radius:12px;padding:7px 9px 6px;min-width:0;display:flex;flex-direction:column;gap:1px;box-shadow:0 2px 0 var(--linea);transition:transform .2s var(--ease)}
+@media (hover:hover){ .tile:hover{transform:translateY(-2px)} }
+.tile .tl{font-size:11.5px;color:var(--suave);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tile b{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.2;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:3px;min-width:0}
+/* el número nunca se corta: si no cabe con su unidad, la unidad baja de renglón */
+.tile b span{white-space:nowrap}
+.tile b small{font-size:11px;font-weight:650;color:var(--suave);white-space:nowrap}
+@media (max-width:360px){ .tile b{font-size:15.5px} }
 .tile .va{color:var(--texto)}
-body.cmp .tile .va{color:var(--naranja)}
+body.cmp .tile .va{color:var(--naranjaTx)}
 .tile .vb{color:var(--azul)}
-.tile.a{box-shadow:inset 3px 0 0 var(--verde)}
+.tile.a{border-left:4px solid var(--verde)}
 /* gráficas */
-.verGraf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.verGraf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .verGraf button{min-height:36px;padding:5px 10px;font-size:13px}
 .grafs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.gcard{background:var(--hondo);border-radius:10px;padding:8px 8px 6px;min-width:0;display:flex;flex-direction:column}
+.gcard{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:8px 8px 6px;min-width:0;display:flex;flex-direction:column;box-shadow:0 3px 0 var(--linea);animation:aparece .3s var(--ease)}
+.gcard.sale{animation:aparece .2s ease reverse forwards}
 .ghead{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-height:28px}
-.ghead h3{margin:0;font-size:13.5px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ghead button{min-height:28px;min-width:32px;padding:0 8px;font-size:16px;line-height:1;background:transparent;border-color:transparent;color:var(--suave)}
-.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--suave);margin-top:4px}
+.ghead h3{margin:0;font-size:13.5px;font-weight:850;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghead button{min-height:30px;min-width:32px;padding:0 8px;font-size:17px;line-height:1;background:var(--panel2);box-shadow:0 2px 0 var(--sBtn);color:var(--suave)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--suave);margin-top:4px;font-weight:600}
 .leg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .leg i{display:inline-block;width:14px;height:3px;border-radius:2px}
 .leg i.dash{background-image:linear-gradient(90deg,currentColor 55%,transparent 0)!important;background-size:6px 3px;background-color:transparent!important}
@@ -70,76 +124,96 @@ body.cmp .tile .va{color:var(--naranja)}
 .pista{font-size:12px;color:var(--suave);margin:6px 2px 0}
 /* ajustes */
 .lado{display:flex;gap:6px;margin-bottom:6px}
-.lado button{flex:1 1 0;min-width:0;min-height:42px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.lado button{flex:1 1 0;min-width:0;min-height:42px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
 .lado button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lado button i{flex:none}
-.lado button i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.lado button.on{background:var(--panel2);border-color:currentColor}
-.lado button[data-l="A"]{color:var(--naranja)}
-.lado button[data-l="B"]{color:var(--azul)}
-.lado button span{color:var(--texto)}
-.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin:6px 0}
-.param label{font-size:14px}
-.param output{font-weight:800;font-variant-numeric:tabular-nums;color:var(--naranja)}
+.lado button i{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block}
+.lado button.on{background:#fff;color:var(--texto);border:2px solid currentColor}
+.lado button[data-l="A"].on{border-color:var(--naranja);box-shadow:0 4px 0 var(--naranjaO)}
+.lado button[data-l="B"].on{border-color:var(--azul);box-shadow:0 4px 0 var(--azulS)}
+.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin:8px 0}
+.param label{font-size:14px;font-weight:650}
+.param output{font-weight:900;font-variant-numeric:tabular-nums;color:var(--naranjaTx);transition:transform .2s var(--ease)}
+.param output.salta{animation:prende .3s var(--ease)}
 body.ladoB .param output{color:var(--azul)}
-.param input{grid-column:1/-1;width:100%;accent-color:var(--morado);height:30px;margin:0}
-.grupo{margin:8px 0 2px}
-.grupo h3{margin:0 0 5px;font-size:12.5px;color:var(--suave);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* deslizadores propios: carril con relleno naranja y perilla con sombra que crece al agarrarla */
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--naranja) var(--p),#F1DDC3 var(--p));box-shadow:inset 0 1px 2px rgba(110,60,10,.25)}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--naranja) var(--p),#F1DDC3 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFF1E0);border:2px solid var(--naranjaO);box-shadow:0 3px 0 var(--naranjaS),0 4px 10px rgba(110,60,10,.3);transition:transform .15s var(--ease)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--naranjaO);box-shadow:0 3px 0 var(--naranjaS)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.22)}
+body.ladoB .param input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--azul) var(--p),#DCE5F7 var(--p))}
+body.ladoB .param input[type=range]::-webkit-slider-thumb{border-color:var(--azul);box-shadow:0 3px 0 var(--azulS),0 4px 10px rgba(29,78,216,.3)}
+.grupo{margin:10px 0 2px}
+.grupo h3{margin:0 0 6px;font-size:12.5px;color:var(--suave);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips button{padding:6px 10px;min-height:38px;font-size:14px}
 .notaComun{font-size:13px;color:var(--suave);margin:4px 0}
 /* resultados */
-#veredicto{margin:0 0 8px;padding:9px 10px;border-radius:10px;background:var(--hondo);font-weight:700;font-size:15px}
+#veredicto{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:linear-gradient(#F0FDF4,#DCFCE7);border:1px solid #86EFAC;font-weight:700;font-size:15px;animation:aparece .35s var(--ease)}
 #veredicto b{color:var(--verde)}
 table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-table.res th{font-size:12px;color:var(--suave);font-weight:600;text-align:right;padding:2px 4px}
+table.res th{font-size:12px;color:var(--suave);font-weight:700;text-align:right;padding:2px 4px}
 table.res th:first-child{text-align:left}
-table.res td{padding:5px 4px;border-top:1px solid var(--linea);text-align:right;font-weight:700;white-space:nowrap}
-table.res td:first-child{text-align:left;font-weight:500;white-space:normal;color:var(--suave)}
+table.res td{padding:6px 4px;border-top:1px solid var(--linea);text-align:right;font-weight:800;white-space:nowrap}
+table.res td:first-child{text-align:left;font-weight:550;white-space:normal;color:var(--suave)}
 table.res td.va{color:var(--texto)}
-body.cmp table.res td.va{color:var(--naranja)}
+table.res td.cambio{animation:cambia .9s ease}
+body.cmp table.res td.va{color:var(--naranjaTx)}
 table.res td.vb{color:var(--azul)}
-table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
-.formula{margin-top:10px;padding:10px;border-radius:10px;background:var(--hondo);font:600 13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--lila);white-space:pre-wrap}
+table.res td.gana{background:#DCFCE7;border-radius:6px;box-shadow:inset 0 0 0 1px #86EFAC}
+.formula{margin-top:10px;padding:10px;border-radius:12px;background:var(--hondo);border:1px solid var(--linea);font:650 13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#5B21B6;white-space:pre-wrap}
 .nota{font-size:13px;color:var(--suave);margin:8px 0 0}
-#instalar{background:var(--morado);border-color:var(--morado);color:#fff;font-weight:700;font-size:13px;min-height:34px;padding:6px 12px}
+.bajar{margin-top:10px;width:100%}
+#instalar{font-size:13px;min-height:34px;padding:6px 12px}
+#sonido{font-size:13px;min-height:34px;padding:6px 10px}
 .tecla{display:none}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important} }
 
 /* ═══ TELÉFONO Y TABLETA: una columna; primero lo que se mira (escena, medidas, gráficas) y luego lo que se mueve ═══ */
 .colIzq,.colCentro,.colDer{display:contents}
 .temas{order:1}.escena{order:2}#cMedidas{order:3}#cGraficas{order:4}#cAjustes{order:5}#cResultados{order:6}
-@media (min-width:640px){ .grafs{grid-template-columns:repeat(2,minmax(0,1fr))} .tiles{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))} }
+@media (min-width:640px){ .grafs{grid-template-columns:repeat(2,minmax(0,1fr))} .tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))} }
 /* ═══ COMPUTADORA: todo en una pantalla, sin bajar ═══
    izquierda: temas y ajustes · centro: escena y gráficas · derecha: medidas en vivo y resultados */
 @media (min-width:1100px) and (min-height:620px){
   body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
   .colIzq,.colCentro,.colDer{order:0}
-  header{max-width:none;width:100%;padding:9px 18px;border-bottom:1px solid var(--linea)}
+  header{max-width:none;width:100%;padding:9px 18px;border-bottom:1px solid var(--linea);background:rgba(255,255,255,.6);backdrop-filter:saturate(1.2)}
   main{max-width:none;width:100%;flex:1;min-height:0;padding:12px 18px 14px;gap:14px;
-    grid-template-columns:270px minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);grid-template-areas:"izq centro der"}
-  .colIzq{grid-area:izq;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:4px}
+    grid-template-columns:280px minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);grid-template-areas:"izq centro der"}
+  .colIzq{grid-area:izq;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:2px 6px 8px 2px}
   .colCentro{grid-area:centro;display:flex;flex-direction:column;gap:12px;min-height:0}
-  .colDer{grid-area:der;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:4px}
-  .temas{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:5px}
+  .colDer{grid-area:der;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:2px 6px 8px 2px}
+  .temas{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:7px;padding:2px}
   .temas button{min-height:36px;padding:5px 8px;font-size:13px;text-align:left}
-  .escena{flex:1 1 0;min-height:0}
-  #lienzo{flex:1 1 0;min-height:0}
-  #cGraficas{flex:1.25 1 0;min-height:0;display:flex;flex-direction:column}
+  .escena{flex:1.2 1 0;min-height:0;gap:8px}
+  #lienzo{flex:1 1 0;min-height:150px}
+  #cGraficas{flex:1 1 0;min-height:200px;display:flex;flex-direction:column}
+  /* en computadora el reloj va en el mismo renglón que los botones, y «adivina» encima de la escena, sin robarle alto */
+  .escena{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  .escena #lienzo{grid-row:1;grid-column:1;height:100%}
+  .escena .reto{grid-row:1;grid-column:1;align-self:start;justify-self:start;margin:8px;z-index:3;position:relative;padding:5px 8px;background:rgba(255,232,199,.93);max-width:calc(100% - 16px)}
+  .escena .acciones{grid-row:2}
+  .escena .tiempo{grid-row:3}
+  .escena .vel button{min-height:30px}
+  .reto button{min-height:30px;padding:2px 8px}
   #cGraficas .pista{display:none}
   #cGraficas > h2{margin-bottom:6px}
-  .grafs{flex:1;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start}
+  .grafs{flex:1;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;padding:2px 2px 6px}
   .gcard canvas{height:132px}
-  @media (max-height:820px){ .gcard canvas{height:100px} .verGraf{margin-bottom:6px} .verGraf button{min-height:30px;padding:3px 9px} }
+  @media (max-height:820px){ .gcard canvas{height:100px} .verGraf{margin-bottom:6px} .verGraf button{min-height:30px;padding:3px 9px} .acciones button{min-height:44px} }
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .acciones{flex-wrap:nowrap}
-  .tecla{display:inline-block;margin-left:7px;font:600 11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:6px;border:1px solid rgba(255,255,255,.35);opacity:.8;vertical-align:2px}
+  .tecla{display:inline-block;margin-left:7px;font:700 11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:6px;border:1px solid currentColor;opacity:.7;vertical-align:2px}
 }
-@media (max-width:380px){ .acciones button{font-size:14px;padding:6px 8px} }
+@media (max-width:380px){ .acciones button{font-size:14px;padding:6px 8px} .vel button{min-width:32px;padding:3px 5px} }
 </style>
 </head>
 <body>
 <header>
-  <h1>Simulador de física</h1>
+  <h1><i aria-hidden="true"></i>Simulador de física</h1>
+  <button id="sonido" aria-pressed="true">Sonido</button>
   <button id="instalar" class="oculto">Instalar</button>
   <a href="../vr/?fisica">Mazi VR</a>
 </header>
@@ -166,16 +240,17 @@ table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
   </div>
   <div class="colCentro">
     <section class="card escena">
-      <div id="lienzo"><canvas id="escena3d" aria-hidden="true"></canvas><canvas id="escena" aria-label="Animación del movimiento"></canvas></div>
+      <div id="lienzo"><canvas id="escena3d" aria-hidden="true"></canvas><canvas id="escena" aria-label="Animación del movimiento"></canvas><div class="cargando" id="cargando">Cargando 3D…</div><button id="centrar" class="oculto">Centrar</button></div>
+      <div class="reto oculto" id="reto"></div>
       <div class="acciones">
         <button class="lanzar" id="lanzar"><span id="lanzarTxt">Lanzar</span><span class="tecla">Espacio</span></button>
         <button id="comparar" aria-pressed="false">Comparar<span class="tecla">C</span></button>
-        <button id="lento" aria-pressed="false">Lento<span class="tecla">L</span></button>
         <button id="borrar"><span id="borrarTxt">Borrar</span><span class="tecla">B</span></button>
       </div>
+      <div class="tiempo"><input type="range" id="reloj" min="0" max="1000" step="1" value="0" aria-label="Ir a un instante"><div class="vel" id="vel" role="group" aria-label="Velocidad"><button data-v=".25">¼</button><button data-v=".5">½</button><button data-v="1" class="on">1×</button><button data-v="2">2×</button></div></div>
     </section>
     <section class="card" id="cGraficas">
-      <h2>Gráficas <small>toca una para quitarla o ponerla</small></h2>
+      <h2>Gráficas <small>toca para quitar o poner</small></h2>
       <div class="verGraf" id="verGraf" role="group" aria-label="Qué gráficas se ven"></div>
       <div class="grafs" id="grafs"></div>
       <p class="pista">Desliza el dedo sobre una gráfica para ver cualquier instante.</p>
@@ -192,6 +267,7 @@ table.res td.gana{background:rgba(155,229,100,.14);border-radius:6px}
       <table class="res"><thead><tr><th></th><th id="thA">A</th><th id="thB" class="oculto">B</th></tr></thead><tbody id="res"></tbody></table>
       <div class="formula" id="formula"></div>
       <p class="nota" id="nota"></p>
+      <button class="bajar" id="bajar">Descargar los datos (Excel)</button>
     </section>
   </div>
 </main>
