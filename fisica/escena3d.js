@@ -80,12 +80,22 @@ export function crearEscena3D(lienzo){
   try { ren = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch { return null; }
   if(!ren.getContext()) return null;
   ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
-  ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-  const escena = new THREE.Scene(), FONDO = new THREE.Color('#1C0E30'); escena.background = FONDO; escena.fog = new THREE.Fog(FONDO, 60, 200);
+  ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap;
+  /* trucos de videojuego para el teléfono: menos pixeles por punto y sombra de 1024 */
+  const MOVIL = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 700;
+  /* el cielo: degradado de azul claro arriba a crema en el horizonte (una textura de 2×256, nada pesada) y una niebla del
+     mismo crema, para que el piso se pierda suave y nunca se le vea la orilla */
+  const cieloTex = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#8EC1EA'); gr.addColorStop(.55, '#CFE3F2'); gr.addColorStop(1, '#F6E6CF'); x.fillStyle = gr; x.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const escena = new THREE.Scene(), FONDO = new THREE.Color('#F1E2CB'); escena.background = cieloTex; escena.fog = new THREE.Fog(FONDO, 60, 200);
   const cam = new THREE.PerspectiveCamera(38, 1, .05, 2000);
   const cielo = new THREE.HemisphereLight(0xdcd4ff, 0x3a2a20, 1.1); escena.add(cielo);
-  const sol = new THREE.DirectionalLight(0xfff2e0, 2.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02; escena.add(sol, sol.target);
+  const sol = new THREE.DirectionalLight(0xfff2e0, 2.2); sol.castShadow = true; sol.shadow.mapSize.set(MOVIL ? 1024 : 2048, MOVIL ? 1024 : 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02; escena.add(sol, sol.target);
   const reloj = new THREE.Clock();
+  const manchaTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.5, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  /* la cámara que mueve la persona: girar (arrastrar), acercar (pellizcar o rueda) */
+  const U = { yaw: 0, pitch: 0, zoom: 1, modo: '' };
   /* estrellas (para cuando el cohete sale de la atmósfera): una esfera de puntos que viaja con la cámara */
   const estrellas = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }));
   { let sem = 5; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647, pos = []; for(let i = 0; i < 1400; i++){ const u = az() * 2 - 1, t = az() * Math.PI * 2, q = Math.sqrt(1 - u * u); pos.push(q * Math.cos(t), u, q * Math.sin(t)); }
@@ -97,12 +107,12 @@ export function crearEscena3D(lienzo){
   function armar(A){
     /* A: { modo, lados: [{ l, objeto, sim, serie, P, col, nombre }], comparar, crudo(l, t), enSerie(l, t), vista, planetaB } */
     const k = JSON.stringify([A.modo, A.comparar, A.lados.map((s) => [s.objeto, s.firma])]);
-    if(k === llave && mundo) return; llave = k;
+    if(k === llave && mundo) return; llave = k; if(U.modo !== A.modo){ U.yaw = U.pitch = 0; U.zoom = 1; U.modo = A.modo; }
     if(mundo){ escena.remove(mundo.g); mundo.g.traverse((o) => { if(o.isMesh && o.userData.propio){ o.geometry.dispose(); } }); }
     vivos.length = 0;
     const g = new THREE.Group(); escena.add(g); mundo = { g, A, lados: {}, extras: [] };
     const fn = { tiros: armarTiro, linea: armarLinea, circular: armarCircular, plano: armarPlano, pendulo: armarPendulo, resorte: armarResorte, choque: armarChoque, solar: armarSolar, cohete: armarCohete }[A.tipo];
-    escena.background = FONDO; escena.fog.color.copy(FONDO); estrellas.visible = false; sol.intensity = 2.2; cielo.intensity = 1.1;
+    escena.background = cieloTex; escena.fog.color.copy(FONDO); estrellas.visible = false; sol.intensity = 2.4; cielo.intensity = 1.15;
     fn(mundo);
     encuadrar(mundo);
   }
@@ -110,6 +120,9 @@ export function crearEscena3D(lienzo){
   function objeto(m, s, tamReal, minVis, clave = s.objeto){
     const o = { raiz: new THREE.Group(), centro: null, alto: tamReal, largo: tamReal, esc: 1, cargado: false };
     m.g.add(o.raiz);
+    /* sombra de contacto: un disco suave en el piso, debajo del objeto (barata, y ancla lo que va en el aire) */
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: manchaTex, transparent: true, depthWrite: false, opacity: .55, color: 0x3a2412 }));
+    sm.rotation.x = -Math.PI / 2; sm.renderOrder = 1; sm.userData.propio = true; m.g.add(sm); o.mancha = sm; (m.objs ??= []).push(o);
     cargar(clave).then((gl) => { if(!gl || !mundo || mundo !== m) return; const r = armarModelo(gl, clave, tamReal);
       const grande = Math.max(r.alto, r.largo, r.ancho), esc = Math.max(1, minVis / grande);
       const { raiz: _r, ...resto } = r; Object.assign(o, resto, { esc, cargado: true }); o.raiz.add(..._r.children); o.centro = r.centro; o.raiz.scale.setScalar(esc);
@@ -124,7 +137,7 @@ export function crearEscena3D(lienzo){
     const p = new THREE.Mesh(geo, mat); p.userData.propio = true; p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); p.receiveShadow = true; m.g.add(p); return p;
   }
   const caja = (m, w, h, d, color, x, y, z, mapa) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, map: mapa || null, roughness: .8 })); b.userData.propio = true; b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; m.g.add(b); return b; };
-  const flechas = (m, l) => { const v = new Flecha(0x5BC0EB), a = new Flecha(0x9BE564); m.g.add(v.g, a.g); return { v, a }; };
+  const flechas = (m, l) => { const v = new Flecha(0x2563EB), a = new Flecha(0x16A34A); m.g.add(v.g, a.g); return { v, a }; };
   const lineaDe = (m, n, color, punteada) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); geo.setDrawRange(0, 0);
     const mat = punteada ? new THREE.LineDashedMaterial({ color, dashSize: .5, gapSize: .3 }) : new THREE.LineBasicMaterial({ color }); const L = new THREE.Line(geo, mat); L.userData.propio = true; L.frustumCulled = false; m.g.add(L); return L; };
   const carriles = (A, sep) => A.lados.length === 2 ? { A: -sep, B: sep } : { A: 0 };
@@ -165,11 +178,11 @@ export function crearEscena3D(lienzo){
         L.marcas.count = t > 0 ? k : 0; L.marcas.instanceMatrix.needsUpdate = true;
         const c = new THREE.Vector3(x, q.y + (o.alto * o.esc) / 2, L.z), gr = Math.max(.03, m.span * .006);
         if(t > 0 && t < s.sim.tFin){ L.v.poner(c, new THREE.Vector3(q.vx, q.vy, 0), md.v * m.kv, gr); L.a.poner(c, new THREE.Vector3(md.ax, md.ay, 0), md.a * m.ka, gr); } else { L.v.g.visible = L.a.g.visible = false; }
-        ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+        ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
         ov.etiqueta(new THREE.Vector3(x, q.y + o.alto * o.esc + m.span * .03, L.z), (A.comparar ? s.l + ' · ' : '') + s.nombre + (o.esc > 1.05 ? `  ×${f2(o.esc)}` : ''), s.col);
       }
-      for(const x of m.reglaX) ov.texto(new THREE.Vector3(x, 0, (A.lados.length === 2 ? 1.5 : .8) * (Z.B ?? sepZ(m))), f2(x) + (x === m.reglaX.at(-1) ? ' m' : ''), '#F4EEF2');
-      for(const y of m.reglaY) ov.texto(new THREE.Vector3(m.xPoste, y, Z.A ?? 0), f2(y) + ' m', '#C9B6DA', 'right');
+      for(const x of m.reglaX) ov.texto(new THREE.Vector3(x, 0, (A.lados.length === 2 ? 1.5 : .8) * (Z.B ?? sepZ(m))), f2(x) + (x === m.reglaX.at(-1) ? ' m' : ''), '#2A1608');
+      for(const y of m.reglaY) ov.texto(new THREE.Vector3(m.xPoste, y, Z.A ?? 0), f2(y) + ' m', '#6B4A2E', 'right');
     };
   }
   const sepZ = (m) => Math.max(1.2, m.span * .12) * .9;
@@ -204,11 +217,11 @@ export function crearEscena3D(lienzo){
         L.fantasmas.forEach((f, i) => { f.raiz.visible = i >= 1 && i <= t; if(f.raiz.visible) f.raiz.position.set(A.crudo(s.l, i).x, 0, L.z); });
         const h = (o.alto * o.esc), c = new THREE.Vector3(q.x, h + .5, L.z), gr = Math.max(.06, m.span * .006);
         L.v.poner(c, new THREE.Vector3(Math.sign(md.v) || 1, 0, 0), Math.abs(md.v) * m.kv, gr); L.a.poner(c.clone().add(new THREE.Vector3(0, gr * 6, 0)), new THREE.Vector3(Math.sign(md.a) || 1, 0, 0), Math.abs(md.a) * m.ka, gr);
-        ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+        ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
         ov.etiqueta(new THREE.Vector3(q.x, h + gr * 14 + .6, L.z), (A.comparar ? s.l + ' · ' : '') + s.nombre, s.col);
         ov.velocimetro(s, md.v, m.vMax, A.lados.indexOf(s));
       }
-      for(const x of m.regla) ov.texto(new THREE.Vector3(x, 0, (Z.B ?? 0) + 2.2), f2(x) + (x === m.regla.at(-1) ? ' m' : ''), '#F4EEF2');
+      for(const x of m.regla) ov.texto(new THREE.Vector3(x, 0, (Z.B ?? 0) + 2.2), f2(x) + (x === m.regla.at(-1) ? ' m' : ''), '#2A1608');
     };
   }
 
@@ -229,7 +242,7 @@ export function crearEscena3D(lienzo){
       const h = o.alto * o.esc * .5, at = L.cuerda.geometry.attributes.position; at.setXYZ(0, 0, rM * .45, 0); at.setXYZ(1, x, h, z); at.needsUpdate = true;
       const c = new THREE.Vector3(x, h, z), gr = Math.max(.02, span * .008);
       L.v.poner(c, new THREE.Vector3(md.vx, 0, -md.vy), md.v * m.kv, gr); L.a.poner(c, new THREE.Vector3(md.ax, 0, -md.ay), md.a * m.ka, gr);
-      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
       ov.etiqueta(new THREE.Vector3(x, o.alto * o.esc + span * .05, z), (A.comparar ? s.l + ' · ' : '') + s.nombre, s.col); } };
   }
 
@@ -241,7 +254,7 @@ export function crearEscena3D(lienzo){
       if(Hy > .01){ const forma = new THREE.Shape(); forma.moveTo(0, 0); forma.lineTo(0, Hy); forma.lineTo(Lx, 0); forma.lineTo(0, 0);
         const geo = new THREE.ExtrudeGeometry(forma, { depth: ancho, bevelEnabled: false }); geo.translate(0, 0, -ancho / 2);
         const tx = textura('madera', [1, 1]); const rampa = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, color: 0xd8c8b8, roughness: .7 })); rampa.userData.propio = true; rampa.position.z = z; rampa.castShadow = rampa.receiveShadow = true; m.g.add(rampa); }
-      const o = objeto(m, s, tamDe(s), .25), F = { P: new Flecha(0xFF5A6E), N: new Flecha(0xFFE066), f: new Flecha(0xF7A23B), E: new Flecha(0xC77DFF) }; for(const f of Object.values(F)) m.g.add(f.g);
+      const o = objeto(m, s, tamDe(s), .25), F = { P: new Flecha(0xDC2626), N: new Flecha(0xEAB308), f: new Flecha(0xEA580C), E: new Flecha(0x7C3AED) }; for(const f of Object.values(F)) m.g.add(f.g);
       m.lados[s.l] = { o, z, th, Lx, Hy, F, ...flechas(m) }; }
     m.puntosEncuadre = [[-.3, 0, 0], [L0 + 1, 0, 0], [0, L0 * Math.sin(Math.max(...A.lados.map((s) => s.sim.th))) + tamM + .3, 0], ...Object.values(Z).flatMap((z) => [[0, 0, z - sep * .5], [L0, 0, z + sep * .5]])];
     m.dirCam = [.35, .32, 1];
@@ -253,8 +266,8 @@ export function crearEscena3D(lienzo){
       L.F.P.poner(c, new THREE.Vector3(0, -1, 0), sim.P * k, gr); L.F.N.poner(c, nrm, sim.N * k, gr);
       L.F.f.poner(c, baja.clone().negate(), sim.fr * k, gr); L.F.E.poner(c, baja, sim.F_ * k, gr);
       const c2 = c.clone().addScaledVector(nrm, h / 2 + .15); L.v.poner(c2, baja, md.v * m.kv, gr); L.a.poner(c2.clone().addScaledVector(nrm, .14), baja, md.a * m.ka, gr);
-      ov.flecha(L.F.P, `Peso ${f2(sim.P)} N`, '#FF5A6E'); ov.flecha(L.F.N, `Normal ${f2(sim.N)} N`, '#FFE066'); if(sim.fr > 0) ov.flecha(L.F.f, `Fricción ${f2(sim.fr)} N`, '#F7A23B'); if(sim.F_ > 0) ov.flecha(L.F.E, `Empuje ${f2(sim.F_)} N`, '#C77DFF');
-      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+      ov.flecha(L.F.P, `Peso ${f2(sim.P)} N`, '#B91C1C'); ov.flecha(L.F.N, `Normal ${f2(sim.N)} N`, '#A16207'); if(sim.fr > 0) ov.flecha(L.F.f, `Fricción ${f2(sim.fr)} N`, '#C2410C'); if(sim.F_ > 0) ov.flecha(L.F.E, `Empuje ${f2(sim.F_)} N`, '#7C3AED');
+      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
       ov.etiqueta(new THREE.Vector3(L.Lx + .6, 0, L.z), (A.comparar ? s.l + ' · ' : '') + s.nombre + (sim.semueve ? '' : ' · no se mueve'), s.col); } };
   }
 
@@ -275,7 +288,7 @@ export function crearEscena3D(lienzo){
       const c = fin.clone().add(new THREE.Vector3(Math.sin(th), -Math.cos(th), 0).multiplyScalar(o.alto * o.esc * .5)), tg = new THREE.Vector3(Math.cos(th), Math.sin(th), 0), gr = .02;
       L.v.poner(c, tg.clone().multiplyScalar(Math.sign(q.w) || 1), md.v * m.kv, gr);
       const ac = tg.clone().multiplyScalar(md.at).add(new THREE.Vector3(-Math.sin(th), Math.cos(th), 0).multiplyScalar(md.an)); L.a.poner(c, ac, md.a * m.ka, gr);
-      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
       ov.etiqueta(new THREE.Vector3(0, alto + .15, L.z), (A.comparar ? s.l + ' · ' : '') + s.nombre, s.col);
       ov.energia(s, md, A.lados.indexOf(s)); } };
   }
@@ -289,16 +302,16 @@ export function crearEscena3D(lienzo){
     const pts = []; for(let i = 0; i <= 240; i++){ const u = i / 240, a = u * 14 * Math.PI * 2; pts.push(new THREE.Vector3(u, Math.sin(a) * .07, Math.cos(a) * .07)); }
     const hel = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 480, .008, 6);
     for(const s of A.lados){ const o = objeto(m, s, tamDe(s), .18), res = new THREE.Mesh(hel, new THREE.MeshStandardMaterial({ color: 0xC9B6DA, metalness: .7, roughness: .3 })); res.castShadow = true; m.g.add(res);
-      caja(m, .03, .01, sep * .7, 0x9BE564, EQ, .006, Z[s.l]); m.lados[s.l] = { o, res, z: Z[s.l], ...flechas(m) }; }
+      caja(m, .03, .01, sep * .7, 0x16A34A, EQ, .006, Z[s.l]); m.lados[s.l] = { o, res, z: Z[s.l], ...flechas(m) }; }
     m.puntosEncuadre = [[-.3, 0, 0], [EQ + xM + tamM + .3, 0, 0], [0, hw + .2, 0], ...Object.values(Z).flatMap((z) => [[EQ, 0, z - sep / 2], [EQ, 0, z + sep / 2]])]; m.dirCam = [.25, .4, 1];
     m.cuadro = (t, dt, ov) => { for(const s of A.lados){ const L = m.lados[s.l], q = A.crudo(s.l, t), md = A.enSerie(s.l, t), o = L.o, x = EQ + q.x, lg = (o.largo || tamM) * o.esc;
       o.raiz.position.set(x + lg / 2, 0, L.z); if(o.cargado && o.vivo) o.poner('idle');
       const hc = Math.min(.35, (o.alto * o.esc) / 2); L.res.position.set(0, hc, L.z); L.res.scale.set(Math.max(.05, x), 1, 1);
       const c = new THREE.Vector3(x + lg / 2, o.alto * o.esc + .12, L.z), gr = .018;
       L.v.poner(c, new THREE.Vector3(Math.sign(md.v) || 1, 0, 0), Math.abs(md.v) * m.kv, gr); L.a.poner(c.clone().add(new THREE.Vector3(0, .12, 0)), new THREE.Vector3(Math.sign(md.a) || 1, 0, 0), Math.abs(md.a) * m.ka, gr);
-      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#9BE564');
+      ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); ov.flecha(L.a, `a ${f2(md.a)} m/s²`, '#15803D');
       ov.etiqueta(new THREE.Vector3(x + lg / 2, o.alto * o.esc + .5, L.z), (A.comparar ? s.l + ' · ' : '') + s.nombre + `  F ${f2(md.F)} N`, s.col); }
-      ov.texto(new THREE.Vector3(EQ, 0, (Z.B ?? 0) + sep * .5), 'equilibrio', '#9BE564'); };
+      ov.texto(new THREE.Vector3(EQ, 0, (Z.B ?? 0) + sep * .5), 'equilibrio', '#15803D'); };
   }
 
   /* ── CHOQUES: dos objetos en una pista ── */
@@ -307,7 +320,7 @@ export function crearEscena3D(lienzo){
     const span = b - a + 1, sep = Math.max(1, span * .12), Z = carriles(A, sep); m.span = span;
     piso(m, 'madera', a - span, b + span, -span, span, 1.5);
     for(const s of A.lados){ const o1 = objeto(m, s, tamDe(s), span * .05), k2 = s.objeto === 'basquet' ? 'balon' : 'basquet', o2 = objeto(m, { ...s, objeto: k2, obj: { d: .24 } }, .24 * Math.cbrt(Math.max(.1, s.P.m2) / .6), span * .05, k2);
-      m.lados[s.l] = { o1, o2, z: Z[s.l], v1: new Flecha(0x5BC0EB), v2: new Flecha(0x5BC0EB), a1: new Flecha(0x9BE564), a2: new Flecha(0x9BE564) }; for(const f of ['v1', 'v2', 'a1', 'a2']) m.g.add(m.lados[s.l][f].g); }
+      m.lados[s.l] = { o1, o2, z: Z[s.l], v1: new Flecha(0x2563EB), v2: new Flecha(0x2563EB), a1: new Flecha(0x16A34A), a2: new Flecha(0x16A34A) }; for(const f of ['v1', 'v2', 'a1', 'a2']) m.g.add(m.lados[s.l][f].g); }
     m.puntosEncuadre = [[a - .5, 0, 0], [b + .5, 0, 0], [0, span * .12, 0], ...Object.values(Z).flatMap((z) => [[a, 0, z], [b, 0, z]])]; m.dirCam = [.1, .45, 1];
     m.cuadro = (t, dt, ov) => { for(const s of A.lados){ const L = m.lados[s.l], q = A.crudo(s.l, t), md = A.enSerie(s.l, t);
       /* los dos se tocan justo al chocar: cada uno se corre medio cuerpo */
@@ -318,17 +331,18 @@ export function crearEscena3D(lienzo){
       L.v1.poner(new THREE.Vector3(q.x1 - w1, y1, L.z), new THREE.Vector3(Math.sign(md.v1) || 1, 0, 0), Math.abs(md.v1) * m.kv, gr); L.v2.poner(new THREE.Vector3(q.x2 + w2, y2, L.z), new THREE.Vector3(Math.sign(md.v2) || 1, 0, 0), Math.abs(md.v2) * m.kv, gr);
       const ka = m.span * .15 / Math.max(1e-9, Math.abs(md.a1), Math.abs(md.a2));
       L.a1.poner(new THREE.Vector3(q.x1 - w1, y1 + gr * 8, L.z), new THREE.Vector3(Math.sign(md.a1) || 1, 0, 0), Math.abs(md.a1) * ka, gr); L.a2.poner(new THREE.Vector3(q.x2 + w2, y2 + gr * 8, L.z), new THREE.Vector3(Math.sign(md.a2) || 1, 0, 0), Math.abs(md.a2) * ka, gr);
-      ov.flecha(L.v1, `v₁ ${f2(md.v1)}`, '#5BC0EB'); ov.flecha(L.v2, `v₂ ${f2(md.v2)}`, '#5BC0EB'); ov.flecha(L.a1, `a₁ ${f2(md.a1)}`, '#9BE564'); ov.flecha(L.a2, `a₂ ${f2(md.a2)}`, '#9BE564');
-      ov.etiqueta(new THREE.Vector3(q.x1 - w1, y1 + gr * 22, L.z), (A.comparar ? s.l + ' · ' : '') + '1', s.col); ov.etiqueta(new THREE.Vector3(q.x2 + w2, y2 + gr * 22, L.z), '2', '#D8C8E8'); } };
+      ov.flecha(L.v1, `v₁ ${f2(md.v1)}`, '#1D4ED8'); ov.flecha(L.v2, `v₂ ${f2(md.v2)}`, '#1D4ED8'); ov.flecha(L.a1, `a₁ ${f2(md.a1)}`, '#15803D'); ov.flecha(L.a2, `a₂ ${f2(md.a2)}`, '#15803D');
+      ov.etiqueta(new THREE.Vector3(q.x1 - w1, y1 + gr * 22, L.z), (A.comparar ? s.l + ' · ' : '') + '1', s.col); ov.etiqueta(new THREE.Vector3(q.x2 + w2, y2 + gr * 22, L.z), '2', '#6B4A2E'); } };
   }
 
   /* ── SISTEMA SOLAR: la misma maqueta 3D de Mazi VR ── */
   function armarSolar(m){
     const A = m.A, V = { Panel: class { constructor(w, h, px = 512){ this.cv = document.createElement('canvas'); this.cv.width = Math.round(w * px); this.cv.height = Math.round(h * px); this.x = this.cv.getContext('2d');
       this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.malla = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, toneMapped: false })); } listo(){ this.tex.needsUpdate = true; } }, AJ: {} };
+    escena.background = new THREE.Color('#0C0618');
     const sis = crearSistema({ V, THREE }); sis.grupo.position.set(0, 0, 0); sis.grupo.visible = true; m.g.add(sis.grupo); m.sis = sis; m.span = 2;
     escena.fog.near = 50;
-    const aroB = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 48), new THREE.MeshBasicMaterial({ color: 0x5BC0EB, side: THREE.DoubleSide, transparent: true, depthWrite: false })); sis.grupo.add(aroB); m.aroB = aroB;
+    const aroB = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 48), new THREE.MeshBasicMaterial({ color: 0x2563EB, side: THREE.DoubleSide, transparent: true, depthWrite: false })); sis.grupo.add(aroB); m.aroB = aroB;
     m.puntosEncuadre = [[-.9, 0, -.9], [.9, 0, .9], [.9, 0, -.9], [-.9, 0, .9], [0, .15, 0]]; m.dirCam = [0, 1.25, 1];
     m.cuadro = (t, dt, ov) => { const a = A.lados[0]; sis.actualizar({ t, ms: a.P.ms, vista: A.vista, planeta: a.objeto }, performance.now(), cam.position);
       const b = A.lados[1]; aroB.visible = !!b; if(b){ const o = sis.P[b.objeto]; aroB.visible = o.eje.visible; aroB.position.copy(o.eje.position); aroB.scale.setScalar(o.r + .022); aroB.lookAt(cam.position); }
@@ -357,7 +371,7 @@ export function crearEscena3D(lienzo){
       llama.rotation.x = Math.PI; llama.userData.propio = true; c.add(llama);
       const nucleo = new THREE.Mesh(new THREE.ConeGeometry(.3, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); nucleo.rotation.x = Math.PI; c.add(nucleo);
       /* el paracaídas: una cúpula con sus cuerdas */
-      const paraca = new THREE.Group(), dom = new THREE.Mesh(new THREE.SphereGeometry(4.5, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), new THREE.MeshStandardMaterial({ color: s.l === 'B' ? 0x5BC0EB : 0xF7A23B, side: THREE.DoubleSide, roughness: .8 }));
+      const paraca = new THREE.Group(), dom = new THREE.Mesh(new THREE.SphereGeometry(4.5, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), new THREE.MeshStandardMaterial({ color: s.l === 'B' ? 0x2563EB : 0xEA580C, side: THREE.DoubleSide, roughness: .8 }));
       dom.position.y = 7; paraca.add(dom); const cu = new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => [new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(k * Math.PI / 4) * 3.7, 9.1, Math.sin(k * Math.PI / 4) * 3.7)]));
       paraca.add(new THREE.LineSegments(cu, new THREE.LineBasicMaterial({ color: 0xF4EEF2 }))); paraca.visible = false; c.add(paraca);
       const estela = lineaDe(m, s.sim.puntos.length, s.col, false); const at = estela.geometry.attributes.position; s.sim.puntos.forEach((p, i) => at.setXYZ(i, p.x, p.y, z)); at.needsUpdate = true; estela.material.fog = false;
@@ -375,12 +389,12 @@ export function crearEscena3D(lienzo){
         const cc = L.c.position.clone().add(new THREE.Vector3(0, L.alto / 2, 0)); if(!foco){ foco = cc.clone(); m.fA = cc.clone(); } else { m.sep = cc.distanceTo(m.fA); foco.lerp(cc, .5); }
         const D = 16 + q.y * .025, gr = Math.max(.15, D * .006);
         L.v.poner(cc, new THREE.Vector3(q.vx, q.vy, 0), Math.min(D * .35, md.v * .03 + (md.v > .5 ? D * .06 : 0)), gr); L.a.poner(cc, new THREE.Vector3(q.ax ?? 0, q.ay ?? 0, 0), Math.min(D * .3, D * .05 + md.a * D * .004), gr);
-        if(md.v > .5) ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#5BC0EB'); if(md.a > .05) ov.flecha(L.a, `a ${f2(md.a)} m/s² (${f2(md.a / 9.80665)} g)`, '#9BE564');
+        if(md.v > .5) ov.flecha(L.v, `v ${f2(md.v)} m/s`, '#1D4ED8'); if(md.a > .05) ov.flecha(L.a, `a ${f2(md.a)} m/s² (${f2(md.a / 9.80665)} g)`, '#15803D');
         if(A.comparar) ov.etiqueta(cc.clone().add(new THREE.Vector3(0, L.alto * .7 + D * .03, 0)), s.l + ' · ' + s.nombre, s.col);
         ov.cohete(s, md, A.lados.indexOf(s), q, t);
       }
       /* la cámara persigue (de lado y un poco abajo, para ver el suelo al despegar); se aleja conforme sube */
-      const h = foco.y, D = Math.max(16 + h * .025, A.comparar ? (m.sep || 0) * 1.25 + 40 : 0), d = new THREE.Vector3(...m.dirCam).normalize();
+      const h = foco.y, D = Math.max(16 + h * .025, A.comparar ? (m.sep || 0) * 1.25 + 40 : 0) * U.zoom, d = girada(new THREE.Vector3(...m.dirCam));
       cam.position.copy(foco).addScaledVector(d, D); if(cam.position.y < 2) cam.position.y = 2; cam.lookAt(foco); cam.near = Math.max(.1, D / 300); cam.far = Math.max(4000, D * 60); cam.updateProjectionMatrix();
       /* el cielo se oscurece al subir: azul abajo, negro con estrellas arriba de 40 km */
       const k = Math.min(1, h / 40000); col.copy(cielo0).lerp(espacio, Math.pow(k, .6)); escena.background = col; escena.fog.color.copy(col);
@@ -389,6 +403,9 @@ export function crearEscena3D(lienzo){
       sol.position.copy(foco).add(new THREE.Vector3(-30, 60, 40)); sol.target.position.copy(foco); const sc = sol.shadow.camera; sc.left = sc.bottom = -30; sc.right = sc.top = 30; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix();
     };
   }
+  /* la dirección de la cámara con lo que la persona la giró */
+  function girada(d0){ const d = d0.clone().normalize(), el = Math.asin(Math.max(-1, Math.min(1, d.y))), az = Math.atan2(d.x, d.z);
+    const el2 = Math.max(.04, Math.min(1.45, el + U.pitch)), az2 = az + U.yaw; return new THREE.Vector3(Math.sin(az2) * Math.cos(el2), Math.sin(el2), Math.cos(az2) * Math.cos(el2)); }
   /* la cámara con todo adentro, y la sombra del Sol del mismo tamaño */
   function encuadrar(m){
     const d = new THREE.Vector3(...m.dirCam).normalize(), P = m.puntosEncuadre.map((p) => new THREE.Vector3(...p));
@@ -403,26 +420,31 @@ export function crearEscena3D(lienzo){
     if(m.A.tipo !== 'solar'){ escena.fog.near = r * 3.2; escena.fog.far = r * 9; }
   }
   function acomodarCamara(){
-    const m = mundo; if(!m) return; if(m.chase){ cam.aspect = W / H; cam.updateProjectionMatrix(); return; } const d = m.dir, c = m.centro, P = m.puntosEncuadre.map((p) => new THREE.Vector3(...p));
+    const m = mundo; if(!m) return; if(m.chase){ cam.aspect = W / H; cam.updateProjectionMatrix(); return; } const d = girada(m.dir), c = m.centro, P = m.puntosEncuadre.map((p) => new THREE.Vector3(...p));
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const tv = Math.tan(cam.fov * RAD / 2) * .86, th = tv * cam.aspect;
     /* la base de la cámara mirando a −d */
     const f = d.clone().negate(), der = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), arr = new THREE.Vector3().crossVectors(der, f);
     let D = .5; for(const p of P){ const q = p.clone().sub(c), x = q.dot(der), y = q.dot(arr), z = q.dot(d); D = Math.max(D, z + Math.abs(x) / th, z + Math.abs(y) / tv); }
-    cam.position.copy(c).addScaledVector(d, D); cam.lookAt(c); cam.near = Math.max(.02, D / 200); cam.far = D * 20; cam.updateProjectionMatrix();
+    D *= U.zoom; cam.position.copy(c).addScaledVector(d, D); cam.lookAt(c); cam.near = Math.max(.02, D / 200); cam.far = D * 20; cam.updateProjectionMatrix();
   }
 
   /* ═══ CADA CUADRO ═══ ov: lo que dibuja encima (lo pone la app) */
   function cuadro(t, ov){
     const dt = Math.min(.1, reloj.getDelta());
     if(!mundo) return; mundo.cuadro(t, dt, ov);
+    for(const o of mundo.objs || []){ if(!o.mancha) continue; const p = o.raiz.getWorldPosition(new THREE.Vector3()), tam = Math.max(.15, (o.largo || .3) * (o.esc || 1)), h = Math.max(0, p.y);
+      o.mancha.visible = o.cargado && o.raiz.visible; o.mancha.position.set(p.x, .012, p.z); o.mancha.scale.setScalar(tam * 1.4 * (1 + h * .08 / Math.max(.3, tam))); o.mancha.material.opacity = .5 / (1 + h / Math.max(.4, tam * 2)); }
     for(const o of vivos) o.mixer?.update(dt);
     ren.render(escena, cam);
   }
-  function medir(w, h, dpr){ W = w; H = h; ren.setPixelRatio(dpr); ren.setSize(w, h, false); acomodarCamara(); }
+  function medir(w, h, dpr){ W = w; H = h; ren.setPixelRatio(Math.min(dpr, MOVIL ? 1.6 : 2)); ren.setSize(w, h, false); acomodarCamara(); }
   const proyectar = (v) => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z < 1]; };
   /* tocar un planeta (sistema solar) */
   function elegir(x, y){ if(!mundo?.sis) return null; const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), cam);
     const hit = ray.intersectObjects(mundo.sis.mallas(), false)[0]; return hit?.object.userData.planeta ?? null; }
-  return { escena, cam, get mundo(){ return mundo; }, armar, cuadro, medir, proyectar, elegir, alListo: (f) => { listoCb = f; }, get vivos(){ return vivos.length; }, renderer: ren, PLANETAS };
+  const girar = (dx, dy) => { U.yaw -= dx * .006; U.pitch += dy * .005; U.pitch = Math.max(-1.2, Math.min(1.2, U.pitch)); acomodarCamara(); };
+  const acercar = (f) => { U.zoom = Math.max(.25, Math.min(3, U.zoom * f)); acomodarCamara(); };
+  const centrar = () => { U.yaw = U.pitch = 0; U.zoom = 1; acomodarCamara(); };
+  return { girar, acercar, centrar, get movida(){ return U.yaw !== 0 || U.pitch !== 0 || U.zoom !== 1; }, escena, cam, get mundo(){ return mundo; }, armar, cuadro, medir, proyectar, elegir, alListo: (f) => { listoCb = f; }, get vivos(){ return vivos.length; }, renderer: ren, PLANETAS };
 }
