@@ -1,0 +1,716 @@
+/* TINTERO · el motor
+   Escribe hojas de apuntes con la letra de una persona (su perfil del Taller de letra) sobre la cuadrícula de
+   su cuaderno, y dibuja a pulso lo que lleva un apunte: marcatextos, subrayados, recuadros, viñetas, iconos,
+   gráficas, tablas, fórmulas y adornos. Nada sale perfecto: la mano no lo es.
+   Es el mismo formato de hoja que la herramienta de Python de `palomazi` (bloques + dibujos), así que las hojas
+   que ya existen se abren aquí tal cual. Todo corre en el teléfono: la letra nunca sale de él. */
+
+/* ── azar con semilla ──────────────────────────────────────────────────────────────────────────────── */
+export function hash(s) {
+  let h = 2166136261 >>> 0; s = String(s);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+export function azar(sem) {
+  let a = (typeof sem === 'number' ? sem : hash(sem)) >>> 0 || 1;
+  const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return { f, u: (a, b) => a + (b - a) * f(), elige: (l) => l[Math.floor(f() * l.length) % l.length], si: (p) => f() < p };
+}
+const unid = (h, n = 1000) => (h % n) / (n / 2) - 1;            // de un hash a [-1, 1)
+function ruido(r, n = 6) {                                      // curva suave de -1 a 1 a lo largo de t∈[0,1]
+  const k = Array.from({ length: n + 1 }, () => r.u(-1, 1));
+  return (t) => { const x = Math.min(.9999, Math.max(0, t)) * n, i = Math.floor(x); let u = x - i; u = u * u * (3 - 2 * u); return k[i] * (1 - u) + k[i + 1] * u; };
+}
+const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/* ── colores ───────────────────────────────────────────────────────────────────────────────────────── */
+export const TINTAS = { negro: [35, 35, 45], azul: [40, 90, 200], rojo: [200, 40, 50], verde: [30, 130, 70], vino: [125, 25, 55], rosa: [225, 80, 150], cafe: [150, 85, 30], morado: [110, 60, 190] };
+export const MARCAS = { rosa: [255, 70, 160], amarillo: [245, 230, 0], naranja: [255, 150, 30], verde: [60, 200, 70], azul: [40, 150, 255], morado: [150, 80, 230], turquesa: [0, 200, 200], rojo: [230, 50, 60] };
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const colorDe = (n, def) => MARCAS[n] || TINTAS[n] || def;
+
+/* ── lienzos ───────────────────────────────────────────────────────────────────────────────────────── */
+export function lienzo(w, h) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(Math.max(1, w | 0), Math.max(1, h | 0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c;
+}
+
+/* ══ LA LETRA ════════════════════════════════════════════════════════════════════════════════════════
+   Perfil del Taller: { format:'taller-caligrafico-perfil', profile:{ name, xh, glyphs:{ ch:[{w,h,base,src}] } } }.
+   `base` es dónde cae la línea base dentro del glifo (pixeles desde arriba). */
+export async function cargarLetra(perfil) {
+  const P = perfil.profile || perfil, G = new Map();
+  const leer = (src) => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = src; });
+  for (const [ch, vs] of Object.entries(P.glyphs || {})) {
+    const lista = [];
+    for (const v of vs) {
+      if (!v.src) continue;
+      const im = await leer(v.src), c = lienzo(im.width, im.height), x = c.getContext('2d');
+      x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data;
+      const a = new Uint8ClampedArray(im.width * im.height);
+      for (let i = 0; i < a.length; i++) { const lum = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3; a[i] = d[i * 4 + 3] < 250 ? d[i * 4 + 3] : 255 - lum; }
+      lista.push({ w: im.width, h: im.height, base: v.base ?? im.height - 2, a, id: v.id || ch + lista.length });
+    }
+    if (lista.length) G.set(ch, lista);
+  }
+  const caps = [...'HEILT'].flatMap((c) => (G.get(c) || []).map((v) => v.base - 1));
+  const cap = caps.length ? caps.reduce((s, x) => s + x, 0) / caps.length : (P.xh || 17) * 1.65;
+  return { nombre: P.name || 'Mi letra', G, cap, xh: P.xh || cap * .6, propia: true };
+}
+
+/** Una letra de muestra hecha con una fuente del sistema (para probar la app antes de cargar la propia). */
+export async function letraDeMuestra(fuente = '"Segoe Print","Bradley Hand","Comic Sans MS",cursive') {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:¿?¡!()-+=/*<>"\'áéíóúÁÉÍÓÚñÑüı%$#@[]{}';
+  const glyphs = {};
+  for (const ch of chars) {
+    const c = lienzo(60, 60), x = c.getContext('2d'); x.font = `38px ${fuente}`; x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+    x.fillText(ch, 10, 42);
+    const d = x.getImageData(0, 0, 60, 60).data; let x0 = 60, x1 = -1, y0 = 60, y1 = -1;
+    for (let y = 0; y < 60; y++) for (let xx = 0; xx < 60; xx++) if (d[(y * 60 + xx) * 4 + 3] > 20) { x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0) continue;
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(59, x1 + 2); y1 = Math.min(59, y1 + 2);
+    const o = lienzo(x1 - x0, y1 - y0); o.getContext('2d').drawImage(c, -x0, -y0);
+    const src = o.convertToBlob ? await o.convertToBlob().then((b) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); })) : o.toDataURL();
+    glyphs[ch] = [{ w: x1 - x0, h: y1 - y0, base: 42 - y0, src }];
+  }
+  const L = await cargarLetra({ profile: { name: 'Letra de muestra', xh: 17, glyphs } }); L.propia = false; return L;
+}
+
+/* ── la mano que escribe ──────────────────────────────────────────────────────────────────────────── */
+export class Mano {
+  /** cap: alto de la mayúscula en pixeles. imp: 0–1, qué tan humana (tamaño, altura, inclinación, espacios). */
+  constructor(letra, cap, { imp = 0, afilar = false } = {}) {
+    this.L = letra; this.cap = cap; this.s = cap / letra.cap; this.imp = imp; this.afilar = afilar;
+    this.gap = .13 * cap; this.espacio = .8 * cap; this.cache = new Map(); this.veces = 0;
+  }
+  _vs(ch) {
+    const G = this.L.G;
+    if (G.has(ch)) return { vs: G.get(ch), esc: 1 };
+    if (ch === 'w' && G.has('W')) return { vs: G.get('W'), esc: (this.L.xh / this.L.cap) * 1.05 };
+    const sin = ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (G.has(sin)) return { vs: G.get(sin), esc: 1 };
+    if (G.has(ch.toLowerCase())) return { vs: G.get(ch.toLowerCase()), esc: 1 };
+    return null;
+  }
+  _ancho(ch) {                                    // ancho fijo por letra (el promedio de sus versiones)
+    if (ch === ' ') return this.espacio;
+    const r = this._vs(ch); if (!r) return this.espacio * .6;
+    return r.vs.reduce((s, v) => s + v.w - 3, 0) / r.vs.length * this.s * r.esc;
+  }
+  _hueco(txt, i) { return this.gap * (this.imp ? 1 + unid(hash(`g|${txt}|${i}`)) * .45 * this.imp : 1); }
+  medir(txt) { let x = 0; for (let i = 0; i < txt.length; i++) x += this._ancho(txt[i]) + (txt[i] === ' ' ? 0 : this._hueco(txt, i)); return x; }
+
+  /** La letra ya deformada (como sale otra vez de la mano), agrandada a su tamaño y pintada del color. */
+  _glifo(v, esc, nDef, fuerza, color) {
+    const s = this.s * esc, key = `${v.id}|${nDef}|${s.toFixed(3)}|${color}|${this.afilar}`;
+    if (this.cache.has(key)) return this.cache.get(key);
+    const r = azar(hash(key)), m = Math.max(2, Math.round(Math.max(v.w, v.h) * .12));
+    const W0 = v.w + 2 * m, H0 = v.h + 2 * m, W = Math.ceil(W0 * s), H = Math.ceil(H0 * s);
+    const ang = r.u(-3.5, 3.5) * fuerza * Math.PI / 180, sx = 1 + r.u(-.08, .08) * fuerza, sy = 1 + r.u(-.07, .07) * fuerza, sh = r.u(-.08, .08) * fuerza;
+    const amp = .07 * Math.min(v.w, v.h) * fuerza, n = 4;
+    const gx = Array.from({ length: (n + 1) * (n + 1) }, () => r.u(-1, 1) * amp), gy = Array.from({ length: (n + 1) * (n + 1) }, () => r.u(-1, 1) * amp);
+    const campo = (g, u, w) => { const x = Math.min(n - 1e-6, Math.max(0, u * n)), y = Math.min(n - 1e-6, Math.max(0, w * n)), i = x | 0, j = y | 0, fx = x - i, fy = y - j;
+      return g[j * (n + 1) + i] * (1 - fx) * (1 - fy) + g[j * (n + 1) + i + 1] * fx * (1 - fy) + g[(j + 1) * (n + 1) + i] * (1 - fx) * fy + g[(j + 1) * (n + 1) + i + 1] * fx * fy; };
+    const cx = W0 / 2, cy = H0 / 2, co = Math.cos(ang), si = Math.sin(ang), A = v.a;
+    const c = lienzo(W, H), x = c.getContext('2d'), img = x.createImageData(W, H), d = img.data;
+    const muestra = (u, w) => {                     // bilineal sobre el glifo original (con su margen)
+      u -= m; w -= m; if (u < -1 || w < -1 || u > v.w || w > v.h) return 0;
+      const i = Math.floor(u), j = Math.floor(w), fx = u - i, fy = w - j;
+      const p = (a, b) => (a < 0 || b < 0 || a >= v.w || b >= v.h ? 0 : A[b * v.w + a]);
+      return p(i, j) * (1 - fx) * (1 - fy) + p(i + 1, j) * fx * (1 - fy) + p(i, j + 1) * (1 - fx) * fy + p(i + 1, j + 1) * fx * fy;
+    };
+    const afila = this.afilar && s > 1.6;
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+      const px = X / s - cx, py = Y / s - cy;
+      let u = (co * px + si * py) / sx + sh * py, w = (-si * px + co * py) / sy;
+      u += cx + campo(gx, X / W, Y / H); w += cy + campo(gy, X / W, Y / H);
+      let a = muestra(u, w);
+      if (afila) a = 255 / (1 + Math.exp(-(a - 118) / 16));
+      if (a > 3) { const k = (Y * W + X) * 4; d[k] = color[0]; d[k + 1] = color[1]; d[k + 2] = color[2]; d[k + 3] = Math.min(255, a * 1.1); }
+    }
+    x.putImageData(img, 0, 0);
+    const out = { c, m: m * s, base: (v.base + m) * s, w: W };
+    if (this.cache.size > 3000) this.cache.clear();
+    this.cache.set(key, out); return out;
+  }
+
+  /** Escribe `txt` con la línea base en `base`. Devuelve el ancho. */
+  escribir(ctx, x, base, txt, color = TINTAS.azul, lugar = null) {
+    lugar = lugar ?? String(++this.veces);
+    const incl = this.imp ? unid(hash('i' + lugar + txt)) * .025 * this.imp : 0;
+    let cx = 0;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (ch === ' ') { cx += this.espacio; continue; }
+      const fijo = this._ancho(ch), r = this._vs(ch);
+      if (r) {
+        const sem = `${lugar}|${txt}|${i}`, v = r.vs[hash(sem) % r.vs.length], n = hash('d' + sem);
+        const fuerza = (n % 3 === 0 ? 1 : .45) * (1 + .6 * this.imp);
+        let esc = r.esc; if (this.imp) esc *= 1 + unid(hash('t' + sem)) * .07 * this.imp;
+        const g = this._glifo(v, esc, n % 8, fuerza, color);
+        const brinco = (unid(hash('b' + sem), 100) * .5) * (.08 + .10 * this.imp) * this.cap + incl * cx;
+        const tinta = (v.w - 3) * this.s * esc;
+        ctx.drawImage(g.c, x + cx + (fijo - tinta) / 2 - g.m, base - g.base + brinco);
+      }
+      cx += fijo + this._hueco(txt, i);
+    }
+    return cx;
+  }
+}
+
+/* ══ TRAZOS A MANO ═══════════════════════════════════════════════════════════════════════════════════
+   Unas veces con regla (rectos pero con la presión de la pluma) y otras a pulso: se curvan tantito, tiemblan
+   poquito, empiezan con más tinta y se adelgazan al final. El navegador los suaviza solo (sin escalones). */
+function denso(pts, paso) {
+  const out = [pts[0]];
+  for (let k = 1; k < pts.length; k++) {
+    const [xa, ya] = pts[k - 1], [xb, yb] = pts[k], n = Math.max(1, Math.floor(dist(pts[k - 1], pts[k]) / paso));
+    for (let j = 1; j <= n; j++) out.push([xa + (xb - xa) * j / n, ya + (yb - ya) * j / n]);
+  }
+  return out;
+}
+export function trazo(ctx, pts, col, ancho, sem, o = {}) {
+  const { opac = 1, curva = 1, tiembla = 1, puntas = true, tapa = 'redonda', modo = 'source-over', C = 40 } = o;
+  const r = azar(sem); let regla = o.regla; if (regla == null) regla = r.si(.35);
+  pts = denso(pts, Math.max(1, ancho * .5));
+  let largo = 0; for (let k = 1; k < pts.length; k++) largo += dist(pts[k - 1], pts[k]); largo = largo || 1;
+  const bow = regla ? 0 : r.u(-1, 1) * Math.min(largo * .006, C * .12) * curva;
+  const lento = ruido(r, Math.max(2, Math.floor(largo / (C * 2.5)) + 2)), rapido = ruido(r, Math.max(4, Math.floor(largo / (C * .5)) + 4));
+  const amp = (regla ? .03 : .22) * ancho * tiembla, out = []; let acum = 0;
+  for (let i = 0; i < pts.length; i++) {
+    if (i) acum += dist(pts[i - 1], pts[i]);
+    const t = acum / largo, q = pts[Math.min(i + 1, pts.length - 1)], p0 = pts[Math.max(i - 1, 0)];
+    const dx = q[0] - p0[0], dy = q[1] - p0[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const de = bow * Math.sin(Math.PI * t) + amp * (2.2 * lento(t) + .6 * rapido(t));
+    out.push([pts[i][0] + nx * de, pts[i][1] + ny * de, t]);
+  }
+  const presion = ruido(r, 5);
+  const w = (t) => { let v = ancho * (.88 + .12 * presion(t)); if (puntas) v *= (t < .04 ? 1.08 : 1) * (1 - .3 * Math.max(0, t - .85) / .15); return Math.max(1, v); };
+  const mg = ancho * 1.6 + 4, xs = out.map((p) => p[0]), ys = out.map((p) => p[1]);
+  const X0 = Math.floor(Math.min(...xs) - mg), Y0 = Math.floor(Math.min(...ys) - mg), X1 = Math.ceil(Math.max(...xs) + mg), Y1 = Math.ceil(Math.max(...ys) + mg);
+  const c = lienzo(X1 - X0, Y1 - Y0), x = c.getContext('2d'); x.fillStyle = x.strokeStyle = rgb(col);
+  if (tapa === 'cuadrada') {                  // punta biselada de marcatextos: la tira empieza y acaba en recto
+    const izq = [], der = [];
+    out.forEach(([px, py, t], i) => {
+      const q = out[Math.min(i + 1, out.length - 1)], p0 = out[Math.max(i - 1, 0)], dx = q[0] - p0[0], dy = q[1] - p0[1], L = Math.hypot(dx, dy) || 1, h = w(t) / 2;
+      izq.push([px - X0 - dy / L * h, py - Y0 + dx / L * h]); der.push([px - X0 + dy / L * h, py - Y0 - dx / L * h]);
+    });
+    const sesgo = r.u(.1, .25) * ancho; izq[0][0] += sesgo; der[0][0] -= sesgo * .3; izq[izq.length - 1][0] -= sesgo * .3; der[der.length - 1][0] += sesgo;
+    x.beginPath(); [...izq, ...der.reverse()].forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill();
+  } else {
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    for (let i = 1; i < out.length; i++) { x.lineWidth = w(out[i - 1][2]); x.beginPath(); x.moveTo(out[i - 1][0] - X0, out[i - 1][1] - Y0); x.lineTo(out[i][0] - X0, out[i][1] - Y0); x.stroke(); }
+    if (out.length === 1) { x.beginPath(); x.arc(out[0][0] - X0, out[0][1] - Y0, w(0) / 2, 0, 7); x.fill(); }
+  }
+  ctx.save(); ctx.globalAlpha = opac; ctx.globalCompositeOperation = modo; ctx.drawImage(c, X0, Y0); ctx.restore();
+}
+
+/* ── óvalos, puntos y rellenos ────────────────────────────────────────────────────────────────────── */
+function rellenar(ctx, poly, col, opac = 1) {
+  ctx.save(); ctx.globalAlpha = opac; ctx.fillStyle = rgb(col); ctx.beginPath();
+  poly.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function contorno(cx, cy, rx, ry, r, forma = 1) {
+  const ov = r.u(0, .12) * forma, fi = r.u(0, Math.PI), hueco = r.u(0, 2 * Math.PI), abolla = r.u(.03, .1) * r.elige([1, -1]) * forma;
+  const gira = r.u(-.3, .3) * forma, a0 = r.u(0, 2 * Math.PI), signo = r.elige([1, -1]);
+  const vuelta = 2 * Math.PI * (1 + (r.si(.7) ? r.u(.02, .12) : -r.u(0, .05))), lento = ruido(r, 6), n = Math.max(24, Math.round((rx + ry) * .6));
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, a = a0 + vuelta * t, d = ((a - hueco + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    let rad = 1 + ov * Math.cos(2 * (a - fi)) + abolla * Math.exp(-((d / .6) ** 2)) + .025 * lento(t);
+    rad *= 1 + .04 * t * signo;
+    const x = rx * rad * Math.cos(a), y = ry * rad * Math.sin(a);
+    pts.push([cx + x * Math.cos(gira) - y * Math.sin(gira), cy + x * Math.sin(gira) + y * Math.cos(gira)]);
+  }
+  return pts;
+}
+export function ovalo(ctx, cx, cy, rx, ry, col, ancho, sem, { forma = 1, C = 40 } = {}) {
+  const r = azar(sem); if (r.si(.35)) forma *= .25;          // a veces sí sale redondito
+  trazo(ctx, contorno(cx, cy, rx, ry, r, forma), col, ancho, sem, { regla: true, curva: 0, tiembla: 0, C });
+}
+/** Un punto de plumón: un solo toque y aun así sale chueco (ovalado, con un ladito metido, a veces con colita). */
+export function punto(ctx, cx, cy, rad, col, sem, C = 40) {
+  const r = azar(sem), n = 28, ov = r.u(.05, .28), fi = r.u(0, Math.PI), hueco = r.u(0, 2 * Math.PI), abolla = r.u(.05, .18), lento = ruido(r, 5), pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = 2 * Math.PI * k / n, d = ((a - hueco + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    const rr = rad * (1 + ov * Math.cos(2 * (a - fi)) - abolla * Math.exp(-((d / .5) ** 2)) + .06 * lento(k / n));
+    pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a) * (1 - ov * .3)]);
+  }
+  rellenar(ctx, pts, col);
+  if (r.si(.35)) { const a = r.u(0, 2 * Math.PI), L = rad * r.u(.6, 1.2);
+    trazo(ctx, [[cx + Math.cos(a) * rad * .5, cy + Math.sin(a) * rad * .5], [cx + Math.cos(a) * (rad + L), cy + Math.sin(a) * (rad + L)]], col, rad * r.u(.45, .7), sem + 1, { regla: true, curva: 0, tiembla: 0, C }); }
+}
+/** Cruce de una recta con un polígono: los tramos que quedan adentro. */
+function tramos(poly, p, d) {
+  const ts = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / den, s = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+    if (s >= 0 && s < 1) ts.push(t);
+  }
+  ts.sort((x, y) => x - y); const out = [];
+  for (let i = 0; i + 1 < ts.length; i += 2) out.push([[p[0] + d[0] * ts[i], p[1] + d[1] * ts[i]], [p[0] + d[0] * ts[i + 1], p[1] + d[1] * ts[i + 1]]]);
+  return out;
+}
+/** Rayitas de alumno: nadie raya con regla. Se chuecan, unas se pasan y otras no llegan; a veces van de ida y
+ *  vuelta sin levantar la pluma; 1 de cada 5 o 6 sale casi derecha. */
+export function rayado(ctx, poly, col, ancho, sem, paso, ang = 45, C = 40) {
+  const r = azar(sem), xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const segs = []; let s = -diag / 2;
+  while (s < diag / 2) {
+    const a = (ang + r.u(-4, 4)) * Math.PI / 180, d = [Math.cos(a), Math.sin(a)];
+    for (const t of tramos(poly, [cx - d[1] * s, cy + d[0] * s], d)) if (dist(t[0], t[1]) > 3) segs.push(t);
+    s += paso * r.u(.7, 1.35);
+  }
+  const chueca = ([p0, p1]) => {
+    const L = dist(p0, p1), ux = (p1[0] - p0[0]) / L, uy = (p1[1] - p0[1]) / L, nx = -uy, ny = ux;
+    const e0 = L * r.u(-.1, .06), e1 = L * r.u(-.12, .07), w0 = paso * r.u(-.3, .3), w1 = paso * r.u(-.3, .3);
+    return [[p0[0] - ux * e0 + nx * w0, p0[1] - uy * e0 + ny * w0], [p1[0] + ux * e1 + nx * w1, p1[1] + uy * e1 + ny * w1]];
+  };
+  if (r.si(.3) && segs.length > 2) {
+    const pts = []; segs.forEach((sg, k) => { const [q0, q1] = chueca(sg); pts.push(...(k % 2 ? [q1, q0] : [q0, q1])); });
+    return trazo(ctx, pts, col, ancho, sem + 3, { regla: false, curva: .3, tiembla: 1.1, C });
+  }
+  segs.forEach((sg, k) => { const [q0, q1] = chueca(sg), der = r.si(.18);
+    trazo(ctx, [q0, q1], col, ancho * r.u(.85, 1.15), sem + 7 * k + 1, { regla: false, curva: der ? .12 : r.u(.5, 1.3), tiembla: der ? .1 : r.u(.8, 1.5), C }); });
+}
+/** Rellenar una figura: con rayitas, con color (plumón) o con marcatextos (pasadas que se salen tantito). */
+export function rellenoFigura(ctx, poly, col, sem, modo = 'rayas', paso = 10, ang = 45, C = 40, K = 1) {
+  if (modo === 'rayas') return rayado(ctx, poly, col, 2.6 * K, sem, paso, ang, C);
+  const r = azar(sem), xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), mg = C * .4;
+  const X0 = Math.floor(Math.min(...xs) - mg), Y0 = Math.floor(Math.min(...ys) - mg), X1 = Math.ceil(Math.max(...xs) + mg), Y1 = Math.ceil(Math.max(...ys) + mg);
+  const c = lienzo(X1 - X0, Y1 - Y0), x = c.getContext('2d'), marca = modo === 'marcatextos';
+  const grueso = C * (marca ? .55 : .32), a = (ang + r.u(-8, 8)) * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], diag = Math.hypot(X1 - X0, Y1 - Y0);
+  let s = -diag / 2, k = 0;
+  while (s < diag / 2) {
+    const o = [(X1 - X0) / 2 - d[1] * s, (Y1 - Y0) / 2 + d[0] * s];
+    trazo(x, [[o[0] - d[0] * diag / 2, o[1] - d[1] * diag / 2], [o[0] + d[0] * diag / 2, o[1] + d[1] * diag / 2]], col, grueso * r.u(.85, 1.1), sem + k,
+      marca ? { opac: .33, regla: false, curva: .4, tiembla: .3, puntas: false, tapa: 'cuadrada', C } : { opac: .92, regla: false, curva: .6, tiembla: .8, C });
+    s += grueso * (marca ? r.u(.62, .85) : r.u(.5, .72)); k++;
+  }
+  // la figura, engordada tantito (el color se sale poquito de la orilla); fill y stroke en otro lienzo, porque
+  // con «destination-in» cada operación vuelve a recortar y el stroke solo borraba el relleno
+  const mk = lienzo(X1 - X0, Y1 - Y0), mx = mk.getContext('2d'); mx.lineJoin = 'round'; mx.lineWidth = C * .12; mx.fillStyle = mx.strokeStyle = '#000';
+  mx.beginPath(); poly.forEach(([px, py], i) => (i ? mx.lineTo(px - X0, py - Y0) : mx.moveTo(px - X0, py - Y0))); mx.closePath(); mx.fill(); mx.stroke();
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0);
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(c, X0, Y0); ctx.restore();
+}
+/** Marcatextos: 2 o 3 pasadas que se curvan, no empiezan ni acaban parejas, con punta cuadrada; 1 de cada 5, casi derecha. */
+export function resaltar(ctx, x0, y0, x1, y1, col, sem, K = 1, C = 40) {
+  const r = azar(sem), alto = y1 - y0, n = r.elige([2, 3, 3]);
+  for (let k = 0; k < n; k++) {
+    const yc = (y0 + y1) / 2 + alto * (k - (n - 1) / 2) * .3 + r.u(-.06, .06) * alto, der = r.si(.2);
+    trazo(ctx, [[x0 + r.u(-6, 8) * K, yc + r.u(-.05, .05) * alto], [x1 + r.u(-8, 6) * K, yc + r.u(-.07, .07) * alto]], col, alto * r.u(.42, .5), sem * 11 + k,
+      { opac: .33, regla: false, curva: der ? .12 : .6, tiembla: der ? .08 : .25, puntas: false, tapa: 'cuadrada', modo: 'multiply', C });
+  }
+}
+/** Onda de subrayado con ritmo de mano: las crestas no miden igual ni están a la misma distancia. */
+export function onda(ctx, x0, x1, y, col, alto, ancho, sem, C = 40, K = 1) {
+  const r = azar(sem), lam = ruido(r, 5), amp = ruido(r, 4), deriva = r.u(-1, 1) * C * .08, pts = [];
+  let fase = r.u(0, 6.28), x = x0; const paso = Math.max(1, K * 2);
+  while (x <= x1) { const t = (x - x0) / Math.max(1, x1 - x0); fase += paso / (C * .45 * (1 + .28 * lam(t))); pts.push([x, y + alto * (1 + .3 * amp(t)) * Math.sin(fase) + deriva * t]); x += paso; }
+  if (pts.length > 1) trazo(ctx, pts, col, ancho, sem, { regla: true, tiembla: 0, curva: 0, C });
+}
+const arco = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, k) => [cx + rx * Math.cos((a0 + (a1 - a0) * k / n) * Math.PI / 180), cy + ry * Math.sin((a0 + (a1 - a0) * k / n) * Math.PI / 180)]);
+/** Recuadro redondeado: de un jalón (y se cierra encimándose) o lado por lado (se pasan o no llegan). */
+export function caja(ctx, x0, y0, x1, y1, col, ancho, sem, C = 40) {
+  const r = azar(sem), rad = Math.min(C * .5, (y1 - y0) / 3);
+  const lados = [[[x0 + rad, y0], [x1 - rad, y0]], [[x1, y0 + rad], [x1, y1 - rad]], [[x1 - rad, y1], [x0 + rad, y1]], [[x0, y1 - rad], [x0, y0 + rad]]];
+  const esq = [[x1 - rad, y0 + rad, -90], [x1 - rad, y1 - rad, 0], [x0 + rad, y1 - rad, 90], [x0 + rad, y0 + rad, 180]];
+  const curvita = ([cx, cy, a0]) => arco(cx, cy, rad, rad, a0, a0 + 90, 6).slice(1);
+  const regla = r.si(.35);
+  if (regla || r.si(.5)) {
+    const pts = []; lados.forEach((l, k) => pts.push(l[0], l[1], ...curvita(esq[k])));
+    pts.push(lados[0][0], [lados[0][0][0] + C * r.u(.1, .3), lados[0][0][1] + r.u(-1, 1) * ancho * .6]);
+    trazo(ctx, pts, col, ancho, sem, { regla, curva: .5, C });
+  } else lados.forEach(([a, b], k) => {
+    const sobra = r.u(-.06, .12) * C, L = dist(a, b) || 1, dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
+    trazo(ctx, [[a[0] - dx * sobra * .5, a[1] - dy * sobra * .5], b, ...curvita(esq[k])], col, ancho, sem * 7 + k, { regla: false, curva: .8, C });
+  });
+}
+export function flecha(ctx, a, b, col, ancho, sem, curva = 0, C = 40) {
+  const r = azar(sem); let pts = [a, b];
+  if (curva) { const c = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * curva, (a[1] + b[1]) / 2 + (b[0] - a[0]) * curva];
+    pts = Array.from({ length: 31 }, (_, k) => { const t = k / 30; return [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]]; }); }
+  trazo(ctx, pts, col, ancho, sem, { C });
+  const [x0, y0] = pts[pts.length - 2], [x1, y1] = pts[pts.length - 1], ang = Math.atan2(y1 - y0, x1 - x0), L = ancho * r.u(4, 5.5);
+  for (const s of [1, -1]) { const e = ang + Math.PI - s * r.u(.4, .6); trazo(ctx, [[x1 + L * Math.cos(e), y1 + L * Math.sin(e)], [x1, y1]], col, ancho, sem + s * 17, { regla: false, curva: 0, tiembla: .4, C }); }
+}
+
+/* ── adornos e iconos ─────────────────────────────────────────────────────────────────────────────── */
+/** La estrella de 5 picos de un solo trazo: se cruza, un pico sale más largo que otro y al cerrar se pasa un piquito. */
+function pentagrama(R, r) {
+  const v = Array.from({ length: 5 }, (_, k) => { const rr = R * (1 + r.u(-.12, .18)), a = (-90 + 72 * k + r.u(-5, 5)) * Math.PI / 180; return [rr * Math.cos(a), rr * Math.sin(a)]; });
+  const pts = [0, 2, 4, 1, 3, 0].map((k) => [...v[k]]);
+  let [xa, ya] = pts[4], [xb, yb] = pts[5], e = r.u(.06, .2); pts[5] = [xb + (xb - xa) * e, yb + (yb - ya) * e];
+  [xa, ya] = pts[1]; [xb, yb] = pts[0]; e = r.u(0, .08); pts.unshift([xb + (xb - xa) * e, yb + (yb - ya) * e]);
+  return [pts];
+}
+const estrella5 = (R) => [Array.from({ length: 11 }, (_, k) => { const rr = k % 2 ? R * .45 : R, a = -Math.PI / 2 + k * Math.PI / 5; return [rr * Math.cos(a), rr * Math.sin(a)]; })];
+const corazon = (R, n = 80) => [Array.from({ length: n }, (_, k) => { const t = k / (n - 1) * 2 * Math.PI; return [16 * Math.sin(t) ** 3 * R / 17, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * R / 17]; })];
+const flor = (R) => [...Array.from({ length: 5 }, (_, j) => { const a = j * 2 * Math.PI / 5 - Math.PI / 2, cx = R * .55 * Math.cos(a), cy = R * .55 * Math.sin(a); return Array.from({ length: 31 }, (_, t) => [cx + R * .42 * Math.cos(t / 30 * 2 * Math.PI), cy + R * .42 * Math.sin(t / 30 * 2 * Math.PI)]); }),
+  Array.from({ length: 21 }, (_, t) => [R * .18 * Math.cos(t / 20 * 2 * Math.PI), R * .18 * Math.sin(t / 20 * 2 * Math.PI)])];
+const brillo = (R) => [Array.from({ length: 9 }, (_, k) => { const rr = k % 2 ? R * .22 : R, a = -Math.PI / 2 + k * Math.PI / 4; return [rr * Math.cos(a), rr * Math.sin(a)]; })];
+const espiral = (R) => [Array.from({ length: 61 }, (_, t) => [R * (t / 60) * Math.cos(t / 60 * 4.2 * Math.PI), R * (t / 60) * Math.sin(t / 60 * 4.2 * Math.PI)])];
+export const ADORNOS = ['estrella_trazo', 'estrella', 'corazon', 'flor', 'brillo', 'espiral'];
+/** En lugar de la bolita: un adorno de su color. La mitad de sello (limpio) y la mitad a mano (chueco, no cierra exacto). */
+export function adorno(ctx, cx, cy, rad, col, sem, k, K = 1, C = 40) {
+  const r = azar(sem), col2 = (col[0] + col[1] + col[2]) / 3 > 200 ? col.map((v) => v * .82) : col;
+  const tipo = ['estrella_trazo', 'estrella', 'corazon', 'estrella_trazo', 'flor', 'brillo', 'estrella_trazo', 'espiral'][k % 8];
+  const R = rad * 1.3, giro = r.u(-.35, .35), aMano = r.si(.5);
+  const formas = { estrella_trazo: pentagrama(R, r), estrella: estrella5(R), corazon: corazon(R), flor: flor(R), brillo: brillo(R), espiral: espiral(R) }[tipo];
+  for (let tr of formas) {
+    tr = tr.map(([x, y]) => [x * Math.cos(giro) - y * Math.sin(giro), x * Math.sin(giro) + y * Math.cos(giro)]);
+    if (aMano && !['espiral', 'estrella_trazo'].includes(tipo)) tr = tr.slice(0, Math.max(2, tr.length - Math.max(1, Math.floor(tr.length / 25))));
+    trazo(ctx, tr.map(([x, y]) => [cx + x, cy + y]), col2, 4.5 * K, sem * 13 + tr.length, aMano ? { regla: false, curva: .6, tiembla: 1.3, C } : { regla: true, tiembla: 0, curva: 0, C });
+  }
+}
+const punta = (x, y, ang, L = .28) => { const a = ang * Math.PI / 180; return [[[x - L * Math.cos(a - .5), y - L * Math.sin(a - .5)], [x, y], [x - L * Math.cos(a + .5), y - L * Math.sin(a + .5)]]]; };
+/* cada icono: trazos en unidades de -1 a 1 (y hacia abajo); ['o', cx, cy, rx, ry] = óvalo; ['p', cx, cy, r] = punto */
+export const ICONOS_MANO = {
+  estrella_trazo: (r) => pentagrama(1, r), estrella: () => estrella5(1), corazon: () => corazon(1, 48), flor: () => flor(1), brillo: () => brillo(1), espiral: () => espiral(1),
+  foco: () => [arco(0, -.25, .55, .55, 140, 400), [[-.28, .22], [-.25, .55]], [[.28, .22], [.25, .55]], [[-.27, .62], [.27, .62]], [[-.22, .75], [.22, .75]], [[-.12, .9], [.12, .9]], [[-.15, -.2], [-.05, -.42], [.05, -.2], [.15, -.42]]],
+  libro: () => [[[0, -.6], [-.85, -.75], [-.85, .6], [0, .75], [.85, .6], [.85, -.75], [0, -.6], [0, .75]], [[-.65, -.4], [-.2, -.32]], [[-.65, -.15], [-.2, -.07]], [[.2, -.32], [.65, -.4]], [[.2, -.07], [.65, -.15]]],
+  lapiz: () => [[[-.75, .75], [-.6, .3], [.45, -.75], [.75, -.45], [-.3, .6], [-.75, .75]], [[-.6, .3], [-.3, .6]], [[.3, -.6], [.6, -.3]]],
+  reloj: () => [['o', 0, 0, .8, .8], [[0, 0], [0, -.5]], [[0, 0], [.35, .2]], [[0, -.72], [0, -.62]], [[.72, 0], [.62, 0]], [[0, .72], [0, .62]], [[-.72, 0], [-.62, 0]]],
+  sol: () => [['o', 0, 0, .4, .4], ...Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return [[.55 * Math.cos(a), .55 * Math.sin(a)], [.85 * Math.cos(a), .85 * Math.sin(a)]]; })],
+  luna: () => [[...arco(0, 0, .7, .7, 60, 300), ...arco(.35, 0, .5, .62, 250, 110)]],
+  nube: () => [[...arco(-.45, .15, .35, .35, 90, 270), ...arco(-.1, -.2, .4, .4, 180, 330), ...arco(.4, 0, .4, .4, 250, 450), [-.45, .5]]],
+  rayo: () => [[[.15, -.85], [-.45, .1], [.05, .1], [-.2, .85], [.5, -.2], [0, -.2], [.15, -.85]]],
+  ojo: () => [[...arco(0, .55, .95, .9, 215, 325), ...arco(0, -.55, .95, .9, 35, 145)], ['o', 0, 0, .3, .3], ['p', 0, 0, .12]],
+  casa: () => [[[-.8, -.05], [0, -.8], [.8, -.05]], [[-.6, -.2], [-.6, .8], [.6, .8], [.6, -.2]], [[-.15, .8], [-.15, .35], [.15, .35], [.15, .8]]],
+  persona: () => [['o', 0, -.6, .25, .25], [[0, -.35], [0, .35]], [[-.5, -.1], [0, -.15], [.5, -.1]], [[-.4, .85], [0, .35], [.4, .85]]],
+  feliz: () => [['o', 0, 0, .85, .85], ['p', -.3, -.25, .09], ['p', .3, -.25, .09], arco(0, .05, .45, .4, 20, 160)],
+  triste: () => [['o', 0, 0, .85, .85], ['p', -.3, -.25, .09], ['p', .3, -.25, .09], arco(0, .6, .4, .3, 200, 340)],
+  palomita: () => [[[-.7, 0], [-.2, .55], [.75, -.6]]],
+  tache: () => [[[-.6, -.6], [.6, .6]], [[.6, -.6], [-.6, .6]]],
+  alerta: () => [[[0, -.85], [.9, .75], [-.9, .75], [0, -.85]], [[0, -.35], [0, .25]], ['p', 0, .48, .08]],
+  pregunta: () => [['o', 0, 0, .85, .85], [...arco(0, -.2, .28, .25, 180, 400), [0, .2]], ['p', 0, .45, .07]],
+  lupa: () => [['o', -.15, -.15, .5, .5], [[.22, .22], [.8, .8]]],
+  llave: () => [['o', -.5, 0, .3, .3], [[-.2, 0], [.85, 0]], [[.55, 0], [.55, .3]], [[.75, 0], [.75, .25]]],
+  bandera: () => [[[-.6, .9], [-.6, -.85]], [[-.6, -.8], [-.1, -.9], [.3, -.65], [.75, -.75], [.75, -.1], [.3, 0], [-.1, -.25], [-.6, -.15]]],
+  trofeo: () => [[...arco(0, -.4, .5, .65, 0, 180), [-.5, -.4], [.5, -.4]], arco(-.6, -.25, .2, .2, 90, 270), arco(.6, -.25, .2, .2, -90, 90), [[0, .25], [0, .55]], [[-.35, .75], [-.25, .55], [.25, .55], [.35, .75], [-.35, .75]]],
+  ubicacion: () => [[...arco(0, -.3, .55, .55, 150, 390), [0, .9], [-.48, -.03]], ['o', 0, -.32, .2, .2]],
+  campana: () => [[[-.65, .5], ...arco(0, -.1, .5, .6, 180, 360), [.65, .5], [-.65, .5]], arco(0, .55, .17, .17, 0, 180), [[0, -.7], [0, -.85]]],
+  mundo: () => [['o', 0, 0, .85, .85], ['o', 0, 0, .35, .85], [[-.85, 0], [.85, 0]], arco(0, -.9, .75, .55, 45, 135), arco(0, .9, .75, .55, 225, 315)],
+  dinero: () => [['o', 0, 0, .85, .85], [...arco(0, -.2, .3, .2, 0, 270), ...arco(0, .2, .3, .2, -90, 180)], [[0, -.6], [0, .6]]],
+  grafica: () => [[[-.85, -.85], [-.85, .8], [.85, .8]], [[-.6, .5], [-.25, .1], [.1, .3], [.65, -.45]], ...punta(.65, -.45, -55, .22)],
+  flecha: () => [[[-.85, 0], [.8, 0]], ...punta(.8, 0, 0, .35)],
+  flecha_curva: () => [arco(0, .5, .8, .9, 200, 330), ...punta(.69, .05, 60, .3)],
+  nota: () => [['o', -.35, .55, .28, .2], [[-.08, .5], [-.08, -.8], [.55, -.55]]],
+  mensaje: () => [[...arco(0, -.1, .85, .6, 120, 420), [-.55, .75], [-.42, .4]]],
+  calendario: () => [[[-.8, -.6], [.8, -.6], [.8, .8], [-.8, .8], [-.8, -.6]], [[-.8, -.25], [.8, -.25]], [[-.4, -.8], [-.4, -.45]], [[.4, -.8], [.4, -.45]], ['p', -.4, .1, .07], ['p', 0, .1, .07], ['p', .4, .1, .07], ['p', -.4, .45, .07], ['p', 0, .45, .07]],
+  microfono: () => [['o', 0, -.35, .3, .5], arco(0, -.1, .5, .5, 0, 180), [[0, .4], [0, .8]], [[-.3, .8], [.3, .8]]],
+  atomo: () => [['o', 0, 0, .9, .32], ['o', 0, 0, .32, .9], ['p', 0, 0, .12]],
+  matraz: () => [[[-.2, -.85], [-.2, -.2], [-.7, .75], [.7, .75], [.2, -.2], [.2, -.85]], [[-.3, -.85], [.3, -.85]], [[-.48, .3], [.48, .3]]],
+  cerebro: () => [[...arco(0, 0, .85, .65, 180, 360), ...arco(0, 0, .85, .65, 0, 180)], [[0, -.65], [0, .6]], arco(-.42, -.15, .2, .2, 200, 380), arco(.42, -.15, .2, .2, 160, 340), arco(-.4, .3, .2, .15, 0, 180), arco(.4, .3, .2, .15, 0, 180)],
+};
+export function icono(ctx, nombre, cx, cy, tam, col, sem, K = 1, C = 40) {
+  const f = ICONOS_MANO[nombre]; if (!f) return;
+  const r = azar(sem), R = tam / 2, ancho = Math.max(2, 3.6 * K), giro = r.u(-.12, .12), fx = 1 + r.u(-.06, .06), fy = 1 + r.u(-.06, .06);
+  const P = (x, y) => { x *= R * fx; y *= R * fy; return [cx + x * Math.cos(giro) - y * Math.sin(giro), cy + x * Math.sin(giro) + y * Math.cos(giro)]; };
+  f(r).forEach((t, k) => {
+    if (t[0] === 'o') ovalo(ctx, ...P(t[1], t[2]), t[3] * R * fx, t[4] * R * fy, col, ancho, sem * 3 + k, { C });
+    else if (t[0] === 'p') punto(ctx, ...P(t[1], t[2]), t[3] * R, col, sem * 5 + k, C);
+    else trazo(ctx, t.map(([x, y]) => P(x, y)), col, ancho, sem * 7 + k, { regla: false, curva: .4, tiembla: .7, C });
+  });
+}
+
+/* ══ MATEMÁTICAS con la letra: \frac{a}{b} x^{2} x_{1} \sqrt{x} \int \sum \pi \times \div \pm \cdot \le \ge \neq
+   \approx \infty \to \alpha \beta \theta \Delta \degree ══════════════════════════════════════════════ */
+export function mateLeer(s) {
+  let i = 0;
+  const grupo = () => {
+    if (s[i] === '{') { let p = 1, j = i + 1; while (j < s.length && p) { p += s[j] === '{' ? 1 : s[j] === '}' ? -1 : 0; j++; } const g = s.slice(i + 1, j - 1); i = j; return mateLeer(g); }
+    return [['t', s[i++] || '']];
+  };
+  const out = [];
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\') { let j = i + 1; while (j < s.length && /[a-zA-Z]/.test(s[j])) j++; const cmd = s.slice(i + 1, j); i = j;
+      if (cmd === 'frac') { const a = grupo(), b = grupo(); out.push(['frac', a, b]); } else if (cmd === 'sqrt') out.push(['raiz', grupo()]); else out.push(['sim', cmd]); }
+    else if (c === '^' || c === '_') { i++; const g = grupo(), b = out.pop() || ['t', '']; out.push([c === '^' ? 'sup' : 'sub', [b], g]); }
+    else { if (out.length && out[out.length - 1][0] === 't') out[out.length - 1] = ['t', out[out.length - 1][1] + c]; else out.push(['t', c]); i++; }
+  }
+  return out;
+}
+const SIMBOLOS = {
+  pi: [.95, () => [[[-.05, -.78], [.95, -.8]], [[.28, -.78], [.22, 0]], [[.68, -.79], [.7, -.05], [.82, 0]]]],
+  times: [.75, () => [[[.1, -.62], [.65, -.12]], [[.65, -.62], [.1, -.12]]]],
+  cdot: [.35, () => [['p', .17, -.37, .07]]],
+  div: [.8, () => [[[.05, -.37], [.75, -.37]], ['p', .4, -.62, .07], ['p', .4, -.12, .07]]],
+  pm: [.8, () => [[[.05, -.45], [.75, -.45]], [[.4, -.8], [.4, -.1]], [[.05, 0], [.75, 0]]]],
+  le: [.75, () => [[[.65, -.75], [.1, -.5], [.65, -.25]], [[.1, -.05], [.65, -.05]]]],
+  ge: [.75, () => [[[.1, -.75], [.65, -.5], [.1, -.25]], [[.1, -.05], [.65, -.05]]]],
+  neq: [.8, () => [[[.05, -.52], [.75, -.52]], [[.05, -.22], [.75, -.22]], [[.55, -.75], [.25, 0]]]],
+  approx: [.85, () => [[...arco(.22, -.5, .18, .1, 180, 360), ...arco(.58, -.5, .18, .1, 180, 0)], [...arco(.22, -.22, .18, .1, 180, 360), ...arco(.58, -.22, .18, .1, 180, 0)]]],
+  infty: [1.1, () => [[...arco(.3, -.38, .27, .22, 0, 360), ...arco(.8, -.38, .27, .22, 180, 540)]]],
+  to: [1, () => [[[.05, -.38], [.9, -.38]], [[.68, -.58], [.9, -.38], [.68, -.18]]]],
+  alpha: [.75, () => [[...arco(.3, -.3, .28, .3, 330, 360 + 330 - 30), [.68, 0]]]],
+  beta: [.7, () => [[[.1, .35], [.12, -.85], ...arco(.3, -.65, .2, .2, 180, 450), ...arco(.32, -.25, .25, .25, 270, 450), [.12, -.05]]]],
+  theta: [.65, () => [['o', .3, -.42, .25, .42], [[.06, -.42], [.55, -.42]]]],
+  Delta: [.9, () => [[[.45, -.85], [.85, 0], [.05, 0], [.45, -.85]]]],
+  degree: [.35, () => [['o', .15, -.78, .1, .1]]],
+  sum: [1, () => [[[.85, -1.05], [.05, -1.05], [.5, -.45], [.05, .2], [.85, .2]]]],
+  int: [.6, () => [[...arco(.42, -1, .15, .15, 180, 360).reverse().slice(0, 13), [.3, -.95], [.22, .25], ...arco(.08, .25, .14, .14, 0, 180).slice(0, 13)]]],
+};
+export function mate(ctx, mano, x, base, texto, col, sem, C = 40) {
+  const cap = mano.cap, ancho = Math.max(2, cap * .095);
+  const sub = (esc) => { const m = new Mano(mano.L, cap * esc, { imp: mano.imp, afilar: mano.afilar }); m.cache = mano.cache; return m; };
+  const medirN = (ns, esc) => { let w = 0, a = cap * esc, b = 0; for (const n of ns) { const [ww, aa, bb] = medir1(n, esc); w += ww; a = Math.max(a, aa); b = Math.max(b, bb); } return [w, a, b]; };
+  const medir1 = (n, esc) => {
+    if (n[0] === 't') return [sub(esc).medir(n[1]), cap * esc, cap * esc * .3];
+    if (n[0] === 'sim') { const w = (SIMBOLOS[n[1]] || [1])[0] * cap * esc, big = ['sum', 'int'].includes(n[1]); return [w + cap * esc * .15, cap * esc * (big ? 1.1 : 1), cap * esc * (big ? .3 : .1)]; }
+    if (n[0] === 'frac') { const [wa, sa, ba] = medirN(n[1], esc * .8), [wb, sb, bb] = medirN(n[2], esc * .8); return [Math.max(wa, wb) + cap * esc * .5, cap * esc * .4 + ba + sa + cap * esc * .15, sb + bb + cap * esc * .05]; }
+    if (n[0] === 'sup' || n[0] === 'sub') { const [wa, sa, ba] = medirN(n[1], esc), [wb, sb] = medirN(n[2], esc * .62); return [wa + wb + cap * esc * .08, n[0] === 'sup' ? Math.max(sa, sb + cap * esc * .55) : sa, ba + (n[0] === 'sub' ? cap * esc * .3 : 0)]; }
+    if (n[0] === 'raiz') { const [wa, sa, ba] = medirN(n[1], esc); return [wa + cap * esc * .7, sa + cap * esc * .3, ba]; }
+    return [0, 0, 0];
+  };
+  let k = 0;
+  const pintar = (ns, x, base, esc) => {
+    for (const n of ns) {
+      k++; const r = azar(sem * 31 + k), e = cap * esc;
+      if (n[0] === 't') x += sub(esc).escribir(ctx, x, base, n[1], col, `${sem}|${k}`);
+      else if (n[0] === 'sim') {
+        const S = SIMBOLOS[n[1]];
+        if (S) S[1]().forEach((t) => {
+          if (t[0] === 'p') punto(ctx, x + t[1] * e, base + t[2] * e, t[3] * e, col, sem + k, C);
+          else if (t[0] === 'o') ovalo(ctx, x + t[1] * e, base + t[2] * e, t[3] * e, t[4] * e, col, ancho * esc, sem + k, { C });
+          else trazo(ctx, t.map(([a, b]) => [x + a * e, base + b * e]), col, ancho * esc, sem + k * 7 + t.length, { regla: false, curva: .3, tiembla: .5, C });
+        });
+        else sub(esc).escribir(ctx, x, base, n[1], col);
+        x += (S ? S[0] : 1) * e + e * .15;
+      } else if (n[0] === 'frac') {
+        const [wa, , ba] = medirN(n[1], esc * .8), [wb, sb] = medirN(n[2], esc * .8), W = Math.max(wa, wb) + e * .3, eje = base - e * .4;
+        pintar(n[1], x + (W - wa) / 2 + e * .1, eje - e * .18 - ba, esc * .8);
+        pintar(n[2], x + (W - wb) / 2 + e * .1, eje + e * .15 + sb, esc * .8);
+        trazo(ctx, [[x + e * .05, eje + r.u(-1, 1) * ancho * .3], [x + W + e * .1, eje + r.u(-1, 1) * ancho]], col, ancho * esc, sem + k, { regla: false, curva: .4, C });
+        x += W + e * .45;
+      } else if (n[0] === 'sup' || n[0] === 'sub') {
+        x = pintar(n[1], x, base, esc);
+        const yb = n[0] === 'sup' ? base - e * .55 : base + e * .3;
+        x = pintar(n[2], x + e * .05, yb + r.u(-1, 1) * e * .05, esc * .62) + e * .08;
+      } else if (n[0] === 'raiz') {
+        const [wa, sa] = medirN(n[1], esc), top = base - sa - e * .2;
+        trazo(ctx, [[x, base - e * .45], [x + e * .15, base - e * .55], [x + e * .32, base + e * .08], [x + e * .55, top], [x + e * .8 + wa, top + r.u(-1, 1) * ancho]], col, ancho * esc, sem + k, { regla: false, curva: .2, tiembla: .5, C });
+        x = pintar(n[1], x + e * .65, base, esc) + e * .2;
+      }
+    }
+    return x;
+  };
+  return pintar(mateLeer(texto), x, base, 1) - x;
+}
+
+/* ══ LA HOJA ════════════════════════════════════════════════════════════════════════════════════════
+   cfg: { C (px por cuadro), columnas, renglones, cuadro_mm, nombre, tinta, imperfeccion, carta, cuadricula,
+          encabezado, adornos, pluma, calcar, afilar }.  Posiciones en cuadros, como en la herramienta de Python. */
+export function geometria(cfg) {
+  const C = cfg.C || 40, cols = cfg.columnas || 35, rows = cfg.renglones || 46, mm = cfg.cuadro_mm || 5, M = 2 * C;
+  const top = M + (cfg.carta ? C : 0), W = cols * C + 2 * M;
+  const ptPorPx = (mm / 25.4 * 72) / C;
+  const H = cfg.carta ? Math.round(792 / ptPorPx) : rows * C + 2 * M + 3 * C;
+  const y0 = top + 3 * C;
+  const filas = cfg.carta ? Math.floor((H - Math.round(9.4 / mm * C) - y0) / C) : rows;
+  return { C, K: C / 40, cols, rows, filas, M, x0: M, y0, top, W, H, ptPorPx, mm };
+}
+const MESES = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+const GRIS_FORMATO = [190, 180, 225], GRIS_CUADRO = [205, 200, 235];
+
+/** Parte un texto en renglones que caben en `ancho` px (respeta los saltos de línea). */
+function partir(mano, texto, ancho) {
+  const out = [];
+  for (const par of String(texto).split('\n')) {
+    let actual = [], w = 0, primero = true;
+    for (const pal of par.split(/ +/).filter(Boolean)) {
+      const pw = mano.medir(pal + ' ');
+      if (actual.length && w + pw > ancho) { out.push({ palabras: actual, primero }); actual = []; w = 0; primero = false; }
+      actual.push(pal + ' '); w += pw;
+    }
+    out.push({ palabras: actual, primero });
+  }
+  return out;
+}
+
+/** Dibuja una hoja completa sobre `ctx` (del tamaño de geometria(cfg)). */
+export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
+  const g = geometria(cfg), { C, K, x0, y0, W, H } = g, imp = cfg.imperfeccion ?? 1;
+  const TINTA = TINTAS[cfg.tinta] || TINTAS.azul, manoDe = (mult = 1) => new Mano(letra, .8 * C * mult, { imp, afilar: cfg.afilar ?? C > 40 });
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  if (cfg.cuadricula !== false) {
+    ctx.strokeStyle = rgb(GRIS_CUADRO); ctx.lineWidth = Math.max(1, Math.round(K)); const o = ctx.lineWidth % 2 ? .5 : 0;
+    ctx.beginPath();
+    for (let i = 0; i <= g.cols; i++) { ctx.moveTo(x0 + i * C + o, y0); ctx.lineTo(x0 + i * C + o, y0 + g.filas * C); }
+    for (let j = 0; j <= g.filas; j++) { ctx.moveTo(x0, y0 + j * C + o); ctx.lineTo(x0 + g.cols * C, y0 + j * C + o); }
+    ctx.stroke();
+  }
+  const fe = manoDe(1);
+  if (cfg.encabezado !== false) {
+    ctx.strokeStyle = ctx.fillStyle = rgb(GRIS_FORMATO); ctx.lineWidth = 2 * K; ctx.font = `${Math.round(C * .38)}px Archivo, Arial, sans-serif`; ctx.textBaseline = 'middle';
+    MESES.forEach((d, k) => { const cx = x0 + k * 2.3 * C; ctx.strokeRect(cx, g.top + .15 * C, .5 * C, .5 * C); ctx.fillText(d, cx + .6 * C, g.top + .4 * C); });
+    const rr = (a, b, c, d) => { ctx.beginPath(); ctx.roundRect(a, b, c - a, d - b, C * .3); ctx.stroke(); };
+    rr(x0 + g.cols * C * .68, g.top, x0 + g.cols * C, g.top + .85 * C); ctx.fillText('FECHA', x0 + g.cols * C * .69, g.top + .42 * C);
+    rr(x0, g.top + C, x0 + g.cols * C, g.top + 2.1 * C);
+    if (pagina.fecha) fe.escribir(ctx, x0 + g.cols * C * .8, g.top + .8 * C, pagina.fecha, TINTA, 'fecha' + num);
+    if (cfg.nombre) fe.escribir(ctx, x0 + C * .4, g.top + 1.9 * C, cfg.nombre, TINTA, 'nombre' + num);
+  }
+  ctx.restore();
+  const P = (x, y) => [x0 + x * C, y0 + y * C];
+  let nAdorno = 0;
+  // dibujos de fondo (van antes que el texto)
+  for (const d of pagina.dibujos || []) {
+    const sem = hash(JSON.stringify(d) + num), col = colorDe(d.color, TINTA);
+    switch (d.tipo) {
+      case 'rayas': for (const [a, b, c2, e] of d.trazos) trazo(ctx, [P(a, b), P(c2, e)], colorDe(d.color, TINTAS.negro), 4 * K, hash(String([a, b])), { C }); break;
+      case 'bolita': if (cfg.adornos === false) { ovalo(ctx, ...P(d.x, d.y), (d.r || .6) * C, (d.r || .6) * C, col, 2 * K, sem, { C }); } else adorno(ctx, ...P(d.x, d.y), (d.r || .6) * C, MARCAS[d.color] || MARCAS.rosa, sem, nAdorno++, K, C); break;
+      case 'adorno': adorno(ctx, ...P(d.x, d.y), (d.r || .5) * C, MARCAS[d.color] || MARCAS.rosa, sem, d.forma != null ? ADORNOS.indexOf(d.forma) : nAdorno++, K, C); break;
+      case 'onda': onda(ctx, P(d.x, 0)[0], P(d.x + d.w, 0)[0], P(0, d.y)[1], MARCAS[d.color] || MARCAS.azul, (d.alto || .2) * C, (d.ancho || 5) * K, sem, C, K); break;
+      case 'icono': icono(ctx, d.nombre, ...P(d.x, d.y), (d.tam || 1.6) * C, col, sem, K, C); break;
+      case 'flecha': flecha(ctx, P(...d.de), P(...d.a), colorDe(d.color, TINTA), 3.2 * K, sem, d.curva || 0, C); break;
+      case 'ovalo': ovalo(ctx, ...P(d.x, d.y), d.rx * C, (d.ry ?? d.rx) * C, col, 3.2 * K, sem, { C }); break;
+      case 'punto': punto(ctx, ...P(d.x, d.y), (d.r || .15) * C, col, sem, C); break;
+      case 'grafica': grafica(ctx, d, g, letra, cfg, sem, TINTA); break;
+      case 'tabla': tabla(ctx, d, g, letra, cfg, sem, TINTA); break;
+      default: break;     // los recuadros «dibuja: …» de la herramienta de Python no se pintan aquí
+    }
+  }
+  // bloques de texto
+  for (const b of pagina.bloques || []) {
+    const mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
+    const bx = x0 + Math.round(b.x) * C, by = y0 + Math.round(b.y) * C, ancho = Math.round(b.w || 10) * C;
+    if (b.mate) {
+      const m = manoDe(mult), paso = Math.max(1, Math.round((b.inter || (b.texto.includes('\\frac') ? 3 : 2)) * mult)) * C;
+      const lineas = b.texto.split('\n'); let mx = 0;
+      lineas.forEach((l, k) => { mx = Math.max(mx, mate(ctx, m, bx, by + paso * (k + 1) - C * .18 - (l.includes('\\frac') ? C * .5 : 0), l, col, hash(l) % 100000, C)); });
+      if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + Math.max(mx, ancho) + C * .3, by + paso * lineas.length + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+      continue;
+    }
+    const m = manoDe(mult), sangria = b.vineta ? C * .75 : 0, ren = partir(m, b.texto, ancho - sangria - C * .2);
+    const paso = Math.max(1, Math.round((b.inter || 2) * mult)) * C, fin = by + paso * ren.length;
+    if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + ancho + C * .1, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    ren.forEach((rn, k) => {
+      const linea = by + paso * (k + 1) - C * .18, anchoRen = rn.palabras.reduce((s, w) => s + m.medir(w), 0);
+      let x = bx + sangria + (b.centrado ? Math.max(0, (ancho - sangria - anchoRen) / 2) : 0);
+      if (b.resaltado) resaltar(ctx, x - 6 * K, linea - .8 * C * mult - 6 * K, x + anchoRen + 6 * K, linea + 8 * K, MARCAS[b.resaltado] || MARCAS.amarillo, sem + k, K, C);
+      if (b.subraya && k === ren.length - 1) onda(ctx, bx + sangria, x + anchoRen + C * .2, linea + C * .3, MARCAS[b.subraya] || MARCAS.azul, C * .12, 4 * K, sem + 99, C, K);
+      if (b.vineta && rn.primero && rn.palabras.length) punto(ctx, bx + C * .3, linea - .8 * C * .4, C * .15, MARCAS[b.vineta] || MARCAS.verde, sem + 7 * k, C);
+      const r = azar(sem * 3 + k); let alto = null;
+      for (const w of rn.palabras) {
+        let yb = linea;
+        if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * imp - C * .02; }
+        m.escribir(ctx, x, yb, w, col);
+        x += m.medir(w) + (imp ? C * r.u(0, .12) * imp : 0);
+      }
+    });
+  }
+  return g;
+}
+
+function grafica(ctx, d, g, letra, cfg, sem, TINTA) {
+  const { C, K, x0, y0 } = g, r = azar(sem), X = x0 + d.x * C, Y = y0 + d.y * C, W = (d.w || 10) * C, H = (d.h || 8) * C;
+  const tinta = TINTAS[d.tinta] || TINTA, ancho = 3.2 * K, chica = new Mano(letra, .8 * C * .6, { imp: cfg.imperfeccion ?? 1, afilar: C > 40 });
+  const color = MARCAS[d.color] || MARCAS.azul, et = d.etiquetas || [], cols = ['rosa', 'azul', 'amarillo', 'verde', 'morado', 'naranja', 'turquesa'].map((c) => MARCAS[c]);
+  const modoDe = () => { const m = d.relleno || 'rayas'; return m === 'mixto' ? r.elige(['rayas', 'color', 'marcatextos']) : m; };
+  const texto = (s, x, y) => chica.escribir(ctx, x - chica.medir(String(s)) / 2, y, String(s), tinta);
+  if (d.pastel) {
+    const tot = d.pastel.reduce((s, v) => s + v, 0), cx = X + W / 2, cy = Y + H / 2, R = Math.min(W, H) / 2 * .8; let a = -90;
+    d.pastel.forEach((v, i) => {
+      const b = a + 360 * v / tot;
+      rellenoFigura(ctx, [[cx, cy], ...arco(cx, cy, R * .95, R * .95, a + 1, b - 1, 24)], cols[i % 7], sem + 50 + i, modoDe(), C * .22, 30 + 50 * i, C, K);
+      trazo(ctx, [[cx, cy], [cx + R * Math.cos(a * Math.PI / 180), cy + R * Math.sin(a * Math.PI / 180)]], tinta, ancho, sem + i, { C });
+      if (i < et.length) { const m = (a + b) / 2 * Math.PI / 180; texto(et[i], cx + (R + C * .7) * Math.cos(m), cy + (R + C * .7) * Math.sin(m) + chica.cap / 2); }
+      a = b;
+    });
+    ovalo(ctx, cx, cy, R, R * r.u(.97, 1.01), tinta, ancho, sem, { forma: .3, C });
+    return;
+  }
+  let [xmin, xmax] = d.rango || [0, (d.barras || []).length || 10], f = null, xs = [], ys = [];
+  if (d.funcion) { try { f = new Function('x', `with (Math) { return (${d.funcion}); }`); xs = Array.from({ length: 201 }, (_, k) => xmin + (xmax - xmin) * k / 200); ys = xs.map((x) => { const v = f(x); return Number.isFinite(v) ? v : NaN; }); } catch { f = null; } }
+  const vals = d.barras || (d.puntos || []).map((p) => p[1]).concat(ys.filter(Number.isFinite));
+  const [ymin, ymax] = d.yrango || [Math.min(0, ...vals), Math.max(...vals, 1) * 1.1];
+  const px = (x) => X + (x - xmin) / (xmax - xmin) * W, py = (y) => Y + H - (y - ymin) / (ymax - ymin) * H;
+  const ex = xmin <= 0 && 0 <= xmax && !d.barras ? px(0) : X, ey = ymin <= 0 && 0 <= ymax ? py(0) : Y + H;
+  if (d.barras) d.barras.forEach((v, i) => {
+    const paso = W / d.barras.length, b0 = X + paso * (i + .2), b1 = X + paso * (i + .8), by = py(v), cj = [[b0, ey], [b0, by], [b1, by], [b1, ey]], modo = modoDe();
+    rellenoFigura(ctx, cj, cols[(i + 1) % 7], sem + 100 + i, modo, C * .25, modo === 'rayas' ? 40 + 25 * (i % 3) : 90 * (i % 2), C, K);
+    trazo(ctx, cj, tinta, ancho, sem + 120 + i, { curva: .3, C });
+    texto(v, (b0 + b1) / 2, by - C * .25); if (i < et.length) texto(et[i], (b0 + b1) / 2, ey + C * .85);
+  });
+  flecha(ctx, [X - C * .3, ey], [X + W + C * .5, ey], tinta, ancho, sem + 1, 0, C);
+  flecha(ctx, [ex, Y + H + C * .3], [ex, Y - C * .5], tinta, ancho, sem + 2, 0, C);
+  (d.barras ? [] : d.marcas_x || []).forEach((t, k) => { const xx = px(t); trazo(ctx, [[xx, ey - C * .15], [xx, ey + C * .15]], tinta, ancho * .8, sem + 10 + k, { regla: false, C }); texto(t, xx, ey + C * .85); });
+  (d.marcas_y || []).forEach((t, k) => { const yy = py(t); trazo(ctx, [[ex - C * .15, yy], [ex + C * .15, yy]], tinta, ancho * .8, sem + 30 + k, { regla: false, C }); chica.escribir(ctx, ex - C * .3 - chica.medir(String(t)), yy + chica.cap / 2, String(t), tinta); });
+  if (d.nombre_x !== '') chica.escribir(ctx, X + W + C * .6, ey + C * .5, d.nombre_x || 'x', tinta);
+  if (d.nombre_y !== '') chica.escribir(ctx, ex + C * .3, Y - C * .3, d.nombre_y || 'y', tinta);
+  if (f) { let seg = [];
+    const suelta = () => { if (seg.length > 1) trazo(ctx, seg, color, ancho * 1.1, sem + 3, { regla: false, curva: 0, tiembla: .5, C }); seg = []; };
+    xs.forEach((x, k) => { const y = ys[k]; if (Number.isFinite(y) && y >= ymin - (ymax - ymin) * .02 && y <= ymax) seg.push([px(x), py(y)]); else suelta(); }); suelta(); }
+  (d.puntos || []).forEach(([x, y], k) => {
+    punto(ctx, px(x), py(y), C * .14, color, sem + 60 + k, C);
+    if (d.unir && k) trazo(ctx, [[px(d.puntos[k - 1][0]), py(d.puntos[k - 1][1])], [px(x), py(y)]], color, ancho, sem + 80 + k, { regla: false, C });
+  });
+}
+
+function tabla(ctx, d, g, letra, cfg, sem, TINTA) {
+  const { C, K, x0, y0 } = g, r = azar(sem), X = x0 + d.x * C, Y = y0 + d.y * C, filas = d.filas || [[]];
+  const anchos = (d.anchos || filas[0].map(() => 4)).map((a) => a * C), alto = (d.alto_fila || 2) * C, tinta = TINTAS[d.color] || TINTA;
+  const m = new Mano(letra, .8 * C * (d.letra || .85), { imp: cfg.imperfeccion ?? 1, afilar: C > 40 }), W = anchos.reduce((s, a) => s + a, 0), H = alto * filas.length;
+  if (d.resalta) resaltar(ctx, X, Y + alto * .1, X + W, Y + alto * .9, MARCAS[d.resalta], sem + 999, K, C);
+  const regla = r.si(.5);
+  for (let i = 0; i <= filas.length; i++) trazo(ctx, [[X - C * .05, Y + alto * i], [X + W + C * .05, Y + alto * i]], tinta, 3.2 * K, sem + i, { regla, C });
+  let xx = X;
+  for (let j = 0; j <= anchos.length; j++) { trazo(ctx, [[xx, Y - C * .05], [xx, Y + H + C * .05]], tinta, 3.2 * K, sem + 100 + j, { regla, C }); if (j < anchos.length) xx += anchos[j]; }
+  filas.forEach((f, i) => { let x = X; f.forEach((c, j) => { const s = String(c ?? ''); if (s) m.escribir(ctx, x + (anchos[j] - m.medir(s)) / 2, Y + alto * (i + 1) - (alto - m.cap) / 2, s, TINTAS[d.color_texto] || TINTA); x += anchos[j]; }); });
+}
+
+/* ── acabados: tinta de pluma y calcar ─────────────────────────────────────────────────────────────── */
+/** Tinta de pluma: la presión cambia a lo largo del trazo y la tinta trae su granito. La cuadrícula no se toca. */
+export function pluma(ctx, W, H, sem = 1) {
+  const r = azar(sem), chico = lienzo(Math.ceil(W / 24) + 2, Math.ceil(H / 24) + 2), cx = chico.getContext('2d'), cd = cx.createImageData(chico.width, chico.height);
+  for (let i = 0; i < cd.data.length; i += 4) { const v = r.f() * 255; cd.data[i] = cd.data[i + 1] = cd.data[i + 2] = v; cd.data[i + 3] = 255; }
+  cx.putImageData(cd, 0, 0);
+  const grande = lienzo(W, H), gx = grande.getContext('2d'); gx.imageSmoothingQuality = 'high'; gx.drawImage(chico, 0, 0, W, H);
+  const lento = gx.getImageData(0, 0, W, H).data, img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i], b = d[i + 1], c = d[i + 2], mx = Math.max(a, b, c), mn = Math.min(a, b, c);
+    if (mx - mn <= 60 && (a + b + c) / 3 >= 110) continue;
+    let N = (.8 + .2 * lento[i] / 255) * (1 + .06 * (r.f() + r.f() + r.f() - 1.5) * 1.4); N = Math.min(1.05, Math.max(.6, N));
+    d[i] = 255 - (255 - a) * N; d[i + 1] = 255 - (255 - b) * N; d[i + 2] = 255 - (255 - c) * N;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+/** Para calcar: todo lo escrito y dibujado en gris muy clarito, para repasarlo con tu pluma y tus plumones. */
+export function calcar(ctx, W, H, fuerza = .32) {
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i], b = d[i + 1], c = d[i + 2], mx = Math.max(a, b, c), mn = Math.min(a, b, c), m = (a + b + c) / 3;
+    if (mx - mn <= 40 && m >= 150) continue;
+    d[i] = d[i + 1] = d[i + 2] = 255 - (255 - m) * fuerza;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ── PDF: cada hoja como foto JPEG, a tamaño real, en hoja carta (pegada arriba a la izquierda) o del tamaño
+   de la hoja de la libreta. Sin librerías. ───────────────────────────────────────────────────────────── */
+export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h] }]
+  const enc = new TextEncoder(), partes = [], offs = [];
+  let largo = 0; const pon = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
+  pon('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n'.replace(/[\u0080-ÿ]/g, 'x'));
+  let n = 2; const kids = [];
+  const obj = (id, cuerpo) => { offs[id] = largo; pon(`${id} 0 obj\n`); cuerpo(); pon('\nendobj\n'); };
+  const objs = [];
+  for (const h of hojas) { const im = ++n, co = ++n, pg = ++n; kids.push(pg); objs.push({ h, im, co, pg }); }
+  obj(1, () => pon('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>'));
+  obj(2, () => pon(`<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`));
+  for (const { h, im, co, pg } of objs) {
+    obj(im, () => { pon(`<< /Type /XObject /Subtype /Image /Width ${h.w} /Height ${h.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${h.jpeg.length} >>\nstream\n`); pon(h.jpeg); pon('\nendstream'); });
+    const [PW, PH] = h.paginaPt, c = `q ${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q`;
+    obj(co, () => { pon(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
+    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> >> /Contents ${co} 0 R >>`));
+  }
+  const xr = largo, total = n + 1;
+  pon(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: n }, (_, i) => `${String(offs[i + 1]).padStart(10, '0')} 00000 n \n`).join(''));
+  pon(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(partes, { type: 'application/pdf' });
+}
