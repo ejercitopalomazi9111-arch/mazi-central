@@ -132,6 +132,11 @@ h3{margin:28px 0 12px;font-size:13px;letter-spacing:.16em;text-transform:upperca
 
 .letras{display:grid;gap:10px;margin-bottom:16px}
 .letras[hidden]{display:none}
+.casa{display:grid;gap:10px;margin-bottom:14px}.casa[hidden]{display:none}
+.casa-fila{display:flex;gap:8px}.casa-fila input{flex:1 1 0;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font-size:16px;font-family:inherit;color:var(--ink)}
+.casa-fila input:focus{outline:2px solid var(--accent);outline-offset:1px}.casa-fila .btn{flex:none}
+.casa .estado:empty{display:none}
+.cambio-letra{grid-column:1/-1;margin-top:-2px}.cambio-letra[hidden]{display:none}
 .letra-fila{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;text-align:left;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:inherit;box-shadow:0 10px 22px -18px rgba(46,30,18,.5);transition:border-color .15s,transform .12s}
 .letra-fila:active{transform:scale(.98)}
 .letra-fila[aria-pressed="true"]{border-color:var(--accent);background:linear-gradient(180deg,#FFF8EE,#fff)}
@@ -207,6 +212,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
       <div><b id="letra-nombre">Tu letra</b><small id="letra-estado">Cargando…</small></div>
       <button class="btn suave" id="b-letra" data-ico="pen-line">Letras</button>
       <canvas id="letra-muestra" width="900" height="150" aria-label="Muestra de tu letra"></canvas>
+      <div class="chips cambio-letra" id="cambio-letra" role="group" aria-label="Cambiar de letra" hidden></div>
     </div>
     <div class="acciones">
       <button class="btn grande" id="b-nuevo" data-ico="plus">Nuevo</button>
@@ -245,6 +251,14 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
       <button class="ibtn" data-volver aria-label="Volver" data-ico="chevron-left"></button>
       <h2 id="t-letra">Letras</h2>
     </div>
+    <form class="tarjeta casa" id="casa" hidden>
+      <b>Letras de la casa</b>
+      <div class="casa-fila">
+        <input id="casa-clave" type="password" placeholder="Clave" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-label="Clave" required>
+        <button class="btn" id="b-casa" data-ico="lock-open">Abrir</button>
+      </div>
+      <p class="estado" id="casa-msg" aria-live="polite"></p>
+    </form>
     <div class="letras" id="letras" hidden></div>
     <div class="tarjeta">
       <canvas id="letra-grande" width="1100" height="420" style="width:100%;height:auto;border-radius:12px;background:#fff;display:block"></canvas>
