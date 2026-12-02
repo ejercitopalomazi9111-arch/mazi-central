@@ -414,7 +414,7 @@ async function aImagen(fuente){
   finally{ if(propia) setTimeout(() => URL.revokeObjectURL(url), 5000); }
 }
 
-export async function recortar(fuente, { recortarAlContenido = true, titulo = 'Quitar el fondo' } = {}){
+export async function recortar(fuente, { recortarAlContenido = true, titulo = 'Quitar el fondo', modo: modoInicial = 'auto' } = {}){
   const img = await aImagen(fuente);
   const OW = img.naturalWidth, OH = img.naturalHeight;
   const k = Math.min(1, MAX / Math.max(OW, OH));
@@ -426,7 +426,8 @@ export async function recortar(fuente, { recortarAlContenido = true, titulo = 'Q
   if(!document.getElementById('rc-estilo')) document.head.append(h('style', { id: 'rc-estilo' }, CSS));
   let mascara = new Uint8ClampedArray(W * H).fill(255);
   const historia = [];
-  let modo = 'auto', sumar = true, juntos = true, tol = 40, suave = 0, dentro = true;
+  /* modoInicial: Tintero abre directo en «Fondo» cuando lo que se quiere es cambiarlo */
+  let modo = modoInicial, sumar = true, juntos = true, tol = 40, suave = 0, dentro = true;
   /* Fondo nuevo: lo que se quitó se rellena. tipo: nada · color · textura · imagen · mezcla */
   const fondo = { tipo: 'nada', color: '#FFFFFF', textura: 'madera', imagen: null, fuerza: 55 };
   /* Dónde va el recorte sobre el fondo nuevo (en pixeles de la imagen de trabajo): se mueve con un dedo y

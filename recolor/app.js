@@ -417,4 +417,7 @@ $('#fotos').addEventListener('click', () => conEstado(async (f) => {
 armarMuestras();
 ponerColor('#2D5CC0');
 elegir('tocar');
-window.__color = { get mascara(){ return mascara; }, get base(){ return base; }, get ops(){ return ops; }, get W(){ return W; }, get H(){ return H; }, get zoom(){ return zoom; }, get tonos(){ return tonos; }, get zonas(){ return zonas; }, ponerZonas };
+/* Incrustada (Tintero la abre en un marco con ?incrustado): sin encabezado ni botones de guardar; quien la
+   abre le pasa la foto con abrir() y se lleva el resultado con exportar(). La foto sigue sin salir del teléfono. */
+if(new URLSearchParams(location.search).has('incrustado')) document.documentElement.classList.add('incrustado');
+window.__color = { abrir, exportar, get mascara(){ return mascara; }, get base(){ return base; }, get ops(){ return ops; }, get W(){ return W; }, get H(){ return H; }, get zoom(){ return zoom; }, get tonos(){ return tonos; }, get zonas(){ return zonas; }, ponerZonas };

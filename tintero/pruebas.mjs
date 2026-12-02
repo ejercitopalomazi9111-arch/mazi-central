@@ -8,7 +8,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.wasm': 'application/wasm', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => {
   const f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -23,7 +23,8 @@ const foto = async (p, n) => { if (FOTOS) await p.screenshot({ path: path.join(F
 const b = await pw.chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, acceptDownloads: true });
 const p = await ctx.newPage(); const errores = [];
-p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+if (process.env.VER404) p.on('response', (r) => r.status() >= 400 && console.log('    404:', r.url()));
+p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/^INFO: /.test(m.text()) && errores.push(m.text()));   // MediaPipe avisa «INFO: …» por console.error
 const desborde = () => p.evaluate(() => {
   const malos = []; const W = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > W + 1) malos.push('página ' + document.documentElement.scrollWidth);
@@ -67,6 +68,51 @@ ok(await p.locator('#elementos .el').count() === herramientas.length + 1, 'la li
 await p.waitForTimeout(300); await foto(p, '04-editor');
 ok((await desborde()).length === 0, 'editor sin desborde ' + (await desborde()).join(', '));
 
+console.log('Imágenes');
+const rojos = () => p.evaluate(() => { const c = document.getElementById('lienzo'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; });
+const nImgs = () => p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tintero'); r.onsuccess = () => { const q = r.result.transaction('imagenes').objectStore('imagenes').count(); q.onsuccess = () => { ok(q.result); r.result.close(); }; }; }));
+const png = Buffer.from((await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#EDE6D8'; x.fillRect(0, 0, 400, 300); x.fillStyle = '#D21E1E'; x.beginPath(); x.arc(200, 150, 90, 0, 7); x.fill(); return c.toDataURL('image/png'); })).split(',')[1], 'base64');
+const sinFoto = await rojos();
+const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#tiles .tile', { hasText: /^Imagen$/ }).click()]);
+await fc.setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+await p.waitForSelector('#sheet[open]'); await p.waitForTimeout(500);
+ok(await p.locator('#sheet-titulo').textContent() === 'Imagen', 'Imagen pide una foto y abre su hoja');
+ok(await rojos() > sinFoto + 800, `la foto sale en la hoja (${sinFoto} → ${await rojos()} pixeles rojos)`);
+ok(await nImgs() === 1, 'la foto se guarda en el teléfono');
+for (const b of ['Quitar fondo', 'Fondo', 'Color', 'Otra foto', 'Original']) ok(await p.locator('#sheet .acciones-img .btn', { hasText: new RegExp('^' + b + '$') }).count() === 1, `trae «${b}»`);
+await foto(p, '05b-imagen'); ok((await desborde()).length === 0, 'la hoja de imagen no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de imagen ≥ 44 px ' + JSON.stringify(await chicos()));
+for (const e of ['Sticker', 'Pegada', 'Normal']) { await p.locator('#sheet .chip', { hasText: new RegExp('^' + e + '$') }).click(); await p.waitForTimeout(250); }
+ok(errores.length === 0, 'los estilos (sticker, pegada) se pintan sin tronar ' + errores.slice(0, 2).join(' | '));
+await p.locator('#sheet .acciones-img .btn', { hasText: 'Quitar fondo' }).click();
+await p.waitForSelector('dialog.rc[open]', { timeout: 15000 }); await p.waitForTimeout(2500);
+await foto(p, '05c-quitar-fondo');
+await p.locator('dialog.rc [data-listo]').click();
+await p.waitForFunction(() => !document.querySelector('dialog.rc'), null, { timeout: 30000 });
+await p.waitForTimeout(400);
+ok(await nImgs() === 2, 'quitar el fondo guarda una foto nueva (la de antes se queda para deshacer)');
+ok(await p.locator('#sheet .chip[aria-pressed="true"]', { hasText: /^Sticker$/ }).count() === 1, 'con el fondo quitado se pone de sticker');
+await p.locator('#sheet .acciones-img .btn', { hasText: /^Fondo$/ }).click();
+await p.waitForSelector('dialog.rc[open]', { timeout: 15000 }); await p.waitForTimeout(800);
+ok(await p.locator('dialog.rc [data-modo="fondo"][aria-pressed="true"]').count() === 1, '«Fondo» abre directo en cambiar el fondo');
+await p.locator('dialog.rc button', { hasText: 'Cancelar' }).click(); await p.waitForTimeout(400);
+ok(await nImgs() === 2, 'cancelar no cambia nada');
+await p.locator('#sheet .acciones-img .btn', { hasText: /^Color$/ }).click();
+await p.waitForSelector('dialog.externo[open]', { timeout: 10000 });
+await p.waitForFunction(() => !document.querySelector('dialog.externo .externo-barra .btn:last-child').disabled, null, { timeout: 30000 });
+const fr = p.frameLocator('dialog.externo iframe');
+ok(await fr.locator('#editor').isVisible() && !(await fr.locator('h1').isVisible()), 'Color abre Cambiar color dentro de Tintero, ya con la foto');
+const cajaF = await fr.locator('#vista').boundingBox(); await p.mouse.click(cajaF.x + cajaF.width / 2, cajaF.y + cajaF.height / 2); await p.waitForTimeout(600);
+await foto(p, '05d-color'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Cambiar color no se sale de lado');
+await p.locator('dialog.externo .externo-barra .btn', { hasText: 'Listo' }).click();
+await p.waitForFunction(() => !document.querySelector('dialog.externo'), null, { timeout: 30000 }); await p.waitForTimeout(400);
+ok(await nImgs() === 3, 'el color cambiado se guarda como foto nueva');
+const conColor = await rojos();
+ok(conColor < sinFoto + 200, `el rojo cambió de color en la hoja (${conColor} pixeles rojos)`);
+await p.locator('#sheet .acciones-img .btn', { hasText: 'Original' }).click(); await p.waitForTimeout(800);
+ok(await rojos() > conColor + 800, '«Original» regresa la foto como se pegó');
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+ok(errores.length === 0, 'imágenes sin un error en consola ' + errores.slice(0, 3).join(' | '));
+
 // cero parpadeo: al cambiar algo, las filas de la lista son los mismos nodos
 await p.evaluate(() => { window.__filas = [...document.querySelectorAll('#elementos .el')]; });
 await p.locator('#elementos .el').first().click(); await p.waitForTimeout(300);
@@ -93,6 +139,9 @@ const cab = await p.evaluate(async () => { const a = document.querySelector('#sh
 ok(cab[0].startsWith('%PDF-1.7'), 'sale un PDF de verdad (' + Math.round(cab[1] / 1024) + ' KB, ' + cab[2] + ')');
 await foto(p, '07-pdf-listo');
 await p.locator('#sheet-cerrar').click();
+await p.reload(); await p.waitForTimeout(1800);
+if (!(await p.locator('#v-editor.activa').isVisible())) { await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(1200); }
+ok(await rojos() > 800, 'la foto sigue en la hoja al volver a abrir la app');
 
 console.log('Pegar texto');
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
