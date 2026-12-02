@@ -92,7 +92,17 @@ function pintarTarjetaLetra() {
     el.setAttribute('aria-pressed', String(l.id === E.activa));
   });
   $('letras').hidden = !E.letras.length;
+  /* en el inicio: un toque para cambiar de letra (sale con dos o más) */
+  const K = $('cambio-letra'); K.hidden = E.letras.length < 2;
+  for (const [id, el] of chipsInicio) if (!E.letras.find((l) => l.id === id)) { el.remove(); chipsInicio.delete(id); }
+  E.letras.forEach((l, i) => {
+    let el = chipsInicio.get(l.id);
+    if (!el) { el = h('button', { class: 'chip', onclick: () => activar(l.id) }, l.nombre.replace(/^Letra de /, '')); chipsInicio.set(l.id, el); }
+    if (K.children[i] !== el) K.insertBefore(el, K.children[i] || null);
+    el.setAttribute('aria-pressed', String(l.id === E.activa));
+  });
 }
+const chipsInicio = new Map();
 /* en el editor: con qué letra va ESTE apunte (sale sólo si hay más de una) */
 const chipsLetra = new Map();
 function pintarLetraApunte() {
@@ -113,7 +123,7 @@ async function activar(id) {
   E.activa = id; E.letra = lt; try { await DB.guarda('letra', id); } catch { /* nada */ }
   pintarTarjetaLetra(); pintarLista(true); pintarLetraApunte();
 }
-async function agregarLetra(perfil) {
+async function agregarLetra(perfil, activarla = true) {
   const P = perfil.profile || perfil;
   if (!P.glyphs) throw new Error('Ese archivo no es un perfil de letra.');
   const lt = await M.cargarLetra(perfil), nombre = P.name || 'Mi letra';
@@ -122,7 +132,45 @@ async function agregarLetra(perfil) {
   if (igual) igual.perfil = perfil; else E.letras.push({ id, nombre, perfil });
   E.cargadas.set(id, lt); await DB.guarda('letras', E.letras);
   filasLetra.get(id)?.remove(); filasLetra.delete(id);
-  await activar(id);
+  if (activarla || !E.activa) await activar(id); else { pintarTarjetaLetra(); pintarLetraApunte(); }
+}
+
+/* ── las letras de la casa ─────────────────────────────────────────────────────────────────────────
+   `letra/casa.bin` trae las letras de la casa (Carlos, Sandra…) cifradas: el repo es público y sin la
+   clave son puro ruido. Se abren una vez con la clave y se guardan en el teléfono; la clave también se
+   queda en el teléfono para que, si el archivo cambia (una letra corregida), se ponga al día solo.
+   Formato: "TNT1" · sal 16 · iv 12 · AES-GCM( gzip(JSON {version, letras}) ), clave por PBKDF2 600k. */
+async function abrirCasa(clave) {
+  const r = await fetch('letra/casa.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('Sin internet: inténtalo con señal.');
+  const d = new Uint8Array(await r.arrayBuffer());
+  if (new TextDecoder().decode(d.slice(0, 4)) !== 'TNT1') throw new Error('Archivo dañado.');
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave.trim()), 'PBKDF2', false, ['deriveKey']);
+  const llave = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: d.slice(4, 20), iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let gz; try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(20, 32) }, llave, d.slice(32)); } catch { throw new Error('Clave incorrecta.'); }
+  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+async function ponerCasa(clave, callado = false) {
+  const c = await abrirCasa(clave), antes = await DB.lee('casa').catch(() => null);
+  if (callado && antes?.version === c.version) return;
+  const nueva = !E.letras.length;
+  for (const p of c.letras) await agregarLetra(p, false);
+  if (nueva && E.letras[0]) await activar(E.letras[0].id);
+  await DB.guarda('casa', { clave: clave.trim(), version: c.version });
+  pintarCasa(true);
+}
+function pintarCasa(abierta) { $('casa').hidden = abierta; }
+$('casa').onsubmit = async (ev) => {
+  ev.preventDefault(); const b = $('b-casa'), i = $('casa-clave'), m = $('casa-msg');
+  b.disabled = true; m.textContent = 'Abriendo…'; m.className = 'estado';
+  try { await ponerCasa(i.value); i.value = ''; m.textContent = ''; }
+  catch (e) { m.textContent = e.message || 'No se pudo abrir.'; m.className = 'estado mal'; }
+  finally { b.disabled = false; }
+};
+async function revisarCasa() {
+  let g = null; try { g = await DB.lee('casa'); } catch { /* nada */ }
+  pintarCasa(!!g); if (!g || !navigator.onLine) return;
+  try { await ponerCasa(g.clave, true); } catch { /* sin red o archivo nuevo con otra clave: se queda lo guardado */ }
 }
 $('b-cargar').onclick = () => $('f-letra').click();
 $('f-letra').onchange = async (ev) => {
@@ -674,4 +722,5 @@ pintarAjustes();
 await document.fonts?.load('16px Archivo').catch(() => {});
 await prepararLetra();
 await cargarApuntes();
+revisarCasa();
 mostrar();

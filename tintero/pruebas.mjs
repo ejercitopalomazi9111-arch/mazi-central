@@ -150,6 +150,34 @@ if (process.env.PERFIL2) {
   await foto(p, '13-hoja-estilo');
   await p.locator('#b-volver').click(); await p.waitForTimeout(500);
 }
+console.log('Letras de la casa');
+await p.locator('#b-letra').click(); await p.waitForTimeout(400);
+ok(await p.locator('#casa').isVisible(), 'sale el candado de las letras de la casa');
+await p.locator('#casa-clave').fill('no-es-la-clave'); await p.locator('#b-casa').click();
+await p.waitForFunction(() => /incorrecta/.test(document.getElementById('casa-msg').textContent), null, { timeout: 15000 }).catch(() => {});
+ok(/incorrecta/.test(await p.locator('#casa-msg').textContent()), 'con otra clave dice «Clave incorrecta.» y no abre nada');
+await foto(p, '14-casa'); ok((await desborde()).length === 0, 'el candado no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones del candado ≥ 44 px ' + JSON.stringify(await chicos()));
+if (process.env.CASA_CLAVE) {
+  await p.locator('#casa-clave').fill(process.env.CASA_CLAVE); await p.locator('#b-casa').click();
+  await p.waitForFunction(() => document.getElementById('casa').hidden, null, { timeout: 30000 });
+  const nombres = await p.locator('#letras .letra-fila b').allTextContents();
+  ok(nombres.includes('Letra de Carlos') && nombres.includes('Letra de Sandra'), 'con la clave entran Carlos y Sandra ' + nombres.join(', '));
+  ok(nombres.filter((n) => n === 'Letra de Sandra').length === 1, 'la de Sandra que ya estaba se reemplaza, no se duplica');
+  await p.locator('[data-volver]').first().click(); await p.waitForTimeout(400);
+  ok(await p.locator('#cambio-letra').isVisible() && await p.locator('#cambio-letra .chip').count() >= 2, 'en el inicio sale el cambio de letra');
+  await p.evaluate(() => { window.__ci = [...document.querySelectorAll('#cambio-letra .chip')]; });
+  const n0 = await p.locator('#letra-nombre').textContent();
+  await p.locator('#cambio-letra .chip:not([aria-pressed="true"])').first().click(); await p.waitForTimeout(600);
+  const n1 = await p.locator('#letra-nombre').textContent();
+  ok(n0 !== n1, `un toque cambia la letra (${n0} → ${n1})`);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#cambio-letra .chip')].every((e, i) => e === window.__ci[i])), 'cambiar no rehace los botones (cero parpadeo)');
+  await foto(p, '15-cambio'); ok((await chicos()).length === 0, 'botones del cambio ≥ 44 px ' + JSON.stringify(await chicos()));
+  await p.reload(); await p.waitForTimeout(1500);
+  ok(await p.locator('#letra-nombre').textContent() === n1, 'al volver a abrir sigue con la letra elegida');
+  await p.locator('#b-letra').click(); await p.waitForTimeout(400);
+  ok(!(await p.locator('#casa').isVisible()), 'ya abiertas, el candado no vuelve a salir');
+}
+await p.locator('[data-volver]').first().click(); await p.waitForTimeout(300);
 console.log('Sin internet');
 await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(1200);
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2000);
