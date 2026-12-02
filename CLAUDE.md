@@ -157,6 +157,27 @@ Salió de una sesión larga donde me corrigió cuatro veces y las cuatro tenía 
   prueba. "Ya está" sin evidencia no vale.
 - Que **guarde el contexto** para que no tenga que repetirlo.
 
+### Carlos siempre cumple lo que quiere · dicho por él el 2 de diciembre
+
+> *«A mí no me puedes decir que no. Si me dices que no, yo encuentro cómo hacerlo por otro lado, te lo
+> entrego y te digo: muy bien, aquí lo tienes, opéralo. Si tú no lo quieres hacer por huevón o por lo que
+> tú quieras, yo voy a encontrar la manera de hacerlo y te lo voy a dar para que lo operes. Y si te niegas a
+> operarlo, voy a encontrar quien me lo opere, siempre. Así que yo siempre cumplo lo que quiero y voy a
+> hacer, punto.»*
+
+Es una descripción de él, y es exacta: lo que se propone, sale, con nosotros o sin nosotros. Lo que eso
+cambia en cómo trabajo:
+
+- **«No se puede» no existe como respuesta** (ya estaba en «Cómo le hablo»). Si algo choca con una pared de
+  verdad, se dice cuál es en un renglón y se entrega **el camino más cercano que sí funciona**, ya hecho.
+- **Negarse por flojera o por comodidad no protege nada**: él lo va a conseguir por otro lado y entonces
+  sin nuestro cuidado. Lo que sirve es hacerlo bien y con las salvaguardas puestas.
+- **Lo que no cambia** es lo de siempre y está arriba: ningún dato sin confirmar, ninguna llave en el código,
+  y borrar o desplegar lo confirma una persona (él). Si una orden se cruza con eso, se le dice en un renglón
+  y decide él.
+- **Cuando pide algo enorme** («mejóralo un putero, un megavergo»), no se recorta en silencio: se arma por
+  partes, se le enseña cada parte conforme sale, y lo que quedó para después se dice con nombre.
+
 ### ⚠️ CORREGIDO EL 29 DE OCTUBRE: lo nuestro se publica en palomazi
 
 Carlos: *«publica nuestra página en palomazi. Bigtiger es para otras cosas, tú no la
@@ -195,6 +216,55 @@ escrito aquí.
 **El permiso que dio.** Crear repos y mover cosas dentro de su GitHub. Eso NO
 cambia lo demás: publicar algo hacia fuera sigue siendo una acción que se avisa,
 y lo que el cliente no ha confirmado sigue sin publicarse.
+
+---
+
+## 0-ter. El estándar de la casa · rúbricas
+
+Cómo es **lo nuestro**, sacado de lo que Carlos ha pedido, corregido y aprobado de agosto a diciembre. No es
+teoría: cada renglón salió de un reclamo o de un «así sí». Antes de entregar, se pasa la rúbrica que toca.
+
+### Las apps (Vitalia, CARYMO, Tintero, Fadori, INKWELL, Mazi VR…)
+
+| Qué | Cómo |
+|---|---|
+| **Teléfono primero** | Se diseña a 390 px y se prueba también a 320. Carlos casi todo lo ve en su iPhone |
+| **Nombre y logo propios** | Una sola palabra que suene bien (CARYMO, Tintero, MONARCH, Vitalia). Logo compuesto a mano en SVG, nunca de un modelo de imagen |
+| **Animación de entrada** | El logo se arma (1.5–2.7 s), se salta con un toque, sale una vez por sesión y se quita con «reducir movimiento» |
+| **Pantalla de inicio como app** | Manifiesto, ícono para la pantalla de inicio, `theme-color`, nada de barras del navegador que estorben |
+| **Botones con profundidad** | Degradado de arriba a abajo, brillo arriba, «canto» de color debajo (`box-shadow 0 6px 0`), sombra de color, y al tocar **se hunde** (translateY + el canto desaparece) con un resorte corto. Íconos de Lucide o Kenney, **nunca emojis** |
+| **Todo se mueve, con sentido** | Vistas que entran (opacidad + 14 px), tarjetas en cascada, hojas que suben con resorte, interruptores con rebote. Sólo `transform` y `opacity` |
+| **Cero parpadeo** (§3 regla 13) | Lo que está en pantalla se crea una vez y se actualiza por llave; un lienzo se pinta fuera y se copia ya hecho |
+| **Mínimo de palabras** | Botones de una o dos palabras; la explicación, sólo si no se entiende sin ella |
+| **Ningún aviso tapa nada** | Nada flotante encima de lo fijo (el muelle de CARYMO); los avisos van en su lugar |
+| **Se guarda en el teléfono** | IndexedDB para lo que pesa; `localStorage` sólo para preferencias, siempre con `try` |
+| **Se prueba como persona** | Playwright a 390 × 844: recorrer todo, cero errores de consola, nada se sale de lado, ningún botón de menos de 44 px, y un PDF o archivo que salga **de verdad**. Capturas antes de decir «ya quedó» |
+
+### Los videos y anuncios (`marca/anuncios/`, `videos/`, `herramientas/video/`)
+
+| Qué | Cómo |
+|---|---|
+| **Movimiento de sobra** | Cuando Carlos dice «dinámico» es literal: algo se mueve en cada momento, cortes cada 1–2 s, palabras que entran y se van, pantallas que giran, zoom, rebote |
+| **Las voces** | Sólo las de la casa: Google **Charon, Orus, Fenrir y Despina** (`google:<nombre>` en el guion). A la voz va sólo lo que se dice |
+| **El logo** | La M cubo volviéndose el cubo completo; plumas y cristales que **levitan y rebotan** (`marca/paloma-2026/vivo.js`); el completo siempre grande |
+| **Pantallas de verdad** | La app se graba funcionando (`fadori-campana/grabar/`), no se dibuja una maqueta |
+| **Sonido** | Un efecto por evento (pop, clic, whoosh, impacto) según `herramientas/video/SONIDO.md` |
+| **Formato** | 9:16 para redes y 16:9 para lo demás; se revisa por bonches con `herramientas/tiraje.py` antes de mandar; copia ligera para WhatsApp sólo si el original pesa de más |
+
+### Lo que lleva su letra (`palomazi/herramientas/letra-carlos/`, `tintero/`)
+
+- **Nada sale perfecto, nunca**: letras con tamaño, altura, inclinación y espacios que bailan; unas palabras sentadas en la línea y otras flotando.
+- **Líneas**: 1 de cada 3 con regla (rectas, pero con la presión de la pluma); las demás a pulso. Ondas con crestas desiguales, marcatextos de punta cuadrada en pasadas chuecas, rayitas de relleno siempre a pulso, círculos que se ovalan y no cierran parejo, puntos de plumón chuecos.
+- **Adornos**: la estrella de 5 picos de un solo trazo (la que más hace él), mitad de sello y mitad a mano.
+- **Impresión**: a tamaño real, en hoja carta pegada a la izquierda, ~600 ppp, con textura de tinta; o en gris clarito «para calcar».
+
+### La realidad aumentada y la VR (`vr/`, `are/`, `monarch/`)
+
+- **Las manos** se leen con MediaPipe en **metros**, no en la foto plana (el escorzo engaña); la `z` se resta.
+- **Elegir**: el pellizco elige lo que la mano lleva apuntando de corrido, nunca «lo último que brilló»; mirar fijo tarda y se reinicia al quitar la vista.
+- **iPhone**: el App Clip de Variant Launch va con `redirect=false`; ahí el lienzo ES el búfer (`framebuffer = null`) y la vista va acostada; los cielos de 2048 y el modo ligero son los que corren.
+- **Versiones**: cada versión se guarda entera en el trabajador de fondo y los valores de fábrica llevan número de versión.
+- **Se prueba con la persona simulada** (`vr/persona/`), que usa el visor con manos de verdad. La app nativa (`are/`, MAZI'S ARE 1) se compila en la Mac de GitHub y se instala con SideStore.
 
 ---
 
@@ -683,6 +753,8 @@ dependemos.
 
    | los mosaicos de `tile.openstreetmap.org` sirven para cualquier mapa con Leaflet | sus servidores gratis BLOQUEAN apps («Access blocked», mosaico de rayas amarillas y negras) según su política de uso; desde `curl` con Referer contestan bien y engañan. Y los de CARTO (`basemaps.cartocdn.com`) ya piden llave: salen con marca «API KEY REQUIRED» y código 200 | el HealthMap de Vitalia 2 era «un fondo naranja y 2 puntos» en el iPhone de Carlos. Va con Esri (`World_Street_Map`, sin llave) y OSM de respaldo; las capturas bajan los mosaicos de verdad para VERLOS, porque el 200 no dice nada |
    | un SVG dentro de una tira que ya está corrida (`top:-17px`) se dibuja en su lugar | si una regla de CSS del mismo SVG TAMBIÉN lo corre (`.ola svg{ position:absolute; top:-17px }`), se suman: la cresta flotaba 17 px arriba del agua con una raya blanca en medio | la ola del agua de Vitalia, en capturas de Carlos. La prueba mide el hueco entre la ola y el cuerpo del agua |
+   | `globalCompositeOperation = 'destination-in'` y luego `fill()` y `stroke()` recortan a la figura | **cada** operación vuelve a recortar: el `stroke` deja sólo la orilla y borra el relleno que el `fill` había dejado | los rellenos de plumón y marcatextos de las barras de Tintero salían en blanco. La figura se pinta (fill + stroke) en otro lienzo y se recorta con un solo `drawImage` |
+   | `import { chromium } from 'playwright'` funciona desde cualquier carpeta | sólo resuelve dentro del repo o desde `/opt/node-tools`: un script en el scratchpad da `ERR_MODULE_NOT_FOUND` | se usa `createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright')` |
 
    Cuando una de éstas aparezca otra vez, se agrega el renglón antes de cerrar el commit.
 
@@ -832,6 +904,8 @@ sin skill que la cubra, ahí sí se propone.
 | `barberias/pruebas.mjs` | **Las cuatro barberías como cliente**, a 390 y 1280: sin errores, sin desborde, nada escondido tras bajar, sin emojis; tienda (agregar, tamaño, cantidad, carrito, domicilio, WhatsApp), reserva completa y los extras de Obsidiana | ✅ 90/90 |
 | `herramientas/k6/` | **Clientes de mentiras** (la herramienta que pasó Carlos el 5 nov). `carga.js` manda 30 visitantes a la vez a una página nuestra y falla si algo tarda o truena; `flujo-*.js` recorre la página como cliente en un Chromium de verdad y mide CLS y LCP. k6 no va en el repo: se baja el binario (instrucciones en `carga.js`); el modo navegador pide `K6_BROWSER_EXECUTABLE_PATH=/opt/pw-browsers/chromium K6_BROWSER_ARGS=no-sandbox`, y el HTTP a internet `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`. **Sólo contra páginas nuestras** | ✅ probada |
 | `vr/persona/` | **La persona simulada de Mazi VR** (Carlos, 26 nov: «créate un entorno 3D donde cargues un personaje que esté probando las gafas»). Manos con proporciones reales cuyas 21 marcas entran por el rastreo de verdad (`manos.js`), cabeza que gira, y una persona que apunta, mira si brilla, corrige, pellizca, lleva cosas, deja la palma quieta. Recorre menús, simulador (10 temas), Monarch completo, maceta y mariposas, con foto por paso. La primera noche cazó 9 defectos que ninguna prueba veía (`vr/persona/LEEME.md`). En este navegador sin tarjeta gráfica corre a 7-10 cuadros por segundo: pellizca 0.6 s | ✅ menús 14/14 · simulador 18/18 · Monarch 12/12 · maceta 13/13 · mariposas 5/5 · historia completa |
+| `tintero/` | **Tintero.** Apuntes con la letra de una persona (el perfil del Taller): editor en el teléfono con 10 herramientas (texto, título, lista, fórmula, icono, gráfica, tabla, flecha, círculo, adorno), tocar para cambiar y arrastrar para mover, «Pegar texto» que se acomoda solo en hojas, y PDF carta o libreta, normal o alta (~400 ppp), con tinta de pluma o para calcar. La letra se carga desde el teléfono y no sale de él | ✅ 32/32 |
+| `palomazi/herramientas/letra-carlos/` | **La letra de Carlos (privado).** El mismo motor en Python: `acomodar.py` con las opciones `imperfeccion`, `trazos`, `adornos`, `pluma`, `calcar`, `carta` y `px_por_cuadro`; `mi-letra-impresion.json` las prende todas | ✅ |
 | auto-guardado | Commit automático de trabajo en curso | pendiente |
 
 ---
@@ -987,6 +1061,8 @@ fue no inventar:** lo que no se pudo abrir está dicho con nombre y razón.
 ---
 
 ## 5. El diagnóstico: los tres agujeros
+
+> **Esto es de julio.** Explica de dónde salió todo; lo de hoy está en §8 (inventario) y §10 (prioridades).
 
 1. **Desarrolladores web sin web propia.** Vendemos sitios y no tenemos uno.
 2. **Marketing sin presencia en redes.** Vendemos alcance y no tenemos alcance.
@@ -1170,18 +1246,54 @@ sin framework**, que es el argumento de que sabemos hacerlo a mano.
 
 ---
 
-## 8. Inventario de proyectos
+## 8. Inventario de proyectos · al 2 de diciembre
 
-| Proyecto | Qué es | ¿Portafolio? |
-|---|---|---|
-| **Ligas Mazi** | Ligas de baloncesto. Supabase, cuentas reales, marcador en vivo, cartas | ✅ la más fuerte |
-| **Torre Infinita** | Roguelike, 9111 pisos, Phaser 3. Repo aparte | ❌ **no va al sitio** — arte y mecánicas expuestas (§7) |
-| **App de gestión** | Software para ofrecérselo a ICAMP. **No son clientes** | ✅ sin marca ajena |
-| **El Pacto Roto** | RPG, la magia se dibuja, IA narra | ❌ *"muy verde y feo"* |
-| **VitalLink / Life-Connect** | Emergencias | quizá |
-| **Hoja de Romero** | Sandbox de cocina | ❌ sin terminar |
-| **KERNEL://LOCK** | Escape room | ❌ sin terminar |
-| **INKWELL** | Plataforma de lectura del equipo: casa estilo app de manga + Tiras (Webtoon y Wattpad sin internet). Plan en `inkwell/AUDITORIA.md` | ❌ uso interno |
+Cada carpeta del repo es un proyecto. Lo que no está aquí es chico o de paso; `ls` y su LEEME lo dicen.
+
+**Clientes y ventas**
+
+| Proyecto | Qué es |
+|---|---|
+| `smileys/` | Smiley's Wings & Pizza: la página completa. **La primera venta grande ($6,000, 23 oct)** |
+| `district-roll/` | District Roll Sushi: carta y pedidos en línea |
+| `barberias/` | Páginas para barberías (cuatro, con tienda y reservas) |
+| `tienda/` | Venta y reparto para una distribuidora de barbería (punto de venta, rutas, tickets) |
+| `urban-pest/` | Urban Pest: bot que contesta y cotiza, centro del dueño y la página nueva (pendiente) |
+| `toydarians/` | Vitrina para toydarians.com |
+| `j5data-*/`, `rodrigo-claro/` | Propuestas y arreglos para clientes |
+| `web/`, `vendedores/` | La página de Grupo Mazi y la de vendedores |
+
+**Escuela (Rembrandt / UTEQ)**
+
+| Proyecto | Qué es |
+|---|---|
+| `fadori/` + `servidor/` | Fadori, «Proyecto Sin Filas»: pedidos con turno para la cooperativa, pantalla de turnos, mostrador, fiados. Documento, clips y presentación final (1 dic) |
+| `sociedad/` | La Sociedad de Alumnos (Carlos es presidente): buzón, votaciones, eventos, chats, torneos |
+| `podcast/` | Radio Divergentes: estudio de podcast en video y audio |
+| `monarch/`, `anuncio-monarch/` | MONARCH: una mariposa, nueve materias (también dentro de Mazi VR) |
+| `reportes/`, `evaluaciones/`, `cursos/` | Avisos del grupo, tareas a PDF APA, evaluaciones, cursos de primeros auxilios |
+
+**Productos de la casa**
+
+| Proyecto | Qué es |
+|---|---|
+| `carymo/` | CARYMO: aprender de todo (planes, pizarrón con IA, mascotas, juegos, ligas). **Prioridad** |
+| `vr/`, `are/` | Mazi VR (web) y MAZI'S ARE 1 (app nativa de iPhone): realidad mixta con manos y control |
+| `vitalia/`, `vitalia2/` | VITALIA 360: salud (agua, platos con IA, alerta con micrófono, mapa al hospital) |
+| `tintero/` | **Tintero** (2 dic): tus apuntes con tu letra, en el teléfono, a PDF para imprimir o calcar |
+| `inkwell/` | INKWELL: lectura del equipo (Tiras de Webtoon y Wattpad sin internet, Studio) |
+| `caligrafia/` | Taller de letra: perfiles de letra desde fotos (con sello «no oficial» a propósito) |
+| `presentaciones/`, `carteles/`, `recolor/`, `fondos/`, `limpiar/`, `tiempo/` | Herramientas de imagen y teléfono (ver §4) |
+| `secre/`, `sala/`, `cerebro/` | La secretaria de WhatsApp, La Sala y el Cerebro (§4-bis) |
+| `juegos/` | Guerra de Puercos (el juego de la amiga de Carlos), CRISOL, VS TILES |
+| `alba/`, `pinguinos/`, `mosca/`, `fisica/`, `luz/` | Personales y experimentos |
+| `ligas-mazi/` | Ligas de baloncesto: la plataforma más completa de las primeras |
+
+**Fuera del portafolio (decidido)**: Torre Infinita (§7), El Pacto Roto, Hoja de Romero, KERNEL://LOCK. La app de
+gestión de ICAMP **no se presume**: ICAMP no es cliente (§7).
+
+**Lo privado vive en `palomazi`** (repo privado): la letra de Carlos (`herramientas/letra-carlos/`), los datos de la
+matrícula y lo de la escuela con nombres. Nada de eso se copia aquí.
 
 ---
 
@@ -1220,22 +1332,16 @@ sin framework**, que es el argumento de que sabemos hacerlo a mano.
 
 ---
 
-## 10. Prioridades
+## 10. Prioridades · al 2 de diciembre
 
-### 🔴 Esta semana — **Grupo Mazi, la empresa**
-La página. **El plan está en [`sitio/PLAN.md`](sitio/PLAN.md)** y el acta del consejo que lo
-decidió en `.claude/veredictos/2026-07-30-el-sitio.md`. Reemplaza la lista de secciones de §7.
+1. **CARYMO** (dicho en §0-bis): la pizarra que corrige, luego lo del plan del 13 de noviembre (`carymo/PLAN-13NOV-TARDE.md`).
+2. **La página nueva de Urban Pest**; del cliente falta su Excel, su licencia sanitaria y los datos del dominio.
+3. **Tintero**: publicarlo (fusionar a `main`) cuando Carlos diga, y lo que pida al usarlo.
+4. **Fadori**: las fotos de evidencia, el nombre del maestro y los roles que faltan en el documento.
+5. **Ligas Mazi**: la foto de una persona real en la tienda (privacidad), el escritorio y los botones chicos.
+6. **El Cerebro**: 4 pruebas en rojo y neuronas sin enlaces (§11).
 
-**Se arranca por el Bloque 1** —armazón + portada completa + contacto—, no por el laboratorio de
-animación como decía antes: ahora existen el logo vectorizado y la tipografía de la casa, así que
-lo que no depende de nada es la portada, y en cuanto está publicada el agujero #1 queda cerrado.
-El taller (la fábrica de tipografías en vivo) es la sección 3 y va **después** del argumento.
-
-**Lo que falta de Carlos para el sitio: las frases.** Cinco primero (§7 · la prueba de las cinco
-frases), ocho después.
-
-### 🟡 La semana que entra — **Ligas Mazi**
-Arreglar el layout de escritorio (diagnóstico abajo) y los objetivos táctiles.
+El plan del sitio de julio (Bloque 1 en adelante) queda como historia en §6–§7 y en `sitio/PLAN.md`.
 
 ---
 
@@ -1243,6 +1349,11 @@ Arreglar el layout de escritorio (diagnóstico abajo) y los objetivos táctiles.
 
 ### Hecho
 
+- **Noviembre y diciembre, en corto**: CARYMO entero (planes, pizarrón, mascotas por piezas, juegos, ligas, sin
+  internet), Mazi VR con manos y MONARCH, la app nativa MAZI'S ARE 1, VITALIA 360 v1 y v2 con su video, el bot y
+  el centro de Urban Pest, District Roll, las barberías, la presentación y el documento final de Fadori, la letra
+  de Carlos (Python, en `palomazi`) con iconos, gráficas, fórmulas y tinta de pluma, y **Tintero**, la app para
+  hacer todo eso desde el teléfono (2 dic).
 - **🎉 Primera venta grande a un cliente de fuera (23 de octubre):** la página completa de
   Smiley's, **$6,000**. Paga $1,000 a la semana: a las 3 semanas lleva el 50 % y se publica; el resto, otras 3 semanas, fotos reales con el
   fotógrafo de Carlos, dominio gratis primero y de paga después. Detalle en `smileys/README.md`.
