@@ -106,9 +106,17 @@ ok(hojas >= 2, `un texto largo se acomoda solo en ${hojas} hojas`);
 await foto(p, '08-pegado');
 await p.locator('#b-volver').click(); await p.waitForTimeout(400); await foto(p, '09-inicio-con-apuntes');
 ok(await p.locator('#lista .apunte').count() === 2, 'los dos apuntes quedan guardados');
+ok(!(await p.locator('#vacio').isVisible()), 'con apuntes no sale «Todavía no hay apuntes»');
 await p.reload(); await p.waitForTimeout(1500);
 ok(await p.locator('#lista .apunte').count() === 2, 'siguen ahí al volver a abrir la app');
 
+console.log('Sin internet');
+await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(1200);
+await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2000);
+ok(await p.locator('#lista .apunte').count() === 2, 'sin internet abre y enseña los apuntes');
+await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(800);
+ok(await blanca() > 50, 'sin internet la hoja se pinta con tu letra');
+await ctx.setOffline(false);
 ok(errores.length === 0, 'ni un error en consola ' + errores.slice(0, 3).join(' | '));
 console.log(`\n${bien} bien · ${mal} mal`);
 await b.close(); srv.close(); process.exit(mal ? 1 : 0);

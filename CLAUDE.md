@@ -293,6 +293,11 @@ que nos distingue.
 **Contacto oficial:** WhatsApp empresarial **442 883 3786** · **grupomazi.oficial@gmail.com**
 
 **La imagen y los anuncios · dicho por Carlos el 29 de octubre:**
+- **⚠️ 2 de diciembre: el morado claro y el vino CANSARON a Carlos** (*«me cansaron un poquito la vista, están en todo lo
+  que hacemos. Cámbialos… crema, blanco y naranja… incluso café»*). **Lo nuevo ya no sale morado y vino de fábrica**: se
+  elige otra paleta por proyecto. Tintero quedó en crema #F7F0E4, blanco, naranja #E2661A (botón #DA651C→#B5480A con
+  letra blanca) y café #6E4426 / tinta #2E1E12. Lo de abajo sigue valiendo para el LOGO y lo que ya existe, hasta que él
+  diga si también se recolorea la marca.
 - **Los colores son morado oscuro (#170A26), vino (#7E1735) y morado CLARO (#AC27FF, el del techo
   del cubo)**, priorizando el oscuro y el vino. «Claro» NO es crema ni blanco. Nada de rosa: el
   acento de texto sobre oscuro es #C77DFF / #B44BFF.
@@ -472,7 +477,7 @@ dependemos.
    | GLM va en `glm-5.2` | la documentación de Z.ai ya iba en `glm-5.3` | la guía que trajo Carlos **nació desfasada** |
    | Gemini `2.5-*` estable está disponible | cerrado a cuentas nuevas | media hora buscando un error de permisos que no existía |
    | `Math.max(...[])` truena | devuelve **-Infinity**, calladito | un `NaN` que dejó la red del Cerebro en negro **para siempre** |
-   | `hidden` esconde el elemento | es una regla de CSS de la especificidad más baja: pierde contra el `display` de cualquier clase propia | un botón «escondido» que seguía pintado, **y una prueba que leía `.hidden` y decía que sí**. **Igual con `<dialog>`:** una clase con `display:grid` le gana al `dialog:not([open]){display:none}` del navegador, y el «¡Ya casi!» de Smiley's salía pintado al fondo de la página |
+   | `hidden` esconde el elemento | es una regla de CSS de la especificidad más baja: pierde contra el `display` de cualquier clase propia | un botón «escondido» que seguía pintado, **y una prueba que leía `.hidden` y decía que sí**. **Igual con `<dialog>`:** una clase con `display:grid` le gana al `dialog:not([open]){display:none}` del navegador, y el «¡Ya casi!» de Smiley's salía pintado al fondo de la página. **Y en Tintero** (2 dic): «Todavía no hay apuntes» salía debajo de los apuntes; va `.vacio[hidden]{display:none}` |
    | `String.replace(a, b)` pega `b` literal | en `b`, `$$` significa **un** dólar — `$&`, `$1`, `$'` también mienten | un guión dejó `$(…)` donde decía `$$(…)` y la página tronó al cargar. **Otra vez el 23 de octubre:** el cielo de `sylcred/` metía la tabla entera como JSON con `replace` y salió vacío. Lo que se incrusta va con función: `replace(x, () => texto)` |
    | una variable llamada `yo` guarda un id | guardaba la **persona entera**, y `encodeURIComponent(yo)` no truena: manda `[object Object]` | el socket **nunca** se ató a nadie: la mesa pintaba a **todos** «sin señal» y decía «1 en línea» con cinco adentro — **vivo en producción**, lo reportó Carlos con una captura |
    | probar cada mitad ya es probar el sistema | el servidor pasaba sus 212 y la mesa las suyas, **con datos puestos a mano en las dos** | el defecto vivía justo en el papel que se pasan, y sólo salió al correr la página contra una sala de verdad |
@@ -1336,7 +1341,7 @@ matrícula y lo de la escuela con nombres. Nada de eso se copia aquí.
 
 1. **CARYMO** (dicho en §0-bis): la pizarra que corrige, luego lo del plan del 13 de noviembre (`carymo/PLAN-13NOV-TARDE.md`).
 2. **La página nueva de Urban Pest**; del cliente falta su Excel, su licencia sanitaria y los datos del dominio.
-3. **Tintero**: publicarlo (fusionar a `main`) cuando Carlos diga, y lo que pida al usarlo.
+3. **Tintero**: publicado el 2 de diciembre en `/tintero/` (crema y naranja, abre sin internet); lo que pida al usarlo.
 4. **Fadori**: las fotos de evidencia, el nombre del maestro y los roles que faltan en el documento.
 5. **Ligas Mazi**: la foto de una persona real en la tienda (privacidad), el escritorio y los botones chicos.
 6. **El Cerebro**: 4 pruebas en rojo y neuronas sin enlaces (§11).

@@ -174,7 +174,7 @@ function armarDesdeTexto(titulo, texto) {
   }
   const colores = ['rosa', 'verde', 'morado', 'naranja']; let n = 0;
   for (const g of grupos.filter(Boolean)) {
-    if (g.titulo) poner({ x: 1, w: 33, texto: g.titulo, grande: 1.2, color: 'vino', resaltado: ['amarillo', 'rosa', 'azul', 'verde'][n++ % 4] });
+    if (g.titulo) poner({ x: 1, w: 33, texto: g.titulo, grande: 1.2, color: 'cafe', resaltado: ['amarillo', 'rosa', 'azul', 'verde'][n++ % 4] });
     else if (g.lista) poner({ x: 1, w: 33, texto: g.lista.join('\n'), vineta: colores[n % 4] });
     else poner({ x: 1, w: 33, texto: g.par });
   }
@@ -519,6 +519,7 @@ async function intro() {
   I.addEventListener('pointerdown', fin); requestAnimationFrame(() => I.classList.add('anda')); setTimeout(fin, 2700);
 }
 intro();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 pintarAjustes();
 await document.fonts?.load('16px Archivo').catch(() => {});
 await prepararLetra();
