@@ -108,7 +108,7 @@ h2{font:400 23px/1.15 var(--display); margin:28px 0 12px}
 </head>
 <body class="con-nav">
 <main>
-  <header class="arriba"><a class="marca" href="./" aria-label="INKWELL, inicio"><span class="iso" aria-hidden="true"><img src="marca/pluma.png" alt=""></span><span class="pal">Inkwell</span></a></header>
+  <header class="arriba"><a class="marca" href="./" aria-label="INKWELL, inicio"><span class="iso" aria-hidden="true"><img src="marca/pluma.png" alt=""></span><span class="pal">Inkwell</span></a><a class="volver-estante" href="./#biblioteca" aria-label="Volver al Estante"><span class="ic-volver"></span>Estante</a></header>
   <h1>Libros</h1>
   <p class="lema">Sube tus libros desde el teléfono (EPUB, PDF o TXT) y léelos aquí, con tu avance guardado.</p>
   <label class="subir"><span class="ic" data-ic="plus"></span>Agregar libro<input type="file" id="archivo" accept=".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain" multiple></label>
@@ -160,6 +160,7 @@ const leer = (k, d) => { try{ const v = localStorage.getItem(k); return v == nul
 const escribir = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} };
 
 pintarMuelle($('#nav'), { raiz: './', actual: 'biblioteca' });
+document.querySelectorAll('.ic-volver').forEach((e) => { e.outerHTML = icono('chevron-left'); });
 document.querySelectorAll('.ic[data-ic]').forEach((e) => { e.outerHTML = icono(e.dataset.ic); });
 $('#cerrar').innerHTML = icono('x'); $('#botonOpciones').innerHTML = icono('settings'); $('#escuchar').innerHTML = icono('headphones');
 $('#vozPausa').innerHTML = icono('pause'); $('#vozParar').innerHTML = icono('x');

@@ -341,6 +341,13 @@ h2 a .ico{width:18px; height:18px}
 .tesela div{min-width:0}
 .tesela small{display:block; font-weight:500; color:var(--dim); font-size:12px; line-height:1.3}
 .tesela .pronto{display:inline-block; margin-top:3px; font:700 10px var(--sans); color:var(--accent-ink); border:1px solid color-mix(in srgb,var(--accent) 50%,transparent); border-radius:99px; padding:1px 7px}
+.b-agregar{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0 18px}
+.b-agregar .boton{min-height:48px; padding:0 8px; gap:6px; font-size:14px; justify-content:center; white-space:nowrap}
+.b-agregar .boton svg{width:18px; height:18px; flex:none}
+.o-quitar{display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:6px; padding:0 14px; border-radius:99px; border:1px solid color-mix(in srgb,#c0392b 40%,var(--line));
+  background:transparent; color:#b3261e; font:700 14px var(--sans); cursor:pointer}
+.o-quitar svg{width:17px; height:17px}
+.o-quitar.seguro{background:#b3261e; color:#fff; border-color:#b3261e}
 .vacio{background:var(--card); border:1px dashed var(--line); border-radius:var(--radio); padding:20px; color:var(--dim)}
 .vacio b{color:var(--ink); display:block; font-size:17px; margin-bottom:4px}
 </style>
@@ -351,7 +358,7 @@ h2 a .ico{width:18px; height:18px}
 <header class="tope">
   <a class="marca" href="#inicio" aria-label="INKWELL, inicio"><span class="iso" aria-hidden="true"><img src="marca/pluma.png" alt=""></span><span class="pal">Inkwell</span></a>
   <span class="esp"></span>
-  <a class="boton-ico" href="tiras.html" aria-label="Tiras: bajar y leer series" id="irTiras"></a>
+  <a class="boton-ico" href="#biblioteca" aria-label="Estante: tus cómics, novelas y libros" id="irTiras"></a>
   <a class="boton-ico" href="#perfil" id="irPerfil" aria-label="Tu perfil de lector"></a>
   <button class="boton-ico" type="button" id="tema" aria-label="Cambiar entre modo claro y oscuro"></button>
 </header>
@@ -368,9 +375,9 @@ h2 a .ico{width:18px; height:18px}
         <button type="submit" aria-label="Buscar" class="b-buscar"></button>
       </form>
       <div class="chips" id="filtro" role="group" aria-label="Filtrar por tipo"></div>
-      <div id="bloqueSeguir"><h2>Continuar leyendo <a href="tiras.html">Ver todo <span class="i-chev"></span></a></h2>
+      <div id="bloqueSeguir"><h2>Continuar leyendo <a href="#biblioteca">Ver todo <span class="i-chev"></span></a></h2>
       <div class="carril" id="continuar"></div></div>
-      <h2>Tus series <a href="#biblioteca">Biblioteca <span class="i-chev"></span></a></h2>
+      <h2>Tus series <a href="#biblioteca">Estante <span class="i-chev"></span></a></h2>
       <div id="filaSeries"><div class="esq-rejilla" aria-hidden="true"><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div></div></div>
       <div id="bloqueParaTi" hidden><h2>Para ti <small class="sub-h">series que aún no empiezas</small> <a href="#explorar">Más <span class="i-chev"></span></a></h2>
       <div class="carril carril-p" id="paraTi"></div></div>
@@ -396,9 +403,18 @@ h2 a .ico{width:18px; height:18px}
   </section>
 
   <section id="v-biblioteca" data-vista="biblioteca" hidden>
-    <div class="titulo-vista"><h1>Biblioteca</h1><p class="lema">Tus listas, tus calificaciones y lo que llevas leído. Se queda en este teléfono.</p></div>
+    <div class="titulo-vista"><h1>Estante</h1><p class="lema">Tus cómics, novelas y libros, en un solo lugar.</p></div>
     <div class="pad">
-      <div class="b-resumen" id="bResumen"></div>
+      <form class="buscador" action="tiras.html" method="get" role="search">
+        <span class="i-buscar"></span>
+        <input type="search" name="buscar" placeholder="Agrega un cómic o una novela" aria-label="Buscar un cómic o una novela para agregarlo" autocomplete="off">
+        <button type="submit" aria-label="Buscar" class="b-buscar"></button>
+      </form>
+      <div class="b-agregar">
+        <a class="boton suave" href="libros.html" id="bLibro"><span class="i-libro-mas"></span>Libro</a>
+        <a class="boton suave" href="tiras.html?leer=todo" id="bSeguido"><span class="i-capas"></span>Leer seguido</a>
+        <a class="boton suave" href="tiras.html" id="bSeries"><span class="i-bajar"></span>Descargas</a>
+      </div>
       <label class="bib-buscar"><span class="i-buscar"></span><input type="search" id="bTexto" placeholder="Busca por título, autor o etiqueta" aria-label="Buscar en tu biblioteca" autocomplete="off"></label>
       <div class="chips" id="bVistas" role="group" aria-label="Listas"></div>
       <div class="b-fila">
@@ -408,6 +424,7 @@ h2 a .ico{width:18px; height:18px}
       <div class="chips chicas" id="bEtiquetas" role="group" aria-label="Etiquetas"></div>
       <div id="bObras"><div class="esq-rejilla" aria-hidden="true"><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div><div><div class="esq libro"></div><div class="esq linea"></div><div class="esq linea corta"></div></div></div></div>
       <div id="bSugeridas"></div>
+      <div class="b-resumen" id="bResumen"></div>
       <div class="b-acciones">
         <button type="button" class="boton suave" id="bNuevaCol"></button>
         <button type="button" class="boton suave" id="bExportar"></button>
@@ -415,8 +432,6 @@ h2 a .ico{width:18px; height:18px}
         <input type="file" id="bArchivo" accept=".json,application/json" hidden>
       </div>
       <p class="b-respaldo" id="bRespaldo" role="status"></p>
-      <h2>Tus libros <a href="libros.html">Abrir librero <span class="i-chev"></span></a></h2>
-      <p class="lema">Sube tus EPUB, PDF o TXT y léelos con tu avance guardado. También salen arriba, en tus listas.</p>
     </div>
   </section>
 
@@ -465,6 +480,7 @@ h2 a .ico{width:18px; height:18px}
     <section class="lb-hoja" data-n="1"><div class="lb-cara frente lb-pag">
       <h2 id="oTitulo"></h2><span id="oSub" class="lb-sub"></span>
       <div class="lb-avance"><span id="oTinta"></span><a class="boton" id="oAbrir"></a></div>
+      <button type="button" class="o-quitar" id="oQuitar"></button>
       <p class="lb-h">Lo que te pareció</p>
       <div class="o-fila"><button type="button" class="o-fav" id="oFav" aria-pressed="false"></button></div>
       <div class="estrellas" id="oNota" role="radiogroup" aria-label="Tu calificación"></div>
@@ -507,10 +523,11 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<
 
 /* ── la navegación ── */
 pintarMuelle($('#nav'));
-$('#irTiras').innerHTML = icono('layers'); $('#irPerfil').innerHTML = icono('user');
+$('#irTiras').innerHTML = icono('library'); $('#irPerfil').innerHTML = icono('user');
 document.querySelectorAll('.b-buscar').forEach((e) => { e.innerHTML = icono('search'); });
 document.querySelectorAll('.i-buscar').forEach((e) => { e.outerHTML = icono('search'); });
 document.querySelectorAll('.i-chev').forEach((e) => { e.outerHTML = icono('chevron-right', 'chev'); });
+for(const [c, n] of [['.i-libro-mas', 'book-plus'], ['.i-capas', 'layers'], ['.i-bajar', 'download']]) document.querySelectorAll(c).forEach((e) => { e.outerHTML = icono(n); });
 /* cambiar de sección: la luz y la gota del muelle viajan al ícono nuevo, la sección de ahora se desarma por
    partes y la nueva se construye (muelle.js; Carlos, 11 nov). La primera vez, sin animación. */
 const { moverMarca, desarmar, construir } = await import('./muelle.js');
@@ -568,8 +585,7 @@ $('#tema').addEventListener('click', cambiarTema);
 
 /* ── accesos y tipos ── */
 $('#accesos').innerHTML = [
-  ['tiras.html', 'layers', 'Tiras', 'Webtoon y Wattpad sin internet', ''],
-  ['libros.html', 'book-open', 'Libros', 'Tus EPUB, PDF y TXT', ''],
+  ['#biblioteca', 'library', 'Estante', 'Tus cómics, novelas y libros', ''],
   ['#explorar', 'compass', 'Explorar', 'Busca por nombre o género', ''],
   ['studio/', 'pen-tool', 'Studio', 'Escribe libros y haz cómics', ''],
   ['#comunidad', 'users', 'Comunidad', 'Comenta y sigue a quien publica', 'Pronto'],
@@ -848,6 +864,7 @@ function pintarObra(){
   $('#oTitulo').textContent = o.titulo;
   $('#oSub').textContent = [TIPO_B[o.tipo], o.autor, o.total ? (o.leidos >= o.total ? 'La terminaste' : o.leidos ? `Vas en el capítulo ${o.leidos + 1}` : 'Sin empezar') : ''].filter(Boolean).join(' · ');
   $('#oTinta').innerHTML = o.total ? plumilla(o.leidos / o.total) : '';
+  pintarQuitar(false);
   $('#oAbrir').href = o.href; $('#oAbrir').innerHTML = icono('book-open') + (o.leidos && o.leidos < o.total ? 'Seguir leyendo' : 'Abrir');
   $('#oListas').innerHTML = B.LISTAS.map(([k, t]) => `<button type="button" class="chip" role="radio" data-l="${k}" aria-checked="${k === l}" aria-pressed="${k === l}">${t}</button>`).join('');
   $('#oFav').setAttribute('aria-pressed', String(!!m.fav)); $('#oFav').innerHTML = icono('heart') + (m.fav ? 'Favorita' : 'Marcar favorita');
@@ -855,6 +872,35 @@ function pintarObra(){
   $('#oEtiquetas').innerHTML = m.etiquetas.map((t) => `<button type="button" class="chip" data-quita="${esc(t)}" aria-label="Quitar la etiqueta ${esc(t)}">#${esc(t)} ${icono('x')}</button>`).join('');
   $('#oCols').innerHTML = d.colecciones.map((c) => `<label><input type="checkbox" data-c="${esc(c.id)}"${c.ids.includes(o.id) ? ' checked' : ''}>${esc(c.nombre)}</label>`).join('');
 }
+/* ── quitar una obra del Estante: dejó de gustar o ya se acabó (Carlos, 2 dic). Dos toques: «Quitar» y «¿Seguro?» ── */
+const pintarQuitar = (seguro = false) => { const b = $('#oQuitar'); b.classList.toggle('seguro', seguro); b.innerHTML = icono('trash') + (seguro ? '¿Seguro? Toca otra vez' : (obraAbierta?.tipo === 'libro' ? 'Quitar este libro' : 'Quitar esta serie')); };
+let quitarT = 0;
+async function quitarObra(o){
+  if(o.tipo === 'libro') await (await import('./libros.js')).quitar(o.id.slice(6));
+  else {
+    const d = await abrirBase(); if(!d) throw new Error('sin base');
+    const s = todas.find((x) => x.id === o.id);
+    await new Promise((ok, mal) => {
+      const t = d.transaction(['series', 'caps'], 'readwrite'), caps = t.objectStore('caps');
+      const r = caps.index('serie').getAllKeys(o.id); r.onsuccess = () => (r.result || []).forEach((k) => caps.delete(k));
+      t.objectStore('series').delete(o.id); t.oncomplete = ok; t.onerror = () => mal(t.error); t.onabort = () => mal(t.error);
+    });
+    d.close();
+    /* una sugerida que quitas no vuelve a aparecer (igual que en Tiras) */
+    if(s?.descubierta) try{ const k = 'tiras.descartadas', v = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify([...new Set([...v, s.id])].slice(-500))); }catch{}
+    todas = todas.filter((x) => x.id !== o.id);
+  }
+  if(urlsB.has(o.id)){ URL.revokeObjectURL(urlsB.get(o.id)); urlsB.delete(o.id); }
+  obras = obras.filter((x) => x.id !== o.id);
+}
+$('#oQuitar').addEventListener('click', async (e) => {
+  e.stopPropagation(); const b = e.currentTarget, o = obraAbierta; if(!o) return;
+  if(!b.classList.contains('seguro')){ pintarQuitar(true); clearTimeout(quitarT); quitarT = setTimeout(() => pintarQuitar(false), 3000); return; }
+  clearTimeout(quitarT); b.disabled = true;
+  try{ await quitarObra(o); cerrarLibro(); pintarHero(); pintarListas(); pintarStats(); }
+  catch{ b.textContent = 'No se pudo quitar'; }
+  finally{ b.disabled = false; }
+});
 const tocaObra = (cambio) => { B.cambiarObra(obraAbierta.id, cambio); pintarObra(); pintarBiblio(); };
 $('#oListas').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if(b) tocaObra({ lista: b.dataset.l }); });
 $('#oFav').addEventListener('click', () => tocaObra({ fav: !B.deObra(obraAbierta.id).fav }));

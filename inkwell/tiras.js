@@ -239,6 +239,7 @@ async function pintarSeries(){
 
 /* ── la barra de secciones de INKWELL: Tiras vive dentro de Biblioteca ── */
 pintarMuelle($('#nav'), { raiz: './', actual: 'biblioteca' });
+document.querySelectorAll('.ic-volver').forEach((e) => { e.outerHTML = icono('chevron-left'); });
 $('#cerrarLector').innerHTML = icono('x'); $('#brillo').innerHTML = icono('sun');
 /* brillo de la pantalla y tamaño de letra de las historias de texto (se recuerdan) */
 const BRILLOS = [1, .85, .7, .55];
@@ -387,7 +388,9 @@ async function abrirLector(serieId = null, desde = null){
    moverse, al salir de la app y al cerrar el lector. Si cerraste la app CON el lector abierto,
    al volver a abrirla te regresa solo; si lo cerraste tú, te regresa al abrir el lector. */
 const MARCA = 'tiras.marcador';
+let saliendo = false;   /* ya se va a otra página: lo que se guarde de aquí en adelante, cerrado */
 function guardarMarca(abierto = true){
+  if(saliendo) abierto = false;
   if($('#lector').hidden || !enLector.length) return;
   const y = $('#scroll').scrollTop, v = enLector.find(({ art }) => art.offsetTop + art.offsetHeight > y + 1);
   if(!v) return;
@@ -899,8 +902,15 @@ if(pideLeer === 'todo') abrirLector(); else if(pideLeer) accion('leer', pideLeer
 { const v = params.get('ver'), r = v && reconocer(v); if(r && r.fuente === 'webtoon') abrirVista(r); }
 /* vienen de Explorar en el inicio (tiras.html?buscar=…): se busca de una vez */
 if(params.get('buscar')){ $('#buscar').value = params.get('buscar'); $('#formAgregar').requestSubmit(); }
+/* volver solo al lector SÓLO si la página se abrió sin pedir nada más (ni buscar, ni otra serie, ni un género)
+   y el lector se quedó abierto porque el teléfono cerró la app; si saliste tú a otra parte de INKWELL, no
+   (Carlos, 2 dic: «abres otra serie o quieres leer otra cosa y se abre el cómic de antes») */
+const pideAlgo = [...params.keys()].some((k) => k !== 'servidor') || !!location.hash;
 { const m = leer(MARCA, null);
-  if(m && m.abierto && m.clave && Date.now() - (m.t || 0) < 30 * 864e5 && !location.hash.includes('series=') && !pideLeer && !pideFicha && !params.get('ver')) abrirLector(m.serie || null); }
+  if(m && m.abierto && m.clave && Date.now() - (m.t || 0) < 30 * 864e5 && !pideAlgo) abrirLector(m.serie || null); }
+/* irse a otra página de INKWELL cierra el lector para la próxima vez (al cambiar de app no: ahí no hay pagehide) */
+addEventListener('pagehide', () => { saliendo = true; clearTimeout(marcaT); guardarMarca(false); });
+addEventListener('pageshow', (e) => { if(e.persisted) saliendo = false; });
 /* abrieron un link compartido (#series=…): se agregan todas de un jalón */
 { const cod = leerCodigo(location.hash);
   if(cod && cod.length && confirm(`Te compartieron ${cod.length} serie${cod.length > 1 ? 's' : ''}. ¿Agregarlas y empezar a bajarlas?`)){ history.replaceState(null, '', location.pathname + location.search); await importar(cod); }

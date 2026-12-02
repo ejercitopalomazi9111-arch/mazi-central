@@ -175,15 +175,31 @@ for (const [ancho, alto, nombre] of [[390, 844, 'teléfono'], [1280, 800, 'compu
   ok(await pg.evaluate(() => document.querySelector('#sello').hidden), 'el sello se va solo');
   /* cerrar la app CON el lector abierto: al abrirla otra vez te regresa sola */
   await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('tiras.marcador')); m.abierto = true; localStorage.setItem('tiras.marcador', JSON.stringify(m)); });
-  await pg.reload({ waitUntil: 'domcontentloaded' });
-  await pg.waitForFunction(() => !document.querySelector('#lector').hidden && !document.querySelector('#sello').hidden, null, { timeout: 20000 }).catch(() => {});
-  ok(await pg.evaluate(() => !document.querySelector('#lector').hidden && !document.querySelector('#sello').hidden), 'si cerraste la app leyendo, al abrirla te regresa al marcador');
+  /* el teléfono mata la app en segundo plano sin avisar (no hay pagehide): se imita abriéndola en otra pestaña con la de antes viva */
+  const pgK = await ctx.newPage();
+  await pgK.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await pgK.waitForFunction(() => !document.querySelector('#lector').hidden && !document.querySelector('#sello').hidden, null, { timeout: 20000 }).catch(() => {});
+  ok(await pgK.evaluate(() => !document.querySelector('#lector').hidden && !document.querySelector('#sello').hidden), 'si cerraste la app leyendo, al abrirla te regresa al marcador');
+  await pgK.evaluate(() => window.__tiras.cerrarBase()); await pgK.close();
   await pg.waitForTimeout(400);
   await cerrarLector(pg);
   await pg.waitForFunction(() => !window.__tiras.ocupado, null, { timeout: 30000 });
   await pg.waitForTimeout(200);
   ok(new RegExp(`${leidos} de 12 leídos`).test(await card()), 'al cerrar, la tarjeta cuenta lo leído');
   ok(/5 listos/.test(await card()), 'y vuelve a dejar 5 listos de los que siguen — ' + (await card()).replace(/\s+/g, ' '));
+  /* abrir otra cosa NO te regresa al cómic de antes (Carlos, 2 dic: «abres otra serie, otro género… y se abre el de antes») */
+  await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('tiras.marcador')); m.abierto = true; localStorage.setItem('tiras.marcador', JSON.stringify(m)); });
+  await pg.goto(BASE + '&buscar=' + encodeURIComponent('Romance'), { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(() => document.querySelector('#lector').hidden), 'buscar un género no te abre el cómic de antes');
+  await pg.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await pg.waitForFunction(() => !document.querySelector('#lector').hidden, null, { timeout: 20000 }).catch(() => {});
+  ok(await pg.evaluate(() => !document.querySelector('#lector').hidden), 'abrir Tiras sin pedir nada sí te regresa a donde ibas');
+  await pg.waitForTimeout(500);
+  await pg.goto(BASE.replace(/tiras\.html.*$/, 'index.html#biblioteca'), { waitUntil: 'domcontentloaded' });
+  ok(await pg.evaluate(() => JSON.parse(localStorage.getItem('tiras.marcador')).abierto === false), 'irte a otra parte de INKWELL con el lector abierto lo deja cerrado');
+  await pg.goto(BASE, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(() => document.querySelector('#lector').hidden), 'y al volver a Tiras no se te abre solo el cómic de antes');
+  await pg.waitForFunction(() => !window.__tiras.ocupado, null, { timeout: 30000 });
   // y si se sigue leyendo, va preparando más: el maratón no se acaba en los 5
   await pg.click('#leerTodo');
   await pg.waitForFunction(() => document.querySelectorAll('#scroll .cap').length >= 1);

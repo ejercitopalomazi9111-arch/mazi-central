@@ -129,6 +129,32 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   ok(/no es una lista de INKWELL/.test(aviso), 'un archivo que no es de INKWELL se rechaza con su porqué');
   /* el historial cuenta cada capítulo una vez */
   ok(await pg.evaluate(() => { const B = window.__biblio.B; localStorage.removeItem('inkwell.historial'); B.apuntar('x', 1); B.apuntar('x', 1); B.apuntar('x', 2); return B.historial().length === 2; }), 'un capítulo se apunta una sola vez en tu historial');
+  /* el Estante es el lugar único: desde aquí se agrega, se lee seguido y se quita (Carlos, 2 dic) */
+  ok(await pg.evaluate(() => { const v = document.querySelector('#v-biblioteca'); return /Estante/.test(v.querySelector('h1').textContent) && !!v.querySelector('form[action="tiras.html"] input[name="buscar"]') && !!v.querySelector('a[href="libros.html"]') && !!v.querySelector('a[href="tiras.html?leer=todo"]'); }), 'el Estante trae buscar series, agregar libro y leer seguido');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#accesos .tesela')].every((a) => !/tiras\.html|libros\.html/.test(a.getAttribute('href')))), 'el inicio ya no manda a Tiras y Libros por separado');
+  const quitar = async (id) => {
+    await pg.evaluate(() => scrollTo(0, 0));
+    await pg.click(`#bObras .poster[data-id="${id}"]`); await pg.waitForSelector('#dlgObra:not([hidden])'); await pg.waitForTimeout(500);
+    await pg.evaluate(() => window.__libro.pasar(1)); await pg.waitForTimeout(800);
+    await pg.click('#oQuitar'); const seguro = await pg.textContent('#oQuitar'); if (process.env.CAPTURA) await pg.screenshot({ path: `${process.env.CAPTURA}/biblio-quitar-${w}.png` });
+    await pg.click('#oQuitar'); await pg.waitForSelector('#dlgObra[hidden]', { state: 'attached', timeout: 5000 }).catch(() => {});
+    await pg.waitForTimeout(400); return seguro;
+  };
+  await pg.evaluate(async () => { const d = await new Promise((ok) => { const q = indexedDB.open('inkwell-tiras', 1); q.onsuccess = () => ok(q.result); });
+    const t = d.transaction('caps', 'readwrite'); t.objectStore('caps').put({ clave: 'webtoon:2|1', serie: 'webtoon:2', n: 1 }); t.objectStore('caps').put({ clave: 'webtoon:1|1', serie: 'webtoon:1', n: 1 });
+    await new Promise((ok) => { t.oncomplete = ok; }); d.close(); });
+  const antesQ = (await pg.$$('#bObras .poster')).length;
+  const seguro = await quitar('webtoon:2');
+  ok(/Seguro/.test(seguro), 'al primer toque pregunta «¿Seguro?» (no se quita por accidente)');
+  const enBase = await pg.evaluate(async () => { const d = await new Promise((ok) => { const q = indexedDB.open('inkwell-tiras', 1); q.onsuccess = () => ok(q.result); });
+    const g = (st, fn) => new Promise((ok) => { const r = fn(d.transaction(st).objectStore(st)); r.onsuccess = () => ok(r.result); });
+    const r = { serie: await g('series', (x) => x.get('webtoon:2')), caps: await g('caps', (x) => x.getAllKeys()) }; d.close(); return r; });
+  ok(!enBase.serie && !enBase.caps.includes('webtoon:2|1') && enBase.caps.includes('webtoon:1|1'), 'al segundo, la serie y lo bajado de ella se van del teléfono (y lo de las otras se queda) · ' + JSON.stringify(enBase.caps));
+  ok((await pg.$$('#bObras .poster')).length === antesQ - 1 && !(await pg.$('#bObras .poster[data-id="webtoon:2"]')), 'y desaparece del Estante');
+  await quitar('libro:l1');
+  ok(await pg.evaluate(async () => !(await (await import('./libros.js')).uno('l1'))) && !(await pg.$('#bObras .poster[data-id="libro:l1"]')), 'un libro también se quita igual de fácil');
+  await pg.reload(); await pg.waitForSelector('#bObras .poster');
+  ok(!(await pg.$('#bObras .poster[data-id="webtoon:2"]')) && !(await pg.$('#bObras .poster[data-id="libro:l1"]')), 'y no regresan al volver a abrir la app');
   ok(!(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), 'la biblioteca no se sale de lado');
   if (process.env.CAPTURA) { await pg.evaluate(() => scrollTo(0, 0)); await pg.screenshot({ path: `${process.env.CAPTURA}/biblio-${w}.png`, fullPage: true }); }
   ok(!errores.length, 'sin errores en la consola' + (errores.length ? ' — ' + errores.join(' | ') : ''));
