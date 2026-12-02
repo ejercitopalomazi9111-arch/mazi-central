@@ -26,6 +26,29 @@ const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /* ── colores ───────────────────────────────────────────────────────────────────────────────────────── */
 export const TINTAS = { negro: [35, 35, 45], azul: [40, 90, 200], rojo: [200, 40, 50], verde: [30, 130, 70], vino: [125, 25, 55], rosa: [225, 80, 150], cafe: [150, 85, 30], morado: [110, 60, 190] };
 export const MARCAS = { rosa: [255, 70, 160], amarillo: [245, 230, 0], naranja: [255, 150, 30], verde: [60, 200, 70], azul: [40, 150, 255], morado: [150, 80, 230], turquesa: [0, 200, 200], rojo: [230, 50, 60] };
+/* Las plumas: el tipo cambia cómo se ve la tinta; el grosor es el de la punta, en milímetros de verdad. */
+export const PLUMAS = {
+  bolita: { nombre: 'Bolígrafo', aa: 1.0 },    // de bolita: la tinta se raspa, el trazo trae granito y a veces se salta
+  gel:    { nombre: 'Gel', aa: .9 },           // pareja y brillante, orilla limpia
+  fuente: { nombre: 'Fuente', aa: 1.5 },       // pluma fuente: la tinta se encharca en la orilla y se corre tantito
+  fino:   { nombre: 'Fino', aa: .8 },          // punto fino (micropunta): línea exacta
+  plumon: { nombre: 'Plumón', aa: 1.1 },       // plumón: grueso, plano, un poco transparente
+  lapiz:  { nombre: 'Lápiz', aa: 1.2 },        // grafito gris, con el grano del papel
+};
+/** El color que deja cada tipo de pluma con la tinta elegida. */
+const BOLITA = { '40,90,200': [42, 55, 128], '35,35,45': [32, 32, 40], '200,40,50': [178, 42, 52], '30,130,70': [32, 108, 62] };
+export function tono(col, tipo) {
+  if (tipo === 'lapiz') return [78, 78, 86];
+  if (tipo === 'bolita' && BOLITA[String(col)]) return BOLITA[String(col)];   // la tinta de bolita es más apagada (la azul, casi marino)
+  if (tipo === 'bolita') return col.map((v) => Math.round(v + (235 - v) * .08));
+  if (tipo === 'fuente') return col.map((v) => Math.round(v * .86));
+  return col;
+}
+/* La línea que deja de verdad cada pluma (mm de punta × cuánto marca): una de bolita de 0.7 no hace una raya de
+   0.7 mm. Se compara contra la pluma con la que se escribió la hoja del perfil (la de Sandra: punto fino). */
+const MARCA = { fino: .75, bolita: .6, gel: .8, fuente: .75, plumon: .95, lapiz: .85 };
+export const linea = (p) => (p?.mm ?? .4) * (MARCA[p?.tipo] ?? .8);
+export const GROSORES = [0.3, 0.5, 0.7, 1.0, 1.6, 2.5];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const colorDe = (n, def) => MARCAS[n] || TINTAS[n] || def;
 
@@ -55,7 +78,18 @@ export async function cargarLetra(perfil) {
   }
   const caps = [...'HEILT'].flatMap((c) => (G.get(c) || []).map((v) => v.base - 1));
   const cap = caps.length ? caps.reduce((s, x) => s + x, 0) / caps.length : (P.xh || 17) * 1.65;
-  return { nombre: P.name || 'Mi letra', G, cap, xh: P.xh || cap * .6, propia: true };
+  // el grosor natural de su trazo (px del glifo): 2·área/perímetro, la mediana de sus letras
+  const gs = [];
+  for (const ch of 'aeonmrsuclidtbhp') for (const v of G.get(ch) || []) {
+    let area = 0, borde = 0; const A = v.a, w = v.w;
+    for (let y = 1; y < v.h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (A[i] > 110) { area++; if (A[i - 1] <= 110 || A[i + 1] <= 110 || A[i - w] <= 110 || A[i + w] <= 110) borde++; } }
+    if (borde > 4) gs.push(2 * area / borde);
+  }
+  gs.sort((a, b) => a - b);
+  const trazo = gs.length ? gs[gs.length >> 1] : cap * .1;
+  return { nombre: P.name || 'Mi letra', G, cap, xh: P.xh || cap * .6, trazo, plumas: P.plumas || null, tipoPluma: P.tipoPluma || null,
+    plumaHoja: P.plumaHoja || { tipo: 'gel', mm: .5 }, alto: P.alto || .8, renglon: P.renglon || 2,
+    espaciado: P.espaciado || .13, palabra: P.palabra || .8, propia: true };
 }
 
 /** Una letra de muestra hecha con una fuente del sistema (para probar la app antes de cargar la propia). */
@@ -76,12 +110,54 @@ export async function letraDeMuestra(fuente = '"Segoe Print","Bradley Hand","Com
   const L = await cargarLetra({ profile: { name: 'Letra de muestra', xh: 17, glyphs } }); L.propia = false; return L;
 }
 
+/* ── el campo de distancia de cada letra ──────────────────────────────────────────────────────────────
+   Con él la letra se agranda sin escalones y se le pone cualquier grosor de pluma: positivo adentro de la tinta,
+   negativo afuera, en pixeles del glifo. Se calcula una vez por glifo (transformada de distancia exacta). */
+function edt1(f, n, d, v, z) {
+  let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s2 = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s2 <= z[k]) { k--; s2 = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+    k++; v[k] = q; z[k] = s2; z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+}
+function edt(es, W, H) {             // distancia al pixel «es» más cercano, para cada pixel
+  const INF = 1e12, D = new Float64Array(W * H), n = Math.max(W, H), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  for (let x = 0; x < W; x++) { for (let y = 0; y < H; y++) f[y] = es[y * W + x] ? 0 : INF; edt1(f, H, d, v, z); for (let y = 0; y < H; y++) D[y * W + x] = d[y]; }
+  for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) f[x] = D[y * W + x]; edt1(f, W, d, v, z); for (let x = 0; x < W; x++) D[y * W + x] = Math.sqrt(d[x]); }
+  return D;
+}
+const PAD = 12;
+function campoDe(v) {
+  if (v.sdf) return v.sdf;
+  const W = v.w + 2 * PAD, H = v.h + 2 * PAD, adentro = new Uint8Array(W * H), afuera = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const gx = x - PAD, gy = y - PAD, a = gx >= 0 && gy >= 0 && gx < v.w && gy < v.h ? v.a[gy * v.w + gx] : 0;
+    if (a > 100) adentro[y * W + x] = 1; else afuera[y * W + x] = 1;
+  }
+  const din = edt(afuera, W, H), dout = edt(adentro, W, H), S = new Float32Array(W * H);
+  for (let i = 0; i < S.length; i++) S[i] = adentro[i] ? din[i] - .5 : .5 - dout[i];
+  return (v.sdf = { S, W, H });
+}
+
 /* ── la mano que escribe ──────────────────────────────────────────────────────────────────────────── */
 export class Mano {
   /** cap: alto de la mayúscula en pixeles. imp: 0–1, qué tan humana (tamaño, altura, inclinación, espacios). */
-  constructor(letra, cap, { imp = 0, afilar = false } = {}) {
+  /** pluma: { tipo, mm } y pxmm (pixeles por milímetro de la hoja): con eso el trazo sale del grosor de esa pluma.
+      inclina: más inclinada (prisa). */
+  constructor(letra, cap, { imp = 0, afilar = false, pluma = null, pxmm = 0, inclina = 0 } = {}) {
+    this.pluma = pluma ? pluma : null; this.pxmm = pxmm; this.inclina = inclina;
+    // una pluma más gruesa que la de su hoja: primero la letra crece (como cuando uno escribe con plumón) y luego el
+    // trazo engorda lo que falta, sin pasar de un trazo/alto que tape los huecos de la letra
+    this.f = this.pluma && this.pluma.mm != null ? linea(this.pluma) / linea(letra.plumaHoja) : 1;
+    const r0 = letra.trazo / letra.cap, rmax = Math.max(.2, r0 * 1.6);
+    const sf = this.f > 1 ? Math.max(1, this.f * r0 / rmax) : 1;      // sólo crece si el trazo ya taparía la letra
+    this.trazoBase = letra.trazo * cap / letra.cap;          // el trazo de su hoja a este tamaño
+    cap *= sf;
     this.L = letra; this.cap = cap; this.s = cap / letra.cap; this.imp = imp; this.afilar = afilar;
-    this.gap = .13 * cap; this.espacio = .8 * cap; this.veces = 0;
+    this.gap = (letra.espaciado || .13) * cap; this.espacio = (letra.palabra || .8) * cap; this.veces = 0;
     this.cache = letra._cache || (letra._cache = new Map());   // las letras ya deformadas se guardan con la letra (cada hoja las reusa)
   }
   _vs(ch) {
@@ -101,13 +177,16 @@ export class Mano {
   _hueco(txt, i) { return this.gap * (this.imp ? 1 + unid(hash(`g|${txt}|${i}`)) * .45 * this.imp : 1); }
   medir(txt) { let x = 0; for (let i = 0; i < txt.length; i++) x += this._ancho(txt[i]) + (txt[i] === ' ' ? 0 : this._hueco(txt, i)); return x; }
 
-  /** La letra ya deformada (como sale otra vez de la mano), agrandada a su tamaño y pintada del color. */
-  _glifo(v, esc, nDef, fuerza, color) {
-    const s = this.s * esc, key = `${v.id}|${nDef}|${s.toFixed(3)}|${color}|${this.afilar}`;
+  /** La letra ya deformada (como sale otra vez de la mano), agrandada a su tamaño y pintada del color.
+      Con pluma: se dibuja desde su campo de distancia, del grosor de la punta y con la tinta de esa pluma. */
+  _glifo(v, esc, nDef, fuerza, color, gros = 1) {
+    const s = this.s * esc, P = this.pluma;
+    const key = `${v.id}|${nDef}|${s.toFixed(3)}|${color}|${this.afilar}|${P ? P.tipo + '|' + this.f.toFixed(3) + '|' + this.trazoBase.toFixed(3) + '|' + gros.toFixed(2) : ''}|${this.inclina}`;
     if (this.cache.has(key)) return this.cache.get(key);
-    const r = azar(hash(key)), m = Math.max(2, Math.round(Math.max(v.w, v.h) * .12));
+    const r = azar(hash(key)), extra = P ? Math.ceil(Math.max(0, (this.trazoBase * esc * this.f * gros) / s - this.L.trazo) / 2) + 2 : 0;
+    const m = Math.max(2, Math.round(Math.max(v.w, v.h) * .12)) + Math.min(extra, PAD - 1);
     const W0 = v.w + 2 * m, H0 = v.h + 2 * m, W = Math.ceil(W0 * s), H = Math.ceil(H0 * s);
-    const ang = r.u(-3.5, 3.5) * fuerza * Math.PI / 180, sx = 1 + r.u(-.08, .08) * fuerza, sy = 1 + r.u(-.07, .07) * fuerza, sh = r.u(-.08, .08) * fuerza;
+    const ang = r.u(-3.5, 3.5) * fuerza * Math.PI / 180, sx = 1 + r.u(-.08, .08) * fuerza, sy = 1 + r.u(-.07, .07) * fuerza, sh = r.u(-.08, .08) * fuerza + this.inclina;
     const amp = .07 * Math.min(v.w, v.h) * fuerza, n = 4;
     const gx = Array.from({ length: (n + 1) * (n + 1) }, () => r.u(-1, 1) * amp), gy = Array.from({ length: (n + 1) * (n + 1) }, () => r.u(-1, 1) * amp);
     const campo = (g, u, w) => { const x = Math.min(n - 1e-6, Math.max(0, u * n)), y = Math.min(n - 1e-6, Math.max(0, w * n)), i = x | 0, j = y | 0, fx = x - i, fy = y - j;
@@ -120,14 +199,44 @@ export class Mano {
       const p = (a, b) => (a < 0 || b < 0 || a >= v.w || b >= v.h ? 0 : A[b * v.w + a]);
       return p(i, j) * (1 - fx) * (1 - fy) + p(i + 1, j) * fx * (1 - fy) + p(i, j + 1) * (1 - fx) * fy + p(i + 1, j + 1) * fx * fy;
     };
+    let tinta = null;
+    if (P) {
+      const F = campoDe(v), S = F.S, FW = F.W, FH = F.H, info = PLUMAS[P.tipo] || PLUMAS.gel, aa = info.aa;
+      const natural = this.L.trazo * s, meta = this.trazoBase * esc * this.f * gros;
+      const off = Math.max(-(natural / 2 - .45), (meta - natural) / 2), medio = Math.max(.6, meta / 2);
+      const dist2 = (u, w) => {                     // campo de distancia en (u, w) del glifo, bilineal
+        u += PAD - m; w += PAD - m; if (u < 0 || w < 0 || u >= FW - 1 || w >= FH - 1) return -PAD;
+        const i = u | 0, j = w | 0, fx = u - i, fy = w - j, k = j * FW + i;
+        return S[k] * (1 - fx) * (1 - fy) + S[k + 1] * fx * (1 - fy) + S[k + FW] * (1 - fx) * fy + S[k + FW + 1] * fx * fy;
+      };
+      const sem = hash(key), gr = azar(sem), q = 6, gruesa = Array.from({ length: (q + 1) * (q + 1) }, () => gr.f());
+      const lento = (X, Y) => { const a = Math.min(q - 1e-6, X / W * q), b = Math.min(q - 1e-6, Y / H * q), i = a | 0, j = b | 0, fx = a - i, fy = b - j;
+        return gruesa[j * (q + 1) + i] * (1 - fx) * (1 - fy) + gruesa[j * (q + 1) + i + 1] * fx * (1 - fy) + gruesa[(j + 1) * (q + 1) + i] * (1 - fx) * fy + gruesa[(j + 1) * (q + 1) + i + 1] * fx * fy; };
+      const fino = (X, Y) => (hash(`${X},${Y},${sem}`) % 1000) / 1000;
+      tinta = (u, w, X, Y) => {
+        const dd = dist2(u, w) * s + off;            // distancia (en pixeles de la hoja) a la orilla del trazo de esta pluma
+        let a = Math.min(1, Math.max(0, dd / aa + .5));
+        if (a <= 0) return 0;
+        switch (P.tipo) {
+          case 'bolita': { const l = lento(X, Y); a *= .8 + .2 * l - .14 * fino(X, Y); if (l < .14) a *= .55; break; }
+          case 'gel': a *= .97 + .03 * fino(X, Y); break;
+          case 'fuente': { const orilla = 1 - Math.min(1, Math.max(0, dd / medio)); a *= (.82 + .1 * lento(X, Y)) * (1 + .3 * orilla); break; }
+          case 'plumon': a = Math.pow(a, .7) * (.86 + .1 * lento(X, Y)); break;
+          case 'lapiz': a *= .4 + .42 * lento(X, Y) * (.55 + .45 * fino(X, Y)); break;
+          default: break;
+        }
+        return Math.min(1, a) * 255;
+      };
+    }
     const afila = this.afilar && s > 1.6;
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
       const px = X / s - cx, py = Y / s - cy;
       let u = (co * px + si * py) / sx + sh * py, w = (-si * px + co * py) / sy;
       u += cx + campo(gx, X / W, Y / H); w += cy + campo(gy, X / W, Y / H);
-      let a = muestra(u, w);
-      if (afila) a = 255 / (1 + Math.exp(-(a - 118) / 16));
-      if (a > 3) { const k = (Y * W + X) * 4; d[k] = color[0]; d[k + 1] = color[1]; d[k + 2] = color[2]; d[k + 3] = Math.min(255, a * 1.1); }
+      let a;
+      if (tinta) a = tinta(u, w, X, Y);
+      else { a = muestra(u, w); if (afila) a = 255 / (1 + Math.exp(-(a - 118) / 16)); a = Math.min(255, a * 1.1); }
+      if (a > 3) { const k = (Y * W + X) * 4; d[k] = color[0]; d[k + 1] = color[1]; d[k + 2] = color[2]; d[k + 3] = a; }
     }
     x.putImageData(img, 0, 0);
     const out = { c, m: m * s, base: (v.base + m) * s, w: W };
@@ -136,7 +245,7 @@ export class Mano {
   }
 
   /** Escribe `txt` con la línea base en `base`. Devuelve el ancho. */
-  escribir(ctx, x, base, txt, color = TINTAS.azul, lugar = null) {
+  escribir(ctx, x, base, txt, color = TINTAS.azul, lugar = null, gros = 1) {
     lugar = lugar ?? String(++this.veces);
     const incl = this.imp ? unid(hash('i' + lugar + txt)) * .025 * this.imp : 0;
     let cx = 0;
@@ -148,7 +257,7 @@ export class Mano {
         const sem = `${lugar}|${txt}|${i}`, v = r.vs[hash(sem) % r.vs.length], n = hash('d' + sem);
         const fuerza = (n % 3 === 0 ? 1 : .45) * (1 + .6 * this.imp);
         let esc = r.esc; if (this.imp) esc *= 1 + unid(hash('t' + sem)) * .07 * this.imp;
-        const g = this._glifo(v, esc, n % 8, fuerza, color);
+        const g = this._glifo(v, esc, n % 8, fuerza, color, gros);
         const brinco = (unid(hash('b' + sem), 100) * .5) * (.08 + .10 * this.imp) * this.cap + incl * cx;
         const tinta = (v.w - 3) * this.s * esc;
         ctx.drawImage(g.c, x + cx + (fijo - tinta) / 2 - g.m, base - g.base + brinco);
@@ -519,34 +628,80 @@ export function geometria(cfg) {
 const MESES = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
 const GRIS_FORMATO = [190, 180, 225], GRIS_CUADRO = [205, 200, 235];
 
-/** Parte un texto en renglones que caben en `ancho` px (respeta los saltos de línea). */
-function partir(mano, texto, ancho) {
+/** Las marcas dentro del texto: **negritas** y ==marcatextos==. Devuelve palabras con su estilo. */
+export function palabras(par) {
+  // se parte sólo por espacios: una marca pegada a un signo («corazón==.») no deja el signo suelto
+  const out = []; let neg = false, res = false;
+  for (const crudo of String(par).split(/ +/)) {
+    if (!crudo) continue;
+    let k = 0, ini = null;
+    for (const pz of crudo.split(/(\*\*|==)/)) {
+      if (pz === '**') neg = !neg; else if (pz === '==') res = !res;
+      else if (pz && ini === null) ini = { neg, res };
+      k++;
+    }
+    const t = crudo.replace(/\*\*|==/g, '');
+    if (t) out.push({ t: t + ' ', neg: ini?.neg ?? neg, res: ini?.res ?? res });
+  }
+  return out;
+}
+export const sinMarcas = (t) => String(t || '').replace(/\*\*|==/g, '');
+/** Parte un texto en renglones que caben en `ancho` px (respeta los saltos de línea; el primer renglón de cada
+    párrafo puede ir con sangría). */
+function partir(mano, texto, ancho, sangria = 0) {
   const out = [];
   for (const par of String(texto).split('\n')) {
     let actual = [], w = 0, primero = true;
-    for (const pal of par.split(/ +/).filter(Boolean)) {
-      const pw = mano.medir(pal + ' ');
-      if (actual.length && w + pw > ancho) { out.push({ palabras: actual, primero }); actual = []; w = 0; primero = false; }
-      actual.push(pal + ' '); w += pw;
+    for (const pal of palabras(par)) {
+      const pw = mano.medir(pal.t), lim = ancho - (primero ? sangria : 0);
+      if (actual.length && w + pw > lim) { out.push({ palabras: actual, primero }); actual = []; w = 0; primero = false; }
+      actual.push(pal); w += pw;
     }
     out.push({ palabras: actual, primero });
   }
   return out;
 }
 
+/* ── el estilo del apunte: cómo van títulos, subtítulos, párrafos y listas (cada bloque puede cambiarlo) ── */
+export const ESTILO = {
+  // de fábrica, como en los apuntes de verdad: título en rojo, subtítulo con pluma de gel más grande y su raya abajo
+  titulo: { color: 'rojo', grande: 1.6, pluma: '', adorno: 'ninguno', centrado: true },
+  sub: { color: 'negro', grande: 1.3, pluma: 'gel', adorno: 'linea', centrado: false },
+  parrafo: { sangria: 0, inicial: 'normal' },
+  lista: { marca: 'punto', color: 'verde' },
+};
+function efectivo(b, est) {
+  if (!b.rol) return b;
+  const e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }, o = { ...b };
+  if (b.rol === 'titulo' || b.rol === 'sub') {
+    o.color ??= e.color; o.grande ??= e.grande; o.centrado ??= e.centrado; o.plumaTipo ??= e.pluma;
+    const ad = b.adorno ?? e.adorno, ca = e.colorAdorno || (b.rol === 'titulo' ? 'amarillo' : 'azul');
+    if (ad === 'linea') o.subrayaLinea ??= o.color; else if (ad === 'subraya') o.subraya ??= ca; else if (ad === 'resalta') o.resaltado ??= ca; else if (ad === 'caja') o.caja ??= o.color; else if (ad === 'sombra') o.sombra ??= ca;
+    else if (ad === 'doble') { o.subraya ??= ca; o.doble = true; }
+    if (b.rol === 'sub' && o.plumaTipo === 'gel') o.plumaMm ??= .5;
+  } else if (b.rol === 'parrafo') { o.sangria ??= e.sangria; o.inicial ??= e.inicial; }
+  else if (b.rol === 'lista') { o.vineta ??= e.color; o.marca ??= e.marca; }
+  return o;
+}
+
 /** Cuánto ocupa un bloque de texto, en cuadros (para acomodar, tocar y arrastrar). */
-export function cajaBloque(letra, b) {
+export function cajaBloque(letra, b, est = null, pen = null) {
+  b = efectivo(b, est);
   const C = 40, mult = b.grande || 1;
   if (b.mate) { const l = String(b.texto).split('\n'); const paso = Math.max(1, Math.round((b.inter || (b.texto.includes('\\frac') ? 3 : 2)) * mult)); return { w: b.w || 10, h: paso * l.length + .4 }; }
-  const m = new Mano(letra, .8 * C * mult), ancho = Math.round(b.w || 10) * C, sangria = b.vineta ? C * .75 : 0;
-  const ren = partir(m, b.texto || ' ', ancho - sangria - C * .2), paso = Math.max(1, Math.round((b.inter || 2) * mult));
+  const p2 = (b.plumaTipo || b.plumaMm != null) && pen ? { tipo: b.plumaTipo || pen.tipo, mm: b.plumaMm ?? (b.plumaTipo === 'plumon' ? 1.0 : pen.mm) } : pen;
+  const m = new Mano(letra, (letra.alto || .8) * C * mult, { pluma: p2 }), ancho = Math.round(b.w || 10) * C, sangria = b.vineta ? C * .75 : 0;
+  const ren = partir(m, b.texto || ' ', ancho - sangria - C * .2, (b.sangria || 0) * C), paso = Math.max(1, Math.round((b.inter || letra.renglon || 2) * mult), Math.ceil(m.cap * 1.3 / C));
   return { w: Math.round(b.w || 10), h: paso * ren.length + .4, renglones: ren.length };
 }
 
 /** Dibuja una hoja completa sobre `ctx` (del tamaño de geometria(cfg)). */
 export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
   const g = geometria(cfg), { C, K, x0, y0, W, H } = g, imp = cfg.imperfeccion ?? 1;
-  const TINTA = TINTAS[cfg.tinta] || TINTAS.azul, manoDe = (mult = 1) => new Mano(letra, .8 * C * mult, { imp, afilar: cfg.afilar ?? C > 40 });
+  const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
+  const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0));
+  const ALTO = letra.alto || .8, REN = letra.renglon || 2;
+  const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
   ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   if (cfg.cuadricula !== false) {
     ctx.strokeStyle = rgb(GRIS_CUADRO); ctx.lineWidth = Math.max(1, Math.round(K)); const o = ctx.lineWidth % 2 ? .5 : 0;
@@ -586,9 +741,10 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
     }
   }
   // bloques de texto
-  for (const b of pagina.bloques || []) {
-    const mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
+  for (const b0 of pagina.bloques || []) {
+    const b = efectivo(b0, cfg.estilo), mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
     const bx = x0 + Math.round(b.x) * C, by = y0 + Math.round(b.y) * C, ancho = Math.round(b.w || 10) * C;
+    const pen = (b.plumaTipo || b.plumaMm != null) && PEN ? { tipo: b.plumaTipo || PEN.tipo, mm: b.plumaMm ?? (b.plumaTipo === 'plumon' ? 1.0 : PEN.mm) } : PEN;
     if (b.mate) {
       const m = manoDe(mult), paso = Math.max(1, Math.round((b.inter || (b.texto.includes('\\frac') ? 3 : 2)) * mult)) * C;
       const lineas = b.texto.split('\n'); let mx = 0;
@@ -596,21 +752,64 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
       if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + Math.max(mx, ancho) + C * .3, by + paso * lineas.length + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
       continue;
     }
-    const m = manoDe(mult), sangria = b.vineta ? C * .75 : 0, ren = partir(m, b.texto, ancho - sangria - C * .2);
-    const paso = Math.max(1, Math.round((b.inter || 2) * mult)) * C, fin = by + paso * ren.length;
+    const m = manoDe(mult, pen), sangria = b.vineta ? C * .75 : 0, sangria1 = (b.sangria || 0) * C;
+    const ren = partir(m, b.texto, ancho - sangria - C * .2, sangria1);
+    const paso = Math.max(1, Math.round((b.inter || REN) * mult), Math.ceil(m.cap * 1.3 / C)) * C, fin = by + paso * ren.length;   // si la letra creció, el renglón también
     if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + ancho + C * .1, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    let nLista = b.num || 1, primeraLetra = true;
     ren.forEach((rn, k) => {
-      const linea = by + paso * (k + 1) - C * .18, anchoRen = rn.palabras.reduce((s, w) => s + m.medir(w), 0);
-      let x = bx + sangria + (b.centrado ? Math.max(0, (ancho - sangria - anchoRen) / 2) : 0);
+      primeraLetra = rn.primero;
+      const r = azar(sem * 3 + k), linea = by + paso * (k + 1) - C * .18;
+      // a veces la gente escribe un renglón más chico (se le acaba el espacio) o más grande
+      let f = 1;
+      if (H_.tamano && !b.rol?.match(/titulo|sub/)) f = r.si(.07) ? .86 : r.si(.06) ? 1.1 : 1 + r.u(-.04, .04);
+      const mr = f === 1 ? m : manoDe(mult * f, pen);
+      const anchoRen = rn.palabras.reduce((s2, w) => s2 + mr.medir(w.t), 0), libre = ancho - sangria - (rn.primero ? sangria1 : 0);
+      let x = bx + sangria + (rn.primero ? sangria1 : 0) + (b.centrado ? Math.max(0, (libre - anchoRen) / 2) : 0);
       if (b.resaltado) resaltar(ctx, x - 6 * K, linea - .8 * C * mult - 6 * K, x + anchoRen + 6 * K, linea + 8 * K, MARCAS[b.resaltado] || MARCAS.amarillo, sem + k, K, C);
-      if (b.subraya && k === ren.length - 1) onda(ctx, bx + sangria, x + anchoRen + C * .2, linea + C * .3, MARCAS[b.subraya] || MARCAS.azul, C * .12, 4 * K, sem + 99, C, K);
-      if (b.vineta && rn.primero && rn.palabras.length) punto(ctx, bx + C * .3, linea - .8 * C * .4, C * .15, MARCAS[b.vineta] || MARCAS.verde, sem + 7 * k, C);
-      const r = azar(sem * 3 + k); let alto = null;
+      if (b.subrayaLinea) {
+        const lw = Math.max(1.2, mr.trazoBase * mr.f * 1.05);
+        trazo(ctx, [[x - C * .1, linea + C * .2], [x + anchoRen + C * .05, linea + C * .2 + r.u(-1, 1) * K]], colorDe(b.subrayaLinea, TINTA), lw, sem + 31 * k, { C, regla: false });
+      }
+      if (b.subraya && k === ren.length - 1) {
+        onda(ctx, bx + sangria, x + anchoRen + C * .2, linea + C * .3, MARCAS[b.subraya] || MARCAS.azul, C * .12, 4 * K, sem + 99, C, K);
+        if (b.doble) onda(ctx, bx + sangria + C * .3, x + anchoRen, linea + C * .55, MARCAS[b.subraya] || MARCAS.azul, C * .08, 3 * K, sem + 98, C, K);
+      }
+      if (b.vineta && rn.primero && rn.palabras.length) {
+        const vc = MARCAS[b.vineta] || TINTAS[b.vineta] || MARCAS.verde, yy = linea - .8 * C * .4;
+        if (b.marca === 'guion') trazo(ctx, [[bx + C * .12, yy], [bx + C * .5, yy + r.u(-1, 1)]], vc, 3.2 * K, sem + 7 * k, { C });
+        else if (b.marca === 'numero') mr.escribir(ctx, bx, linea, `${nLista++}.`, vc, 'n' + sem + k);
+        else if (b.marca === 'estrella') adorno(ctx, bx + C * .32, yy, C * .24, vc, sem + 7 * k, 1, K, C);
+        else if (b.marca === 'flecha') flecha(ctx, [bx + C * .05, yy], [bx + C * .55, yy], vc, 2.6 * K, sem + 7 * k, 0, C);
+        else punto(ctx, bx + C * .3, yy, C * .15, vc, sem + 7 * k, C);
+      }
+      let alto = null;
       for (const w of rn.palabras) {
         let yb = linea;
-        if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * imp - C * .02; }
-        m.escribir(ctx, x, yb, w, col);
-        x += m.medir(w) + (imp ? C * r.u(0, .12) * imp : 0);
+        if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impE * Math.min(1, imp) - C * .02; }
+        let gros = 1; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
+        if (w.neg) gros *= PEN ? 1.65 : 1;
+        const ww = mr.medir(w.t);
+        if (w.res) resaltar(ctx, x - 3 * K, yb - .62 * C * mult * f, x + ww - mr.espacio * .7, yb + 5 * K, MARCAS[b.marcatextos] || MARCAS.amarillo, sem + hash(w.t), K, C);
+        // tachones: escribe mal, lo tacha y lo vuelve a escribir (sólo en el texto de corrido)
+        if (H_.tachones && !b.rol?.match(/titulo|sub/) && w.t.trim().length > 3 && r.si(.018)) {
+          const mal = w.t.trim().slice(0, -2) + 'o', mw = mr.medir(mal);
+          mr.escribir(ctx, x, yb, mal, col, 'tacha' + sem + x, gros);
+          trazo(ctx, [[x - 2 * K, yb - .3 * C], [x + mw + 2 * K, yb - .36 * C]], col, 2.6 * K, sem + x | 0, { C, regla: false });
+          x += mw + mr.espacio;
+        }
+        if (b.sombra) mr.escribir(ctx, x + C * .07, yb + C * .07, w.t, MARCAS[b.sombra] || MARCAS.amarillo, 's' + sem + k, gros);
+        let tx = w.t, xi = x;
+        if (primeraLetra && rn.primero && b.inicial && b.inicial !== 'normal' && tx.trim()) {
+          const ch0 = tx.trim()[0], mi = b.inicial === 'grande' ? manoDe(mult * 1.45, pen) : mr;
+          const ci = b.inicial === 'grande' ? col : colorDe(b.colorInicial || 'rojo', TINTA);
+          xi += mi.escribir(ctx, xi, yb, ch0, ci, 'ini' + sem, gros * (b.inicial === 'grande' ? 1.2 : 1)) + mr.gap;
+          tx = tx.trim().slice(1) + ' ';
+        }
+        primeraLetra = false;
+        mr.escribir(ctx, xi, yb, tx, col, null, gros);
+        if (w.neg && !PEN) mr.escribir(ctx, xi + .9 * K, yb, tx, col, null, gros);
+        x += Math.max(ww, xi - x + mr.medir(tx)) + (imp ? C * r.u(0, .12) * impE : 0) + (H_.prisa ? C * .06 : 0);
       }
     });
   }
