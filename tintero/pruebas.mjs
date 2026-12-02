@@ -57,7 +57,7 @@ const blanca = () => p.evaluate(() => { const c = document.getElementById('lienz
 ok(await blanca() > 50, 'la hoja se pinta con el título');
 const herramientas = ['Texto', 'Título', 'Lista', 'Fórmula', 'Icono', 'Gráfica', 'Tabla', 'Flecha', 'Círculo', 'Adorno'];
 for (const t of herramientas) {
-  await p.locator('#tiles .tile', { hasText: t }).click(); await p.waitForTimeout(350);
+  await p.locator('#tiles .tile', { hasText: new RegExp('^' + t + '$') }).click(); await p.waitForTimeout(350);
   ok(await p.locator('#sheet[open]').isVisible(), `«${t}» abre su hoja`);
   if (t === 'Gráfica') { for (const k of ['Barras', 'Pastel', 'Puntos', 'Función']) { await p.locator('#sheet .chip', { hasText: new RegExp('^' + k + '$') }).first().click(); await p.waitForTimeout(150); } ok(true, 'la gráfica cambia de tipo sin tronar'); }
   if (t === 'Texto') { await foto(p, '05-hoja-texto'); ok((await desborde()).length === 0, 'la hoja de abajo no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de la hoja ≥ 44 px ' + JSON.stringify(await chicos())); }
@@ -110,10 +110,50 @@ ok(!(await p.locator('#vacio').isVisible()), 'con apuntes no sale «Todavía no 
 await p.reload(); await p.waitForTimeout(1500);
 ok(await p.locator('#lista .apunte').count() === 2, 'siguen ahí al volver a abrir la app');
 
+
+if (process.env.PERFIL2) {
+  console.log('Dos letras');
+  await p.locator('#b-letra').click(); await p.waitForTimeout(300);
+  await p.setInputFiles('#f-letra', process.env.PERFIL2);
+  await p.waitForFunction(() => document.querySelectorAll('#letras .letra-fila').length === 2, null, { timeout: 20000 });
+  ok(true, 'se guardan dos letras');
+  await p.evaluate(() => { window.__lf = [...document.querySelectorAll('#letras .letra-fila')]; });
+  ok(await p.locator('#letras .letra-fila[aria-pressed="true"]').count() === 1, 'una sola es la que se usa');
+  await p.locator('#letras .letra-fila').first().click(); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#letras .letra-fila')].every((e, i) => e === window.__lf[i])), 'cambiar de letra no rehace la lista (cero parpadeo)');
+  await p.locator('#letras .letra-fila').nth(1).click(); await p.waitForTimeout(500);
+  await foto(p, '10-letras'); ok((await desborde()).length === 0, 'la pantalla de letras no se sale ' + (await desborde()).join(', '));
+  await p.locator('[data-volver]').first().click(); await p.waitForTimeout(300);
+  console.log('Estilo, pluma y texto con formato');
+  await p.locator('#b-pegar').click(); await p.waitForTimeout(300);
+  await p.locator('#p-titulo').fill('Circulación');
+  await p.locator('#p-texto').fill(['Es el recorrido **continuo** de la sangre ==impulsada por el corazón== a través del cuerpo.', '', '## Tipos', '1. Arterias', '2. Venas', '¿Qué cubre al corazón?', 'El pericardio, con capas fibrosa y serosa.'].join('\n'));
+  await p.locator('#sheet-pie .btn', { hasText: 'Armar' }).click(); await p.waitForTimeout(1200);
+  const roles = await p.evaluate(() => { const t = [...document.querySelectorAll('#elementos .el b')].map((b) => b.textContent); return t; });
+  ok(roles.filter((r) => r === 'Subtítulo').length === 2 && roles.includes('Lista') && roles.includes('Título'), 'título, subtítulos (## y la pregunta) y lista numerada salen solos ' + roles.join(','));
+  ok(await p.locator('#letra-apunte .chip').count() === 2, 'en el editor se elige con qué letra va este apunte');
+  const antes = await blanca();
+  await p.locator('#tiles .tile', { hasText: /^Pluma$/ }).click(); await p.waitForTimeout(300);
+  ok(await p.locator('#sheet .chip', { hasText: '0.5 · suya' }).count() === 1, 'la pluma de Sandra sale marcada (0.5 y 0.7)');
+  await foto(p, '11-pluma'); ok((await desborde()).length === 0, 'la hoja de pluma no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de pluma ≥ 44 px ' + JSON.stringify(await chicos()));
+  await p.locator('#sheet .chip', { hasText: /^Plumón$/ }).click(); await p.locator('#sheet .chip', { hasText: /^1\.6/ }).click(); await p.waitForTimeout(900);
+  const gruesa = await blanca();
+  ok(gruesa > antes * 1.3, `plumón 1.6 deja más tinta que la pluma de diario (${antes} → ${gruesa})`);
+  await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+  await p.locator('#tiles .tile', { hasText: /^Estilo$/ }).click(); await p.waitForTimeout(300);
+  await foto(p, '12-estilo'); ok((await desborde()).length === 0, 'la hoja de estilo no se sale ' + (await desborde()).join(', '));
+  for (const t of ['Fina a ratos', 'Cambia de tamaño', 'Con prisa', 'Se cansa', 'Tachones']) await p.locator('#sheet .interruptor', { hasText: t }).locator('input').check();
+  await p.locator('#sheet .campo', { hasText: 'Sangría' }).locator('.chip', { hasText: /^2$/ }).click();
+  await p.waitForTimeout(900);
+  ok(errores.length === 0, 'cambiar estilo y forma de escribir no truena');
+  await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(500);
+  await foto(p, '13-hoja-estilo');
+  await p.locator('#b-volver').click(); await p.waitForTimeout(500);
+}
 console.log('Sin internet');
 await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(1200);
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2000);
-ok(await p.locator('#lista .apunte').count() === 2, 'sin internet abre y enseña los apuntes');
+ok(await p.locator('#lista .apunte').count() === (process.env.PERFIL2 ? 3 : 2), 'sin internet abre y enseña los apuntes');
 await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(800);
 ok(await blanca() > 50, 'sin internet la hoja se pinta con tu letra');
 await ctx.setOffline(false);

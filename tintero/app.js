@@ -41,38 +41,104 @@ const guardarAjustes = () => { try { localStorage.setItem('tintero-ajustes', JSO
 
 const E = { letra: null, apuntes: [], ed: null };
 
-/* ── la letra ───────────────────────────────────────────────────────────────────────────────────── */
+/* ── las letras (varias: la tuya, la de Sandra, las que vengan) ─────────────────────────────────────
+   Cada perfil se guarda en el teléfono; uno es el de fábrica para lo nuevo y cada apunte recuerda con cuál
+   se escribió. Lo de antes (un solo «perfil») se muda solo a la lista. */
+E.letras = [];                 // [{ id, nombre, perfil }]
+E.cargadas = new Map();        // id → letra lista para escribir
+E.activa = null;
+async function cargada(id) {
+  if (!E.cargadas.has(id)) { const l = E.letras.find((x) => x.id === id); if (!l) return null; E.cargadas.set(id, await M.cargarLetra(l.perfil)); }
+  return E.cargadas.get(id);
+}
+const LE = () => letraDe(E.ed?.apunte);   // la letra del apunte que se edita
+const letraDe = (a) => (a && a.letra && E.cargadas.get(a.letra)) || E.letra;
 async function prepararLetra() {
-  let perfil = null; try { perfil = await DB.lee('perfil'); } catch { /* sin IndexedDB */ }
-  try { E.letra = perfil ? await M.cargarLetra(perfil) : await M.letraDeMuestra(); } catch { E.letra = await M.letraDeMuestra(); }
+  try {
+    E.letras = (await DB.lee('letras')) || [];
+    const viejo = await DB.lee('perfil');
+    if (viejo) { const P = viejo.profile || viejo; E.letras.push({ id: nuevoId(), nombre: P.name || 'Mi letra', perfil: viejo }); await DB.guarda('letras', E.letras); await DB.borra('perfil'); }
+    E.activa = (await DB.lee('letra')) || E.letras[0]?.id || null;
+  } catch { /* sin IndexedDB */ }
+  for (const l of E.letras) { try { await cargada(l.id); } catch { /* perfil dañado */ } }
+  E.letra = (E.activa && E.cargadas.get(E.activa)) || await M.letraDeMuestra();
   pintarTarjetaLetra();
 }
-function muestraLetra(cv, texto, cap) {
+function muestraLetra(cv, texto, cap, letra = E.letra) {
   const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
-  const m = new M.Mano(E.letra, cap, { imp: AJ.imperfeccion }), lineas = texto.split('\n');
+  const m = new M.Mano(letra, cap, { imp: AJ.imperfeccion }), lineas = texto.split('\n');
   lineas.forEach((l, i) => m.escribir(x, cap * .6, cap * 1.6 + i * cap * 2.2, l, M.TINTAS[AJ.tinta] || M.TINTAS.azul));
 }
+const filasLetra = new Map();  // id → fila de «Letras» (se crea una vez: cero parpadeo)
 function pintarTarjetaLetra() {
   $('letra-nombre').textContent = E.letra.propia ? E.letra.nombre : 'Letra de muestra';
-  $('letra-estado').textContent = E.letra.propia ? `${E.letra.G.size} letras` : 'Carga la tuya';
+  $('letra-estado').textContent = E.letra.propia ? (E.letras.length > 1 ? `${E.letras.length} letras guardadas` : `${E.letra.G.size} letras`) : 'Carga la tuya';
   muestraLetra($('letra-muestra'), 'Así escribo yo, sin cansarme.', 48);
   muestraLetra($('letra-grande'), 'Hola, ésta es mi letra.\nÁÉÍÓÚ ñ ¿? 0123456789', 60);
   $('letra-info').textContent = E.letra.propia ? `${E.letra.nombre} · ${E.letra.G.size} letras` : 'Ahorita es una letra de muestra.';
   $('letra-info').className = 'estado' + (E.letra.propia ? ' bien' : '');
+  const L = $('letras');
+  for (const [id, el] of filasLetra) if (!E.letras.find((l) => l.id === id)) { el.remove(); filasLetra.delete(id); }
+  E.letras.forEach((l, i) => {
+    let el = filasLetra.get(l.id);
+    if (!el) {
+      el = h('button', { class: 'letra-fila', dataset: { id: l.id }, onclick: () => activar(l.id) }, h('canvas', { width: 520, height: 90, 'aria-hidden': 'true' }), h('span', {}, h('b'), h('small')));
+      filasLetra.set(l.id, el);
+      const lt = E.cargadas.get(l.id); if (lt) muestraLetra(el.querySelector('canvas'), l.nombre.replace(/^Letra de /, ''), 34, lt);
+    }
+    if (L.children[i] !== el) L.insertBefore(el, L.children[i] || null);
+    el.querySelector('b').textContent = l.nombre;
+    el.querySelector('small').textContent = l.id === E.activa ? 'La que se usa' : 'Tocar para usarla';
+    el.setAttribute('aria-pressed', String(l.id === E.activa));
+  });
+  $('letras').hidden = !E.letras.length;
+}
+/* en el editor: con qué letra va ESTE apunte (sale sólo si hay más de una) */
+const chipsLetra = new Map();
+function pintarLetraApunte() {
+  const C = $('letra-apunte'), a = E.ed?.apunte; if (!C) return;
+  C.hidden = !a || E.letras.length < 2;
+  if (C.hidden) return;
+  const actual = a.letra && E.cargadas.has(a.letra) ? a.letra : E.activa;
+  for (const [id, el] of chipsLetra) if (!E.letras.find((l) => l.id === id)) { el.remove(); chipsLetra.delete(id); }
+  E.letras.forEach((l, i) => {
+    let el = chipsLetra.get(l.id);
+    if (!el) { el = h('button', { class: 'chip', onclick: () => { foto(); E.ed.apunte.letra = l.id; reacomodar(E.ed.apunte); pintarLetraApunte(); cambio(); } }, l.nombre.replace(/^Letra de /, '')); chipsLetra.set(l.id, el); }
+    if (C.children[i] !== el) C.insertBefore(el, C.children[i] || null);
+    el.setAttribute('aria-pressed', String(l.id === actual));
+  });
+}
+async function activar(id) {
+  const lt = await cargada(id); if (!lt) return;
+  E.activa = id; E.letra = lt; try { await DB.guarda('letra', id); } catch { /* nada */ }
+  pintarTarjetaLetra(); pintarLista(true); pintarLetraApunte();
+}
+async function agregarLetra(perfil) {
+  const P = perfil.profile || perfil;
+  if (!P.glyphs) throw new Error('Ese archivo no es un perfil de letra.');
+  const lt = await M.cargarLetra(perfil), nombre = P.name || 'Mi letra';
+  const igual = E.letras.find((l) => l.nombre === nombre);     // el mismo perfil otra vez: se reemplaza, no se duplica
+  const id = igual ? igual.id : nuevoId();
+  if (igual) igual.perfil = perfil; else E.letras.push({ id, nombre, perfil });
+  E.cargadas.set(id, lt); await DB.guarda('letras', E.letras);
+  filasLetra.get(id)?.remove(); filasLetra.delete(id);
+  await activar(id);
 }
 $('b-cargar').onclick = () => $('f-letra').click();
 $('f-letra').onchange = async (ev) => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
-  try {
-    const perfil = JSON.parse(await f.text());
-    if (!(perfil.profile || perfil).glyphs) throw new Error('Ese archivo no es un perfil de letra.');
-    E.letra = await M.cargarLetra(perfil); await DB.guarda('perfil', perfil); pintarTarjetaLetra(); E.miniaturas = true; pintarLista(true);
-  } catch (e) { $('letra-info').textContent = e.message || 'No se pudo leer.'; $('letra-info').className = 'estado mal'; }
+  try { await agregarLetra(JSON.parse(await f.text())); }
+  catch (e) { $('letra-info').textContent = e.message || 'No se pudo leer.'; $('letra-info').className = 'estado mal'; }
 };
 $('b-quitar').onclick = async (ev) => {
-  const b = ev.currentTarget; if (!b.dataset.seguro) { b.dataset.seguro = 1; b.lastChild.textContent = '¿Seguro?'; setTimeout(() => { delete b.dataset.seguro; b.lastChild.textContent = 'Quitar'; }, 2500); return; }
+  const b = ev.currentTarget; if (!E.activa) return;
+  if (!b.dataset.seguro) { b.dataset.seguro = 1; b.lastChild.textContent = '¿Seguro?'; setTimeout(() => { delete b.dataset.seguro; b.lastChild.textContent = 'Quitar'; }, 2500); return; }
   delete b.dataset.seguro; b.lastChild.textContent = 'Quitar';
-  await DB.borra('perfil'); E.letra = await M.letraDeMuestra(); pintarTarjetaLetra();
+  E.letras = E.letras.filter((l) => l.id !== E.activa); E.cargadas.delete(E.activa);
+  await DB.guarda('letras', E.letras);
+  E.activa = E.letras[0]?.id || null; await DB.guarda('letra', E.activa);
+  E.letra = (E.activa && E.cargadas.get(E.activa)) || await M.letraDeMuestra();
+  pintarTarjetaLetra(); pintarLista(true);
 };
 
 /* ── vistas ─────────────────────────────────────────────────────────────────────────────────────── */
@@ -113,13 +179,13 @@ function pintarLista(rehacerMinis = false) {
   });
 }
 function miniatura(a) {
-  const cfg = cfgHoja(8), g = M.geometria(cfg), c = document.createElement('canvas'); c.width = g.W; c.height = g.H;
-  try { M.dibujarHoja(c.getContext('2d'), a.paginas[0] || { bloques: [], dibujos: [] }, cfg, E.letra, 1); } catch { /* hoja rara */ }
+  const cfg = cfgHoja(8, {}, a), g = M.geometria(cfg), c = document.createElement('canvas'); c.width = g.W; c.height = g.H;
+  try { M.dibujarHoja(c.getContext('2d'), a.paginas[0] || { bloques: [], dibujos: [] }, cfg, letraDe(a), 1); } catch { /* hoja rara */ }
   return c.toDataURL('image/jpeg', .7);
 }
 async function cargarApuntes() { try { E.apuntes = (await DB.todos()) || []; } catch { E.apuntes = []; } pintarLista(); }
 function apunteNuevo(titulo = 'Apunte', paginas = null) {
-  const a = { id: nuevoId(), titulo, paginas: paginas || [{ fecha: hoy(), bloques: [], dibujos: [] }], creado: Date.now(), editado: Date.now() };
+  const a = { id: nuevoId(), titulo, paginas: paginas || [{ fecha: hoy(), bloques: [], dibujos: [] }], creado: Date.now(), editado: Date.now(), letra: E.activa };
   E.apuntes.push(a); DB.pon(a); return a;
 }
 $('b-nuevo').onclick = () => { const a = apunteNuevo('Apunte nuevo'); a.paginas[0].bloques.push({ x: 1, y: 0, w: 33, texto: 'Título', grande: 1.5, color: 'azul', subraya: 'azul' }); ir('editor/' + a.id); };
@@ -128,7 +194,7 @@ $('f-abrir').onchange = async (ev) => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if ((d.profile || d).glyphs) { await DB.guarda('perfil', d); E.letra = await M.cargarLetra(d); pintarTarjetaLetra(); return; }
+    if ((d.profile || d).glyphs) { await agregarLetra(d); return; }
     const paginas = (d.paginas || d.apunte?.paginas || []).map((p) => ({ fecha: p.fecha || '', bloques: p.bloques || [], dibujos: (p.dibujos || []).filter((x) => x.tipo) }));
     if (!paginas.length) throw 0;
     const a = apunteNuevo(d.apunte?.titulo || f.name.replace(/\.json$/i, ''), paginas); ir('editor/' + a.id);
@@ -139,47 +205,74 @@ $('f-abrir').onchange = async (ev) => {
 $('b-pegar').onclick = () => {
   const ti = h('input', { type: 'text', id: 'p-titulo', placeholder: 'Título' }), tx = h('textarea', { id: 'p-texto', rows: 9, placeholder: 'Pega aquí tu texto.\n# Título\n- punto de una lista' });
   abrirSheet('Pegar texto', [h('label', { class: 'campo' }, h('span', {}, 'Título'), ti), h('label', { class: 'campo' }, h('span', {}, 'Texto'), tx),
-    h('p', { class: 'nota' }, 'Un renglón con # es un título; con - es una lista. Se acomoda solo en las hojas que hagan falta.')],
+    h('p', { class: 'nota' }, '# título · ## subtítulo · - lista · 1. lista numerada · **negrita** · ==marcatextos==. Un renglón corto que acaba en «?» o «:» sale de subtítulo. Cómo se ve cada cosa, en Estilo.')],
   [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
   setTimeout(() => tx.focus(), 300);
 };
-function armarDesdeTexto(titulo, texto) {
+let armando = null;              // el estilo mientras se arma un apunte que todavía no existe
+/* Acomoda bloques uno tras otro en las hojas que hagan falta; un párrafo que no cabe se parte. Sirve para armar
+   un apunte pegado y para volver a acomodarlo cuando cambia la pluma o el estilo (la letra crece y no se enciman). */
+function paginar(bloques, est, pen) {
   const filas = AJ.renglones - 1, paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
-  const poner = (b) => {
-    let cj = M.cajaBloque(E.letra, b);
-    const partible = !b.grande && !b.vineta && String(b.texto).includes(' ');
+  const caja = (b) => M.cajaBloque(LE(), b, est, pen);
+  for (const b of bloques) {
+    const cj = caja(b), partible = b.rol === 'parrafo' && String(b.texto).includes(' ');
     if (y + cj.h > filas && y > 0 && !(partible && filas - y >= 4)) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
-    if (y + cj.h > filas && partible) {      // no cabe: llena lo que queda de esta hoja y sigue en la otra                         // un párrafo que no cabe en una hoja: se parte por palabras
+    if (y + cj.h > filas && partible) {
       const pal = b.texto.split(' '); let ini = 0;
       while (ini < pal.length) {
         let fin = ini + 1;
-        while (fin < pal.length && M.cajaBloque(E.letra, { ...b, texto: pal.slice(ini, fin + 1).join(' ') }).h <= filas - y) fin++;
-        const parte = { ...b, texto: pal.slice(ini, fin).join(' '), y }; paginas[paginas.length - 1].bloques.push(parte);
-        y += M.cajaBloque(E.letra, parte).h + .6; ini = fin;
+        while (fin < pal.length && caja({ ...b, texto: pal.slice(ini, fin + 1).join(' ') }).h <= filas - y) fin++;
+        const parte = { ...b, texto: pal.slice(ini, fin).join(' '), y }; if (ini) parte.sangria = 0;
+        paginas[paginas.length - 1].bloques.push(parte); y += caja(parte).h + .6; ini = fin;
         if (ini < pal.length) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
       }
-      return;
+      continue;
     }
     paginas[paginas.length - 1].bloques.push({ ...b, y }); y += cj.h + .6;
-  };
-  poner({ x: 1, w: 33, texto: titulo, grande: 1.5, color: 'azul', subraya: 'azul' });
+  }
+  return paginas;
+}
+function reacomodar(a) {
+  if (!a?.armado) return;
+  const viejas = a.paginas, bloques = viejas.flatMap((p) => [...p.bloques].sort((u, v) => u.y - v.y));
+  // los párrafos que se partieron entre hojas se vuelven a juntar antes de acomodar
+  const juntos = [];
+  for (const b of bloques) { const u = juntos[juntos.length - 1]; if (u && b.parte && u.parte === b.parte) u.texto += ' ' + b.texto; else juntos.push({ ...b }); }
+  const nuevas = paginar(juntos, EST(a), plumaDe(a));
+  nuevas.forEach((p, k) => { p.fecha = viejas[k]?.fecha ?? viejas[0]?.fecha ?? hoy(); p.dibujos = viejas[k]?.dibujos ?? [{ tipo: 'bolita', x: 33.6, y: .8, r: .45, color: ['morado', 'rosa', 'naranja', 'turquesa'][k % 4] }]; });
+  a.paginas = nuevas; if (E.ed) { E.ed.pagina = Math.min(E.ed.pagina, nuevas.length - 1); pintarPaginas(); }
+}
+function armarDesdeTexto(titulo, texto) {
+  armando = { ...M.ESTILO };
+  const bloques = [{ x: 1, w: 33, texto: titulo, rol: 'titulo' }];
   const grupos = []; let lista = null;
   for (const l of texto.replace(/\r/g, '').split('\n')) {
     const t = l.trim();
     if (!t) { lista = null; grupos.push(null); continue; }
-    if (/^[-•*]\s+/.test(t)) { if (!lista) { lista = []; grupos.push({ lista }); } lista.push(t.replace(/^[-•*]\s+/, '')); continue; }
+    const num = /^\d+[.)]\s+/.test(t);
+    if (/^[-•*]\s+/.test(t) || num) {
+      const marca = num ? 'numero' : null;
+      if (!lista || lista.marca !== marca) { lista = { items: [], marca }; grupos.push({ lista }); }
+      lista.items.push(t.replace(/^([-•*]|\d+[.)])\s+/, '')); continue;
+    }
     lista = null;
-    if (/^#+\s*/.test(t)) grupos.push({ titulo: t.replace(/^#+\s*/, '') });
+    if (/^##\s*/.test(t)) grupos.push({ sub: t.replace(/^##+\s*/, '') });
+    else if (/^#\s*/.test(t)) grupos.push({ titulo: t.replace(/^#\s*/, '') });
+    else if (t.length <= 48 && /[?:]$/.test(t) && t.split(' ').length <= 7) grupos.push({ sub: t.replace(/:$/, '') });
     else { const ult = grupos[grupos.length - 1]; if (ult && ult.par != null) ult.par += ' ' + t; else grupos.push({ par: t }); }
   }
-  const colores = ['rosa', 'verde', 'morado', 'naranja']; let n = 0;
+  let n = 0;
   for (const g of grupos.filter(Boolean)) {
-    if (g.titulo) poner({ x: 1, w: 33, texto: g.titulo, grande: 1.2, color: 'cafe', resaltado: ['amarillo', 'rosa', 'azul', 'verde'][n++ % 4] });
-    else if (g.lista) poner({ x: 1, w: 33, texto: g.lista.join('\n'), vineta: colores[n % 4] });
-    else poner({ x: 1, w: 33, texto: g.par });
+    if (g.titulo) bloques.push({ x: 1, w: 33, texto: g.titulo, rol: 'sub', grande: 1.45 });
+    else if (g.sub) bloques.push({ x: 1, w: 33, texto: g.sub, rol: 'sub' });
+    else if (g.lista) bloques.push({ x: 1, w: 33, texto: g.lista.items.join('\n'), rol: 'lista', ...(g.lista.marca ? { marca: g.lista.marca } : {}) });
+    else bloques.push({ x: 1, w: 33, texto: g.par, rol: 'parrafo', parte: 'p' + n++ });
   }
+  const paginas = paginar(bloques, armando, plumaDe(null));
   paginas.forEach((p, i) => p.dibujos.push({ tipo: 'bolita', x: 33.6, y: .8, r: .45, color: ['morado', 'rosa', 'naranja', 'turquesa'][i % 4] }));
-  return apunteNuevo(titulo, paginas);
+  armando = null;
+  const a = apunteNuevo(titulo, paginas); a.estilo = { roles: {}, humano: {} }; a.armado = true; return a;
 }
 
 /* ── ajustes ────────────────────────────────────────────────────────────────────────────────────── */
@@ -191,10 +284,14 @@ $('a-nombre').oninput = (e) => { AJ.nombre = e.target.value; guardarAjustes(); }
 [['a-cols', 'columnas'], ['a-rows', 'renglones'], ['a-mm', 'cuadro_mm']].forEach(([id, k]) => ($(id).onchange = (e) => { const v = +e.target.value; if (v > 0) { AJ[k] = v; guardarAjustes(); } }));
 
 /* ══ EDITOR ═════════════════════════════════════════════════════════════════════════════════════ */
-const cfgHoja = (C, extra = {}) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, carta: AJ.carta, columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, cuadricula: AJ.cuadricula, encabezado: AJ.encabezado, adornos: true, ...extra });
+/* La pluma del apunte: la de su letra si el perfil dice cuáles usa (Sandra: 0.5 y 0.7), si no el grosor natural de la foto. */
+function plumaDe(a) { const l = letraDe(a); return a?.pen || { tipo: l?.tipoPluma || 'gel', mm: l?.plumas?.[0] ?? null }; }
+const EST = (a = E.ed?.apunte) => a?.estilo?.roles || null;
+const cfgApunte = (a) => (a ? { pen: plumaDe(a), estilo: EST(a), humano: a.estilo?.humano || null, tinta: a.tinta || AJ.tinta } : {});
+const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, carta: AJ.carta, columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, cuadricula: AJ.cuadricula, encabezado: AJ.encabezado, adornos: true, ...cfgApunte(a), ...extra });
 function abrirEditor(a) {
   E.ed = { apunte: a, pagina: 0, historial: [], tieneDrag: null };
-  $('titulo').value = a.titulo; pintarPaginas(); pintarElementos();
+  $('titulo').value = a.titulo; pintarPaginas(); pintarElementos(); pintarLetraApunte();
 }
 function cerrarEditor() {
   const a = E.ed.apunte; a.mini = miniatura(a); a.editado = Date.now(); DB.pon(a); E.ed = null; pintarLista();
@@ -222,13 +319,13 @@ function pintarPaginas() {
 let tPintar, ocupado = false, pendiente = false;
 function cambio() { guardar(); pintarElementos(); clearTimeout(tPintar); tPintar = setTimeout(() => pintarHoja(), 90); }
 function pintarHoja(forzar = false) {
-  if (!E.ed || !E.letra) return;
+  if (!E.ed || !LE()) return;
   if (ocupado) { pendiente = true; return; }
   ocupado = true;
   const cv = $('lienzo'), ancho = $('marco').clientWidth || 360, dpr = Math.min(2, devicePixelRatio || 1);
   const cols = AJ.columnas + 4, C = Math.max(6, Math.round(ancho * dpr / cols)), cfg = cfgHoja(C), g = M.geometria(cfg);
   const fuera = M.lienzo(g.W, g.H), x = fuera.getContext('2d');
-  try { M.dibujarHoja(x, pag(), cfg, E.letra, E.ed.pagina + 1); } catch (e) { console.error(e); }
+  try { M.dibujarHoja(x, pag(), cfg, LE(), E.ed.pagina + 1); } catch (e) { console.error(e); }
   if (cv.width !== g.W || cv.height !== g.H) { cv.width = g.W; cv.height = g.H; }
   cv.getContext('2d').drawImage(fuera, 0, 0);                    // se pinta ya hecha: nunca se ve en blanco
   E.ed.g = g; E.ed.escala = ancho / g.W;
@@ -240,7 +337,7 @@ addEventListener('resize', () => { if (E.ed) { clearTimeout(tPintar); tPintar = 
 /* qué hay en la hoja y dónde (en cuadros) */
 function elementos() { const p = pag(); return [...(p.dibujos || []).map((d, i) => ({ lista: 'dibujos', i, el: d })), ...(p.bloques || []).map((b, i) => ({ lista: 'bloques', i, el: b }))]; }
 function cajaDe({ lista, el }) {
-  if (lista === 'bloques') { const c = M.cajaBloque(E.letra, el); return { x: el.x - .3, y: el.y, w: c.w + .5, h: c.h }; }
+  if (lista === 'bloques') { const c = M.cajaBloque(LE(), el, EST(), plumaDe(E.ed?.apunte)); return { x: el.x - .3, y: el.y, w: c.w + .5, h: c.h }; }
   switch (el.tipo) {
     case 'icono': case 'bolita': case 'adorno': { const r = el.tipo === 'icono' ? (el.tam || 1.6) / 2 : (el.r || .5) * 1.4; return { x: el.x - r, y: el.y - r, w: 2 * r, h: 2 * r }; }
     case 'ovalo': return { x: el.x - el.rx, y: el.y - (el.ry ?? el.rx), w: 2 * el.rx, h: 2 * (el.ry ?? el.rx) };
@@ -299,9 +396,10 @@ function mover(el, dx, dy) {
 }
 
 /* ── lista de lo que hay en la hoja (se actualiza por llave: nada se vuelve a crear) ───────────── */
-const NOMBRES = { texto: ['Texto', 'type'], titulo: ['Título', 'heading'], lista: ['Lista', 'list'], mate: ['Fórmula', 'sigma'], icono: ['Icono', 'star'], grafica: ['Gráfica', 'chart-line'],
+const NOMBRES = { texto: ['Texto', 'type'], titulo: ['Título', 'heading'], sub: ['Subtítulo', 'heading'], lista: ['Lista', 'list'], mate: ['Fórmula', 'sigma'], icono: ['Icono', 'star'], grafica: ['Gráfica', 'chart-line'],
   tabla: ['Tabla', 'table'], flecha: ['Flecha', 'arrow-up-right'], ovalo: ['Círculo', 'circle'], adorno: ['Adorno', 'sparkles'], bolita: ['Adorno', 'sparkles'], punto: ['Punto', 'circle'], rayas: ['Rayas', 'minus'], onda: ['Onda', 'minus'] };
-const tipoDe = (lista, el) => lista === 'bloques' ? (el.mate ? 'mate' : el.vineta ? 'lista' : (el.grande || 1) >= 1.3 ? 'titulo' : 'texto') : el.tipo;
+const ROL_TIPO = { titulo: 'titulo', sub: 'sub', lista: 'lista', parrafo: 'texto' };
+const tipoDe = (lista, el) => lista === 'bloques' ? (el.mate ? 'mate' : el.rol ? ROL_TIPO[el.rol] : el.vineta ? 'lista' : (el.grande || 1) >= 1.3 ? 'titulo' : 'texto') : el.tipo;
 const resumen = (lista, el) => lista === 'bloques' ? String(el.texto || '').replace(/\n/g, ' · ').slice(0, 60)
   : el.tipo === 'icono' ? el.nombre : el.tipo === 'grafica' ? (el.funcion ? 'f(x) = ' + el.funcion : el.barras ? 'Barras' : el.pastel ? 'Pastel' : 'Puntos') : el.tipo === 'tabla' ? `${el.filas.length} × ${el.filas[0].length}` : '';
 const filasEl = new Map();
@@ -325,9 +423,10 @@ function pintarElementos() {
 /* ── agregar ─────────────────────────────────────────────────────────────────────────────────── */
 function libreY() { let y = 0; for (const e of elementos()) { const c = cajaDe(e); y = Math.max(y, c.y + c.h); } return Math.min(Math.round(y + 1), AJ.renglones - 4); }
 const NUEVOS = {
-  texto: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Escribe aquí' }],
-  titulo: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Título', grande: 1.5, color: 'azul', subraya: 'azul' }],
-  lista: () => ['bloques', { x: 1, y: libreY(), w: 20, texto: 'Primero\nSegundo\nTercero', vineta: 'rosa' }],
+  texto: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Escribe aquí', rol: 'parrafo' }],
+  titulo: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Título', rol: 'titulo' }],
+  sub: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Subtítulo', rol: 'sub' }],
+  lista: () => ['bloques', { x: 1, y: libreY(), w: 20, texto: 'Primero\nSegundo\nTercero', rol: 'lista' }],
   mate: () => ['bloques', { x: 1, y: libreY(), w: 16, texto: 'x^{2} + \\frac{a}{b} = \\sqrt{c}', mate: true }],
   icono: () => ['dibujos', { tipo: 'icono', nombre: 'foco', x: 17, y: libreY() + 1, tam: 2, color: 'amarillo' }],
   grafica: () => ['dibujos', { tipo: 'grafica', x: 3, y: libreY() + 1, w: 12, h: 8, funcion: 'x*x', rango: [-3, 3], yrango: [-1, 9], marcas_x: [-2, -1, 1, 2], marcas_y: [2, 4, 6, 8], color: 'azul', relleno: 'mixto' }],
@@ -336,9 +435,10 @@ const NUEVOS = {
   ovalo: () => ['dibujos', { tipo: 'ovalo', x: 17, y: libreY() + 1, rx: 3, ry: 1.2, color: 'rojo' }],
   adorno: () => ['dibujos', { tipo: 'adorno', forma: 'estrella_trazo', x: 33.2, y: 1, r: .55, color: 'morado' }],
 };
-const HERRAMIENTAS = [['texto', 'Texto', 'type'], ['titulo', 'Título', 'heading'], ['lista', 'Lista', 'list'], ['mate', 'Fórmula', 'sigma'], ['icono', 'Icono', 'star'],
+const HERRAMIENTAS = [['texto', 'Texto', 'type'], ['titulo', 'Título', 'heading'], ['sub', 'Subtítulo', 'heading'], ['lista', 'Lista', 'list'], ['mate', 'Fórmula', 'sigma'], ['icono', 'Icono', 'star'],
   ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles']];
-$('tiles').append(...HERRAMIENTAS.map(([k, n, ic]) => h('button', { class: 'tile', onclick: () => agregar(k) }, ico(ic), n)));
+$('tiles').append(h('button', { class: 'tile', onclick: () => hojaPluma() }, ico('pen-line'), 'Pluma'), h('button', { class: 'tile', onclick: () => hojaEstilo() }, ico('palette'), 'Estilo'),
+  ...HERRAMIENTAS.map(([k, n, ic]) => h('button', { class: 'tile', onclick: () => agregar(k) }, ico(ic), n)));
 function agregar(k) {
   foto(); const [lista, el] = NUEVOS[k](), p = pag(); (p[lista] = p[lista] || []).push(el);
   cambio(); editar(lista, p[lista].length - 1, true);
@@ -383,6 +483,52 @@ const OPC_MARCA = [['', 'Nada'], ...Object.keys(M.MARCAS).map((n) => [n, n[0].to
 const OPC_MARCA_SOLO = Object.keys(M.MARCAS).map((n) => [n, n[0].toUpperCase() + n.slice(1), M.MARCAS[n]]);
 const OPC_CAJA = [['', 'Nada'], ...Object.keys(M.TINTAS).map((n) => [n, nom(n), M.TINTAS[n]])];
 
+const MARCAS_LISTA = [['', 'Como el estilo'], ['punto', 'Bolita'], ['guion', 'Guion'], ['numero', 'Número'], ['estrella', 'Estrella'], ['flecha', 'Flecha']];
+const mmTexto = (mm) => (mm == null ? 'Natural' : String(mm).replace(/^0/, '0') + ' mm');
+function hojaPluma() {
+  const a = E.ed.apunte, p = plumaDe(a), suyas = letraDe(a)?.plumas || [];
+  const pon = (k, v) => { foto(); a.pen = { ...plumaDe(a), [k]: v }; reacomodar(a); cambio(); };
+  const grosores = [[null, 'Natural'], ...M.GROSORES.map((g) => [g, g.toFixed(1) + (suyas.includes(g) ? ' · suya' : '')])];
+  abrirSheet('Pluma', [
+    campo('Tipo', chips(Object.entries(M.PLUMAS).map(([k, v]) => [k, v.nombre]), p.tipo, (v) => pon('tipo', v))),
+    campo('Grosor', chips(grosores.map(([g, t]) => [g == null ? 'n' : g, t]), p.mm == null ? 'n' : p.mm, (v) => pon('mm', v === 'n' ? null : +v))),
+    h('p', { class: 'nota' }, suyas.length ? `${letraDe(a).nombre}: escribe con ${suyas.map((g) => g + ' mm').join(' y ')}.` : 'Natural: el grosor que trae la letra de la foto. 0.5 y 0.7 son las de diario; 1.0 y 1.6 marcan más; 2.5 es de plumón.'),
+    campo('Tinta', chips(Object.keys(M.TINTAS).map((n) => [n, nom(n), M.TINTAS[n]]), a.tinta || AJ.tinta, (v) => { foto(); a.tinta = v; cambio(); })),
+  ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
+}
+function hojaEstilo() {
+  const a = E.ed.apunte; a.estilo ??= { roles: {}, humano: {} }; a.estilo.roles ??= {}; a.estilo.humano ??= {};
+  const R = a.estilo.roles, Hm = a.estilo.humano;
+  const v = (rol, k) => R[rol]?.[k] ?? M.ESTILO[rol][k];
+  const pon = (rol, k, val) => { foto(); R[rol] = { ...(R[rol] || {}), [k]: val }; reacomodar(a); cambio(); };
+  const colores = Object.keys(M.TINTAS).map((n) => [n, nom(n), M.TINTAS[n]]).concat([['amarillo', 'Amarillo', M.MARCAS.amarillo], ['naranja', 'Naranja', M.MARCAS.naranja], ['turquesa', 'Turquesa', M.MARCAS.turquesa]]);
+  const adornos = [['sombra', 'Sombra'], ['linea', 'Raya'], ['subraya', 'Subrayado'], ['doble', 'Doble'], ['resalta', 'Marcatextos'], ['caja', 'Recuadro'], ['ninguno', 'Nada']];
+  const humano = (k, titulo, sub) => { const i = h('input', { type: 'checkbox', role: 'switch', onchange: (e) => { foto(); Hm[k] = e.target.checked; cambio(); } }); i.checked = !!Hm[k]; return h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, titulo), h('small', {}, sub)), i); };
+  abrirSheet('Estilo', [
+    h('h3', {}, 'Títulos'),
+    campo('Color', chips(colores, v('titulo', 'color'), (x) => pon('titulo', 'color', x))),
+    campo('Pluma', chips([['', 'La del apunte'], ['gel', 'Gel'], ['plumon', 'Plumón']], v('titulo', 'pluma') || '', (x) => pon('titulo', 'pluma', x))),
+    campo('Adorno', chips(adornos, v('titulo', 'adorno'), (x) => pon('titulo', 'adorno', x))),
+    campo('Acomodo', chips([['1', 'Centrado'], ['', 'Izquierda']], v('titulo', 'centrado') ? '1' : '', (x) => pon('titulo', 'centrado', !!x))),
+    h('h3', {}, 'Subtítulos'),
+    campo('Color', chips(colores, v('sub', 'color'), (x) => pon('sub', 'color', x))),
+    campo('Pluma', chips([['', 'La del apunte'], ['gel', 'Gel'], ['plumon', 'Plumón']], v('sub', 'pluma') || '', (x) => pon('sub', 'pluma', x))),
+    campo('Adorno', chips(adornos, v('sub', 'adorno'), (x) => pon('sub', 'adorno', x))),
+    h('h3', {}, 'Párrafos'),
+    campo('Sangría', chips([[0, 'No'], [1, '1 cuadro'], [2, '2'], [3, '3']], v('parrafo', 'sangria'), (x) => pon('parrafo', 'sangria', +x))),
+    campo('Inicio', chips([['normal', 'Normal'], ['color', 'En color'], ['grande', 'Grande']], v('parrafo', 'inicial'), (x) => pon('parrafo', 'inicial', x))),
+    h('h3', {}, 'Listas'),
+    campo('Viñeta', chips(MARCAS_LISTA.slice(1), v('lista', 'marca'), (x) => pon('lista', 'marca', x))),
+    campo('Color', chips(OPC_MARCA_SOLO, v('lista', 'color'), (x) => pon('lista', 'color', x))),
+    h('h3', {}, 'Como escribe la gente'),
+    humano('fina', 'Fina a ratos', 'La pluma no siempre aprieta igual'),
+    humano('tamano', 'Cambia de tamaño', 'Renglones más chicos o más grandes'),
+    humano('prisa', 'Con prisa', 'Más inclinada y más suelta'),
+    humano('cansancio', 'Se cansa', 'Cada hoja un poco menos cuidada'),
+    humano('tachones', 'Tachones', 'Se equivoca, tacha y lo vuelve a escribir'),
+    h('p', { class: 'nota' }, 'En el texto: **negrita** y ==marcatextos==.'),
+  ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
+}
 function editar(lista, i, nuevo = false) {
   const el = pag()[lista][i]; if (!el) return;
   E.ed.sel = { lista, i }; marcarSel(); if (!nuevo) foto();
@@ -398,6 +544,10 @@ function editar(lista, i, nuevo = false) {
       campo('Viñetas', chips(OPC_MARCA, el.vineta || '', (v) => set('vineta', v))),
       campo('Recuadro', chips(OPC_CAJA, el.caja || '', (v) => set('caja', v))),
       campo('Acomodo', chips([['', 'Izquierda'], ['1', 'Centrado']], el.centrado ? '1' : '', (v) => set('centrado', v ? true : ''))),
+      campo('Pluma', chips([['', 'La del apunte'], ['plumon', 'Plumón'], ['gel', 'Gel'], ['fino', 'Fino'], ['fuente', 'Fuente']], el.plumaTipo || '', (v) => set('plumaTipo', v))),
+      ...(t === 'texto' ? [campo('Sangría', chips([['', 'No'], [1, '1'], [2, '2'], [3, '3']], el.sangria || '', (v) => set('sangria', v))),
+        campo('Inicio', chips([['', 'Como el estilo'], ['normal', 'Normal'], ['color', 'En color'], ['grande', 'Grande']], el.inicial || '', (v) => set('inicial', v)))] : []),
+      ...(t === 'lista' ? [campo('Viñeta', chips(MARCAS_LISTA, el.marca || '', (v) => set('marca', v)))] : []),
       campo('Ancho', pasos(el.w || 10, 2, AJ.columnas - 1, 1, (v) => set('w', v), (v) => v + ' cuadros')), posicion());
   } else if (lista === 'bloques') {
     const ta = h('textarea', { rows: 3, oninput: (e) => set('texto', e.target.value) }); ta.value = el.texto || '';
@@ -499,7 +649,7 @@ async function exportar(avance) {
   for (let k = 0; k < a.paginas.length; k++) {
     avance(k, a.paginas.length); await pausa(30);
     const c = M.lienzo(g.W, g.H), x = c.getContext('2d', { willReadFrequently: true });
-    M.dibujarHoja(x, a.paginas[k], cfg, E.letra, k + 1);
+    M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
     if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
     if (AJ.calcar) M.calcar(x, g.W, g.H);
     const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .92 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));

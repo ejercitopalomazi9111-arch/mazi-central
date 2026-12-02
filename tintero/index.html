@@ -130,6 +130,18 @@ h3{margin:28px 0 12px;font-size:13px;letter-spacing:.16em;text-transform:upperca
 .tile:active{transform:translateY(2px);box-shadow:0 0 0 1px var(--line),0 0 0 var(--canto)}
 .tile .ico{width:26px;height:26px;color:var(--accent-ink)}
 
+.letras{display:grid;gap:10px;margin-bottom:16px}
+.letras[hidden]{display:none}
+.letra-fila{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;text-align:left;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:inherit;box-shadow:0 10px 22px -18px rgba(46,30,18,.5);transition:border-color .15s,transform .12s}
+.letra-fila:active{transform:scale(.98)}
+.letra-fila[aria-pressed="true"]{border-color:var(--accent);background:linear-gradient(180deg,#FFF8EE,#fff)}
+.letra-fila canvas{width:100%;height:auto;border-radius:10px;display:block;box-shadow:0 0 0 1px var(--line)}
+.letra-fila b{display:block;font-size:16px}
+.letra-fila small{color:var(--dim)}
+.letra-fila[aria-pressed="true"] small{color:var(--accent-ink);font-weight:700}
+.letra-apunte{margin:4px 0 0}
+.letra-apunte[hidden]{display:none}
+
 /* ── hojas de abajo (diálogos) ────────────────────────────────────── */
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:760px;max-height:calc(var(--vvh,100dvh) - 24px);padding:0;border:0;border-radius:28px 28px 0 0;
   background:var(--bg2);color:var(--ink);box-shadow:0 -24px 50px -20px rgba(46,30,18,.45);display:none;flex-direction:column;overflow:hidden}
@@ -193,7 +205,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
     </div>
     <div class="tarjeta letra-card" id="tarjeta-letra">
       <div><b id="letra-nombre">Tu letra</b><small id="letra-estado">Cargando…</small></div>
-      <button class="btn suave" id="b-letra" data-ico="pen-line">Mi letra</button>
+      <button class="btn suave" id="b-letra" data-ico="pen-line">Letras</button>
       <canvas id="letra-muestra" width="900" height="150" aria-label="Muestra de tu letra"></canvas>
     </div>
     <div class="acciones">
@@ -223,6 +235,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
     <div class="paginas" id="paginas" role="tablist" aria-label="Hojas"></div>
     <div class="hoja-marco" id="marco"><canvas id="lienzo" aria-label="Vista de la hoja"></canvas><div class="sel" id="sel" hidden></div></div>
     <p class="pista" id="pista">Toca algo para cambiarlo; arrástralo para moverlo.</p>
+    <div class="chips letra-apunte" id="letra-apunte" hidden></div>
     <h3>En esta hoja</h3>
     <div class="elementos" id="elementos"></div>
   </section>
@@ -230,17 +243,18 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
   <section id="v-letra" class="vista" aria-labelledby="t-letra">
     <div class="barra">
       <button class="ibtn" data-volver aria-label="Volver" data-ico="chevron-left"></button>
-      <h2 id="t-letra">Mi letra</h2>
+      <h2 id="t-letra">Letras</h2>
     </div>
+    <div class="letras" id="letras" hidden></div>
     <div class="tarjeta">
       <canvas id="letra-grande" width="1100" height="420" style="width:100%;height:auto;border-radius:12px;background:#fff;display:block"></canvas>
       <p class="estado" id="letra-info"></p>
       <div class="acciones">
-        <button class="btn" id="b-cargar" data-ico="upload">Cargar</button>
+        <button class="btn" id="b-cargar" data-ico="upload">Agregar</button>
         <button class="btn suave" id="b-quitar" data-ico="trash">Quitar</button>
       </div>
       <input type="file" id="f-letra" accept=".json,application/json" hidden>
-      <p class="nota">Es el perfil del Taller de letra (el archivo «Perfil - …json»). Se queda guardado en este teléfono; no se sube a ningún lado.</p>
+      <p class="nota">Perfiles del Taller de letra («Perfil - …json»). Guarda las que quieras y toca la que vas a usar; cada apunte recuerda con cuál se escribió. Nada sale de tu teléfono.</p>
     </div>
   </section>
 
