@@ -136,3 +136,10 @@ html:not(.vt-tema) .marca{view-transition-name:marca}
 @keyframes esq-sale{to{opacity:1}}
 @keyframes esq-brillo{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){ .esq::after{animation:none} }
+
+/* ‹ Estante: Tiras y Libros son partes del Estante, no apps aparte (Carlos, 2 dic) */
+.volver-estante{display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 14px 0 8px; border-radius:99px; text-decoration:none;
+  font:700 14px var(--sans, system-ui); color:var(--ink); background:color-mix(in srgb, var(--card, #fff) 82%, transparent); border:1px solid var(--line, rgba(0,0,0,.1));
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.volver-estante svg{width:18px; height:18px}
+.arriba .volver-estante{color:var(--ink)}
