@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tintero</title>
+<meta name="description" content="Tus apuntes con tu letra: escribe, acomoda y sácalos en PDF para imprimir o calcar.">
+<meta name="theme-color" content="#0B0610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tintero">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="marca/tintero.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="marca/icono-180.png">
+<link rel="preload" href="letra/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letra/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Gloock';src:url('letra/gloock.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Archivo';src:url('letra/archivo.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --bg:#0B0610;--bg2:#140C1C;--card:#1A1124;--card2:#261A33;--card3:#33244A;
+  --ink:#F1EADF;--dim:#A99CB6;--line:rgba(241,234,223,.1);
+  --accent:#AC27FF;--accent2:#7E1735;--accent-ink:#C77DFF;--ok:#3DDC97;--mal:#FF5C7A;
+  --display:'Gloock',Georgia,serif;--sans:'Archivo',-apple-system,'Segoe UI',system-ui,Roboto,sans-serif;
+  --r:18px;--r2:26px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;overscroll-behavior:none}
+body{min-height:100dvh;overflow-x:clip;overflow-wrap:anywhere}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+.ico{width:22px;height:22px;flex:none}
+.oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;top:0;left:0}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 30% at 85% 0%,rgba(172,39,255,.22),transparent 70%),radial-gradient(45% 35% at 0% 100%,rgba(126,23,53,.28),transparent 70%)}
+
+/* ── botones con profundidad ─────────────────────────────────────── */
+.btn{--c1:#BB4CFF;--c2:#8A1FD1;--fondo:#4B0E73;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;padding:0 22px;border:0;border-radius:16px;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.22),0 6px 0 var(--fondo),0 18px 30px -14px rgba(172,39,255,.75);
+  transform:translateY(-3px);transition:transform .14s cubic-bezier(.3,.7,.4,1.4),box-shadow .14s;user-select:none}
+.btn::after{content:"";position:absolute;inset:2px 2px 55% 2px;border-radius:14px 14px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);pointer-events:none}
+.btn:active,.btn.apretado{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.2),0 0 0 var(--fondo),0 6px 14px -8px rgba(172,39,255,.6)}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.tile:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px}
+.btn.vino{--c1:#A8264E;--c2:#7E1735;--fondo:#3E0A1A;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 0 var(--fondo),0 18px 30px -14px rgba(126,23,53,.9)}
+.btn.suave{--c1:#33244A;--c2:#261A33;--fondo:#120A1A;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.3),0 5px 0 var(--fondo),0 14px 24px -14px rgba(0,0,0,.9)}
+.btn.grande{min-height:64px;font-size:19px;border-radius:20px;padding:0 26px}
+.btn[disabled]{filter:grayscale(.7) brightness(.7);pointer-events:none}
+.ibtn{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #0d0713;transform:translateY(-2px);transition:transform .12s,box-shadow .12s}
+.ibtn:active{transform:translateY(2px);box-shadow:0 0 0 #0d0713}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .12s}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#B94BFF,#8A1FD1);border-color:transparent;color:#fff;box-shadow:0 4px 14px -6px rgba(172,39,255,.8)}
+.muestra{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.7);flex:none}
+
+/* ── intro ─────────────────────────────────────────────────────── */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .45s ease, visibility .45s}
+#intro.fuera{opacity:0;visibility:hidden}
+#intro .escena{display:grid;justify-items:center;gap:4px}
+#intro svg{width:min(56vw,240px);height:auto;overflow:visible}
+#intro .marca{font-family:var(--display);font-size:clamp(46px,14vw,72px);letter-spacing:.01em;line-height:1;position:relative;
+  background:linear-gradient(100deg,#F1EADF 30%,#C77DFF 70%,#F1EADF);-webkit-background-clip:text;background-clip:text;color:transparent;
+  clip-path:inset(0 100% 0 0)}
+#intro .lema{color:var(--dim);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:12px;opacity:0}
+#intro.anda #tt-frasco{animation:sube .7s cubic-bezier(.2,.9,.25,1.25) both}
+#intro.anda #tt-nivel{animation:ola 1.6s ease-in-out .2s both}
+#intro.anda #tt-pluma{animation:moja 1s cubic-bezier(.3,.8,.3,1.05) .35s both;transform-origin:262px 210px}
+#intro.anda #tt-gota{animation:gota .9s cubic-bezier(.5,0,.6,1.3) .95s both}
+#intro.anda .marca{animation:escribe .85s cubic-bezier(.6,.1,.3,1) 1.2s forwards}
+#intro.anda .lema{animation:aparece .5s ease 1.8s forwards}
+@keyframes sube{from{transform:translateY(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes moja{0%{transform:translate(120px,-140px) rotate(-40deg);opacity:0}55%{transform:translate(0,16px) rotate(4deg);opacity:1}75%{transform:translate(0,-6px) rotate(-2deg)}100%{transform:none}}
+@keyframes ola{0%{transform:translateY(40px)}60%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes gota{0%{transform:translate(150px,-40px) scale(.2);opacity:0}60%{transform:translate(0,-30px) scale(1.15);opacity:1}100%{transform:none}}
+@keyframes escribe{to{clip-path:inset(0 0 0 0)}}
+@keyframes aparece{to{opacity:1}}
+
+/* ── vistas ─────────────────────────────────────────────────────── */
+.vista{display:none;min-height:100dvh;padding:calc(16px + var(--st)) 16px calc(110px + var(--sb));max-width:760px;margin:0 auto}
+.vista.activa{display:block;animation:entra .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.barra{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.barra h1,.barra h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;flex:1;min-width:0}
+.logo-mini{width:44px;height:44px;flex:none}
+h3{margin:28px 0 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:800}
+.tarjeta{background:linear-gradient(180deg,var(--card),#160E1F);border:1px solid var(--line);border-radius:var(--r2);padding:18px;box-shadow:0 22px 44px -26px rgba(0,0,0,.9)}
+.letra-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.letra-card canvas{width:100%;height:auto;border-radius:12px;background:#fff;display:block;grid-column:1/-1}
+.letra-card b{font-size:18px}
+.letra-card small{color:var(--dim);display:block}
+.acciones{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.apunte{position:relative;display:grid;gap:8px;padding:10px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-align:left;color:inherit;
+  transition:transform .18s cubic-bezier(.3,.7,.4,1.4),box-shadow .18s;box-shadow:0 10px 22px -16px #000;animation:cae .4s cubic-bezier(.2,.8,.2,1) both}
+.apunte:active{transform:scale(.97)}
+.apunte img{width:100%;aspect-ratio:39/56;object-fit:cover;object-position:top;border-radius:12px;background:#fff;display:block}
+.apunte b{font-size:15px;line-height:1.25}
+.apunte small{color:var(--dim)}
+@keyframes cae{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.vacio{display:grid;justify-items:center;text-align:center;gap:10px;padding:34px 12px;color:var(--dim)}
+.vacio svg{width:70px;height:70px;opacity:.9}
+
+/* ── editor ─────────────────────────────────────────────────────── */
+.titulo-in{flex:1;min-width:0;background:transparent;border:0;border-bottom:2px solid var(--line);font-family:var(--display);font-size:24px;padding:6px 2px}
+.titulo-in:focus{outline:0;border-color:var(--accent)}
+.paginas{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.paginas::-webkit-scrollbar{display:none}
+.paginas .chip{flex:none;min-width:48px;justify-content:center}
+.hoja-marco{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px #000,0 0 0 1px rgba(255,255,255,.08);touch-action:pan-y}
+.hoja-marco canvas{display:block;width:100%;height:auto}
+.sel{position:absolute;border:2px dashed var(--accent);border-radius:8px;background:rgba(172,39,255,.08);pointer-events:none;transition:opacity .15s}
+.sel[hidden]{display:none}
+.pista{margin:10px 2px 0;color:var(--dim);font-size:14px;min-height:22px}
+.pista.fuerte{color:var(--accent-ink);font-weight:700}
+.elementos{display:grid;gap:10px;margin-top:6px}
+.el{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-align:left;width:100%;min-height:60px}
+.el .bola{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--card3)}
+.el b{display:block;font-size:15px}
+.el small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.herramientas{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + var(--sb));background:linear-gradient(180deg,rgba(11,6,16,0),rgba(11,6,16,.92) 30%);}
+.herramientas .fila{display:flex;gap:10px;overflow-x:auto;max-width:760px;margin:0 auto;scrollbar-width:none;padding:6px 2px 4px}
+.herramientas .fila::-webkit-scrollbar{display:none}
+.tile{flex:none;display:grid;justify-items:center;gap:4px;width:74px;padding:10px 4px 8px;border-radius:18px;border:0;color:var(--ink);font-weight:700;font-size:13px;
+  background:linear-gradient(180deg,#2C1F3F,#1F152D);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 0 #0d0713,0 12px 20px -12px #000;transform:translateY(-3px);transition:transform .12s,box-shadow .12s}
+.tile:active{transform:translateY(2px);box-shadow:0 0 0 #0d0713}
+.tile .ico{width:26px;height:26px;color:var(--accent-ink)}
+
+/* ── hojas de abajo (diálogos) ────────────────────────────────────── */
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:760px;max-height:calc(var(--vvh,100dvh) - 24px);padding:0;border:0;border-radius:28px 28px 0 0;
+  background:var(--bg2);color:var(--ink);box-shadow:0 -30px 60px -20px #000;display:none;flex-direction:column;overflow:hidden}
+dialog.sheet[open]{display:flex;animation:sheet .42s cubic-bezier(.2,.9,.25,1.12)}
+dialog.sheet::backdrop{background:rgba(5,2,8,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+html:has(dialog[open]){overflow:hidden}
+.sheet-cab{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 8px}
+.sheet-cab h2{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:26px}
+.sheet-cab::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--line)}
+.sheet-cuerpo{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
+.sheet-pie{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + var(--sb));border-top:1px solid var(--line)}
+.sheet-pie .btn{flex:1;min-width:0;padding:0 12px;gap:8px}
+.campo{display:grid;gap:8px;margin:14px 0}
+.campo>span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800}
+.campo textarea,.campo input[type=text],.campo input[type=number],.campo select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;line-height:1.4}
+.campo textarea{min-height:110px;resize:vertical}
+.campo textarea:focus,.campo input:focus,.campo select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.paso{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.paso output{text-align:center;font-weight:800;font-size:18px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.teclas{display:flex;flex-wrap:wrap;gap:8px}
+.teclas button{min-width:52px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:700}
+.iconos{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.iconos button{aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:#fff;padding:6px}
+.iconos button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(172,39,255,.35)}
+.iconos canvas{width:100%;height:100%}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
+.interruptor b{display:block}
+.interruptor small{color:var(--dim)}
+.interruptor input{appearance:none;flex:none;width:56px;height:32px;border-radius:99px;background:var(--card3);position:relative;transition:background .2s;margin:0}
+.interruptor input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,.7,.4,1.4)}
+.interruptor input:checked{background:linear-gradient(180deg,#B94BFF,#8A1FD1)}
+.interruptor input:checked::after{transform:translateX(24px)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+.progreso{height:12px;border-radius:9px;background:var(--card2);overflow:hidden;margin:14px 0 6px}
+.progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,#AC27FF,#C77DFF);border-radius:9px;transition:width .25s}
+.nota{color:var(--dim);font-size:14px;margin:8px 0}
+.estado{min-height:22px;color:var(--dim);font-size:14px;margin:6px 0}
+.estado.bien{color:var(--ok)}.estado.mal{color:var(--mal)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (min-width:900px){.vista{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true">
+  <div class="escena">
+    <div id="intro-logo"></div>
+    <div class="marca">Tintero</div>
+    <div class="lema">Tu letra</div>
+  </div>
+</div>
+
+<main>
+  <section id="v-inicio" class="vista" aria-labelledby="t-inicio">
+    <div class="barra">
+      <img class="logo-mini" src="marca/tintero.svg" alt="">
+      <h1 id="t-inicio">Tintero</h1>
+      <button class="ibtn" id="b-ajustes" aria-label="Ajustes" data-ico="settings"></button>
+    </div>
+    <div class="tarjeta letra-card" id="tarjeta-letra">
+      <div><b id="letra-nombre">Tu letra</b><small id="letra-estado">Cargando…</small></div>
+      <button class="btn suave" id="b-letra" data-ico="pen-line">Mi letra</button>
+      <canvas id="letra-muestra" width="900" height="150" aria-label="Muestra de tu letra"></canvas>
+    </div>
+    <div class="acciones">
+      <button class="btn grande" id="b-nuevo" data-ico="plus">Nuevo</button>
+      <button class="btn grande vino" id="b-pegar" data-ico="clipboard-paste">Pegar</button>
+    </div>
+    <h3>Mis apuntes</h3>
+    <div class="lista" id="lista"></div>
+    <div class="vacio" id="vacio" hidden>
+      <img src="marca/tintero.svg" alt="" width="70" height="70">
+      <b>Todavía no hay apuntes</b>
+    </div>
+    <div class="acciones" style="grid-template-columns:1fr">
+      <button class="btn suave" id="b-abrir" data-ico="folder-open">Abrir archivo</button>
+    </div>
+    <input type="file" id="f-abrir" accept=".json,application/json" hidden>
+  </section>
+
+  <section id="v-editor" class="vista" aria-label="Editor">
+    <div class="barra">
+      <button class="ibtn" id="b-volver" aria-label="Volver" data-ico="chevron-left"></button>
+      <label class="oculto" for="titulo">Título</label>
+      <input id="titulo" class="titulo-in" type="text" autocomplete="off" maxlength="80">
+      <button class="ibtn" id="b-deshacer" aria-label="Deshacer" data-ico="undo-2"></button>
+      <button class="btn" id="b-pdf" data-ico="file-down" style="min-height:46px;padding:0 16px">PDF</button>
+    </div>
+    <div class="paginas" id="paginas" role="tablist" aria-label="Hojas"></div>
+    <div class="hoja-marco" id="marco"><canvas id="lienzo" aria-label="Vista de la hoja"></canvas><div class="sel" id="sel" hidden></div></div>
+    <p class="pista" id="pista">Toca algo para cambiarlo; arrástralo para moverlo.</p>
+    <h3>En esta hoja</h3>
+    <div class="elementos" id="elementos"></div>
+  </section>
+
+  <section id="v-letra" class="vista" aria-labelledby="t-letra">
+    <div class="barra">
+      <button class="ibtn" data-volver aria-label="Volver" data-ico="chevron-left"></button>
+      <h2 id="t-letra">Mi letra</h2>
+    </div>
+    <div class="tarjeta">
+      <canvas id="letra-grande" width="1100" height="420" style="width:100%;height:auto;border-radius:12px;background:#fff;display:block"></canvas>
+      <p class="estado" id="letra-info"></p>
+      <div class="acciones">
+        <button class="btn" id="b-cargar" data-ico="upload">Cargar</button>
+        <button class="btn suave" id="b-quitar" data-ico="trash">Quitar</button>
+      </div>
+      <input type="file" id="f-letra" accept=".json,application/json" hidden>
+      <p class="nota">Es el perfil del Taller de letra (el archivo «Perfil - …json»). Se queda guardado en este teléfono; no se sube a ningún lado.</p>
+    </div>
+  </section>
+
+  <section id="v-ajustes" class="vista" aria-labelledby="t-ajustes">
+    <div class="barra">
+      <button class="ibtn" data-volver aria-label="Volver" data-ico="chevron-left"></button>
+      <h2 id="t-ajustes">Ajustes</h2>
+    </div>
+    <div class="tarjeta">
+      <label class="campo"><span>Tu nombre</span><input type="text" id="a-nombre" autocomplete="name"></label>
+      <div class="campo"><span>Tinta</span><div class="chips" id="a-tinta"></div></div>
+      <div class="dos">
+        <label class="campo"><span>Columnas</span><input type="number" id="a-cols" min="10" max="60" inputmode="numeric"></label>
+        <label class="campo"><span>Renglones</span><input type="number" id="a-rows" min="10" max="80" inputmode="numeric"></label>
+      </div>
+      <label class="campo"><span>Cuadro (mm)</span><input type="number" id="a-mm" min="3" max="10" step=".5" inputmode="decimal"></label>
+      <p class="nota">De fábrica: tu libreta, 35 × 46 cuadros de 5 mm.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="herramientas" id="herramientas" aria-label="Agregar" hidden><div class="fila" id="tiles"></div></nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-titulo">
+  <div class="sheet-cab"><h2 id="sheet-titulo"></h2><button class="ibtn" id="sheet-cerrar" aria-label="Cerrar" data-ico="x"></button></div>
+  <div class="sheet-cuerpo" id="sheet-cuerpo"></div>
+  <div class="sheet-pie" id="sheet-pie"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

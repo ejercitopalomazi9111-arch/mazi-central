@@ -81,7 +81,8 @@ export class Mano {
   /** cap: alto de la mayúscula en pixeles. imp: 0–1, qué tan humana (tamaño, altura, inclinación, espacios). */
   constructor(letra, cap, { imp = 0, afilar = false } = {}) {
     this.L = letra; this.cap = cap; this.s = cap / letra.cap; this.imp = imp; this.afilar = afilar;
-    this.gap = .13 * cap; this.espacio = .8 * cap; this.cache = new Map(); this.veces = 0;
+    this.gap = .13 * cap; this.espacio = .8 * cap; this.veces = 0;
+    this.cache = letra._cache || (letra._cache = new Map());   // las letras ya deformadas se guardan con la letra (cada hoja las reusa)
   }
   _vs(ch) {
     const G = this.L.G;
@@ -531,6 +532,15 @@ function partir(mano, texto, ancho) {
     out.push({ palabras: actual, primero });
   }
   return out;
+}
+
+/** Cuánto ocupa un bloque de texto, en cuadros (para acomodar, tocar y arrastrar). */
+export function cajaBloque(letra, b) {
+  const C = 40, mult = b.grande || 1;
+  if (b.mate) { const l = String(b.texto).split('\n'); const paso = Math.max(1, Math.round((b.inter || (b.texto.includes('\\frac') ? 3 : 2)) * mult)); return { w: b.w || 10, h: paso * l.length + .4 }; }
+  const m = new Mano(letra, .8 * C * mult), ancho = Math.round(b.w || 10) * C, sangria = b.vineta ? C * .75 : 0;
+  const ren = partir(m, b.texto || ' ', ancho - sangria - C * .2), paso = Math.max(1, Math.round((b.inter || 2) * mult));
+  return { w: Math.round(b.w || 10), h: paso * ren.length + .4, renglones: ren.length };
 }
 
 /** Dibuja una hoja completa sobre `ctx` (del tamaño de geometria(cfg)). */
