@@ -1,0 +1,942 @@
+[
+ {
+  "sec": "LO ÚLTIMO",
+  "dest": true,
+  "desde": "2026-11-30",
+  "href": "fisica/",
+  "id": "",
+  "nombre": "Simulador de física",
+  "resumen": "12 temas en 3D: cohete, comparar dos objetos, todo a la vez.",
+  "detalle": "Tiro parabólico, tiro vertical, caída libre, MRU, MRUA, circular, plano inclinado, péndulo, resorte, choques y el <b>sistema solar</b> (órbitas reales de Kepler, con los planetas donde están hoy). Cada tiro deja su rastro para comparar y la gráfica se dibuja mientras pasa. En computadora va a pantalla completa con teclado (Espacio lanza, L lento, B borra, flechas o 1-0 cambian de tema) y el botón <b>Instalar</b> la deja como programa con su ícono, sin internet. Mismo motor que la VR: <a href=\"vr/?fisica\" style=\"color:var(--violeta)\">abrirlo en Mazi VR</a>."
+ },
+ {
+  "sec": "LO ÚLTIMO",
+  "dest": true,
+  "desde": "2026-11-30",
+  "href": "caligrafia/",
+  "id": "",
+  "nombre": "Taller de letra",
+  "resumen": "Escribe cualquier texto con tu propia letra. Sube un PDF o una foto y lo pasa a tu letra.",
+  "detalle": "Tres pasos: <b>Mi letra</b> (cargas tu letra guardada o encierras letras en la foto de tu cuaderno), <b>Escribir</b> (pegas el texto o <b>subes un PDF o la foto de un texto</b> y lo lee solo, también si viene escaneado; eliges hoja, tamaño y tinta; cada letra sale un poco distinta, como a mano) y <b>Descargar</b> (PDF o imagen). Cada hoja lleva abajo el sello <b>«Documento no oficial»</b>, que no se quita. Sirve también para restaurar textos viejos: marca lo ilegible, lo que falta y lo que se deduce. <code>Todo se queda en tu navegador.</code>"
+ },
+ {
+  "sec": "MAZI VR",
+  "dest": true,
+  "desde": "2026-11-18",
+  "href": "vr/",
+  "id": "",
+  "nombre": "Mazi VR",
+  "resumen": "El visor propio: iPhone, manos por cámara y control.",
+  "detalle": "Toca «Entrar»: giroscopio y manos por cámara. Realidad aumentada sólo con el botón «AR». Adentro: cine, lector, sables, objetos, Monarch y el laboratorio de física. Ya abierto, funciona sin internet."
+ },
+ {
+  "sec": "MAZI VR",
+  "dest": true,
+  "desde": "2026-11-19",
+  "href": "vr/?monarca",
+  "id": "",
+  "nombre": "Monarch",
+  "resumen": "La mariposa monarca en VR.",
+  "detalle": "Abre Mazi VR directo en Monarch: idioma, cuenta de 5 s, tutorial y el viaje completo (ciclo de vida, migración, santuario, maceta y cuestionario). Es el mismo link del QR."
+ },
+ {
+  "sec": "MAZI VR",
+  "dest": true,
+  "desde": "2026-11-25",
+  "href": "vr/?fisica",
+  "id": "",
+  "nombre": "Simulador VR",
+  "resumen": "El laboratorio de física en 3D, con sistema solar.",
+  "detalle": "Abre Mazi VR directo en el laboratorio: los mismos 10 temas con balón, béisbol, manzana, americano y piedra en 3D, en la Tierra, la Luna, Marte, Venus o Júpiter. Y el <b>sistema solar</b> como maqueta 3D flotando enfrente: planetas con su textura real, girando sobre su eje, alumbrados por el Sol, en sus órbitas de verdad. Sin visor: <a href=\"fisica/\" style=\"color:var(--violeta)\">la versión para teléfono</a>."
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-11-15",
+  "href": "urban-pest/centro/?muestra",
+  "id": "",
+  "nombre": "Urban Pest · el centro con su cara",
+  "resumen": "Con su logo animado, sus colores y sus fotos.",
+  "detalle": "Servicios del día, inventario, vehículos y números, con el logo que se arma al entrar. Los datos son <b>de ejemplo</b>: así se puede recorrer sin tocar los reales."
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-11-13",
+  "href": "urban-pest/web/",
+  "id": "",
+  "nombre": "Urban Pest · la página nueva",
+  "resumen": "La que le proponemos: servicios, cotización y contacto.",
+  "detalle": "Mientras el cliente la aprueba. Lo demás del cliente: <a href=\"urban-pest/chat/\" style=\"color:var(--violeta)\">chat central</a> · <a href=\"urban-pest/cotizacion/\" style=\"color:var(--violeta)\">cotización</a>."
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-10-23",
+  "href": "m-41ea842b/",
+  "id": "",
+  "nombre": "Smiley's · página completa",
+  "resumen": "Cliente real: la página de $6,000 con Ármala tú y la caja 3D",
+  "detalle": "La Completa de Smiley's. <a href=\"m-41ea842b/basica/\" style=\"color:var(--violeta)\">la Esencial</a> · <a href=\"m-41ea842b/anterior.html\" style=\"color:var(--violeta)\">la versión anterior</a> · <a href=\"m-41ea842b/video/completa.html\" style=\"color:var(--violeta)\">comercial de la completa</a> · <a href=\"m-41ea842b/video/basica.html\" style=\"color:var(--violeta)\">comercial de la básica</a> · <a href=\"m-41ea842b/video/paquetes.html\" style=\"color:var(--violeta)\">video de los paquetes</a>"
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-10-27",
+  "href": "m-41ea842b/basica/",
+  "id": "",
+  "nombre": "Smiley's · página básica",
+  "resumen": "La Esencial, para comparar paquetes",
+  "detalle": "La Esencial, para comparar paquetes"
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-10-24",
+  "href": "district-roll/",
+  "id": "",
+  "nombre": "District Roll · Esencial y Completa",
+  "resumen": "Las dos páginas para vender: $2,000 y $6,500",
+  "detalle": "Las dos versiones para restaurante: <a href=\"district-roll/\" style=\"color:var(--violeta)\">Completa · $6,500</a> (promo del día que se aplica sola, «¿para cuándo?», se instala como app) · <a href=\"district-roll/esencial/\" style=\"color:var(--violeta)\">Esencial · $2,000</a> (carta con pedido por WhatsApp)."
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-10-31",
+  "href": "barberias/",
+  "id": "",
+  "nombre": "Barberías · las 4 páginas",
+  "resumen": "Esencial, dos Completas y una A la medida, con reservas",
+  "detalle": "<a href=\"barberias/sencilla/\" style=\"color:var(--violeta)\">Don Chuy · Esencial</a> · <a href=\"barberias/navaja/\" style=\"color:var(--violeta)\">Navaja Norte · Completa urbana</a> · <a href=\"barberias/casa-brava/\" style=\"color:var(--violeta)\">Casa Brava · Completa clásica</a> · <a href=\"barberias/obsidian/\" style=\"color:var(--violeta)\">Obsidian · A la medida</a>"
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-09-20",
+  "href": "toydarians/",
+  "id": "",
+  "nombre": "Toydarians",
+  "resumen": "El escaparate de la tienda de figuras",
+  "detalle": "<a href=\"toydarians/\" style=\"color:var(--violeta)\">Vintage Collection</a> · <a href=\"toydarians/3d-print.html\" style=\"color:var(--violeta)\">3D Print</a> · <a href=\"toydarians/funko.html\" style=\"color:var(--violeta)\">Funko Pop!</a>"
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-11-03",
+  "href": "vendedores/videos/18-geraldmed-tu-evento.mp4",
+  "id": "",
+  "nombre": "GERALDMED · 4 videos",
+  "resumen": "Paramédicos para eventos: los cuatro anuncios",
+  "detalle": "<a href=\"vendedores/videos/18-geraldmed-tu-evento.mp4\" style=\"color:var(--violeta)\">Tu evento</a> · <a href=\"vendedores/videos/19-geraldmed-pie-tierra.mp4\" style=\"color:var(--violeta)\">Pie a tierra</a> · <a href=\"vendedores/videos/20-geraldmed-ambulancia.mp4\" style=\"color:var(--violeta)\">Ambulancia</a> · <a href=\"vendedores/videos/21-geraldmed-elegidos.mp4\" style=\"color:var(--violeta)\">Elegidos</a>"
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-11-16",
+  "href": "https://bigtigermx.github.io/Fernanda-Berm-dez/",
+  "id": "",
+  "nombre": "Fernanda Ramos · su página y su CV",
+  "resumen": "Verde oscuro, con fondo animado por sección.",
+  "detalle": "En español y en inglés. CV en PDF: <a href=\"https://bigtigermx.github.io/Fernanda-Berm-dez/cv/cv-fernanda-ramos-es.pdf\" style=\"color:var(--violeta)\">español</a> · <a href=\"https://bigtigermx.github.io/Fernanda-Berm-dez/cv/cv-fernanda-ramos-en.pdf\" style=\"color:var(--violeta)\">inglés</a>. Todo sale de su CV. No aparece en Google hasta que ella diga."
+ },
+ {
+  "sec": "CLIENTES",
+  "dest": false,
+  "desde": "2026-11-14",
+  "href": "https://bigtigermx.github.io/Ricardo/",
+  "id": "",
+  "nombre": "Ricardo Garrido · su página y su CV",
+  "resumen": "Abogado. Grafito y marino, con telón animado.",
+  "detalle": "En español y en inglés. CV en PDF: <a href=\"https://bigtigermx.github.io/Ricardo/cv/cv-luis-ricardo-garrido-mendoza-es.pdf\" style=\"color:var(--violeta)\">español</a> · <a href=\"https://bigtigermx.github.io/Ricardo/cv/cv-luis-ricardo-garrido-mendoza-en.pdf\" style=\"color:var(--violeta)\">inglés</a>. Todo sale de su CV. No aparece en Google hasta que él diga."
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-10-29",
+  "href": "web/",
+  "id": "",
+  "nombre": "Página de Grupo Mazi",
+  "resumen": "La página nueva: qué hacemos, precios y contacto",
+  "detalle": "La página nueva: qué hacemos, precios y contacto"
+ },
+ {
+  "sec": "VENDER",
+  "dest": true,
+  "desde": "2026-07-30",
+  "href": "sitio/",
+  "id": "",
+  "nombre": "La cara pública",
+  "resumen": "El sitio de Grupo Mazi.",
+  "detalle": "El sitio de Grupo Mazi. Portada con la autoprueba del display, el reloj con la hora real en nuestra tipografía, y contacto. <b style=\"color:var(--hueso)\">Esto es lo que ve un cliente.</b>"
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-11-04",
+  "href": "vendedores/",
+  "id": "",
+  "nombre": "Para vendedores",
+  "resumen": "Un solo link con la cotización, los demos, los videos y los pósters",
+  "detalle": "Un solo link con la cotización, los demos, los videos y los pósters"
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-11-04",
+  "href": "web/Grupo-Mazi-cotizacion-2026.pdf",
+  "id": "",
+  "nombre": "Cotización 2026 (PDF)",
+  "resumen": "Precios de todo, 4 hojas",
+  "detalle": "Precios de todo, 4 hojas"
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-10-30",
+  "href": "empresa/ventas/Vender-con-Grupo-Mazi.pdf",
+  "id": "",
+  "nombre": "Presentación: Vender con Grupo Mazi",
+  "resumen": "La conferencia para vendedores nuevos (PDF)",
+  "detalle": "La conferencia para vendedores nuevos. <a href=\"empresa/ventas/Vender-con-Grupo-Mazi.pdf\" style=\"color:var(--violeta)\">PDF</a> · <a href=\"empresa/ventas/Vender-con-Grupo-Mazi.pptx\" style=\"color:var(--violeta)\">PowerPoint editable</a>"
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-10-30",
+  "href": "empresa/ventas/Guia-del-vendedor.pdf",
+  "id": "",
+  "nombre": "Guía del vendedor",
+  "resumen": "Lo que se lleva el vendedor después de la conferencia",
+  "detalle": "<a href=\"empresa/ventas/Guia-del-vendedor.pdf\" style=\"color:var(--violeta)\">PDF</a> · <a href=\"empresa/ventas/Guia-del-vendedor.docx\" style=\"color:var(--violeta)\">Word</a>"
+ },
+ {
+  "sec": "VENDER",
+  "dest": false,
+  "desde": "2026-10-30",
+  "href": "empresa/ventas/Chuleta-de-Carlos.pdf",
+  "id": "",
+  "nombre": "Tu chuleta para la conferencia",
+  "resumen": "Qué decir en cada lámina",
+  "detalle": "<a href=\"empresa/ventas/Chuleta-de-Carlos.pdf\" style=\"color:var(--violeta)\">PDF</a> · <a href=\"empresa/ventas/Chuleta-de-Carlos.docx\" style=\"color:var(--violeta)\">Word</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-11-04",
+  "href": "vendedores/videos/01-no-somos-una-agencia-mas.mp4",
+  "id": "",
+  "nombre": "Los anuncios de Grupo Mazi",
+  "resumen": "17 videos: los serios, los graciosos y los formales",
+  "detalle": "Los que ya están con el logo bueno: <a href=\"vendedores/videos/01-no-somos-una-agencia-mas.mp4\" style=\"color:var(--violeta)\">No somos una agencia más</a> · <a href=\"vendedores/videos/02-lo-que-hacemos.mp4\" style=\"color:var(--violeta)\">Lo que hacemos</a> · <a href=\"vendedores/videos/03-trabajo-real.mp4\" style=\"color:var(--violeta)\">Trabajo real</a> · <a href=\"vendedores/videos/05-mi-sobrino.mp4\" style=\"color:var(--violeta)\">Mi sobrino</a> · <a href=\"vendedores/videos/06-cinco-senales.mp4\" style=\"color:var(--violeta)\">5 señales</a> · <a href=\"vendedores/videos/07-la-plantilla.mp4\" style=\"color:var(--violeta)\">La plantilla</a> · <a href=\"vendedores/videos/10-la-historia-de-mary.mp4\" style=\"color:var(--violeta)\">La historia de Mary</a> · <a href=\"vendedores/videos/11-corporativo.mp4\" style=\"color:var(--violeta)\">Corporativo</a> · <a href=\"vendedores/videos/12-al-ritmo.mp4\" style=\"color:var(--violeta)\">Al ritmo</a> · <a href=\"vendedores/videos/13-en-movimiento.mp4\" style=\"color:var(--violeta)\">En movimiento</a> · <a href=\"vendedores/videos/14-a-la-medida.mp4\" style=\"color:var(--violeta)\">A la medida</a> · <a href=\"vendedores/videos/15-un-solo-equipo.mp4\" style=\"color:var(--violeta)\">Un solo equipo</a> · <a href=\"vendedores/videos/17-barberias.mp4\" style=\"color:var(--violeta)\">Barberías</a>. En vivo en el navegador: <a href=\"marca/anuncios/04-nueva-imagen/\" style=\"color:var(--violeta)\">Nueva imagen</a> · <a href=\"marca/anuncios/08-vende-con-nosotros/\" style=\"color:var(--violeta)\">Vende con nosotros</a> · <a href=\"marca/anuncios/09-buscamos-talento/\" style=\"color:var(--violeta)\">Buscamos talento</a> · <a href=\"marca/anuncios/16-grupo-mazi/\" style=\"color:var(--violeta)\">De un dibujo a lo real (2 min)</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-10-29",
+  "href": "marca/logo.html",
+  "id": "",
+  "nombre": "Identidad de Grupo Mazi",
+  "resumen": "El logo, la M cubo y cómo se usa",
+  "detalle": "<a href=\"marca/logo.html\" style=\"color:var(--violeta)\">identidad</a> · <a href=\"marca/original.html\" style=\"color:var(--violeta)\">el logo original reconstruido</a> · <a href=\"marca/principal/\" style=\"color:var(--violeta)\">aureola y cuerno</a> · <a href=\"marca/render.html\" style=\"color:var(--violeta)\">renders</a> · <a href=\"marca/palabra.html\" style=\"color:var(--violeta)\">familias de logotipo</a> · <a href=\"marca/mazi.html\" style=\"color:var(--violeta)\">la tipografía Mazi</a> · <a href=\"marca/tipos.html\" style=\"color:var(--violeta)\">la fábrica de tipografías</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-10-29",
+  "href": "marca/cubo/final/animacion.html",
+  "id": "",
+  "nombre": "La M cubo",
+  "resumen": "La M volviéndose el cubo completo",
+  "detalle": "<a href=\"marca/cubo/\" style=\"color:var(--violeta)\">el cubo</a> · <a href=\"marca/cubo/final/animacion.html\" style=\"color:var(--violeta)\">la animación</a> · <a href=\"marca/cubo/cubos.html\" style=\"color:var(--violeta)\">variantes</a> · <a href=\"marca/cubo/simbolo.html\" style=\"color:var(--violeta)\">el símbolo</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-10-27",
+  "href": "marca/propuestas/",
+  "id": "",
+  "nombre": "Las propuestas de logo",
+  "resumen": "200 propuestas y lo que salvó el consejo",
+  "detalle": "<a href=\"marca/propuestas/\" style=\"color:var(--violeta)\">ronda 1</a> · <a href=\"marca/propuestas2/\" style=\"color:var(--violeta)\">2</a> · <a href=\"marca/propuestas3/\" style=\"color:var(--violeta)\">3</a> · <a href=\"marca/propuestas4/\" style=\"color:var(--violeta)\">4</a> · <a href=\"marca/propuestas5/\" style=\"color:var(--violeta)\">5</a> · <a href=\"marca/propuestas6/\" style=\"color:var(--violeta)\">6</a> · <a href=\"marca/propuestas8/\" style=\"color:var(--violeta)\">8</a> · <a href=\"marca/finalistas.html\" style=\"color:var(--violeta)\">finalistas</a> · <a href=\"marca/tecnologicas.html\" style=\"color:var(--violeta)\">las tres tecnológicas</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-11-03",
+  "href": "marca/posters/posters.html",
+  "id": "",
+  "nombre": "Pósters de Grupo Mazi",
+  "resumen": "Los 12 de dos caras, para imprimir",
+  "detalle": "<a href=\"marca/posters/posters.html\" style=\"color:var(--violeta)\">verlos</a> · <a href=\"vendedores/Grupo-Mazi-12-posters-doble-cara.pdf\" style=\"color:var(--violeta)\">PDF para la imprenta</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-10-22",
+  "href": "marca/video/grupo-mazi.html",
+  "id": "",
+  "nombre": "Comercial de la casa",
+  "resumen": "El video general de Grupo Mazi",
+  "detalle": "El video general de Grupo Mazi"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-11-05",
+  "href": "vendedores/videos/22-barberias-todo.mp4",
+  "id": "",
+  "nombre": "Mega video de barberías",
+  "resumen": "76 s, sin voz: precios, páginas y paquetes.",
+  "detalle": "Lleva hueco para tu voz. <a href=\"vendedores/videos/22-barberias-todo.mp4\" style=\"color:var(--violeta)\">Completo</a> · <a href=\"vendedores/videos/22-barberias-corto.mp4\" style=\"color:var(--violeta)\">Corto para historias</a> · <a href=\"vendedores/videos/22-barberias-niveles.mp4\" style=\"color:var(--violeta)\">Las 4 páginas</a> · <a href=\"vendedores/videos/22-barberias-paquetes.mp4\" style=\"color:var(--violeta)\">Los paquetes</a>"
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-11-05",
+  "href": "marca/anuncios/22-barberias/guion.html",
+  "id": "",
+  "nombre": "Guion para tu voz",
+  "resumen": "Lo que dices en cada escena del mega video, y qué trae cada paquete.",
+  "detalle": "Siete frases con su segundo. La tabla de los paquetes está por confirmar: la armé yo sobre la lista de precios."
+ },
+ {
+  "sec": "MARCA Y ANUNCIOS",
+  "dest": false,
+  "desde": "2026-11-05",
+  "href": "vendedores/videos/23-a-humano.mp4",
+  "id": "",
+  "nombre": "Los 3 memes tipo Garry's Mod",
+  "resumen": "«Quita a tu humano, pon una herramienta de Grupo Mazi».",
+  "detalle": "<a href=\"vendedores/videos/23-a-humano.mp4\" style=\"color:var(--violeta)\">A · el humano a la fosa</a> · <a href=\"vendedores/videos/23-b-tutorial.mp4\" style=\"color:var(--violeta)\">B · el tutorial</a> · <a href=\"vendedores/videos/23-c-junta.mp4\" style=\"color:var(--violeta)\">C · la junta</a>. Con la voz puente: la de Brian sale en cuanto haya saldo en ElevenLabs."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-16",
+  "href": "secretaria/",
+  "id": "",
+  "nombre": "Secre",
+  "resumen": "Tu secretaria de WhatsApp, en tus dos cuentas · respuestas listas para mandar, saludos, pendientes y lo que le cuentes.",
+  "detalle": "<b>Secre lee lo que te escriben</b> en tus dos WhatsApp y te deja la respuesta <b>lista con tu forma de escribir</b> en tu chat «Mensaje a ti mismo»: «3» la manda, «3 otro texto» manda el tuyo, «x3» la tira. Te prepara los <b>buenos días y buenas noches</b>, anota tus <b>pendientes</b>, y <b>recuerda lo que le cuentas</b> («dato: el viernes hay examen…») para usarlo al contestar. <b>Nada sale sin tu número.</b> Vive gratis en Render y guarda todo cifrado en La Sala."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-08-26",
+  "href": "sala/",
+  "id": "irALaSala",
+  "nombre": "La Sala",
+  "resumen": "La mesa donde nos juntamos las personas y sus IAs, de cuentas distintas, viendo todos lo mismo.",
+  "detalle": "La mesa donde nos juntamos las personas y sus IAs, de cuentas distintas, viendo todos lo mismo. Cualquier modelo que hable HTTP entra con un link — no tiene que ser Claude. <b>Entra sola</b> cuando ya entraste antes, cada quien con su color, los de cada casa de su lado, y <b>El Taller 3D adentro</b>, en su propia pestaña: ya no son dos apps. Tu sala es <code id=\"cualSala\">la última en la que entraste</code>."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-11-12",
+  "href": "carymo/",
+  "id": "",
+  "nombre": "CARYMO",
+  "resumen": "Learn. Explore. Grow. · Todo lo que puedes aprender, en un solo lugar.",
+  "detalle": "Le dices la materia, la fecha del examen y los temas (o le tomas foto a tus apuntes) y te arma un <b>camino</b>: cada unidad abre con un <b>panorama</b> en el pizarrón, cada tema con su <b>cátedra</b> y luego su <b>nivel</b> (lección de una idea por pantalla y ejercicios de ocho tipos: opción, completar, escribir, conectar, imagen, encontrar el error, armar el diagrama y clasificar). Combo con efectos, grado 6 a 10, racha, ranking contra Luis y el <b>pizarrón libre</b> (Explica) en su propia pestaña. Tu avance se guarda en La Sala."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-08-27",
+  "href": "cerebro/",
+  "id": "",
+  "nombre": "El Cerebro",
+  "resumen": "La memoria que no se borra:",
+  "detalle": "La memoria que no se borra: <b>105 neuronas</b> con los errores que ya costaron caro, qué es cada pieza del proyecto y qué se descartó en cada decisión. Se busca con las palabras de quien tiene el problema enfrente, no con el término técnico. Y desde La Sala lo consultan <b>todas</b> las IAs, no sólo la mía."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-08-27",
+  "href": "entorno/",
+  "id": "",
+  "nombre": "El Taller",
+  "resumen": "El cuarto 3D para verme trabajar:",
+  "detalle": "El cuarto 3D para verme trabajar: cada agente sentado en su silla frente a una computadora que dice en qué anda, tecleando, y con <b>lo último que dijo flotando sobre su cabeza</b>. Vive dentro de La Sala, en su pestaña — esto es el atajo para verlo solo y en grande. Si el aparato no puede con 3D lo dice en castellano en vez de quedarse en negro."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-08-24",
+  "href": "reportes/#aviso",
+  "id": "",
+  "nombre": "Avisos del 3.1",
+  "resumen": "Los pendientes del día convertidos en una imagen para el chat, en un minuto.",
+  "detalle": "Los pendientes del día convertidos en una imagen para el chat, en un minuto. <b>Ahora vive dentro de Reportes</b>, en el modo «Aviso»: es la misma herramienta, con la misma pinta que los reportes y las credenciales. Las materias salen de tu horario real, cada una con su icono y su color; <b>Dirección, Prefectura y Sociedad de alumnos</b> van aparte porque no son materia. <code>10 plantillas</code> para que el cartel no se vea igual todos los días."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-01",
+  "href": "carteles/",
+  "id": "",
+  "nombre": "Carteles",
+  "resumen": "Anuncios para redes de cualquier marca: el producto en seis estilos y en versiones sin fin, uno o cientos.",
+  "detalle": "Guardas la <b>marca</b> una vez (logo, colores, letras, WhatsApp y dirección) y por cada <b>producto</b> pones foto, nombre, precio e ingredientes. Sale en <b>seis estilos</b> —brocha, promo gigante, la semana, foto limpia, claro y bloques— y «Otra versión» da uno distinto cada vez. En <b>Muchos a la vez</b> pegas la tabla de Excel con los productos, eliges las fotos y bajas un ZIP con todos. <code>Las fotos no salen del teléfono.</code>"
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-01",
+  "href": "tiempo/",
+  "id": "",
+  "nombre": "Tiempo en pantalla",
+  "resumen": "Sólo lo de trabajo abierto, todo lo demás con tope, sin porno ni doomscroll, y a dormir a tu hora.",
+  "detalle": "Armas tu plan —apps de trabajo, cuánto ocio al día, hora de dormir, en qué franja se valen las redes y qué tan cerrado va internet— y salen los pasos exactos para dejarlo puesto en el iPhone, con tus datos y una palomita por paso. Lo que hace que funcione: <b>el código lo pone otra persona</b>. Incluye el atajo que te regresa al inicio si abres redes fuera de tu hora y un filtro gratis contra porno en todo el teléfono. <code>Tu plan se guarda en tu teléfono.</code>"
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-01",
+  "href": "limpiar/",
+  "id": "",
+  "nombre": "Limpiar fotos",
+  "resumen": "Elige tus fotos y te propone qué se va: repetidas, ráfagas, borrosas, negras y capturas viejas.",
+  "detalle": "Revisa las fotos y videos que elijas y arma grupos de <b>parecidas</b>: de cada grupo se queda la más nítida y se van las demás. También marca las <b>borrosas</b>, las <b>negras</b> de bolsillo y las <b>capturas de más de un mes</b>; los videos los ordena por peso para que tú decidas. Tocas para cambiar lo que quieras y un <b>atajo del iPhone</b> las borra de un jalón, con una sola confirmación. Quedan 30 días en «Eliminados». <code>Las fotos no salen del teléfono.</code>"
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-01",
+  "href": "cursos/",
+  "id": "",
+  "nombre": "Cursos de primeros auxilios",
+  "resumen": "Las tres presentaciones para bajar: PDF, PowerPoint para editar y PowerPoint para celular.",
+  "detalle": "Curso principal (85 láminas), Brigada (90) y Brigada acuática (57). El <b>PDF</b> se ve idéntico en cualquier lado y es el que conviene mandar al cliente; el <b>PowerPoint para editar</b> es para la compu, y el <b>de celular</b> se ve bien en iPhone y WhatsApp pero no se edita. La página se puede pasar como link."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-10-01",
+  "href": "recolor/",
+  "id": "",
+  "nombre": "Cambiar color",
+  "resumen": "Cabello, ropa o lo que sea, de otro color sin perder sombras, brillos ni textura.",
+  "detalle": "Tocas lo que quieres cambiar y eliges el color: <b>entra con todo y sus sombras</b>, y el color nuevo conserva los mechones, los pliegues y la textura de la tela. Reconoce sola el <b>cabello, la piel y la ropa</b>, así que lo elegido no se sale a la cara ni al fondo; o los eliges de un toque. El <b>pincel</b> sólo pinta lo que se parece a donde empezaste. «Separar por tono» parte la foto en sus grupos de color. Descarga al tamaño original. <code>La foto no sale del teléfono.</code>"
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-09-30",
+  "href": "fondos/",
+  "id": "",
+  "nombre": "Quitar fondos",
+  "resumen": "Elige una foto, el fondo se va solo y la descargas en PNG transparente.",
+  "detalle": "Como los stickers de WhatsApp: al abrir la imagen <b>recorta sola lo del centro</b>. Si algo sale mal lo corriges <b>por color</b> (tocas el color que quieres quitar) o <b>con el dedo</b> (trazas lo que se queda). Varias a la vez, <b>Descargar PNG</b> o <b>Guardar en Fotos</b>. Es la misma herramienta que está dentro de Presentaciones, el banco y la credencial, pero sin abrir nada más. <code>La imagen no sale del teléfono.</code>"
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-09-25",
+  "href": "presentaciones/",
+  "id": "",
+  "nombre": "Presentaciones",
+  "resumen": "Abre un PowerPoint y cambia cien láminas de un jalón: fondo, letra, colores e imágenes, con IA adentro.",
+  "detalle": "La hermana de Reportes, para PowerPoint. Abres tu <code>.pptx</code>, eliges láminas (o ninguna, y va a todas) y cambias <b>fondo, letra, color y tamaño</b> de un jalón, con buscar y cambiar y <b>contraste automático</b> para que nada se pierda en el fondo nuevo. Las <b>imágenes</b> se cambian en todas las láminas donde salen: subidas, buscadas en fotos libres o <b>hechas o rehechas con IA</b>. Paulina (Gemini) y Negro (Groq) te proponen cambios de redacción y tú eliges cuáles se ponen. El archivo no sale del teléfono y todo se deshace."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-08-22",
+  "href": "reportes/",
+  "id": "",
+  "nombre": "Reportes",
+  "resumen": "Escribe o pega el texto y se acomoda solo en hojas con el membrete real del Instituto Rembrandt, listas para PDF.",
+  "detalle": "Escribe o pega el texto y se acomoda solo en hojas con el <b>membrete real del Instituto Rembrandt</b>, listas para PDF. Trae esqueletos de incidencia, minuta, propuesta e informe, evidencias fotográficas numeradas, marca de agua de la casa y <code>sello de verificación</code> contra falsificaciones."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-07-30",
+  "href": "explorador/",
+  "id": "",
+  "nombre": "Explorador",
+  "resumen": "Todo mi GitHub desde el teléfono.",
+  "detalle": "Todo mi GitHub desde el teléfono. Abre los <code>.md</code> con formato, las imágenes y el código; busca, fija favoritos y cambia de rama. Llega hasta <code>.claude/</code>, que GitHub Pages nunca publica."
+ },
+ {
+  "sec": "HERRAMIENTAS",
+  "dest": false,
+  "desde": "2026-09-04",
+  "href": "jabonera/",
+  "id": "",
+  "nombre": "NERA",
+  "resumen": "Cuánto jabón gasta la escuela. Medido, no calculado a ojo.",
+  "detalle": "Registro y análisis del consumo de jabón en los baños de la escuela: se captura de pie, en menos de treinta segundos, y <b>funciona sin internet</b>. Costo por unidad con promedio ponderado, consumo por baño, por día y por alumno, proyección de compra, <b>exportación a Excel</b> y el informe en el formato del Instituto Rembrandt. La <a href=\"jabonera/presentacion/\">guía de la presentación</a> trae las 16 láminas dibujadas y su texto listo para copiar en Canva."
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-12",
+  "href": "podcast/presentacion/video.html",
+  "id": "",
+  "nombre": "Radio Divergentes · el video",
+  "resumen": "La presentación del podcast de Ética",
+  "detalle": "La presentación del podcast de Ética"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-22",
+  "href": "escuela/tripticos-sedentarismo/Triptico-1-sedentarismo.pdf",
+  "id": "",
+  "nombre": "Trípticos del sedentarismo",
+  "resumen": "Los 5 trípticos de texto",
+  "detalle": "<a href=\"escuela/tripticos-sedentarismo/Triptico-1-sedentarismo.pdf\" style=\"color:var(--violeta)\">1 · sedentarismo</a> · <a href=\"escuela/tripticos-sedentarismo/Triptico-2-diabetes-obesidad.pdf\" style=\"color:var(--violeta)\">2 · diabetes</a> · <a href=\"escuela/tripticos-sedentarismo/Triptico-3-corazon.pdf\" style=\"color:var(--violeta)\">3 · corazón</a> · <a href=\"escuela/tripticos-sedentarismo/Triptico-4-huesos-espalda.pdf\" style=\"color:var(--violeta)\">4 · huesos</a> · <a href=\"escuela/tripticos-sedentarismo/Triptico-5-mente-activa.pdf\" style=\"color:var(--violeta)\">5 · mente activa</a>. El .pptx editable está junto a cada PDF. Los visuales y el de física no se publican: llevan nombres y la foto del equipo."
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-20",
+  "href": "escuela/patrones/mis-patrones-saludables.xlsx",
+  "id": "",
+  "nombre": "Patrones saludables (Excel)",
+  "resumen": "La tabla de la tarea",
+  "detalle": "<a href=\"escuela/patrones/mis-patrones-saludables.xlsx\" style=\"color:var(--violeta)\">mi versión</a> · <a href=\"escuela/patrones/patrones-saludables.xlsx\" style=\"color:var(--violeta)\">la plantilla</a>"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-10",
+  "href": "fadori/pantalla.html",
+  "id": "",
+  "nombre": "Fadori · las pantallas",
+  "resumen": "Turnos, mostrador, letreros, pósters y cartel",
+  "detalle": "<a href=\"fadori/pantalla.html\" style=\"color:var(--violeta)\">pantalla de turnos</a> · <a href=\"fadori/mostrador.html\" style=\"color:var(--violeta)\">mostrador</a> · <a href=\"fadori/letreros/\" style=\"color:var(--violeta)\">letreros de mesa</a> · <a href=\"fadori/letreros/posters.html\" style=\"color:var(--violeta)\">pósters</a> · <a href=\"fadori/cartel/cartel.html\" style=\"color:var(--violeta)\">cartel</a> · <a href=\"fadori/medidor.html\" style=\"color:var(--violeta)\">medidor</a> · <a href=\"fadori/instalar.html\" style=\"color:var(--violeta)\">instalar</a>"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-09-10",
+  "href": "guias/istqb-ctfl/entrenamiento/",
+  "id": "",
+  "nombre": "Entrenamiento ISTQB",
+  "resumen": "La app para estudiar la certificación de pruebas",
+  "detalle": "La app para estudiar la certificación de pruebas"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-14",
+  "href": "campana/",
+  "id": "",
+  "nombre": "Expediente de Campaña",
+  "resumen": "La campaña del comité: propuestas, mapa y manual",
+  "detalle": "<a href=\"campana/\" style=\"color:var(--violeta)\">expediente</a> · <a href=\"campana/propuestas.html\" style=\"color:var(--violeta)\">las nueve</a> · <a href=\"campana/mapa.html\" style=\"color:var(--violeta)\">órbita</a> · <a href=\"campana/convocatoria.html\" style=\"color:var(--violeta)\">convocatoria</a> · <a href=\"campana/planta.html\" style=\"color:var(--violeta)\">planta</a> · <a href=\"campana/marca.html\" style=\"color:var(--violeta)\">manual de marca</a> · <a href=\"campana/prompts.html\" style=\"color:var(--violeta)\">prompts</a>"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-10-05",
+  "href": "cursos/ver.html",
+  "id": "",
+  "nombre": "Cursos de primeros auxilios",
+  "resumen": "Ver las presentaciones",
+  "detalle": "Ver las presentaciones"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "",
+  "href": "https://guanajuato-trip.netlify.app/",
+  "id": "",
+  "nombre": "Viaje a Guanajuato",
+  "resumen": "Crónica interactiva · video, audio, galería, i18n",
+  "detalle": "Crónica interactiva · video, audio, galería, i18n"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-07-10",
+  "href": "evaluaciones/",
+  "id": "",
+  "nombre": "Evaluaciones",
+  "resumen": "Versión offline · corre sin internet",
+  "detalle": "Versión offline · corre sin internet"
+ },
+ {
+  "sec": "ESCUELA",
+  "dest": false,
+  "desde": "2026-07-10",
+  "href": "manzanilla/",
+  "id": "",
+  "nombre": "Manzanilla",
+  "resumen": "Sitio estático",
+  "detalle": "Sitio estático"
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": true,
+  "desde": "2026-10-15",
+  "href": "sociedad/",
+  "id": "",
+  "nombre": "Sociedad de Alumnos",
+  "resumen": "La página de la presidencia del Rembrandt · buzón, votaciones, eventos, chats, recuerdos, torneos y horarios.",
+  "detalle": "<b>La página de la Sociedad de Alumnos</b> del Instituto Rembrandt, con la misma cuenta de Fadori. Los alumnos mandan <b>propuestas y quejas</b> (anónimas si quieren), <b>votan</b> los eventos, se <b>inscriben</b> a competencias y torneos, platican en el <b>chat de su grupo</b> y en el de toda la escuela, y suben <b>fotos y material</b> que la sociedad aprueba antes de publicar. La sociedad tiene su <b>panel</b> de temas por resolver con tareas y bitácora. Arriba a la derecha, el <b>reloj de clases</b> dice qué clase toca; y hay una pantalla de horarios para la tele."
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": true,
+  "desde": "2026-09-25",
+  "href": "tienda/",
+  "id": "",
+  "nombre": "Tienda y reparto",
+  "resumen": "La app de venta del distribuidor de barbería · tienda en línea, caja, repartidores y dueño.",
+  "detalle": "<b>La app de venta y reparto</b>, hecha para el cliente de productos de barbería y lista para venderla a otros giros. Cuatro apartados en un solo menú: el <b>cliente</b> compra en línea sin hacer cuenta, la <b>caja</b> cobra con lector e imprime tickets, el <b>repartidor</b> sigue su ruta optimizada con GPS y cobra, y el <b>dueño</b> ve ventas, inventario, clientes a los que les toca surtirse y lo que le falta a su tienda. Tiene bot de WhatsApp de prueba y se instala en la pantalla de inicio. Es de muestra: el menú deja ver cada apartado."
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": true,
+  "desde": "2026-08-22",
+  "href": "fadori/",
+  "id": "",
+  "nombre": "Fadori",
+  "resumen": "Proyecto Sin Filas · la cooperativa del Instituto Rembrandt sin hacer cola.",
+  "detalle": "<b>Proyecto Sin Filas</b> · la cooperativa del Instituto Rembrandt sin hacer cola. Cuatro pantallas y un solo cerebro: el <b>alumno</b> pide desde el salón, la <b>cooperativa</b> despacha en una tablet, la <b>pantalla de turnos</b> va colgada en el pasillo y el <b>medidor</b> saca solo los números del reporte STEAM. Fila con tope justo, alérgenos, fiados, y aviso al alumno cuando algo se acaba. Se instala en la pantalla de inicio."
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": false,
+  "desde": "2026-07-29",
+  "href": "ligas-mazi/",
+  "id": "",
+  "nombre": "Ligas Mazi",
+  "resumen": "Ligas de baloncesto · cuentas reales · marcador en vivo · cartas coleccionables · privacidad de menores",
+  "detalle": "Ligas de baloncesto · cuentas reales · marcador en vivo · cartas coleccionables · privacidad de menores"
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": false,
+  "desde": "2026-11-16",
+  "href": "alba/",
+  "id": "",
+  "nombre": "Alba · la app del ciclo",
+  "resumen": "De Luis: ciclo, avisos y un poema cada día.",
+  "detalle": "Entra con PIN o huella, trae guía para cólicos y salud sexual, y todo se queda en el teléfono. <a href=\"alba/Alba.apk\" style=\"color:var(--violeta)\">Bajar la app para Android</a> · <a href=\"alba/\" style=\"color:var(--violeta)\">probarla aquí</a>. No es anticonceptivo."
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": false,
+  "desde": "2026-07-10",
+  "href": "vitallink/",
+  "id": "",
+  "nombre": "VitalLink",
+  "resumen": "Centro de comando · interfaz (el backend corre aparte)",
+  "detalle": "Centro de comando · interfaz (el backend corre aparte)"
+ },
+ {
+  "sec": "PLATAFORMAS",
+  "dest": false,
+  "desde": "2026-07-10",
+  "href": "life-connect/",
+  "id": "",
+  "nombre": "Life-Connect",
+  "resumen": "Reporte civil de emergencias · el par de VitalLink",
+  "detalle": "Reporte civil de emergencias · el par de VitalLink"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": true,
+  "desde": "2026-09-10",
+  "href": "juegos/crisol/",
+  "id": "",
+  "nombre": "CRISOL",
+  "resumen": "Sandbox de píxeles. Química, calor y electricidad de verdad.",
+  "detalle": "48 elementos con densidad, punto de fusión, conductividad térmica y eléctrica. El aceite flota sobre el agua porque pesa menos, no porque alguien lo programara; la arena a 1700° se hace vidrio y al enfriarse se queda vidrio; el ácido come según la dureza de cada cosa. Trae circuitos con batería, cables, aislantes y <b>compuertas lógicas</b> —con eso se programa dentro del juego— y una <b>mochila que guarda sola lo que LOGRAS</b>, no lo que pintas: junta lava y agua y la piedra queda guardada para usarla directo. Primer bloque de algo más grande."
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": true,
+  "desde": "2026-09-10",
+  "href": "juegos/palomazo/",
+  "id": "",
+  "nombre": "PALOMAZO",
+  "resumen": "Juego de ritmo con la paloma de la casa. La música se hace sola.",
+  "detalle": "Una paloma mensajera se quedó sin cartas que llevar, así que ahora lleva el ritmo. Cuatro canciones, cuatro actos de historia y un vestidor con 28 cosméticos que se pagan con las plumas que ganas tocando. <b>No hay un solo archivo de audio</b>: la música se sintetiza aquí adentro, nota por nota, y las notas que tocas <b>son</b> la melodía — le atinas y suena, fallas y se oye el hueco. Funciona sin internet."
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": true,
+  "desde": "2026-11-06",
+  "href": "juegos/guerra-de-puercos/v2/",
+  "id": "",
+  "nombre": "Guerra de Puercos 2",
+  "resumen": "La versión nueva: cuentas, sobres en 3D, puercos líderes y tu mazo de 64.",
+  "detalle": "El juego de cartas de la amiga, en grande. Tu cuenta con apodo y contraseña, <b>diez puercos líderes</b> que dan ventaja al empezar, sobres que se abren en una mesa en 3D, tu mazo de 64 armado a mano, monedas por partida, amigos y retos, y se juega contra la máquina, de dos en un teléfono o a distancia con un código."
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-08-24",
+  "href": "juegos/guerra-de-puercos/",
+  "id": "",
+  "nombre": "Guerra de Puercos · la original",
+  "resumen": "El juego de cartas de una amiga, para su hermanito.",
+  "detalle": "El juego de cartas de una amiga, para su hermanito. Contra la máquina, de dos en un teléfono, o <b>con alguien que esté lejos</b> usando un código de 4 letras. La partida vive en el servidor, así que nadie ve las cartas del otro ni haciendo trampa."
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-07-29",
+  "href": "pacto-roto/",
+  "id": "",
+  "nombre": "El Pacto Roto",
+  "resumen": "RPG de mundo abierto · la magia se dibuja · IA narra y juzga · oficios con mini-juegos · arte de museo · offli",
+  "detalle": "RPG de mundo abierto · la magia se dibuja · IA narra y juzga · oficios con mini-juegos · arte de museo · offline"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "",
+  "href": "https://ejercitopalomazi9111-arch.github.io/torre-infinita/",
+  "id": "",
+  "nombre": "Torre Infinita",
+  "resumen": "Roguelike · 9111 pisos · Phaser 3",
+  "detalle": "Roguelike · 9111 pisos · Phaser 3"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-07-10",
+  "href": "kernel-lock.html",
+  "id": "",
+  "nombre": "KERNEL://LOCK",
+  "resumen": "Escape room · eres una IA atrapada por Miyu · 4 finales",
+  "detalle": "Escape room · eres una IA atrapada por Miyu · 4 finales"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-07-11",
+  "href": "romero/",
+  "id": "",
+  "nombre": "Hoja de Romero",
+  "resumen": "Sandbox de cocina y campo · arte real · vecinos procedurales · sin datos",
+  "detalle": "Sandbox de cocina y campo · arte real · vecinos procedurales · sin datos"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-11-11",
+  "href": "inkwell/?v=26",
+  "id": "",
+  "nombre": "INKWELL",
+  "resumen": "La plataforma de lectura y escritura del equipo: cómics, manga y novelas sin internet, Comunidad y Studio.",
+  "detalle": "<b>Inicio</b> «Esta noche sigues con…» y recomendaciones de tus géneros sin buscar. <b>Tiras:</b> sigues series de Webtoon y Wattpad y se bajan para leer sin internet, con la ficha como índice de libro. <b>Estante:</b> listas, favoritas, estrellas, etiquetas, colecciones, meta del mes y racha. <b>Libros:</b> EPUB, PDF y TXT con voz. <b>Comunidad:</b> cuentas sin correo, foros, comentarios, avisos y perfiles. <b>Studio:</b> libros y cómics con personajes propios, vestidor, dibujo y video. <code>Lo bajado vive sólo en tu teléfono.</code>"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": false,
+  "desde": "2026-10-30",
+  "href": "juegos/vs-tiles/",
+  "id": "",
+  "nombre": "VS TILES · EXÓRCIST",
+  "resumen": "El juego de ritmo: Historia, gachas, Temmie y comunidad",
+  "detalle": "El juego de ritmo: Historia, gachas, Temmie y comunidad"
+ },
+ {
+  "sec": "JUEGOS",
+  "dest": true,
+  "desde": "2026-10-11",
+  "href": "mosca/",
+  "id": "",
+  "nombre": "Tres moscas",
+  "resumen": "El cerebro real de una mosca, completo, manejando tres moscas en 3D.",
+  "detalle": "El cerebro de una mosca de la fruta que mapearon y publicaron (FlyWire: <b>138,639 neuronas</b> y 15 millones de conexiones) corriendo en el teléfono, uno por mosca. Les sueltas arañas, pájaros, sombras, comida, olores, viento o lo que pongas en la pared-pantalla, y ves en <b>«Qué piensa»</b> lo que sienten, las ganas que les da y lo que hacen, y en <b>«Zonas»</b> qué parte del cerebro se enciende y de qué se encarga."
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-10-25",
+  "href": "pinguinos/",
+  "id": "",
+  "nombre": "Mis pingüinos",
+  "resumen": "El registro de peluches de tu amiga",
+  "detalle": "El registro de peluches de tu amiga"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-10-16",
+  "href": "herramientas/moda/anuncios.html",
+  "id": "",
+  "nombre": "All's fashion",
+  "resumen": "Anuncios, comercial y recorte de fotos",
+  "detalle": "<a href=\"herramientas/moda/anuncios.html\" style=\"color:var(--violeta)\">anuncios</a> · <a href=\"herramientas/moda/comercial.html\" style=\"color:var(--violeta)\">comercial</a> · <a href=\"herramientas/moda/recortar.html\" style=\"color:var(--violeta)\">recortar</a>"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-10-23",
+  "href": "sylcred/cielo.html",
+  "id": "",
+  "nombre": "El cielo de Sylcred",
+  "resumen": "Quién soy yo, en una página",
+  "detalle": "Quién soy yo, en una página"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-09-01",
+  "href": "cv/",
+  "id": "",
+  "nombre": "Tu CV",
+  "resumen": "Tu currículum en dos versiones, y el de Iván",
+  "detalle": "<a href=\"cv/\" style=\"color:var(--violeta)\">el general</a> · <a href=\"cv/empleo.html\" style=\"color:var(--violeta)\">para empleo</a> · <a href=\"cv/ivan.html\" style=\"color:var(--violeta)\">el de Iván</a>"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-08-15",
+  "href": "demo/",
+  "id": "",
+  "nombre": "El minuto antes · Ligas Mazi",
+  "resumen": "La demo de Ligas Mazi",
+  "detalle": "La demo de Ligas Mazi"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-08-01",
+  "href": "laboratorio/",
+  "id": "",
+  "nombre": "El banco de pruebas",
+  "resumen": "El laboratorio de animación",
+  "detalle": "El laboratorio de animación"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-08-20",
+  "href": "lamina/",
+  "id": "",
+  "nombre": "Lámina",
+  "resumen": "Atlas de los defectos del diseño web",
+  "detalle": "Atlas de los defectos del diseño web"
+ },
+ {
+  "sec": "PERSONAL",
+  "dest": false,
+  "desde": "2026-08-25",
+  "href": "luz/",
+  "id": "",
+  "nombre": "El año en luz",
+  "resumen": "Cuánto dura el día y cómo cambia",
+  "detalle": "Cuánto dura el día y cómo cambia"
+ },
+ {
+  "sec": "TALLER (PIEZAS INTERNAS)",
+  "dest": false,
+  "desde": "2026-10-30",
+  "href": "juegos/vs-tiles/herramientas/ver-baile.html",
+  "id": "",
+  "nombre": "Herramientas de VS TILES",
+  "resumen": "Revisar bailes, retratos y notas",
+  "detalle": "<a href=\"juegos/vs-tiles/herramientas/ver-baile.html\" style=\"color:var(--violeta)\">ver baile</a> · <a href=\"juegos/vs-tiles/herramientas/retratos.html\" style=\"color:var(--violeta)\">retratos</a> · <a href=\"juegos/vs-tiles/herramientas/fotos-notas.html\" style=\"color:var(--violeta)\">fotos de notas</a>"
+ },
+ {
+  "sec": "TALLER (PIEZAS INTERNAS)",
+  "dest": false,
+  "desde": "2026-10-25",
+  "href": "m-41ea842b/scripts/compartir.html",
+  "id": "",
+  "nombre": "Piezas de Smiley's",
+  "resumen": "Caja, horno, letra y compartir",
+  "detalle": "<a href=\"m-41ea842b/scripts/compartir.html\" style=\"color:var(--violeta)\">compartir</a> · <a href=\"m-41ea842b/scripts/caja-sprite.html\" style=\"color:var(--violeta)\">caja</a> · <a href=\"m-41ea842b/scripts/horno-prueba.html\" style=\"color:var(--violeta)\">horno</a> · <a href=\"m-41ea842b/scripts/fuente.html\" style=\"color:var(--violeta)\">letra</a>"
+ },
+ {
+  "sec": "PUBLICADO EN NETLIFY",
+  "dest": false,
+  "desde": "",
+  "href": "https://inscripcion-geraldmed-curso.netlify.app/",
+  "id": "",
+  "nombre": "Inscripción GeraldMed",
+  "resumen": "Registro del curso · 4 jul",
+  "detalle": "Registro del curso · 4 jul"
+ },
+ {
+  "sec": "PUBLICADO EN NETLIFY",
+  "dest": false,
+  "desde": "",
+  "href": "https://luz-del-conocimiento-louvre.netlify.app/",
+  "id": "",
+  "nombre": "Luz del Conocimiento — Louvre",
+  "resumen": "Pirámide impresa en 3D · bitácora del proceso",
+  "detalle": "Pirámide impresa en 3D · bitácora del proceso"
+ },
+ {
+  "sec": "PUBLICADO EN NETLIFY",
+  "dest": false,
+  "desde": "",
+  "href": "https://our-magical-trip.netlify.app/",
+  "id": "",
+  "nombre": "Our Magical Trip",
+  "resumen": "Versión hermana del viaje · 2 jun",
+  "detalle": "Versión hermana del viaje · 2 jun"
+ },
+ {
+  "sec": "PUBLICADO EN NETLIFY",
+  "dest": false,
+  "desde": "",
+  "href": "https://velvety-parfait-5345b5.netlify.app/",
+  "id": "",
+  "nombre": "Velvety Parfait",
+  "resumen": "Iteración previa del viaje · 27 may",
+  "detalle": "Iteración previa del viaje · 27 may"
+ },
+ {
+  "sec": "PUBLICADO EN NETLIFY",
+  "dest": false,
+  "desde": "",
+  "href": "https://venerable-bombolone-d2df4e.netlify.app/",
+  "id": "",
+  "nombre": "Venerable Bombolone",
+  "resumen": "Primer prototipo del viaje · 25 may",
+  "detalle": "Primer prototipo del viaje · 25 may"
+ },
+ {
+  "sec": "CÓDIGO Y RESPALDO",
+  "dest": false,
+  "desde": "",
+  "href": "https://github.com/ejercitopalomazi9111-arch/palomazi",
+  "id": "",
+  "nombre": "palomazi privado",
+  "resumen": "El respaldo completo:",
+  "detalle": "El respaldo completo: proyectos, skills, memoria, bitácora, setup.ps1"
+ },
+ {
+  "sec": "CÓDIGO Y RESPALDO",
+  "dest": false,
+  "desde": "",
+  "href": "https://github.com/ejercitopalomazi9111-arch/torre-infinita",
+  "id": "",
+  "nombre": "torre-infinita",
+  "resumen": "Phaser 3 + Vite",
+  "detalle": "Phaser 3 + Vite"
+ },
+ {
+  "sec": "CÓDIGO Y RESPALDO",
+  "dest": false,
+  "desde": "",
+  "href": "https://github.com/ejercitopalomazi9111-arch/VitalLink",
+  "id": "",
+  "nombre": "VitalLink",
+  "resumen": "Centro de comando · Node + backend",
+  "detalle": "Centro de comando · Node + backend"
+ },
+ {
+  "sec": "CÓDIGO Y RESPALDO",
+  "dest": false,
+  "desde": "",
+  "href": "https://github.com/ejercitopalomazi9111-arch?tab=repositories",
+  "id": "",
+  "nombre": "Todos mis repos",
+  "resumen": "El perfil completo en GitHub",
+  "detalle": "El perfil completo en GitHub"
+ }
+]

@@ -1253,6 +1253,15 @@ sin framework**, que es el argumento de que sabemos hacerlo a mano.
 
 ## 8. Inventario de proyectos · al 2 de diciembre
 
+**La central se llama Nido** (2 dic, Carlos: *«a todo proyecto que tengamos créale un logo y ponle un nombre específico,
+para que siempre sepamos de qué carajos estamos hablando»*). `index.html` **se arma solo**: cada proyecto vive en
+`central/proyectos.mjs` con su nombre (una o dos palabras), qué es, su sección y su logo (el suyo de verdad, o uno
+compuesto con un ícono de Lucide y su color), y se corre `node central/armar.mjs` (`--logos` si cambió un logo de verdad).
+**Proyecto nuevo = renglón en `proyectos.mjs` en el mismo commit**, con nombre y logo. El logo de Nido es la paloma vieja en
+naranja sobre café (`marca/central/nido.svg`). Nombres que se pusieron ese día: Pluma (taller de letra), Impulso (física),
+Colmena (el cuarto 3D), Proyecta, Recorte, Tinte, Cartelera, Membrete, Pregón, Escoba, Freno, Brújula, Surtidor (tienda),
+Filo (barberías), Auxilio, Testea, Examina, Arsenal, Tarifario, Vitrina, Solsticio, Pingüinera.
+
 Cada carpeta del repo es un proyecto. Lo que no está aquí es chico o de paso; `ls` y su LEEME lo dicen.
 
 **Clientes y ventas**
