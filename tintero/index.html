@@ -170,6 +170,18 @@ html:has(dialog[open]){overflow:hidden}
 .paso output{text-align:center;font-weight:800;font-size:18px}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .teclas{display:flex;flex-wrap:wrap;gap:8px}
+/* imagen: los arreglos de la foto (quitar fondo, fondo, color…) y el marco a pantalla completa de Cambiar color */
+.acciones-img{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:4px 0 2px}
+.acciones-img .btn{min-width:0;padding:0 10px;gap:8px;font-size:15px}
+.acciones-img .btn:first-child{grid-column:1/-1}
+.estado:empty{display:none}
+dialog.externo{position:fixed;inset:0;width:100%;height:var(--vvh,100dvh);max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);flex-direction:column}
+dialog.externo[open]{display:flex}
+.externo-barra{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.externo-barra b{text-align:center;font-size:18px}
+.externo-barra .btn{min-height:44px;padding:0 16px}
+dialog.externo .estado{padding:0 16px}
+dialog.externo iframe{flex:1;width:100%;border:0;background:#0B0710}
 .teclas button{min-width:52px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:700}
 .iconos{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .iconos button{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fff;padding:6px}

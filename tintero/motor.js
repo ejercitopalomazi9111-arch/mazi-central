@@ -697,6 +697,29 @@ export function cajaBloque(letra, b, est = null, pen = null) {
 }
 
 /** Dibuja una hoja completa sobre `ctx` (del tamaño de geometria(cfg)). */
+/* Una imagen pegada en la hoja. `fuente` es un ImageBitmap (o imagen) ya cargado: el dibujo es síncrono y la
+   app los carga antes de pintar. Estilos: normal · sticker (orilla blanca y sombrita, como calcomanía; sirve
+   sobre todo con el fondo quitado) · pegada (cinta adhesiva en las esquinas, como foto pegada al cuaderno). */
+function imagen(ctx, d, [x, y], C, K, fuente) {
+  const w = (d.w || 8) * C, h = (d.h || 6) * C;
+  if (!fuente) { ctx.save(); ctx.strokeStyle = 'rgba(120,110,140,.5)'; ctx.setLineDash([4 * K, 4 * K]); ctx.lineWidth = 1.5 * K; ctx.strokeRect(x, y, w, h); ctx.restore(); return; }
+  ctx.save();
+  if (d.estilo === 'sticker') {
+    const o = Math.max(2, Math.round(C * .22)), cv = lienzo(Math.ceil(w + 2 * o), Math.ceil(h + 2 * o)), g = cv.getContext('2d');
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.drawImage(fuente, o + Math.cos(a) * o, o + Math.sin(a) * o, w, h); }
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    ctx.shadowColor = 'rgba(40,30,60,.28)'; ctx.shadowBlur = C * .35; ctx.shadowOffsetY = C * .12;
+    ctx.drawImage(cv, x - o, y - o); ctx.shadowColor = 'transparent';
+    ctx.drawImage(fuente, x, y, w, h);
+  } else if (d.estilo === 'pegada') {
+    ctx.shadowColor = 'rgba(40,30,60,.22)'; ctx.shadowBlur = C * .25; ctx.shadowOffsetY = C * .08;
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h); ctx.shadowColor = 'transparent';
+    ctx.drawImage(fuente, x, y, w, h);
+    ctx.fillStyle = 'rgba(236,226,190,.78)';
+    for (const [cx, cy, a] of [[x, y, -.6], [x + w, y + h, -.6]]) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillRect(-C * 1.1, -C * .32, C * 2.2, C * .64); ctx.restore(); }
+  } else ctx.drawImage(fuente, x, y, w, h);
+  ctx.restore();
+}
 export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
   const g = geometria(cfg), { C, K, x0, y0, W, H } = g, imp = cfg.imperfeccion ?? 1;
   const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
@@ -738,6 +761,7 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
       case 'punto': punto(ctx, ...P(d.x, d.y), (d.r || .15) * C, col, sem, C); break;
       case 'grafica': grafica(ctx, d, g, letra, cfg, sem, TINTA); break;
       case 'tabla': tabla(ctx, d, g, letra, cfg, sem, TINTA); break;
+      case 'imagen': imagen(ctx, d, P(d.x, d.y), C, K, cfg.imagenes?.get(d.img)); break;
       default: break;     // los recuadros «dibuja: …» de la herramienta de Python no se pintan aquí
     }
   }

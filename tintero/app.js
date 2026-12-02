@@ -26,12 +26,16 @@ document.querySelectorAll('[data-ico]').forEach((b) => b.prepend(ico(b.dataset.i
 const DB = (() => {
   let p;
   const abrir = () => p || (p = new Promise((ok, mal) => {
-    const r = indexedDB.open('tintero', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('apuntes', { keyPath: 'id' }); r.result.createObjectStore('kv'); };
+    const r = indexedDB.open('tintero', 2);
+    r.onupgradeneeded = () => { const d = r.result, hay = [...d.objectStoreNames];
+      if (!hay.includes('apuntes')) d.createObjectStore('apuntes', { keyPath: 'id' }); if (!hay.includes('kv')) d.createObjectStore('kv');
+      if (!hay.includes('imagenes')) d.createObjectStore('imagenes'); };     // v2: las fotos pegadas, aparte del apunte (el deshacer no las copia)
     r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
   }));
   const tx = async (st, modo, f) => { const db = await abrir(); return new Promise((ok, mal) => { const t = db.transaction(st, modo), r = f(t.objectStore(st)); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }); };
   return { todos: () => tx('apuntes', 'readonly', (s) => s.getAll()), pon: (a) => tx('apuntes', 'readwrite', (s) => s.put(a)), quita: (id) => tx('apuntes', 'readwrite', (s) => s.delete(id)),
+    img: (k) => tx('imagenes', 'readonly', (s) => s.get(k)), ponImg: (k, v) => tx('imagenes', 'readwrite', (s) => s.put(v, k)), quitaImg: (k) => tx('imagenes', 'readwrite', (s) => s.delete(k)),
+    clavesImg: () => tx('imagenes', 'readonly', (s) => s.getAllKeys()),
     lee: (k) => tx('kv', 'readonly', (s) => s.get(k)), guarda: (k, v) => tx('kv', 'readwrite', (s) => s.put(v, k)), borra: (k) => tx('kv', 'readwrite', (s) => s.delete(k)) };
 })();
 const AJ_FABRICA = { nombre: '', tinta: 'azul', columnas: 35, renglones: 46, cuadro_mm: 5, carta: true, calidad: 'alta', imperfeccion: 1, pluma: true, calcar: false, cuadricula: true, encabezado: true };
@@ -222,8 +226,11 @@ function pintarLista(rehacerMinis = false) {
     el.querySelector('b').textContent = a.titulo || 'Sin título';
     el.querySelector('small').textContent = `${a.paginas.length} ${a.paginas.length === 1 ? 'hoja' : 'hojas'}`;
     const img = el.querySelector('img');
-    if ((rehacerMinis || !a.mini) && E.letra) a.mini = miniatura(a);
-    if (img.getAttribute('src') !== a.mini) img.src = a.mini;
+    if ((rehacerMinis || !a.mini) && E.letra) {
+      if (imagenesListas(a)) a.mini = miniatura(a);
+      else cargarImagenes(a).then(() => { a.mini = miniatura(a); img.src = a.mini; });   // con fotos: primero se cargan
+    }
+    if (a.mini && img.getAttribute('src') !== a.mini) img.src = a.mini;
   });
 }
 function miniatura(a) {
@@ -336,13 +343,14 @@ $('a-nombre').oninput = (e) => { AJ.nombre = e.target.value; guardarAjustes(); }
 function plumaDe(a) { const l = letraDe(a); return a?.pen || { tipo: l?.tipoPluma || 'gel', mm: l?.plumas?.[0] ?? null }; }
 const EST = (a = E.ed?.apunte) => a?.estilo?.roles || null;
 const cfgApunte = (a) => (a ? { pen: plumaDe(a), estilo: EST(a), humano: a.estilo?.humano || null, tinta: a.tinta || AJ.tinta } : {});
-const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, carta: AJ.carta, columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, cuadricula: AJ.cuadricula, encabezado: AJ.encabezado, adornos: true, ...cfgApunte(a), ...extra });
+const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, carta: AJ.carta, columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, cuadricula: AJ.cuadricula, encabezado: AJ.encabezado, adornos: true, imagenes: IMG, ...cfgApunte(a), ...extra });
 function abrirEditor(a) {
   E.ed = { apunte: a, pagina: 0, historial: [], tieneDrag: null };
   $('titulo').value = a.titulo; pintarPaginas(); pintarElementos(); pintarLetraApunte();
+  if (!imagenesListas(a)) cargarImagenes(a).then(() => { if (E.ed?.apunte === a) pintarHoja(); });
 }
 function cerrarEditor() {
-  const a = E.ed.apunte; a.mini = miniatura(a); a.editado = Date.now(); DB.pon(a); E.ed = null; pintarLista();
+  const a = E.ed.apunte; a.mini = miniatura(a); a.editado = Date.now(); DB.pon(a); E.ed = null; pintarLista(); limpiarImagenes();
 }
 let tGuardar;
 function guardar() { const a = E.ed?.apunte; if (!a) return; a.editado = Date.now(); clearTimeout(tGuardar); tGuardar = setTimeout(() => DB.pon(a), 400); }
@@ -445,11 +453,11 @@ function mover(el, dx, dy) {
 
 /* ── lista de lo que hay en la hoja (se actualiza por llave: nada se vuelve a crear) ───────────── */
 const NOMBRES = { texto: ['Texto', 'type'], titulo: ['Título', 'heading'], sub: ['Subtítulo', 'heading'], lista: ['Lista', 'list'], mate: ['Fórmula', 'sigma'], icono: ['Icono', 'star'], grafica: ['Gráfica', 'chart-line'],
-  tabla: ['Tabla', 'table'], flecha: ['Flecha', 'arrow-up-right'], ovalo: ['Círculo', 'circle'], adorno: ['Adorno', 'sparkles'], bolita: ['Adorno', 'sparkles'], punto: ['Punto', 'circle'], rayas: ['Rayas', 'minus'], onda: ['Onda', 'minus'] };
+  tabla: ['Tabla', 'table'], flecha: ['Flecha', 'arrow-up-right'], ovalo: ['Círculo', 'circle'], adorno: ['Adorno', 'sparkles'], bolita: ['Adorno', 'sparkles'], punto: ['Punto', 'circle'], rayas: ['Rayas', 'minus'], onda: ['Onda', 'minus'], imagen: ['Imagen', 'image'] };
 const ROL_TIPO = { titulo: 'titulo', sub: 'sub', lista: 'lista', parrafo: 'texto' };
 const tipoDe = (lista, el) => lista === 'bloques' ? (el.mate ? 'mate' : el.rol ? ROL_TIPO[el.rol] : el.vineta ? 'lista' : (el.grande || 1) >= 1.3 ? 'titulo' : 'texto') : el.tipo;
 const resumen = (lista, el) => lista === 'bloques' ? String(el.texto || '').replace(/\n/g, ' · ').slice(0, 60)
-  : el.tipo === 'icono' ? el.nombre : el.tipo === 'grafica' ? (el.funcion ? 'f(x) = ' + el.funcion : el.barras ? 'Barras' : el.pastel ? 'Pastel' : 'Puntos') : el.tipo === 'tabla' ? `${el.filas.length} × ${el.filas[0].length}` : '';
+  : el.tipo === 'icono' ? el.nombre : el.tipo === 'grafica' ? (el.funcion ? 'f(x) = ' + el.funcion : el.barras ? 'Barras' : el.pastel ? 'Pastel' : 'Puntos') : el.tipo === 'tabla' ? `${el.filas.length} × ${el.filas[0].length}` : el.tipo === 'imagen' ? ({ sticker: 'Sticker', pegada: 'Pegada' })[el.estilo] || 'Foto' : '';
 const filasEl = new Map();
 function pintarElementos() {
   if (!E.ed) return;
@@ -484,10 +492,11 @@ const NUEVOS = {
   adorno: () => ['dibujos', { tipo: 'adorno', forma: 'estrella_trazo', x: 33.2, y: 1, r: .55, color: 'morado' }],
 };
 const HERRAMIENTAS = [['texto', 'Texto', 'type'], ['titulo', 'Título', 'heading'], ['sub', 'Subtítulo', 'heading'], ['lista', 'Lista', 'list'], ['mate', 'Fórmula', 'sigma'], ['icono', 'Icono', 'star'],
-  ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles']];
+  ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles'], ['imagen', 'Imagen', 'image-plus']];
 $('tiles').append(h('button', { class: 'tile', onclick: () => hojaPluma() }, ico('pen-line'), 'Pluma'), h('button', { class: 'tile', onclick: () => hojaEstilo() }, ico('palette'), 'Estilo'),
   ...HERRAMIENTAS.map(([k, n, ic]) => h('button', { class: 'tile', onclick: () => agregar(k) }, ico(ic), n)));
 function agregar(k) {
+  if (k === 'imagen') return elegirFoto((f) => agregarImagen(f));
   foto(); const [lista, el] = NUEVOS[k](), p = pag(); (p[lista] = p[lista] || []).push(el);
   cambio(); editar(lista, p[lista].length - 1, true);
 }
@@ -648,6 +657,8 @@ function editar(lista, i, nuevo = false) {
   } else if (el.tipo === 'ovalo') {
     cuerpo.push(h('div', { class: 'dos' }, campo('Ancho', pasos(el.rx, .3, 17, .1, (v) => set('rx', v), (v) => v.toFixed(1))), campo('Alto', pasos(el.ry ?? el.rx, .3, 17, .1, (v) => set('ry', v), (v) => v.toFixed(1)))),
       campo('Color', chips(OPC_MARCA_SOLO, el.color || 'rojo', (v) => set('color', v))), posicion());
+  } else if (el.tipo === 'imagen') {
+    cuerpo.push(...hojaImagen(el, set, posicion));
   } else if (el.tipo === 'adorno' || el.tipo === 'bolita') {
     if (el.tipo === 'bolita') { el.tipo = 'adorno'; el.forma = el.forma || 'estrella_trazo'; }
     cuerpo.push(campo('Forma', chips([['estrella_trazo', 'Estrella de un trazo'], ['estrella', 'Estrella'], ['corazon', 'Corazón'], ['flor', 'Flor'], ['brillo', 'Brillo'], ['espiral', 'Espiral']], el.forma, (v) => set('forma', v))),
@@ -660,6 +671,107 @@ function editar(lista, i, nuevo = false) {
   }, 'suave');
   const dup = boton('Copiar', 'copy', () => { foto(); const c = JSON.parse(JSON.stringify(el)); mover(c, 1, 1); pag()[lista].push(c); cambio(); editar(lista, pag()[lista].length - 1, true); }, 'suave');
   abrirSheet(nombre, cuerpo, [borrar, dup, boton('Listo', 'check', cerrarSheet)]);
+}
+
+/* ══ IMÁGENES ═══════════════════════════════════════════════════════════════════════════════════
+   Una foto se pega en la hoja como un dibujo más ({ tipo: 'imagen', img, orig, x, y, w, h, estilo }); el archivo
+   vive aparte en IndexedDB («imagenes») y aquí se guarda ya decodificado para pintar sin esperar. Cada arreglo
+   (quitar fondo, fondo nuevo, color) guarda una imagen NUEVA: deshacer regresa a la de antes y «Original» a la
+   que se pegó. Quitar y cambiar el fondo es la misma pieza de Presentaciones (recorte.js); el color, la app de
+   Cambiar color (recolor/) abierta en un marco. Nada sale del teléfono. */
+const IMG = new Map();                               // id → ImageBitmap listo para pintar
+const MAX_IMG = 2000;                                // lado mayor guardado: de sobra para una hoja carta a 600 ppp
+const idsImagen = (a) => a.paginas.flatMap((p) => (p.dibujos || []).filter((d) => d.tipo === 'imagen').map((d) => d.img));
+const imagenesListas = (a) => idsImagen(a).every((id) => IMG.has(id));
+async function cargarImagenes(a) {
+  for (const id of idsImagen(a)) {
+    if (IMG.has(id)) continue;
+    try { const r = await DB.img(id); if (r?.blob) IMG.set(id, await createImageBitmap(r.blob)); } catch { /* foto dañada: se pinta el marco punteado */ }
+  }
+}
+async function guardarImagen(fuente) {
+  /* se pasa por un <img> para que la foto del iPhone salga derecha (orientación de la cámara) */
+  const url = URL.createObjectURL(fuente), im = new Image(); im.src = url;
+  try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 3000); }
+  const k = Math.min(1, MAX_IMG / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+  const transparente = /png|webp|gif/.test(fuente.type || '');
+  const blob = await new Promise((ok) => c.toBlob(ok, transparente ? 'image/png' : 'image/jpeg', .9));
+  const id = 'img-' + nuevoId(); await DB.ponImg(id, { blob, w, h });
+  IMG.set(id, await createImageBitmap(blob)); c.width = c.height = 1;
+  return { id, w, h };
+}
+async function limpiarImagenes() {      // las que ya no usa ningún apunte (ni como original)
+  try {
+    const usadas = new Set(E.apuntes.flatMap((a) => a.paginas.flatMap((p) => (p.dibujos || []).filter((d) => d.tipo === 'imagen').flatMap((d) => [d.img, d.orig]))));
+    for (const k of await DB.clavesImg()) if (!usadas.has(k)) { await DB.quitaImg(k); IMG.delete(k); }
+  } catch { /* nada */ }
+}
+function elegirFoto(f) {
+  const i = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { const x = i.files[0]; i.remove(); if (x) f(x); } });
+  document.body.append(i); i.click();
+}
+const altoDe = (w, im) => +(w * im.h / im.w).toFixed(2);
+async function agregarImagen(file) {
+  let im; try { im = await guardarImagen(file); } catch { $('pista').textContent = 'Esa imagen no se pudo abrir.'; return; }
+  foto();
+  let w = 12, alto = altoDe(w, im); const libre = AJ.renglones - 2;
+  if (alto > libre * .7) { w = +(w * libre * .7 / alto).toFixed(1); alto = altoDe(w, im); }
+  const el = { tipo: 'imagen', img: im.id, orig: im.id, x: Math.round((AJ.columnas - w) / 2), y: Math.min(libreY(), Math.max(0, AJ.renglones - 1 - Math.ceil(alto))), w, h: alto };
+  const p = pag(); (p.dibujos = p.dibujos || []).push(el); cambio(); editar('dibujos', p.dibujos.length - 1, true);
+}
+/* cambiar la foto de un elemento por otra (arreglada o nueva) sin moverlo: el ancho se queda y el alto sigue a la foto */
+async function reemplazar(el, blob) {
+  const im = await guardarImagen(blob); foto(); el.img = im.id; el.h = altoDe(el.w || 8, im); cambio(); return im;
+}
+async function blobDe(el) { const r = await DB.img(el.img); if (!r?.blob) throw new Error('No encontré la foto.'); return r.blob; }
+let recorte = null;
+const cargarRecorte = () => recorte || (recorte = import('../presentaciones/recorte.js'));
+/* Cambiar color: la app de recolor en un marco, a pantalla completa, con Cancelar y Listo */
+function cambiarColor(blob) {
+  return new Promise((ok) => {
+    const marco = h('iframe', { src: '../recolor/?incrustado', title: 'Cambiar color' }), est = h('p', { class: 'estado', role: 'status' }, 'Abriendo…');
+    const listo = h('button', { class: 'btn', disabled: true }, ico('check'), 'Listo');
+    const dlg = h('dialog', { class: 'externo', 'aria-label': 'Cambiar color' }, h('div', { class: 'externo-barra' }, h('button', { class: 'btn suave', onclick: () => fin(null) }, 'Cancelar'), h('b', {}, 'Color'), listo), est, marco);
+    const fin = (r) => { dlg.close(); dlg.remove(); ok(r); };
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); fin(null); });
+    listo.onclick = async () => { listo.disabled = true; est.hidden = false; est.textContent = 'Guardando…'; try { fin(await marco.contentWindow.__color.exportar()); } catch (e) { est.textContent = 'No se pudo: ' + (e.message || e); listo.disabled = false; } };
+    marco.addEventListener('load', async () => {
+      try {
+        for (let k = 0; k < 100 && !marco.contentWindow.__color?.abrir; k++) await pausa(50);
+        await marco.contentWindow.__color.abrir(new File([blob], 'foto.' + (blob.type === 'image/png' ? 'png' : 'jpg'), { type: blob.type || 'image/png' }));
+        est.hidden = true; listo.disabled = false;
+      } catch { est.textContent = 'No abrió. Revisa tu internet.'; }
+    });
+    document.body.append(dlg); dlg.showModal();
+  });
+}
+function hojaImagen(el, set, posicion) {
+  const est = h('p', { class: 'estado', role: 'status' });
+  const trabajo = (texto, f) => async (ev) => {
+    const b = ev.currentTarget; b.disabled = true; est.className = 'estado'; est.textContent = texto;
+    try { const r = await f(); est.textContent = r === false ? '' : 'Listo.'; est.className = r === false ? 'estado' : 'estado bien'; }
+    catch (e) { est.textContent = 'No se pudo: ' + (e.message || e); est.className = 'estado mal'; }
+    b.disabled = false;
+  };
+  const conRecorte = (modo, titulo) => trabajo('Abriendo…', async () => {
+    const { recortar } = await cargarRecorte(); est.textContent = '';
+    const r = await recortar(await blobDe(el), { modo, titulo }); if (!r) return false;
+    await reemplazar(el, r.blob);
+    if (modo !== 'fondo' && !el.estilo) { set('estilo', 'sticker'); estilos.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === 'sticker'))); }
+  });
+  const estilos = chips([['', 'Normal'], ['sticker', 'Sticker'], ['pegada', 'Pegada']], el.estilo || '', (v) => set('estilo', v));
+  const acciones = h('div', { class: 'acciones-img' },
+    boton('Quitar fondo', 'scissors', conRecorte('auto', 'Quitar el fondo'), 'suave'),
+    boton('Fondo', 'image', conRecorte('fondo', 'Cambiar el fondo'), 'suave'),
+    boton('Color', 'pipette', trabajo('Abriendo…', async () => { const f = await cambiarColor(await blobDe(el)); if (!f) return false; await reemplazar(el, f); }), 'suave'),
+    boton('Otra foto', 'replace', () => elegirFoto((f) => trabajo('Guardando…', async () => { const im = await reemplazar(el, f); el.orig = im.id; })({ currentTarget: est })), 'suave'),
+    boton('Original', 'rotate-ccw', trabajo('', async () => { if (el.img === el.orig) return false; const r = await DB.img(el.orig); if (!r) throw new Error('Ya no está.'); foto(); el.img = el.orig; IMG.has(el.orig) || IMG.set(el.orig, await createImageBitmap(r.blob)); el.h = altoDe(el.w, r); cambio(); }), 'suave'));
+  const r0 = () => IMG.get(el.img);
+  return [acciones, est,
+    campo('Estilo', estilos),
+    campo('Tamaño', pasos(el.w || 8, 2, AJ.columnas, .5, (v) => { const b = r0(); el.w = v; if (b) el.h = altoDe(v, { w: b.width, h: b.height }); cambio(); }, (v) => v + ' cuadros')),
+    posicion()];
 }
 
 /* ══ PDF ════════════════════════════════════════════════════════════════════════════════════════ */
@@ -692,6 +804,7 @@ $('b-pdf').onclick = () => {
     barra, est, resultado], [hacer]);
 };
 async function exportar(avance) {
+  await cargarImagenes(E.ed.apunte);
   const a = E.ed.apunte, C = AJ.calidad === 'alta' ? 80 : 40, cfg = cfgHoja(C, { afilar: C > 40 }), g = M.geometria(cfg), hojas = [];
   const paginaPt = AJ.carta ? [612, 792] : [g.W * g.ptPorPx, g.H * g.ptPorPx];
   for (let k = 0; k < a.paginas.length; k++) {
