@@ -758,9 +758,12 @@ function hojaImagen(el, set, posicion) {
     const { recortar } = await cargarRecorte(); est.textContent = '';
     const r = await recortar(await blobDe(el), { modo, titulo }); if (!r) return false;
     await reemplazar(el, r.blob);
-    if (modo !== 'fondo' && !el.estilo) { set('estilo', 'sticker'); estilos.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === 'sticker'))); }
+    if (modo !== 'fondo' && !el.estilo) { set('estilo', 'sticker'); estilos.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === 'sticker'))); marcarSombra(); }
   });
-  const estilos = chips([['', 'Normal'], ['sticker', 'Sticker'], ['pegada', 'Pegada']], el.estilo || '', (v) => set('estilo', v));
+  const sombraDe = () => (el.sombra ?? (el.estilo === 'sticker' || el.estilo === 'pegada')) ? 'si' : 'no';
+  const sombras = chips([['si', 'Sí'], ['no', 'No']], sombraDe(), (v) => set('sombra', v === 'si'));
+  const marcarSombra = () => sombras.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === sombraDe())));
+  const estilos = chips([['', 'Normal'], ['sticker', 'Sticker'], ['pegada', 'Pegada']], el.estilo || '', (v) => { set('estilo', v); marcarSombra(); });
   const acciones = h('div', { class: 'acciones-img' },
     boton('Quitar fondo', 'scissors', conRecorte('auto', 'Quitar el fondo'), 'suave'),
     boton('Fondo', 'image', conRecorte('fondo', 'Cambiar el fondo'), 'suave'),
@@ -770,6 +773,7 @@ function hojaImagen(el, set, posicion) {
   const r0 = () => IMG.get(el.img);
   return [acciones, est,
     campo('Estilo', estilos),
+    campo('Sombra', sombras),
     campo('Tamaño', pasos(el.w || 8, 2, AJ.columnas, .5, (v) => { const b = r0(); el.w = v; if (b) el.h = altoDe(v, { w: b.width, h: b.height }); cambio(); }, (v) => v + ' cuadros')),
     posicion()];
 }
