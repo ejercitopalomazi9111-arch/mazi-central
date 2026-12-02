@@ -1,12 +1,38 @@
 {
  "titulo": "VITALIA 360 · video promo v1 (muy dinámico)",
- "voces": { "Narrador": "google:Fenrir" },
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
  "lineas": [
-  { "id": "01", "voz": "Narrador", "txt": "Tu salud. Toda. En un solo lugar." },
-  { "id": "02", "voz": "Narrador", "txt": "Esto es VITALIA trescientos sesenta." },
-  { "id": "03", "voz": "Narrador", "txt": "Agua. Medicinas. Comida. Ánimo." },
-  { "id": "04", "voz": "Narrador", "txt": "Deja el teléfono a tu lado, y VITALIA escucha tu noche: ronquidos, movimiento, y cuánto dormiste de verdad." },
-  { "id": "05", "voz": "Narrador", "txt": "Y si algo pasa, tu familia sabe dónde estás. Con un toque." },
-  { "id": "06", "voz": "Narrador", "txt": "VITALIA trescientos sesenta. Tu salud, conectada." }
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Tu salud. Toda. En un solo lugar."
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Esto es VITALIA trescientos sesenta."
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Agua. Medicinas. Comida. Ánimo."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Deja el teléfono a tu lado, y VITALIA escucha tu noche: ronquidos, movimiento, y cuánto dormiste de verdad."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Y si algo pasa: un toque manda tu ubicación, abre el micrófono, y te lleva al hospital."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "VITALIA trescientos sesenta. Tu salud, conectada."
+  }
  ]
 }

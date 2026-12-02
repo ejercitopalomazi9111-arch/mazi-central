@@ -109,20 +109,20 @@ const G = {
   meds: 'linear-gradient(150deg,#6B5CE3,#3F2FB0)', salud: 'linear-gradient(150deg,#D7436A,#9C1F4A)',
   familia: 'linear-gradient(150deg,#1C8EAF,#145F82)', ai: 'linear-gradient(150deg,#C2410C,#7B2FC9)', fit: 'linear-gradient(160deg,#0F3B36,#06201D)',
 };
-const TODAS = V2 ? ['09-inicio', '10-menu', '18-nutriscan', '12-fit', '13-mapa', '16-tienda', '14-reporte', '11-comida', '17-ia', 'v1:08-sueno', 'v1:09-agua', 'v1:06-familia']
-  : ['02b-inicio', '09-agua', '03-medicamentos', '04-comida', '15-animo', '08-sueno', '06-familia', '05-salud', '07-modo-noche', '01-bienvenida'];
+const TODAS = V2 ? ['09-inicio', '10-menu', '19-plato', '12-fit', '13-mapa', '16-tienda', '14-reporte', '11-comida', '17-ia', 'v1:08-sueno', 'v1:09-agua', 'v1:06-familia']
+  : ['02b-inicio', '09-agua', '03-medicamentos', '04-comida', '15-animo', '08-sueno', '06-familia', '05-salud', '07-modo-noche', '16-alerta'];
 const ESCENAS = V2 ? [
   { voz: '01', tipo: 'logo', fondo: G.ai, sub: ['AHORA,', 'CON INTELIGENCIA'] },
   { voz: '02', tipo: 'tel', fondo: G.ai, pantallas: [['10-menu', 0, 1500], ['17-ia', 0, 2400]], cambio: .5, giro: 1,
     palabras: [[0, 'TU MENÚ'], [.12, 'A TU MEDIDA', 'chica'], [.55, 'TU SÚPER'], [.68, 'CON PRECIO', 'chica']], arriba: true,
     chips: [[.2, '2,000 kcal al día', -1, 380, '#C2410C'], [.38, '5 tiempos', 1, 980, '#7B2FC9'], [.75, 'Total de la semana', -1, 1350, '#2BA88A']] },
-  { voz: '03', tipo: 'tel', fondo: G.comida, pantallas: [['18-nutriscan', 0, 0]], escaner: true,
+  { voz: '03', tipo: 'tel', fondo: G.comida, pantallas: [['19-plato', 0, 420]], escaner: true,
     palabras: [[0, 'TÓMALE'], [.15, 'FOTO']], arriba: true,
-    chips: [[.45, 'Tacos · 480 kcal', 1, 900, '#3B944A'], [.6, 'Quesadilla · 230 kcal', -1, 1100, '#C2410C']] },
+    chips: [[.3, 'Elote asado', 1, 820, '#3B944A'], [.45, 'Tocino', -1, 1000, '#C2410C'], [.6, '420 kcal', 1, 1180, '#2BA88A']] },
   { voz: '04', tipo: 'tel', fondo: G.fit, pantallas: [['12-fit', 0, 0]], giro: 2, palabras: [[0, 'RUTINAS'], [.3, 'EN CASA', 'chica']], arriba: true,
     chips: [[.4, '39 s', 1, 1000, '#31F5C1']] },
-  { voz: '05', tipo: 'tel', fondo: G.salud, pantallas: [['13-mapa', 0, 500]], radar: '#ffffff', palabras: [[0, 'CERCA'], [.2, 'DE TI', 'chica']], arriba: true,
-    chips: [[.3, 'Farmacia Centro', -1, 900, '#D7436A'], [.5, 'Hospital General', 1, 1150, '#9C1F4A']] },
+  { voz: '05', tipo: 'tel', fondo: G.salud, pantallas: [['13-mapa', 0, 700]], radar: '#ffffff', palabras: [[0, 'CERCA'], [.2, 'DE TI', 'chica']], arriba: true,
+    chips: [[.3, 'Hospital · 870 m', -1, 900, '#D7436A'], [.5, 'Maps y Waze', 1, 1150, '#1C8EAF']] },
   { voz: '06', tipo: 'tel', fondo: G.familia, pantallas: [['16-tienda', 0, 1600], ['14-reporte', 0, 0]], cambio: .5, giro: 1,
     palabras: [[0, 'TU TIENDA'], [.5, 'TU REPORTE'], [.62, 'PARA TU MÉDICO', 'mini']], arriba: true,
     chips: [[.22, '3 productos · $325', 1, 1150, '#1C8EAF'], [.72, 'Imprimir o PDF', -1, 1250, '#2BA88A']] },
@@ -131,11 +131,11 @@ const ESCENAS = V2 ? [
   { voz: '01', tipo: 'gancho', fondo: G.marca, palabras: [[0, 'TU SALUD.'], [.38, 'TODA.'], [.6, 'EN UN SOLO', 'chica'], [.75, 'LUGAR.', 'chica']] },
   { voz: '02', tipo: 'logo', fondo: G.marca },
   { voz: '03', tipo: 'montaje', items: [['09-agua', 'AGUA', G.agua, 0], ['03-medicamentos', 'MEDICINAS', G.meds, 0], ['04-comida', 'COMIDA', G.comida, 500], ['15-animo', 'ÁNIMO', G.animo, 0]] },
-  { voz: '04', tipo: 'tel', fondo: G.sueno, noche: true, pantallas: [['07-modo-noche', 0, 0], ['08-sueno', 250, 1150]], cambio: .38, giro: 1,
+  { voz: '04', tipo: 'tel', fondo: G.sueno, noche: true, pantallas: [['07-modo-noche', 0, 0], ['08-sueno', 250, 1150]], cambio: .38, giro: 1, mantener: true,
     palabras: [[0, 'ESCUCHA'], [.12, 'TU NOCHE', 'chica']], arriba: true,
     chips: [[.42, 'Ronquidos', -1, 760, '#9B8CFF'], [.55, 'Movimiento', 1, 980, '#5FD9B5'], [.72, '7 h 18 min', -1, 1240, '#FFB547']] },
-  { voz: '05', tipo: 'tel', fondo: G.familia, pantallas: [['06-familia', 0, 0]], radar: '#ffffff', palabras: [[0, 'TU FAMILIA'], [.55, 'CON UN TOQUE', 'chica']], arriba: true,
-    chips: [[.4, 'Ubicación enviada', 1, 1150, '#2BA88A']] },
+  { voz: '05', tipo: 'tel', fondo: G.salud, pantallas: [['16-alerta', 0, 420]], radar: '#ffffff', palabras: [[0, 'UN TOQUE'], [.3, 'ALERTA', 'chica']], arriba: true,
+    chips: [[.3, 'Ubicación', -1, 820, '#1C8EAF'], [.48, 'Micrófono abierto', 1, 1020, '#E0284F'], [.72, 'Ruta al hospital', -1, 1260, '#2BA88A']] },
   { voz: '06', tipo: 'cierre', fondo: G.marca, lema: 'Tu salud, conectada.' },
 ];
 
@@ -179,19 +179,21 @@ const ponSrc = async (img, n) => { if(img.dataset.n === n) return; img.dataset.n
 const desliza = (img, y) => { img.style.transform = `translateY(${-y * ESC}px)`; };
 
 /* palabras que caen de golpe: devuelve el «golpe» de esta pantalla para sacudir la cámara */
-const palabrasEn = (padre, lista, arriba) => { const c = el('div', 'palabras', padre); c.style.top = arriba ? '120px' : '';
-  if(!arriba) { c.style.top = '50%'; c.style.transform = 'translateY(-50%)'; }
-  return lista.map(([f, txt, tam]) => ({ f, e: el('div', 'pal' + (tam ? ' ' + tam : ''), c, txt) })); };
-const pintaPalabras = (P, u, L, sale) => { let golpe = 0;
+const palabrasEn = (padre, lista, arriba, cambio = 9) => { const caja = () => { const c = el('div', 'palabras', padre); c.style.top = arriba ? '120px' : '';
+    if(!arriba) { c.style.top = '50%'; c.style.transform = 'translateY(-50%)'; } return c; };
+  /* las palabras de la segunda pantalla van en su propia columna, encima: las de la primera se van cuando entran éstas */
+  const c1 = caja(), c2 = lista.some(([f]) => f >= cambio) ? caja() : c1;
+  return lista.map(([f, txt, tam]) => ({ f, e: el('div', 'pal' + (tam ? ' ' + tam : ''), f >= cambio ? c2 : c1, txt) })); };
+const pintaPalabras = (P, u, L, sale, cambio = 9) => { let golpe = 0; const corte = cambio * L;
   P.forEach(({ f, e }, k) => { const a = f * L, q = p(u, a, a + .28); golpe = Math.max(golpe, Math.max(0, 1 - (u - a) / .25) * (u >= a ? 1 : 0));
-    const b = ob(q, 1.6), s = ioc(sale);
+    const b = ob(q, 1.6), s = ioc(Math.max(sale, f < cambio ? p(u, corte - .15, corte + .12) : 0));
     e.style.opacity = (u >= a ? 1 : 0) * (1 - s);
     e.style.transform = `scale(${2.8 - 1.8 * b}) rotate(${(1 - b) * (k % 2 ? 9 : -9)}deg) translateX(${s * (k % 2 ? 1400 : -1400)}px)`;
     e.style.filter = `blur(${(1 - oe(q)) * 18}px)`; });
   return golpe; };
 const chipsEn = (padre, lista) => lista.map(([f, txt, lado, y, c]) => { const e = el('div', 'chip', padre, `<i></i>${txt}`); e.style.setProperty('--c', c); e.style.top = y + 'px';
   e.style[lado < 0 ? 'left' : 'right'] = '40px'; return { f, e, lado }; });
-const pintaChips = (C, u, L, sale) => C.forEach(({ f, e, lado }, k) => { const a = f * L, q = ob(p(u, a, a + .45), 2.6), s = ioc(sale);
+const pintaChips = (C, u, L, sale, cambio = 9) => C.forEach(({ f, e, lado }, k) => { const a = f * L, q = ob(p(u, a, a + .45), 2.6), s = ioc(Math.max(sale, f < cambio ? p(u, cambio * L - .15, cambio * L + .12) : 0));
   e.style.opacity = cl(q * 2) * (1 - s);
   e.style.transform = `translateX(${(1 - q) * lado * 700 + s * lado * 900}px) rotate(${(1 - q) * lado * 14 + Math.sin(u * 3 + k) * 2}deg) translateY(${Math.sin(u * 2.4 + k * 2) * 14}px) scale(${.6 + .4 * cl(q)})`; });
 
@@ -205,6 +207,10 @@ for(const [k, E] of ESCENAS.entries()){
     E.P = palabrasEn(E.el, E.palabras, false);
   }
   if(E.tipo === 'logo'){
+    /* detrás del logo, las pantallas de la app giran en remolino: el logo nunca se queda solo y quieto */
+    E.cartas = Array.from({ length: 12 }, (_, i) => { const c = el('div', 'carta', E.el); c.style.backgroundImage = `url(${CAP(TODAS[(i * 5) % TODAS.length])})`;
+      return { c, ang: i * (Math.PI * 2 / 12), r: 620 + (i % 2) * 180, z0: i / 12 }; });
+    E.velo = el('div', 'velo', E.el);
     E.ondas = [0, 1, 2].map(() => el('div', 'onda', E.el));
     E.L = logoEn(E.el, k); E.N = nombreEn(E.el);
     if(E.sub) E.P = palabrasEn(E.el, [[.38, E.sub[0], 'mini'], [.55, E.sub[1], 'chica']], false), E.P.forEach(({ e }) => { e.parentElement.style.top = '1440px'; e.parentElement.style.transform = ''; });
@@ -218,7 +224,7 @@ for(const [k, E] of ESCENAS.entries()){
     if(E.noche) E.estrellas = Array.from({ length: 60 }, () => { const s = el('div', 'estrella', E.el); s.style.left = azar() * 1080 + 'px'; s.style.top = azar() * 1920 + 'px'; s.dataset.f = azar() * 6; return s; });
     E.T = telEn(E.el); E.T.t.style.marginTop = '-420px';
     if(E.escaner) E.bar = el('div', 'barrido', E.T.t);
-    E.P = palabrasEn(E.el, E.palabras, true); E.C = chipsEn(E.el, E.chips || []);
+    E.P = palabrasEn(E.el, E.palabras, true, E.pantallas.length > 1 && !E.mantener ? E.cambio : 9); E.C = chipsEn(E.el, E.chips || []);
   }
   if(E.tipo === 'cierre'){
     E.muro = el('div', '', E.el); E.muro.id = 'muro';
@@ -260,6 +266,10 @@ window.pintar = async (t) => {
         E.cartas.forEach(({ c, col, fila }) => { const dir = col % 2 ? 1 : -1, y = ((fila * 780 + dir * u0 * 520) % (7 * 780) + 7 * 780) % (7 * 780) - 3.5 * 780;
           c.style.transform = `translate3d(${(col - 3) * 400}px, ${y}px, ${Math.sin(u0 * 2 + col + fila) * 60}px)`; c.style.opacity = .55 + .45 * oe(p(u0, (col + fila) * .04, (col + fila) * .04 + .5)); });
       }
+      if(E.tipo === 'logo') E.cartas.forEach(({ c, ang, r, z0 }) => { const a = ang + u0 * 1.1, z = Math.sin(a * 2 + z0) * 600 - 900;
+        c.style.transform = `translate3d(${Math.cos(a) * r}px, ${Math.sin(a) * r * 1.25}px, ${z}px) rotateZ(${a * 57 + 90}deg) rotateY(${Math.sin(a) * 50}deg) scale(${.4 + .6 * oe(p(u0, 0, .6))})`;
+        c.style.opacity = .55 * oe(p(u0, .1, .6)) * (1 - ioc(sale)); });
+      if(E.tipo === 'logo') E.el.style.transform = `scale(${1 + u0 * .025}) rotate(${Math.sin(u0 * 1.6) * 1.5}deg)`;
       const ul = E.tipo === 'cierre' ? u0 - .5 : u0 + .05;
       if(E.velo) E.velo.style.opacity = oe(p(ul, -.2, .4));
       pintaLogo(E.L, ul); pintaNombre(E.N, ul - .35);
@@ -292,7 +302,7 @@ window.pintar = async (t) => {
       const entra = ob(p(t, E.ini - .1, E.ini + .45), 1.4), gz = dos ? 1 - oe(p(ua, 0, .4)) : 0;
       const ry = Math.sin(t * 1.6) * 14 + gz * 360 * (E.giro || 1), rx = 8 + Math.sin(t * 1.1) * 6;
       E.T.t.style.transform = `translateY(${(1 - entra) * 1500}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${Math.sin(t * .9) * 3 + (1 - entra) * 20}deg) scale(${1.1 + .07 * Math.max(0, 1 - ua / .3)}) translateX(${ioc(sale) * 1500}px)`;
-      golpe = Math.max(golpe, pintaPalabras(E.P, u, L, sale)); pintaChips(E.C, u, L, sale);
+      const cmb = P.length > 1 ? E.cambio : 9; golpe = Math.max(golpe, pintaPalabras(E.P, u, L, sale, E.mantener ? 9 : cmb)); pintaChips(E.C, u, L, sale, cmb);
       if(dos) golpe = Math.max(golpe, Math.max(0, 1 - ua / .2));
       if(E.radares) E.radares.forEach((r, k) => { const q = ((u * .7 + k / 4) % 1); r.style.opacity = (1 - q) * .55 * (1 - sale); r.style.transform = `scale(${.3 + q * 2.6})`; });
       if(E.estrellas) E.estrellas.forEach((s) => { s.style.opacity = (.3 + .7 * Math.abs(Math.sin(t * 2 + +s.dataset.f))) * (1 - sale); s.style.transform = `translateY(${-t * 30 * (1 + (+s.dataset.f % 1))}px)`; });

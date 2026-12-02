@@ -78,6 +78,9 @@ const VA = [
      caligrafía de quien los escribió. Cada hoja exportada lleva abajo el sello «Documento no oficial», que no
      se puede quitar. jsPDF y opentype.js van en vendor/. Los perfiles de letra de personas reales NO van aquí. */
   'caligrafia',
+  /* Tintero (Carlos, 2 dic): tus apuntes con tu letra, en el teléfono. Lee el perfil del Taller de letra, que se
+     carga desde el teléfono y se queda en él: ninguna letra de una persona real va en este repo. */
+  'tintero',
   /* Carteles para redes: marca + producto → anuncios en seis estilos y a lote.
      Lee las texturas, los iconos y el quitafondos de ../presentaciones/, y el
      lector de Excel de ../tienda/. */
