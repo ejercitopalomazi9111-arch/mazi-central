@@ -83,6 +83,14 @@ for (const b of ['Quitar fondo', 'Fondo', 'Color', 'Otra foto', 'Original']) ok(
 await foto(p, '05b-imagen'); ok((await desborde()).length === 0, 'la hoja de imagen no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de imagen ≥ 44 px ' + JSON.stringify(await chicos()));
 for (const e of ['Sticker', 'Pegada', 'Normal']) { await p.locator('#sheet .chip', { hasText: new RegExp('^' + e + '$') }).click(); await p.waitForTimeout(250); }
 ok(errores.length === 0, 'los estilos (sticker, pegada) se pintan sin tronar ' + errores.slice(0, 2).join(' | '));
+await p.locator('#sheet .chip', { hasText: /^Sticker$/ }).click(); await p.waitForTimeout(300);
+ok(await p.locator('#sheet .campo', { hasText: 'Sombra' }).locator('.chip[aria-pressed="true"]').textContent() === 'Sí', 'el sticker trae sombra de fábrica');
+const gris = () => p.evaluate(() => { const c = document.getElementById('lienzo'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (r < 235 && r > 120 && Math.abs(r - g) < 14 && b >= r - 4 && b - r < 30) n++; } return n; });
+const conS = await gris();
+await p.locator('#sheet .campo', { hasText: 'Sombra' }).locator('.chip', { hasText: /^No$/ }).click(); await p.waitForTimeout(400);
+const sinS = await gris();
+ok(sinS < conS, `«Sombra: No» la quita (${conS} → ${sinS} pixeles de sombra)`);
+await p.locator('#sheet .chip', { hasText: /^Normal$/ }).click(); await p.waitForTimeout(250);
 await p.locator('#sheet .acciones-img .btn', { hasText: 'Quitar fondo' }).click();
 await p.waitForSelector('dialog.rc[open]', { timeout: 15000 }); await p.waitForTimeout(2500);
 await foto(p, '05c-quitar-fondo');

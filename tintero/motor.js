@@ -704,20 +704,23 @@ function imagen(ctx, d, [x, y], C, K, fuente) {
   const w = (d.w || 8) * C, h = (d.h || 6) * C;
   if (!fuente) { ctx.save(); ctx.strokeStyle = 'rgba(120,110,140,.5)'; ctx.setLineDash([4 * K, 4 * K]); ctx.lineWidth = 1.5 * K; ctx.strokeRect(x, y, w, h); ctx.restore(); return; }
   ctx.save();
+  /* sombra: de fábrica sí en sticker y pegada, no en normal; se prende o apaga por imagen (d.sombra) */
+  const sombra = d.sombra ?? (d.estilo === 'sticker' || d.estilo === 'pegada');
+  const conSombra = (blur, y, a) => { if (sombra) { ctx.shadowColor = `rgba(40,30,60,${a})`; ctx.shadowBlur = C * blur; ctx.shadowOffsetY = C * y; } };
   if (d.estilo === 'sticker') {
     const o = Math.max(2, Math.round(C * .22)), cv = lienzo(Math.ceil(w + 2 * o), Math.ceil(h + 2 * o)), g = cv.getContext('2d');
     for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.drawImage(fuente, o + Math.cos(a) * o, o + Math.sin(a) * o, w, h); }
     g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-    ctx.shadowColor = 'rgba(40,30,60,.28)'; ctx.shadowBlur = C * .35; ctx.shadowOffsetY = C * .12;
+    conSombra(.35, .12, .28);
     ctx.drawImage(cv, x - o, y - o); ctx.shadowColor = 'transparent';
     ctx.drawImage(fuente, x, y, w, h);
   } else if (d.estilo === 'pegada') {
-    ctx.shadowColor = 'rgba(40,30,60,.22)'; ctx.shadowBlur = C * .25; ctx.shadowOffsetY = C * .08;
+    conSombra(.25, .08, .22);
     ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h); ctx.shadowColor = 'transparent';
     ctx.drawImage(fuente, x, y, w, h);
     ctx.fillStyle = 'rgba(236,226,190,.78)';
     for (const [cx, cy, a] of [[x, y, -.6], [x + w, y + h, -.6]]) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillRect(-C * 1.1, -C * .32, C * 2.2, C * .64); ctx.restore(); }
-  } else ctx.drawImage(fuente, x, y, w, h);
+  } else { conSombra(.3, .1, .3); ctx.drawImage(fuente, x, y, w, h); }
   ctx.restore();
 }
 export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
