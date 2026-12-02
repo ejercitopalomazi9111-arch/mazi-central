@@ -89,7 +89,7 @@ export async function cargarLetra(perfil) {
   const trazo = gs.length ? gs[gs.length >> 1] : cap * .1;
   return { nombre: P.name || 'Mi letra', G, cap, xh: P.xh || cap * .6, trazo, plumas: P.plumas || null, tipoPluma: P.tipoPluma || null,
     plumaHoja: P.plumaHoja || { tipo: 'gel', mm: .5 }, alto: P.alto || .8, renglon: P.renglon || 2,
-    espaciado: P.espaciado || .13, palabra: P.palabra || .8, propia: true };
+    espaciado: P.espaciado || .13, palabra: P.palabra || .8, soltura: P.soltura ?? 1, propia: true };
 }
 
 /** Una letra de muestra hecha con una fuente del sistema (para probar la app antes de cargar la propia). */
@@ -156,7 +156,8 @@ export class Mano {
     const sf = this.f > 1 ? Math.max(1, this.f * r0 / rmax) : 1;      // sólo crece si el trazo ya taparía la letra
     this.trazoBase = letra.trazo * cap / letra.cap;          // el trazo de su hoja a este tamaño
     cap *= sf;
-    this.L = letra; this.cap = cap; this.s = cap / letra.cap; this.imp = imp; this.afilar = afilar;
+    this.sol = letra.soltura ?? 1;
+    this.L = letra; this.cap = cap; this.s = cap / letra.cap; this.imp = imp * this.sol; this.afilar = afilar;
     this.gap = (letra.espaciado || .13) * cap; this.espacio = (letra.palabra || .8) * cap; this.veces = 0;
     this.cache = letra._cache || (letra._cache = new Map());   // las letras ya deformadas se guardan con la letra (cada hoja las reusa)
   }
@@ -255,10 +256,10 @@ export class Mano {
       const fijo = this._ancho(ch), r = this._vs(ch);
       if (r) {
         const sem = `${lugar}|${txt}|${i}`, v = r.vs[hash(sem) % r.vs.length], n = hash('d' + sem);
-        const fuerza = (n % 3 === 0 ? 1 : .45) * (1 + .6 * this.imp);
+        const fuerza = (n % 3 === 0 ? 1 : .45) * (.35 + .65 * this.sol) * (1 + .6 * this.imp);
         let esc = r.esc; if (this.imp) esc *= 1 + unid(hash('t' + sem)) * .07 * this.imp;
         const g = this._glifo(v, esc, n % 8, fuerza, color, gros);
-        const brinco = (unid(hash('b' + sem), 100) * .5) * (.08 + .10 * this.imp) * this.cap + incl * cx;
+        const brinco = (unid(hash('b' + sem), 100) * .5) * (.08 * this.sol + .10 * this.imp) * this.cap + incl * cx;
         const tinta = (v.w - 3) * this.s * esc;
         ctx.drawImage(g.c, x + cx + (fijo - tinta) / 2 - g.m, base - g.base + brinco);
       }
@@ -699,7 +700,7 @@ export function cajaBloque(letra, b, est = null, pen = null) {
 export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
   const g = geometria(cfg), { C, K, x0, y0, W, H } = g, imp = cfg.imperfeccion ?? 1;
   const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
-  const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0));
+  const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0)), impH = impE * (letra.soltura ?? 1);
   const ALTO = letra.alto || .8, REN = letra.renglon || 2;
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
   ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
@@ -786,7 +787,7 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
       let alto = null;
       for (const w of rn.palabras) {
         let yb = linea;
-        if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impE * Math.min(1, imp) - C * .02; }
+        if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impH * Math.min(1, imp) - C * .02; }
         let gros = 1; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
         if (w.neg) gros *= PEN ? 1.65 : 1;
         const ww = mr.medir(w.t);
@@ -809,7 +810,7 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
         primeraLetra = false;
         mr.escribir(ctx, xi, yb, tx, col, null, gros);
         if (w.neg && !PEN) mr.escribir(ctx, xi + .9 * K, yb, tx, col, null, gros);
-        x += Math.max(ww, xi - x + mr.medir(tx)) + (imp ? C * r.u(0, .12) * impE : 0) + (H_.prisa ? C * .06 : 0);
+        x += Math.max(ww, xi - x + mr.medir(tx)) + (imp ? C * r.u(0, .12) * impH : 0) + (H_.prisa ? C * .06 : 0);
       }
     });
   }
