@@ -297,6 +297,54 @@ const textoPdf = await p.evaluate(async () => {
 });
 ok(/agua/i.test(textoPdf) && /Ríos/.test(textoPdf) && /es un recurso vital para/.test(textoPdf), 'el PDF trae el texto escondido: se puede buscar y copiar (' + textoPdf.replace(/\s+/g, ' ').slice(0, 60) + '…)');
 await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
+console.log('Papel vectorial');
+await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').check();
+await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const vec = await p.evaluate(async () => {
+  const a = document.querySelector('#sheet a[download]'), buf = new Uint8Array(await (await fetch(a.href)).arrayBuffer());
+  const txt = new TextDecoder('latin1').decode(buf);
+  /* el contenido de la página va comprimido: se infla aquí para ver los trazos del papel */
+  const m = /\/Filter \/FlateDecode >>\nstream\n/.exec(txt), ini = m.index + m[0].length, fin = txt.indexOf('\nendstream', ini);
+  const plano = await new Response(new Blob([buf.slice(ini, fin)]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+  const d = await pdfjsLib.getDocument({ data: buf }).promise, pag = await d.getPage(1), v = pag.getViewport({ scale: 1.5 }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
+  await pag.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+  const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let tinta = 0, papel = 0;
+  for (let i = 0; i < px.length; i += 4) { const mn = Math.min(px[i], px[i + 1], px[i + 2]), mx = Math.max(px[i], px[i + 1], px[i + 2]); if (mn < 120) tinta++; else if (mn < 245 && mx - mn > 12) papel++; }
+  return { multiplica: /\/BM \/Multiply/.test(txt), smask: /\/SMask/.test(txt), trazos: (plano.match(/ S\b/g) || []).length, tinta, papel, kb: Math.round(buf.length / 1024) };
+});
+ok(vec.multiplica && !vec.smask, 'el PDF vectorial multiplica la tinta sobre el papel y no lleva /SMask');
+ok(vec.trazos > 0, `el papel va en trazos del PDF (${vec.trazos} trazos, ${vec.kb} KB)`);
+ok(vec.tinta > 2000 && vec.papel > 2000, `al abrirlo se ven la tinta y la cuadrícula (${vec.tinta} px de tinta, ${vec.papel} de papel)`);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').uncheck();
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
+console.log('Mesa');
+await p.locator('#b-mesa').click();
+await p.waitForFunction(() => { const c = document.querySelector('.mesa-foto'); return c && c.width > 100; }, null, { timeout: 30000 }); await p.waitForTimeout(400);
+const firmaMesa = () => p.evaluate(() => { const c = document.querySelector('.mesa-foto'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0, claro = 0; for (let i = 0; i < d.length; i += 4 * 97) { h = (h * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) | 0; if (d[i] > 225 && d[i + 1] > 220) claro++; } return [h, claro]; });
+const [m0, claro0] = await firmaMesa();
+ok(claro0 > 200, 'la Mesa pinta la hoja sobre la mesa (' + claro0 + ' puntos de papel)');
+await foto(p, '09a-mesa'); ok((await desborde()).length === 0, 'la Mesa sin desborde ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de la Mesa ≥ 44 px ' + JSON.stringify(await chicos()));
+await p.evaluate(() => { window.__mesa = document.querySelector('.mesa-foto'); window.__chipsMesa = [...document.querySelectorAll('#sheet .chip')]; });
+const vistasMesa = new Set([m0]);
+for (const v of ['Abierto', 'Pila', 'Todas', 'Hoja']) { await p.locator('#sheet .chip', { hasText: v }).click(); await p.waitForTimeout(900); vistasMesa.add((await firmaMesa())[0]); if (v !== 'Hoja') await foto(p, '09-mesa-' + v.toLowerCase()); }
+ok(vistasMesa.size === 4, 'cada vista (hoja, abierto, pila, todas) se ve distinta');
+for (const v of ['Mármol', 'Tela', 'Concreto', 'Madera']) { await p.locator('#sheet .chip', { hasText: v }).click(); await p.waitForTimeout(700); vistasMesa.add((await firmaMesa())[0]); }
+ok(vistasMesa.size === 7, 'cada mesa (madera, mármol, tela, concreto) se ve distinta');
+const s0 = (await firmaMesa())[0]; await p.locator('#sheet .interruptor', { hasText: 'Sombra' }).locator('input').uncheck(); await p.waitForTimeout(700);
+ok((await firmaMesa())[0] !== s0, 'quitar la sombra cambia la foto'); await p.locator('#sheet .interruptor', { hasText: 'Sombra' }).locator('input').check(); await p.waitForTimeout(500);
+await p.locator('#sheet input[type=range]').fill('0'); await p.waitForTimeout(700);
+ok((await firmaMesa())[0] !== s0, 'el ángulo cambia la perspectiva');
+ok(await p.evaluate(() => document.querySelector('.mesa-foto') === window.__mesa && [...document.querySelectorAll('#sheet .chip')].every((e, i) => e === window.__chipsMesa[i])), 'cambiar la vista no vuelve a crear la foto ni los botones (cero parpadeo)');
+await p.locator('#sheet-pie .btn', { hasText: 'Guardar foto' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const fotoMesa = await p.evaluate(async () => { const a = document.querySelector('#sheet a[download]'), b = await (await fetch(a.href)).blob(), i = await createImageBitmap(b); return [a.download, i.width, i.height, b.type]; });
+ok(fotoMesa[1] === 1600 && fotoMesa[2] === 2000 && fotoMesa[3] === 'image/jpeg' && /mesa\.jpg$/.test(fotoMesa[0]), 'Guardar foto da un JPEG de 1600 × 2000 (' + fotoMesa.join(' · ') + ')');
+await foto(p, '09-mesa-foto');
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 
 console.log('Importar archivos y títulos sin quedarse solos');
