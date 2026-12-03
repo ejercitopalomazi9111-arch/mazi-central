@@ -269,6 +269,71 @@ await p.locator('#sheet .btn', { hasText: 'Después' }).click(); await p.waitFor
 ok(await p.locator('#paginas [data-p][aria-pressed="true"]').textContent() === '2' && await pg(1) === hoja1, 'Después la mueve al segundo lugar');
 await p.locator('#b-deshacer').click(); await p.waitForTimeout(700);
 ok(await pg(0) === hoja1, 'deshacer la regresa a su lugar');
+
+console.log('Mapa conceptual y PDF con texto');
+const fMapa0 = await firma();
+await tile('Mapa').click(); await p.waitForTimeout(700);
+ok(await p.locator('#sheet-titulo').textContent() === 'Mapa', 'Mapa abre su hoja');
+const fMapa1 = await firma(); ok(fMapa1 !== fMapa0, 'el mapa se dibuja en la hoja');
+await p.locator('#sheet .campo', { hasText: 'Tema' }).locator('input').fill('El agua');
+await p.locator('#sheet .campo', { hasText: 'Ideas' }).locator('textarea').fill('Ríos\nLagos\nMares\nLluvia\nHielo');
+await p.waitForTimeout(700); ok(await firma() !== fMapa1, 'cambiar el tema y las ideas redibuja el mapa');
+await foto(p, '08f-mapa'); ok((await desborde()).length === 0, 'la hoja del mapa sin desborde ' + (await desborde()).join(', '));
+ok((await chicos()).length === 0, 'botones del mapa ≥ 44 px ' + JSON.stringify(await chicos()));
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+ok(await p.locator('#elementos', { hasText: 'El agua · 5 ideas' }).count() === 1, 'el mapa sale en «En esta hoja»');
+await p.evaluate(() => { const c = document.getElementById('lienzo'); window.__mapa = c.toDataURL(); });
+await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const textoPdf = await p.evaluate(async () => {
+  if (!window.pdfjsLib) await new Promise((ok) => { const s = document.createElement('script'); s.src = '../caligrafia/vendor/pdf.min.js'; s.onload = ok; document.head.append(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '../caligrafia/vendor/pdf.worker.min.js';
+  const a = document.querySelector('#sheet a[download]'), buf = await (await fetch(a.href)).arrayBuffer();
+  window.__pdfAgua = new Uint8Array(buf.slice(0));
+  const d = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise; let t = '';
+  for (let k = 1; k <= d.numPages; k++) t += (await (await d.getPage(k)).getTextContent()).items.map((i) => i.str).join(' ') + '\n';
+  return t;
+});
+ok(/agua/i.test(textoPdf) && /Ríos/.test(textoPdf) && /es un recurso vital para/.test(textoPdf), 'el PDF trae el texto escondido: se puede buscar y copiar (' + textoPdf.replace(/\s+/g, ' ').slice(0, 60) + '…)');
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+await p.locator('#b-volver').click(); await p.waitForTimeout(400);
+
+console.log('Importar archivos y títulos sin quedarse solos');
+const dirT = fs.mkdtempSync('/tmp/tintero-'), docx = path.join(dirT, 'Fotosíntesis.docx'), txt = path.join(dirT, 'Notas.txt'), pdfA = path.join(dirT, 'El agua.pdf');
+{ /* un .docx mínimo hecho aquí: zip con word/document.xml comprimido */
+  const zlib = await import('zlib');
+  const W = (t, st, num) => `<w:p>${st || num ? `<w:pPr>${st ? `<w:pStyle w:val="${st}"/>` : ''}${num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ''}</w:pPr>` : ''}<w:r><w:t>${t}</w:t></w:r></w:p>`;
+  const xml = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${W('La fotosíntesis', 'Heading1')}${W('Las plantas convierten la luz del sol en energía química.')}${W('Fases', 'Heading2')}${W('Fase luminosa', '', 1)}${W('Fase oscura', '', 1)}</w:body></w:document>`);
+  const comp = zlib.deflateRawSync(xml), nom = Buffer.from('word/document.xml'), crc = zlib.crc32 ? zlib.crc32(xml) : 0;
+  const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(8, 8); lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(comp.length, 18); lh.writeUInt32LE(xml.length, 22); lh.writeUInt16LE(nom.length, 26);
+  const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(8, 10); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(comp.length, 20); ch.writeUInt32LE(xml.length, 24); ch.writeUInt16LE(nom.length, 28); ch.writeUInt32LE(0, 42);
+  const cd = Buffer.concat([ch, nom]), ini = 30 + nom.length + comp.length;
+  const fin = Buffer.alloc(22); fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(1, 8); fin.writeUInt16LE(1, 10); fin.writeUInt32LE(cd.length, 12); fin.writeUInt32LE(ini, 16);
+  fs.writeFileSync(docx, Buffer.concat([lh, nom, comp, cd, fin]));
+}
+fs.writeFileSync(txt, 'Repaso\n- uno\n- dos');
+fs.writeFileSync(pdfA, Buffer.from(await p.evaluate(() => [...window.__pdfAgua])));
+const importa = async (ruta) => {
+  await p.locator('#b-pegar').click(); await p.waitForTimeout(300);
+  await p.locator('#sheet input[type=file]').setInputFiles(ruta);
+  await p.waitForFunction(() => document.getElementById('p-texto').value.length > 3 || /No se pudo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 20000 });
+  const r = await p.evaluate(() => [document.getElementById('p-titulo').value, document.getElementById('p-texto').value]);
+  return r;
+};
+let [tiD, txD] = await importa(docx);
+ok(tiD === 'Fotosíntesis' && /^# La fotosíntesis/m.test(txD) && /^## Fases/m.test(txD) && /^- Fase luminosa/m.test(txD), 'un .docx entra con sus títulos y su lista ' + JSON.stringify(txD.slice(0, 80)));
+ok((await desborde()).length === 0 && (await chicos()).length === 0, 'Pegar con «Archivo» sin desborde y botones ≥ 44 px');
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+const [, txT] = await importa(txt); ok(/- dos/.test(txT), 'un .txt entra tal cual');
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+const [, txP] = await importa(pdfA); ok(/recurso vital/.test(txP), 'un PDF entra con su texto (el de Tintero, de ida y vuelta)');
+await p.locator('#p-titulo').fill('Huérfanos');
+const secciones = Array.from({ length: 14 }, (_, k) => `## Tema ${k + 1}\n` + 'Una idea que ocupa varios renglones para que las hojas se llenen de verdad. '.repeat(2 + (k * 5) % 7)).join('\n');
+await p.locator('#p-texto').fill(secciones);
+await p.locator('#sheet-pie .btn', { hasText: 'Armar' }).click(); await p.waitForTimeout(1500);
+const huer = await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tintero'); r.onsuccess = () => { const q = r.result.transaction('apuntes').objectStore('apuntes').getAll(); q.onsuccess = () => { const a = q.result.find((x) => x.titulo === 'Huérfanos'); ok(a ? [a.paginas.length, a.paginas.slice(0, -1).filter((pg) => { const b = [...pg.bloques].sort((u, v) => u.y - v.y).pop(); return b && /titulo|sub/.test(b.rol); }).length] : [0, -1]); }; }; }));
+ok(huer[0] >= 3 && huer[1] === 0, `ninguna hoja termina en un título solo (${huer[0]} hojas, ${huer[1]} con título al pie)`);
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 
 
@@ -397,7 +462,7 @@ await p.locator('[data-volver]').first().click(); await p.waitForTimeout(300);
 console.log('Sin internet');
 await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(1200);
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2000);
-ok(await p.locator('#lista .apunte').count() === (process.env.PERFIL2 ? 3 : 2), 'sin internet abre y enseña los apuntes');
+ok(await p.locator('#lista .apunte').count() === (process.env.PERFIL2 ? 4 : 3), 'sin internet abre y enseña los apuntes');
 await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(800);
 ok(await blanca() > 50, 'sin internet la hoja se pinta con tu letra');
 await ctx.setOffline(false);

@@ -261,21 +261,99 @@ $('f-abrir').onchange = async (ev) => {
 /* ── pegar texto → apuntes acomodados solos ─────────────────────────────────────────────────────── */
 $('b-pegar').onclick = () => {
   const ti = h('input', { type: 'text', id: 'p-titulo', placeholder: 'Título' }), tx = h('textarea', { id: 'p-texto', rows: 9, placeholder: 'Pega aquí tu texto.\n# Título\n- punto de una lista' });
+  const est = h('p', { class: 'estado' }), arch = h('input', { type: 'file', accept: '.txt,.md,.pdf,.docx,text/plain,application/pdf', hidden: true, onchange: async () => {
+    const f = arch.files[0]; arch.value = ''; if (!f) return; est.textContent = 'Leyendo…'; est.className = 'estado';
+    try { tx.value = await textoDeArchivo(f); if (!ti.value.trim()) ti.value = f.name.replace(/\.[^.]+$/, ''); est.textContent = ''; }
+    catch (e) { est.textContent = 'No se pudo leer: ' + (e.message || e); est.className = 'estado mal'; }
+  } });
   abrirSheet('Pegar texto', [h('label', { class: 'campo' }, h('span', {}, 'Título'), ti), h('label', { class: 'campo' }, h('span', {}, 'Texto'), tx),
+    arch, boton('Archivo', 'file-up', () => arch.click(), 'suave'), est,
     h('p', { class: 'nota' }, '# título · ## subtítulo · - lista · 1. lista numerada · **negrita** · ==marcatextos==. Un renglón corto que acaba en «?» o «:» sale de subtítulo. Cómo se ve cada cosa, en Estilo.')],
   [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
   setTimeout(() => tx.focus(), 300);
 };
+/* ── importar: texto de un .txt, .pdf o .docx, ya con # para títulos y - para listas ─────────────── */
+async function textoDeArchivo(f) {
+  const n = f.name.toLowerCase();
+  if (n.endsWith('.pdf') || f.type === 'application/pdf') return textoDePdf(await f.arrayBuffer());
+  if (n.endsWith('.docx')) return textoDeDocx(await f.arrayBuffer());
+  return (await f.text()).replace(/\r/g, '');
+}
+async function textoDePdf(buf) {
+  const pdfjs = await cargarPdfjs(), doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise, lineas = [];
+  for (let k = 1; k <= doc.numPages; k++) {
+    const items = (await (await doc.getPage(k)).getTextContent()).items.filter((it) => it.str !== undefined);
+    let act = null;
+    for (const it of items) {
+      const y = it.transform[5], tam = Math.hypot(it.transform[2], it.transform[3]) || it.height || 10;
+      if (act && Math.abs(act.y - y) < tam * .5) { act.t += (act.t.endsWith(' ') || it.str.startsWith(' ') ? '' : ' ') + it.str; act.tam = Math.max(act.tam, tam); }
+      else { act = { y, t: it.str, tam, pag: k }; lineas.push(act); }
+      if (it.hasEOL) act = null;
+    }
+  }
+  const normal = lineas.map((l) => l.tam).sort((a, b) => a - b)[Math.floor(lineas.length / 2)] || 10, out = [];
+  lineas.forEach((l, i) => {
+    const t = l.t.replace(/\s+/g, ' ').trim(); if (!t) return;
+    const ant = lineas[i - 1], hueco = ant && ant.pag === l.pag ? ant.y - l.y : 0;
+    if (hueco > l.tam * 1.9) out.push('');
+    if (l.tam > normal * 1.45 && t.length < 90) out.push('', '# ' + t);
+    else if (l.tam > normal * 1.15 && t.length < 90) out.push('', '## ' + t);
+    else if (/^[•●▪◦‣\-–]\s*/.test(t)) out.push('- ' + t.replace(/^[•●▪◦‣\-–]\s*/, ''));
+    else out.push(t);
+  });
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+/* un .docx es un zip: se lee su directorio, se descomprime word/document.xml y se recorren sus párrafos */
+async function leerZip(buf, nombre) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf); let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('no es un .docx');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const metodo = v.getUint16(p + 10, true), comp = v.getUint32(p + 20, true), ln = v.getUint16(p + 28, true), le = v.getUint16(p + 30, true), lc = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const nom = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + ln));
+    if (nom === nombre) {
+      const ini = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), datos = u8.subarray(ini, ini + comp);
+      if (metodo === 0) return new TextDecoder().decode(datos);
+      return await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p += 46 + ln + le + lc;
+  }
+  throw new Error('no trae ' + nombre);
+}
+async function textoDeDocx(buf) {
+  const xml = new DOMParser().parseFromString(await leerZip(buf, 'word/document.xml'), 'application/xml'), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', out = [];
+  for (const p of xml.getElementsByTagNameNS(W, 'p')) {
+    let t = ''; for (const r of p.getElementsByTagNameNS(W, '*')) { if (r.localName === 't') t += r.textContent; else if (r.localName === 'tab') t += ' '; else if (r.localName === 'br') t += ' '; }
+    t = t.replace(/\s+/g, ' ').trim();
+    const estilo = p.getElementsByTagNameNS(W, 'pStyle')[0]?.getAttributeNS(W, 'val') || '', lista = p.getElementsByTagNameNS(W, 'numPr').length > 0;
+    if (!t) { out.push(''); continue; }
+    if (/^(title|t[ií]tulo$|heading1|ttulo1|t[ií]tulo1)/i.test(estilo)) out.push('', '# ' + t);
+    else if (/^(heading|ttulo|t[ií]tulo|subtitle|subt)/i.test(estilo)) out.push('', '## ' + t);
+    else if (lista) out.push('- ' + t);
+    else out.push(t, '');
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 let armando = null;              // el estilo mientras se arma un apunte que todavía no existe
 /* Acomoda bloques uno tras otro en las hojas que hagan falta; un párrafo que no cabe se parte. Sirve para armar
    un apunte pegado y para volver a acomodarlo cuando cambia la pluma o el estilo (la letra crece y no se enciman). */
 function paginar(bloques, est, pen, a = null) {
   const g = hojaG(a), filas = g.filas - 1, ray = rayasDe(a), paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
   const caja = (b) => M.cajaBloque(LE(), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
-  for (let b of bloques) {
-    if (b.lleno || (b.x === 1 && b.w === 33)) b = { ...b, lleno: 1, w: g.cols - 2 };     // los armados ocupan el ancho de la hoja
+  const ajusta = (b) => (b && (b.lleno || (b.x === 1 && b.w === 33)) ? { ...b, lleno: 1, w: g.cols - 2 } : b);     // los armados ocupan el ancho de la hoja
+  for (let i = 0; i < bloques.length; i++) {
+    const b = ajusta(bloques[i]);
     asienta();
     const cj = caja(b), partible = b.rol === 'parrafo' && String(b.texto).includes(' ');
+    /* un título o subtítulo nunca se queda solo al pie: si lo que sigue no alcanza a empezar (dos renglones de
+       párrafo, o la lista entera), se va con él a la hoja siguiente */
+    const sig = ajusta(bloques[i + 1]);
+    if (y > 0 && sig && (b.rol === 'titulo' || b.rol === 'sub')) {
+      const cs = caja(sig), parte = sig.rol === 'parrafo' && String(sig.texto).includes(' ');
+      const minimo = parte ? Math.min(cs.h, 2 * (caja({ ...sig, texto: 'a' }).h - .4) + .4) : cs.h;
+      if (minimo <= filas && y + cj.h + .6 + minimo > filas) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
+    }
     if (y + cj.h > filas && y > 0 && !(partible && filas - y >= 4)) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
     if (y + cj.h > filas && partible) {
       const pal = b.texto.split(' '); let ini = 0;
@@ -439,6 +517,7 @@ function cajaDe({ lista, el }) {
     case 'icono': case 'bolita': case 'adorno': { const r = el.tipo === 'icono' ? (el.tam || 1.6) / 2 : (el.r || .5) * 1.4; return { x: el.x - r, y: el.y - r, w: 2 * r, h: 2 * r }; }
     case 'ovalo': return { x: el.x - el.rx, y: el.y - (el.ry ?? el.rx), w: 2 * el.rx, h: 2 * (el.ry ?? el.rx) };
     case 'punto': return { x: el.x - .4, y: el.y - .4, w: .8, h: .8 };
+    case 'mapa': return { x: el.x, y: el.y, w: el.w || 30, h: el.h || 14 };
     case 'grafica': return { x: el.x - .6, y: el.y - .8, w: (el.w || 10) + 1.4, h: (el.h || 8) + 1.8 };
     case 'tabla': return { x: el.x, y: el.y, w: (el.anchos || el.filas[0].map(() => 4)).reduce((s, a) => s + a, 0), h: (el.alto_fila || 2) * el.filas.length };
     case 'flecha': { const x0 = Math.min(el.de[0], el.a[0]), y0 = Math.min(el.de[1], el.a[1]); return { x: x0 - .4, y: y0 - .4, w: Math.abs(el.a[0] - el.de[0]) + .8, h: Math.abs(el.a[1] - el.de[1]) + .8 }; }
@@ -493,12 +572,12 @@ function mover(el, dx, dy) {
 }
 
 /* ── lista de lo que hay en la hoja (se actualiza por llave: nada se vuelve a crear) ───────────── */
-const NOMBRES = { texto: ['Texto', 'type'], titulo: ['Título', 'heading'], sub: ['Subtítulo', 'heading'], lista: ['Lista', 'list'], mate: ['Fórmula', 'sigma'], icono: ['Icono', 'star'], grafica: ['Gráfica', 'chart-line'],
+const NOMBRES = { mapa: ['Mapa', 'network'], texto: ['Texto', 'type'], titulo: ['Título', 'heading'], sub: ['Subtítulo', 'heading'], lista: ['Lista', 'list'], mate: ['Fórmula', 'sigma'], icono: ['Icono', 'star'], grafica: ['Gráfica', 'chart-line'],
   tabla: ['Tabla', 'table'], flecha: ['Flecha', 'arrow-up-right'], ovalo: ['Círculo', 'circle'], adorno: ['Adorno', 'sparkles'], bolita: ['Adorno', 'sparkles'], punto: ['Punto', 'circle'], rayas: ['Rayas', 'minus'], onda: ['Onda', 'minus'], imagen: ['Imagen', 'image'] };
 const ROL_TIPO = { titulo: 'titulo', sub: 'sub', lista: 'lista', parrafo: 'texto' };
 const tipoDe = (lista, el) => lista === 'bloques' ? (el.mate ? 'mate' : el.rol ? ROL_TIPO[el.rol] : el.vineta ? 'lista' : (el.grande || 1) >= 1.3 ? 'titulo' : 'texto') : el.tipo;
 const resumen = (lista, el) => lista === 'bloques' ? String(el.texto || '').replace(/\n/g, ' · ').slice(0, 60)
-  : el.tipo === 'icono' ? el.nombre : el.tipo === 'grafica' ? (el.funcion ? 'f(x) = ' + el.funcion : el.barras ? 'Barras' : el.pastel ? 'Pastel' : 'Puntos') : el.tipo === 'tabla' ? `${el.filas.length} × ${el.filas[0].length}` : el.tipo === 'imagen' ? ({ sticker: 'Sticker', pegada: 'Pegada' })[el.estilo] || 'Foto' : '';
+  : el.tipo === 'mapa' ? `${el.centro || 'Tema'} · ${(el.ramas || []).length} ideas` : el.tipo === 'icono' ? el.nombre : el.tipo === 'grafica' ? (el.funcion ? 'f(x) = ' + el.funcion : el.barras ? 'Barras' : el.pastel ? 'Pastel' : 'Puntos') : el.tipo === 'tabla' ? `${el.filas.length} × ${el.filas[0].length}` : el.tipo === 'imagen' ? ({ sticker: 'Sticker', pegada: 'Pegada' })[el.estilo] || 'Foto' : '';
 const filasEl = new Map();
 function pintarElementos() {
   if (!E.ed) return;
@@ -531,9 +610,10 @@ const NUEVOS = {
   flecha: () => { const y = libreY(); return ['dibujos', { tipo: 'flecha', de: [10, y + 1], a: [16, y + 2], curva: .2 }]; },
   ovalo: () => ['dibujos', { tipo: 'ovalo', x: 17, y: libreY() + 1, rx: 3, ry: 1.2, color: 'rojo' }],
   adorno: () => ['dibujos', { tipo: 'adorno', forma: 'estrella_trazo', x: 33.2, y: 1, r: .55, color: 'morado' }],
+  mapa: () => { const g = hojaG(), w = Math.min(30, g.cols - 2); return ['dibujos', { tipo: 'mapa', x: Math.round((g.cols - w) / 2), y: Math.min(libreY(), g.filas - 15), w, h: 14, centro: 'Tema', ramas: ['Idea 1', 'Idea 2', 'Idea 3', 'Idea 4'], color: 'azul' }]; },
 };
 const HERRAMIENTAS = [['texto', 'Texto', 'type'], ['titulo', 'Título', 'heading'], ['sub', 'Subtítulo', 'heading'], ['lista', 'Lista', 'list'], ['mate', 'Fórmula', 'sigma'], ['icono', 'Icono', 'star'],
-  ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles'], ['imagen', 'Imagen', 'image-plus']];
+  ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles'], ['mapa', 'Mapa', 'network'], ['imagen', 'Imagen', 'image-plus']];
 $('tiles').append(h('button', { class: 'tile', onclick: () => hojaPluma() }, ico('pen-line'), 'Pluma'), h('button', { class: 'tile', onclick: () => hojaEstilo() }, ico('palette'), 'Estilo'),
   h('button', { class: 'tile', onclick: () => hojaPapel() }, ico('notebook'), 'Papel'),
   ...HERRAMIENTAS.map(([k, n, ic]) => h('button', { class: 'tile', onclick: () => agregar(k) }, ico(ic), n)));
@@ -749,6 +829,11 @@ function editar(lista, i, nuevo = false) {
   } else if (el.tipo === 'ovalo') {
     cuerpo.push(h('div', { class: 'dos' }, campo('Ancho', pasos(el.rx, .3, 17, .1, (v) => set('rx', v), (v) => v.toFixed(1))), campo('Alto', pasos(el.ry ?? el.rx, .3, 17, .1, (v) => set('ry', v), (v) => v.toFixed(1)))),
       campo('Color', chips(OPC_MARCA_SOLO, el.color || 'rojo', (v) => set('color', v))), posicion());
+  } else if (el.tipo === 'mapa') {
+    const ce = h('input', { type: 'text', value: el.centro || '', maxlength: 60, oninput: (e) => set('centro', e.target.value) });
+    const ra = h('textarea', { rows: 5, oninput: (e) => set('ramas', e.target.value.split('\n').map((t) => t.trim()).filter(Boolean)) }); ra.value = (el.ramas || []).join('\n');
+    cuerpo.push(campo('Tema', ce), campo('Ideas · una por renglón', ra), campo('Color', chips(OPC_MARCA_SOLO, el.color || 'azul', (v) => set('color', v))),
+      h('div', { class: 'dos' }, campo('Ancho', pasos(el.w || 30, 12, hojaG().cols, 1, (v) => set('w', v))), campo('Alto', pasos(el.h || 14, 6, hojaG().filas, 1, (v) => set('h', v)))), posicion());
   } else if (el.tipo === 'imagen') {
     cuerpo.push(...hojaImagen(el, set, posicion));
   } else if (el.tipo === 'adorno' || el.tipo === 'bolita') {
@@ -968,12 +1053,13 @@ async function exportar(avance) {
   for (let k = 0; k < a.paginas.length; k++) {
     avance(k, a.paginas.length); await pausa(30);
     const c = M.lienzo(g.W, g.H), x = c.getContext('2d', { willReadFrequently: true });
+    const texto = []; cfg.texto = texto;
     M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
     if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
     if (AJ.calcar) M.calcar(x, g.W, g.H);
     if (AJ.escaneado) M.ensuciar(x, g.W, g.H, 100 + k);
     const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .92 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
-    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt });
+    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt, texto });
     c.width = c.height = 1;                                     // suelta la memoria antes de la siguiente hoja
   }
   avance(a.paginas.length, a.paginas.length);
