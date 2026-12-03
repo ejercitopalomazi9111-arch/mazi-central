@@ -38,9 +38,11 @@ const DB = (() => {
     clavesImg: () => tx('imagenes', 'readonly', (s) => s.getAllKeys()),
     lee: (k) => tx('kv', 'readonly', (s) => s.get(k)), guarda: (k, v) => tx('kv', 'readwrite', (s) => s.put(v, k)), borra: (k) => tx('kv', 'readwrite', (s) => s.delete(k)) };
 })();
-const AJ_FABRICA = { nombre: '', tinta: 'azul', columnas: 35, renglones: 46, cuadro_mm: 5, carta: true, calidad: 'alta', imperfeccion: 1, pluma: true, calcar: false, cuadricula: true, encabezado: true };
+const AJ_FABRICA = { nombre: '', tinta: 'azul', columnas: 35, renglones: 46, cuadro_mm: 5, carta: true, calidad: 'alta', imperfeccion: 1, pluma: true, calcar: false, cuadricula: true, encabezado: true,
+  horizontal: false, llenar: false, margen_mm: 10, color: 'blanco' };
 let AJ = { ...AJ_FABRICA };
 try { AJ = { ...AJ_FABRICA, ...JSON.parse(localStorage.getItem('tintero-ajustes') || '{}') }; } catch { /* sin almacenamiento */ }
+AJ.tam ??= AJ.carta === false ? 'libreta' : 'carta'; AJ.papel ??= AJ.cuadricula === false ? 'liso' : 'cuadro';   // los ajustes de antes
 const guardarAjustes = () => { try { localStorage.setItem('tintero-ajustes', JSON.stringify(AJ)); } catch { /* nada */ } };
 
 const E = { letra: null, apuntes: [], ed: null };
@@ -267,10 +269,12 @@ $('b-pegar').onclick = () => {
 let armando = null;              // el estilo mientras se arma un apunte que todavía no existe
 /* Acomoda bloques uno tras otro en las hojas que hagan falta; un párrafo que no cabe se parte. Sirve para armar
    un apunte pegado y para volver a acomodarlo cuando cambia la pluma o el estilo (la letra crece y no se enciman). */
-function paginar(bloques, est, pen) {
-  const filas = AJ.renglones - 1, paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
-  const caja = (b) => M.cajaBloque(LE(), b, est, pen);
-  for (const b of bloques) {
+function paginar(bloques, est, pen, a = null) {
+  const g = hojaG(a), filas = g.filas - 1, ray = rayasDe(a), paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
+  const caja = (b) => M.cajaBloque(LE(), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
+  for (let b of bloques) {
+    if (b.lleno || (b.x === 1 && b.w === 33)) b = { ...b, lleno: 1, w: g.cols - 2 };     // los armados ocupan el ancho de la hoja
+    asienta();
     const cj = caja(b), partible = b.rol === 'parrafo' && String(b.texto).includes(' ');
     if (y + cj.h > filas && y > 0 && !(partible && filas - y >= 4)) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
     if (y + cj.h > filas && partible) {
@@ -279,7 +283,7 @@ function paginar(bloques, est, pen) {
         let fin = ini + 1;
         while (fin < pal.length && caja({ ...b, texto: pal.slice(ini, fin + 1).join(' ') }).h <= filas - y) fin++;
         const parte = { ...b, texto: pal.slice(ini, fin).join(' '), y }; if (ini) parte.sangria = 0;
-        paginas[paginas.length - 1].bloques.push(parte); y += caja(parte).h + .6; ini = fin;
+        paginas[paginas.length - 1].bloques.push(parte); y += caja(parte).h + .6; asienta(); ini = fin;
         if (ini < pal.length) { paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); y = 0; }
       }
       continue;
@@ -294,8 +298,12 @@ function reacomodar(a) {
   // los párrafos que se partieron entre hojas se vuelven a juntar antes de acomodar
   const juntos = [];
   for (const b of bloques) { const u = juntos[juntos.length - 1]; if (u && b.parte && u.parte === b.parte) u.texto += ' ' + b.texto; else juntos.push({ ...b }); }
-  const nuevas = paginar(juntos, EST(a), plumaDe(a));
-  nuevas.forEach((p, k) => { p.fecha = viejas[k]?.fecha ?? viejas[0]?.fecha ?? hoy(); p.dibujos = viejas[k]?.dibujos ?? [{ tipo: 'bolita', x: 33.6, y: .8, r: .45, color: ['morado', 'rosa', 'naranja', 'turquesa'][k % 4] }]; });
+  const nuevas = paginar(juntos, EST(a), plumaDe(a), a), esquina = hojaG(a).cols - 1.4;
+  const bolita = (k) => ({ tipo: 'bolita', x: esquina, y: .8, r: .45, esquina: 1, color: ['morado', 'rosa', 'naranja', 'turquesa'][k % 4] });
+  nuevas.forEach((p, k) => {
+    p.fecha = viejas[k]?.fecha ?? viejas[0]?.fecha ?? hoy();
+    p.dibujos = (viejas[k]?.dibujos ?? [bolita(k)]).map((d) => (d.esquina || (d.tipo === 'bolita' && d.x === 33.6 && d.y === .8) ? { ...d, esquina: 1, x: esquina } : d));
+  });
   a.paginas = nuevas; if (E.ed) { E.ed.pagina = Math.min(E.ed.pagina, nuevas.length - 1); pintarPaginas(); }
 }
 function armarDesdeTexto(titulo, texto) {
@@ -324,8 +332,8 @@ function armarDesdeTexto(titulo, texto) {
     else if (g.lista) bloques.push({ x: 1, w: 33, texto: g.lista.items.join('\n'), rol: 'lista', ...(g.lista.marca ? { marca: g.lista.marca } : {}) });
     else bloques.push({ x: 1, w: 33, texto: g.par, rol: 'parrafo', parte: 'p' + n++ });
   }
-  const paginas = paginar(bloques, armando, plumaDe(null));
-  paginas.forEach((p, i) => p.dibujos.push({ tipo: 'bolita', x: 33.6, y: .8, r: .45, color: ['morado', 'rosa', 'naranja', 'turquesa'][i % 4] }));
+  const paginas = paginar(bloques, armando, plumaDe(null)), esquina = hojaG(null).cols - 1.4;
+  paginas.forEach((p, i) => p.dibujos.push({ tipo: 'bolita', x: esquina, y: .8, r: .45, esquina: 1, color: ['morado', 'rosa', 'naranja', 'turquesa'][i % 4] }));
   armando = null;
   const a = apunteNuevo(titulo, paginas); a.estilo = { roles: {}, humano: {} }; a.armado = true; return a;
 }
@@ -343,7 +351,11 @@ $('a-nombre').oninput = (e) => { AJ.nombre = e.target.value; guardarAjustes(); }
 function plumaDe(a) { const l = letraDe(a); return a?.pen || { tipo: l?.tipoPluma || 'gel', mm: l?.plumas?.[0] ?? null }; }
 const EST = (a = E.ed?.apunte) => a?.estilo?.roles || null;
 const cfgApunte = (a) => (a ? { pen: plumaDe(a), estilo: EST(a), humano: a.estilo?.humano || null, tinta: a.tinta || AJ.tinta } : {});
-const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, carta: AJ.carta, columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, cuadricula: AJ.cuadricula, encabezado: AJ.encabezado, adornos: true, imagenes: IMG, ...cfgApunte(a), ...extra });
+const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, tam: AJ.tam, horizontal: AJ.horizontal, llenar: AJ.llenar, margen_mm: AJ.margen_mm,
+  columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, papel: a?.papel || AJ.papel, color: a?.color || AJ.color, encabezado: AJ.encabezado, adornos: true, imagenes: IMG, ...cfgApunte(a), ...extra });
+/* la hoja en cuadros (cuántas columnas y renglones caben) y la distancia entre rayas si el papel es de renglones */
+const hojaG = (a = E.ed?.apunte) => M.geometria(cfgHoja(40, {}, a));
+const rayasDe = (a = E.ed?.apunte) => (M.conRayas(a?.papel || AJ.papel) ? letraDe(a)?.renglon || 2 : 0);
 function abrirEditor(a) {
   E.ed = { apunte: a, pagina: 0, historial: [], tieneDrag: null };
   $('titulo').value = a.titulo; pintarPaginas(); pintarElementos(); pintarLetraApunte();
@@ -379,7 +391,7 @@ function pintarHoja(forzar = false) {
   if (ocupado) { pendiente = true; return; }
   ocupado = true;
   const cv = $('lienzo'), ancho = $('marco').clientWidth || 360, dpr = Math.min(2, devicePixelRatio || 1);
-  const cols = AJ.columnas + 4, C = Math.max(6, Math.round(ancho * dpr / cols)), cfg = cfgHoja(C), g = M.geometria(cfg);
+  const cols = hojaG().W / 40, C = Math.max(6, Math.round(ancho * dpr / cols)), cfg = cfgHoja(C), g = M.geometria(cfg);
   const fuera = M.lienzo(g.W, g.H), x = fuera.getContext('2d');
   try { M.dibujarHoja(x, pag(), cfg, LE(), E.ed.pagina + 1); } catch (e) { console.error(e); }
   if (cv.width !== g.W || cv.height !== g.H) { cv.width = g.W; cv.height = g.H; }
@@ -393,7 +405,7 @@ addEventListener('resize', () => { if (E.ed) { clearTimeout(tPintar); tPintar = 
 /* qué hay en la hoja y dónde (en cuadros) */
 function elementos() { const p = pag(); return [...(p.dibujos || []).map((d, i) => ({ lista: 'dibujos', i, el: d })), ...(p.bloques || []).map((b, i) => ({ lista: 'bloques', i, el: b }))]; }
 function cajaDe({ lista, el }) {
-  if (lista === 'bloques') { const c = M.cajaBloque(LE(), el, EST(), plumaDe(E.ed?.apunte)); return { x: el.x - .3, y: el.y, w: c.w + .5, h: c.h }; }
+  if (lista === 'bloques') { const c = M.cajaBloque(LE(), el, EST(), plumaDe(E.ed?.apunte), rayasDe()); return { x: el.x - .3, y: el.y, w: c.w + .5, h: c.h }; }
   switch (el.tipo) {
     case 'icono': case 'bolita': case 'adorno': { const r = el.tipo === 'icono' ? (el.tam || 1.6) / 2 : (el.r || .5) * 1.4; return { x: el.x - r, y: el.y - r, w: 2 * r, h: 2 * r }; }
     case 'ovalo': return { x: el.x - el.rx, y: el.y - (el.ry ?? el.rx), w: 2 * el.rx, h: 2 * (el.ry ?? el.rx) };
@@ -477,7 +489,7 @@ function pintarElementos() {
 }
 
 /* ── agregar ─────────────────────────────────────────────────────────────────────────────────── */
-function libreY() { let y = 0; for (const e of elementos()) { const c = cajaDe(e); y = Math.max(y, c.y + c.h); } return Math.min(Math.round(y + 1), AJ.renglones - 4); }
+function libreY() { let y = 0; for (const e of elementos()) { const c = cajaDe(e); y = Math.max(y, c.y + c.h); } return Math.min(Math.round(y + 1), hojaG().filas - 4); }
 const NUEVOS = {
   texto: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Escribe aquí', rol: 'parrafo' }],
   titulo: () => ['bloques', { x: 1, y: libreY(), w: 33, texto: 'Título', rol: 'titulo' }],
@@ -494,6 +506,7 @@ const NUEVOS = {
 const HERRAMIENTAS = [['texto', 'Texto', 'type'], ['titulo', 'Título', 'heading'], ['sub', 'Subtítulo', 'heading'], ['lista', 'Lista', 'list'], ['mate', 'Fórmula', 'sigma'], ['icono', 'Icono', 'star'],
   ['grafica', 'Gráfica', 'chart-line'], ['tabla', 'Tabla', 'table'], ['flecha', 'Flecha', 'arrow-up-right'], ['ovalo', 'Círculo', 'circle'], ['adorno', 'Adorno', 'sparkles'], ['imagen', 'Imagen', 'image-plus']];
 $('tiles').append(h('button', { class: 'tile', onclick: () => hojaPluma() }, ico('pen-line'), 'Pluma'), h('button', { class: 'tile', onclick: () => hojaEstilo() }, ico('palette'), 'Estilo'),
+  h('button', { class: 'tile', onclick: () => hojaPapel() }, ico('notebook'), 'Papel'),
   ...HERRAMIENTAS.map(([k, n, ic]) => h('button', { class: 'tile', onclick: () => agregar(k) }, ico(ic), n)));
 function agregar(k) {
   if (k === 'imagen') return elegirFoto((f) => agregarImagen(f));
@@ -553,6 +566,28 @@ function hojaPluma() {
     campo('Tinta', chips(Object.keys(M.TINTAS).map((n) => [n, nom(n), M.TINTAS[n]]), a.tinta || AJ.tinta, (v) => { foto(); a.tinta = v; cambio(); })),
   ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }
+/* El papel es de cada apunte (cuadro, raya, puntos…, y su color); el tamaño de hoja es de la app: carta, A4 o la
+   libreta, vertical u horizontal, con la hoja de la libreta pegada arriba o los cuadros llenando todo el papel. */
+function hojaPapel() {
+  const a = E.ed.apunte;
+  const rehacer = () => { reacomodar(a); cambio(); pintarHoja(); };
+  const ver = (el, si) => { el.style.display = si ? '' : 'none'; };
+  const suelta = h('div', {}), margen = h('div', {});
+  const pinta = () => { ver(suelta, AJ.tam !== 'libreta'); ver(margen, AJ.tam !== 'libreta' && (AJ.llenar || AJ.horizontal)); };
+  const ajusta = (k, v) => { AJ[k] = v; guardarAjustes(); pinta(); rehacer(); };
+  const llenar = chips([['0', 'Libreta'], ['1', 'Toda']], AJ.llenar || AJ.horizontal ? '1' : '0', (v) => ajusta('llenar', v === '1'));
+  suelta.append(
+    campo('Orientación', chips([['v', 'Vertical'], ['h', 'Horizontal']], AJ.horizontal ? 'h' : 'v', (v) => { if (v === 'h') llenar.querySelector('[data-v="1"]').click(); ajusta('horizontal', v === 'h'); })),
+    campo('Cuadros', llenar));
+  margen.append(campo('Margen', pasos(AJ.margen_mm, 5, 30, 1, (v) => { AJ.margen_mm = v; guardarAjustes(); rehacer(); }, (v) => v + ' mm')));
+  pinta();
+  abrirSheet('Papel', [
+    campo('Papel', chips(Object.entries(M.PAPELES), a.papel || AJ.papel, (v) => { foto(); a.papel = v; AJ.papel = v; guardarAjustes(); rehacer(); })),
+    campo('Color', chips([['blanco', 'Blanco', M.COLOR_PAPEL.blanco], ['marfil', 'Marfil', M.COLOR_PAPEL.marfil], ['reciclado', 'Reciclado', M.COLOR_PAPEL.reciclado]], a.color || AJ.color, (v) => { a.color = v; AJ.color = v; guardarAjustes(); cambio(); })),
+    campo('Hoja', chips([['libreta', 'Libreta'], ['carta', 'Carta'], ['a4', 'A4']], AJ.tam, (v) => { AJ.carta = v !== 'libreta'; ajusta('tam', v); })),
+    suelta, margen,
+  ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
+}
 function hojaEstilo() {
   const a = E.ed.apunte; a.estilo ??= { roles: {}, humano: {} }; a.estilo.roles ??= {}; a.estilo.humano ??= {};
   const R = a.estilo.roles, Hm = a.estilo.humano;
@@ -592,7 +627,7 @@ function editar(lista, i, nuevo = false) {
   const el = pag()[lista][i]; if (!el) return;
   E.ed.sel = { lista, i }; marcarSel(); if (!nuevo) foto();
   const t = tipoDe(lista, el), [nombre] = NOMBRES[t] || ['Dibujo'], cuerpo = [], set = (k, v) => { if (v === '' || v == null) delete el[k]; else el[k] = v; cambio(); };
-  const posicion = () => h('div', { class: 'dos' }, campo('Izquierda', pasos(el.x ?? 0, 0, AJ.columnas, lista === 'bloques' ? 1 : .5, (v) => set('x', v))), campo('Arriba', pasos(el.y ?? 0, 0, AJ.renglones, lista === 'bloques' ? 1 : .5, (v) => set('y', v))));
+  const posicion = () => h('div', { class: 'dos' }, campo('Izquierda', pasos(el.x ?? 0, 0, hojaG().cols, lista === 'bloques' ? 1 : .5, (v) => set('x', v))), campo('Arriba', pasos(el.y ?? 0, 0, hojaG().filas, lista === 'bloques' ? rayasDe() || 1 : .5, (v) => set('y', v))));
   if (lista === 'bloques' && !el.mate) {
     const ta = h('textarea', { rows: 4, oninput: (e) => set('texto', e.target.value) }); ta.value = el.texto || '';
     cuerpo.push(campo(t === 'lista' ? 'Un punto por renglón' : 'Texto', ta),
@@ -607,7 +642,7 @@ function editar(lista, i, nuevo = false) {
       ...(t === 'texto' ? [campo('Sangría', chips([['', 'No'], [1, '1'], [2, '2'], [3, '3']], el.sangria || '', (v) => set('sangria', v))),
         campo('Inicio', chips([['', 'Como el estilo'], ['normal', 'Normal'], ['color', 'En color'], ['grande', 'Grande']], el.inicial || '', (v) => set('inicial', v)))] : []),
       ...(t === 'lista' ? [campo('Viñeta', chips(MARCAS_LISTA, el.marca || '', (v) => set('marca', v)))] : []),
-      campo('Ancho', pasos(el.w || 10, 2, AJ.columnas - 1, 1, (v) => set('w', v), (v) => v + ' cuadros')), posicion());
+      campo('Ancho', pasos(el.w || 10, 2, hojaG().cols - 1, 1, (v) => set('w', v), (v) => v + ' cuadros')), posicion());
   } else if (lista === 'bloques') {
     const ta = h('textarea', { rows: 3, oninput: (e) => set('texto', e.target.value) }); ta.value = el.texto || '';
     const tecla = (txt, ins) => h('button', { type: 'button', onclick: () => { const s = ta.selectionStart, e2 = ta.selectionEnd; ta.setRangeText(ins, s, e2, 'end'); ta.focus(); set('texto', ta.value); } }, txt);
@@ -643,7 +678,7 @@ function editar(lista, i, nuevo = false) {
       if (k === 'pastel') Object.assign(el, { pastel: [40, 25, 20, 15], etiquetas: ['A', 'B', 'C', 'D'] }); if (k === 'puntos') Object.assign(el, { puntos: [[1, 2], [3, 5], [5, 4], [7, 8]], rango: [0, 10], yrango: [0, 10], unir: true });
       Object.keys(el).forEach((z) => el[z] === undefined && delete el[z]); pintaDatos(k); cambio();
     })), datos, campo('Color de la línea', chips(OPC_MARCA_SOLO, el.color || 'azul', (v) => set('color', v))),
-    h('div', { class: 'dos' }, campo('Ancho', pasos(el.w || 10, 4, AJ.columnas, 1, (v) => set('w', v))), campo('Alto', pasos(el.h || 8, 3, AJ.renglones, 1, (v) => set('h', v)))), posicion());
+    h('div', { class: 'dos' }, campo('Ancho', pasos(el.w || 10, 4, hojaG().cols, 1, (v) => set('w', v))), campo('Alto', pasos(el.h || 8, 3, hojaG().filas, 1, (v) => set('h', v)))), posicion());
     pintaDatos(tipo);
   } else if (el.tipo === 'tabla') {
     const ta = h('textarea', { rows: 5, oninput: (e) => { const f = e.target.value.split('\n').filter((l) => l.trim()).map((l) => l.split(',').map((c) => c.trim())); if (!f.length) return; const n = Math.max(...f.map((r) => r.length)); f.forEach((r) => { while (r.length < n) r.push(''); }); set('filas', f); el.anchos = Array.from({ length: n }, (_, k) => (el.anchos || [])[k] || 4); } });
@@ -717,9 +752,9 @@ const altoDe = (w, im) => +(w * im.h / im.w).toFixed(2);
 async function agregarImagen(file) {
   let im; try { im = await guardarImagen(file); } catch { $('pista').textContent = 'Esa imagen no se pudo abrir.'; return; }
   foto();
-  let w = 12, alto = altoDe(w, im); const libre = AJ.renglones - 2;
+  const gH = hojaG(); let w = 12, alto = altoDe(w, im); const libre = gH.filas - 2;
   if (alto > libre * .7) { w = +(w * libre * .7 / alto).toFixed(1); alto = altoDe(w, im); }
-  const el = { tipo: 'imagen', img: im.id, orig: im.id, x: Math.round((AJ.columnas - w) / 2), y: Math.min(libreY(), Math.max(0, AJ.renglones - 1 - Math.ceil(alto))), w, h: alto };
+  const el = { tipo: 'imagen', img: im.id, orig: im.id, x: Math.round((gH.cols - w) / 2), y: Math.min(libreY(), Math.max(0, gH.filas - 1 - Math.ceil(alto))), w, h: alto };
   const p = pag(); (p.dibujos = p.dibujos || []).push(el); cambio(); editar('dibujos', p.dibujos.length - 1, true);
 }
 /* cambiar la foto de un elemento por otra (arreglada o nueva) sin moverlo: el ancho se queda y el alto sigue a la foto */
@@ -776,7 +811,7 @@ function hojaImagen(el, set, posicion) {
   return [acciones, est,
     campo('Estilo', estilos),
     campo('Sombra', sombras),
-    campo('Tamaño', pasos(el.w || 8, 2, AJ.columnas, .5, (v) => { const b = r0(); el.w = v; if (b) el.h = altoDe(v, { w: b.width, h: b.height }); cambio(); }, (v) => v + ' cuadros')),
+    campo('Tamaño', pasos(el.w || 8, 2, hojaG().cols, .5, (v) => { const b = r0(); el.w = v; if (b) el.h = altoDe(v, { w: b.width, h: b.height }); cambio(); }, (v) => v + ' cuadros')),
     posicion()];
 }
 
@@ -861,20 +896,20 @@ $('b-pdf').onclick = () => {
     b.disabled = false;
   });
   abrirSheet('PDF', [
-    campo('Hoja', chips([['carta', 'Carta'], ['libreta', 'Libreta']], AJ.carta ? 'carta' : 'libreta', (v) => { AJ.carta = v === 'carta'; guardarAjustes(); pintarHoja(); })),
-    h('p', { class: 'nota' }, AJ.carta ? 'Tu hoja a tamaño real, pegada arriba a la izquierda de una carta. Imprime en «Tamaño real».' : 'Del tamaño de la hoja de tu libreta.'),
+    campo('Hoja', chips([['libreta', 'Libreta'], ['carta', 'Carta'], ['a4', 'A4']], AJ.tam, (v) => { AJ.tam = v; AJ.carta = v !== 'libreta'; guardarAjustes(); reacomodar(E.ed.apunte); cambio(); })),
+    h('p', { class: 'nota' }, 'Imprime en «Tamaño real». Papel, orientación y margen, en Papel.'),
     campo('Calidad', chips([['normal', 'Normal'], ['alta', 'Alta']], AJ.calidad, (v) => { AJ.calidad = v; guardarAjustes(); })),
     campo('Letra humana', humano),
     interruptor('pluma', 'Tinta de pluma', 'La presión cambia y la tinta trae su granito'),
     interruptor('calcar', 'Para calcar', 'Todo en gris clarito para repasarlo con tu pluma'),
     interruptor('escaneado', 'Escaneado', 'Papel gris, manchas y la hoja chueca'),
-    interruptor('cuadricula', 'Cuadrícula'), interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
+    interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
     barra, est, resultado], [hacer]);
 };
 async function exportar(avance) {
   await cargarImagenes(E.ed.apunte);
   const a = E.ed.apunte, C = AJ.calidad === 'alta' ? 80 : 40, cfg = cfgHoja(C, { afilar: C > 40 }), g = M.geometria(cfg), hojas = [];
-  const paginaPt = AJ.carta ? [612, 792] : [g.W * g.ptPorPx, g.H * g.ptPorPx];
+  const paginaPt = g.paginaPt;
   for (let k = 0; k < a.paginas.length; k++) {
     avance(k, a.paginas.length); await pausa(30);
     const c = M.lienzo(g.W, g.H), x = c.getContext('2d', { willReadFrequently: true });

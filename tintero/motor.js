@@ -617,15 +617,81 @@ export function mate(ctx, mano, x, base, texto, col, sem, C = 40) {
 /* ══ LA HOJA ════════════════════════════════════════════════════════════════════════════════════════
    cfg: { C (px por cuadro), columnas, renglones, cuadro_mm, nombre, tinta, imperfeccion, carta, cuadricula,
           encabezado, adornos, pluma, calcar, afilar }.  Posiciones en cuadros, como en la herramienta de Python. */
+export const PAPEL_PT = { carta: [612, 792], a4: [595.28, 841.89] };
 export function geometria(cfg) {
-  const C = cfg.C || 40, cols = cfg.columnas || 35, rows = cfg.renglones || 46, mm = cfg.cuadro_mm || 5, M = 2 * C;
-  const top = M + (cfg.carta ? C : 0), W = cols * C + 2 * M;
-  const ptPorPx = (mm / 25.4 * 72) / C;
-  const H = cfg.carta ? Math.round(792 / ptPorPx) : rows * C + 2 * M + 3 * C;
+  const C = cfg.C || 40, mm = cfg.cuadro_mm || 5, ptPorPx = (mm / 25.4 * 72) / C, K = C / 40;
+  const tam = cfg.tam || (cfg.carta ? 'carta' : 'libreta'), suelta = tam !== 'libreta';
+  const hz = suelta && !!cfg.horizontal, llena = suelta && (hz || !!cfg.llenar);
+  const papelPt = suelta ? (hz ? [PAPEL_PT[tam][1], PAPEL_PT[tam][0]] : PAPEL_PT[tam]) : null;
+  if (llena) {
+    /* toda la hoja: los cuadros llenan el papel menos el margen, centrados */
+    const W = Math.round(papelPt[0] / ptPorPx), H = Math.round(papelPt[1] / ptPorPx), M = Math.max(C, Math.round((cfg.margen_mm ?? 10) / mm * C));
+    const cols = Math.floor((W - 2 * M) / C), x0 = Math.round((W - cols * C) / 2), top = M, y0 = top + 3 * C, filas = Math.floor((H - M - y0) / C);
+    return { C, K, cols, rows: filas, filas, M, x0, y0, top, W, H, ptPorPx, mm, paginaPt: papelPt, tam, llena };
+  }
+  /* la hoja de la libreta a tamaño real; en carta o A4 va pegada arriba a la izquierda */
+  const cols = cfg.columnas || 35, rows = cfg.renglones || 46, M = 2 * C;
+  const top = M + (suelta ? C : 0), W = cols * C + 2 * M;
+  const H = suelta ? Math.round(papelPt[1] / ptPorPx) : rows * C + 2 * M + 3 * C;
   const y0 = top + 3 * C;
-  const filas = cfg.carta ? Math.floor((H - Math.round(9.4 / mm * C) - y0) / C) : rows;
-  return { C, K: C / 40, cols, rows, filas, M, x0: M, y0, top, W, H, ptPorPx, mm };
+  const filas = suelta ? Math.floor((H - Math.round(9.4 / mm * C) - y0) / C) : rows;
+  return { C, K, cols, rows, filas, M, x0: M, y0, top, W, H, ptPorPx, mm, paginaPt: papelPt || [W * ptPorPx, H * ptPorPx], tam, llena };
 }
+/* Papeles: cuadro · raya (renglones con margen rojo) · puntos · profesional (libreta de renglones con marco y
+   encabezado) · carpeta (hoja de carpeta: renglones y perforaciones) · liso. En los de renglones el texto se
+   asienta en la raya: el paso de cada bloque se redondea a la distancia entre rayas. */
+export const PAPELES = { cuadro: 'Cuadro', raya: 'Raya', puntos: 'Puntos', profesional: 'Profesional', carpeta: 'Carpeta', liso: 'Liso' };
+export const COLOR_PAPEL = { blanco: [255, 255, 255], marfil: [250, 245, 230], reciclado: [238, 233, 222] };
+export const tipoPapel = (cfg) => cfg.papel || (cfg.cuadricula === false ? 'liso' : 'cuadro');
+export const conRayas = (papel) => papel === 'raya' || papel === 'profesional' || papel === 'carpeta';
+const AZUL_RAYA = [150, 160, 230], ROJO_MARGEN = [240, 120, 120], LILA = [178, 182, 232];
+function papel(ctx, g, cfg, REN) {
+  const { C, K, x0, y0, W, H, cols, filas } = g, tipo = tipoPapel(cfg), lw = Math.max(1, Math.round(K)), o = lw % 2 ? .5 : 0;
+  const xb = x0 + cols * C, yb = y0 + filas * C;
+  ctx.fillStyle = rgb(COLOR_PAPEL[cfg.color] || COLOR_PAPEL.blanco); ctx.fillRect(0, 0, W, H);
+  const linea = (col, a, b, c, d, ancho = lw) => { ctx.strokeStyle = rgb(col); ctx.lineWidth = ancho; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+  if (tipo === 'cuadro') {
+    ctx.strokeStyle = rgb(GRIS_CUADRO); ctx.lineWidth = lw; ctx.beginPath();
+    for (let i = 0; i <= cols; i++) { ctx.moveTo(x0 + i * C + o, y0); ctx.lineTo(x0 + i * C + o, yb); }
+    for (let j = 0; j <= filas; j++) { ctx.moveTo(x0, y0 + j * C + o); ctx.lineTo(xb, y0 + j * C + o); }
+    ctx.stroke();
+  } else if (tipo === 'puntos') {
+    ctx.fillStyle = rgb([165, 160, 205]); ctx.beginPath(); const r = Math.max(.9, 1.5 * K);
+    for (let i = 0; i <= cols; i++) for (let j = 0; j <= filas; j++) { const x = x0 + i * C, y = y0 + j * C; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+    ctx.fill();
+  } else if (tipo === 'raya' || tipo === 'carpeta') {
+    ctx.strokeStyle = rgb(AZUL_RAYA); ctx.lineWidth = lw; ctx.beginPath();
+    for (let j = REN; j <= filas; j += REN) { ctx.moveTo(0, y0 + j * C + o); ctx.lineTo(W, y0 + j * C + o); }
+    ctx.stroke();
+    linea(ROJO_MARGEN, x0 - .35 * C, 0, x0 - .35 * C, H, Math.max(1, 1.4 * K));
+    if (tipo === 'carpeta') {
+      /* tres perforaciones a 108 mm entre centros, como las hojas de carpeta */
+      const paso = 108 / g.mm * C, r = 3 / g.mm * C, cx = Math.max(r * 1.4, x0 * .45);
+      for (const k of [-1, 0, 1]) {
+        const cy = H / 2 + k * paso; if (cy < r || cy > H - r) continue;
+        ctx.fillStyle = 'rgba(70,60,50,.22)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(70,60,50,.18)'; ctx.lineWidth = lw; ctx.stroke();
+      }
+    }
+  } else if (tipo === 'profesional') {
+    /* libreta profesional de renglones: marco redondeado, encabezado con su raya y un círculo, raya roja arriba,
+       margen rojo a la izquierda y renglones azules */
+    const xa = x0 - .5 * C, xz = xb + .3 * C, lw2 = Math.max(1, 2 * K), rr = (a, b, c, d) => { ctx.beginPath(); ctx.roundRect(a, b, c - a, d - b, C * .5); ctx.stroke(); };
+    ctx.strokeStyle = rgb(LILA); ctx.lineWidth = lw2;
+    rr(xa, g.top - .9 * C, xz, g.top + 2.55 * C); rr(xa, y0 - .3 * C, xz, yb + .5 * C);
+    linea(LILA, x0 + 1.2 * C, g.top + C, xz - .5 * C, g.top + .9 * C, lw2);
+    ctx.beginPath(); ctx.arc(x0 + .4 * C, g.top + .15 * C, .5 * C, 0, Math.PI * 2); ctx.lineWidth = Math.max(1, 2.2 * K); ctx.stroke();
+    ctx.strokeStyle = rgb(AZUL_RAYA); ctx.lineWidth = Math.max(1, 1.6 * K); ctx.beginPath();
+    for (let j = REN; j <= filas; j += REN) { ctx.moveTo(xa + .1 * C, y0 + j * C); ctx.lineTo(xz - .1 * C, y0 + j * C); }
+    ctx.stroke();
+    linea(ROJO_MARGEN, xa + .2 * C, y0 - .3 * C, xz - .2 * C, y0 - .45 * C, Math.max(1, 1.6 * K));
+    linea(ROJO_MARGEN, x0 + .45 * C, y0 - .3 * C, x0 + .35 * C, yb + .5 * C, Math.max(1, 1.6 * K));
+    linea([200, 205, 240], x0 - .2 * C, y0 - .3 * C, x0 - .25 * C, yb + .5 * C, Math.max(1, 1.2 * K));
+  }
+  return tipo;
+}
+/** El paso de renglón (en cuadros) asentado en las rayas del papel: múltiplo de la distancia entre rayas. */
+export const enRaya = (paso, rayas) => (rayas ? Math.max(1, Math.ceil(paso / rayas - .001)) * rayas : paso);
 const MESES = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
 const GRIS_FORMATO = [190, 180, 225], GRIS_CUADRO = [205, 200, 235];
 
@@ -686,13 +752,13 @@ function efectivo(b, est) {
 }
 
 /** Cuánto ocupa un bloque de texto, en cuadros (para acomodar, tocar y arrastrar). */
-export function cajaBloque(letra, b, est = null, pen = null) {
+export function cajaBloque(letra, b, est = null, pen = null, rayas = 0) {
   b = efectivo(b, est);
   const C = 40, mult = b.grande || 1;
   if (b.mate) { const l = String(b.texto).split('\n'); const paso = Math.max(1, Math.round((b.inter || (b.texto.includes('\\frac') ? 3 : 2)) * mult)); return { w: b.w || 10, h: paso * l.length + .4 }; }
   const p2 = (b.plumaTipo || b.plumaMm != null) && pen ? { tipo: b.plumaTipo || pen.tipo, mm: b.plumaMm ?? (b.plumaTipo === 'plumon' ? 1.0 : pen.mm) } : pen;
   const m = new Mano(letra, (letra.alto || .8) * C * mult, { pluma: p2 }), ancho = Math.round(b.w || 10) * C, sangria = b.vineta ? C * .75 : 0;
-  const ren = partir(m, b.texto || ' ', ancho - sangria - C * .2, (b.sangria || 0) * C), paso = Math.max(1, Math.round((b.inter || letra.renglon || 2) * mult), Math.ceil(m.cap * 1.3 / C));
+  const ren = partir(m, b.texto || ' ', ancho - sangria - C * .2, (b.sangria || 0) * C), paso = enRaya(Math.max(1, Math.round((b.inter || letra.renglon || 2) * mult), Math.ceil(m.cap * 1.3 / C)), rayas);
   return { w: Math.round(b.w || 10), h: paso * ren.length + .4, renglones: ren.length };
 }
 
@@ -730,16 +796,12 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
   const ALTO = letra.alto || .8, REN = letra.renglon || 2;
   const manosChueco = new Map();
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
-  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  if (cfg.cuadricula !== false) {
-    ctx.strokeStyle = rgb(GRIS_CUADRO); ctx.lineWidth = Math.max(1, Math.round(K)); const o = ctx.lineWidth % 2 ? .5 : 0;
-    ctx.beginPath();
-    for (let i = 0; i <= g.cols; i++) { ctx.moveTo(x0 + i * C + o, y0); ctx.lineTo(x0 + i * C + o, y0 + g.filas * C); }
-    for (let j = 0; j <= g.filas; j++) { ctx.moveTo(x0, y0 + j * C + o); ctx.lineTo(x0 + g.cols * C, y0 + j * C + o); }
-    ctx.stroke();
-  }
+  ctx.save(); const tipoP = papel(ctx, g, cfg, REN), RAY = conRayas(tipoP) ? REN : 0;
   const fe = manoDe(1);
-  if (cfg.encabezado !== false) {
+  if (tipoP === 'profesional') {
+    if (cfg.nombre && cfg.encabezado !== false) fe.escribir(ctx, x0 + 1.5 * C, g.top + .75 * C, cfg.nombre, TINTA, 'nombre' + num);
+    if (pagina.fecha && cfg.encabezado !== false) fe.escribir(ctx, x0 + g.cols * C - 1.5 * C - fe.medir(pagina.fecha), g.top + 2.2 * C, pagina.fecha, TINTA, 'fecha' + num);
+  } else if (cfg.encabezado !== false) {
     ctx.strokeStyle = ctx.fillStyle = rgb(GRIS_FORMATO); ctx.lineWidth = 2 * K; ctx.font = `${Math.round(C * .38)}px Archivo, Arial, sans-serif`; ctx.textBaseline = 'middle';
     MESES.forEach((d, k) => { const cx = x0 + k * 2.3 * C; ctx.strokeRect(cx, g.top + .15 * C, .5 * C, .5 * C); ctx.fillText(d, cx + .6 * C, g.top + .4 * C); });
     const rr = (a, b, c, d) => { ctx.beginPath(); ctx.roundRect(a, b, c - a, d - b, C * .3); ctx.stroke(); };
@@ -783,7 +845,7 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
     }
     const m = manoDe(mult, pen), sangria = b.vineta ? C * .75 : 0, sangria1 = (b.sangria || 0) * C;
     const ren = partir(m, b.texto, ancho - sangria - C * .2, sangria1);
-    const paso = Math.max(1, Math.round((b.inter || REN) * mult), Math.ceil(m.cap * 1.3 / C)) * C, fin = by + paso * ren.length;   // si la letra creció, el renglón también
+    const paso = enRaya(Math.max(1, Math.round((b.inter || REN) * mult), Math.ceil(m.cap * 1.3 / C)), RAY) * C, fin = by + paso * ren.length;   // si la letra creció, el renglón también
     if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + ancho + C * .1, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
     let nLista = b.num || 1, primeraLetra = true;
     ren.forEach((rn, k) => {

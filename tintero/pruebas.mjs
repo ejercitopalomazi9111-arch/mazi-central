@@ -167,6 +167,55 @@ ok(!(await p.locator('#vacio').isVisible()), 'con apuntes no sale «Todavía no 
 await p.reload(); await p.waitForTimeout(1500);
 ok(await p.locator('#lista .apunte').count() === 2, 'siguen ahí al volver a abrir la app');
 
+console.log('Papel y tamaño de hoja');
+await p.locator('#lista .apunte', { hasText: 'El agua' }).click(); await p.waitForTimeout(1000);
+const firma = () => p.evaluate(() => { const c = document.getElementById('lienzo'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) >>> 0; return h; });
+const cuenta = (rgb, tol = 22) => p.evaluate(([c, t]) => { const L = document.getElementById('lienzo'), d = L.getContext('2d').getImageData(0, 0, L.width, L.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - c[0]) < t && Math.abs(d[i + 1] - c[1]) < t && Math.abs(d[i + 2] - c[2]) < t) n++; return n; }, [rgb, tol]);
+const tamLienzo = () => p.evaluate(() => [document.getElementById('lienzo').width, document.getElementById('lienzo').height]);
+const tile = (t) => p.locator('#tiles .tile', { hasText: t });
+await tile('Papel').click(); await p.waitForTimeout(300);
+ok(await p.locator('#sheet[open]').isVisible(), 'Papel abre su hoja');
+await foto(p, '08b-papel'); ok((await desborde()).length === 0, 'la hoja de Papel sin desborde ' + (await desborde()).join(', '));
+ok((await chicos()).length === 0, 'botones de Papel ≥ 44 px ' + JSON.stringify(await chicos()));
+const firmas = new Set([await firma()]);
+for (const t of ['Raya', 'Puntos', 'Profesional', 'Carpeta', 'Liso']) {
+  await p.locator('#sheet .chip', { hasText: new RegExp('^' + t + '$') }).click(); await p.waitForTimeout(500);
+  firmas.add(await firma());
+  if (t === 'Raya') { const az = await cuenta([150, 160, 230], 30), ro = await cuenta([240, 120, 120], 30); ok(az > 500 && ro > 50, `Raya: renglones azules y margen rojo (${az}, ${ro})`); }
+  if (t === 'Carpeta') await foto(p, '08c-carpeta');
+}
+ok(firmas.size === 6, `los seis papeles se ven distintos (${firmas.size})`);
+await p.locator('#sheet .chip', { hasText: /^Raya$/ }).click(); await p.waitForTimeout(400);
+const ys = await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tintero'); r.onsuccess = () => { const q = r.result.transaction('apuntes').objectStore('apuntes').getAll(); q.onsuccess = () => ok(q.result.find((a) => a.titulo === 'El agua').paginas.flatMap((pg) => pg.bloques.map((b) => b.y))); }; }));
+ok(ys.length > 3 && ys.every((y) => Math.abs(y / 2 - Math.round(y / 2)) < .01), 'en papel de raya cada bloque se asienta en una raya ' + ys.slice(0, 6).join(','));
+await p.locator('#sheet .chip', { hasText: 'Marfil' }).click(); await p.waitForTimeout(400);
+ok(await p.evaluate(() => [...document.getElementById('lienzo').getContext('2d').getImageData(3, 3, 1, 1).data].slice(0, 3).join()) === '250,245,230', 'papel marfil');
+const [w0, h0] = await tamLienzo();
+await p.locator('#sheet .chip', { hasText: /^A4$/ }).click(); await p.waitForTimeout(300);
+await p.locator('#sheet .chip', { hasText: 'Horizontal' }).click(); await p.waitForTimeout(800);
+const [w1, h1] = await tamLienzo();
+ok(h0 > w0 && w1 > h1, `horizontal acuesta la hoja (${w0}×${h0} → ${w1}×${h1})`);
+ok(await p.locator('#sheet .chip[aria-pressed="true"]', { hasText: 'Toda' }).count() === 1, 'horizontal llena toda la hoja de cuadros');
+ok((await desborde()).length === 0, 'con A4 horizontal sin desborde ' + (await desborde()).join(', '));
+await foto(p, '08d-horizontal');
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+await p.locator('#sheet .chip', { hasText: 'Normal' }).click();
+await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const mediaBox = await p.evaluate(async () => { const a = document.querySelector('#sheet a[download]'); const t = new TextDecoder('latin1').decode(await (await fetch(a.href)).arrayBuffer()); return (t.match(/\/MediaBox\s*\[([^\]]+)\]/) || [])[1]; });
+ok(/841\.89\s+595\.28/.test(mediaBox || ''), 'el PDF sale en A4 horizontal (' + mediaBox + ')');
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+await tile('Papel').click(); await p.waitForTimeout(300);
+await p.locator('#sheet .chip', { hasText: /^Vertical$/ }).click(); await p.waitForTimeout(250);
+await p.locator('#sheet .chip', { hasText: /^Libreta$/ }).nth(1).click(); await p.waitForTimeout(250);
+await p.locator('#sheet .chip', { hasText: /^Blanco$/ }).click(); await p.waitForTimeout(250);
+await p.locator('#sheet .chip', { hasText: /^Carta$/ }).click(); await p.waitForTimeout(250);
+await p.locator('#sheet .chip', { hasText: /^Cuadro$/ }).click(); await p.waitForTimeout(400);
+const [w2, h2] = await tamLienzo(); ok(w2 === w0 && h2 === h0, `de vuelta a carta vertical queda igual que antes (${w2}×${h2})`);
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+await p.locator('#b-volver').click(); await p.waitForTimeout(400);
+
 
 if (process.env.PERFIL2) {
   console.log('Dos letras');
