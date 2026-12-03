@@ -818,6 +818,8 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
   const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
   const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0)), impH = impE * (letra.soltura ?? 1);
   const ALTO = letra.alto || .8, REN = letra.renglon || 2;
+  /* el texto que se escribe, con su lugar, para la capa invisible del PDF (se puede buscar y copiar) */
+  const anota = cfg.texto ? (t, x, y, w, s, l = Math.random()) => { t = String(t).trim(); if (t) cfg.texto.push({ t, x, y, w, s, l }); } : () => {};
   const manosChueco = new Map();
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
   ctx.save(); const tipoP = papel(ctx, g, cfg, REN), RAY = conRayas(tipoP) ? REN : 0;
@@ -852,6 +854,7 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
       case 'grafica': grafica(ctx, d, g, letra, cfg, sem, TINTA); break;
       case 'tabla': tabla(ctx, d, g, letra, cfg, sem, TINTA); break;
       case 'imagen': imagen(ctx, d, P(d.x, d.y), C, K, cfg.imagenes?.get(d.img)); break;
+      case 'mapa': mapa(ctx, d, g, letra, cfg, sem, TINTA, anota); break;
       default: break;     // los recuadros «dibuja: …» de la herramienta de Python no se pintan aquí
     }
   }
@@ -928,7 +931,7 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
           tx = tx.trim().slice(1) + ' ';
         }
         primeraLetra = false;
-        mw_.escribir(ctx, xi, yb, tx, col, null, gros);
+        mw_.escribir(ctx, xi, yb, tx, col, null, gros); anota(w.t, x, yb, ww, mw_.cap, sem + '|' + k);
         if (w.neg && !PEN) mw_.escribir(ctx, xi + .9 * K, yb, tx, col, null, gros);
         x += Math.max(mw_ === mr ? ww : mw_.medir(w.t), xi - x + mw_.medir(tx)) + (imp ? C * r.u(0, .12) * impH : 0) + (H_.prisa ? C * .06 : 0) + (chueco ? C * r.u(-.05, .14) : 0);
       }
@@ -982,6 +985,32 @@ function grafica(ctx, d, g, letra, cfg, sem, TINTA) {
   });
 }
 
+/* Mapa conceptual: el tema al centro en un óvalo, las ideas alrededor (cada una en su óvalo de marcatextos) y
+   flechas a mano del centro a cada idea. Ocupa el rectángulo x, y, w, h (en cuadros). */
+export function mapa(ctx, d, g, letra, cfg, sem, TINTA, anota = () => {}) {
+  const { C, K, x0, y0 } = g, X = x0 + d.x * C, Y = y0 + d.y * C, W = (d.w || 30) * C, H = (d.h || 14) * C;
+  const tinta = TINTAS[d.tinta] || TINTA, marca = MARCAS[d.color] || MARCAS.azul, ramas = (d.ramas || []).map(String).filter((t) => t.trim());
+  const opc = { imp: cfg.imperfeccion ?? 1, afilar: C > 40, pluma: cfg.pen || null, pxmm: C / g.mm };
+  const grande = new Mano(letra, .8 * C * 1.15, opc), chica = new Mano(letra, .8 * C * .85, opc);
+  const cx = X + W / 2, cy = Y + H / 2, tc = String(d.centro || 'Tema'), wc = grande.medir(tc);
+  const rx0 = wc / 2 + C * .8, ry0 = grande.cap * .5 + C * .75;
+  const nodos = ramas.map((t, k) => {
+    const n = ramas.length, a = -Math.PI / 2 + (k + .5) * 2 * Math.PI / n, tw = chica.medir(t);
+    const rx = tw / 2 + C * .85, ry = chica.cap * .5 + C * .6;
+    return { t, tw, rx, ry, x: cx + Math.cos(a) * Math.max(rx0 + rx + C, W / 2 - rx), y: cy + Math.sin(a) * Math.max(ry0 + ry + C * .6, H / 2 - ry) };
+  });
+  nodos.forEach((nd, k) => {
+    const dx = nd.x - cx, dy = nd.y - cy, t0 = 1 / Math.hypot(dx / rx0, dy / ry0), t1 = 1 - 1 / Math.hypot(dx / (nd.rx + C * .2), dy / (nd.ry + C * .2));
+    if (t1 > t0 + .05) flecha(ctx, [cx + dx * (t0 + .03), cy + dy * (t0 + .03)], [cx + dx * t1, cy + dy * t1], tinta, 3 * K, sem + 50 + k, (k % 2 ? 1 : -1) * .12, C);
+  });
+  nodos.forEach((nd, k) => {
+    resaltar(ctx, nd.x - nd.rx * .72, nd.y - nd.ry * .55, nd.x + nd.rx * .72, nd.y + nd.ry * .55, marca, sem + 90 + k, K, C);
+    ovalo(ctx, nd.x, nd.y, nd.rx, nd.ry, tinta, 2.6 * K, sem + 130 + k, { C });
+    const bx = nd.x - nd.tw / 2, by = nd.y + chica.cap * .45; chica.escribir(ctx, bx, by, nd.t, tinta, 'mapa' + sem + k); anota(nd.t, bx, by, nd.tw, chica.cap);
+  });
+  ovalo(ctx, cx, cy, rx0, ry0, MARCAS.rojo || tinta, 4 * K, sem + 7, { C });
+  const bx = cx - wc / 2, by = cy + grande.cap * .45; grande.escribir(ctx, bx, by, tc, tinta, 'mapa' + sem); anota(tc, bx, by, wc, grande.cap);
+}
 function tabla(ctx, d, g, letra, cfg, sem, TINTA) {
   const { C, K, x0, y0 } = g, r = azar(sem), X = x0 + d.x * C, Y = y0 + d.y * C, filas = d.filas || [[]];
   const anchos = (d.anchos || filas[0].map(() => 4)).map((a) => a * C), alto = (d.alto_fila || 2) * C, tinta = TINTAS[d.color] || TINTA;
@@ -1050,21 +1079,41 @@ export function calcar(ctx, W, H, fuerza = .32) {
 
 /* ── PDF: cada hoja como foto JPEG, a tamaño real, en hoja carta (pegada arriba a la izquierda) o del tamaño
    de la hoja de la libreta. Sin librerías. ───────────────────────────────────────────────────────────── */
-export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h] }]
+/* Texto PDF en WinAnsi: los acentos del español caben; lo demás se aproxima. */
+const PDF_CAMBIA = { '–': '-', '—': '-', '“': '"', '”': '"', '‘': "'", '’': "'", '…': '...', '•': '-' };
+const pdfTexto = (t) => [...t].map((c) => {
+  c = PDF_CAMBIA[c] ?? c; if (c.length > 1) return c;
+  const n = c.charCodeAt(0);
+  if (c === '(' || c === ')' || c === '\\') return '\\' + c;
+  if (n < 32) return ''; if (n < 127) return c; if (n >= 160 && n <= 255) return '\\' + n.toString(8).padStart(3, '0');
+  return '?';
+}).join('');
+export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h], texto?: [{ t, x, y, w, s }] (px de la imagen) }]
   const enc = new TextEncoder(), partes = [], offs = [];
   let largo = 0; const pon = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
   pon('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n'.replace(/[\u0080-ÿ]/g, 'x'));
   let n = 2; const kids = [];
   const obj = (id, cuerpo) => { offs[id] = largo; pon(`${id} 0 obj\n`); cuerpo(); pon('\nendobj\n'); };
   const objs = [];
+  const fuente = ++n;
   for (const h of hojas) { const im = ++n, co = ++n, pg = ++n; kids.push(pg); objs.push({ h, im, co, pg }); }
   obj(1, () => pon('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>'));
   obj(2, () => pon(`<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`));
+  obj(fuente, () => pon('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
   for (const { h, im, co, pg } of objs) {
     obj(im, () => { pon(`<< /Type /XObject /Subtype /Image /Width ${h.w} /Height ${h.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${h.jpeg.length} >>\nstream\n`); pon(h.jpeg); pon('\nendstream'); });
-    const [PW, PH] = h.paginaPt, c = `q ${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q`;
+    const [PW, PH] = h.paginaPt, ex = h.anchoPt / h.w, ey = h.altoPt / h.h;
+    /* capa de texto invisible (modo 3) encima de la imagen: se puede buscar, seleccionar y copiar */
+    /* las palabras de un mismo renglón van juntas, con su espacio: así el texto copiado sale con espacios */
+    const renglones = [];
+    for (const p of h.texto || []) { const u = renglones[renglones.length - 1]; if (u && u.l === p.l) { u.t += ' ' + p.t; u.w = p.x + p.w - u.x; u.s = Math.max(u.s, p.s); } else renglones.push({ ...p }); }
+    const capa = renglones.map((p) => {
+      const tam = Math.max(4, p.s * ey / .72), largo = Math.max(1, p.t.length * .52 * tam), tz = Math.min(300, Math.max(30, p.w * ex / largo * 100));
+      return `${tam.toFixed(2)} 0 0 ${tam.toFixed(2)} ${(p.x * ex).toFixed(2)} ${(PH - p.y * ey).toFixed(2)} Tm ${tz.toFixed(1)} Tz (${pdfTexto(p.t + ' ')}) Tj`;
+    });
+    const c = `q ${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q` + (capa.length ? `\nBT 3 Tr /F1 1 Tf\n${capa.join('\n')}\nET` : '');
     obj(co, () => { pon(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
-    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> >> /Contents ${co} 0 R >>`));
+    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> /Font << /F1 ${fuente} 0 R >> >> /Contents ${co} 0 R >>`));
   }
   const xr = largo, total = n + 1;
   pon(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: n }, (_, i) => `${String(offs[i + 1]).padStart(10, '0')} 00000 n \n`).join(''));
