@@ -168,6 +168,10 @@ html:has(dialog[open]){overflow:hidden}
 .campo>span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800}
 .campo textarea,.campo input[type=text],.campo input[type=number],.campo select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;line-height:1.4}
 .campo textarea{min-height:110px;resize:vertical}
+.btn:disabled,.ibtn:disabled{opacity:.38;box-shadow:none;transform:none}
+.btn.peligro{color:#B5341A}
+.guardar-perfil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:0 0 16px}
+.guardar-perfil input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px}
 .campo textarea:focus,.campo input:focus,.campo select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .paso{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
@@ -253,6 +257,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
       <label class="oculto" for="titulo">Título</label>
       <input id="titulo" class="titulo-in" type="text" autocomplete="off" maxlength="80">
       <button class="ibtn" id="b-deshacer" aria-label="Deshacer" data-ico="undo-2"></button>
+      <button class="ibtn" id="b-rehacer" aria-label="Rehacer" data-ico="redo-2" disabled></button>
       <button class="btn" id="b-pdf" data-ico="file-down" style="min-height:46px;padding:0 16px">PDF</button>
     </div>
     <div class="paginas" id="paginas" role="tablist" aria-label="Hojas"></div>

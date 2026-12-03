@@ -6,7 +6,12 @@
    que ya existen se abren aquí tal cual. Todo corre en el teléfono: la letra nunca sale de él. */
 
 /* ── azar con semilla ──────────────────────────────────────────────────────────────────────────────── */
-export function hash(s) {
+/* «Otra versión»: la semilla del apunte se mezcla en cada hash mientras se pinta su hoja; la misma semilla da
+   siempre la misma hoja. Los huecos entre letras (que deciden dónde se parte un renglón) no la usan, para que
+   el acomodo no cambie entre versiones. */
+let SAL = '';
+export function hash(s) { return hashCrudo(String(s) + SAL); }
+function hashCrudo(s) {
   let h = 2166136261 >>> 0; s = String(s);
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return h >>> 0;
@@ -175,14 +180,14 @@ export class Mano {
     const r = this._vs(ch); if (!r) return this.espacio * .6;
     return r.vs.reduce((s, v) => s + v.w - 3, 0) / r.vs.length * this.s * r.esc;
   }
-  _hueco(txt, i) { return this.gap * (this.imp ? 1 + unid(hash(`g|${txt}|${i}`)) * .45 * this.imp : 1); }
+  _hueco(txt, i) { return this.gap * (this.imp ? 1 + unid(hashCrudo(`g|${txt}|${i}`)) * .45 * this.imp : 1); }
   medir(txt) { let x = 0; for (let i = 0; i < txt.length; i++) x += this._ancho(txt[i]) + (txt[i] === ' ' ? 0 : this._hueco(txt, i)); return x; }
 
   /** La letra ya deformada (como sale otra vez de la mano), agrandada a su tamaño y pintada del color.
       Con pluma: se dibuja desde su campo de distancia, del grosor de la punta y con la tinta de esa pluma. */
   _glifo(v, esc, nDef, fuerza, color, gros = 1) {
     const s = this.s * esc, P = this.pluma;
-    const key = `${v.id}|${nDef}|${s.toFixed(3)}|${color}|${this.afilar}|${P ? P.tipo + '|' + this.f.toFixed(3) + '|' + this.trazoBase.toFixed(3) + '|' + gros.toFixed(2) : ''}|${this.inclina}`;
+    const key = `${v.id}|${nDef}|${s.toFixed(3)}|${color}|${this.afilar}|${P ? P.tipo + '|' + this.f.toFixed(3) + '|' + this.trazoBase.toFixed(3) + '|' + gros.toFixed(2) : ''}|${this.inclina}${SAL}`;
     if (this.cache.has(key)) return this.cache.get(key);
     const r = azar(hash(key)), extra = P ? Math.ceil(Math.max(0, (this.trazoBase * esc * this.f * gros) / s - this.L.trazo) / 2) + 2 : 0;
     const m = Math.max(2, Math.round(Math.max(v.w, v.h) * .12)) + Math.min(extra, PAD - 1);
@@ -737,6 +742,21 @@ export const ESTILO = {
   parrafo: { sangria: 0, inicial: 'normal' },
   lista: { marca: 'punto', color: 'verde' },
 };
+/* Perfiles de escritura: un juego completo de papel, pluma, tinta, estilo de títulos y «como escribe la gente».
+   Se aplican al apunte; los que guarda la persona viven en la app (kv «perfiles»). */
+export const PERFILES = [
+  { id: 'clasico', nombre: 'Clásico', papel: 'cuadro', pen: { tipo: 'gel', mm: 0.7 }, tinta: 'azul', roles: {}, humano: {} },
+  { id: 'estudio', nombre: 'Estudio', papel: 'raya', pen: { tipo: 'gel', mm: 0.5 }, tinta: 'azul',
+    roles: { titulo: { color: 'morado', adorno: 'resalta', colorAdorno: 'amarillo' }, sub: { color: 'rosa', adorno: 'subraya', colorAdorno: 'azul' }, parrafo: { inicial: 'color' }, lista: { marca: 'estrella', color: 'naranja' } },
+    humano: { tamano: true } },
+  { id: 'tecnico', nombre: 'Técnico', papel: 'puntos', pen: { tipo: 'fino', mm: 0.3 }, tinta: 'negro',
+    roles: { titulo: { color: 'negro', adorno: 'doble', colorAdorno: 'azul', centrado: false, grande: 1.5 }, sub: { color: 'azul', adorno: 'linea' }, lista: { marca: 'numero', color: 'azul' } }, humano: {} },
+  { id: 'minimo', nombre: 'Mínimo', papel: 'liso', pen: { tipo: 'gel', mm: 0.5 }, tinta: 'negro',
+    roles: { titulo: { color: 'negro', adorno: 'ninguno', centrado: false, grande: 1.8, pluma: 'gel' }, sub: { color: 'negro', adorno: 'ninguno', grande: 1.2, pluma: '' }, lista: { marca: 'guion', color: 'morado' } }, humano: {} },
+  { id: 'personal', nombre: 'Personal', papel: 'profesional', pen: { tipo: 'bolita', mm: 0.7 }, tinta: 'azul',
+    roles: { titulo: { color: 'rojo', adorno: 'doble', colorAdorno: 'rosa' }, sub: { color: 'vino', adorno: 'sombra', colorAdorno: 'amarillo' }, lista: { marca: 'flecha', color: 'verde' } },
+    humano: { fina: true, prisa: true, tachones: true } },
+];
 function efectivo(b, est) {
   if (!b.rol) return b;
   const e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }, o = { ...b };
@@ -790,6 +810,10 @@ function imagen(ctx, d, [x, y], C, K, fuente) {
   ctx.restore();
 }
 export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
+  const antes = SAL; SAL = cfg.semilla ? '~' + cfg.semilla : '';
+  try { pintarHoja(ctx, pagina, cfg, letra, num); } finally { SAL = antes; }
+}
+function pintarHoja(ctx, pagina, cfg, letra, num) {
   const g = geometria(cfg), { C, K, x0, y0, W, H } = g, imp = cfg.imperfeccion ?? 1;
   const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
   const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0)), impH = impE * (letra.soltura ?? 1);

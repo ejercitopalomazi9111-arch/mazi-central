@@ -214,6 +214,61 @@ await p.locator('#sheet .chip', { hasText: /^Carta$/ }).click(); await p.waitFor
 await p.locator('#sheet .chip', { hasText: /^Cuadro$/ }).click(); await p.waitForTimeout(400);
 const [w2, h2] = await tamLienzo(); ok(w2 === w0 && h2 === h0, `de vuelta a carta vertical queda igual que antes (${w2}×${h2})`);
 await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+
+console.log('Perfiles, versiones, hojas y rehacer');
+const leeApunte = () => p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tintero'); r.onsuccess = () => { const q = r.result.transaction('apuntes').objectStore('apuntes').getAll(); q.onsuccess = () => ok(q.result.find((a) => a.titulo === 'El agua')); }; }));
+ok((await chicos()).length === 0, 'botones de la barra ≥ 44 px ' + JSON.stringify(await chicos()));
+ok((await desborde()).length === 0, 'la barra con Rehacer no se sale ' + (await desborde()).join(', '));
+await tile('Estilo').click(); await p.waitForTimeout(300);
+const nPerfiles = await p.locator('#sheet .campo').first().locator('.chip').count();
+ok(nPerfiles === 5, `salen los cinco perfiles (${nPerfiles})`);
+const f0 = await firma(); const vistos = new Set([f0]);
+for (const t of ['Estudio', 'Técnico', 'Mínimo', 'Personal']) { await p.locator('#sheet .chip', { hasText: new RegExp('^' + t + '$') }).click(); await p.waitForTimeout(700); vistos.add(await firma()); }
+ok(vistos.size === 5, `cada perfil cambia la hoja (${vistos.size} distintas)`);
+await p.waitForTimeout(500); let ap = await leeApunte();
+ok(ap.perfil === 'personal' && ap.papel === 'profesional' && ap.pen.tipo === 'bolita', 'el perfil Personal pone su papel y su pluma');
+await foto(p, '08e-estilo-perfiles');
+ok((await desborde()).length === 0, 'Estilo con perfiles sin desborde ' + (await desborde()).join(', '));
+ok((await chicos()).length === 0, 'botones de Estilo ≥ 44 px ' + JSON.stringify(await chicos()));
+await p.locator('#perfil-nombre').fill('Mis apuntes'); await p.locator('#sheet .guardar-perfil .btn').click(); await p.waitForTimeout(500);
+ok(await p.locator('#sheet .chip', { hasText: 'Mis apuntes' }).count() === 1, 'guardar crea un perfil propio');
+const fP = await firma();
+await p.locator('#sheet .btn', { hasText: /^Otra$/ }).click(); await p.waitForTimeout(700);
+const fV = await firma(); ok(fV !== fP, '«Otra» saca otra versión de la letra');
+ap = await leeApunte(); const sem = ap.semilla;
+await p.locator('#sheet .btn', { hasText: /^Primera$/ }).click(); await p.waitForTimeout(700);
+ok(await firma() === fP, '«Primera» regresa a la versión de antes, idéntica');
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+await p.locator('#b-deshacer').click(); await p.waitForTimeout(700);
+ok(await firma() === fV, `deshacer regresa la otra versión (semilla ${sem})`);
+await p.locator('#b-rehacer').click(); await p.waitForTimeout(700);
+ok(await firma() === fP, 'rehacer la vuelve a quitar');
+await p.reload(); await p.waitForTimeout(1500);
+if (!(await p.locator('#v-editor.activa').isVisible())) { await p.locator('#lista .apunte', { hasText: 'El agua' }).click(); await p.waitForTimeout(1000); }
+await tile('Estilo').click(); await p.waitForTimeout(300);
+ok(await p.locator('#sheet .chip', { hasText: 'Mis apuntes' }).count() === 1, 'el perfil propio sigue al volver a abrir la app');
+await p.locator('#sheet .chip', { hasText: /^Clásico$/ }).click(); await p.waitForTimeout(500);
+await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+const nH = await p.locator('#paginas [data-p]').count();
+await p.locator('#paginas [data-p]').nth(0).click(); await p.waitForTimeout(400);
+if (!(await p.locator('#sheet[open]').count())) { await p.locator('#paginas [data-p]').nth(0).click(); await p.waitForTimeout(300); }
+ok(await p.locator('#sheet-titulo').textContent() === 'Hoja 1', 'tocar la hoja elegida abre lo que se le hace');
+ok((await chicos()).length === 0, 'botones de la hoja ≥ 44 px ' + JSON.stringify(await chicos()));
+const hoja1 = JSON.stringify((await leeApunte()).paginas[0].bloques);
+const pg = async (k) => { await p.waitForTimeout(500); return JSON.stringify((await leeApunte()).paginas[k].bloques); };
+await p.locator('#sheet .btn', { hasText: 'Duplicar' }).click(); await p.waitForTimeout(700);
+ok(await p.locator('#paginas [data-p]').count() === nH + 1 && await pg(1) === hoja1, 'Duplicar agrega una copia idéntica después');
+await p.locator('#paginas [data-p]').nth(1).click(); await p.waitForTimeout(300);
+await p.locator('#sheet .btn', { hasText: 'Borrar' }).click(); await p.waitForTimeout(200);
+ok(await p.locator('#paginas [data-p]').count() === nH + 1, 'Borrar pide un segundo toque');
+await p.locator('#sheet .btn', { hasText: '¿Seguro?' }).click(); await p.waitForTimeout(600);
+ok(await p.locator('#paginas [data-p]').count() === nH, 'con el segundo toque se borra');
+await p.locator('#paginas [data-p]').nth(0).click(); await p.waitForTimeout(400);
+await p.locator('#paginas [data-p]').nth(0).click(); await p.waitForTimeout(300);
+await p.locator('#sheet .btn', { hasText: 'Después' }).click(); await p.waitForTimeout(700);
+ok(await p.locator('#paginas [data-p][aria-pressed="true"]').textContent() === '2' && await pg(1) === hoja1, 'Después la mueve al segundo lugar');
+await p.locator('#b-deshacer').click(); await p.waitForTimeout(700);
+ok(await pg(0) === hoja1, 'deshacer la regresa a su lugar');
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 
 
