@@ -69,6 +69,7 @@ textarea.entrada{min-height:76px;resize:vertical}
 .niveles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .nv{min-height:56px;border-radius:12px;border:2px solid var(--linea);background:#fff;font-size:12px;line-height:1.1;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .nv em{font-style:normal;font-size:15px;font-weight:800}
+@media (max-width:360px){.app{padding-left:12px;padding-right:12px}.cab{margin:0 -12px}.tarjeta{padding:14px 12px}.niveles{gap:4px}.nv{font-size:10px;padding:4px 0;letter-spacing:-.2px}.nv em{font-size:14px}}
 .nv[aria-pressed=true]{color:#fff;border-color:transparent}
 .nv.n0[aria-pressed=true]{background:#1f7a50}.nv.n1[aria-pressed=true]{background:#3f9a6a}.nv.n2[aria-pressed=true]{background:#c48e2c}.nv.n3[aria-pressed=true]{background:#c0492f}.nv.n4[aria-pressed=true]{background:#6b7570}
 .obs{margin-top:12px}
@@ -106,22 +107,41 @@ textarea.entrada{min-height:76px;resize:vertical}
 </style></head>
 <body>
 <div class="nieve" aria-hidden="true"></div>
+<style>
+.bando{border-top-width:6px}
+.bando .bc{display:flex;align-items:center;gap:12px}
+.bando .bc .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.bando .bc .ic svg{width:28px;height:28px}
+.bando .bc .nb{flex:1;min-width:0}
+.bando .bc .nb b{display:block;font:400 25px/1.1 Gloock,Georgia,serif;color:var(--tinta);overflow-wrap:break-word}
+.bando .bc .nb small{color:var(--tenue);font-size:13px}
+.calB{margin-top:12px}
+.alumnos{list-style:none}
+.alumno{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border:2px solid var(--linea);border-radius:14px;margin-top:8px;background:#fff}
+.alumno .n{flex:1;min-width:0;overflow-wrap:anywhere}.alumno .n small{display:block;color:var(--tenue);font-size:12px}
+.pastilla.fin{background:var(--noche);color:var(--oro2)}
+.addA{margin-top:10px}
+.cA{background:linear-gradient(135deg,#e0b65a,#b9862a)}.cP{background:linear-gradient(135deg,#3f9a6a,#1f6b4a)}.cD{background:linear-gradient(135deg,#d0473f,#8e1b22)}.cO{background:linear-gradient(135deg,#6a86c9,#34508f)}
+.tA{border-top-color:#d9a441}.tP{border-top-color:#1f6b4a}.tD{border-top-color:#b3262e}.tO{border-top-color:#4a66a8}
+.pestanas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pestanas button{min-height:46px;border-radius:14px;background:rgba(255,255,255,.12);color:var(--crema);font-weight:800}
+.pestanas button[aria-selected=true]{background:var(--crema);color:var(--rojo2)}
+.filtro{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.filtro button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--linea);background:#fff;font-size:14px;font-weight:800}
+.filtro button[aria-pressed=true]{background:var(--pino);border-color:var(--pino);color:#fff}
+</style>
 <main class="app">
  <section class="vista si" id="vInicio">
-  <header class="hero"><div class="estrella" data-i="star"></div><h1>Pastorela</h1><p>Rúbrica de evaluación · 100 puntos</p>
+  <header class="hero"><div class="estrella" data-i="star"></div><h1>Pastorela</h1><p>Rúbrica · alumnos y bandos · 100 puntos</p>
    <div class="guirnalda" aria-hidden="true"><span class="r" data-i="bell"></span><span data-i="star"></span><span class="v" data-i="tree-pine"></span><span data-i="star"></span><span class="r" data-i="gift"></span></div></header>
   <div class="tarjeta oro">
    <h2><span data-i="clipboard-list"></span>Datos</h2>
-   <label class="campo"><span>Evento o escuela</span><input class="entrada" id="evento" placeholder="Festival navideño 2026" autocomplete="off"></label>
+   <label class="campo"><span>Evento o grupo</span><input class="entrada" id="evento" placeholder="Pastorela 5.2" autocomplete="off"></label>
    <label class="campo"><span>Nombre del juez</span><input class="entrada" id="juez" placeholder="Tu nombre" autocomplete="name"></label>
-   <label class="campo"><span>Tiempo asignado por grupo (minutos)</span><input class="entrada" id="minutos" inputmode="numeric" placeholder="15"></label>
+   <label class="campo"><span>Cuánto pesa el bando en la calificación del alumno (%)</span><input class="entrada" id="peso" inputmode="numeric" placeholder="30"></label>
   </div>
-  <div class="tarjeta verde">
-   <h2><span data-i="drama"></span>Grupos</h2>
-   <form class="fila" id="fGrupo" style="margin-top:12px"><label class="oculto" for="nGrupo">Nombre del grupo</label><input class="entrada" id="nGrupo" placeholder="Ej. 5.2 · Los pastores" autocomplete="off"><button class="bt prim" aria-label="Agregar grupo"><span data-i="plus"></span></button></form>
-   <ul class="grupos" id="lista"></ul>
-   <p class="vacio" id="sinGrupos">Agrega los grupos que se presentan.</p>
-  </div>
+  <div id="bandos"></div>
+  <form class="fila" id="fBando" style="margin-top:14px"><label class="oculto" for="nBando">Otro bando</label><input class="entrada" id="nBando" placeholder="Otro bando (ej. Sagrada Familia)" autocomplete="off"><button class="bt oro" aria-label="Agregar bando"><span data-i="plus"></span></button></form>
   <div class="acciones">
    <button class="bt oro" id="irRes"><span data-i="trophy"></span>Resultados</button>
    <button class="bt" id="enBlanco"><span data-i="printer"></span>En blanco</button>
@@ -130,17 +150,21 @@ textarea.entrada{min-height:76px;resize:vertical}
 
  <section class="vista" id="vCal">
   <div class="cab"><button class="atras" id="volver" aria-label="Volver"><span data-i="chevron-left"></span></button>
-   <div class="t"><small>CALIFICANDO</small><b id="cNombre"></b></div>
+   <div class="t"><small id="cQue">ALUMNO</small><b id="cNombre"></b></div>
    <div class="anillo" aria-live="polite"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle id="arco" cx="35" cy="35" r="30" fill="none" stroke="#d9a441" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 188.5"/></svg><div class="v"><span><b id="cTotal">0</b><small>de 100</small></span></div></div></div>
-  <div id="criterios"></div>
-  <div class="tarjeta oro"><h2><span data-i="message-square"></span>Comentario general</h2><label class="oculto" for="cGeneral">Comentario general</label><textarea class="entrada" id="cGeneral" style="margin-top:10px" placeholder="Lo mejor de la obra y qué pueden mejorar"></textarea></div>
+  <div id="rubAlumno"></div>
+  <div id="rubBando" hidden></div>
+  <div class="tarjeta oro"><h2><span data-i="message-square"></span>Comentario</h2><label class="oculto" for="cGeneral">Comentario general</label><textarea class="entrada" id="cGeneral" style="margin-top:10px" placeholder="Lo mejor y qué puede mejorar"></textarea></div>
   <p class="falta" id="cFalta"></p>
  </section>
 
  <section class="vista" id="vRes">
   <div class="cab"><button class="atras" id="volver2" aria-label="Volver"><span data-i="chevron-left"></span></button><div class="t"><small>PASTORELA</small><b>Resultados</b></div></div>
+  <div class="pestanas" role="tablist"><button role="tab" id="pAl" aria-selected="true">Alumnos</button><button role="tab" id="pBa" aria-selected="false">Bandos</button></div>
   <div class="podio" id="podio"></div>
-  <div class="tarjeta"><h2><span data-i="list-checks"></span>Tabla</h2><div class="desliza"><table class="tabla" id="tabla"></table></div><p class="nota" id="nJueces"></p></div>
+  <div class="tarjeta"><h2><span data-i="list-checks"></span><span id="tTit">Alumnos</span></h2>
+   <div class="filtro" id="filtro"></div>
+   <div class="desliza"><table class="tabla" id="tabla"></table></div><p class="nota" id="nJueces"></p></div>
   <div class="tarjeta verde"><h2><span data-i="users"></span>Varios jueces</h2>
    <p class="nota">Cada juez califica en su teléfono y manda su archivo. Aquí se juntan y se saca el promedio.</p>
    <div class="acciones"><button class="bt" id="miArchivo"><span data-i="share-2"></span>Mi archivo</button><label class="bt" for="importar"><span data-i="upload"></span>Juntar</label></div>
@@ -155,143 +179,194 @@ textarea.entrada{min-height:76px;resize:vertical}
 <div class="aviso" id="aviso" role="status"></div>
 <div id="hoja"></div>
 <script>
-const ICO={"star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "snowflake": "<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/>", "gift": "<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>", "tree-pine": "<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\"/><path d=\"M12 22v-3\"/>", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>", "drama": "<path d=\"M10 11h.01\"/><path d=\"M14 6h.01\"/><path d=\"M18 6h.01\"/><path d=\"M6.5 13.1h.01\"/><path d=\"M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3\"/><path d=\"M17.4 9.9c-.8.8-2 .8-2.8 0\"/><path d=\"M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7\"/><path d=\"M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>", "crown": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>", "mic": "<path d=\"M12 19v3\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>", "brain": "<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5\"/><path d=\"M17.997 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.464\"/><path d=\"M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.464\"/><path d=\"M6.003 5.125a4 4 0 0 0-2.526 5.77\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "book-open": "<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "list-checks": "<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>"};
+const ICO={"star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "snowflake": "<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/>", "gift": "<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>", "tree-pine": "<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\"/><path d=\"M12 22v-3\"/>", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>", "drama": "<path d=\"M10 11h.01\"/><path d=\"M14 6h.01\"/><path d=\"M18 6h.01\"/><path d=\"M6.5 13.1h.01\"/><path d=\"M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3\"/><path d=\"M17.4 9.9c-.8.8-2 .8-2.8 0\"/><path d=\"M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7\"/><path d=\"M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>", "crown": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>", "mic": "<path d=\"M12 19v3\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>", "brain": "<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5\"/><path d=\"M17.997 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.464\"/><path d=\"M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.464\"/><path d=\"M6.003 5.125a4 4 0 0 0-2.526 5.77\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "book-open": "<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "list-checks": "<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "feather": "<path d=\"M14.086 18.412A2 2 0 0112.67 19H5v-7.672a2 2 0 01.586-1.414L11.75 3.75a6 6 0 118.49 8.49z\"/><path d=\"M16 8 2 22\"/><path d=\"M17.488 15H9\"/>", "wheat": "<path d=\"M2 22 16 8\"/><path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\"/><path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\"/><path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\"/><path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z\"/><path d=\"M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z\"/><path d=\"M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z\"/><path d=\"M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z\"/>", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>", "heart-handshake": "<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>"};
 const ico=(n)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=(t)=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NIV=[['Excelente',1],['Bueno',.8],['Regular',.6],['Bajo',.3],['Nada',0]];
-const C=[
- ['guion','Guion y contenido','book-open',[
-  ['Estructura','Hay inicio, camino a Belén, conflicto con los diablos y adoración al Niño, en orden claro.',5],
-  ['Personajes tradicionales','Aparecen pastores, ángeles, diablos y la Sagrada Familia, cada uno con su papel.',5],
-  ['Mensaje','Se entiende la lucha del bien contra el mal y el mensaje navideño.',5]]],
+/* Rúbrica por ALUMNO (100) */
+const RA=[
  ['actuacion','Actuación','drama',[
-  ['Caracterización','Cada actor se mantiene en su personaje de principio a fin.',8],
-  ['Expresión corporal y facial','Gestos, postura y movimientos van con el personaje y la escena.',6],
-  ['Interacción en escena','Se escuchan y reaccionan entre ellos; no dan la espalda al público sin razón.',6]]],
+  ['Caracterización','Se mantiene en su personaje (ángel, pastor o demonio) de principio a fin.',12],
+  ['Expresión corporal y facial','Gestos, postura y movimientos van con su personaje.',10],
+  ['Interacción','Escucha y reacciona a sus compañeros; no da la espalda al público.',8]]],
  ['voz','Voz y dicción','mic',[
-  ['Volumen','Se escucha a todos los actores hasta el fondo.',4],
-  ['Dicción','Pronuncian claro, sin comerse palabras.',3],
-  ['Intención y ritmo','Cambian el tono según la emoción; sin prisas ni silencios largos.',3]]],
+  ['Volumen','Se le escucha hasta el fondo.',8],
+  ['Dicción','Pronuncia claro, sin comerse palabras.',6],
+  ['Intención','Cambia el tono según la emoción de la escena.',6]]],
  ['memoria','Memorización','brain',[
-  ['Dominio del texto','Dicen sus líneas sin leer ni apuntador.',6],
-  ['Fluidez','No hay huecos ni olvidos; si algo falla, improvisan sin romper la escena.',4]]],
+  ['Dominio del texto','Dice sus líneas sin leer ni apuntador.',12],
+  ['Fluidez','Sin huecos; si algo falla, improvisa sin romper la escena.',8]]],
  ['vestuario','Vestuario y maquillaje','shirt',[
-  ['Vestuario','Identifica a cada personaje (pastor, ángel, diablo…), completo y cuidado.',6],
-  ['Maquillaje y peinado','Refuerza al personaje y se ve desde el público.',4]]],
- ['escena','Escenografía y utilería','palette',[
-  ['Escenografía','Ambienta el camino y el pesebre; se entiende dónde ocurre cada escena.',6],
-  ['Utilería','Cayados, faroles, alas, tridentes y demás objetos, útiles y bien usados.',4]]],
- ['musica','Música y villancicos','music',[
-  ['Villancicos o música','Canciones navideñas ensayadas o música que acompaña las escenas.',5],
-  ['Efectos','Sonidos y luces (entrada de diablos, aparición del ángel) a tiempo.',3]]],
+  ['Vestuario','Completo, cuidado y de acuerdo a su bando.',9],
+  ['Maquillaje y peinado','Refuerza a su personaje y se ve desde el público.',6]]],
+ ['actitud','Actitud y compromiso','heart-handshake',[
+  ['Disciplina','Llega a tiempo, respeta indicaciones y está atento en la función.',8],
+  ['Apoyo a su bando','Ayuda a sus compañeros y cuida el trabajo en equipo.',7]]]];
+/* Rúbrica por BANDO (100) */
+const RB=[
+ ['papel','Su papel en la historia','book-open',[
+  ['Cumple su papel','Ángeles anuncian y protegen, pastores caminan a Belén, demonios tientan y estorban.',10],
+  ['Mensaje','Se entiende la lucha del bien contra el mal y el mensaje navideño.',10]]],
+ ['coord','Coordinación en escena','users',[
+  ['Entradas y salidas','A tiempo y ordenadas.',10],
+  ['Movimiento en conjunto','Se mueven como bando: coreografías, posiciones y cambios de escena.',10]]],
+ ['imagen','Imagen del bando','shirt',[
+  ['Identidad visual','Se reconoce al bando por su vestuario y colores.',8],
+  ['Cuidado','Vestuario y maquillaje completos en todo el bando.',7]]],
+ ['escena','Utilería y escenografía','palette',[
+  ['Utilería','Alas, cayados, faroles, tridentes y demás, útiles y bien usados.',8],
+  ['Escenografía','Ambienta sus escenas (cielo, camino, infierno, pesebre).',7]]],
+ ['musica','Música y efectos','music',[
+  ['Villancicos o música','Canciones ensayadas o música que acompaña su entrada.',8],
+  ['Efectos','Sonidos y luces a tiempo (aparición del ángel, entrada de los demonios).',7]]],
  ['humor','Humor y creatividad','sparkles',[
-  ['Humor','Chistes y situaciones cómicas propias de la pastorela, con respeto.',4],
-  ['Originalidad','Ideas propias: adaptación actual, personajes o recursos nuevos.',3]]],
- ['equipo','Trabajo en equipo','users',[
-  ['Coordinación','Entradas, salidas y cambios de escena a tiempo y ordenados.',3],
-  ['Participación','Todo el grupo participa, en escena o detrás de ella.',2]]],
- ['tiempo','Tiempo y organización','clock',[
-  ['Duración','Respeta el tiempo asignado.',3],
-  ['Inicio y cierre','Presentación y despedida claras; respeto al público.',2]]]];
-const IND=[];C.forEach(([cid,,,ii])=>ii.forEach((x,k)=>IND.push({id:cid+k,c:cid,n:x[0],d:x[1],p:x[2]})));
-const r1=(x)=>Math.round(x*10)/10, f1=(x)=>Number.isInteger(x)?String(x):x.toFixed(1);
-/* estado */
-const CLAVE='pastorela-v1';
-let E={evento:'',juez:'',minutos:'',grupos:[],otros:[]};
-try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g&&Array.isArray(g.grupos))E=Object.assign(E,g)}catch{}
+  ['Humor','Chistes y situaciones cómicas propias de la pastorela, con respeto.',8],
+  ['Originalidad','Ideas propias: adaptación actual, personajes o recursos nuevos.',7]]]];
+const lista=(R)=>{const o=[];R.forEach(([cid,,,ii])=>ii.forEach((x,k)=>o.push({id:cid+k,c:cid,n:x[0],d:x[1],p:x[2]})));return o};
+const IA=lista(RA), IB=lista(RB);
+const r1=(x)=>Math.round(x*10)/10, f1=(x)=>x==null?'—':Number.isInteger(x)?String(x):x.toFixed(1);
+const DEF=[['Ángeles','feather','A'],['Pastores','wheat','P'],['Demonios','flame','D']];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const CLAVE='pastorela-v2';
+let E={evento:'',juez:'',peso:'30',bandos:DEF.map(([n,i,c])=>({id:uid(),nombre:n,icono:i,color:c,notas:{},obs:{},general:'',alumnos:[]})),otros:[]};
+try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g&&Array.isArray(g.bandos))E=Object.assign(E,g)}catch{}
 const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch{}};
-const total=(g)=>r1(IND.reduce((s,i)=>s+(g.notas[i.id]!=null?i.p*NIV[g.notas[i.id]][1]:0),0));
-const totalC=(g,cid)=>r1(IND.filter(i=>i.c==cid).reduce((s,i)=>s+(g.notas[i.id]!=null?i.p*NIV[g.notas[i.id]][1]:0),0));
-const faltan=(g)=>IND.filter(i=>g.notas[i.id]==null).length;
+const tot=(I,x)=>r1(I.reduce((s,i)=>s+(x.notas[i.id]!=null?i.p*NIV[x.notas[i.id]][1]:0),0));
+const totC=(I,x,cid)=>r1(I.filter(i=>i.c==cid).reduce((s,i)=>s+(x.notas[i.id]!=null?i.p*NIV[x.notas[i.id]][1]:0),0));
+const faltan=(I,x)=>I.filter(i=>x.notas[i.id]==null).length;
+const vacio=(I,x)=>faltan(I,x)==I.length;
+const peso=()=>{const p=parseFloat(E.peso);return Number.isFinite(p)?Math.min(100,Math.max(0,p))/100:.3};
+const final=(a,b)=>vacio(IA,a)?null:vacio(IB,b)?tot(IA,a):r1(tot(IA,a)*(1-peso())+tot(IB,b)*peso());
 const avisar=(t)=>{const a=$('#aviso');a.textContent=t;a.classList.add('si');clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.classList.remove('si'),2200)};
 function pintarIconos(r=document){$$('[data-i]',r).forEach(e=>{if(!e.firstChild)e.innerHTML=ico(e.dataset.i)})}
-/* nieve */
 {const n=$('.nieve');for(let k=0;k<16;k++){const s=document.createElement('span');s.innerHTML=ico('snowflake');const v=s.firstChild;const z=10+Math.random()*16;v.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*20}s;opacity:${.25+Math.random()*.5}`;n.appendChild(v)}}
-/* vistas */
 function ver(id){$$('.vista').forEach(v=>v.classList.toggle('si',v.id==id));$('#barra').hidden=id!='vCal';scrollTo(0,0)}
-/* inicio */
-['evento','juez','minutos'].forEach(k=>{const el=$('#'+k);el.value=E[k]||'';el.addEventListener('input',()=>{E[k]=el.value.trim();guardar()})});
-function pintarLista(){
- const ul=$('#lista');$('#sinGrupos').hidden=E.grupos.length>0;
- const vivos=new Set(E.grupos.map(g=>g.id));
- $$('li',ul).forEach(li=>{if(!vivos.has(li.dataset.id))li.remove()});
- E.grupos.forEach((g,i)=>{let li=$(`li[data-id="${g.id}"]`,ul);
-  if(!li){li=document.createElement('li');li.className='grupo';li.dataset.id=g.id;
-   li.innerHTML=`<div class="n"><span class="nom"></span><small></small></div><span class="pastilla"></span><button class="bt chico" data-a="cal">${ico('pencil')}<span class="oculto">Calificar</span></button><button class="bt chico" data-a="del" style="color:var(--rojo)">${ico('trash')}<span class="oculto">Quitar</span></button>`;
-   ul.appendChild(li)}
-  if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]);
-  $('.nom',li).textContent=g.nombre;const f=faltan(g);
-  $('small',li).textContent=f==IND.length?'Sin calificar':f?`Faltan ${f} de ${IND.length}`:'Calificado';
-  const p=$('.pastilla',li);p.textContent=f==IND.length?'—':f1(total(g));p.classList.toggle('ok',!f)});
+['evento','juez','peso'].forEach(k=>{const el=$('#'+k);el.value=E[k]||'';el.addEventListener('input',()=>{E[k]=el.value.trim();guardar();if(k=='peso')pintarBandos()})});
+
+/* inicio: cada bando y sus alumnos se crean una vez y se actualizan por llave */
+const ocupado=(I,x)=>{const f=faltan(I,x);return f==I.length?'Sin calificar':f?`Faltan ${f} de ${I.length}`:'Calificado'};
+function pintarBandos(){
+ const cont=$('#bandos');const vivos=new Set(E.bandos.map(b=>b.id));
+ $$('.bando',cont).forEach(el=>{if(!vivos.has(el.dataset.b))el.remove()});
+ E.bandos.forEach((b,i)=>{let el=$(`.bando[data-b="${b.id}"]`,cont);
+  if(!el){el=document.createElement('div');el.className=`tarjeta bando t${b.color||'O'}`;el.dataset.b=b.id;
+   el.innerHTML=`<div class="bc"><span class="ic c${b.color||'O'}">${ico(b.icono||'users')}</span><div class="nb"><b></b><small></small></div><span class="pastilla" data-p="b"></span></div>
+    <button class="bt ancho calB" data-a="calB">${ico('users')}<span>Calificar bando</span></button>
+    <ul class="alumnos"></ul>
+    <form class="fila addA"><label class="oculto">Nombre del alumno</label><input class="entrada" placeholder="Agregar alumno" autocomplete="off"><button class="bt prim" aria-label="Agregar alumno">${ico('user-plus')}</button></form>
+    <button class="bt chico" data-a="delB" style="margin-top:10px;color:var(--rojo);background:none">${ico('trash')}<span>Quitar bando</span></button>`;
+   cont.appendChild(el)}
+  if(cont.children[i]!==el)cont.insertBefore(el,cont.children[i]);
+  $('.nb b',el).textContent=b.nombre;$('.nb small',el).textContent=`${b.alumnos.length} alumno${b.alumnos.length==1?'':'s'}`;
+  const pb=$('[data-p=b]',el);pb.textContent=vacio(IB,b)?'—':f1(tot(IB,b));pb.classList.toggle('ok',!faltan(IB,b));
+  const ul=$('.alumnos',el);const va=new Set(b.alumnos.map(a=>a.id));$$('li',ul).forEach(li=>{if(!va.has(li.dataset.a))li.remove()});
+  b.alumnos.forEach((a,j)=>{let li=$(`li[data-a="${a.id}"]`,ul);
+   if(!li){li=document.createElement('li');li.className='alumno';li.dataset.a=a.id;
+    li.innerHTML=`<div class="n"><span class="nom"></span><small></small></div><span class="pastilla fin" title="Final"></span><button class="bt chico" data-a="calA">${ico('pencil')}<span class="oculto">Calificar</span></button><button class="bt chico" data-a="delA" style="color:var(--rojo)">${ico('trash')}<span class="oculto">Quitar</span></button>`;ul.appendChild(li)}
+   if(ul.children[j]!==li)ul.insertBefore(li,ul.children[j]);
+   $('.nom',li).textContent=a.nombre;$('small',li).textContent=vacio(IA,a)?'Sin calificar':`Individual ${f1(tot(IA,a))}${faltan(IA,a)?` · faltan ${faltan(IA,a)}`:''}`;
+   $('.fin',li).textContent=f1(final(a,b))})});
 }
-$('#fGrupo').addEventListener('submit',e=>{e.preventDefault();const i=$('#nGrupo');const n=i.value.trim();if(!n)return;
- E.grupos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),nombre:n,notas:{},obs:{},general:''});i.value='';guardar();pintarLista()});
-$('#lista').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('li').dataset.id;const g=E.grupos.find(x=>x.id==id);
- if(b.dataset.a=='cal')abrir(g);
- else if(b.dataset.a=='del'){if(b.dataset.ok){E.grupos=E.grupos.filter(x=>x!==g);guardar();pintarLista()}else{b.dataset.ok=1;avisar('Toca otra vez para quitar «'+g.nombre+'»');setTimeout(()=>delete b.dataset.ok,2500)}}});
-/* calificar: se arma una vez; cada toque sólo cambia clases y textos */
-let G=null;
-(function armar(){
- $('#criterios').innerHTML=C.map(([cid,nom,ic,ii])=>`<div class="tarjeta crit${cid=='actuacion'||cid=='escena'||cid=='humor'?' verde':''}" data-c="${cid}">
+$('#bandos').addEventListener('submit',e=>{e.preventDefault();const el=e.target.closest('.bando');const b=E.bandos.find(x=>x.id==el.dataset.b);const i=$('input',e.target);
+ const ns=i.value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);if(!ns.length)return;ns.forEach(n=>b.alumnos.push({id:uid(),nombre:n,notas:{},obs:{},general:''}));i.value='';guardar();pintarBandos()});
+$('#bandos').addEventListener('click',e=>{const bt=e.target.closest('button[data-a]');if(!bt)return;const el=bt.closest('.bando');const b=E.bandos.find(x=>x.id==el.dataset.b);
+ const otraVez=(t,f)=>{if(bt.dataset.ok){f()}else{bt.dataset.ok=1;avisar(t);setTimeout(()=>delete bt.dataset.ok,2500)}};
+ if(bt.dataset.a=='calB')abrir('b',b,b);
+ else if(bt.dataset.a=='delB')otraVez(`Toca otra vez para quitar el bando «${b.nombre}»`,()=>{E.bandos=E.bandos.filter(x=>x!==b);guardar();pintarBandos()});
+ else{const a=b.alumnos.find(x=>x.id==bt.closest('li').dataset.a);
+  if(bt.dataset.a=='calA')abrir('a',a,b);
+  else otraVez(`Toca otra vez para quitar a ${a.nombre}`,()=>{b.alumnos=b.alumnos.filter(x=>x!==a);guardar();pintarBandos()})}});
+$('#fBando').addEventListener('submit',e=>{e.preventDefault();const i=$('#nBando');const n=i.value.trim();if(!n)return;E.bandos.push({id:uid(),nombre:n,icono:'star',color:'O',notas:{},obs:{},general:'',alumnos:[]});i.value='';guardar();pintarBandos()});
+
+/* calificar: las dos rúbricas se arman UNA vez */
+function armarRub(R,cont,pre){cont.innerHTML=R.map(([cid,nom,ic,ii],n)=>`<div class="tarjeta crit${n%2?' verde':''}">
   <div class="ch"><span class="ic">${ico(ic)}</span><h3>${nom}</h3><span class="pts"><span data-tc="${cid}">0</span> / ${ii.reduce((s,x)=>s+x[2],0)}</span></div>
   ${ii.map((x,k)=>`<div class="ind"><div class="it"><b>${x[0]}</b><span>${x[2]} pts</span></div><p>${x[1]}</p>
-   <div class="niveles" role="group" aria-label="${esc(x[0])}">${NIV.map((n,j)=>`<button class="nv n${j}" data-ind="${cid+k}" data-n="${j}" aria-pressed="false">${n[0]}<em>${f1(r1(x[2]*n[1]))}</em></button>`).join('')}</div></div>`).join('')}
-  <label class="obs"><span class="oculto">Observaciones de ${nom}</span><textarea class="entrada" data-obs="${cid}" placeholder="Observaciones (opcional)"></textarea></label></div>`).join('');
-})();
+   <div class="niveles" role="group" aria-label="${esc(x[0])}">${NIV.map((v,j)=>`<button class="nv n${j}" data-ind="${cid+k}" data-n="${j}" aria-pressed="false">${v[0]}<em>${f1(r1(x[2]*v[1]))}</em></button>`).join('')}</div></div>`).join('')}
+  <label class="obs"><span class="oculto">Observaciones de ${nom}</span><textarea class="entrada" data-obs="${cid}" placeholder="Observaciones (opcional)"></textarea></label></div>`).join('')}
+armarRub(RA,$('#rubAlumno'));armarRub(RB,$('#rubBando'));
+let X=null,TIPO='a',BX=null;const I=()=>TIPO=='a'?IA:IB, R=()=>TIPO=='a'?RA:RB, cont=()=>$(TIPO=='a'?'#rubAlumno':'#rubBando');
 const arcoL=2*Math.PI*30;
-function pintarTotal(){const t=total(G);$('#cTotal').textContent=f1(t);$('#arco').setAttribute('stroke-dasharray',`${(arcoL*t/100).toFixed(1)} ${arcoL.toFixed(1)}`);
- C.forEach(([cid])=>$(`[data-tc="${cid}"]`).textContent=f1(totalC(G,cid)));const f=faltan(G);$('#cFalta').textContent=f?`Faltan ${f} de ${IND.length} indicadores`:'Rúbrica completa'}
-function abrir(g){G=g;$('#cNombre').textContent=g.nombre;
- $$('.nv').forEach(b=>b.setAttribute('aria-pressed',String(g.notas[b.dataset.ind]===+b.dataset.n)));
- $$('[data-obs]').forEach(t=>t.value=g.obs[t.dataset.obs]||'');$('#cGeneral').value=g.general||'';pintarTotal();ver('vCal')}
-$('#criterios').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!G)return;const id=b.dataset.ind,n=+b.dataset.n;
- G.notas[id]=G.notas[id]===n?undefined:n;if(G.notas[id]===undefined)delete G.notas[id];
- $$(`.nv[data-ind="${id}"]`).forEach(x=>x.setAttribute('aria-pressed',String(G.notas[id]===+x.dataset.n)));guardar();pintarTotal()});
-$('#criterios').addEventListener('input',e=>{const t=e.target.closest('[data-obs]');if(t&&G){G.obs[t.dataset.obs]=t.value;guardar()}});
-$('#cGeneral').addEventListener('input',e=>{if(G){G.general=e.target.value;guardar()}});
-const cerrar=()=>{G=null;pintarLista();ver('vInicio')};
-$('#volver').onclick=cerrar;$('#listo').onclick=()=>{const f=faltan(G);avisar(f?`Guardado · faltan ${f} indicadores`:`Guardado · ${f1(total(G))} puntos`);cerrar()};
-/* resultados (con varios jueces: promedio por nombre de grupo) */
+function pintarTotal(){const t=tot(I(),X);$('#cTotal').textContent=f1(t);$('#arco').setAttribute('stroke-dasharray',`${(arcoL*t/100).toFixed(1)} ${arcoL.toFixed(1)}`);
+ R().forEach(([cid])=>$(`[data-tc="${cid}"]`,cont()).textContent=f1(totC(I(),X,cid)));const f=faltan(I(),X);$('#cFalta').textContent=f?`Faltan ${f} de ${I().length} indicadores`:'Rúbrica completa'}
+function abrir(tipo,x,b){TIPO=tipo;X=x;BX=b;$('#rubAlumno').hidden=tipo!='a';$('#rubBando').hidden=tipo!='b';
+ $('#cQue').textContent=tipo=='a'?`ALUMNO · ${b.nombre.toUpperCase()}`:'BANDO COMPLETO';$('#cNombre').textContent=x.nombre;
+ $$('.nv',cont()).forEach(e=>e.setAttribute('aria-pressed',String(x.notas[e.dataset.ind]===+e.dataset.n)));
+ $$('[data-obs]',cont()).forEach(t=>t.value=x.obs[t.dataset.obs]||'');$('#cGeneral').value=x.general||'';pintarTotal();ver('vCal')}
+for(const c of ['#rubAlumno','#rubBando']){
+ $(c).addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!X)return;const id=b.dataset.ind,n=+b.dataset.n;
+  if(X.notas[id]===n)delete X.notas[id];else X.notas[id]=n;
+  $$(`.nv[data-ind="${id}"]`,cont()).forEach(z=>z.setAttribute('aria-pressed',String(X.notas[id]===+z.dataset.n)));guardar();pintarTotal()});
+ $(c).addEventListener('input',e=>{const t=e.target.closest('[data-obs]');if(t&&X){X.obs[t.dataset.obs]=t.value;guardar()}})}
+$('#cGeneral').addEventListener('input',e=>{if(X){X.general=e.target.value;guardar()}});
+const cerrar=()=>{X=null;pintarBandos();ver('vInicio')};
+$('#volver').onclick=cerrar;$('#listo').onclick=()=>{const f=faltan(I(),X);avisar(f?`Guardado · faltan ${f} indicadores`:`Guardado · ${f1(tot(I(),X))} puntos`);cerrar()};
+
+/* resultados: con varios jueces se promedia por bando y por nombre de alumno */
 const clave=(n)=>n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-function paquete(){return{tipo:'pastorela-juez',v:1,juez:E.juez||'Juez',evento:E.evento,grupos:E.grupos.map(g=>({nombre:g.nombre,notas:g.notas,obs:g.obs,general:g.general}))}}
-function juntos(){const js=[paquete(),...E.otros];const m=new Map();
- js.forEach((j,ji)=>j.grupos.forEach(g=>{if(!Object.keys(g.notas||{}).length)return;const k=clave(g.nombre);if(!m.has(k))m.set(k,{nombre:g.nombre,tot:[],cri:{}});const x=m.get(k);x.tot.push(total(g));C.forEach(([cid])=>(x.cri[cid]=x.cri[cid]||[]).push(totalC(g,cid)))}));
- const prom=(a)=>r1(a.reduce((s,v)=>s+v,0)/a.length);
- return{jueces:js.length,filas:[...m.values()].map(x=>({nombre:x.nombre,n:x.tot.length,total:prom(x.tot),cri:Object.fromEntries(C.map(([cid])=>[cid,prom(x.cri[cid])]))})).sort((a,b)=>b.total-a.total)}}
-function pintarRes(){const {jueces,filas}=juntos();
- const pod=[filas[1],filas[0],filas[2]];const cls=['p2','p1','p3'];
- $('#podio').innerHTML=filas.length?pod.map((f,i)=>f?`<div class="esc ${cls[i]}">${ico(i==1?'crown':'medal')}<div class="col"><b>${f1(f.total)}</b>${esc(f.nombre)}</div></div>`:'<div></div>').join(''):'<p class="vacio" style="grid-column:1/-1;color:var(--crema)">Todavía no hay grupos calificados.</p>';
- $('#tabla').innerHTML=`<thead><tr><th>#</th><th>Grupo</th><th class="n">Total</th>${C.map(([,n])=>`<th class="n">${n.split(' ')[0]}</th>`).join('')}</tr></thead><tbody>${filas.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.nombre)}</td><td class="n"><b>${f1(f.total)}</b></td>${C.map(([cid])=>`<td class="n">${f1(f.cri[cid])}</td>`).join('')}</tr>`).join('')}</tbody>`;
- $('#nJueces').textContent=jueces>1?`Promedio de ${jueces} jueces.`:'Calificación de un juez. Junta los archivos de los demás para promediar.';
- $('#jueces').innerHTML=E.otros.map((j,i)=>`<li class="grupo"><div class="n">${esc(j.juez)}<small>${j.grupos.length} grupos</small></div><button class="bt chico" data-q="${i}" style="color:var(--rojo)">${ico('x')}<span class="oculto">Quitar juez</span></button></li>`).join('')}
+function paquete(){return{tipo:'pastorela-juez',v:2,juez:E.juez||'Juez',evento:E.evento,peso:E.peso,bandos:E.bandos.map(b=>({nombre:b.nombre,notas:b.notas,obs:b.obs,general:b.general,alumnos:b.alumnos.map(a=>({nombre:a.nombre,notas:a.notas,obs:a.obs,general:a.general}))}))}}
+function juntos(){const js=[paquete(),...E.otros.filter(o=>o.v==2)];const B=new Map(),A=new Map();
+ const prom=(a)=>a.length?r1(a.reduce((s,v)=>s+v,0)/a.length):null;
+ js.forEach(j=>j.bandos.forEach(b=>{const kb=clave(b.nombre);if(!B.has(kb))B.set(kb,{nombre:b.nombre,t:[],cri:{}});const xb=B.get(kb);
+  if(!vacio(IB,b)){xb.t.push(tot(IB,b));RB.forEach(([cid])=>(xb.cri[cid]=xb.cri[cid]||[]).push(totC(IB,b,cid)))}
+  b.alumnos.forEach(a=>{if(vacio(IA,a))return;const ka=kb+'|'+clave(a.nombre);if(!A.has(ka))A.set(ka,{nombre:a.nombre,bando:b.nombre,kb,t:[],cri:{}});const xa=A.get(ka);
+   xa.t.push(tot(IA,a));RA.forEach(([cid])=>(xa.cri[cid]=xa.cri[cid]||[]).push(totC(IA,a,cid)))})}));
+ const bandos=[...B.values()].map(x=>({nombre:x.nombre,total:prom(x.t),n:x.t.length,cri:Object.fromEntries(RB.map(([c])=>[c,prom(x.cri[c]||[])]))}));
+ const bm=new Map([...B.keys()].map((k,i)=>[k,bandos[i]]));
+ const alumnos=[...A.values()].map(x=>{const ind=prom(x.t),bt=bm.get(x.kb).total;return{nombre:x.nombre,bando:x.bando,ind,bandoT:bt,final:bt==null?ind:r1(ind*(1-peso())+bt*peso()),cri:Object.fromEntries(RA.map(([c])=>[c,prom(x.cri[c]||[])]))}});
+ alumnos.sort((a,b)=>b.final-a.final);bandos.sort((a,b)=>(b.total??-1)-(a.total??-1));return{jueces:js.length,alumnos,bandos}}
+let PEST='al',FIL='';
+function podio(fs,nom){const pod=[fs[1],fs[0],fs[2]],cls=['p2','p1','p3'];
+ $('#podio').innerHTML=fs.length?pod.map((f,i)=>f?`<div class="esc ${cls[i]}">${ico(i==1?'crown':'medal')}<div class="col"><b>${f1(f.v)}</b>${esc(f.n)}${f.s?`<br><small>${esc(f.s)}</small>`:''}</div></div>`:'<div></div>').join(''):`<p class="vacio" style="grid-column:1/-1;color:var(--crema)">Todavía no hay ${nom} calificados.</p>`}
+function pintarRes(){const {jueces,alumnos,bandos}=juntos();
+ $('#pAl').setAttribute('aria-selected',String(PEST=='al'));$('#pBa').setAttribute('aria-selected',String(PEST=='ba'));
+ $('#tTit').textContent=PEST=='al'?'Alumnos':'Bandos';$('#filtro').hidden=PEST!='al';
+ if(PEST=='al'){
+  const bs=[...new Set(alumnos.map(a=>a.bando))];if(FIL&&!bs.includes(FIL))FIL='';
+  $('#filtro').innerHTML=['',...bs].map(b=>`<button data-f="${esc(b)}" aria-pressed="${b==FIL}">${b?esc(b):'Todos'}</button>`).join('');
+  const fs=alumnos.filter(a=>!FIL||a.bando==FIL);podio(fs.map(a=>({v:a.final,n:a.nombre,s:a.bando})),'alumnos');
+  $('#tabla').innerHTML=`<thead><tr><th>#</th><th>Alumno</th><th>Bando</th><th class="n">Final</th><th class="n">Individual</th><th class="n">Bando</th>${RA.map(([,n])=>`<th class="n">${n.split(' ')[0]}</th>`).join('')}</tr></thead><tbody>${fs.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.nombre)}</td><td>${esc(a.bando)}</td><td class="n"><b>${f1(a.final)}</b></td><td class="n">${f1(a.ind)}</td><td class="n">${f1(a.bandoT)}</td>${RA.map(([c])=>`<td class="n">${f1(a.cri[c])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ }else{const fs=bandos.filter(b=>b.total!=null);podio(fs.map(b=>({v:b.total,n:b.nombre})),'bandos');
+  $('#tabla').innerHTML=`<thead><tr><th>#</th><th>Bando</th><th class="n">Total</th>${RB.map(([,n])=>`<th class="n">${n.split(' ')[0]}</th>`).join('')}</tr></thead><tbody>${fs.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.nombre)}</td><td class="n"><b>${f1(b.total)}</b></td>${RB.map(([c])=>`<td class="n">${f1(b.cri[c])}</td>`).join('')}</tr>`).join('')}</tbody>`}
+ $('#nJueces').textContent=(jueces>1?`Promedio de ${jueces} jueces. `:'')+`Final del alumno = ${Math.round((1-peso())*100)} % su rúbrica + ${Math.round(peso()*100)} % la de su bando.`;
+ $('#jueces').innerHTML=E.otros.map((j,i)=>`<li class="grupo"><div class="n">${esc(j.juez)}<small>${(j.bandos||[]).reduce((s,b)=>s+b.alumnos.length,0)} alumnos</small></div><button class="bt chico" data-q="${i}" style="color:var(--rojo)">${ico('x')}<span class="oculto">Quitar juez</span></button></li>`).join('')}
+$('#pAl').onclick=()=>{PEST='al';pintarRes()};$('#pBa').onclick=()=>{PEST='ba';pintarRes()};
+$('#filtro').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;FIL=b.dataset.f;pintarRes()});
 $('#jueces').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;E.otros.splice(+b.dataset.q,1);guardar();pintarRes()});
-$('#irRes').onclick=()=>{pintarRes();ver('vRes')};$('#volver2').onclick=()=>{pintarLista();ver('vInicio')};
+$('#irRes').onclick=()=>{pintarRes();ver('vRes')};$('#volver2').onclick=()=>{pintarBandos();ver('vInicio')};
 function bajar(nombre,tipo,texto){const blob=new Blob([texto],{type:tipo});const f=new File([blob],nombre,{type:tipo});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nombre}).catch(()=>{});return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.parentNode&&a.parentNode.removeChild(a)},500)}
 const nArch=(s)=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||'juez';
 $('#miArchivo').onclick=()=>bajar(`pastorela-${nArch(E.juez||'juez')}.json`,'application/json',JSON.stringify(paquete()));
-$('#importar').addEventListener('change',async e=>{let n=0;for(const f of e.target.files){try{const j=JSON.parse(await f.text());if(j.tipo=='pastorela-juez'&&Array.isArray(j.grupos)){E.otros=E.otros.filter(o=>o.juez!==j.juez);E.otros.push(j);n++}}catch{}}
+$('#importar').addEventListener('change',async e=>{let n=0;for(const f of e.target.files){try{const j=JSON.parse(await f.text());if(j.tipo=='pastorela-juez'&&j.v==2&&Array.isArray(j.bandos)){E.otros=E.otros.filter(o=>o.juez!==j.juez);E.otros.push(j);n++}}catch{}}
  e.target.value='';guardar();pintarRes();avisar(n?`${n} juez${n>1?'es':''} agregado${n>1?'s':''}`:'Ese archivo no es de esta rúbrica')});
-$('#excel').onclick=()=>{const {filas}=juntos();const q=(v)=>`"${String(v).replace(/"/g,'""')}"`;
- const L=[['Lugar','Grupo','Total',...C.map(c=>c[1])].map(q).join(',')];filas.forEach((f,i)=>L.push([i+1,f.nombre,f.total,...C.map(([cid])=>f.cri[cid])].map(q).join(',')));
- L.push('');L.push([q('Detalle del juez: '+(E.juez||''))].join(','));L.push(['Grupo','Criterio','Indicador','Puntos posibles','Nivel','Puntos'].map(q).join(','));
- E.grupos.forEach(g=>IND.forEach(i=>{const n=g.notas[i.id];L.push([g.nombre,C.find(c=>c[0]==i.c)[1],i.n,i.p,n!=null?NIV[n][0]:'',n!=null?r1(i.p*NIV[n][1]):''].map(q).join(','))}));
+$('#excel').onclick=()=>{const {alumnos,bandos}=juntos();const q=(v)=>`"${String(v??'').replace(/"/g,'""')}"`;const L=[];
+ L.push(q('ALUMNOS'));L.push(['Lugar','Alumno','Bando','Final','Individual','Bando (rúbrica)',...RA.map(c=>c[1])].map(q).join(','));
+ alumnos.forEach((a,i)=>L.push([i+1,a.nombre,a.bando,a.final,a.ind,a.bandoT,...RA.map(([c])=>a.cri[c])].map(q).join(',')));
+ L.push('');L.push(q('BANDOS'));L.push(['Lugar','Bando','Total',...RB.map(c=>c[1])].map(q).join(','));
+ bandos.filter(b=>b.total!=null).forEach((b,i)=>L.push([i+1,b.nombre,b.total,...RB.map(([c])=>b.cri[c])].map(q).join(',')));
+ L.push('');L.push(q('DETALLE · '+(E.juez||'juez')));L.push(['Bando','Alumno','Criterio','Indicador','Puntos posibles','Nivel','Puntos'].map(q).join(','));
+ E.bandos.forEach(b=>{IB.forEach(i=>{const n=b.notas[i.id];L.push([b.nombre,'(bando)',RB.find(c=>c[0]==i.c)[1],i.n,i.p,n!=null?NIV[n][0]:'',n!=null?r1(i.p*NIV[n][1]):''].map(q).join(','))});
+  b.alumnos.forEach(a=>IA.forEach(i=>{const n=a.notas[i.id];L.push([b.nombre,a.nombre,RA.find(c=>c[0]==i.c)[1],i.n,i.p,n!=null?NIV[n][0]:'',n!=null?r1(i.p*NIV[n][1]):''].map(q).join(','))}))});
  bajar('pastorela-resultados.csv','text/csv;charset=utf-8','﻿'+L.join('\r\n'))};
 /* hojas para imprimir */
-function hojaGrupo(g){const meta=`${esc(E.evento||'Pastorela')} · Juez: ${esc(E.juez||'________')} · Tiempo asignado: ${esc(E.minutos||'__')} min`;
- return `<div class="pag"><h1>Pastorela · ${g?esc(g.nombre):'Grupo: ______________________'}</h1><div class="meta">${meta}</div>
+function hoja(R,x,tit){const meta=`${esc(E.evento||'Pastorela')} · Juez: ${esc(E.juez||'________')}`;const I2=lista(R);
+ return `<div class="pag"><h1>Pastorela · ${tit}</h1><div class="meta">${meta}</div>
  <table><tr><th>Criterio / indicador</th><th class="c">Pts</th>${NIV.map(n=>`<th class="c">${n[0]}<br>${Math.round(n[1]*100)} %</th>`).join('')}<th class="c">Obtenido</th></tr>
- ${C.map(([cid,nom,,ii])=>`<tr class="cr"><td>${nom}</td><td class="c">${ii.reduce((s,x)=>s+x[2],0)}</td><td colspan="5">${g?esc(g.obs[cid]||''):''}</td><td class="c">${g?f1(totalC(g,cid)):''}</td></tr>`+
-  ii.map((x,k)=>{const n=g?g.notas[cid+k]:null;return `<tr><td><b>${x[0]}</b><br>${x[1]}</td><td class="c">${x[2]}</td>${NIV.map((v,j)=>`<td class="c">${n===j?'X':''}${g?'':f1(r1(x[2]*v[1]))}</td>`).join('')}<td class="c">${n!=null?f1(r1(x[2]*NIV[n][1])):''}</td></tr>`}).join('')).join('')}
- <tr class="cr"><td>TOTAL</td><td class="c">100</td><td colspan="5"></td><td class="c">${g?f1(total(g)):''}</td></tr></table>
- <p style="margin-top:8px"><b>Comentario general:</b> ${g?esc(g.general||''):''}</p><div class="firma">Firma del juez</div></div>`}
+ ${R.map(([cid,nom,,ii])=>`<tr class="cr"><td>${nom}</td><td class="c">${ii.reduce((s,y)=>s+y[2],0)}</td><td colspan="5">${x?esc(x.obs[cid]||''):''}</td><td class="c">${x?f1(totC(I2,x,cid)):''}</td></tr>`+
+  ii.map((y,k)=>{const n=x?x.notas[cid+k]:null;return `<tr><td><b>${y[0]}</b><br>${y[1]}</td><td class="c">${y[2]}</td>${NIV.map((v,j)=>`<td class="c">${n===j?'X':''}${x?'':f1(r1(y[2]*v[1]))}</td>`).join('')}<td class="c">${n!=null?f1(r1(y[2]*NIV[n][1])):''}</td></tr>`}).join('')).join('')}
+ <tr class="cr"><td>TOTAL</td><td class="c">100</td><td colspan="5"></td><td class="c">${x?f1(tot(I2,x)):''}</td></tr></table>
+ <p style="margin-top:8px"><b>Comentario:</b> ${x?esc(x.general||''):''}</p><div class="firma">Firma del juez</div></div>`}
 function imprimir(html){$('#hoja').innerHTML=html;setTimeout(()=>print(),60)}
-$('#enBlanco').onclick=()=>imprimir(hojaGrupo(null));
-$('#pdf').onclick=()=>{const {filas,jueces}=juntos();const cal=E.grupos.filter(g=>faltan(g)<IND.length);
- imprimir(`<div class="pag"><h1>Pastorela · Resultados</h1><div class="meta">${esc(E.evento||'')} · ${jueces>1?`Promedio de ${jueces} jueces`:'Juez: '+esc(E.juez||'')}</div><table><tr><th>#</th><th>Grupo</th><th class="c">Total</th>${C.map(c=>`<th class="c">${c[1]}</th>`).join('')}</tr>${filas.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.nombre)}</td><td class="c"><b>${f1(f.total)}</b></td>${C.map(([cid])=>`<td class="c">${f1(f.cri[cid])}</td>`).join('')}</tr>`).join('')}</table></div>`+cal.map(hojaGrupo).join(''))};
-$('#borrar').onclick=function(){if(this.dataset.ok){E={evento:'',juez:'',minutos:'',grupos:[],otros:[]};guardar();['evento','juez','minutos'].forEach(k=>$('#'+k).value='');pintarLista();pintarRes();avisar('Todo borrado');delete this.dataset.ok}else{this.dataset.ok=1;avisar('Toca otra vez para borrar todas las calificaciones');setTimeout(()=>delete this.dataset.ok,2500)}};
-pintarIconos();pintarLista();
+$('#enBlanco').onclick=()=>imprimir(hoja(RA,null,'Alumno: ____________________ · Bando: ____________')+hoja(RB,null,'Bando: ____________________'));
+$('#pdf').onclick=()=>{const {alumnos,bandos,jueces}=juntos();const meta=`${esc(E.evento||'')} · ${jueces>1?`Promedio de ${jueces} jueces`:'Juez: '+esc(E.juez||'')}`;
+ let h=`<div class="pag"><h1>Pastorela · Resultados</h1><div class="meta">${meta} · Final = ${Math.round((1-peso())*100)} % individual + ${Math.round(peso()*100)} % bando</div>
+  <h2 style="font-size:15px;margin:8px 0 4px">Bandos</h2><table><tr><th>#</th><th>Bando</th><th class="c">Total</th></tr>${bandos.filter(b=>b.total!=null).map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.nombre)}</td><td class="c"><b>${f1(b.total)}</b></td></tr>`).join('')}</table>
+  <h2 style="font-size:15px;margin:12px 0 4px">Alumnos</h2><table><tr><th>#</th><th>Alumno</th><th>Bando</th><th class="c">Individual</th><th class="c">Bando</th><th class="c">Final</th></tr>${alumnos.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.nombre)}</td><td>${esc(a.bando)}</td><td class="c">${f1(a.ind)}</td><td class="c">${f1(a.bandoT)}</td><td class="c"><b>${f1(a.final)}</b></td></tr>`).join('')}</table></div>`;
+ E.bandos.forEach(b=>{if(!vacio(IB,b))h+=hoja(RB,b,'Bando '+esc(b.nombre));b.alumnos.forEach(a=>{if(!vacio(IA,a))h+=hoja(RA,a,`${esc(a.nombre)} · ${esc(b.nombre)}`)})});imprimir(h)};
+$('#borrar').onclick=function(){if(this.dataset.ok){const viejo=E.bandos;E={evento:'',juez:'',peso:'30',bandos:DEF.map(([n,i,c])=>({id:uid(),nombre:n,icono:i,color:c,notas:{},obs:{},general:'',alumnos:[]})),otros:[]};guardar();['evento','juez','peso'].forEach(k=>$('#'+k).value=E[k]);pintarBandos();pintarRes();avisar('Todo borrado');delete this.dataset.ok}else{this.dataset.ok=1;avisar('Toca otra vez para borrar todas las calificaciones');setTimeout(()=>delete this.dataset.ok,2500)}};
+pintarIconos();pintarBandos();
 </script>
 </body></html>
