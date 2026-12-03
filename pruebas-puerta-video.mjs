@@ -1,0 +1,20 @@
+/* La puerta corta los videos por pedazos (206) para Safari del iPhone: node pruebas-puerta-video.mjs */
+import fs from 'fs';
+const { default: puerta } = await import(new URL('./puerta.js', import.meta.url).href);
+const datos = fs.readFileSync(new URL('./vitalia/video/vitalia-v1.mp4', import.meta.url));
+const env = { ASSETS: { fetch: async (q) => q.headers.get('Range') ? new Response('mal', { status: 500 }) : new Response(datos, { status: 200, headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(datos.length) } }) } };
+const U = 'https://x.dev/vitalia/video/vitalia-v1.mp4';
+let ok = 0, mal = 0; const t = (c, m) => { c ? ok++ : mal++; console.log(c ? '✓' : '✗', m); };
+let r = await puerta.fetch(new Request(U, { headers: { Range: 'bytes=0-1' } }), env);
+t(r.status === 206 && r.headers.get('Content-Range') === `bytes 0-1/${datos.length}` && (await r.arrayBuffer()).byteLength === 2, 'bytes=0-1 → 206 con 2 bytes');
+r = await puerta.fetch(new Request(U, { headers: { Range: 'bytes=1000-' } }), env);
+const b = new Uint8Array(await r.arrayBuffer()); t(r.status === 206 && b.length === datos.length - 1000 && b[0] === datos[1000], 'bytes=1000- → del 1000 al final, bytes correctos');
+r = await puerta.fetch(new Request(U, { headers: { Range: 'bytes=-500' } }), env);
+t(r.status === 206 && (await r.arrayBuffer()).byteLength === 500, 'bytes=-500 → los últimos 500');
+r = await puerta.fetch(new Request(U, { headers: { Range: `bytes=${datos.length + 5}-` } }), env);
+t(r.status === 416, 'fuera del archivo → 416');
+r = await puerta.fetch(new Request(U), env);
+t(r.status === 200 && r.headers.get('Accept-Ranges') === 'bytes', 'sin Range → 200 y avisa Accept-Ranges');
+r = await puerta.fetch(new Request('https://x.dev/vitalia/', {}), { ASSETS: { fetch: async () => new Response('pagina') } });
+t(await r.text() === 'pagina', 'lo demás pasa igual que antes');
+console.log(ok, 'bien ·', mal, 'mal'); process.exit(mal ? 1 : 0);

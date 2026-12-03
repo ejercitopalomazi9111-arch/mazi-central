@@ -25,9 +25,30 @@ function error(status, texto){
   return Response.json({ bien: false, error: texto }, { status, headers: MARCA });
 }
 
+/* Videos por pedazos (3 dic 2026). Safari del iPhone pide un video con «Range: bytes=0-1» y después por partes; si
+   el servidor contesta 200 con el archivo entero, en el iPhone el video puede no reproducirse. Los archivos estáticos
+   de Cloudflare contestaron 200 a un Range (medido con curl), así que para /vitalia/video/ la puerta corre primero
+   (`run_worker_first` en wrangler.jsonc) y corta ella el pedazo: 206 con Content-Range. */
+const RANGO = /^bytes=(\d*)-(\d*)$/;
+export async function video(pedido, env){
+  const h0 = new Headers(pedido.headers); h0.delete('Range');
+  const r = await env.ASSETS.fetch(new Request(pedido.url, { method: 'GET', headers: h0 }));
+  if(!r.ok) return r;
+  const h = new Headers(r.headers); h.set('Accept-Ranges', 'bytes');
+  const m = RANGO.exec(pedido.headers.get('Range') || '');
+  if(!m || (m[1] === '' && m[2] === '')) return new Response(pedido.method === 'HEAD' ? null : r.body, { status: 200, headers: h });
+  const buf = await r.arrayBuffer(), n = buf.byteLength;
+  const a = m[1] === '' ? Math.max(0, n - Number(m[2])) : Number(m[1]);
+  const b = m[1] === '' || m[2] === '' ? n - 1 : Math.min(Number(m[2]), n - 1);
+  if(a > b || a >= n){ h.set('Content-Range', `bytes */${n}`); h.delete('Content-Length'); return new Response(null, { status: 416, headers: h }); }
+  h.set('Content-Range', `bytes ${a}-${b}/${n}`); h.set('Content-Length', String(b - a + 1));
+  return new Response(pedido.method === 'HEAD' ? null : buf.slice(a, b + 1), { status: 206, headers: h });
+}
+
 export default {
   async fetch(pedido, env){
     const url = new URL(pedido.url);
+    if(/\.(mp4|webm|mov)$/i.test(url.pathname) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return video(pedido, env);
     if(url.pathname.startsWith('/api/sala/')){
       if(!env.SALA) return error(503, 'La puerta de la Central no tiene enlace con La Sala.');
       /* Lo que llega de una página de ESTA misma dirección es de casa: se le
