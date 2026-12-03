@@ -45,7 +45,7 @@ try { AJ = { ...AJ_FABRICA, ...JSON.parse(localStorage.getItem('tintero-ajustes'
 AJ.tam ??= AJ.carta === false ? 'libreta' : 'carta'; AJ.papel ??= AJ.cuadricula === false ? 'liso' : 'cuadro';   // los ajustes de antes
 const guardarAjustes = () => { try { localStorage.setItem('tintero-ajustes', JSON.stringify(AJ)); } catch { /* nada */ } };
 
-const E = { letra: null, apuntes: [], ed: null };
+const E = { letra: null, apuntes: [], ed: null, perfiles: [] };
 
 /* ── las letras (varias: la tuya, la de Sandra, las que vengan) ─────────────────────────────────────
    Cada perfil se guarda en el teléfono; uno es el de fábrica para lo nuevo y cada apunte recuerda con cuál
@@ -350,15 +350,15 @@ $('a-nombre').oninput = (e) => { AJ.nombre = e.target.value; guardarAjustes(); }
 /* La pluma del apunte: la de su letra si el perfil dice cuáles usa (Sandra: 0.5 y 0.7), si no el grosor natural de la foto. */
 function plumaDe(a) { const l = letraDe(a); return a?.pen || { tipo: l?.tipoPluma || 'gel', mm: l?.plumas?.[0] ?? null }; }
 const EST = (a = E.ed?.apunte) => a?.estilo?.roles || null;
-const cfgApunte = (a) => (a ? { pen: plumaDe(a), estilo: EST(a), humano: a.estilo?.humano || null, tinta: a.tinta || AJ.tinta } : {});
+const cfgApunte = (a) => (a ? { pen: plumaDe(a), estilo: EST(a), humano: a.estilo?.humano || null, tinta: a.tinta || AJ.tinta, semilla: a.semilla || 0 } : {});
 const cfgHoja = (C, extra = {}, a = E.ed?.apunte) => ({ C, nombre: AJ.nombre, tinta: AJ.tinta, imperfeccion: AJ.imperfeccion, tam: AJ.tam, horizontal: AJ.horizontal, llenar: AJ.llenar, margen_mm: AJ.margen_mm,
   columnas: AJ.columnas, renglones: AJ.renglones, cuadro_mm: AJ.cuadro_mm, papel: a?.papel || AJ.papel, color: a?.color || AJ.color, encabezado: AJ.encabezado, adornos: true, imagenes: IMG, ...cfgApunte(a), ...extra });
 /* la hoja en cuadros (cuántas columnas y renglones caben) y la distancia entre rayas si el papel es de renglones */
 const hojaG = (a = E.ed?.apunte) => M.geometria(cfgHoja(40, {}, a));
 const rayasDe = (a = E.ed?.apunte) => (M.conRayas(a?.papel || AJ.papel) ? letraDe(a)?.renglon || 2 : 0);
 function abrirEditor(a) {
-  E.ed = { apunte: a, pagina: 0, historial: [], tieneDrag: null };
-  $('titulo').value = a.titulo; pintarPaginas(); pintarElementos(); pintarLetraApunte();
+  E.ed = { apunte: a, pagina: 0, historial: [], futuro: [], tieneDrag: null };
+  $('titulo').value = a.titulo; pintarPaginas(); pintarElementos(); pintarLetraApunte(); botonesHistoria();
   if (!imagenesListas(a)) cargarImagenes(a).then(() => { if (E.ed?.apunte === a) pintarHoja(); });
 }
 function cerrarEditor() {
@@ -366,8 +366,19 @@ function cerrarEditor() {
 }
 let tGuardar;
 function guardar() { const a = E.ed?.apunte; if (!a) return; a.editado = Date.now(); clearTimeout(tGuardar); tGuardar = setTimeout(() => DB.pon(a), 400); }
-function foto() { const ed = E.ed; ed.historial.push(JSON.stringify(ed.apunte.paginas)); if (ed.historial.length > 60) ed.historial.shift(); }
-$('b-deshacer').onclick = () => { const ed = E.ed; if (!ed?.historial.length) return; ed.apunte.paginas = JSON.parse(ed.historial.pop()); ed.pagina = Math.min(ed.pagina, ed.apunte.paginas.length - 1); cambio(); pintarPaginas(); };
+/* deshacer y rehacer: cada foto guarda las hojas y lo que pinta el apunte entero (papel, pluma, estilo, versión) */
+const CAMPOS_FOTO = ['paginas', 'papel', 'color', 'pen', 'tinta', 'estilo', 'semilla', 'perfil'];
+const instantanea = (a) => JSON.stringify(Object.fromEntries(CAMPOS_FOTO.map((k) => [k, a[k] ?? null])));
+const restaura = (a, txt) => { const o = JSON.parse(txt); for (const k of CAMPOS_FOTO) { if (o[k] == null) delete a[k]; else a[k] = o[k]; } };
+function foto() { const ed = E.ed; ed.historial.push(instantanea(ed.apunte)); if (ed.historial.length > 60) ed.historial.shift(); ed.futuro = []; botonesHistoria(); }
+function botonesHistoria() { if (!E.ed) return; $('b-deshacer').disabled = !E.ed.historial.length; $('b-rehacer').disabled = !E.ed.futuro.length; }
+function viaje(de, a) {
+  const ed = E.ed; if (!ed?.[de].length) return;
+  const t = ed[de].pop(); ed[a].push(instantanea(ed.apunte)); restaura(ed.apunte, t);
+  ed.pagina = Math.min(ed.pagina, ed.apunte.paginas.length - 1); botonesHistoria(); cambio(); pintarPaginas();
+}
+$('b-deshacer').onclick = () => viaje('historial', 'futuro');
+$('b-rehacer').onclick = () => viaje('futuro', 'historial');
 $('titulo').oninput = (e) => { E.ed.apunte.titulo = e.target.value; guardar(); };
 $('b-volver').onclick = () => ir('inicio');
 const pag = () => E.ed.apunte.paginas[E.ed.pagina];
@@ -377,10 +388,28 @@ function pintarPaginas() {
   hay.slice(n).forEach((b) => b.remove());
   for (let i = 0; i < n; i++) {
     let b = hay[i];
-    if (!b) { b = h('button', { class: 'chip', role: 'tab', dataset: { p: i }, onclick: () => { E.ed.pagina = +b.dataset.p; pintarPaginas(); pintarElementos(); pintarHoja(); } }, String(i + 1)); P.insertBefore(b, P.querySelector('.mas')); }
+    if (!b) { b = h('button', { class: 'chip', role: 'tab', dataset: { p: i }, onclick: () => { if (E.ed.pagina === +b.dataset.p) return hojaDeHoja(); E.ed.pagina = +b.dataset.p; pintarPaginas(); pintarElementos(); pintarHoja(); } }, String(i + 1)); P.insertBefore(b, P.querySelector('.mas')); }
     b.setAttribute('aria-pressed', String(i === E.ed.pagina)); b.setAttribute('aria-label', 'Hoja ' + (i + 1));
   }
   if (!P.querySelector('.mas')) P.append(h('button', { class: 'chip mas', 'aria-label': 'Otra hoja', onclick: () => { foto(); E.ed.apunte.paginas.push({ fecha: hoy(), bloques: [], dibujos: [] }); E.ed.pagina = E.ed.apunte.paginas.length - 1; pintarPaginas(); cambio(); } }, ico('plus')));
+}
+
+/* Tocar la hoja que ya está elegida abre lo que se le puede hacer: duplicarla, moverla o borrarla. */
+function hojaDeHoja() {
+  const ed = E.ed, a = ed.apunte, n = a.paginas.length, i = ed.pagina;
+  const ir_ = (k) => { ed.pagina = k; pintarPaginas(); pintarElementos(); cambio(); };
+  const mueve = (d) => { const j = i + d; if (j < 0 || j >= n) return; foto(); const [x] = a.paginas.splice(i, 1); a.paginas.splice(j, 0, x); cerrarSheet(); ir_(j); };
+  const borrar = boton('Borrar', 'trash', (ev) => {
+    if (n < 2) return;
+    const b = ev.currentTarget; if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.lastChild.textContent = '¿Seguro?'; return; }
+    foto(); a.paginas.splice(i, 1); cerrarSheet(); ir_(Math.min(i, a.paginas.length - 1));
+  }, 'suave peligro');
+  borrar.disabled = n < 2;
+  abrirSheet('Hoja ' + (i + 1), [h('div', { class: 'acciones' },
+    boton('Duplicar', 'copy', () => { foto(); a.paginas.splice(i + 1, 0, JSON.parse(JSON.stringify(a.paginas[i]))); cerrarSheet(); ir_(i + 1); }, 'suave'),
+    Object.assign(boton('Antes', 'arrow-left', () => mueve(-1), 'suave'), { disabled: i === 0 }),
+    Object.assign(boton('Después', 'arrow-right', () => mueve(1), 'suave'), { disabled: i === n - 1 }),
+    borrar)], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }
 
 /* ── la hoja en vivo ──────────────────────────────────────────────────────────────────────────── */
@@ -517,7 +546,7 @@ function agregar(k) {
 /* ══ HOJAS DE ABAJO ══════════════════════════════════════════════════════════════════════════ */
 const sheet = $('sheet');
 function abrirSheet(titulo, cuerpo, pie) {
-  $('sheet-titulo').textContent = titulo; $('sheet-cuerpo').replaceChildren(...cuerpo); $('sheet-pie').replaceChildren(...pie);
+  $('sheet-titulo').textContent = titulo; $('sheet-cuerpo').replaceChildren(...cuerpo.filter(Boolean)); /* replaceChildren escribe «null» como texto */ $('sheet-pie').replaceChildren(...pie);
   if (!sheet.open) sheet.showModal(); $('sheet-cuerpo').scrollTop = 0;
 }
 function cerrarSheet() { if (sheet.open) sheet.close(); }
@@ -596,7 +625,33 @@ function hojaEstilo() {
   const colores = Object.keys(M.TINTAS).map((n) => [n, nom(n), M.TINTAS[n]]).concat([['amarillo', 'Amarillo', M.MARCAS.amarillo], ['naranja', 'Naranja', M.MARCAS.naranja], ['turquesa', 'Turquesa', M.MARCAS.turquesa]]);
   const adornos = [['sombra', 'Sombra'], ['linea', 'Raya'], ['subraya', 'Subrayado'], ['doble', 'Doble'], ['resalta', 'Marcatextos'], ['caja', 'Recuadro'], ['ninguno', 'Nada']];
   const humano = (k, titulo, sub) => { const i = h('input', { type: 'checkbox', role: 'switch', onchange: (e) => { foto(); Hm[k] = e.target.checked; cambio(); } }); i.checked = !!Hm[k]; return h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, titulo), h('small', {}, sub)), i); };
+  const perfiles = [...M.PERFILES, ...E.perfiles];
+  const aplicar = (pf) => {
+    foto(); a.perfil = pf.id; a.papel = pf.papel; if (pf.color) a.color = pf.color; a.pen = { ...pf.pen }; a.tinta = pf.tinta;
+    a.estilo = { roles: JSON.parse(JSON.stringify(pf.roles || {})), humano: { ...(pf.humano || {}) } };
+    if (pf.letra && E.letras.some((l) => l.id === pf.letra)) a.letra = pf.letra;
+    reacomodar(a); cambio(); pintarHoja(); hojaEstilo();
+  };
+  const guardarPerfil = async (nuevo) => {
+    const propio = E.perfiles.find((x) => x.id === a.perfil);
+    const nombre = nuevo ? (nombrePerfil.value.trim() || 'Mi perfil') : propio.nombre;
+    const pf = { id: nuevo ? 'p' + Date.now().toString(36) : propio.id, nombre, papel: a.papel || AJ.papel, color: a.color || AJ.color, pen: { ...plumaDe(a) }, tinta: a.tinta || AJ.tinta,
+      roles: JSON.parse(JSON.stringify(a.estilo?.roles || {})), humano: { ...(a.estilo?.humano || {}) }, letra: a.letra || null };
+    E.perfiles = [...E.perfiles.filter((x) => x.id !== pf.id), pf]; a.perfil = pf.id;
+    try { await DB.guarda('perfiles', E.perfiles); } catch { /* nada */ }
+    guardar(); hojaEstilo();
+  };
+  const propio = E.perfiles.find((x) => x.id === a.perfil);
+  const nombrePerfil = h('input', { type: 'text', id: 'perfil-nombre', placeholder: 'Nombre', maxlength: 30, autocomplete: 'off' });
+  const borrarPerfil = async () => { E.perfiles = E.perfiles.filter((x) => x.id !== a.perfil); delete a.perfil; try { await DB.guarda('perfiles', E.perfiles); } catch { /* nada */ } guardar(); hojaEstilo(); };
   abrirSheet('Estilo', [
+    campo('Perfil', chips(perfiles.map((pf) => [pf.id, pf.nombre]), a.perfil || '', (id) => aplicar(perfiles.find((x) => x.id === id)))),
+    h('div', { class: 'guardar-perfil' }, h('label', { class: 'oculto', for: 'perfil-nombre' }, 'Nombre del perfil'), nombrePerfil,
+      boton('Guardar', 'copy', () => guardarPerfil(true), 'suave')),
+    propio ? h('div', { class: 'acciones' }, boton('Actualizar «' + propio.nombre + '»', 'check', () => guardarPerfil(false), 'suave'), boton('Quitar', 'trash', borrarPerfil, 'suave')) : null,
+    campo('Versión', h('div', { class: 'acciones' },
+      boton('Otra', 'dices', () => { foto(); a.semilla = 1 + Math.floor(Math.random() * 1e6); cambio(); pintarHoja(); }, 'suave'),
+      boton('Primera', 'rotate-ccw', () => { if (!a.semilla) return; foto(); delete a.semilla; cambio(); pintarHoja(); }, 'suave'))),
     h('h3', {}, 'Títulos'),
     campo('Color', chips(colores, v('titulo', 'color'), (x) => pon('titulo', 'color', x))),
     campo('Pluma', chips([['', 'La del apunte'], ['gel', 'Gel'], ['plumon', 'Plumón']], v('titulo', 'pluma') || '', (x) => pon('titulo', 'pluma', x))),
@@ -939,5 +994,6 @@ pintarAjustes();
 await document.fonts?.load('16px Archivo').catch(() => {});
 await prepararLetra();
 await cargarApuntes();
+try { E.perfiles = (await DB.lee('perfiles')) || []; } catch { /* nada */ }
 revisarCasa();
 mostrar();
