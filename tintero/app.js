@@ -583,6 +583,8 @@ function hojaEstilo() {
     humano('prisa', 'Con prisa', 'Más inclinada y más suelta'),
     humano('cansancio', 'Se cansa', 'Cada hoja un poco menos cuidada'),
     humano('tachones', 'Tachones', 'Se equivoca, tacha y lo vuelve a escribir'),
+    humano('chueco', 'Chueco', 'El renglón se le va y las palabras cambian de tamaño'),
+    humano('delgada', 'Muy delgada', 'Pluma de punto fino que apenas pinta'),
     h('p', { class: 'nota' }, 'En el texto: **negrita** y ==marcatextos==.'),
   ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }
@@ -778,6 +780,67 @@ function hojaImagen(el, set, posicion) {
     posicion()];
 }
 
+/* ══ JUNTAR PDFs ═════════════════════════════════════════════════════════════════════════════════
+   Varios PDFs en uno: de cada uno las hojas que se digan (1, 3-7, 10…), en su tamaño de papel, y si se quiere
+   «Escaneado» (Carlos, 3 dic: todos sus trabajos en un solo PDF, sin repetidos y como escaneados). Las hojas se
+   leen con pdf.js (el mismo de Pluma, `caligrafia/vendor/`) y no salen del teléfono. */
+let pdfjs = null;
+async function cargarPdfjs() {
+  if (pdfjs) return pdfjs;
+  await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = '../caligrafia/vendor/pdf.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('No cargó el lector de PDF.')); document.head.append(sc); });
+  pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = '../caligrafia/vendor/pdf.worker.min.js'; return pdfjs;
+}
+export function rangoHojas(txt, n) {    // «3-7, 10» → [3,4,5,6,7,10]; vacío = todas
+  const t = String(txt || '').trim(); if (!t) return Array.from({ length: n }, (_, i) => i + 1);
+  const out = [];
+  for (const p of t.split(/[,\s]+/).filter(Boolean)) { const [a, b] = p.split('-').map((v) => parseInt(v, 10)); if (!Number.isFinite(a)) continue; for (let i = a; i <= (Number.isFinite(b) ? b : a); i++) if (i >= 1 && i <= n && !out.includes(i)) out.push(i); }
+  return out;
+}
+$('b-juntar').onclick = () => {
+  const lista = h('div', { class: 'juntar' }), est = h('p', { class: 'estado', role: 'status' }), barra = h('div', { class: 'progreso' }, h('i')), resultado = h('div', { class: 'acciones', hidden: true });
+  const archivos = [];   // [{ file, doc, n, campo }]
+  const fila = (a) => { a.campo = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Todas', 'aria-label': 'Hojas de ' + a.file.name });
+    const q = h('button', { class: 'ibtn', 'aria-label': 'Quitar', onclick: () => { archivos.splice(archivos.indexOf(a), 1); el.remove(); } }, ico('x'));
+    const el = h('div', { class: 'jt-fila' }, h('span', {}, h('b', {}, a.file.name), h('small', {}, `${a.n} ${a.n === 1 ? 'hoja' : 'hojas'}`)), a.campo, q); return el; };
+  const elegir = h('input', { type: 'file', accept: 'application/pdf', multiple: true, hidden: true, onchange: async (e) => {
+    const fs = [...e.target.files]; e.target.value = ''; est.className = 'estado'; est.textContent = 'Abriendo…';
+    try { const lib = await cargarPdfjs();
+      for (const f of fs) { const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; const a = { file: f, doc, n: doc.numPages }; archivos.push(a); lista.append(fila(a)); }
+      est.textContent = '';
+    } catch (er) { est.textContent = 'No se pudo abrir: ' + (er.message || er); est.className = 'estado mal'; }
+  } });
+  const sucio = h('input', { type: 'checkbox', role: 'switch' }); sucio.checked = AJ.escaneado !== false;
+  const hacer = boton('Juntar', 'file-down', async (ev) => {
+    const b = ev.currentTarget; if (!archivos.length) { est.textContent = 'Primero elige los PDFs.'; return; }
+    b.disabled = true; resultado.hidden = true; est.className = 'estado';
+    try {
+      const tareas = archivos.flatMap((a) => rangoHojas(a.campo.value, a.n).map((p) => [a, p])), hojas = [];
+      for (let k = 0; k < tareas.length; k++) {
+        const [a, p] = tareas[k]; est.textContent = `Hoja ${k + 1} de ${tareas.length}…`; barra.firstChild.style.width = Math.round(k / tareas.length * 100) + '%'; await pausa(10);
+        const pg = await a.doc.getPage(p), v1 = pg.getViewport({ scale: 1 }), esc = Math.min(200 / 72, 2600 / Math.max(v1.width, v1.height)), v = pg.getViewport({ scale: esc });
+        const c = M.lienzo(Math.round(v.width), Math.round(v.height)), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: x, viewport: v }).promise;
+        if (sucio.checked) M.ensuciar(x, c.width, c.height, 500 + k, .7);
+        const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .85 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .85));
+        hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, anchoPt: v1.width, altoPt: v1.height, paginaPt: [v1.width, v1.height] });
+        c.width = c.height = 1;
+      }
+      barra.firstChild.style.width = '100%';
+      const blob = await M.pdf(hojas), nombre = 'Juntos.pdf', url = URL.createObjectURL(blob), file = new File([blob], nombre, { type: 'application/pdf' });
+      est.textContent = `Listo · ${hojas.length} hojas · ${(blob.size / 1048576).toFixed(1)} MB`; est.className = 'estado bien';
+      const comparte = navigator.canShare?.({ files: [file] });
+      resultado.replaceChildren(...[comparte ? boton('Compartir', 'upload', () => navigator.share({ files: [file], title: nombre }).catch(() => {})) : null,
+        h('a', { class: 'btn ' + (comparte ? 'suave' : ''), href: url, download: nombre }, ico('download'), 'Guardar')].filter(Boolean));
+      resultado.hidden = false;
+    } catch (er) { est.textContent = 'No se pudo: ' + (er.message || er); est.className = 'estado mal'; }
+    b.disabled = false;
+  });
+  abrirSheet('Juntar PDFs', [lista, elegir, boton('Elegir PDFs', 'plus', () => elegir.click(), 'suave'),
+    h('p', { class: 'nota' }, 'En cada uno, qué hojas van: 1, 3-7, 10. Vacío = todas. Salen en ese orden.'),
+    h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, 'Escaneado'), h('small', {}, 'Papel gris, manchas y la hoja chueca')), sucio),
+    barra, est, resultado], [hacer]);
+};
+
 /* ══ PDF ════════════════════════════════════════════════════════════════════════════════════════ */
 $('b-pdf').onclick = () => {
   const est = h('p', { class: 'estado' }), barra = h('div', { class: 'progreso' }, h('i')), resultado = h('div', { class: 'acciones', hidden: true });
@@ -804,6 +867,7 @@ $('b-pdf').onclick = () => {
     campo('Letra humana', humano),
     interruptor('pluma', 'Tinta de pluma', 'La presión cambia y la tinta trae su granito'),
     interruptor('calcar', 'Para calcar', 'Todo en gris clarito para repasarlo con tu pluma'),
+    interruptor('escaneado', 'Escaneado', 'Papel gris, manchas y la hoja chueca'),
     interruptor('cuadricula', 'Cuadrícula'), interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
     barra, est, resultado], [hacer]);
 };
@@ -817,6 +881,7 @@ async function exportar(avance) {
     M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
     if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
     if (AJ.calcar) M.calcar(x, g.W, g.H);
+    if (AJ.escaneado) M.ensuciar(x, g.W, g.H, 100 + k);
     const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .92 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
     hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt });
     c.width = c.height = 1;                                     // suelta la memoria antes de la siguiente hoja

@@ -204,7 +204,7 @@ export class Mano {
     if (P) {
       const F = campoDe(v), S = F.S, FW = F.W, FH = F.H, info = PLUMAS[P.tipo] || PLUMAS.gel, aa = info.aa;
       const natural = this.L.trazo * s, meta = this.trazoBase * esc * this.f * gros;
-      const off = Math.max(-(natural / 2 - .45), (meta - natural) / 2), medio = Math.max(.6, meta / 2);
+      const off = Math.max(-(natural / 2 - (gros < .7 ? .25 : .45)), (meta - natural) / 2), medio = Math.max(.6, meta / 2), clara = gros < .7 ? .72 : 1;   // muy delgada: además apenas pinta
       const dist2 = (u, w) => {                     // campo de distancia en (u, w) del glifo, bilineal
         u += PAD - m; w += PAD - m; if (u < 0 || w < 0 || u >= FW - 1 || w >= FH - 1) return -PAD;
         const i = u | 0, j = w | 0, fx = u - i, fy = w - j, k = j * FW + i;
@@ -226,7 +226,7 @@ export class Mano {
           case 'lapiz': a *= .4 + .42 * lento(X, Y) * (.55 + .45 * fino(X, Y)); break;
           default: break;
         }
-        return Math.min(1, a) * 255;
+        return Math.min(1, a) * clara * 255;
       };
     }
     const afila = this.afilar && s > 1.6;
@@ -728,6 +728,7 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
   const H_ = cfg.humano || {}, PEN = cfg.pen || null, cansa = H_.cansancio ? num - 1 : 0;
   const TINTA = tono(TINTAS[cfg.tinta] || TINTAS.azul, PEN?.tipo), impE = Math.min(1.6, imp * (1 + .14 * cansa) + (H_.prisa ? .35 : 0)), impH = impE * (letra.soltura ?? 1);
   const ALTO = letra.alto || .8, REN = letra.renglon || 2;
+  const manosChueco = new Map();
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
   ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   if (cfg.cuadricula !== false) {
@@ -812,10 +813,16 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
         else punto(ctx, bx + C * .3, yy, C * .15, vc, sem + 7 * k, C);
       }
       let alto = null;
+      /* chueco: el renglón se le va hacia arriba (o abajo) y baila, y cada palabra sale de otro tamaño (Carlos, 3 dic) */
+      const chueco = H_.chueco && !b.rol?.match(/titulo|sub/), x00 = x, incl = chueco ? (r.si(.7) ? r.u(-.032, .012) : r.u(-.01, .028)) : 0;
+      let deriva = chueco ? r.u(-.12, .15) * C : 0;
       for (const w of rn.palabras) {
         let yb = linea;
         if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impH * Math.min(1, imp) - C * .02; }
+        let mw_ = mr;
+        if (chueco) { deriva = Math.max(-.2 * C, Math.min(.2 * C, deriva + r.u(-.06, .06) * C)); yb += (x - x00) * incl + deriva; const fz = Math.round(r.u(.88, 1.32) * 10) / 10; if (fz !== 1) { const kk = mult * f * fz + '|' + (pen === PEN); mw_ = manosChueco.get(kk) || manosChueco.set(kk, manoDe(mult * f * fz, pen)).get(kk); } }
         let gros = 1; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
+        if (H_.delgada) gros *= .55;
         if (w.neg) gros *= PEN ? 1.65 : 1;
         const ww = mr.medir(w.t);
         if (w.res) resaltar(ctx, x - 3 * K, yb - .62 * C * mult * f, x + ww - mr.espacio * .7, yb + 5 * K, MARCAS[b.marcatextos] || MARCAS.amarillo, sem + hash(w.t), K, C);
@@ -835,9 +842,9 @@ export function dibujarHoja(ctx, pagina, cfg, letra, num = 1) {
           tx = tx.trim().slice(1) + ' ';
         }
         primeraLetra = false;
-        mr.escribir(ctx, xi, yb, tx, col, null, gros);
-        if (w.neg && !PEN) mr.escribir(ctx, xi + .9 * K, yb, tx, col, null, gros);
-        x += Math.max(ww, xi - x + mr.medir(tx)) + (imp ? C * r.u(0, .12) * impH : 0) + (H_.prisa ? C * .06 : 0);
+        mw_.escribir(ctx, xi, yb, tx, col, null, gros);
+        if (w.neg && !PEN) mw_.escribir(ctx, xi + .9 * K, yb, tx, col, null, gros);
+        x += Math.max(mw_ === mr ? ww : mw_.medir(w.t), xi - x + mw_.medir(tx)) + (imp ? C * r.u(0, .12) * impH : 0) + (H_.prisa ? C * .06 : 0) + (chueco ? C * r.u(-.05, .14) : 0);
       }
     });
   }
@@ -915,6 +922,33 @@ export function pluma(ctx, W, H, sem = 1) {
     let N = (.8 + .2 * lento[i] / 255) * (1 + .06 * (r.f() + r.f() + r.f() - 1.5) * 1.4); N = Math.min(1.05, Math.max(.6, N));
     d[i] = 255 - (255 - a) * N; d[i + 1] = 255 - (255 - b) * N; d[i + 2] = 255 - (255 - c) * N;
   }
+  ctx.putImageData(img, 0, 0);
+}
+/** Como escaneada en la copiadora de la escuela (Carlos, 3 dic): papel gris y disparejo, luz que cae de un lado, la tinta
+    se corre un poco, manchas de dedo y de goma, polvo, la hoja chueca y la sombra de la orilla. `fuerza` de 0 a 1. */
+export function ensuciar(ctx, W, H, sem = 1, fuerza = 1) {
+  const r = azar(sem * 7 + 3), k = Math.max(W, H) / 2200;
+  const copia = lienzo(W, H), cx = copia.getContext('2d'); cx.drawImage(ctx.canvas, 0, 0);
+  ctx.save(); ctx.fillStyle = '#d7d8d6'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(W / 2, H / 2); ctx.rotate(r.u(-.9, .9) * fuerza * Math.PI / 180); ctx.translate(-W / 2, -H / 2);
+  ctx.drawImage(copia, 0, 0);
+  ctx.globalAlpha = .16 * fuerza; ctx.filter = `blur(${(2.2 * k).toFixed(1)}px)`; ctx.drawImage(copia, r.u(1, 3) * k, r.u(-2, 3) * k); ctx.filter = 'none';   // la tinta se corre
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = `rgb(${244 - 4 * fuerza},${244 - 4 * fuerza},${242 - 5 * fuerza})`; ctx.fillRect(0, 0, W, H);   // papel gris
+  const lado = r.si(.5), g = ctx.createLinearGradient(lado ? 0 : W, 0, lado ? W : 0, 0);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, `rgb(${Math.round(255 - 26 * fuerza)},${Math.round(255 - 26 * fuerza)},${Math.round(255 - 24 * fuerza)})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);                                              // luz dispareja
+  for (let i = 0; i < 3 + 4 * fuerza; i++) {                                                // manchas de dedo, goma y agua
+    const x = r.u(0, W), y = r.u(0, H), rad = r.u(25, 120) * k, m = ctx.createRadialGradient(x, y, 0, x, y, rad), t = Math.round(255 - r.u(8, 22) * fuerza);
+    m.addColorStop(0, `rgb(${t},${t},${t - 2})`); m.addColorStop(1, '#ffffff'); ctx.fillStyle = m; ctx.fillRect(x - rad, y - rad, 2 * rad, 2 * rad);
+  }
+  for (let i = 0; i < 60 * fuerza; i++) { const s2 = r.u(1, 2.6) * k, t = Math.round(r.u(120, 210)); ctx.fillStyle = `rgb(${t},${t},${t})`; ctx.fillRect(r.u(0, W), r.u(0, H), s2, s2); }   // polvo
+  const w = r.u(18, 38) * k, sx = r.si(.5) ? 0 : W - w, so = ctx.createLinearGradient(sx, 0, sx + w, 0);   // sombra de la orilla
+  so.addColorStop(sx ? 1 : 0, 'rgb(200,200,198)'); so.addColorStop(sx ? 0 : 1, '#ffffff'); ctx.fillStyle = so; ctx.fillRect(sx, 0, w, H);
+  ctx.restore();
+  const img = ctx.getImageData(0, 0, W, H), d = img.data, ruido = 3.2 * fuerza + 1;          // grano del escáner
+  for (let i = 0; i < d.length; i += 4) { const n = (r.f() + r.f() + r.f() - 1.5) * ruido * 1.6; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   ctx.putImageData(img, 0, 0);
 }
 /** Para calcar: todo lo escrito y dibujado en gris muy clarito, para repasarlo con tu pluma y tus plumones. */
