@@ -28,7 +28,8 @@
     "directory": "dist",
     "binding": "ASSETS",
     // una URL que no existe devuelve 404 de verdad, no la portada disfrazada
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "run_worker_first": ["/vitalia/video/*"]
   },
   "services": [{ "binding": "SALA", "service": "sala" }]
 }
