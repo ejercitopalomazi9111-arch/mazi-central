@@ -3,7 +3,6 @@
    fila de herramientas abajo) → PDF (carta o libreta, normal o alta, tinta de pluma o para calcar).
    Todo se guarda en el teléfono (IndexedDB); la letra no sale de él. */
 import * as M from './motor.js';
-import * as Mesa from './mesa.js';
 import { icono } from './iconos.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1048,71 +1047,6 @@ $('b-pdf').onclick = () => {
     interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
     barra, est, resultado], [hacer]);
 };
-/* ══ LA MESA: tus apuntes como foto (hoja en perspectiva sobre una mesa, cuaderno abierto, pila o todas) ══════ */
-/* qué hojas hacen falta para cada manera de enseñarlas */
-function hojasDeMesa(modo, actual, n) {
-  if (modo === 'todas') return [...Array(n).keys()];
-  if (modo === 'abierto') { const i = actual % 2 === 0 ? actual : actual - 1; return [i, i + 1].filter((k) => k < n); }
-  if (modo === 'pila') return [...[...Array(n).keys()].filter((k) => k !== actual).slice(-4), actual];
-  return [actual];
-}
-/* pinta las hojas que hacen falta, a `ancho` pixeles cada una (con su tinta de pluma, como el PDF) */
-async function pintarParaMesa(indices, ancho, cache) {
-  const a = E.ed.apunte, cols = hojaG().W / 40, C = Math.max(6, Math.round(ancho / cols)), cfg = cfgHoja(C, { afilar: C > 40 }), g = M.geometria(cfg), out = [];
-  for (const k of indices) {
-    const llave = k + '|' + C;
-    if (!cache.has(llave)) {
-      const c = document.createElement('canvas'); c.width = g.W; c.height = g.H; const x = c.getContext('2d', { willReadFrequently: true });
-      M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
-      if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
-      if (AJ.calcar) M.calcar(x, g.W, g.H);
-      cache.set(llave, c); await pausa(0);
-    }
-    out[k] = cache.get(llave);
-  }
-  return out;
-}
-$('b-mesa').onclick = async () => {
-  await cargarImagenes(E.ed.apunte);
-  const o = AJ.mesa = { modo: 'hoja', superficie: 'madera', sombra: true, angulo: 24, ...(AJ.mesa || {}) }, cache = new Map(), n = E.ed.apunte.paginas.length;
-  const cv = h('canvas', { class: 'mesa-foto', role: 'img', 'aria-label': 'Tus apuntes sobre la mesa' }), est = h('p', { class: 'estado', 'aria-live': 'polite' }), resultado = h('div', { class: 'acciones', hidden: true });
-  let turno = 0;
-  /* se pinta fuera y se copia ya hecha: la foto nunca se ve en blanco al cambiar algo */
-  const pinta = async () => {
-    const mio = ++turno, r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round((r.width || 358) * dpr), H = Math.round(W * 1.25);
-    const ancho = o.modo === 'todas' ? Math.max(160, W / Math.ceil(Math.sqrt(n)) * 1.1) : W * (o.modo === 'abierto' ? .5 : .85);
-    const hojas = await pintarParaMesa(hojasDeMesa(o.modo, E.ed.pagina, n), ancho, cache), tex = await Mesa.textura(o.superficie);
-    if (mio !== turno) return;
-    const f = document.createElement('canvas'); f.width = W; f.height = H; Mesa.pintarMesa(f.getContext('2d'), W, H, hojas, E.ed.pagina, { ...o, superficie: tex });
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    cv.getContext('2d').drawImage(f, 0, 0); resultado.hidden = true;
-  };
-  const cambia = (k) => (v) => { o[k] = v; guardarAjustes(); pinta(); };
-  const sombra = h('input', { type: 'checkbox', role: 'switch', onchange: (e) => cambia('sombra')(e.target.checked) }); sombra.checked = o.sombra;
-  let tA; const angulo = h('input', { type: 'range', min: 0, max: 45, step: 1, value: o.angulo, 'aria-label': 'Ángulo', oninput: (e) => { o.angulo = +e.target.value; guardarAjustes(); clearTimeout(tA); tA = setTimeout(pinta, 60); } });
-  const guardarFoto = boton('Guardar foto', 'image-down', async (ev) => {
-    const b = ev.currentTarget; b.disabled = true; est.textContent = 'Armando la foto…'; est.className = 'estado';
-    try {
-      const W = 1600, H = 2000, ancho = o.modo === 'todas' ? Math.max(320, W / Math.ceil(Math.sqrt(n)) * 1.1) : W * (o.modo === 'abierto' ? .5 : .85);
-      const hojas = await pintarParaMesa(hojasDeMesa(o.modo, E.ed.pagina, n), ancho, cache), f = document.createElement('canvas'); f.width = W; f.height = H;
-      Mesa.pintarMesa(f.getContext('2d'), W, H, hojas, E.ed.pagina, { ...o, superficie: await Mesa.textura(o.superficie) });
-      const blob = await new Promise((ok) => f.toBlob(ok, 'image/jpeg', .9)), nombre = (E.ed.apunte.titulo || 'Apunte').replace(/[\\/:*?"<>|]+/g, '').trim() + ' - mesa.jpg';
-      const file = new File([blob], nombre, { type: 'image/jpeg' }), url = URL.createObjectURL(blob), comparte = navigator.canShare?.({ files: [file] });
-      resultado.replaceChildren(...[comparte ? boton('Compartir', 'upload', () => navigator.share({ files: [file], title: nombre }).catch(() => {})) : null,
-        h('a', { class: 'btn ' + (comparte ? 'suave' : ''), href: url, download: nombre }, ico('download'), 'Descargar')].filter(Boolean));
-      resultado.hidden = false; est.textContent = `Listo · ${Math.round(blob.size / 1024)} KB`; est.className = 'estado bien';
-    } catch (e) { est.textContent = 'No se pudo: ' + (e.message || e); est.className = 'estado mal'; }
-    b.disabled = false;
-  });
-  abrirSheet('Mesa', [cv,
-    campo('Vista', chips(Object.entries(Mesa.MODOS), o.modo, cambia('modo'))),
-    campo('Mesa', chips(Object.entries(Mesa.SUPERFICIES), o.superficie, cambia('superficie'))),
-    campo('Ángulo', angulo),
-    h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, 'Sombra')), sombra),
-    est, resultado], [guardarFoto]);
-  await pinta();
-};
-
 async function exportar(avance) {
   await cargarImagenes(E.ed.apunte);
   const a = E.ed.apunte, C = AJ.calidad === 'alta' ? 80 : 40, cfg = cfgHoja(C, { afilar: C > 40 }), g = M.geometria(cfg), hojas = [];

@@ -2,7 +2,7 @@
    sin internet sale lo guardado. Nada redirigido se guarda (Cloudflare le quita el .html a las
    páginas y el navegador rechaza una respuesta redirigida para abrir una página). */
 const CAJA = 'tintero-v9';
-const BASE = ['./', 'app.js', 'motor.js', 'mesa.js', 'mesa/madera.jpg', 'mesa/marmol.jpg', 'mesa/tela.jpg', 'mesa/concreto.jpg', 'iconos.js', 'manifest.webmanifest', 'marca/tintero.svg',
+const BASE = ['./', 'app.js', 'motor.js', 'iconos.js', 'manifest.webmanifest', 'marca/tintero.svg',
   'marca/icono-180.png', 'marca/icono-192.png', 'letra/gloock.woff2', 'letra/archivo.woff2'];
 const sano = (r) => r && r.ok && !r.redirected && r.type === 'basic';
 
