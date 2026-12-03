@@ -1,12 +1,13 @@
 /* VITALIA 360 · trabajador de fondo: primero la red (siempre la versión nueva), y lo guardado sólo si no hay internet.
    Así nunca se mezclan archivos de dos versiones. */
-const V = 'vitalia-v3';
+const V = 'vitalia-v4';
 const APP = ['./', './app.js', './iconos.js', './alimentos.js', './sueno.js', './emergencia.js', './letra/nunito-latin-700-normal.woff2', './letra/nunito-latin-800-normal.woff2', './letra/inter.woff2', './manifest.webmanifest', './icono-192.png', './icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for(const k of await caches.keys()) if(k !== V) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if(req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if(url.pathname.includes('/video/')) return;      // los videos van directo a la red: un 206 no se guarda y la página no es de la app
   e.respondWith((async () => {
     const c = await caches.open(V), pagina = req.mode === 'navigate';
     try{
