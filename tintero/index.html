@@ -161,6 +161,7 @@ html:has(dialog[open]){overflow:hidden}
 .sheet-cab{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 8px}
 .sheet-cab h2{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:26px}
 .sheet-cab::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--line)}
+.mesa-foto{display:block;width:100%;aspect-ratio:4/5;height:auto;border-radius:18px;background:#d9d4cb;margin:4px 0 14px;box-shadow:0 8px 24px rgba(46,30,18,.22)}
 .sheet-cuerpo{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
 .sheet-pie{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + var(--sb));border-top:1px solid var(--line)}
 .sheet-pie .btn{flex:1;min-width:0;padding:0 12px;gap:8px}
@@ -258,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
       <input id="titulo" class="titulo-in" type="text" autocomplete="off" maxlength="80">
       <button class="ibtn" id="b-deshacer" aria-label="Deshacer" data-ico="undo-2"></button>
       <button class="ibtn" id="b-rehacer" aria-label="Rehacer" data-ico="redo-2" disabled></button>
+      <button class="ibtn" id="b-mesa" aria-label="Mesa" data-ico="camera"></button>
       <button class="btn" id="b-pdf" data-ico="file-down" style="min-height:46px;padding:0 16px">PDF</button>
     </div>
     <div class="paginas" id="paginas" role="tablist" aria-label="Hojas"></div>
