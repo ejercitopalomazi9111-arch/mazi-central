@@ -1,7 +1,7 @@
 /* Tintero sin internet. «Primero la red»: con internet siempre sale lo más nuevo y de paso se guarda;
    sin internet sale lo guardado. Nada redirigido se guarda (Cloudflare le quita el .html a las
    páginas y el navegador rechaza una respuesta redirigida para abrir una página). */
-const CAJA = 'tintero-v4';
+const CAJA = 'tintero-v5';
 const BASE = ['./', 'app.js', 'motor.js', 'iconos.js', 'manifest.webmanifest', 'marca/tintero.svg',
   'marca/icono-180.png', 'marca/icono-192.png', 'letra/gloock.woff2', 'letra/archivo.woff2'];
 const sano = (r) => r && r.ok && !r.redirected && r.type === 'basic';

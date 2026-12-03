@@ -207,6 +207,61 @@ if (process.env.PERFIL2) {
   await foto(p, '13-hoja-estilo');
   await p.locator('#b-volver').click(); await p.waitForTimeout(500);
 }
+console.log('Juntar PDFs');
+{
+  // los PDFs que mandó Carlos (JUNTAR='a.pdf:3-7,10;b.pdf:1-2'), o dos hechos aquí mismo
+  let fuentes = (process.env.JUNTAR || '').split(';').filter(Boolean).map((t) => { const [ruta, hojas = ''] = t.split(/:(?=[\d,\s-]*$)/); return { ruta, hojas }; });
+  if (!fuentes.length) {
+    const hecho = await p.evaluate(async () => { const M = await import('/tintero/motor.js'); const hoja = async (w, h, c) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = c; x.fillRect(40, 40, 120, 80); const b = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', .9)); return { jpeg: new Uint8Array(await b.arrayBuffer()), w, h, anchoPt: w * .5, altoPt: h * .5, paginaPt: [w * .5, h * .5] }; };
+      const a = await M.pdf([await hoja(400, 520, '#c00'), await hoja(400, 520, '#0a0'), await hoja(400, 520, '#00c')]), b = await M.pdf([await hoja(520, 400, '#cc0')]);
+      return [Array.from(new Uint8Array(await a.arrayBuffer())), Array.from(new Uint8Array(await b.arrayBuffer()))]; });
+    const dir = fs.mkdtempSync('/tmp/juntar-'); fuentes = hecho.map((bytes, i) => { const ruta = path.join(dir, `p${i}.pdf`); fs.writeFileSync(ruta, Buffer.from(bytes)); return { ruta, hojas: i ? '' : '1,3' }; });
+  }
+  const esperadas = fuentes.reduce((s2, f) => s2 + 0, 0);
+  await p.locator('#b-juntar').click(); await p.waitForSelector('#sheet[open]');
+  await p.setInputFiles('#sheet input[type=file]', fuentes.map((f) => f.ruta));
+  await p.waitForFunction((n) => document.querySelectorAll('#sheet .jt-fila').length === n, fuentes.length, { timeout: 60000 });
+  ok(true, `abre ${fuentes.length} PDFs con pdf.js`);
+  const filas = p.locator('#sheet .jt-fila input');
+  for (let i = 0; i < fuentes.length; i++) await filas.nth(i).fill(fuentes[i].hojas);
+  const totales = await p.evaluate(() => [...document.querySelectorAll('#sheet .jt-fila small')].map((s2) => parseInt(s2.textContent, 10)));
+  const cuenta = fuentes.reduce((s2, f, i) => { const t = String(f.hojas).trim(); if (!t) return s2 + totales[i]; let n = 0; for (const q of t.split(/[,\s]+/)) { const [a, b] = q.split('-').map(Number); n += (b || a) - a + 1; } return s2 + n; }, 0);
+  await foto(p, '16-juntar'); ok((await desborde()).length === 0, 'Juntar PDFs no se sale ' + (await desborde()).join(', ')); ok((await chicos()).length === 0, 'botones de Juntar ≥ 44 px ' + JSON.stringify(await chicos()));
+  await p.locator('#sheet-pie .btn', { hasText: 'Juntar' }).click();
+  await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 600000 });
+  const res = await p.evaluate(async () => { const a = document.querySelector('#sheet a[download]'); const t = new Uint8Array(await (await fetch(a.href)).arrayBuffer()); const s2 = new TextDecoder('latin1').decode(t); return { cab: s2.slice(0, 8), hojas: (s2.match(/\/Type \/Page\b/g) || []).length, kb: Math.round(t.length / 1024), cajas: [...s2.matchAll(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => [+m[1], +m[2]]) }; });
+  ok(res.cab.startsWith('%PDF') && res.hojas === cuenta, `sale UN PDF con las ${cuenta} hojas elegidas (${res.hojas}, ${res.kb} KB)`);
+  ok(new Set(res.cajas.map((c) => c.join('x'))).size >= (process.env.JUNTAR ? 2 : 2), 'cada hoja conserva su tamaño de papel ' + [...new Set(res.cajas.map((c) => c.map(Math.round).join('×')))].join(', '));
+  await foto(p, '17-juntar-listo'); await p.locator('#sheet-cerrar').click();
+}
+console.log('Chueco, muy delgada y escaneado');
+{
+  await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(800);
+  const tinta = () => p.evaluate(() => { const c = document.getElementById('lienzo'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i] > 40 && d[i] < 160) n++; return n; });
+  const antes = await tinta();
+  await p.locator('#tiles .tile', { hasText: /^Estilo$/ }).click(); await p.waitForTimeout(300);
+  await p.locator('#sheet .interruptor', { hasText: 'Muy delgada' }).locator('input').check(); await p.waitForTimeout(1200);
+  const despues = await tinta();
+  ok(despues < antes * .9, `«Muy delgada» deja menos tinta (${antes} → ${despues})`);
+  const renglones = () => p.evaluate(() => { const c = document.getElementById('lienzo'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data, W = c.width;
+    const filas = []; for (let y = 0; y < c.height; y++) { let n = 0; for (let X = 0; X < W; X++) { const i = (y * W + X) * 4; if (d[i + 2] - d[i] > 40 && d[i] < 160) n++; } filas.push(n); } return filas; });
+  const rectas = await renglones();
+  await p.locator('#sheet .interruptor', { hasText: 'Chueco' }).locator('input').check(); await p.waitForTimeout(1200);
+  const chuecas = await renglones();
+  const pico = (f) => { const m = Math.max(...f); return f.filter((v) => v > m * .5).length; };   // filas muy llenas: con renglón recto la tinta se amontona en pocas filas
+  ok(pico(chuecas) < pico(rectas), `«Chueco» desparrama el renglón (filas llenas ${pico(rectas)} → ${pico(chuecas)})`);
+  await foto(p, '18-chueco'); ok(errores.length === 0, 'chueco y delgada no truenan ' + errores.slice(0, 2).join(' | '));
+  await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+  await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+  await p.locator('#sheet .interruptor', { hasText: 'Escaneado' }).locator('input').check();
+  await p.locator('#sheet .chip', { hasText: 'Normal' }).click();
+  await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+  await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 120000 });
+  const gris = await p.evaluate(async () => { const a = document.querySelector('#sheet a[download]'); const t = new Uint8Array(await (await fetch(a.href)).arrayBuffer()); let i = 0; while (!(t[i] === 0xff && t[i + 1] === 0xd8)) i++; let j = i; while (!(t[j] === 0xff && t[j + 1] === 0xd9)) j++;
+    const im = await createImageBitmap(new Blob([t.slice(i, j + 2)], { type: 'image/jpeg' })); const c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; let s2 = 0, n = 0; for (let k = 0; k < d.length; k += 400) { s2 += d[k]; n++; } return s2 / n; });
+  ok(gris < 246, `el PDF escaneado sale con el papel gris (${gris.toFixed(0)} de 255)`);
+  await foto(p, '19-pdf-escaneado'); await p.locator('#sheet-cerrar').click(); await p.locator('#b-volver').click(); await p.waitForTimeout(400);
+}
 console.log('Letras de la casa');
 await p.locator('#b-letra').click(); await p.waitForTimeout(400);
 ok(await p.locator('#casa').isVisible(), 'sale el candado de las letras de la casa');
