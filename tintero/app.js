@@ -1043,6 +1043,7 @@ $('b-pdf').onclick = () => {
     interruptor('pluma', 'Tinta de pluma', 'La presión cambia y la tinta trae su granito'),
     interruptor('calcar', 'Para calcar', 'Todo en gris clarito para repasarlo con tu pluma'),
     interruptor('escaneado', 'Escaneado', 'Papel gris, manchas y la hoja chueca'),
+    interruptor('vector', 'Papel vectorial', 'Rayas nítidas a cualquier zoom'),
     interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
     barra, est, resultado], [hacer]);
 };
@@ -1054,12 +1055,15 @@ async function exportar(avance) {
     avance(k, a.paginas.length); await pausa(30);
     const c = M.lienzo(g.W, g.H), x = c.getContext('2d', { willReadFrequently: true });
     const texto = []; cfg.texto = texto;
+    /* papel vectorial: el papel en trazos del PDF y aquí sólo la tinta (no aplica a «calcar» ni a «escaneado», que
+       cambian la hoja entera) */
+    const vector = AJ.vector && !AJ.calcar && !AJ.escaneado; cfg.papelAparte = vector;
     M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
     if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
     if (AJ.calcar) M.calcar(x, g.W, g.H);
     if (AJ.escaneado) M.ensuciar(x, g.W, g.H, 100 + k);
     const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .92 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
-    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt, texto });
+    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt, texto, papel: vector ? M.papelPDF(a.paginas[k], cfg, letraDe(a)) : null });
     c.width = c.height = 1;                                     // suelta la memoria antes de la siguiente hoja
   }
   avance(a.paginas.length, a.paginas.length);

@@ -297,6 +297,30 @@ const textoPdf = await p.evaluate(async () => {
 });
 ok(/agua/i.test(textoPdf) && /Ríos/.test(textoPdf) && /es un recurso vital para/.test(textoPdf), 'el PDF trae el texto escondido: se puede buscar y copiar (' + textoPdf.replace(/\s+/g, ' ').slice(0, 60) + '…)');
 await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
+console.log('Papel vectorial');
+await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').check();
+await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const vec = await p.evaluate(async () => {
+  const a = document.querySelector('#sheet a[download]'), buf = new Uint8Array(await (await fetch(a.href)).arrayBuffer());
+  const txt = new TextDecoder('latin1').decode(buf);
+  /* el contenido de la página va comprimido: se infla aquí para ver los trazos del papel */
+  const m = /\/Filter \/FlateDecode >>\nstream\n/.exec(txt), ini = m.index + m[0].length, fin = txt.indexOf('\nendstream', ini);
+  const plano = await new Response(new Blob([buf.slice(ini, fin)]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+  const d = await pdfjsLib.getDocument({ data: buf }).promise, pag = await d.getPage(1), v = pag.getViewport({ scale: 1.5 }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
+  await pag.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+  const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let tinta = 0, papel = 0;
+  for (let i = 0; i < px.length; i += 4) { const mn = Math.min(px[i], px[i + 1], px[i + 2]), mx = Math.max(px[i], px[i + 1], px[i + 2]); if (mn < 120) tinta++; else if (mn < 245 && mx - mn > 12) papel++; }
+  return { multiplica: /\/BM \/Multiply/.test(txt), smask: /\/SMask/.test(txt), trazos: (plano.match(/ S\b/g) || []).length, tinta, papel, kb: Math.round(buf.length / 1024) };
+});
+ok(vec.multiplica && !vec.smask, 'el PDF vectorial multiplica la tinta sobre el papel y no lleva /SMask');
+ok(vec.trazos > 0, `el papel va en trazos del PDF (${vec.trazos} trazos, ${vec.kb} KB)`);
+ok(vec.tinta > 2000 && vec.papel > 2000, `al abrirlo se ven la tinta y la cuadrícula (${vec.tinta} px de tinta, ${vec.papel} de papel)`);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').uncheck();
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 
 console.log('Importar archivos y títulos sin quedarse solos');

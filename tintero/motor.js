@@ -695,6 +695,36 @@ function papel(ctx, g, cfg, REN) {
   }
   return tipo;
 }
+/* las cajas de las imágenes pegadas, en pixeles de la hoja */
+const cajasImagen = (pagina, g) => (pagina?.dibujos || []).filter((d) => d.tipo === 'imagen').map((d) => [g.x0 + d.x * g.C, g.y0 + d.y * g.C, (d.w || 8) * g.C, (d.h || 6) * g.C]);
+/* Un «lienzo» de mentiras que en vez de pintar escribe trazos de PDF: el papel vectorial sale del MISMO código que
+   pinta el papel en pantalla (`papel`), así que lo que se ve es lo que se imprime. Lo semitransparente se mezcla con
+   el color del papel (en el PDF nada lleva transparencia). Coordenadas en pixeles de la hoja; el PDF las voltea. */
+function lapizPDF(fondo) {
+  const ops = [], n = (v) => +(+v).toFixed(2); let camino = [], relleno = '0 0 0', linea = '0 0 0', ancho = 1;
+  const col = (s) => { const m = String(s).match(/[\d.]+/g).map(Number), a = m[3] ?? 1; return m.slice(0, 3).map((v, i) => ((v * a + fondo[i] * (1 - a)) / 255).toFixed(3)).join(' '); };
+  const curva = (x, y, r, k) => { const q = .5523 * r; return `${n(x + r)} ${n(y)} m ${n(x + r)} ${n(y + q)} ${n(x + q)} ${n(y + r)} ${n(x)} ${n(y + r)} c ${n(x - q)} ${n(y + r)} ${n(x - r)} ${n(y + q)} ${n(x - r)} ${n(y)} c ${n(x - r)} ${n(y - q)} ${n(x - q)} ${n(y - r)} ${n(x)} ${n(y - r)} c ${n(x + q)} ${n(y - r)} ${n(x + r)} ${n(y - q)} ${n(x + r)} ${n(y)} c`; };
+  return {
+    ops, set fillStyle(v) { relleno = col(v); }, set strokeStyle(v) { linea = col(v); }, set lineWidth(v) { ancho = v; }, get lineWidth() { return ancho; },
+    beginPath() { camino = []; }, moveTo(x, y) { camino.push(`${n(x)} ${n(y)} m`); }, lineTo(x, y) { camino.push(`${n(x)} ${n(y)} l`); },
+    arc(x, y, r) { camino.push(curva(x, y, r)); },        // el papel sólo usa círculos completos
+    roundRect(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2); const q = r * .4477;
+      camino.push(`${n(x + r)} ${n(y)} m ${n(x + w - r)} ${n(y)} l ${n(x + w - q)} ${n(y)} ${n(x + w)} ${n(y + q)} ${n(x + w)} ${n(y + r)} c ${n(x + w)} ${n(y + h - r)} l ${n(x + w)} ${n(y + h - q)} ${n(x + w - q)} ${n(y + h)} ${n(x + w - r)} ${n(y + h)} c ${n(x + r)} ${n(y + h)} l ${n(x + q)} ${n(y + h)} ${n(x)} ${n(y + h - q)} ${n(x)} ${n(y + h - r)} c ${n(x)} ${n(y + r)} l ${n(x)} ${n(y + q)} ${n(x + q)} ${n(y)} ${n(x + r)} ${n(y)} c h`);
+    },
+    rect(x, y, w, h) { camino.push(`${n(x)} ${n(y)} ${n(w)} ${n(h)} re`); },
+    fillRect(x, y, w, h) { ops.push(`${relleno} rg ${n(x)} ${n(y)} ${n(w)} ${n(h)} re f`); },
+    fill() { if (camino.length) ops.push(`${relleno} rg ${camino.join(' ')} f`); },
+    stroke() { if (camino.length) ops.push(`${linea} RG ${n(ancho)} w ${camino.join(' ')} S`); },
+  };
+}
+/** El papel de una hoja como trazos de PDF (en pixeles de la hoja, y hacia abajo), con blanco debajo de las imágenes. */
+export function papelPDF(pagina, cfg, letra) {
+  const g = geometria(cfg), L = lapizPDF(COLOR_PAPEL[cfg.color] || COLOR_PAPEL.blanco);
+  papel(L, g, { ...cfg, papelAparte: false }, letra?.renglon || 2);
+  for (const [x, y, w, h] of cajasImagen(pagina, g)) { L.fillStyle = 'rgb(255,255,255)'; L.fillRect(x, y, w, h); }
+  return L.ops.join('\n');
+}
 /** El paso de renglón (en cuadros) asentado en las rayas del papel: múltiplo de la distancia entre rayas. */
 export const enRaya = (paso, rayas) => (rayas ? Math.max(1, Math.ceil(paso / rayas - .001)) * rayas : paso);
 const MESES = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
@@ -822,7 +852,15 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
   const anota = cfg.texto ? (t, x, y, w, s, l = Math.random()) => { t = String(t).trim(); if (t) cfg.texto.push({ t, x, y, w, s, l }); } : () => {};
   const manosChueco = new Map();
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
-  ctx.save(); const tipoP = papel(ctx, g, cfg, REN), RAY = conRayas(tipoP) ? REN : 0;
+  ctx.save(); let tipoP;
+  if (cfg.papelAparte) {
+    /* papel vectorial: el papel va en trazos del PDF y aquí sólo la tinta, en blanco (el PDF la multiplica encima).
+       Debajo de cada imagen el papel sí se pinta aquí, y en el PDF ahí va blanco: las fotos no se transparentan. */
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); tipoP = tipoPapel(cfg);
+    const cajas = cajasImagen(pagina, g);
+    if (cajas.length) { ctx.save(); ctx.beginPath(); for (const [a, b2, c2, d2] of cajas) ctx.rect(a, b2, c2, d2); ctx.clip(); papel(ctx, g, cfg, REN); ctx.restore(); }
+  } else tipoP = papel(ctx, g, cfg, REN);
+  const RAY = conRayas(tipoP) ? REN : 0;
   const fe = manoDe(1);
   if (tipoP === 'profesional') {
     if (cfg.nombre && cfg.encabezado !== false) fe.escribir(ctx, x0 + 1.5 * C, g.top + .75 * C, cfg.nombre, TINTA, 'nombre' + num);
@@ -1088,7 +1126,12 @@ const pdfTexto = (t) => [...t].map((c) => {
   if (n < 32) return ''; if (n < 127) return c; if (n >= 160 && n <= 255) return '\\' + n.toString(8).padStart(3, '0');
   return '?';
 }).join('');
-export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h], texto?: [{ t, x, y, w, s }] (px de la imagen) }]
+/* el contenido de cada página va comprimido (zlib, lo que el PDF llama FlateDecode); sin CompressionStream, tal cual */
+async function desinflar(texto) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try { return new Uint8Array(await new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); } catch { return null; }
+}
+export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h], texto?: [{ t, x, y, w, s }] (px de la imagen), papel?: trazos de papelPDF }]
   const enc = new TextEncoder(), partes = [], offs = [];
   let largo = 0; const pon = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
   pon('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n'.replace(/[\u0080-ÿ]/g, 'x'));
@@ -1111,9 +1154,13 @@ export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoP
       const tam = Math.max(4, p.s * ey / .72), largo = Math.max(1, p.t.length * .52 * tam), tz = Math.min(300, Math.max(30, p.w * ex / largo * 100));
       return `${tam.toFixed(2)} 0 0 ${tam.toFixed(2)} ${(p.x * ex).toFixed(2)} ${(PH - p.y * ey).toFixed(2)} Tm ${tz.toFixed(1)} Tz (${pdfTexto(p.t + ' ')}) Tj`;
     });
-    const c = `q ${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q` + (capa.length ? `\nBT 3 Tr /F1 1 Tf\n${capa.join('\n')}\nET` : '');
-    obj(co, () => { pon(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
-    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> /Font << /F1 ${fuente} 0 R >> >> /Contents ${co} 0 R >>`));
+    /* papel vectorial: primero el papel en trazos (en pixeles de la hoja, volteados), y la tinta encima MULTIPLICADA:
+       el blanco de la tinta deja ver el papel y las rayas se ven a través del marcatextos, como en papel de verdad */
+    const fondo = h.papel ? `q ${ex.toFixed(5)} 0 0 ${(-ey).toFixed(5)} 0 ${PH.toFixed(3)} cm\n${h.papel}\nQ\n` : '';
+    const c = fondo + `q ${h.papel ? '/M gs ' : ''}${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q` + (capa.length ? `\nBT 3 Tr /F1 1 Tf\n${capa.join('\n')}\nET` : '');
+    const z = await desinflar(c);
+    obj(co, () => { if (z) { pon(`<< /Length ${z.length} /Filter /FlateDecode >>\nstream\n`); pon(z); pon('\nendstream'); } else pon(`<< /Length ${enc.encode(c).length} >>\nstream\n${c}\nendstream`); });
+    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> /Font << /F1 ${fuente} 0 R >>${h.papel ? ' /ExtGState << /M << /Type /ExtGState /BM /Multiply >> >>' : ''} >> /Contents ${co} 0 R >>`));
   }
   const xr = largo, total = n + 1;
   pon(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: n }, (_, i) => `${String(offs[i + 1]).padStart(10, '0')} 00000 n \n`).join(''));
