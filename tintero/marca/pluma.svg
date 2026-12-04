@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pluma">
+  <!-- Pluma · una pluma de ave escribiendo un trazo de tinta, con la gota que se le escapa. Compuesto a mano (no generado). Crema, naranja y café. -->
+  <defs>
+    <linearGradient id="tt-tinta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7A24A"/><stop offset=".45" stop-color="#E2661A"/><stop offset="1" stop-color="#7A4320"/>
+    </linearGradient>
+    <linearGradient id="tt-plumaje" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9D6BA"/><stop offset=".45" stop-color="#FBF3E6"/><stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="tt-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8A5A36"/><stop offset="1" stop-color="#2E1E12"/>
+    </linearGradient>
+  </defs>
+  <!-- el trazo de tinta: un rizo que termina en la punta de la pluma -->
+  <path id="tt-trazo" pathLength="100" d="M58 404 C 82 356, 132 352, 140 392 C 148 432, 104 450, 100 420 C 96 386, 168 366, 206 402 C 232 426, 266 426, 300 414"
+        fill="none" stroke="url(#tt-tinta)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="tt-pluma">
+    <!-- el plumaje -->
+    <path d="M318 372 C 246 292, 286 150, 454 46 C 490 162, 452 304, 350 384 Z" fill="url(#tt-plumaje)" stroke="#2E1E12" stroke-width="11" stroke-linejoin="round"/>
+    <!-- barbas -->
+    <path d="M326 322 C 300 284, 306 236, 330 206 M374 322 C 404 290, 428 252, 440 206 M340 176 C 356 140, 384 106, 414 84 M410 248 C 428 214, 444 176, 450 134" fill="none" stroke="#C9A77F" stroke-width="7" stroke-linecap="round"/>
+    <!-- el cañón -->
+    <path d="M304 414 C 340 330, 392 194, 452 58" fill="none" stroke="#E2661A" stroke-width="9" stroke-linecap="round"/>
+    <!-- el plumín -->
+    <path d="M318 360 L 352 376 L 302 420 Z" fill="url(#tt-metal)" stroke="#2E1E12" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M327 380 L 312 404" stroke="#F7F0E4" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- la gota que se le escapa -->
+  <path id="tt-gota" d="M390 404c-16 22-22 34-22 46a22 22 0 0 0 44 0c0-12-6-24-22-46z" fill="url(#tt-tinta)" stroke="#2E1E12" stroke-width="8" stroke-linejoin="round"/>
+</svg>

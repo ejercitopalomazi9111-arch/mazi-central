@@ -1262,7 +1262,7 @@ para que siempre sepamos de qué carajos estamos hablando»*). `index.html` **se
 `central/proyectos.mjs` con su nombre (una o dos palabras), qué es, su sección y su logo (el suyo de verdad, o uno
 compuesto con un ícono de Lucide y su color), y se corre `node central/armar.mjs` (`--logos` si cambió un logo de verdad).
 **Proyecto nuevo = renglón en `proyectos.mjs` en el mismo commit**, con nombre y logo. El logo de Nido es la paloma vieja en
-naranja sobre café (`marca/central/nido.svg`). Nombres que se pusieron ese día: Pluma (taller de letra), Impulso (física),
+naranja sobre café (`marca/central/nido.svg`). Nombres que se pusieron ese día: Molde (taller de letra; antes «Pluma», que pasó a Tintero el 4 dic), Impulso (física),
 Colmena (el cuarto 3D), Proyecta, Recorte, Tinte, Cartelera, Membrete, Pregón, Escoba, Freno, Brújula, Surtidor (tienda),
 Filo (barberías), Auxilio, Testea, Examina, Arsenal, Tarifario, Vitrina, Solsticio, Pingüinera.
 
@@ -1298,7 +1298,7 @@ Cada carpeta del repo es un proyecto. Lo que no está aquí es chico o de paso; 
 | `carymo/` | CARYMO: aprender de todo (planes, pizarrón con IA, mascotas, juegos, ligas). **Prioridad** |
 | `vr/`, `are/` | Mazi VR (web) y MAZI'S ARE 1 (app nativa de iPhone): realidad mixta con manos y control |
 | `vitalia/`, `vitalia2/` | VITALIA 360: salud (agua, platos con IA, alerta con micrófono, mapa al hospital) |
-| `tintero/` | **Tintero** (2 dic): tus apuntes con tu letra, en el teléfono, a PDF para imprimir o calcar |
+| `tintero/` | **Pluma** (antes Tintero; renombrada por Carlos el 4 dic, logo nuevo: la pluma escribiendo un rizo de tinta). La carpeta y la dirección siguen siendo `/tintero/` para no romper lo guardado en los teléfonos |
 | `inkwell/` | INKWELL: lectura del equipo (Tiras de Webtoon y Wattpad sin internet, Studio) |
 | `caligrafia/` | Taller de letra: perfiles de letra desde fotos (con sello «no oficial» a propósito) |
 | `presentaciones/`, `carteles/`, `recolor/`, `fondos/`, `limpiar/`, `tiempo/` | Herramientas de imagen y teléfono (ver §4) |
@@ -1354,7 +1354,7 @@ matrícula y lo de la escuela con nombres. Nada de eso se copia aquí.
 
 1. **CARYMO** (dicho en §0-bis): la pizarra que corrige, luego lo del plan del 13 de noviembre (`carymo/PLAN-13NOV-TARDE.md`).
 2. **La página nueva de Urban Pest**; del cliente falta su Excel, su licencia sanitaria y los datos del dominio.
-3. **Tintero**: publicado el 2 de diciembre en `/tintero/` (crema y naranja, abre sin internet); lo que pida al usarlo.
+3. **Pluma** (antes Tintero): publicado el 2 de diciembre en `/tintero/` (crema y naranja, abre sin internet); lo que pida al usarlo.
 4. **Fadori**: las fotos de evidencia, el nombre del maestro y los roles que faltan en el documento.
 5. **Ligas Mazi**: la foto de una persona real en la tienda (privacidad), el escritorio y los botones chicos.
 6. **El Cerebro**: 4 pruebas en rojo y neuronas sin enlaces (§11).
