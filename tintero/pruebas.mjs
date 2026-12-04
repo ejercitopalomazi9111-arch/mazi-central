@@ -458,9 +458,10 @@ console.log('Chueco, muy delgada y escaneado');
 }
 console.log('Abreviar y títulos variados');
 {
-  const ab = await p.evaluate(async () => { const M = await import('./motor.js'); const t = 'porque también hay que ver, por ejemplo, la información aproximadamente.\n# porque no se toca'; return [M.abreviar(t, 3), M.abreviar(t, 3), M.abreviar('que que que que que que que que que que', 9)]; });
+  const ab = await p.evaluate(async () => { const M = await import('./motor.js'); const t = 'porque también hay que ver, por ejemplo, la información aproximadamente.\n# porque no se toca'; return [M.abreviar(t, 3), M.abreviar(t, 3), M.abreviar('que que que que que que que que que que', 9), M.abreviar('Por ejemplo, esto.', 1)]; });
   ok(ab[0] === ab[1], 'abreviar con la misma semilla sale igual');
   ok(/p\. ej\./.test(ab[0]) && /aprox\./.test(ab[0]) && /\n# porque no se toca$/.test(ab[0]), 'abrevia lo común y no toca los títulos ' + JSON.stringify(ab[0]));
+  ok(ab[3] === 'P. ej., esto.', 'al inicio de la frase la abreviatura va con mayúscula ' + JSON.stringify(ab[3]));
   ok(/\bq\b/.test(ab[2]) && /\bque\b/.test(ab[2]), 'no abrevia todas: unas «q» y otras «que» ' + JSON.stringify(ab[2]));
   await p.locator('#b-pegar').click(); await p.waitForTimeout(300);
   await p.locator('#p-titulo').fill('Variados');

@@ -778,7 +778,7 @@ export function abreviar(texto, semilla = 1) {
   let n = 0; const tira = (p) => (hashCrudo(semilla + '|' + n++) % 1000) / 1000 < p;
   return String(texto).split('\n').map((l) => {
     if (/^\s*#/.test(l)) return l;
-    for (const [re, por, p] of ABREV) l = l.replace(re, (m) => (tira(p) ? por : m));
+    for (const [re, por, p] of ABREV) l = l.replace(re, (m) => (!tira(p) ? m : m[0] !== m[0].toLowerCase() ? por[0].toUpperCase() + por.slice(1) : por));
     return l.replace(/(\b(?:aprox|ej|núm|def|caract|imp|etc|sig|mient|pers|resp)\.)\./g, '$1');   /* «aproximadamente.» → «aprox.», no «aprox..» */
   }).join('\n');
 }
