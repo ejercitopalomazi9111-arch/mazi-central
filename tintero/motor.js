@@ -209,7 +209,7 @@ export class Mano {
     if (P) {
       const F = campoDe(v), S = F.S, FW = F.W, FH = F.H, info = PLUMAS[P.tipo] || PLUMAS.gel, aa = info.aa;
       const natural = this.L.trazo * s, meta = this.trazoBase * esc * this.f * gros;
-      const off = Math.max(-(natural / 2 - (gros < .7 ? .25 : .45)), (meta - natural) / 2), medio = Math.max(.6, meta / 2), clara = gros < .7 ? .72 : 1;   // muy delgada: además apenas pinta
+      const off = Math.max(-(natural / 2 - (gros < .7 ? .25 : .45)), (meta - natural) / 2), medio = Math.max(.6, meta / 2), clara = gros < .45 ? .72 : 1;   // muy delgada: además apenas pinta
       const dist2 = (u, w) => {                     // campo de distancia en (u, w) del glifo, bilineal
         u += PAD - m; w += PAD - m; if (u < 0 || w < 0 || u >= FW - 1 || w >= FH - 1) return -PAD;
         const i = u | 0, j = w | 0, fx = u - i, fy = w - j, k = j * FW + i;
@@ -989,8 +989,9 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
         if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impH * Math.min(1, imp) - C * .02; }
         let mw_ = mr;
         if (chueco) { deriva = Math.max(-.2 * C, Math.min(.2 * C, deriva + r.u(-.06, .06) * C)); yb += (x - x00) * incl + deriva; const fz = Math.round(r.u(.88, 1.32) * 10) / 10; if (fz !== 1) { const kk = mult * f * fz + '|' + (pen === PEN); mw_ = manosChueco.get(kk) || manosChueco.set(kk, manoDe(mult * f * fz, pen)).get(kk); } }
-        let gros = 1; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
-        if (H_.delgada) gros *= .55;
+        /* de fábrica el trazo va delgado, como escribe Carlos (4 dic: «son mucho más delgadas»); «Trazo grueso» regresa al de antes */
+        let gros = H_.grueso ? 1 : .6; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
+        if (H_.delgada) gros *= .62;
         if (w.neg) gros *= PEN ? 1.65 : 1;
         const ww = mr.medir(w.t);
         if (w.res) resaltar(ctx, x - 3 * K, yb - .62 * C * mult * f, x + ww - mr.espacio * .7, yb + 5 * K, MARCAS[b.marcatextos] || MARCAS.amarillo, sem + hash(w.t), K, C);

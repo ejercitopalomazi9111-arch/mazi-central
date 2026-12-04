@@ -254,6 +254,7 @@ teoría: cada renglón salió de un reclamo o de un «así sí». Antes de entre
 
 ### Lo que lleva su letra (`palomazi/herramientas/letra-carlos/`, `tintero/`)
 
+- **Renglón por renglón y trazo delgado** (Carlos, 4 dic: *«las letras se escriben línea por línea y son mucho más delgadas»*): en cuadrícula se escribe en CADA renglón, sin saltarse uno, y el trazo de fábrica es fino (`gros` .6 en `tintero/motor.js`; «Trazo grueso» y «Cada 2» regresan lo de antes). En hoja de rayas manda la raya.
 - **Nada sale perfecto, nunca**: letras con tamaño, altura, inclinación y espacios que bailan; unas palabras sentadas en la línea y otras flotando.
 - **Líneas**: 1 de cada 3 con regla (rectas, pero con la presión de la pluma); las demás a pulso. Ondas con crestas desiguales, marcatextos de punta cuadrada en pasadas chuecas, rayitas de relleno siempre a pulso, círculos que se ovalan y no cierran parejo, puntos de plumón chuecos.
 - **Adornos**: la estrella de 5 picos de un solo trazo (la que más hace él), mitad de sello y mitad a mano.
