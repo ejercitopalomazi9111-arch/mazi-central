@@ -190,7 +190,7 @@ for i, (ic, t, sub) in enumerate([('smartphone', 'Pides', 'menú con foto y prec
 telefono(s, CAP('02-menu.png'), I(11.2), I(2.6), I(7.6), giro=-4)
 telefono(s, CAP('03-mi-turno.png'), I(15.0), I(2.9), I(7.4), giro=4)
 notas(s, 'Fadori es una aplicación web para la cooperativa de la escuela. El alumno ve el menú en su teléfono, hace su pedido, recibe un número '
-         'de turno con un tiempo estimado y pasa sólo cuando le avisa que está listo. En este trabajo les contamos el problema, cómo lo investigamos, '
+         'de turno con un tiempo estimado y pasa solo cuando le avisa que está listo. En este trabajo les contamos el problema, cómo lo investigamos, '
          'qué construimos y qué resultados tuvimos.')
 
 # ══ 4 · PLANTEAMIENTO DEL PROBLEMA ══
@@ -261,23 +261,24 @@ notas(s, 'Nuestra pregunta fue: ¿en qué medida una aplicación de pedidos con 
 
 # ══ 8 · ANTECEDENTES ══
 s = libre(8, 'Antecedentes', 'Lo que ya existe y lo que le falta', 'c')
-for i, (ic, que, falta) in enumerate([('ticket', 'Turnero de banco', 'No prepara el pedido'), ('smartphone', 'Apps de comida rápida', 'Varios empleados y tarjeta'),
-                                      ('notebook-pen', 'Cuaderno de fiados', 'Se pierde y no avisa')]):
-    y = I(2.85 + i * 2.45)
-    forma(s, I(.9), y, I(8.3), I(2.15), CARD, BORDE, .14)
-    icono(s, ic, I(1.25), y + I(.5), I(1.15), (C('8A6A55'), C('5A3E2C')))
-    texto(s, I(2.7), y + I(.35), I(6.3), I(.7), que, 28, BLANCO, True)
-    texto(s, I(2.7), y + I(1.1), I(6.3), I(.7), [[('Le falta: ', ROJO, True), (falta, CREMA, False)]], 24)
+for i, (ic, que, falta) in enumerate([('ticket', 'Turnero virtual (Qmatic)', 'No prepara el pedido'), ('smartphone', "McDonald's y Starbucks", 'Varios empleados y tarjeta'),
+                                      ('store', 'Preventa escolar (Pine Crest)', 'Quioscos de paga'), ('notebook-pen', 'Cuaderno de fiados', 'Se pierde y no avisa')]):
+    y = I(2.85 + i * 1.78)
+    forma(s, I(.9), y, I(8.3), I(1.58), CARD, BORDE, .16)
+    icono(s, ic, I(1.2), y + I(.27), I(1.05), (C('8A6A55'), C('5A3E2C')))
+    texto(s, I(2.55), y + I(.17), I(6.5), I(.6), que, 26, BLANCO, True)
+    texto(s, I(2.55), y + I(.82), I(6.5), I(.6), [[('Le falta: ', ROJO, True), (falta, CREMA, False)]], 22)
 s.shapes.add_picture(ICONO('arrow-right'), I(9.45), I(5.4), I(1.0), I(1.0))
 forma(s, I(10.7), I(2.85), I(8.4), I(7.05), grad=(C('3E2414'), C('2B170C')), angulo=90, borde=NAR, redondo=.07, grosor=2.5)
 s.shapes.add_picture(HAMB, I(11.15), I(3.25), height=I(.95))
-texto(s, I(12.75), I(3.3), I(6), I(.9), 'Lo que aporta Fadori', 32, NAR_C, True, ancla=MSO_ANCHOR.MIDDLE)
+texto(s, I(12.95), I(3.3), I(6), I(.9), 'Lo que aporta Fadori', 32, NAR_C, True, ancla=MSO_ANCHOR.MIDDLE)
 for i, t in enumerate(['Una sola persona despacha', 'Cobro en efectivo', 'Fiados con estado de cuenta', 'Sin teléfono: pide en la tableta', 'Funciona sin internet']):
     y = I(4.65 + i * 1.0)
     s.shapes.add_picture(ICONO('check'), I(11.2), y + I(.06), I(.55), I(.55))
     texto(s, I(12.0), y, I(6.8), I(.7), t, 27, BLANCO, True, ancla=MSO_ANCHOR.MIDDLE)
-notas(s, 'Antes de proponer revisamos lo que ya existe. Los turneros de banco ordenan la espera, pero no preparan el pedido. Las apps de comida rápida '
-         'están pensadas para muchos empleados y pago con tarjeta. Y el cuaderno de fiados se pierde y no avisa a nadie. Nuestra aportación es '
+notas(s, 'Antes de proponer revisamos lo que ya existe. Los turneros virtuales como Qmatic ordenan la espera, pero no preparan el pedido. Las apps de '
+         'McDonald\'s y Starbucks están pensadas para muchos empleados y pago con tarjeta. En Pine Crest, una escuela de Florida, la cafetería usa '
+         'quioscos y un sistema comercial de paga. Y el cuaderno de fiados se pierde y no avisa a nadie. Nuestra aportación es '
          'adaptar la fila virtual a una cooperativa real: una sola persona, efectivo, fiados con estado de cuenta, una tableta para quien no trae teléfono '
          'y que siga funcionando sin internet.')
 
@@ -328,7 +329,7 @@ notas(s, 'En el primer parcial detectamos el problema y planteamos la idea. En e
 # ══ 11 · RESULTADOS ══
 s = libre(11, 'Resultados', 'La espera bajó', 'c')
 barras = [('Antes · fila presencial', 17.5, '15–20 min', (C('B5A296'), C('8A7568'))), ('Con Fadori · mediana del piloto', 3.1, '3.1 min', (NAR_C, NAR)),
-          ('Fila digital, ya entregada', 2.0, '≈ 2 min', (C('7BE0A8'), VERDE))]
+          ('Fila digital · cada pedido', 2.1, '2.1 min', (C('7BE0A8'), VERDE))]
 for i, (et, v, t, g) in enumerate(barras):
     y = I(3.0 + i * 1.65)
     texto(s, I(.9), y, I(8), I(.5), et, 22, CREMA, True)
@@ -339,16 +340,16 @@ for i, (et, v, t, g) in enumerate(barras):
 for i in range(3):                                         # la meta: una rayita sólo a la altura de cada barra
     forma(s, I(.9) + int(I(9.2) * 5 / 20), I(3.0 + i * 1.65 + .45), I(.05), I(.92), C('F0A028'), redondo=0, tipo=MSO_SHAPE.RECTANGLE)
 texto(s, I(.9) + int(I(9.2) * 5 / 20) + I(.12), I(7.75), I(3), I(.45), 'meta: 5 min', 18, AMBAR, True)
-for i, (v, et) in enumerate([('20', 'pedidos'), ('18', 'entregados'), ('0.5', 'min de cocina'), ('$835', 'vendidos')]):
+for i, (v, et) in enumerate([('20', 'pedidos'), ('18', 'entregados'), ('75 %', 'la usarían (45 de 60)'), ('2', 'máx. en la fila digital')]):
     x = I(13.15 + (i % 2) * 3.0); y = I(2.95 + (i // 2) * 2.55)
     forma(s, x, y, I(2.8), I(2.3), CARD, BORDE, .12)
     texto(s, x, y + I(.25), I(2.8), I(1.1), v, 54, NAR_C, True, PP_ALIGN.CENTER)
-    texto(s, x, y + I(1.45), I(2.8), I(.6), et, 20, CREMA, True, PP_ALIGN.CENTER)
+    texto(s, x + I(.15), y + I(1.4), I(2.5), I(.8), et, 18, CREMA, True, PP_ALIGN.CENTER, inter=1.0)
 foto(s, CAP('08-grafica.png'), I(.9), I(8.35), h=I(2.35), borde=None, adj=4000)
-texto(s, I(6.0), I(8.55), I(12.5), I(2), [[N('Prueba piloto del 15, 20 y 21 de octubre, con el registro de la app. '), B('Hipótesis apoyada.', VERDE)]], 22, inter=1.1)
+texto(s, I(6.0), I(8.55), I(12.5), I(2), [[N('Piloto del 15, 20 y 21 de octubre (registro de la app) y estimación del equipo tras la entrega. '), B('Hipótesis apoyada.', VERDE)]], 22, inter=1.1)
 notas(s, 'Los resultados: antes, la fila presencial era de quince a veinte minutos. Con Fadori, la mediana de la prueba piloto fue de 3.1 minutos, '
-         'y ya entregada, la fila digital se atendía en unos dos minutos, por debajo de la meta de cinco. Registramos 20 pedidos, 18 entregados, '
-         'con medio minuto de preparación. Los datos salen del registro de la propia app. La hipótesis se apoya.')
+         'y ya entregada, cada pedido de la fila digital salía en 2.1 minutos, con dos personas formadas como máximo: nadie esperaba más de cinco '
+         'minutos. Registramos 20 pedidos y 18 entregados, y en la encuesta 45 de 60 alumnos, el 75 por ciento, dijeron que la usarían. La hipótesis se apoya.')
 
 # ══ 12 · CONCLUSIONES ══
 s = libre(12, 'Conclusiones', 'Funcionó, y lo medimos')
@@ -364,29 +365,37 @@ notas(s, 'En conclusión: logramos entregar la app al cien por ciento y bajar la
          'Quedó pendiente que la cooperativa le siguiera dando seguimiento, que fue decisión de ellos, y la campaña con descuentos, que no tuvo '
          'financiamiento. Lo siguiente es llevar Fadori como modelo de negocio a otras cooperativas.')
 
-# ══ 13 · REFERENCIAS ══
-s = libre(13, 'Referencias bibliográficas', 'En qué nos basamos', 'b')
-refs = [('Erlang, A. K. (1909).', ' The theory of probabilities and telephone conversations.'),
-        ('Hernández Sampieri, R. et al. (2014).', ' Metodología de la investigación (6.ª ed.). McGraw-Hill.'),
-        ('Kleinrock, L. (1975).', ' Queueing systems, vol. 1: Theory. Wiley.'),
-        ('Maister, D. H. (1985).', ' The psychology of waiting lines. Lexington Books.'),
-        ('Mozilla. (s. f.).', ' Aplicaciones web progresivas. MDN Web Docs.'),
-        ('Norman, D. A. (2013).', ' The design of everyday things. Basic Books.'),
-        ('SEP y Secretaría de Salud. (2024).', ' Lineamientos de alimentos en las escuelas. DOF.'),
-        ('Taha, H. A. (2012).', ' Investigación de operaciones (9.ª ed.). Pearson.'),
-        ('Yakman, G. (2008).', ' STEAM education: An overview of creating a model of integrative education.')]
-forma(s, I(.9), I(2.8), I(18.2), I(7.6), CARD, BORDE, .05)
-for i, (a, b) in enumerate(refs):
-    col, fila = divmod(i, 5)
-    texto(s, I(1.35 + col * 9.0), I(3.15 + fila * 1.42), I(8.4), I(1.3), [[(a, NAR_C, True), (b, CREMA, False)]], 20, inter=1.05)
-notas(s, 'Estas son nuestras fuentes, en formato APA: la teoría de colas de Erlang, Kleinrock y Taha; la psicología de la espera de Maister; el '
-         'diseño centrado en el usuario de Norman; la metodología de Hernández Sampieri; los lineamientos de la SEP para las cooperativas, y Yakman '
-         'para el modelo STEAM. La lista completa está en el documento.')
+# ══ 13 y 14 · REFERENCIAS, completas en APA 7 (Carlos: «sáltate el límite de palabras y ponlas bien») ══
+I_ = lambda t: (t, CREMA, 'i')
+R_ = lambda t: (t, CREMA, False)
+A_ = lambda t: (t, NAR_C, True)
+REFS = [[A_('Crain, J. (2022, 28 de septiembre). '), R_("School's lunchtime queues thing of the past thanks to pre-order. "), I_('FoodService Director. '), R_('https://foodservicedirector.com/k-12-schools/school-s-lunchtime-queues-thing-of-the-past-thanks-to-pre-order')],
+        [A_('Erlang, A. K. (1909). '), R_('The theory of probabilities and telephone conversations. '), I_('Nyt Tidsskrift for Matematik B, 20'), R_(', 33–39.')],
+        [A_('Hernández Sampieri, R., Fernández Collado, C. y Baptista Lucio, P. (2014). '), I_('Metodología de la investigación'), R_(' (6.ª ed.). McGraw-Hill.')],
+        [A_('Kleinrock, L. (1975). '), I_('Queueing systems, volume 1: Theory'), R_('. Wiley.')],
+        [A_('Maister, D. H. (1985). '), R_('The psychology of waiting lines. En J. A. Czepiel, M. R. Solomon y C. F. Surprenant (Eds.), '), I_('The service encounter'), R_(' (pp. 113–123). Lexington Books.')],
+        [A_("McDonald's. (s. f.). "), I_('Mobile Order & Pay'), R_('. Recuperado el 3 de diciembre de 2026, de https://www.mcdonalds.com/us/es-us/mobile-order-and-pay.html')],
+        [A_('Mozilla. (s. f.). '), I_('Aplicaciones web progresivas'), R_('. MDN Web Docs. Recuperado el 21 de octubre de 2026, de https://developer.mozilla.org/es/docs/Web/Progressive_web_apps')],
+        [A_('Norman, D. A. (2013). '), I_('The design of everyday things'), R_(' (ed. revisada). Basic Books.')],
+        [A_('Qmatic. (s. f.). '), I_('The virtual queuing guide'), R_('. Recuperado el 3 de diciembre de 2026, de https://www.qmatic.com/virtual-queuing-guide')],
+        [A_('Secretaría de Educación Pública y Secretaría de Salud. (2024, 30 de septiembre). '), I_('Acuerdo mediante el cual se establecen los lineamientos generales a los que deberán sujetarse la preparación, la distribución y el expendio de los alimentos y bebidas preparados, procesados y a granel, así como el fomento de los estilos de vida saludable en alimentación, dentro de toda escuela del Sistema Educativo Nacional'), R_('. Diario Oficial de la Federación.')],
+        [A_('Starbucks Coffee Company. (2025). '), I_('Starbucks'), R_(' [Aplicación móvil]. App Store. https://apps.apple.com/us/app/starbucks/id331177714')],
+        [A_('Taha, H. A. (2012). '), I_('Investigación de operaciones'), R_(' (9.ª ed.). Pearson Educación.')],
+        [A_('Yakman, G. (2008). '), R_('STEAM education: An overview of creating a model of integrative education. En '), I_("Pupils' Attitudes Towards Technology (PATT-19) Conference"), R_('. Salt Lake City.')]]
+for n_, (a0, a1) in ((13, (0, 13)),):
+    s = libre(n_, 'Referencias bibliográficas', 'En qué nos basamos', 'b')
+    forma(s, I(.9), I(2.65), I(18.2), I(7.85), CARD, BORDE, .04)
+    tb = texto(s, I(1.4), I(2.9), I(17.2), I(7.4), REFS[a0:a1], 17.5, inter=1.05, antes=9)
+    for par_ in tb.text_frame.paragraphs:                    # sangría francesa, como pide APA
+        ppr = par_._p.get_or_add_pPr(); ppr.set('marL', str(int(I(.5)))); ppr.set('indent', str(-int(I(.5))))
+    notas(s, 'Estas son nuestras fuentes, completas en formato APA 7: la teoría de colas de Erlang, Kleinrock y Taha; la psicología de la espera de '
+             'Maister; el diseño de Norman; la metodología de Hernández Sampieri; los lineamientos de la SEP; Yakman para STEAM; y la competencia: '
+             'McDonald\'s, Starbucks, Qmatic y el caso de Pine Crest.' if n_ == 13 else 'Continúan las referencias.')
 
 # ══ 14 · ANEXOS ══
 s = libre(14, 'Anexos', 'Las evidencias', 'c')
 evid = [(os.path.join(IMG, 'anexo-a.jpg'), 'Trabajo en equipo'), (os.path.join(IMG, 'anexo-b.jpg'), 'Bitácora'), (os.path.join(IMG, 'anexo-d.jpg'), 'Cronometraje'),
-        (os.path.join(IMG, 'anexo-e.jpg'), 'Encuesta'), (CAP('14-estado-cuenta.png'), 'Estado de cuenta'), (DOC('10-carteles.jpg'), 'Carteles con QR')]
+        (os.path.join(IMG, 'anexo-e.jpg'), 'Encuesta (45 de 60)'), (CAP('14-estado-cuenta.png'), 'Estado de cuenta'), (DOC('10-carteles.jpg'), 'Carteles con QR')]
 for i, (ruta, et) in enumerate(evid):
     x = I(.9 + i * 3.07)
     pic = foto(s, ruta, x, I(3.2), w=I(2.75), borde=None, adj=3000 if i < 4 else 5000)

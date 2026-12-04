@@ -67,7 +67,7 @@ if len(sys.argv) > 1:
     pdf = sys.argv[1]
     texto = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True).stdout.split('\f')
     buscar = {'anexo-a': 'Anexo A. Formato de trabajo en equipo', 'anexo-b': 'Anexo B. Bitácora del proyecto',
-              'anexo-d': 'Anexo D. Hoja de cronometraje de la fila', 'anexo-e': 'Anexo E. Encuesta de satisfacción'}
+              'anexo-d': 'Anexo D. Hoja de cronometraje de la fila', 'anexo-e': 'Anexo E. Encuesta de intención de uso'}
     for k, t in buscar.items():
         pag = next(i + 1 for i, h in enumerate(texto) if any(l.strip() == t for l in h.splitlines()) and i > 3)
         subprocess.run(['pdftoppm', '-jpeg', '-r', '70', '-f', str(pag), '-l', str(pag), '-singlefile', pdf, os.path.join(IMG, k)], check=True)

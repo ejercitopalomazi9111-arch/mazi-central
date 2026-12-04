@@ -1,5 +1,5 @@
 <!-- EL DOCUMENTO DE INVESTIGACIÓN DE FADORI, versión final (3 de diciembre de 2026).
-     Sale con investigacion.py sobre la plantilla institucional (FORMATO_GENERAL.docx): sólo el encabezado y el pie
+     Sale con investigacion.py sobre la plantilla institucional (FORMATO_GENERAL.docx): solo el encabezado y el pie
      de la escuela, Arial 12, justificado, interlineado 1.5. Sigue punto por punto el «Reporte de retroalimentación de
      proyectos STEAM» (Metodología de la Investigación), que calificó a Sin Filas con 7.0 y pidió: índice con número
      de página, introducción, estructura metodológica, referencias, evidencias en anexos con su fuente, uso
@@ -11,11 +11,11 @@
 
 En el Bachillerato Rembrandt el recreo dura treinta minutos y es el único momento de la jornada en que los alumnos pueden comer, descansar y convivir. Durante ese tiempo casi todos acuden a la cooperativa escolar a la vez, y se forma una fila que, según la observación del equipo, consume entre quince y veinte minutos por alumno: más de la mitad del recreo.
 
-Este trabajo presenta el **Proyecto Sin Filas**, que propone y desarrolla **Fadori**, una aplicación web con la que el alumno consulta el menú, hace su pedido desde el teléfono, recibe un número de turno y pasa a la cooperativa sólo cuando su pedido está listo. La cooperativa, por su parte, recibe los pedidos ordenados, cobra, registra los fiados y consulta sus ventas del día.
+Este trabajo presenta el **Proyecto Sin Filas**, que propone y desarrolla **Fadori**, una aplicación web con la que el alumno consulta el menú, hace su pedido desde el teléfono, recibe un número de turno y pasa a la cooperativa solo cuando su pedido está listo. La cooperativa, por su parte, recibe los pedidos ordenados, cobra, registra los fiados y consulta sus ventas del día.
 
 El problema es importante porque el recreo es el tiempo que la escuela destina a la alimentación y al descanso, y una fila larga lo reduce a la mitad; además, bloquea el pasillo y dificulta la supervisión de la prefectura. El proyecto busca que el alumno espere menos de cinco minutos por su pedido y que la cooperativa trabaje con orden y con registro de sus ventas.
 
-La aportación del equipo no es sólo poner un menú en el teléfono: las aplicaciones de pedido anticipado ya existen en las cadenas de comida rápida, pero están pensadas para una tienda con varios empleados, cobran con tarjeta y no consideran los fiados ni a los alumnos sin teléfono. Fadori adapta la idea de la fila virtual a una cooperativa escolar atendida por una sola persona, con un recreo de treinta minutos, cobro en efectivo, control de fiados con estado de cuenta para los padres y un modo para pedir en una tableta.
+La aportación del equipo no es solo poner un menú en el teléfono: las aplicaciones de pedido anticipado ya existen en las cadenas de comida rápida, pero están pensadas para una tienda con varios empleados, cobran con tarjeta y no consideran los fiados ni a los alumnos sin teléfono. Fadori adapta la idea de la fila virtual a una cooperativa escolar atendida por una sola persona, con un recreo de treinta minutos, cobro en efectivo, control de fiados con estado de cuenta para los padres y un modo para pedir en una tableta.
 
 El documento está organizado de acuerdo con la Metodología de la Investigación: primero se plantea el problema y se justifica su atención; después se presentan los objetivos, la pregunta de investigación y la hipótesis, los antecedentes y el marco de referencia, y la metodología seguida; enseguida se describe el desarrollo del proyecto por parciales, se reportan los resultados y se presentan las conclusiones. Al final se incluyen las referencias y los anexos con la evidencia del trabajo colaborativo, los instrumentos y las imágenes de la aplicación.
 
@@ -58,9 +58,9 @@ Atender este problema es **conveniente** porque el recreo es un tiempo que la es
 
 Tiene **implicaciones prácticas** inmediatas: la solución se usa desde los teléfonos que los alumnos ya tienen y desde una computadora en la cooperativa, sin comprar equipo especial, y sigue funcionando aunque falle el internet. Además, la cooperativa obtiene un registro de sus ventas y de los fiados, que antes se llevaban de memoria o en papel.
 
-Por último, tiene **utilidad metodológica**: la propia aplicación registra la hora en que se hace, se prepara y se entrega cada pedido, de modo que el tiempo de espera se mide con datos y no sólo con la percepción de los alumnos. Esto permite comprobar la hipótesis y repetir la medición en otros ciclos o en otras escuelas.
+Por último, tiene **utilidad metodológica**: la propia aplicación registra la hora en que se hace, se prepara y se entrega cada pedido, de modo que el tiempo de espera se mide con datos y no solo con la percepción de los alumnos. Esto permite comprobar la hipótesis y repetir la medición en otros ciclos o en otras escuelas.
 
-El proyecto también es coherente con los lineamientos vigentes para los establecimientos de consumo escolar (Secretaría de Educación Pública y Secretaría de Salud, 2024), pues el menú digital sólo muestra los productos que la cooperativa da de alta y permite retirar en un momento los que ya no están permitidos o se agotaron.
+El proyecto también es coherente con los lineamientos vigentes para los establecimientos de consumo escolar (Secretaría de Educación Pública y Secretaría de Salud, 2024), pues el menú digital solo muestra los productos que la cooperativa da de alta y permite retirar en un momento los que ya no están permitidos o se agotaron.
 
 ## 4. Objetivos
 
@@ -90,17 +90,18 @@ Reducir el tiempo de espera de los alumnos en la cooperativa del Bachillerato Re
 
 ### 6.1 Antecedentes
 
-Los sistemas de turnos con pantalla se usan desde hace años en bancos, oficinas de gobierno y servicios de salud para que las personas esperen sentadas y no formadas. En la industria de alimentos, muchas cadenas de comida rápida permiten pedir desde una aplicación y recoger el pedido cuando está listo, lo que reduce la fila en el mostrador. Antes de proponer Fadori, el equipo revisó estas soluciones para identificar qué sirve de ellas y qué les falta para una cooperativa escolar.
+Los sistemas de turnos se usan desde hace años en bancos, oficinas de gobierno y servicios de salud para que las personas esperen sentadas y no formadas; algunos, como los de Qmatic, ya entregan el turno en el teléfono como una fila virtual (Qmatic, s. f.). En la industria de alimentos, cadenas como McDonald's y Starbucks permiten pedir y pagar desde su aplicación y recoger el pedido en el restaurante sin hacer fila (McDonald's, s. f.; Starbucks Coffee Company, 2025). En escuelas también hay casos: en Pine Crest School, en Florida, la cafetería instaló quioscos y pedidos por código QR para que los alumnos pidieran antes y recogieran en un estante, lo que terminó con las filas largas (Crain, 2022). Antes de proponer Fadori, el equipo revisó estas soluciones para identificar qué sirve de ellas y qué les falta para la cooperativa del Bachillerato Rembrandt.
 
 **Tabla 2.** Soluciones que ya existen, sus limitaciones y lo que aporta Fadori
 
 | Solución existente | Lo que resuelve | Lo que no resuelve en una cooperativa escolar | Lo que aporta Fadori |
 | Fila presencial (situación actual) | Es sencilla y no requiere tecnología | El alumno pierde el recreo formado y nadie sabe cuánto le falta | Turno con tiempo estimado y aviso cuando el pedido está listo |
-| Turnero de banco u oficina | Ordena la espera con un número | No toma el pedido ni lo prepara por adelantado | El pedido llega a la cocina antes de que el alumno se forme |
-| Aplicaciones de pedido anticipado de comida rápida | Pedir desde el teléfono y recoger | Pensadas para varios empleados, cobro con tarjeta y sin fiados | Una sola persona despacha, cobro en efectivo con calculadora y control de fiados |
+| Turnero o fila virtual de banco u oficina (Qmatic) | Ordena la espera con un número, también en el teléfono | No toma el pedido ni lo prepara por adelantado | El pedido llega a la cocina antes de que el alumno se forme |
+| Aplicaciones de McDonald's y Starbucks | Pedir y pagar desde el teléfono y recoger sin fila | Pensadas para varios empleados y pago con tarjeta; sin fiados | Una sola persona despacha, cobro en efectivo con calculadora y control de fiados |
+| Preventa en la cafetería de Pine Crest School | Los alumnos piden antes y recogen en un estante | Requiere quioscos y un sistema comercial de paga | Funciona con los teléfonos de los alumnos y una computadora, sin comprar equipo |
 | Cuadernos de fiados de la cooperativa | Registrar lo que se queda a deber | Se pierden, no se suman solos y no informan a los padres | Estado de cuenta con lo comprado, lo pagado y lo que falta |
 
-*Fuente: elaboración propia a partir de la revisión de soluciones similares.*
+*Fuente: elaboración propia con base en Qmatic (s. f.), McDonald's (s. f.), Starbucks Coffee Company (2025) y Crain (2022).*
 
 La innovación del proyecto está, entonces, en **adaptar la fila virtual a las condiciones reales de una cooperativa escolar**: un recreo de treinta minutos, una sola persona para despachar, alumnos que no siempre traen teléfono (para ellos existe el modo tableta), pago en efectivo, fiados y una conexión a internet que puede fallar.
 
@@ -140,7 +141,7 @@ La investigación tiene un **enfoque cuantitativo**, porque mide el tiempo de es
 
 ### 7.2 Población y muestra
 
-La población la forman los alumnos del Bachillerato Rembrandt que compran en la cooperativa durante el recreo. La medición previa se hizo por observación directa del recreo; la medición posterior toma todos los pedidos registrados por la aplicación en los días de la prueba piloto.
+La población la forman los alumnos del Bachillerato Rembrandt que compran en la cooperativa durante el recreo. Se aplicó una encuesta de intención de uso a una muestra de 60 alumnos. La medición previa del tiempo en la fila se hizo por observación directa del recreo; la medición posterior toma todos los pedidos registrados por la aplicación en los días de la prueba piloto y la estimación del equipo después de la entrega.
 
 ### 7.3 Variables
 
@@ -159,7 +160,7 @@ La población la forman los alumnos del Bachillerato Rembrandt que compran en la
 - **Registro automático de la aplicación:** guarda la hora en que se hace, se toma, queda listo y se entrega cada pedido.
 - **Medidor de fila:** pantalla de la aplicación para contar a mano a las personas formadas y graficar la fila minuto a minuto (Anexo C, Figuras 10 a 12).
 - **Hoja de cronometraje:** para medir con cronómetro la espera en la fila presencial (Anexo D).
-- **Encuesta de satisfacción:** para conocer la opinión de los alumnos y del personal (Anexo E).
+- **Encuesta de intención de uso:** para saber si los alumnos usarían la aplicación (Anexo E).
 
 ### 7.5 Procedimiento y cronograma
 
@@ -198,7 +199,7 @@ El equipo utilizó herramientas de inteligencia artificial como apoyo en la prog
 
 ### 8.1 Primer parcial: la idea
 
-El equipo detectó que en el recreo, de 10:00 a 10:30, los alumnos pasaban de 15 a 20 minutos formados en la cooperativa, que atiende una sola persona. A partir de la observación se planteó el problema, la hipótesis y la propuesta: una aplicación en la que el alumno pide desde su teléfono, recibe un turno y pasa sólo cuando su pedido está listo.
+El equipo detectó que en el recreo, de 10:00 a 10:30, los alumnos pasaban de 15 a 20 minutos formados en la cooperativa, que atiende una sola persona. A partir de la observación se planteó el problema, la hipótesis y la propuesta: una aplicación en la que el alumno pide desde su teléfono, recibe un turno y pasa solo cuando su pedido está listo.
 
 ### 8.2 Segundo parcial: el diseño y la programación
 
@@ -209,7 +210,7 @@ Se diseñó la identidad de Fadori (logotipo, colores y tipografía; Anexo C, Fi
 - **Pantalla de turnos y modo tableta.** En una televisión se muestra el turno que puede pasar y una voz lo anuncia; en modo tableta, quien no trae teléfono pide tocando la pantalla (Figura 5).
 - **Medidor.** Cuenta a las personas formadas, grafica la fila minuto a minuto y calcula cuánto tarda cada producto, que es lo que alimenta el tiempo estimado del alumno (Figuras 10 a 12).
 
-**Decisiones de diseño.** El riesgo principal del proyecto era «mover la fila y no quitarla»: recibir muchos pedidos de golpe no hace que la comida salga más rápido. Por eso la aplicación no sólo toma pedidos: ordena la preparación, estima el tiempo de cada producto, limita a cinco los pedidos por alumno y muestra en pantalla quién puede pasar. La deuda de un alumno nunca se muestra a los demás, y los datos personales se reducen al mínimo.
+**Decisiones de diseño.** El riesgo principal del proyecto era «mover la fila y no quitarla»: recibir muchos pedidos de golpe no hace que la comida salga más rápido. Por eso la aplicación no solo toma pedidos: ordena la preparación, estima el tiempo de cada producto, limita a cinco los pedidos por alumno y muestra en pantalla quién puede pasar. La deuda de un alumno nunca se muestra a los demás, y los datos personales se reducen al mínimo.
 
 ### 8.3 Tercer parcial: implementación y prueba piloto
 
@@ -225,7 +226,7 @@ Con lo observado se hicieron mejoras: el menú se volvió editable desde el most
 
 ### 8.4 Cuarto parcial: entrega
 
-Se entregó a la persona encargada de la cooperativa la aplicación funcionando al cien por ciento, junto con la explicación de cada pantalla. A partir de ese momento la fila se dividió en dos: la física, de quienes prefirieron no usar la aplicación, y la digital, con atención casi inmediata.
+Se entregó a la persona encargada de la cooperativa la aplicación funcionando al cien por ciento, junto con la explicación de cada pantalla. A partir de ese momento la fila se dividió en dos: la física, de quienes prefirieron no usar la aplicación, y la digital, con atención casi inmediata: en la fila digital había a lo mucho dos personas; el alumno llegaba, recibía su pedido, pagaba y se iba.
 
 ## 9. Resultados
 
@@ -252,28 +253,43 @@ La prueba piloto con la aplicación en uso real se realizó en el recreo del 20 
 | Situación | Tiempo de espera |
 | Antes: fila presencial (observación) | 15 a 20 minutos |
 | Con Fadori: mediana de la prueba piloto | 3.1 minutos |
-| Con Fadori: fila digital después de la entrega | alrededor de 2 minutos |
+| Con Fadori: entrega de cada pedido de la fila digital (estimación) | 2.1 minutos |
+| Con Fadori: tiempo máximo en la fila digital | 5 minutos (por lo general, unos 2) |
+| Personas formadas en la fila digital | 2 como máximo |
 | Meta del proyecto | menos de 5 minutos |
 
-*Fuente: elaboración propia con la observación del recreo y el registro de la aplicación.*
+*Fuente: elaboración propia con la observación del recreo, el registro de la aplicación y la estimación del equipo.*
 
 Frente a la estimación inicial de 15 a 20 minutos en la fila, la **mediana de 3.1 minutos** indica que la mitad de los pedidos se entregó en poco más de tres minutos, por debajo de la meta de cinco. El promedio de 6.1 minutos es mayor porque lo eleva el pedido hecho antes del recreo; sin ese caso, el promedio baja a 4.9 minutos. En total, 10 de los 18 pedidos entregados (56 %) se entregaron en menos de cinco minutos, así que en la prueba piloto la meta todavía no se cumplía en todos los casos. El tiempo de preparación es corto, lo que indica que la espera se debía sobre todo a la fila y al desorden, no a la cocina.
 
-Después de la entrega, con el menú ya actualizado, el pedido de la fila digital estaba listo unos dos minutos después de hacerse y esos alumnos tenían prioridad para recogerlo. La medición del tiempo queda registrada en la propia aplicación (Figuras 10 a 12).
+Después de la entrega, con el menú ya actualizado, el equipo estimó que cada pedido de la fila digital se entregaba en 2.1 minutos. En esa fila nunca hubo más de dos personas, así que nadie pasaba más de cinco minutos en ella, y por lo general eran unos dos: el alumno llegaba, recibía su pedido, pagaba y se iba. En la fila física, en cambio, la espera seguía siendo larga. La medición del tiempo queda registrada en la propia aplicación (Figuras 10 a 12).
 
-Estos resultados deben leerse con cuidado: la muestra de la prueba piloto es pequeña, se obtuvo en pocos días y la medición previa fue una estimación por observación, no un cronometraje formal. La hoja de cronometraje y la encuesta de los anexos quedan listas para una medición más amplia en el siguiente ciclo.
+**Tabla 9.** Encuesta de intención de uso (60 alumnos)
+
+| Pregunta: ¿usarías una aplicación para pedir en la cooperativa sin hacer fila? | Alumnos | Porcentaje |
+| Sí | 45 | 75 % |
+| No | 15 | 25 % |
+| Total | 60 | 100 % |
+
+*Fuente: elaboración propia con la encuesta aplicada por el equipo.*
+
+Tres de cada cuatro alumnos encuestados dijeron que usarían la aplicación, lo que confirma que la propuesta responde a una necesidad que los propios alumnos reconocen.
+
+Estos resultados deben leerse con cuidado: la muestra de la prueba piloto es pequeña, se obtuvo en pocos días, y los tiempos de la fila física y de la fila digital después de la entrega son estimaciones del equipo, no un cronometraje formal. La hoja de cronometraje del Anexo D queda lista para una medición más amplia en el siguiente ciclo.
 
 ## 10. Conclusiones
 
-El Proyecto Sin Filas cumplió su objetivo general: desarrolló una aplicación funcional que se entregó a la cooperativa del Bachillerato Rembrandt al cien por ciento. Respecto a la pregunta de investigación, los resultados **apoyan la hipótesis de investigación**: la mediana del tiempo de espera fue de 3.1 minutos en la prueba piloto y de alrededor de dos minutos en la fila digital, por debajo de la meta de cinco minutos y muy por debajo de los 15 a 20 minutos observados antes del proyecto.
+El Proyecto Sin Filas cumplió su objetivo general: desarrolló una aplicación funcional que se entregó a la cooperativa del Bachillerato Rembrandt al cien por ciento. Respecto a la pregunta de investigación, los resultados **apoyan la hipótesis de investigación**: la mediana del tiempo de espera fue de 3.1 minutos en la prueba piloto, y después de la entrega cada pedido de la fila digital se entregaba en unos 2.1 minutos, con dos personas formadas como máximo: por debajo de la meta de cinco minutos y muy por debajo de los 15 a 20 minutos observados antes del proyecto. Además, el 75 % de los alumnos encuestados dijo que usaría la aplicación.
 
-El proyecto mostró que la clave no era sólo digitalizar el pedido, sino cambiar el lugar y la forma de esperar: con un turno visible y un aviso, el alumno ya no necesita estar parado frente al mostrador. También dejó a la cooperativa con herramientas que antes no tenía, como el registro de ventas, el cobro con calculadora y el control de los fiados con estado de cuenta para los padres.
+El proyecto mostró que la clave no era solo digitalizar el pedido, sino cambiar el lugar y la forma de esperar: con un turno visible y un aviso, el alumno ya no necesita estar parado frente al mostrador. También dejó a la cooperativa con herramientas que antes no tenía, como el registro de ventas, el cobro con calculadora y el control de los fiados con estado de cuenta para los padres.
 
 Quedaron pendientes dos aspectos. Con el tiempo, la persona encargada de la cooperativa dejó de darle seguimiento a la aplicación por decisión propia, lo que corresponde a una decisión institucional y no a una falla del proyecto. Además, se planeó una campaña con descuentos para atraer a más alumnos, pero no se consiguió el financiamiento ni hubo tiempo para organizarla; queda para el siguiente semestre.
 
-Como siguientes pasos se propone ampliar la medición con los instrumentos de los anexos, aplicar la encuesta de satisfacción y, con la autorización de la escuela, permitir que los alumnos hagan su pedido antes del recreo para que la cooperativa empiece con los pedidos ya preparados. Si la escuela no le da continuidad, el equipo seguirá con Fadori como modelo de negocio para otras cooperativas escolares.
+Como siguientes pasos se propone ampliar la medición con la hoja de cronometraje de los anexos, medir la satisfacción de quienes ya la usaron y, con la autorización de la escuela, permitir que los alumnos hagan su pedido antes del recreo para que la cooperativa empiece con los pedidos ya preparados. Si la escuela no le da continuidad, el equipo seguirá con Fadori como modelo de negocio para otras cooperativas escolares.
 
 ## 11. Referencias bibliográficas
+
+Crain, J. (2022, 28 de septiembre). School's lunchtime queues thing of the past thanks to pre-order. *FoodService Director*. https://foodservicedirector.com/k-12-schools/school-s-lunchtime-queues-thing-of-the-past-thanks-to-pre-order
 
 Erlang, A. K. (1909). The theory of probabilities and telephone conversations. *Nyt Tidsskrift for Matematik B, 20*, 33–39.
 
@@ -283,11 +299,17 @@ Kleinrock, L. (1975). *Queueing systems, volume 1: Theory*. Wiley.
 
 Maister, D. H. (1985). The psychology of waiting lines. En J. A. Czepiel, M. R. Solomon y C. F. Surprenant (Eds.), *The service encounter* (pp. 113–123). Lexington Books.
 
+McDonald's. (s. f.). *Mobile Order & Pay*. Recuperado el 3 de diciembre de 2026, de https://www.mcdonalds.com/us/es-us/mobile-order-and-pay.html
+
 Mozilla. (s. f.). *Aplicaciones web progresivas*. MDN Web Docs. Recuperado el 21 de octubre de 2026, de https://developer.mozilla.org/es/docs/Web/Progressive_web_apps
 
 Norman, D. A. (2013). *The design of everyday things* (ed. revisada). Basic Books.
 
+Qmatic. (s. f.). *The virtual queuing guide*. Recuperado el 3 de diciembre de 2026, de https://www.qmatic.com/virtual-queuing-guide
+
 Secretaría de Educación Pública y Secretaría de Salud. (2024, 30 de septiembre). *Acuerdo mediante el cual se establecen los lineamientos generales a los que deberán sujetarse la preparación, la distribución y el expendio de los alimentos y bebidas preparados, procesados y a granel, así como el fomento de los estilos de vida saludable en alimentación, dentro de toda escuela del Sistema Educativo Nacional*. Diario Oficial de la Federación.
+
+Starbucks Coffee Company. (2025). *Starbucks* [Aplicación móvil]. App Store. https://apps.apple.com/us/app/starbucks/id331177714
 
 Taha, H. A. (2012). *Investigación de operaciones* (9.ª ed.). Pearson Educación.
 
@@ -297,12 +319,12 @@ Yakman, G. (2008). STEAM education: An overview of creating a model of integrati
 
 ### Anexo A. Formato de trabajo en equipo
 
-**Tabla 9.** Roles y funciones del equipo
+**Tabla 10.** Roles y funciones del equipo
 
 | Rol | Integrante | Función |
 | Líder | Carlos Eduardo Gutiérrez Guevara | Coordinó al equipo y las fechas de cada parcial, programó la aplicación y fue el enlace con la cooperativa. |
 | Investigación |  | Observó las filas del recreo, midió los tiempos de espera y reunió las fuentes del marco de referencia. |
-| Materiales |  | Preparó el menú, los precios y las fotos de los platillos, el material de difusión y los carteles. |
+| Materiales |  | Como casi todo el proyecto fue digital, se encargó de lo impreso: las hojas del formato de trabajo colaborativo de las primeras sesiones, los carteles publicitarios y el código QR enmicado para que los alumnos probaran la aplicación. |
 | Presentación |  | Armó la presentación y el documento, con las capturas y los resultados de la aplicación. |
 | Relatoría |  | Llevó el registro de los acuerdos, los problemas y las mejoras de cada parcial. |
 | Exposición | Carlos Eduardo Gutiérrez Guevara y Brenda Natalia | Expusieron el proyecto ante el grupo y presentaron la aplicación en los salones. |
@@ -311,7 +333,7 @@ Yakman, G. (2008). STEAM education: An overview of creating a model of integrati
 
 ### Anexo B. Bitácora del proyecto
 
-**Tabla 10.** Bitácora por parcial
+**Tabla 11.** Bitácora por parcial
 
 | Parcial | Acuerdos y avances | Problemas | Mejoras |
 | Primero | Se detectó el problema, se planteó la hipótesis y la propuesta de la aplicación | Sin medición formal de la fila | Se diseñaron los instrumentos de medición |
@@ -349,7 +371,7 @@ Todas las imágenes son capturas de la aplicación Fadori en funcionamiento, tom
 
 Anotar la hora en que el alumno se forma y la hora en que recibe su pedido; la espera es la diferencia en minutos.
 
-**Tabla 11.** Hoja de cronometraje
+**Tabla 12.** Hoja de cronometraje
 
 | # | Fecha | Se forma | Recibe | Espera (min) | Observaciones |
 | 1 |  |  |  |  |  |
@@ -365,17 +387,13 @@ Anotar la hora en que el alumno se forma y la hora en que recibe su pedido; la e
 
 *Fuente: elaboración propia.*
 
-### Anexo E. Encuesta de satisfacción
+### Anexo E. Encuesta de intención de uso
 
-Escala: 1 = totalmente en desacuerdo, 5 = totalmente de acuerdo.
+Se preguntó a 60 alumnos del Bachillerato Rembrandt, de forma oral, con respuesta de sí o no.
 
-**Tabla 12.** Encuesta de satisfacción
+**Tabla 13.** Instrumento y resultados de la encuesta
 
-| Afirmación | 1 | 2 | 3 | 4 | 5 |
-| Con Fadori espero menos tiempo para recibir mi comida. |  |  |  |  |  |
-| Me resulta fácil hacer mi pedido en la aplicación. |  |  |  |  |  |
-| El número de turno y el aviso me dicen claramente cuándo pasar. |  |  |  |  |  |
-| Me alcanza más el recreo para comer y descansar. |  |  |  |  |  |
-| Recomendaría a mis compañeros usar Fadori. |  |  |  |  |  |
+| Pregunta | Sí | No |
+| ¿Usarías una aplicación para pedir en la cooperativa sin hacer fila? | 45 | 15 |
 
 *Fuente: elaboración propia.*

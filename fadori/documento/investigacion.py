@@ -89,7 +89,7 @@ def armar(paginas):
     parrafo('Integrantes:', 'c', antes=36, despues=0, negrita=True)
     for n in INTEGRANTES: parrafo(n, 'c', despues=0, inter=1.0)
     parrafo('Grupo: 3.1 · Tercer semestre', 'c', antes=18, despues=0)
-    parrafo('Docente: ______________________________', 'c', antes=6, despues=0)
+    parrafo('Docente: Omar Ávila Cruz', 'c', antes=6, despues=0)
     parrafo('Ciclo académico agosto – diciembre 2026', 'c', antes=6, despues=0)
     parrafo('Santiago de Querétaro, Querétaro, a 3 de diciembre de 2026', 'c', antes=18, despues=0)
     salto()
