@@ -764,6 +764,25 @@ function partir(mano, texto, ancho, sangria = 0) {
   return out;
 }
 
+/* «Abreviar» (2.º análisis, 4 dic): un alumno no escribe «porque» completo cada vez. Se cambia una parte de las
+   palabras comunes por su abreviatura de cuaderno, con semilla (la misma hoja sale igual). Sólo letras y punto:
+   nada de «/» ni «+», que la letra de la persona puede no traer. Los títulos (renglones con #) no se tocan. */
+const ABREV = [
+  [/\bporque\b/g, 'xq', .8], [/\bpor qué\b/g, 'x q', .6], [/\btambién\b/g, 'tmb', .7], [/\bpor ejemplo\b/gi, 'p. ej.', .9],
+  [/\bejemplo\b/g, 'ej.', .5], [/\baproximadamente\b/g, 'aprox.', .9], [/\bnúmero\b/g, 'núm.', .7], [/\bdefinición\b/g, 'def.', .6],
+  [/\binformación\b/g, 'info', .6], [/\bcaracterísticas\b/g, 'caract.', .6], [/\bimportante\b/g, 'imp.', .4],
+  [/\bque\b/g, 'q', .55], [/\bpor\b/g, 'x', .35], [/\bcon respecto a\b/g, 'resp. a', .8], [/\betcétera\b/g, 'etc.', 1],
+  [/\bmientras\b/g, 'mient.', .3], [/\bpersonas\b/g, 'pers.', .4], [/\bsiguiente\b/g, 'sig.', .6], [/\bgeneralmente\b/g, 'gralmente', .7],
+];
+export function abreviar(texto, semilla = 1) {
+  let n = 0; const tira = (p) => (hashCrudo(semilla + '|' + n++) % 1000) / 1000 < p;
+  return String(texto).split('\n').map((l) => {
+    if (/^\s*#/.test(l)) return l;
+    for (const [re, por, p] of ABREV) l = l.replace(re, (m) => (!tira(p) ? m : m[0] !== m[0].toLowerCase() ? por[0].toUpperCase() + por.slice(1) : por));
+    return l.replace(/(\b(?:aprox|ej|núm|def|caract|imp|etc|sig|mient|pers|resp)\.)\./g, '$1');   /* «aproximadamente.» → «aprox.», no «aprox..» */
+  }).join('\n');
+}
+
 /* ── el estilo del apunte: cómo van títulos, subtítulos, párrafos y listas (cada bloque puede cambiarlo) ── */
 export const ESTILO = {
   // de fábrica, como en los apuntes de verdad: título en rojo, subtítulo con pluma de gel más grande y su raya abajo
@@ -785,11 +804,24 @@ export const PERFILES = [
     roles: { titulo: { color: 'negro', adorno: 'ninguno', centrado: false, grande: 1.8, pluma: 'gel' }, sub: { color: 'negro', adorno: 'ninguno', grande: 1.2, pluma: '' }, lista: { marca: 'guion', color: 'morado' } }, humano: {} },
   { id: 'personal', nombre: 'Personal', papel: 'profesional', pen: { tipo: 'bolita', mm: 0.7 }, tinta: 'azul',
     roles: { titulo: { color: 'rojo', adorno: 'doble', colorAdorno: 'rosa' }, sub: { color: 'vino', adorno: 'sombra', colorAdorno: 'amarillo' }, lista: { marca: 'flecha', color: 'verde' } },
-    humano: { fina: true, prisa: true, tachones: true } },
+    humano: { fina: true, prisa: true, tachones: true, variado: true } },
 ];
-function efectivo(b, est) {
+/* «Títulos variados» (2.º análisis de realismo, 4 dic): en un apunte de verdad no todos los títulos llevan el mismo
+   adorno ni el mismo color. Cada uno elige el suyo por su propio texto (repetible) y lo que el bloque trae puesto a mano
+   manda. Sólo cambia color, adorno y si va centrado: el tamaño no, así el acomodo de la hoja no se mueve. */
+const VARIA = {
+  titulo: { ad: ['ninguno', 'resalta', 'doble', 'caja', 'subraya', 'sombra'], col: ['rojo', 'negro', 'azul', 'morado', 'vino', 'verde'] },
+  sub: { ad: ['linea', 'subraya', 'resalta', 'caja', 'sombra', 'ninguno', 'doble'], col: ['negro', 'azul', 'rojo', 'verde', 'morado', 'vino', 'cafe'] },
+};
+const VARIA_MARCA = ['amarillo', 'azul', 'rosa', 'naranja', 'verde', 'turquesa'];
+function efectivo(b, est, hm = null) {
   if (!b.rol) return b;
-  const e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }, o = { ...b };
+  let e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }; const o = { ...b };
+  if (hm?.variado && VARIA[b.rol]) {
+    const k = hashCrudo('varia|' + b.rol + '|' + (b.texto || '')), V = VARIA[b.rol];
+    e = { ...e, adorno: V.ad[k % V.ad.length], color: V.col[(k >>> 4) % V.col.length], colorAdorno: VARIA_MARCA[(k >>> 8) % VARIA_MARCA.length] };
+    if (b.rol === 'titulo') e.centrado = ((k >>> 12) & 3) !== 0;
+  }
   if (b.rol === 'titulo' || b.rol === 'sub') {
     o.color ??= e.color; o.grande ??= e.grande; o.centrado ??= e.centrado; o.plumaTipo ??= e.pluma;
     const ad = b.adorno ?? e.adorno, ca = e.colorAdorno || (b.rol === 'titulo' ? 'amarillo' : 'azul');
@@ -898,7 +930,7 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
   }
   // bloques de texto
   for (const b0 of pagina.bloques || []) {
-    const b = efectivo(b0, cfg.estilo), mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
+    const b = efectivo(b0, cfg.estilo, H_), mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
     const bx = x0 + Math.round(b.x) * C, by = y0 + Math.round(b.y) * C, ancho = Math.round(b.w || 10) * C;
     const pen = (b.plumaTipo || b.plumaMm != null) && PEN ? { tipo: b.plumaTipo || PEN.tipo, mm: b.plumaMm ?? (b.plumaTipo === 'plumon' ? 1.0 : PEN.mm) } : PEN;
     if (b.mate) {

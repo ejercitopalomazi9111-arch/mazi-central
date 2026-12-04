@@ -261,15 +261,16 @@ $('f-abrir').onchange = async (ev) => {
 /* ── pegar texto → apuntes acomodados solos ─────────────────────────────────────────────────────── */
 $('b-pegar').onclick = () => {
   const ti = h('input', { type: 'text', id: 'p-titulo', placeholder: 'Título' }), tx = h('textarea', { id: 'p-texto', rows: 9, placeholder: 'Pega aquí tu texto.\n# Título\n- punto de una lista' });
+  const abrev = h('input', { type: 'checkbox', role: 'switch', id: 'p-abrevia' }), abre = h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, 'Abreviar'), h('small', {}, 'q, xq, tmb, p. ej.')), abrev);
   const est = h('p', { class: 'estado' }), arch = h('input', { type: 'file', accept: '.txt,.md,.pdf,.docx,text/plain,application/pdf', hidden: true, onchange: async () => {
     const f = arch.files[0]; arch.value = ''; if (!f) return; est.textContent = 'Leyendo…'; est.className = 'estado';
     try { tx.value = await textoDeArchivo(f); if (!ti.value.trim()) ti.value = f.name.replace(/\.[^.]+$/, ''); est.textContent = ''; }
     catch (e) { est.textContent = 'No se pudo leer: ' + (e.message || e); est.className = 'estado mal'; }
   } });
   abrirSheet('Pegar texto', [h('label', { class: 'campo' }, h('span', {}, 'Título'), ti), h('label', { class: 'campo' }, h('span', {}, 'Texto'), tx),
-    arch, boton('Archivo', 'file-up', () => arch.click(), 'suave'), est,
+    arch, boton('Archivo', 'file-up', () => arch.click(), 'suave'), abre, est,
     h('p', { class: 'nota' }, '# título · ## subtítulo · - lista · 1. lista numerada · **negrita** · ==marcatextos==. Un renglón corto que acaba en «?» o «:» sale de subtítulo. Cómo se ve cada cosa, en Estilo.')],
-  [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
+  [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', abrev.checked ? M.abreviar(tx.value, Date.now()) : tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
   setTimeout(() => tx.focus(), 300);
 };
 /* ── importar: texto de un .txt, .pdf o .docx, ya con # para títulos y - para listas ─────────────── */
@@ -755,6 +756,7 @@ function hojaEstilo() {
     humano('tachones', 'Tachones', 'Se equivoca, tacha y lo vuelve a escribir'),
     humano('chueco', 'Chueco', 'El renglón se le va y las palabras cambian de tamaño'),
     humano('delgada', 'Muy delgada', 'Pluma de punto fino que apenas pinta'),
+    humano('variado', 'Títulos variados', 'Cada título con su adorno y su color'),
     h('p', { class: 'nota' }, 'En el texto: **negrita** y ==marcatextos==.'),
   ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }
