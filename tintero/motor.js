@@ -943,7 +943,16 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
     const m = manoDe(mult, pen), sangria = b.vineta ? C * .75 : 0, sangria1 = (b.sangria || 0) * C;
     const ren = partir(m, b.texto, ancho - sangria - C * .2, sangria1);
     const paso = enRaya(Math.max(1, Math.round((b.inter || REN) * mult), Math.ceil(m.cap * 1.3 / C)), RAY) * C, fin = by + paso * ren.length;   // si la letra creció, el renglón también
-    if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + ancho + C * .1, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    if (b.caja) {
+      /* en títulos y subtítulos el recuadro abraza al texto (Carlos vio uno que cruzaba la hoja casi vacío, 4 dic);
+         en un párrafo sigue siendo del ancho del bloque */
+      let izq = bx - C * .25, der = bx + ancho + C * .1;
+      if (b.rol === 'titulo' || b.rol === 'sub') {
+        const xs = ren.map((rn) => { const w = rn.palabras.reduce((s2, w2) => s2 + m.medir(w2.t), 0), libre = ancho - sangria - (rn.primero ? sangria1 : 0), x = bx + sangria + (rn.primero ? sangria1 : 0) + (b.centrado ? Math.max(0, (libre - w) / 2) : 0); return [x, x + w]; });
+        izq = Math.min(...xs.map((v) => v[0])) - C * .35; der = Math.max(...xs.map((v) => v[1])) + C * .4;
+      }
+      caja(ctx, izq, by - C * .1, der, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    }
     let nLista = b.num || 1, primeraLetra = true;
     ren.forEach((rn, k) => {
       primeraLetra = rn.primero;
