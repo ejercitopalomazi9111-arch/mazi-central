@@ -14,7 +14,9 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => m.type() == 'error' && errores.push(m.text()));
+  const total = async () => { await p.waitForTimeout(450); return p.textContent('#cTotal'); };   // el total cuenta animado
   await p.goto('file://' + join(AQUI, 'index.html'));
+  await p.evaluate(() => sessionStorage.setItem('pastorela-intro', '1')); await p.reload();
   await p.waitForTimeout(300);
   await p.fill('#juez', 'Maestra Ana');
   await p.fill('#evento', 'Festival navideño');
@@ -26,18 +28,18 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   prueba((await p.$$('#criterios .nv')).length == 115, '23 indicadores × 5 niveles');
   await p.evaluate(() => { window.__marca = document.querySelector('#criterios .nv'); });
   for (const bt of await p.$$('#criterios .nv.n0')) await bt.click();
-  prueba((await p.textContent('#cTotal')) == '100', 'todo excelente = 100, dio ' + (await p.textContent('#cTotal')));
+  prueba((await total()) == '100', 'todo excelente = 100, dio ' + (await total()));
   prueba(await p.evaluate(() => window.__marca === document.querySelector('#criterios .nv')), 'cero parpadeo: mismos nodos');
   if (w == 390) await p.screenshot({ path: SAL + '/past-cal.png' });
   await p.click('#listo');
 
   // grupo 2: todo bueno = 80; quitar uno de 5 pts baja a 76
   await p.click('#lista li:nth-child(2) [data-a=cal]');
-  prueba((await p.textContent('#cTotal')) == '0', 'grupo nuevo empieza en 0');
+  prueba((await total()) == '0', 'grupo nuevo empieza en 0');
   for (const bt of await p.$$('#criterios .nv.n1')) await bt.click();
-  prueba((await p.textContent('#cTotal')) == '80', 'todo bueno = 80, dio ' + (await p.textContent('#cTotal')));
+  prueba((await total()) == '80', 'todo bueno = 80, dio ' + (await total()));
   await p.click('#criterios .nv.n1');
-  prueba((await p.textContent('#cTotal')) == '76', 'quitar uno baja a 76, dio ' + (await p.textContent('#cTotal')));
+  prueba((await total()) == '76', 'quitar uno baja a 76, dio ' + (await total()));
   await p.click('#listo');
 
   // grupo 3: parcial
@@ -62,13 +64,13 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   prueba((await p.$$('#criteriosA .nv')).length == 60 && await p.isHidden('#criterios'), 'el alumno se califica con su rúbrica (12 indicadores)');
   prueba((await p.textContent('#cQue')).includes('ÁNGELES'), 'dice de qué grupo es el alumno');
   for (const bt of await p.$$('#criteriosA .nv.n0')) await bt.click();
-  prueba((await p.textContent('#cTotal')) == '100', 'alumno todo excelente = 100');
+  prueba((await total()) == '100', 'alumno todo excelente = 100');
   await p.click('#listo');
   prueba(await p.isVisible('#vGrupo') && (await p.textContent('#alumnos li:nth-child(1) .pastilla')) == '100', 'Listo regresa a los alumnos con su total');
   await p.click('#alumnos li:nth-child(2) [data-a=cal]');
-  prueba((await p.textContent('#cTotal')) == '0', 'el siguiente alumno empieza en 0');
+  prueba((await total()) == '0', 'el siguiente alumno empieza en 0');
   for (const bt of await p.$$('#criteriosA .nv.n1')) await bt.click();
-  prueba((await p.textContent('#cTotal')) == '80', 'alumno todo bueno = 80');
+  prueba((await total()) == '80', 'alumno todo bueno = 80');
   await p.click('#listo');
   await p.click('#calGrupo'); for (const bt of await p.$$('#criterios .nv.n2')) await bt.click(); await p.click('#listo');
   prueba((await p.textContent('#gTotal')) == '60', 'el grupo Ángeles se califica aparte (60)');
