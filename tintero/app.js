@@ -58,7 +58,15 @@ async function cargada(id) {
   return E.cargadas.get(id);
 }
 const LE = () => letraDe(E.ed?.apunte);   // la letra del apunte que se edita
-const letraDe = (a) => (a && a.letra && E.cargadas.get(a.letra)) || E.letra;
+const letraBase = (a) => (a && a.letra && E.cargadas.get(a.letra)) || E.letra;
+/* «Renglón por renglón» (Carlos, 4 dic: «las letras se escriben línea por línea»): de fábrica se escribe en CADA renglón
+   de la cuadrícula, sin saltarse uno; la letra se ajusta para caber en un cuadro. «Cada 2» deja el acomodo de antes. */
+const renglonCuadro = new WeakMap();
+const letraDe = (a) => {
+  const l = letraBase(a); if (!l || (a?.renglon ?? 1) !== 1 || M.conRayas(a?.papel || AJ.papel)) return l;   /* en hoja de rayas manda la raya */
+  let r = renglonCuadro.get(l); if (!r) { r = { ...l, renglon: 1, alto: Math.min(l.alto || .8, .74) }; renglonCuadro.set(l, r); }
+  return r;
+};
 async function prepararLetra() {
   try {
     E.letras = (await DB.lee('letras')) || [];
@@ -341,7 +349,7 @@ let armando = null;              // el estilo mientras se arma un apunte que tod
    un apunte pegado y para volver a acomodarlo cuando cambia la pluma o el estilo (la letra crece y no se enciman). */
 function paginar(bloques, est, pen, a = null) {
   const g = hojaG(a), filas = g.filas - 1, ray = rayasDe(a), paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
-  const caja = (b) => M.cajaBloque(LE(), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
+  const caja = (b) => M.cajaBloque(letraDe(a), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
   const ajusta = (b) => (b && (b.lleno || (b.x === 1 && b.w === 33)) ? { ...b, lleno: 1, w: g.cols - 2 } : b);     // los armados ocupan el ancho de la hoja
   for (let i = 0; i < bloques.length; i++) {
     const b = ajusta(bloques[i]);
@@ -748,6 +756,8 @@ function hojaEstilo() {
     h('h3', {}, 'Listas'),
     campo('Viñeta', chips(MARCAS_LISTA.slice(1), v('lista', 'marca'), (x) => pon('lista', 'marca', x))),
     campo('Color', chips(OPC_MARCA_SOLO, v('lista', 'color'), (x) => pon('lista', 'color', x))),
+    h('h3', {}, 'Renglones'),
+    campo('Escribir', chips([[1, 'Cada cuadro'], [2, 'Cada 2']], a.renglon ?? 1, (x) => { foto(); a.renglon = +x; reacomodar(a); cambio(); })),
     h('h3', {}, 'Como escribe la gente'),
     humano('fina', 'Fina a ratos', 'La pluma no siempre aprieta igual'),
     humano('tamano', 'Cambia de tamaño', 'Renglones más chicos o más grandes'),
@@ -757,6 +767,7 @@ function hojaEstilo() {
     humano('chueco', 'Chueco', 'El renglón se le va y las palabras cambian de tamaño'),
     humano('delgada', 'Muy delgada', 'Pluma de punto fino que apenas pinta'),
     humano('variado', 'Títulos variados', 'Cada título con su adorno y su color'),
+    humano('grueso', 'Trazo grueso', 'Como antes: la tinta más cargada'),
     h('p', { class: 'nota' }, 'En el texto: **negrita** y ==marcatextos==.'),
   ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }

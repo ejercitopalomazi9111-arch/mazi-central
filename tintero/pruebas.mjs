@@ -182,7 +182,11 @@ const firmas = new Set([await firma()]);
 for (const t of ['Raya', 'Puntos', 'Profesional', 'Carpeta', 'Liso']) {
   await p.locator('#sheet .chip', { hasText: new RegExp('^' + t + '$') }).click(); await p.waitForTimeout(500);
   firmas.add(await firma());
-  if (t === 'Raya') { const az = await cuenta([150, 160, 230], 30), ro = await cuenta([240, 120, 120], 30); ok(az > 500 && ro > 50, `Raya: renglones azules y margen rojo (${az}, ${ro})`); }
+  if (t === 'Raya') {
+    /* el margen se mide en la franja de la izquierda: contar el rojo de toda la hoja también contaba el título rojo */
+    const az = await cuenta([150, 160, 230], 30), ro = await p.evaluate(() => { const L = document.getElementById('lienzo'), W = Math.round(L.width * .15), d = L.getContext('2d').getImageData(0, 0, W, L.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i] - d[i + 1] > 45 && d[i] - d[i + 2] > 25) n++; return n; });
+    ok(az > 500 && ro > 150, `Raya: renglones azules y margen rojo (${az}, ${ro})`);
+  }
   if (t === 'Carpeta') await foto(p, '08c-carpeta');
 }
 ok(firmas.size === 6, `los seis papeles se ven distintos (${firmas.size})`);
