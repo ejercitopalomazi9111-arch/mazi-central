@@ -33,7 +33,7 @@ export const NUEVOS = {
   'tintero/': {
     desde: '2026-12-02',
     resumen: 'Tus apuntes con tu letra, en el teléfono. Sale en PDF para imprimir o calcar.',
-    detalle: 'Escribes o pegas el texto y se acomoda solo en hojas de tu libreta, con <b>tu letra de verdad</b> (el perfil de Pluma). Diez herramientas: texto, título, lista, fórmula, icono, gráfica, tabla, flecha, círculo y adorno; tocas para cambiar y arrastras para mover. PDF carta o libreta, normal o alta calidad, <b>tinta de pluma</b> o <b>para calcar</b>. Funciona sin internet y nada sale de tu teléfono.',
+    detalle: 'Escribes o pegas el texto y se acomoda solo en hojas de tu libreta, con <b>tu letra de verdad</b> (el perfil de Molde). Diez herramientas: texto, título, lista, fórmula, icono, gráfica, tabla, flecha, círculo y adorno; tocas para cambiar y arrastras para mover. PDF carta o libreta, normal o alta calidad, <b>tinta de pluma</b> o <b>para calcar</b>. Funciona sin internet y nada sale de tu teléfono.',
   },
   'vitalia2/': {
     desde: '2026-12-01',
@@ -49,9 +49,9 @@ export const NUEVOS = {
 
 export const P = {
   /* ── lo último ── */
-  'tintero/':                 { n: 'Tintero', q: 'Apuntes con tu letra', s: 'nuevo', img: 'tintero/marca/tintero.svg', dest: 1 },
+  'tintero/':                 { n: 'Pluma', q: 'Apuntes con tu letra', s: 'nuevo', img: 'tintero/marca/pluma.svg', dest: 1 },
   'vitalia2/':                { n: 'Vitalia 360', q: 'App de salud', s: 'nuevo', img: 'vitalia2/icono-192.png' },
-  'caligrafia/':              { n: 'Pluma', q: 'Taller de letra', s: 'nuevo', ico: 'feather', h: 28 },
+  'caligrafia/':              { n: 'Molde', q: 'Taller de letra', s: 'nuevo', ico: 'feather', h: 28 },
   'fisica/':                  { n: 'Impulso', q: 'Simulador de física', s: 'nuevo', img: 'fisica/icono-192.png' },
 
   /* ── apps de la casa ── */

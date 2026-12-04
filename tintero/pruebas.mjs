@@ -20,7 +20,8 @@ let bien = 0, mal = 0;
 const ok = (c, m) => { if (c) { bien++; console.log('  ✓', m); } else { mal++; console.log('  ✗', m); } };
 const foto = async (p, n) => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: false }); };
 
-const b = await pw.chromium.launch();
+/* sin LANG en UTF-8, este Chromium no sube archivos con acento en el nombre (el «Fotosíntesis.docx» nunca llegaba) */
+const b = await pw.chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, acceptDownloads: true });
 const p = await ctx.newPage(); const errores = [];
 if (process.env.VER404) p.on('response', (r) => r.status() >= 400 && console.log('    404:', r.url()));

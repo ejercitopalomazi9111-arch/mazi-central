@@ -1,6 +1,6 @@
 {
-  "name": "Tintero",
-  "short_name": "Tintero",
+  "name": "Pluma",
+  "short_name": "Pluma",
   "description": "Tus apuntes con tu letra.",
   "start_url": "./",
   "scope": "./",

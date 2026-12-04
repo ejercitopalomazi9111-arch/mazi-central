@@ -74,6 +74,7 @@ cualquiera que edite un archivo o una página se haga pasar por el dueño.
   palabras no es necesario usar más»*. Botones, títulos y opciones de una o dos palabras; nada de
   frases de explicación debajo si la palabra sola se entiende.
 - Corrige **sobre la marcha**, así que hay que enseñarle avances y no desaparecer.
+- **Publicar no se le pregunta** (Carlos, 4 dic: *«recuerda siempre publicar sin preguntarme»*). Lo terminado y probado se fusiona a `main` y se comprueba en la dirección publicada, sin esperar su «publica». Eso ES la confirmación de una persona para desplegar: ya la dio, y vale para siempre. Borrar sigue pidiéndose.
 
 Lo único que no cambia según quién lo pida sigue siendo lo de siempre y ya está
 escrito arriba y en las reglas técnicas: ningún dato sin confirmar, ninguna llave
@@ -645,7 +646,7 @@ dependemos.
    | fusionar a `main` publica Secre en Render (`autoDeployTrigger: commit`) | el servicio `secre` dice `autoDeploy: yes` y **desde el 17 de octubre sólo tiene despliegues manuales**: el aviso de GitHub no llega | la campaña y Mayoreo «no arrancaban» con todo fusionado y probado. Ahora Secre manda un latido a La Sala (`k=latido-<cuenta>`) con el commit que corre, y con la llave de Render (en `/tmp/claude-0/llave-render`, nunca en el repo) se despliega por la API: `POST /v1/services/<id>/deploys` |
    | una base de Supabase gratis está siempre prendida | **la pausa** tras unos días sin uso: la app abre y no carga nada, sin un error que diga por qué | Carlos no podía entrar a Ligas Mazi ni a la tienda. Se reactiva con `restore_project` y `.github/workflows/despertar-bases.yml` las consulta cada dos días |
 
-   | quitar `&amp;`, `&quot;` y los `&#…;` ya deja limpio lo que manda Webtoon | lo manda codificado DOS veces y con acentos con nombre: `Regres&amp;eacute;` → `Regres&eacute;` | Carlos vio «Regres&eacute; como el maknae» en el lector de INKWELL. `desentidad` en `inkwell/fuentes.js` repite hasta que no cambie y arma los acentos con nombre; lo ya guardado se limpia al leer. **Y en las pruebas:** sin `LANG=C.UTF-8`, el Chromium de este contenedor nombra «download» a cualquier descarga con acento |
+   | quitar `&amp;`, `&quot;` y los `&#…;` ya deja limpio lo que manda Webtoon | lo manda codificado DOS veces y con acentos con nombre: `Regres&amp;eacute;` → `Regres&eacute;` | Carlos vio «Regres&eacute; como el maknae» en el lector de INKWELL. `desentidad` en `inkwell/fuentes.js` repite hasta que no cambie y arma los acentos con nombre; lo ya guardado se limpia al leer. **Y en las pruebas:** sin `LANG=C.UTF-8`, el Chromium de este contenedor nombra «download» a cualquier descarga con acento, y **no sube** un archivo con acento en el nombre: `setInputFiles` no dispara `change` y la prueba se queda esperando (la de importar «Fotosíntesis.docx» de Pluma llevaba días «atorada» con la app sana). Se lanza con `chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } })` |
 
    | una portada pegada abajo (`justify-content:flex-end`) se queda quieta al cargar | todo lo de ARRIBA sube cuando algo de abajo crece: el boleto de la promo se llenaba con JS **después** de que el QR de cdnjs dejara pintar, y la letra de Google llegaba tarde y cambiaba el alto del título | k6 midió **CLS 0.095** en District Roll v3 (la vieja tenía 0.036). El script principal va antes de cualquier librería de fuera, lo de fuera con `async`, y la letra guardada en el repo con `preload`: CLS 0 |
 
@@ -1262,7 +1263,7 @@ para que siempre sepamos de qué carajos estamos hablando»*). `index.html` **se
 `central/proyectos.mjs` con su nombre (una o dos palabras), qué es, su sección y su logo (el suyo de verdad, o uno
 compuesto con un ícono de Lucide y su color), y se corre `node central/armar.mjs` (`--logos` si cambió un logo de verdad).
 **Proyecto nuevo = renglón en `proyectos.mjs` en el mismo commit**, con nombre y logo. El logo de Nido es la paloma vieja en
-naranja sobre café (`marca/central/nido.svg`). Nombres que se pusieron ese día: Pluma (taller de letra), Impulso (física),
+naranja sobre café (`marca/central/nido.svg`). Nombres que se pusieron ese día: Molde (taller de letra; antes «Pluma», que pasó a Tintero el 4 dic), Impulso (física),
 Colmena (el cuarto 3D), Proyecta, Recorte, Tinte, Cartelera, Membrete, Pregón, Escoba, Freno, Brújula, Surtidor (tienda),
 Filo (barberías), Auxilio, Testea, Examina, Arsenal, Tarifario, Vitrina, Solsticio, Pingüinera.
 
@@ -1298,7 +1299,7 @@ Cada carpeta del repo es un proyecto. Lo que no está aquí es chico o de paso; 
 | `carymo/` | CARYMO: aprender de todo (planes, pizarrón con IA, mascotas, juegos, ligas). **Prioridad** |
 | `vr/`, `are/` | Mazi VR (web) y MAZI'S ARE 1 (app nativa de iPhone): realidad mixta con manos y control |
 | `vitalia/`, `vitalia2/` | VITALIA 360: salud (agua, platos con IA, alerta con micrófono, mapa al hospital) |
-| `tintero/` | **Tintero** (2 dic): tus apuntes con tu letra, en el teléfono, a PDF para imprimir o calcar |
+| `tintero/` | **Pluma** (antes Tintero; renombrada por Carlos el 4 dic, logo nuevo: la pluma escribiendo un rizo de tinta). La carpeta y la dirección siguen siendo `/tintero/` para no romper lo guardado en los teléfonos |
 | `inkwell/` | INKWELL: lectura del equipo (Tiras de Webtoon y Wattpad sin internet, Studio) |
 | `caligrafia/` | Taller de letra: perfiles de letra desde fotos (con sello «no oficial» a propósito) |
 | `presentaciones/`, `carteles/`, `recolor/`, `fondos/`, `limpiar/`, `tiempo/` | Herramientas de imagen y teléfono (ver §4) |
@@ -1354,7 +1355,7 @@ matrícula y lo de la escuela con nombres. Nada de eso se copia aquí.
 
 1. **CARYMO** (dicho en §0-bis): la pizarra que corrige, luego lo del plan del 13 de noviembre (`carymo/PLAN-13NOV-TARDE.md`).
 2. **La página nueva de Urban Pest**; del cliente falta su Excel, su licencia sanitaria y los datos del dominio.
-3. **Tintero**: publicado el 2 de diciembre en `/tintero/` (crema y naranja, abre sin internet); lo que pida al usarlo.
+3. **Pluma** (antes Tintero): publicado el 2 de diciembre en `/tintero/` (crema y naranja, abre sin internet); lo que pida al usarlo.
 4. **Fadori**: las fotos de evidencia, el nombre del maestro y los roles que faltan en el documento.
 5. **Ligas Mazi**: la foto de una persona real en la tienda (privacidad), el escritorio y los botones chicos.
 6. **El Cerebro**: 4 pruebas en rojo y neuronas sin enlaces (§11).

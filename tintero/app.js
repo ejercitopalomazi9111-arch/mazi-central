@@ -1074,7 +1074,7 @@ async function exportar(avance) {
 async function intro() {
   const I = $('intro'); let visto = false; try { visto = sessionStorage.getItem('tintero-intro') === '1'; } catch { /* nada */ }
   if (visto || matchMedia('(prefers-reduced-motion: reduce)').matches) { I.remove(); return; }
-  try { $('intro-logo').innerHTML = await (await fetch('marca/tintero.svg')).text(); } catch { /* sin logo */ }
+  try { $('intro-logo').innerHTML = await (await fetch('marca/pluma.svg')).text(); } catch { /* sin logo */ }
   const fin = () => { if (!I.isConnected) return; I.classList.add('fuera'); setTimeout(() => I.remove(), 500); try { sessionStorage.setItem('tintero-intro', '1'); } catch { /* nada */ } };
   I.addEventListener('pointerdown', fin); requestAnimationFrame(() => I.classList.add('anda')); setTimeout(fin, 2700);
 }
