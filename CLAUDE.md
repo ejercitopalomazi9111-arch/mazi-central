@@ -2,7 +2,7 @@
 
 > Mi memoria de trabajo. Se carga sola al empezar cada sesión, así que no hace falta que Carlos
 > me vuelva a explicar nada. Si algo cambia en el negocio, se actualiza **aquí primero**.
-> Complemento para el teléfono: `CLAUDE-MOVIL.md`.
+> Complemento para el teléfono: `CLAUDE-MOVIL.md`. Versión corta de cómo trabajar con Carlos: `CLAUDE-CORTO.md`.
 
 ---
 
