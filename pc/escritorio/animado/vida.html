@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{ "imports": { "three": "/marca/anuncios/vendor/three.module.min.js" } }</script>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/marca/anuncios/vendor/loaders/GLTFLoader.js';
+const P=new URLSearchParams(location.search);
+const W=+P.get('w')||400,H=+P.get('h')||400;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.setClearColor(0,0);r.toneMapping=THREE.NoToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();
+const g=await new GLTFLoader().loadAsync('/juegos/vs-tiles/modelos/temmie-tienda.glb');
+const o=g.scene;sc.add(o);o.updateMatrixWorld(true);
+const caja=o.getObjectByName('Object_65'); sc.attach(caja);
+const mixer=new THREE.AnimationMixer(o);mixer.clipAction(g.animations[0]).play();
+const H_={};o.traverse(x=>{if(x.isBone)H_[x.name]=x});
+// pose del clip (recargada) y pose de descanso (T)
+const rest={},lean={};
+for(const[k,b]of Object.entries(H_))rest[k]=b.quaternion.clone();
+mixer.setTime(0);for(const[k,b]of Object.entries(H_))lean[k]=b.quaternion.clone();
+const hipsPos0=H_.hips_52.position.clone();
+const Q=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x*Math.PI/180,y*Math.PI/180,z*Math.PI/180,'XYZ'));
+window.THREE=THREE;window.H_=H_;window.rest=rest;window.lean=lean;window.o=o;window.caja=caja;window.sc=sc;
+const flakesG=await new GLTFLoader().loadAsync('/juegos/vs-tiles/modelos/notas/flakes.glb');
+const flakes=flakesG.scene; window.flakes=flakes;
+// aplica: base ('rest'|'lean'|mapa de quaterniones) + deltas en grados
+window.aplicar=(base,deltas={})=>{for(const[k,b]of Object.entries(H_)){b.quaternion.copy((base==='lean'?lean:base==='rest'?rest:base)[k]||rest[k]);}
+ for(const[k,v]of Object.entries(deltas)){const b=H_[k];if(b)b.quaternion.multiply(Q(...v));}o.updateMatrixWorld(true);};
+const ang=+(P.get('ang')||50)*Math.PI/180;
+const cam=new THREE.PerspectiveCamera(+(P.get('fov')||22),W/H,.01,100);window.cam=cam;
+window.encuadrar=(c,alto)=>{const d=alto/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(c.x+Math.sin(ang)*d,c.y+d*.03,c.z+Math.cos(ang)*d);cam.lookAt(c);};
+window.foto=()=>r.render(sc,cam);
+window.cajaInfo=()=>{const b=new THREE.Box3().setFromObject(caja);return {min:b.min.toArray(),max:b.max.toArray()};};
+window.cuerpoInfo=()=>{const b=new THREE.Box3();o.traverse(x=>{if(x.isMesh&&x.visible)b.expandByObject(x)});return {min:b.min.toArray(),max:b.max.toArray()};};
+
+// ── la caja, enfrente de ella y más angosta: se recarga con los brazos encima y se le ve todo el cuerpo
+caja.scale.set(caja.scale.x*.55, caja.scale.y, caja.scale.z*.62); caja.position.set(.04+(+(P.get('cx')||0)), caja.position.y, .53+(+(P.get('cz')||0))); caja.rotation.y=(+(P.get('cy')||28))*Math.PI/180; caja.updateMatrixWorld(true);
+const mano=H_.handL_19; flakes.scale.setScalar(0); mano.add(flakes);
+// ── poses
+const D=(o)=>{const m={};for(const[k,v]of Object.entries(o))m[k]=Q(...v);return m;};
+function desde(base,deltas){const m={};for(const k in H_){m[k]=(base[k]||rest[k]).clone();}for(const[k,v]of Object.entries(deltas)){if(m[k])m[k].multiply(Q(...v));}return m;}
+const S_=(x)=>Math.sin(x), cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), su=(u)=>u*u*(3-2*u), tr=(t,a,b)=>cl((t-a)/(b-a));
+const brazosAbajo={upper_armL_21:[-72,0,0],upper_armR_40:[-72,0,0],lower_armL_20:[0,0,-8],lower_armR_39:[0,0,8]};
+const W40=2*Math.PI/40;
+function recargada(t){return desde(lean,{head_2:[3*S_(t*10*W40+1),7*S_(t*5*W40+.8),5*S_(t*5*W40)],chest_42:[2.5*S_(t*10*W40),0,0],spine_43:[0,0,2*S_(t*5*W40+.4)],
+  upper_legR_51:[-4+8*S_(t*10*W40-.5),0,0],lower_legR_50:[10+42*(.5+.5*S_(t*10*W40)),0,0],footR_49:[-10*(.5+.5*S_(t*10*W40+.6)),0,0],lower_legL_46:[4*(.5+.5*S_(t*5*W40+2)),0,0]});}
+function parada(t,extra={}){const d={...brazosAbajo,chest_42:[2*S_(t*1.6),0,0],head_2:[2*S_(t*1.3),5*S_(t*.7),3*S_(t*.9)]};for(const[k,v]of Object.entries(extra)){d[k]=d[k]?d[k].map((x,i)=>x+v[i]):v;}return desde(rest,d);}
+function caminar(t){const f=t*Math.PI*2*1.0, s=S_(f), c=Math.cos(f);
+  return parada(t,{upper_legL_47:[-22*s,0,0],upper_legR_51:[22*s,0,0],lower_legL_46:[6+30*Math.max(0,c),0,0],lower_legR_50:[6+30*Math.max(0,-c),0,0],
+   upper_armL_21:[0,0,16*s],upper_armR_40:[0,0,16*s],spine_43:[0,5*s,0],head_2:[0,-3*s,0]});}
+function estirar(u){const a=Math.sin(Math.PI*u);return parada(0,{upper_armL_21:[150*a,0,0],upper_armR_40:[150*a,0,0],spine_43:[-10*a,0,0],head_2:[-12*a,0,0]});}
+function comer(t){const k=Math.pow(.5+.5*Math.sin(t*Math.PI*2*.55-Math.PI/2),1.4); // mano derecha a la boca
+  return parada(t,{upper_armL_21:[0,0,-30],lower_armL_20:[0,-20,-80],
+   upper_armR_40:[12*k,0,25+38*k],lower_armR_39:[0,0,60+85*k],head_2:[-6*k+4*S_(t*11)*(1-k),0,0],chest_42:[3*S_(t*1.6),0,0]});}
+window.comer=(t)=>{const m=comer(t);for(const k in H_)H_[k].quaternion.copy(m[k]);flakes.scale.setScalar(+(P.get('fs')||.0042));o.updateMatrixWorld(true);};
+function mezcla(a,b,u){const m={};for(const k in H_)m[k]=a[k].clone().slerp(b[k],u);return m;}
+const ang0=+(P.get('ang')||62);
+// ── el guion (40 s, en bucle)
+const T=40;
+window.estado=(tt)=>{const t=((tt%T)+T)%T; let pose, x=0, z=0, yaw=0, fl=0;
+  const ida=.75, frente=ang0;  // dónde camina (en -z, alejándose de la caja) y hacia dónde voltea para comer
+  if(t<16) pose=recargada(t);
+  else if(t<17.4){pose=mezcla(recargada(t),parada(t),su(tr(t,16,17.4)));}
+  else if(t<19.2){pose=estirar(tr(t,17.4,19.2));}
+  else if(t<20.4){pose=parada(t);yaw=180*su(tr(t,19.2,20.4));}
+  else if(t<24.4){pose=caminar(t);yaw=180;z=-ida*tr(t,20.4,24.4);}
+  else if(t<25.6){pose=mezcla(caminar(t),parada(t),su(tr(t,24.4,25)));yaw=180+(frente-180)*su(tr(t,24.4,25.6));z=-ida;}
+  else if(t<33){const u=tr(t,25.6,26.2), v=tr(t,32.2,33);pose=mezcla(parada(t),comer(t-25.6),su(Math.min(u,1-v)));yaw=frente;z=-ida;fl=su(Math.min(tr(t,25.8,26.3),1-tr(t,32.4,32.9)));}
+  else if(t<34.2){pose=parada(t);yaw=frente+(0-frente)*su(tr(t,33,34.2));z=-ida;}
+  else if(t<38.2){pose=caminar(t);yaw=0;z=-ida*(1-tr(t,34.2,38.2));}
+  else{pose=mezcla(parada(t),recargada(t),su(tr(t,38.2,39.6)));}
+  for(const k in H_)H_[k].quaternion.copy(pose[k]);
+  const enCamino=(t>=20.4&&t<24.4)||(t>=34.2&&t<38.2); const fa=t*Math.PI*2*1.0;
+  H_.hips_52.position.copy(hipsPos0); if(enCamino){ H_.hips_52.position.y+= .025*Math.abs(Math.cos(fa)) - .012; }
+  o.position.set(x,0,z); o.rotation.y=yaw*Math.PI/180; flakes.scale.setScalar(fl*.0042);
+  o.updateMatrixWorld(true); return t;};
+
+// ── física del busto: resorte en el espacio del pecho, empujado por la aceleración del torso
+const cuerpoM=[];o.traverse(x=>{if(x.isSkinnedMesh&&x.material&&x.material.name==='body')cuerpoM.push(x)});
+const pecho=H_.chest_42;
+window.bustoInfo=()=>{ // en pose de descanso: los vértices más al frente del pecho, a cada lado
+  for(const k in H_)H_[k].quaternion.copy(rest[k]); H_.hips_52.position.copy(hipsPos0); o.position.set(0,0,0);o.rotation.y=0;o.updateMatrixWorld(true);
+  const m=cuerpoM[0], v=new THREE.Vector3(), inv=pecho.matrixWorld.clone().invert(), pts=[];
+  const n=m.geometry.attributes.position.count;
+  for(let i=0;i<n;i++){m.getVertexPosition(i,v);m.localToWorld(v);v.applyMatrix4(inv);pts.push([v.x,v.y,v.z]);}
+  return pts;};
+const U={uM2C:{value:new THREE.Matrix4()},uDisp:{value:new THREE.Vector3()},uC1:{value:new THREE.Vector3()},uC2:{value:new THREE.Vector3()},uR:{value:.07}};
+window.U=U; U.uC1.value.set(-.048,.078,.068); U.uC2.value.set(.048,.078,.068); U.uR.value=.075;
+window.probarBusto=(x,y,z)=>{const m=cuerpoM[0];const M2C=pecho.matrixWorld.clone().invert().multiply(m.matrixWorld);U.uM2C.value.copy(M2C);const d=new THREE.Vector3(x,y,z).applyMatrix3(new THREE.Matrix3().setFromMatrix4(M2C.clone().invert()));U.uDisp.value.copy(d);};
+for(const m of cuerpoM){m.material.onBeforeCompile=(sh)=>{Object.assign(sh.uniforms,U);
+  sh.vertexShader='uniform mat4 uM2C; uniform vec3 uDisp; uniform vec3 uC1; uniform vec3 uC2; uniform float uR;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n{ vec3 pc=(uM2C*vec4(transformed,1.0)).xyz; float w=max(smoothstep(uR,uR*.25,distance(pc,uC1)),smoothstep(uR,uR*.25,distance(pc,uC2)));\n transformed+=uDisp*w; }');};
+ m.material.needsUpdate=true;}
+let vel=new THREE.Vector3(), dsp=new THREE.Vector3(), prevV=null, prevP=null;
+window.fisica=(dt)=>{ // integra el resorte con la aceleración del pecho (en ejes del pecho)
+  const p=pecho.getWorldPosition(new THREE.Vector3()); const q=pecho.getWorldQuaternion(new THREE.Quaternion()).invert();
+  let acc=new THREE.Vector3();
+  if(prevP){const v=p.clone().sub(prevP).divideScalar(dt); if(prevV) acc=v.clone().sub(prevV).divideScalar(dt); prevV=v;} prevP=p;
+  const aL=acc.applyQuaternion(q); const K=(2*Math.PI*3.2)**2, C=2*.22*Math.sqrt(K), N=6, h=dt/N;
+  for(let i=0;i<N;i++){const f=dsp.clone().multiplyScalar(-K).sub(vel.clone().multiplyScalar(C)).sub(aL); vel.add(f.multiplyScalar(h)); dsp.add(vel.clone().multiplyScalar(h));}
+  if(dsp.length()>.018) dsp.setLength(.018);
+  // a espacio de la malla: el desplazamiento se aplica en ejes del pecho
+  const m=cuerpoM[0]; const M2C=pecho.matrixWorld.clone().invert().multiply(m.matrixWorld); U.uM2C.value.copy(M2C);
+  const C2Mrot=new THREE.Matrix3().setFromMatrix4(M2C.clone().invert()); const d=dsp.clone().applyMatrix3(C2Mrot);
+  // la malla está escalada (cuantizada): el desplazamiento en metros del pecho se pasa a unidades de la malla
+  U.uDisp.value.copy(d);
+  return dsp.toArray().map(x=>+x.toFixed(4));};
+window.listo=true;
+</script></body></html>

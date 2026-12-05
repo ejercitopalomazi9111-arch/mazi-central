@@ -1,6 +1,6 @@
-import numpy as np, cv2, math, random, sys
+import numpy as np, cv2, math, random, sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import os; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')+'/'
+R='/home/user/mazi-central/'
 W,H=3840,2160
 def hexc(h): h=h.lstrip('#'); return np.array([int(h[i:i+2],16) for i in (0,2,4)],np.float32)/255
 def radial(cx,cy,rx,ry,pw=2.0):
@@ -36,13 +36,13 @@ def grano(base,k=.018,seed=3):
     rng=np.random.default_rng(seed); n=rng.normal(0,1,(H,W,1)).astype(np.float32)
     return base+n*k*(0.25+np.sqrt(np.clip(base.mean(2,keepdims=True),0,1)))
 
-def escritorio(sal):
+def escritorio(sal,base_sola=False):
     random.seed(11)
     top,mid,bot=hexc('#06040b'),hexc('#100919'),hexc('#07050c')
     t=np.linspace(0,1,H)[:,None,None]
     base=lin(np.where(t<.55, top+(mid-top)*(t/.55), mid+(bot-mid)*((t-.55)/.45))*np.ones((1,W,3),np.float32))
-    LX,LY=2020,1000   # centro del logo
-    TX=3180           # centro de Temmie
+    LX,LY=int(os.environ.get('LX',2020)),1000   # centro del logo
+    TX=int(os.environ.get('TX',3180))           # centro de Temmie
     base+=radial(LX,LY-60,1500,1050,2.2)[...,None]*lin(hexc('#7b2fd0'))*.22
     base+=radial(LX,LY-120,560,520,1.6)[...,None]*lin(hexc('#c77dff'))*.10
     base+=radial(TX,1350,900,950,2.4)[...,None]*lin(hexc('#2fa6c8'))*.11
@@ -53,7 +53,7 @@ def escritorio(sal):
         a=-math.pi/2+(i-6.5)*0.21+random.uniform(-.05,.05); w=random.uniform(.015,.04); L=3200
         d.polygon([(LX,LY-150),(LX+L*math.cos(a-w),LY-150+L*math.sin(a-w)),(LX+L*math.cos(a+w),LY-150+L*math.sin(a+w))],fill=int(random.uniform(60,140)))
     ray=np.asarray(ray.filter(ImageFilter.GaussianBlur(40))).astype(np.float32)/255*radial(LX,LY-150,2300,1800,1.4)
-    base+=ray[...,None]*lin(hexc('#b45cff'))*.07
+    if not base_sola: base+=ray[...,None]*lin(hexc('#b45cff'))*.07
     # cristales/estrellas tipo Waterfall: pocas y finas
     capa=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(capa)
     cols=['#e9d6ff','#c77dff','#9ee8ff','#ffffff','#f3e98a']
@@ -70,7 +70,7 @@ def escritorio(sal):
         if r<7: d.ellipse([x-r/2,y-r/2,x+r/2,y+r/2],fill=cc+(al,))
         else: estrella(d,x,y,r,cc+(al,),fino=.2)
     g=capa.filter(ImageFilter.GaussianBlur(9))
-    sumar(base,g,0,0,k=1.6); sumar(base,capa,0,0,k=1.0)
+    if not base_sola: sumar(base,g,0,0,k=1.6); sumar(base,capa,0,0,k=1.0)
     # el logo, con su resplandor
     logo=Image.open(R+'marca/paloma-2026/logo-transparente-2048.png').convert('RGBA')
     lh=1560; lw=round(logo.width*lh/logo.height); logo=logo.resize((lw,lh),Image.LANCZOS)
@@ -78,13 +78,13 @@ def escritorio(sal):
     pad=360; lp=Image.new('RGBA',(lw+2*pad,lh+2*pad),(0,0,0,0)); lp.alpha_composite(logo,(pad,pad))
     g1,_=brillo(lp,30); g2,_=brillo(lp,110)
     sumarpm(base,g2,lx-pad,ly-pad,.9); sumarpm(base,g1,lx-pad,ly-pad,.55)
-    pegar(base,logo,lx,ly)
+    if not base_sola: pegar(base,logo,lx,ly)
     # Temmie: piso, sombra, reflejo, luz de borde
     tm=Image.open('temmie-grande.png').convert('RGBA'); tm=tm.crop(tm.getbbox())
     th=1880; tw=round(tm.width*th/tm.height); tm=tm.resize((tw,th),Image.LANCZOS)
-    pie=2045; tx,ty=TX-tw//2,pie-th
+    pie=int(os.environ.get('PIE',2045)); tx,ty=TX-tw//2,pie-th
     # luz de piso y sombra
-    base+=radial(TX,pie-8,700,60,2.2)[...,None]*lin(hexc('#7fd8ff'))*.06
+    base+=radial(TX,pie-8,int(os.environ.get('PISO',700)),60,2.2)[...,None]*lin(hexc('#7fd8ff'))*.06
     sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).ellipse([TX-330,pie-38,TX+300,pie+22],fill=200)
     sh=np.asarray(sh.filter(ImageFilter.GaussianBlur(26))).astype(np.float32)/255
     base*=(1-sh*.75)[...,None]
@@ -94,18 +94,18 @@ def escritorio(sal):
         e=np.clip(a-s,0,1); return cv2.GaussianBlur(e,(0,0),blur)*a
     rimL=borde(7,2,1.4); rimR=borde(-5,3,1.3)
     ta=np.asarray(tm).astype(np.float32); ta[...,:3]*=np.array([.86,.86,.93],np.float32); tm=Image.fromarray(np.clip(ta,0,255).astype(np.uint8))
-    pegar(base,tm,tx,ty)
+    if not base_sola: pegar(base,tm,tx,ty)
     def addm(m,col,k):
         im=Image.fromarray((np.clip(m,0,1)*255).astype(np.uint8)); rgba=Image.new('RGBA',im.size,(255,255,255,0)); rgba.putalpha(im)
         sumar(base,rgba,tx,ty,color=hexc(col),k=k)
-    addm(rimL,'#e2bcff',.6); addm(rimR,'#9ff2ff',.4)
+    if not base_sola: addm(rimL,'#e2bcff',.6); addm(rimR,'#9ff2ff',.4)
     # un poco de luz morada sobre ella del lado del logo
     lado=np.clip((np.arange(tw)[None,:]/tw)*-1+1,0,1)**2*a*.10
-    addm(lado,'#b45cff',1)
+    if not base_sola: addm(lado,'#b45cff',1)
     # lema discreto bajo el logo
     txt=Image.new('RGBA',(W,140),(0,0,0,0)); d=ImageDraw.Draw(txt)
     f=ImageFont.truetype('/usr/share/fonts/truetype/inter/InterDisplay-Medium.ttf' if False else fuente('Inter Display:style=Light'),34)
-    lema='SI NO EXISTE LA HERRAMIENTA, SE CONSTRUYE LA HERRAMIENTA'
+    lema='SI NO EXISTE LA HERRAMIENTA, SE CONSTRUYE' if base_sola else 'SI NO EXISTE LA HERRAMIENTA, SE CONSTRUYE LA HERRAMIENTA'
     esp=' '.join(lema)  # espaciado ancho
     tw2=d.textlength(lema,font=f)+len(lema)*9
     x=LX-tw2/2
@@ -115,7 +115,7 @@ def escritorio(sal):
     # viñeta y grano
     y,x=np.mgrid[0:H,0:W].astype(np.float32)
     v=np.clip(np.sqrt(((x-W*.55)/(W*.75))**2+((y-H*.48)/(H*.8))**2),0,1.4)
-    base*=(1-.55*np.clip(v-.45,0,1)**1.6)[...,None]
+    if not base_sola: base*=(1-.55*np.clip(v-.45,0,1)**1.6)[...,None]
     base=grano(base)
     out=(srgb(base)*255+.5).astype(np.uint8)
     Image.fromarray(out).save(sal,quality=95) if sal.endswith('.jpg') else Image.fromarray(out).save(sal,optimize=True)
@@ -162,4 +162,5 @@ def bloqueo(sal):
     Image.fromarray((srgb(base)*255+.5).astype(np.uint8)).save(sal,optimize=True)
 
 if __name__=='__main__':
-    (bloqueo if "bloqueo" in sys.argv[1] else escritorio)(sys.argv[1])
+    if 'base' in sys.argv[1]: escritorio(sys.argv[1],base_sola=True)
+    else: (bloqueo if "bloqueo" in sys.argv[1] else escritorio)(sys.argv[1])

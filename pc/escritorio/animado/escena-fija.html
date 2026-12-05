@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#07050c}
+#fondo{position:absolute;inset:0;background:url(base.png) 0 0/1920px 1080px}
+canvas{position:absolute;left:0;top:0}
+#logo{position:absolute;width:665px;left:307px;top:110px}
+#luz{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;
+ background:radial-gradient(420px 380px at 640px 450px, rgba(199,125,255,.20), transparent 70%);mix-blend-mode:screen}
+#vin{position:absolute;inset:0;background:radial-gradient(130% 120% at 50% 48%, transparent 52%, rgba(0,0,0,.55) 100%)}
+#tem{left:920px;top:300px;filter:brightness(.92) saturate(1.05) drop-shadow(-1.5px 1px 1.2px rgba(226,188,255,.75)) drop-shadow(1.5px 1.5px 1.2px rgba(159,242,255,.45))}
+</style></head><body>
+<div id="fondo"></div>
+<canvas id="cielo" width="3840" height="2160" style="width:1920px;height:1080px"></canvas>
+<div id="luz"></div>
+<div id="logo"></div>
+<canvas id="piso" width="1920" height="1080"></canvas>
+<canvas id="tem" width="2000" height="1440" style="width:1000px;height:720px"></canvas>
+<div id="vin"></div>
+<script type="module">
+import { crearPaloma } from './vivo-bucle.js';
+const T=40, TAU=Math.PI*2, w0=TAU/T;
+const Q=new URLSearchParams(location.search), DIR=Q.get('dir')||'vida';
+let sem=11; const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const LX=640, LY=500;
+const est=[];
+while(est.length<95){ const x=az()*1920, y=az()*1080*.8;
+  if(((x-LX)/360)**2+((y-LY)/420)**2<1) continue; if(x>900&&x<1900&&y>240) continue; if(x<170&&y>60) { if(az()<.7) continue; }
+  const r=az()<.88?[1.5,2,2.5,3,4,5,7][Math.floor(az()*7)]:10+az()*7;
+  const cols=['#e9d6ff','#c77dff','#9ee8ff','#ffffff','#f3e98a']; const c=cols[Math.floor(az()*az()*5)];
+  est.push({x,y,r,c,k:2+Math.floor(az()*9),ph:az()*TAU,base:.45+az()*.5,gira:az()<.3?(az()<.5?1:-1):0});
+}
+const fugaces=[{t0:6.2,x:300,y:110,dx:540,dy:190},{t0:21.5,x:1720,y:70,dx:-560,dy:220},{t0:33.4,x:900,y:60,dx:480,dy:160}];
+const cv=document.getElementById('cielo').getContext('2d'); cv.scale(2,2);
+function estrella4(c,x,y,r,rot){c.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.22:r,a=rot+i*Math.PI/4;c.lineTo(x+rr*Math.sin(a),y-rr*Math.cos(a));}c.closePath();c.fill();}
+function cielo(t){
+  cv.clearRect(0,0,3840,2160);
+  cv.save(); cv.translate(LX,LY-70); cv.rotate(.03*Math.sin(w0*t)); cv.globalCompositeOperation='screen';
+  let s2=5; const a2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+  for(let i=0;i<14;i++){ const a=-Math.PI/2+(i-6.5)*.21+(a2()-.5)*.1, w=.015+a2()*.025, L=1500;
+    const al=(.035+.03*a2())*(.6+.4*Math.sin(w0*t*(2+i%3)+i));
+    const g=cv.createLinearGradient(0,0,L*Math.cos(a),L*Math.sin(a)); g.addColorStop(0,`rgba(180,92,255,${al})`); g.addColorStop(1,'rgba(180,92,255,0)');
+    cv.fillStyle=g; cv.beginPath(); cv.moveTo(0,0); cv.lineTo(L*Math.cos(a-w),L*Math.sin(a-w)); cv.lineTo(L*Math.cos(a+w),L*Math.sin(a+w)); cv.fill(); }
+  cv.restore();
+  for(const s of est){ const tw=.5+.5*Math.sin(w0*s.k*t+s.ph); const al=s.base*(.35+.65*tw)*(.55+.45*(1-s.y/1080));
+    cv.globalAlpha=al; cv.fillStyle=s.c; cv.shadowColor=s.c; cv.shadowBlur=s.r*2.2;
+    if(s.r<5){cv.beginPath();cv.arc(s.x,s.y,s.r/2*(.8+.3*tw),0,TAU);cv.fill();}
+    else estrella4(cv,s.x,s.y,s.r*(.85+.25*tw),s.gira*w0*2*t); }
+  cv.shadowBlur=0;
+  for(const f of fugaces){ const u=(t-f.t0)/1.1; if(u<0||u>1) continue; const e=u*u*(3-2*u);
+    const x=f.x+f.dx*e, y=f.y+f.dy*e, L=160*(1-Math.abs(.5-u)*1.4), n=Math.hypot(f.dx,f.dy);
+    const g=cv.createLinearGradient(x,y,x-f.dx/n*L,y-f.dy/n*L); g.addColorStop(0,`rgba(255,255,255,${.9*Math.sin(Math.PI*u)})`); g.addColorStop(1,'rgba(199,125,255,0)');
+    cv.globalAlpha=1; cv.strokeStyle=g; cv.lineWidth=2.2; cv.lineCap='round'; cv.beginPath(); cv.moveTo(x,y); cv.lineTo(x-f.dx/n*L,y-f.dy/n*L); cv.stroke(); }
+  cv.globalAlpha=1;
+}
+const p=await crearPaloma(document.getElementById('logo'),{reloj:'manual',puntero:false});
+p.svg.style.filter='drop-shadow(0 0 16px rgba(172,39,255,.6)) drop-shadow(0 0 46px rgba(172,39,255,.35))';
+const frames=[]; {const im=new Image(); im.src='vida2x/v0150.png'; frames.push(im);}
+await Promise.all(frames.map(im=>im.decode()));
+const pies=await (await fetch('pies.json')).json();
+const tx=document.getElementById('tem').getContext('2d'), sb=document.getElementById('piso').getContext('2d');
+window.pintar=(t)=>{
+  cielo(t); p.paso(t);
+  const fi=Math.round(((t%T)+T)%T*30)%1200;
+  tx.clearRect(0,0,2000,1440); tx.drawImage(frames[0],0,0);
+  sb.clearRect(0,0,1920,1080);
+  const cx=920+pies[fi], cy=300+716;
+  const g=sb.createRadialGradient(cx,cy,0,cx,cy,150); g.addColorStop(0,'rgba(127,216,255,.22)'); g.addColorStop(1,'rgba(127,216,255,0)');
+  sb.save(); sb.translate(cx,cy); sb.scale(1,.16); sb.translate(-cx,-cy); sb.fillStyle=g; sb.fillRect(cx-180,cy-180,360,360); sb.restore();
+  document.getElementById('luz').style.opacity=(.75+.25*Math.sin(w0*4*t)).toFixed(3);
+};
+for(let t=-2*T;t<0;t+=1/30) p.paso(t);
+window.listo=true;
+</script></body></html>
