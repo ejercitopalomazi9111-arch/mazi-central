@@ -27,7 +27,7 @@ function error(status, texto){
 
 /* Videos por pedazos (3 dic 2026). Safari del iPhone pide un video con «Range: bytes=0-1» y después por partes; si
    el servidor contesta 200 con el archivo entero, en el iPhone el video puede no reproducirse. Los archivos estáticos
-   de Cloudflare contestaron 200 a un Range (medido con curl), así que para /vitalia/video/ la puerta corre primero
+   de Cloudflare contestaron 200 a un Range (medido con curl), así que para /vitalia/video/ y los dos MP4 de /anuncio-monarch/ (5 dic) la puerta corre primero
    (`run_worker_first` en wrangler.jsonc) y corta ella el pedazo: 206 con Content-Range. */
 const RANGO = /^bytes=(\d*)-(\d*)$/;
 export async function video(pedido, env){
