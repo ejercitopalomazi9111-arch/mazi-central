@@ -45,11 +45,11 @@ def enter():     # la campanita del margen + el carro que regresa (trinquete)
     golpe_final=np.zeros(len(tt)); i=int(.56*SR); g=t(.15); golpe_final[i:i+len(g)]=np.sin(2*np.pi*110*g)*np.exp(-g*30)
     return st(lp1(lp1(trinquete*.7+golpe_final,2600),2600))
 guardar('teclas/enter.wav', enter(), db=-7)
-def borrar():    # retroceso: el carro se regresa un diente (golpe corto + trinquete al revés)
-    tt=t(.1); r=np.random.default_rng(3); n=len(tt)
-    a=np.sin(2*np.pi*np.cumsum(240*np.exp(-tt*10)+150)/SR)*np.exp(-tt*40)
-    b=bp(r.standard_normal(n),1200,6)*np.exp(-tt*120)*.6
-    return st(lp1(a+b,3500))
+def borrar():    # borrar un error: un «bwomp» grave que se hunde, con un rocecito de goma
+    tt=t(.14); r=np.random.default_rng(3); n=len(tt)
+    a=np.sin(2*np.pi*np.cumsum(190*np.exp(-tt*16)+62)/SR)*np.minimum(1,tt/.004)*np.exp(-tt*22)
+    goma=lp1(lp1(r.standard_normal(n),600),600)*np.sin(np.pi*np.minimum(1,tt/.08))*(tt<.08)*.5
+    return st(a+goma)
 guardar('teclas/borrar.wav', borrar(), db=-9)
 # ── WINDOWS: cortos, cada uno con su instrumento ─────────────────────
 def marimba(m,d=.5): tt=t(d); f=nota(m); s=(np.sin(2*np.pi*f*tt)+.12*np.sin(2*np.pi*f*3.9*tt)*np.exp(-tt*35))*np.exp(-tt*7); return st(s*np.minimum(1,tt/.002))
@@ -93,3 +93,10 @@ guardar('windows/desconectar.wav', corta(S_(mez((0,arp_digital([69,66,62]),.8),(
 guardar('windows/fallo-conexion.wav', corta(mez((0,zumbido(38),.9),(.2,zumbido(38),.9)),0.45), db=-7)
 shutil.copy('v2bak/bateria-baja.wav','windows/bateria-baja.wav'); print('windows/bateria-baja.wav (v2, igual)')
 guardar('windows/bateria-critica.wav', corta(mez(*[(i*.24,metales([38,45]),1) for i in range(3)],(0,sub(26,.9,.003,2),.6)),1.0), db=-4)
+
+# batería: baja y crítica, intercambiadas (Carlos)
+import shutil as _sh
+_sh.move('windows/bateria-baja.wav','windows/_b.wav'); _sh.move('windows/bateria-critica.wav','windows/bateria-baja.wav'); _sh.move('windows/_b.wav','windows/bateria-critica.wav')
+print('bateria baja <-> critica')
+# «hOI!» de Temmie al conectar el cargador (la voz de VS TILES)
+_sh.copy('/home/user/mazi-central/juegos/vs-tiles/sonidos/hoi.wav','teclas/hoi.wav'); _sh.copy('/home/user/mazi-central/juegos/vs-tiles/sonidos/hoi.wav','windows/hoi.wav')

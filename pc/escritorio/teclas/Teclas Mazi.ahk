@@ -5,6 +5,7 @@
 ;  pantalla completa, no se muestra nada.
 ;  No guarda ni manda nada de lo que escribes.
 ;  Ctrl + Alt + K  prende / apaga (para contrasenas, por ejemplo).
+;  Y al conectar el cargador, Temmie dice «hOI!».
 ; ─────────────────────────────────────────────────────────────────────────────
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -28,6 +29,10 @@ ih.KeyOpt("{All}", "N")
 ih.OnKeyDown := AlBajar
 ih.OnKeyUp := AlSubir
 ih.Start()
+
+; el cargador: cuando pasa de bateria a conectado, «hOI!»
+global corriente := EnCorriente()
+SetTimer(VigilarCargador, 1500)
 
 A_TrayMenu.Add()
 A_TrayMenu.Add("Sonido de teclas", AlternarSonido)
@@ -177,4 +182,19 @@ Animar() {
     }
     Colocar()
     WinSetTransparent(Round(alfa), g)
+}
+
+EnCorriente() {
+    est := Buffer(12, 0)                       ; SYSTEM_POWER_STATUS
+    if !DllCall("GetSystemPowerStatus", "Ptr", est)
+        return -1
+    return NumGet(est, 0, "UChar")             ; ACLineStatus: 0 bateria, 1 conectado
+}
+
+VigilarCargador() {
+    global corriente
+    ahora := EnCorriente()
+    if (ahora = 1 && corriente = 0)
+        DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\hoi.wav", "Ptr", 0, "UInt", 0x20003)
+    corriente := ahora
 }

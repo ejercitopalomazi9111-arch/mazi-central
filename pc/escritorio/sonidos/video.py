@@ -2,7 +2,8 @@ import wave, numpy as np, subprocess, os
 from PIL import Image, ImageDraw, ImageFont
 SR=44100
 def leer(f):
-    w=wave.open(f); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,2).astype(np.float32)/32767; return x
+    w=wave.open(f); ch=w.getnchannels(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,ch).astype(np.float32)/32767
+    return np.repeat(x,2,1) if ch==1 else x
 F=lambda st,s: ImageFont.truetype(subprocess.check_output(['fc-match','-f','%{file}',st]).decode(),s)
 fT,fS,fP=F('Inter Display:style=SemiBold',64),F('Inter:style=Medium',30),F('Inter:style=Medium',22)
 items=[]
@@ -20,7 +21,7 @@ for f,n in [('tecla1','Tecla 1'),('tecla2','Tecla 2'),('tecla3','Tecla 3'),('tec
     items.append(('Teclas Mazi',n,leer(f'teclas/{f}.wav')))
 W=[('inicio','Inicio de sesión'),('desbloquear','Desbloquear'),('cierre','Cierre de sesión'),('notificacion','Notificación'),('mensaje','Mensaje'),('correo','Correo'),('recordatorio','Recordatorio'),
    ('info','Información'),('pregunta','Pregunta'),('aviso','Aviso'),('error','Error'),('predeterminado','Sonido de fábrica'),('papelera','Vaciar papelera'),
-   ('conectar','Conectar USB'),('desconectar','Desconectar USB'),('fallo-conexion','Falló la conexión'),('bateria-baja','Batería baja'),('bateria-critica','Batería crítica')]
+   ('conectar','Conectar USB'),('desconectar','Desconectar USB'),('fallo-conexion','Falló la conexión'),('bateria-baja','Batería baja'),('bateria-critica','Batería crítica'),('hoi','Conectar el cargador')]
 for f,n in W: items.append(('Sonidos de Windows',n,leer(f'windows/{f}.wav')))
 os.makedirs('vid',exist_ok=True); pista=[]; lista=open('vid/lista.txt','w')
 for k,(grupo,nombre,x) in enumerate(items):
