@@ -109,6 +109,14 @@ con eso, se le dice en un renglón y decide él.
   captura, lo va a ver. Más vale que yo lo vea antes.
 - **Escribe rápido, con errores de dedo y de dictado** ("valla", "ahregate", "aremos"). Se
   entiende y ya. **Nunca le corrijo la ortografía.**
+- **Desde el 5 de diciembre tiene PC propia otra vez**: laptop con Windows 10, i5-7200U (2 núcleos),
+  Intel HD 620, 12 GB de RAM (4 + 8, dispareja), SSD de 960 GB y pantalla de 1366 × 768. Es gama de
+  entrada: para Claude Code, web, PDFs y Python va bien; video largo, VR y 3D van lentos. Los comandos
+  que se le den para su máquina van para **CMD o PowerShell de Windows** (winget para instalar), no bash.
+- **Lorena también escribe en esta misma sesión** (le dice «Secret» o «Secre»). Es la alumna de las
+  tareas de la UTEQ: se le habla de tú, sencillo y sin jerga, y se le entrega lo más corto que sirva
+  (*«hazlo muy sencillo para que lo pueda entender y no me tarde nada»*, *«ya estoy muy cansada»*).
+  Cuando escribe Carlos lo dice («soy carlos de nuevo»). Sus datos viven en `palomazi`, nunca aquí.
 
 ### Cómo piensa — lo que aprendí trabajando con él (1 de agosto)
 
@@ -259,6 +267,16 @@ teoría: cada renglón salió de un reclamo o de un «así sí». Antes de entre
 - **Líneas**: 1 de cada 3 con regla (rectas, pero con la presión de la pluma); las demás a pulso. Ondas con crestas desiguales, marcatextos de punta cuadrada en pasadas chuecas, rayitas de relleno siempre a pulso, círculos que se ovalan y no cierran parejo, puntos de plumón chuecos.
 - **Adornos**: la estrella de 5 picos de un solo trazo (la que más hace él), mitad de sello y mitad a mano.
 - **Impresión**: a tamaño real, en hoja carta pegada a la izquierda, ~600 ppp, con textura de tinta; o en gris clarito «para calcar».
+
+### Las tareas escolares (la UTEQ de Lorena, el Rembrandt de Carlos)
+
+| Qué | Cómo |
+|---|---|
+| **Que no parezca IA** | Carlos, 4 dic: *«hazlos más simples para que no parezca IA»*. Fondo liso, sin brillos, sin degradados, sin iconos de adorno, sin chispitas; frases de alumno, no de folleto. Capturas de código como VS Code normal, con la terminal en `C:\Users\…` |
+| **Portada** | UTEQ: institucional, blanca, logo arriba al centro (el grande vive en `palomazi/escuela/lorena/uteq.png`), datos abajo. Rembrandt: el escudo (`reportes/escudo-rembrandt.png`). Los datos de cada quien, en `palomazi`; si falta la materia o el docente, se deja fuera y se pregunta, no se inventa |
+| **Fotos de la libreta → PDF** | `palomazi/escuela/lorena/tarea.mjs <config>.json`: endereza, limpia (`"modo": "mixto"` = lápiz oscuro y marcatextos de color), portada, número de página arriba a la derecha y nombre `AVS.x.y.z_Nombre_Apellidos.pdf`. La hoja con el nombre AVS va primero y la conclusión al final. Se revisa cada hoja antes de mandar |
+| **Lo que se explica** | Paso a paso, en kΩ y mA si son circuitos, y comprobado con la computadora antes de darlo. Para copiar a mano: 3 o 4 renglones por punto |
+| **Resúmenes para entregar a mano** | Los más fáciles de explicar primero, cortos, y avisar si faltan para el mínimo que pidió el profe |
 
 ### La realidad aumentada y la VR (`vr/`, `are/`, `monarch/`)
 
@@ -764,8 +782,13 @@ dependemos.
    | el número de una pluma (0.7) es el grosor de su raya, y para una pluma más gruesa basta con engordar el trazo | una de bolita de 0.7 raya ~0.4 mm; y engordar sin agrandar la letra la tapa sola (los huecos de la «a» y la «e» se cierran) | Carlos: «te mamaste, eso estaba súper falso». Las plumas se miden CONTRA la pluma con la que se escribió la hoja del perfil (`plumaHoja`; Sandra: punto fino) con su raya real (`linea` en `tintero/motor.js`), comparado con sus fotos contra la cuadrícula de 5 mm; si el trazo taparía la letra, primero crece la letra y luego el trazo, y el renglón crece con ella |
    | «si cerraste la app leyendo, al volver te regresa sola» es un favor | también te regresa cuando vas a OTRA cosa: el lector se quedaba marcado «abierto» al irte a otra página de INKWELL, y abrir un género o «Ver todo» en Tiras te aventaba al cómic de antes | Carlos: «abres otra serie, otro género o quieres leer otra cosa y se abre el de antes». Sólo regresa si Tiras se abrió sin pedir nada, y `pagehide` (irte a otra página) lo marca cerrado; al mandar la app al fondo no hay `pagehide`, así que lo de cerrar la app sigue. **Ojo en las pruebas:** recargar SÍ dispara `pagehide`; «el teléfono mató la app» se imita abriendo otra pestaña con la de antes viva (`inkwell/pruebas-tiras.mjs`) |
    | la jornada máxima en México es de 48 horas (8 diarias, seis días) y las leyes se llaman «Ley General del Consumidor» y «Ley General del Trabajo» | el art. 59 de la LFT ya dice **40 horas** a la semana (reforma DOF 1-may-2026), gradual: 48 en 2026, 46 en 2027, 44, 42 y 40 en 2030; y son la Ley **Federal** de Protección al Consumidor y la Ley **Federal** del Trabajo. Y la LFPDPPP es **nueva** (DOF 20-mar-2025): datos sensibles en el art. 2 fr. VI y consentimiento en el 8 | se cazó al bajar el texto vigente de diputados.gob.mx para la tarea de Vitalia (3 dic); de memoria la presentación habría salido con 48 h. Las leyes se citan del PDF de `diputados.gob.mx/LeyesBiblio/pdf/<SIGLA>.pdf` con `pdftotext -layout`, nunca de memoria |
-   | un MP4 publicado en el sitio (archivos estáticos de Cloudflare) se reproduce en el iPhone | a un `Range: bytes=0-99` contestaba **200 con el archivo entero** y sin `Accept-Ranges`; Safari del iPhone pide el video por pedazos y con 200 puede no reproducirlo | los videos de Vitalia para los QR de la presentación (3 dic). Ahora `/vitalia/video/*` pasa primero por `puerta.js` (`run_worker_first` en `wrangler.jsonc`), que contesta 206 con `Content-Range`; se mide con `curl -r 0-1 -D - <url>` y `node pruebas-puerta-video.mjs`. Otro video nuevo: se agrega su ruta a `run_worker_first` |
+   | un MP4 publicado en el sitio (archivos estáticos de Cloudflare) se reproduce en el iPhone | a un `Range: bytes=0-99` contestaba **200 con el archivo entero** y sin `Accept-Ranges`; Safari del iPhone pide el video por pedazos y con 200 puede no reproducirlo | los videos de Vitalia para los QR de la presentación (3 dic). Ahora `/vitalia/video/*` pasa primero por `puerta.js` (`run_worker_first` en `wrangler.jsonc`), que contesta 206 con `Content-Range`; se mide con `curl -r 0-1 -D - <url>` y `node pruebas-puerta-video.mjs`. Otro video nuevo: se agrega su ruta a `run_worker_first` (5 dic: ya van los dos MP4 de `/anuncio-monarch/`) |
    | `import { chromium } from 'playwright'` funciona desde cualquier carpeta | sólo resuelve dentro del repo o desde `/opt/node-tools`: un script en el scratchpad da `ERR_MODULE_NOT_FOUND` | se usa `createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright')` |
+   | `detectarHoja` de `reportes/tarea/escaner.js` encuentra la hoja en cualquier foto de libreta | con espiral, mesa morada o un termo al lado agarra la espiral o el fondo y deforma la hoja | las tareas de Lorena (5 dic) salieron con la espiral pegada y texto cortado a la orilla. Las esquinas se ponen a mano (`q` en el config) y se mira cada hoja |
+   | el modo `escaneo` deja la tinta con su color | refuerza el lápiz pero **borra el marcatextos**; y el modo `color` con luz cálida lava la hoja entera | los recuadros amarillos y naranjas de Lorena desaparecían. `"modo": "mixto"` (escaneo + el color saturado del modo color) y, si ni así, `resaltar.py` lo regresa de la foto original por matiz |
+   | las fotos que manda alguien a media tarea llegan como archivo, igual que las del mensaje inicial | las de un mensaje que entra MIENTRAS corre el turno sólo se ven: no quedan en `images/` y no se pueden procesar | se le pide que las vuelva a mandar en un mensaje nuevo, sin culparlo |
+   | un PDF entregado en Moodle es sólo el PDF | puede traer **archivos adjuntos adentro** (el `.pkt` de Packet Tracer cuando Moodle sólo aceptaba PDF) | Lorena «no encontraba» 7 archivos de Packet Tracer y estaban dentro de sus PDF. Se sacan con `pypdf` (`PdfReader(f).attachments`); `pdfdetach` no está instalado |
+   | los links oficiales de Intel se comprueban con `curl` | Intel contesta **403** a cualquier consulta automática | se dan con el nombre para buscarlos y se avisa que no se pudieron abrir desde aquí |
 
    Cuando una de éstas aparezca otra vez, se agrega el renglón antes de cerrar el commit.
 
@@ -1257,7 +1280,7 @@ sin framework**, que es el argumento de que sabemos hacerlo a mano.
 
 ---
 
-## 8. Inventario de proyectos · al 2 de diciembre
+## 8. Inventario de proyectos · al 5 de diciembre
 
 **La central se llama Nido** (2 dic, Carlos: *«a todo proyecto que tengamos créale un logo y ponle un nombre específico,
 para que siempre sepamos de qué carajos estamos hablando»*). `index.html` **se arma solo**: cada proyecto vive en
@@ -1290,7 +1313,7 @@ Cada carpeta del repo es un proyecto. Lo que no está aquí es chico o de paso; 
 | `fadori/` + `servidor/` | Fadori, «Proyecto Sin Filas»: pedidos con turno para la cooperativa, pantalla de turnos, mostrador, fiados. Documento, clips y presentación final (1 dic) |
 | `sociedad/` | La Sociedad de Alumnos (Carlos es presidente): buzón, votaciones, eventos, chats, torneos |
 | `podcast/` | Radio Divergentes: estudio de podcast en video y audio |
-| `monarch/`, `anuncio-monarch/` | MONARCH: una mariposa, nueve materias (también dentro de Mazi VR) |
+| `monarch/`, `anuncio-monarch/` | MONARCH: una mariposa, nueve materias (también dentro de Mazi VR). App en `/monarch/`, los dos videos (español e inglés) en `/anuncio-monarch/` |
 | `reportes/`, `evaluaciones/`, `cursos/` | Avisos del grupo, tareas a PDF APA, evaluaciones, cursos de primeros auxilios |
 
 **Productos de la casa**
@@ -1352,7 +1375,7 @@ matrícula y lo de la escuela con nombres. Nada de eso se copia aquí.
 
 ---
 
-## 10. Prioridades · al 2 de diciembre
+## 10. Prioridades · al 5 de diciembre
 
 1. **CARYMO** (dicho en §0-bis): la pizarra que corrige, luego lo del plan del 13 de noviembre (`carymo/PLAN-13NOV-TARDE.md`).
 2. **La página nueva de Urban Pest**; del cliente falta su Excel, su licencia sanitaria y los datos del dominio.
@@ -1374,6 +1397,11 @@ El plan del sitio de julio (Bloque 1 en adelante) queda como historia en §6–�
   el centro de Urban Pest, District Roll, las barberías, la presentación y el documento final de Fadori, la letra
   de Carlos (Python, en `palomazi`) con iconos, gráficas, fórmulas y tinta de pluma, y **Tintero**, la app para
   hacer todo eso desde el teléfono (2 dic).
+- **4 y 5 de diciembre**: Tintero pasó a llamarse **Pluma** (logo nuevo) y escribe renglón por renglón y delgado;
+  la Pastorela rediseñada y publicada; las infografías de Python de Carlos (Rembrandt) en un solo PDF sencillo;
+  seis tareas de Fundamentos Matemáticos de Lorena de fotos a PDF con portada UTEQ (`palomazi/escuela/lorena/`),
+  los 7 `.pkt` de Packet Tracer sacados de sus PDF, circuitos de Ohm resueltos y los resúmenes de la expo; los videos
+  de MONARCH ya abren por pedazos en el iPhone (#480).
 - **🎉 Primera venta grande a un cliente de fuera (23 de octubre):** la página completa de
   Smiley's, **$6,000**. Paga $1,000 a la semana: a las 3 semanas lleva el 50 % y se publica; el resto, otras 3 semanas, fotos reales con el
   fotógrafo de Carlos, dominio gratis primero y de paga después. Detalle en `smileys/README.md`.
