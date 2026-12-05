@@ -108,9 +108,9 @@ Se apoya en lo que ya existe: **Mazi VR** (el visor con el teléfono, las manos 
   en la VR.
 - **Usarla**: pellizco o control para clic, el teléfono como ratón, teclado en el aire o el físico.
 - **Sirve para lo que esté viendo**: videos, navegador, Discord, juegos ligeros, la escuela.
-- **VRChat, dicho claro:** VRChat no corre decente en esta máquina (pide tarjeta de video dedicada), y SteamVR
-  tampoco. Lo que sí se puede es **ver VRChat en modo escritorio dentro del Mirador** como cualquier otra ventana. VR de
-  PC de verdad (ALVR o similar) queda para cuando haya una PC con tarjeta; el Mirador ya estará hecho y se reusa.
+- **VRChat** (Carlos, 5 dic: «no te preocupes por lo de la tarjeta, eso va a funcionar de un modo u otro; desarrolla todo
+  para esta computadora»): el Mirador se hace para esta laptop y VRChat entra como una ventana más; cómo corre VRChat
+  lo resuelve él.
 
 ## El orden general
 
@@ -127,9 +127,12 @@ Cada fase termina con algo que él usa ese mismo día y con su número medido (R
 
 1. **El teléfono viejo**: marca y si es Android o iPhone (para el Mando).
 2. **El visor**: cuál tiene para el teléfono, y qué control (para el Mirador).
-3. **VRChat**: qué fue lo que platicamos; aquí no quedó apuntado y no quiero inventarlo.
-4. **Sus programas de diario**, para los botones y las órdenes de voz.
-5. **El micrófono** que va a usar con Orbe.
+3. **Sus programas de diario**, para los botones y las órdenes de voz.
+4. **El micrófono** que va a usar con Orbe.
+
+## Ya hecho: el escritorio (5 dic)
+
+Fondo (logo + Temmie), pantalla de bloqueo, los 17 cursores y los iconos de carpetas: `pc/escritorio/`.
 
 ## Cómo se trabaja en su PC
 
