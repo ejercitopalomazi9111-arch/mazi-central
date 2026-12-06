@@ -57,6 +57,24 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
 .pin{display:flex;gap:8px;margin-top:8px}.pin input{flex:1;height:44px;border-radius:12px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:20px system-ui;letter-spacing:8px;text-align:center}
 .pin button{height:44px;border-radius:12px;border:0;padding:0 16px;font:700 14px system-ui;color:#fff;background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 3px 0 #8f3a08;cursor:pointer}
 .aviso{color:var(--suave);font-size:12px;margin-top:6px;min-height:16px}
+/* el indicador de volumen: vidrio encima del centro de la barra, 1.6 s */
+.vol{position:absolute;top:6px;left:50%;width:300px;height:36px;margin-left:-150px;border-radius:18px;background:rgba(36,27,21,.94);box-shadow:inset 0 1px 0 var(--luz),inset 0 0 0 1px var(--linea);
+ display:flex;align-items:center;gap:10px;padding:0 14px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.2,1.3,.4,1)}
+.vol.si{opacity:1;transform:none}
+.vol svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vol .pista{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.vol .pista i{display:block;height:100%;background:linear-gradient(90deg,var(--acento),var(--acento2));transform-origin:left;transition:transform .12s}
+.vol b{width:58px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.vol.mudo .pista i{background:#6b625a}.vol .x{display:none}.vol.mudo .x{display:inline}.vol.mudo .ondas{display:none}
+/* hay versión nueva: puntito en el logo */
+.logo{position:relative}.logo.nueva::after{content:"";position:absolute;top:5px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 2px rgba(30,23,18,.9)}
+.version{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:var(--suave);font-size:12px}
+.version button{height:30px;border-radius:10px;border:0;padding:0 12px;background:rgba(255,240,225,.08);color:var(--tinta);font:600 12px "Segoe UI",system-ui;cursor:pointer}
+.version button:hover{background:rgba(255,240,225,.14)}
+.brillo{display:none;align-items:center;gap:10px;margin-top:10px;border-radius:14px;background:rgba(0,0,0,.2);padding:6px 12px;height:44px}.brillo.si{display:flex}
+.brillo svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.brillo input{flex:1;height:32px;accent-color:var(--acento);cursor:pointer}.brillo b{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.tile.nueva{background:rgba(92,201,138,.22)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="marco"></div>
@@ -77,6 +95,7 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
  <div class="dato" id="datoBat"><b id="bat">--</b><small>BAT</small></div>
  <span class="vr" id="vr">VR</span>
  <div class="hora"><b id="hora">--:--</b><small id="fecha"></small></div>
+ <div class="vol" id="vol" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="ondas" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="x" d="m16 9 6 6M22 9l-6 6"/></svg><div class="pista"><i id="volI"></i></div><b id="volN">--</b></div>
 </div>
 
 <section class="panel" id="pBuscar">
@@ -97,6 +116,7 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
   <div class="med"><small>Memoria</small><b id="mRam">--</b><div class="barrita"><i id="bRam"></i></div></div>
   <div class="med"><small>Batería</small><b id="mBat">--</b><div class="barrita"><i id="bBat"></i></div></div>
  </div>
+ <div class="brillo" id="brillo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input id="brilloR" type="range" min="0" max="100" step="5" aria-label="Brillo"><b id="brilloN">--</b></div>
  <div class="titulo">Rápido</div>
  <div class="tiles" id="tiles"></div>
  <div id="pinCaja" style="display:none">
@@ -104,6 +124,7 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
   <div class="pin"><input id="pin" inputmode="numeric" maxlength="4" type="password"><button id="pinOk">Listo</button></div>
  </div>
  <div class="aviso" id="aviso"></div>
+ <div class="version"><span id="version">MAZI HUB</span><button id="bVersion">Buscar versión</button></div>
 </section>
 
 <script src="apps-mazi.js"></script>
@@ -237,11 +258,11 @@ function abrir(id, quedarse = false){
   if(abierto) $(abierto).classList.remove('si', 'ver');
   abierto = id; document.body.classList.add('abierta');
   const p = $(id); p.classList.add('si');
-  invoke('tamano', { alto: Math.min(ALTO + p.scrollHeight + 4, 520) });
+  invoke('tamano', { alto: Math.min(ALTO + p.scrollHeight + 4, 600) });
   requestAnimationFrame(() => p.classList.add('ver'));
   if(id === '#pMatzi'){ if(!quedarse) $('#resp').textContent = ''; setTimeout(() => $('#q').focus(), 30); }
   if(id === '#pBuscar'){ $('#b').value = ''; buscar(); setTimeout(() => $('#b').focus(), 30); }
-  if(id === '#pCentro') pintarTiles();
+  if(id === '#pCentro'){ pintarTiles(); leerBrillo(); }
 }
 function cerrar(ya = false){
   if(!abierto || ocupado) return; const p = $(abierto); p.classList.remove('ver');
@@ -249,7 +270,7 @@ function cerrar(ya = false){
   setTimeout(() => { p.classList.remove('si'); document.body.classList.remove('abierta'); invoke('tamano', { alto: ALTO }); }, 140);
   abierto = null;
 }
-const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 520) }); };
+const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 600) }); };
 const invitado = () => document.body.classList.contains('invitado');
 addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrar(); });
 addEventListener('blur', () => { if(abierto && !alPin && !ocupado && !$('#resp').textContent) cerrar(); });   /* clic en otra ventana: el panel se va solo (menos si Matzi está contestando) */
@@ -261,6 +282,8 @@ const ICO = {
   pan: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>', cand: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   inv: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', vr: '<path d="M3 8h18v8h-6l-2-3h-2l-2 3H3z"/>', act: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   pin: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
+  arr: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M16 12h6M19 9v6"/>',
+  des: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   sal: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
 };
 const TILES = [
@@ -270,20 +293,61 @@ const TILES = [
   { n: 'Pantalla', i: 'pan', f: () => invoke('abrir', { objetivo: 'ms-settings:display' }) },
   { n: 'Avisos', i: 'notif', f: () => invoke('abrir', { objetivo: 'ms-settings:notifications' }) },
   { n: 'Puente VR', i: 'vr', dueno: true, f: () => invoke('abrir', { objetivo: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html' }) },
-  { n: 'Actualizar', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
+  { n: 'Windows Update', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
+  { n: 'Al iniciar', i: 'arr', dueno: true, queda: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); aviso(inicioSi ? 'MAZI HUB arranca solo con Windows' : 'Ya no arranca solo'); }catch(e){ aviso(String(e)); } pintarTiles(true); } },
+  { n: 'Volumen MAZI', i: 'vol', queda: true, on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); aviso(si ? 'Volumen con el indicador de MAZI' : 'Volumen con el de Windows'); pintarTiles(true); } },
+  { n: 'Nueva versión', i: 'des', dueno: true, queda: true, nueva: true, f: () => instalarNueva() },
   { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
   { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
   { n: 'Fijar', i: 'pin', fijar: true, f: () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); pintarTiles(); } },
   { n: 'Salir', i: 'sal', dueno: true, f: () => invoke('salir') },
 ];
 const tileEls = [];
-function pintarTiles(){
+function pintarTiles(quedar = false){
   const caja = $('#tiles');
   if(!tileEls.length) TILES.forEach((t) => { const b = document.createElement('button'); b.className = 'tile';
-    b.innerHTML = `<svg viewBox="0 0 24 24">${ICO[t.i]}</svg><span>${t.n}</span>`; b.onclick = () => { t.f(); if(!t.modo && !t.fijar) cerrar(); }; tileEls.push([t, b]); caja.append(b); });
-  for(const [t, b] of tileEls){ b.style.display = t.dueno && invitado() ? 'none' : ''; if(t.modo) b.classList.toggle('on', invitado()); if(t.fijar) b.classList.toggle('on', !!leer('fija', false)); }
-  $('#pinCaja').style.display = 'none'; aviso('');
+    b.innerHTML = `<svg viewBox="0 0 24 24">${ICO[t.i]}</svg><span>${t.n}</span>`; b.onclick = () => { t.f(); if(!t.modo && !t.fijar && !t.queda) cerrar(); }; tileEls.push([t, b]); caja.append(b); });
+  for(const [t, b] of tileEls){
+    b.style.display = (t.dueno && invitado()) || (t.nueva && !nueva) ? 'none' : '';
+    if(t.modo) b.classList.toggle('on', invitado()); if(t.fijar) b.classList.toggle('on', !!leer('fija', false)); if(t.on) b.classList.toggle('on', !!t.on());
+    if(t.nueva){ b.classList.toggle('nueva', !!nueva); const s = b.querySelector('span'); const txt = nueva ? 'MAZI ' + nueva.version : t.n; if(s.textContent !== txt) s.textContent = txt; }
+  }
+  if(!quedar){ $('#pinCaja').style.display = 'none'; aviso(''); }
 }
+
+/* ── arrancar con Windows, el volumen de MAZI y las versiones nuevas ── */
+let inicioSi = false, nueva = null, bajando = false;
+invoke('inicio_estado').then((s) => { inicioSi = !!s; });
+invoke('osd', { mazi: leer('osdMazi', true) });
+invoke('version').then((v) => { if(v) $('#version').textContent = 'MAZI HUB ' + v; });
+let volReloj = 0;
+escuchar('volumen', (e) => {
+  const v = e.payload ?? e; const el = $('#vol');
+  el.classList.toggle('mudo', !!v.mudo);
+  $('#volI').style.transform = `scaleX(${v.mudo ? 0 : v.nivel / 100})`;
+  poner('#volN', v.mudo ? 'Silencio' : v.nivel + ' %');
+  el.classList.add('si'); clearTimeout(volReloj); volReloj = setTimeout(() => el.classList.remove('si'), 1500);
+});
+function hayNueva(n){ nueva = n || null; $('#bCentro').classList.toggle('nueva', !!nueva); if(abierto === '#pCentro'){ pintarTiles(true); if(nueva) aviso(`Hay versión nueva: MAZI ${nueva.version}`); reajustar(); } }
+escuchar('actualizacion', (e) => hayNueva(e.payload ?? e));
+$('#bVersion').onclick = async () => {
+  const b = $('#bVersion'); b.disabled = true; aviso('Buscando…');
+  try{ const n = await invoke('buscar_actualizacion'); hayNueva(n); aviso(n ? `Hay versión nueva: MAZI ${n.version}` : 'Ya tienes la última'); }
+  catch(e){ aviso('No pude revisar: ' + String(e?.message || e)); }
+  b.disabled = false;
+};
+async function instalarNueva(){
+  if(!nueva || bajando) return;
+  bajando = true; aviso(`Bajando MAZI ${nueva.version}… al terminar se abre el instalador y la barra se cierra`);
+  try{ await invoke('actualizar_ya', { url: nueva.url }); }
+  catch(e){ aviso('No se pudo bajar: ' + String(e?.message || e)); }
+  bajando = false;
+}
+
+/* el brillo: se lee al abrir el centro; si la pantalla no deja (monitor de escritorio), no sale */
+async function leerBrillo(){ try{ const n = await invoke('brillo_leer'); if(n == null) return; $('#brillo').classList.add('si'); $('#brilloR').value = n; poner('#brilloN', n + ' %'); reajustar(); }catch{ $('#brillo').classList.remove('si'); } }
+$('#brilloR').addEventListener('input', () => poner('#brilloN', $('#brilloR').value + ' %'));
+$('#brilloR').addEventListener('change', () => invoke('brillo_poner', { nivel: +$('#brilloR').value }).catch((e) => aviso(String(e))));
 
 /* ── modo invitado: esconde favoritos y lo del dueño; para regresar se pide el PIN ── */
 function modoInvitado(){

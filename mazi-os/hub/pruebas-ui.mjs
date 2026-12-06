@@ -18,6 +18,9 @@ await ctx.addInitScript(() => {
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
     revisar_pantalla: async (a) => { window.__llamadas.push(['revisar_pantalla', a]); await new Promise((r) => setTimeout(r, 300));
       if(a.llave === 'mala') throw 'La llave de La Sala no es correcta.'; return 'Veo **Brave** con un error 404:\n1. Revisa la dirección.'; },
+    version: () => '0.4.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
+    buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
     revisar_equipo: async (a) => { window.__llamadas.push(['revisar_equipo', a]); return 'Tu equipo va bien. Brave usa 1.8 GB.'; },
   };
   document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.background = 'linear-gradient(135deg,#3b6a8f,#c86b3c 60%,#2d1d14)'; });
@@ -121,6 +124,40 @@ await p.waitForTimeout(4300);
 t(!(await llam()).some(([n]) => n === 'estado'), 'escondida no pide el estado del equipo');
 await p.evaluate(() => window.__oyentes.vista({ payload: true })); await p.waitForTimeout(100);
 t((await llam()).some(([n]) => n === 'estado'), 'al aparecer lo vuelve a pedir');
+/* 0.4: el volumen, arrancar con Windows, el brillo y las versiones nuevas */
+t((await llam()).some(([n, a]) => n === 'osd' && a.mazi === true), 'al arrancar pide el indicador de volumen de MAZI');
+await p.evaluate(() => window.__oyentes.volumen({ payload: { nivel: 37, mudo: false } })); await p.waitForTimeout(250);
+t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '1') && (await p.textContent('#volN')) === '37 %', 'al cambiar el volumen sale el indicador con el número');
+const volBox = await p.$eval('#vol', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= 760 && r.bottom <= 48; });
+t(volBox, 'el indicador cabe dentro de la barra');
+await p.screenshot({ path: '/tmp/hub-volumen.png', clip: { x: 0, y: 0, width: 760, height: 60 } });
+await p.evaluate(() => window.__oyentes.volumen({ payload: { nivel: 37, mudo: true } }));
+t((await p.textContent('#volN')) === 'Silencio', 'silencio');
+await p.waitForTimeout(1800);
+t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '0'), 'y se va solo');
+await p.click('#bCentro'); await p.waitForTimeout(300);
+t((await p.textContent('#version')) === 'MAZI HUB 0.4.0', 'el centro dice la versión');
+t(await p.isVisible('#brillo') && (await p.textContent('#brilloN')) === '60 %', 'barrita de brillo con el brillo de la laptop');
+await p.$eval('#brilloR', (e) => { e.value = 80; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
+t((await llam()).some(([n, a]) => n === 'brillo_poner' && a.nivel === 80), 'mover la barrita cambia el brillo');
+t(await p.isHidden('.tile:has-text("Nueva versión")'), 'sin versión nueva no sale su botón');
+await p.click('.tile:has-text("Al iniciar")'); await p.waitForTimeout(100);
+t((await llam()).some(([n, a]) => n === 'inicio_poner' && a.si === true) && await p.$eval('.tile:has-text("Al iniciar")', (e) => e.classList.contains('on')), '«Al iniciar» la pone a arrancar con Windows');
+t(await p.isVisible('#pCentro'), 'y el centro se queda abierto');
+await p.click('.tile:has-text("Volumen MAZI")'); await p.waitForTimeout(80);
+t((await llam()).filter(([n]) => n === 'osd').pop()[1].mazi === false, '«Volumen MAZI» regresa el de Windows');
+await p.click('.tile:has-text("Volumen MAZI")');
+await p.click('#bVersion'); await p.waitForTimeout(150);
+t((await p.textContent('#aviso')) === 'Ya tienes la última', 'buscar versión: ya tienes la última');
+await p.evaluate(() => window.__oyentes.actualizacion({ payload: { version: '0.5.0', url: 'https://github.com/ejercitopalomazi9111-arch/mazi-central/releases/download/hub-v0.5.0/x.exe', notas: '' } }));
+await p.waitForTimeout(100);
+t(await p.$eval('#bCentro', (e) => e.classList.contains('nueva')), 'versión nueva: puntito en el logo');
+t(await p.isVisible('.tile:has-text("MAZI 0.5.0")'), 'y un botón para instalarla');
+await p.screenshot({ path: '/tmp/hub-centro4.png' });
+await p.click('.tile:has-text("MAZI 0.5.0")'); await p.waitForTimeout(100);
+t((await llam()).some(([n, a]) => n === 'actualizar_ya' && a.url.endsWith('x.exe')), 'tocarlo baja e instala la nueva');
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+
 /* el Puente avisa en la barra */
 await p.evaluate(() => window.__oyentes.puente({ payload: 1 })); t(await p.isVisible('#vr'), 'la barra enseña VR cuando el Puente está conectado');
 await p.evaluate(() => window.__oyentes.puente({ payload: 0 })); t(await p.isHidden('#vr'), 'y lo quita al irse');

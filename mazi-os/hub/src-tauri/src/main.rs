@@ -1,7 +1,11 @@
 //! MAZI HUB: la barra de vidrio arriba al centro, el lanzador (Alt+Espacio), el centro de control
 //! y el ayudante del Puente VR. Ctrl+Alt+Shift+M la cierra al instante (interruptor de emergencia).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod actualizar;
 mod apps;
+mod brillo;
+mod inicio;
+mod sonido;
 mod iconos;
 mod matzi;
 mod ayudante;
@@ -13,7 +17,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 const ANCHO: f64 = 760.0;
@@ -104,6 +108,39 @@ Dime en máximo 6 puntos cortos qué está bien, qué consume de más y qué me 
     }).await.map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn version() -> String { env!("CARGO_PKG_VERSION").to_string() }
+
+/// El brillo de la laptop (lento: abre PowerShell por WMI, por eso en otro hilo)
+#[tauri::command]
+async fn brillo_leer() -> Result<u8, String> { tauri::async_runtime::spawn_blocking(brillo::leer).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn brillo_poner(nivel: u8) -> Result<(), String> { tauri::async_runtime::spawn_blocking(move || brillo::poner(nivel)).await.map_err(|e| e.to_string())? }
+
+/// «Al iniciar Windows»
+#[tauri::command]
+fn inicio_estado() -> bool { inicio::esta() }
+#[tauri::command]
+fn inicio_poner(si: bool) -> Result<bool, String> { inicio::poner(si)?; Ok(inicio::esta()) }
+
+/// El indicador de volumen: el de MAZI (y el de Windows escondido) o el de Windows
+#[tauri::command]
+fn osd(mazi: bool) { sonido::OSD_MAZI.store(mazi, Ordering::SeqCst); }   /* el vigilante del volumen esconde o regresa el de Windows */
+
+/// ¿Hay versión nueva? (también la busca sola al arrancar y cada 6 horas)
+#[tauri::command]
+async fn buscar_actualizacion() -> Result<Option<actualizar::Nueva>, String> {
+    tauri::async_runtime::spawn_blocking(actualizar::buscar).await.map_err(|e| e.to_string())?
+}
+/// Baja el instalador nuevo, lo abre y se cierra para que pueda reemplazarla.
+#[tauri::command]
+async fn actualizar_ya(app: AppHandle, url: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || actualizar::bajar_y_abrir(&url)).await.map_err(|e| e.to_string())??;
+    std::thread::sleep(std::time::Duration::from_millis(800));
+    app.exit(0);
+    Ok(())
+}
+
 /// «Fijar»: siempre a la vista (de fábrica se esconde sola).
 #[tauri::command]
 fn fijar(si: bool) { vista::VISTA.fija.store(si, Ordering::SeqCst); if si { vista::mostrar(true); } }
@@ -129,7 +166,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
+        .invoke_handler(tauri::generate_handler![brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -165,8 +202,25 @@ fn main() {
                 vista::iniciar(move |vis| { let _ = hv.emit("vista", vis); }); });
             let h = app.handle().clone();
             ayudante::iniciar(Arc::new(AtomicUsize::new(0)), move |n| { let _ = h.emit("puente", n); });
+            /* el volumen: al cambiar, la barra sale un momento con su indicador */
+            let hs = app.handle().clone();
+            sonido::vigilar(move |v| {
+                if !sonido::OSD_MAZI.load(Ordering::SeqCst) || vista::COMPLETA.load(Ordering::SeqCst) { return; }
+                vista::destello(1600); let _ = hs.emit("volumen", v);
+            });
+            /* versiones nuevas: a los 15 s de arrancar y cada 6 horas */
+            let ha = app.handle().clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(15));
+                if let Ok(Some(n)) = actualizar::buscar() { let _ = ha.emit("actualizacion", n); }
+                std::thread::sleep(std::time::Duration::from_secs(6 * 3600));
+            });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("MAZI HUB no pudo arrancar");
+        .build(tauri::generate_context!())
+        .expect("MAZI HUB no pudo arrancar")
+        .run(|_app, ev| {
+            /* al salir (también con Ctrl+Alt+Shift+M) se regresa el indicador de volumen de Windows */
+            if let RunEvent::Exit = ev { sonido::osd_windows(false); }
+        });
 }

@@ -1,6 +1,6 @@
 [package]
 name = "mazi-hub"
-version = "0.1.0"
+version = "0.4.0"
 edition = "2021"
 description = "MAZI HUB: la barra de Grupo Mazi y el ayudante del Puente VR"
 
@@ -16,7 +16,7 @@ sysinfo = { version = "0.33", default-features = false, features = ["system", "d
 xcap = "0.9"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 base64 = "0.22"
-ureq = { version = "2", features = ["json", "native-tls"] }
+ureq = { version = "2", default-features = false, features = ["json", "native-tls"] }
 native-tls = "0.2"
 rosc = "0.11"
 tungstenite = "0.26"
@@ -32,6 +32,16 @@ windows-sys = { version = "0.59", features = [
   "Win32_UI_Shell",
   "Win32_System_Com",
   "Win32_Storage_FileSystem",
+  "Win32_System_Registry",
+] }
+
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
 ] }
 
 [profile.release]

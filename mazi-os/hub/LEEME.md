@@ -20,6 +20,15 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.4
+
+- **Al iniciar** (en el centro): arranca sola con Windows (HKCU\…\Run, sólo tu usuario; se quita igual).
+- **Volumen MAZI**: al subir o bajar el volumen sale el indicador de vidrio de la barra y se esconde el cuadro negro de
+  Windows. Con un juego o video en pantalla completa regresa el de Windows. Se apaga en el centro.
+- **Brillo**: barrita en el centro (WMI; en un monitor de escritorio no sale).
+- **Se actualiza sola**: cada versión que entra a `main` se publica en Releases como `hub-vX.Y.Z`; la barra revisa al
+  arrancar y cada 6 horas, pone un punto verde en el logo y el botón «MAZI X.Y.Z» del centro la instala.
+
 ## Cómo se instala
 
 1. Bajar `MAZI HUB_0.1.0_x64-setup.exe` (lo arma GitHub en el flujo «MAZI HUB»).

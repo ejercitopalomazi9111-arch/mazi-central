@@ -15,6 +15,7 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
+    permissions: { contents: write }   # para publicar la versión en Releases (de ahí se actualiza sola la barra)
     defaults: { run: { working-directory: mazi-os/hub } }
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +40,19 @@ jobs:
           path: |
             mazi-os/hub/src-tauri/target/release/bundle/nsis/*.exe
             mazi-os/hub/src-tauri/target/release/mazi-hub.exe
+      - name: Publica la versión (sólo main) para que la barra se actualice sola
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $tag = "hub-v$v"
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $dest = "MAZI-HUB-$v-instalar.exe"
+          Copy-Item $exe.FullName $dest
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $dest --clobber }
+          else { gh release create $tag $dest --title "MAZI HUB $v" --notes "Instalador de MAZI HUB $v. La barra lo encuentra sola." --target $env:GITHUB_SHA }
+          if ($LASTEXITCODE -ne 0) { throw "no se pudo publicar $tag" }
