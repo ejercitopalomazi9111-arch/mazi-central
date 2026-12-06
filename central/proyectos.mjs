@@ -30,6 +30,11 @@ export const SECCIONES = [
 
 /* Lo que no estaba en la central de antes: lleva su propio resumen y detalle. */
 export const NUEVOS = {
+  'puente/': {
+    desde: '2026-12-06',
+    resumen: 'VRChat de la computadora en el iPhone como visor: giras la cabeza y mueves las manos.',
+    detalle: 'La PC comparte la ventana de VRChat y el iPhone la enseña en las dos mitades con corrección de lente. El giroscopio mueve la mirada, mantener el dedo camina, doble toque salta y la cámara de atrás lee tus manos (los 8 gestos de VRChat). Necesita <b>MAZI HUB</b> abierto en la PC, que pasa todo a VRChat por OSC. <a href="puente/telefono.html">Abrir en el teléfono</a>.',
+  },
   'tintero/': {
     desde: '2026-12-02',
     resumen: 'Tus apuntes con tu letra, en el teléfono. Sale en PDF para imprimir o calcar.',
@@ -49,6 +54,7 @@ export const NUEVOS = {
 
 export const P = {
   /* ── lo último ── */
+  'puente/':                  { n: 'Puente', q: 'VRChat en el iPhone', s: 'nuevo', img: 'puente/icono.svg' },
   'tintero/':                 { n: 'Pluma', q: 'Apuntes con tu letra', s: 'nuevo', img: 'tintero/marca/pluma.svg', dest: 1 },
   'vitalia2/':                { n: 'Vitalia 360', q: 'App de salud', s: 'nuevo', img: 'vitalia2/icono-192.png' },
   'caligrafia/':              { n: 'Molde', q: 'Taller de letra', s: 'nuevo', ico: 'feather', h: 28 },
