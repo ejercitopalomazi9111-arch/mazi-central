@@ -114,7 +114,8 @@ async function medir(){
   if(e.bateria < 0){ $('#datoBat').style.display = 'none'; poner('#mBat', 'Sin batería'); $('#bBat').style.transform = 'scaleX(0)'; }
   else { poner('#bat', e.bateria + '%'); poner('#mBat', e.bateria + ' %' + (e.cargando ? ' · cargando' : '')); $('#bBat').style.transform = `scaleX(${e.bateria / 100})`; }
 }
-medir(); setInterval(medir, 2000);
+let aLaVista = true;
+medir(); setInterval(() => { if(aLaVista && !document.hidden) medir(); }, 2000);  /* escondida no gasta nada */
 
 /* ── las apps, los favoritos y las acciones ── */
 let APPS = [];
@@ -213,7 +214,7 @@ $('#q').addEventListener('keydown', (e) => {
 });
 function marcarSel(){ [...$('#lista').children].forEach((c, i) => c.classList.toggle('sel', i === sel)); }
 addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrar(); });
-addEventListener('blur', () => { if(abierto === '#pLanzar') cerrar(); });
+addEventListener('blur', () => { if(abierto && !alPin) cerrar(); });   /* clic en otra ventana: el panel se va solo */
 
 /* ── el centro de control ── */
 const ICO = {
@@ -221,6 +222,7 @@ const ICO = {
   bt: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>', son: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   pan: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>', cand: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   inv: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', vr: '<path d="M3 8h18v8h-6l-2-3h-2l-2 3H3z"/>', act: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  pin: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
   sal: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
 };
 const TILES = [
@@ -233,14 +235,15 @@ const TILES = [
   { n: 'Actualizar', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
   { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
   { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
+  { n: 'Fijar', i: 'pin', fijar: true, f: () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); pintarTiles(); } },
   { n: 'Salir', i: 'sal', dueno: true, f: () => invoke('salir') },
 ];
 const tileEls = [];
 function pintarTiles(){
   const caja = $('#tiles');
   if(!tileEls.length) TILES.forEach((t) => { const b = document.createElement('button'); b.className = 'tile';
-    b.innerHTML = `<svg viewBox="0 0 24 24">${ICO[t.i]}</svg><span>${t.n}</span>`; b.onclick = () => { t.f(); if(!t.modo) cerrar(); }; tileEls.push([t, b]); caja.append(b); });
-  for(const [t, b] of tileEls){ b.style.display = t.dueno && invitado() ? 'none' : ''; if(t.modo) b.classList.toggle('on', invitado()); }
+    b.innerHTML = `<svg viewBox="0 0 24 24">${ICO[t.i]}</svg><span>${t.n}</span>`; b.onclick = () => { t.f(); if(!t.modo && !t.fijar) cerrar(); }; tileEls.push([t, b]); caja.append(b); });
+  for(const [t, b] of tileEls){ b.style.display = t.dueno && invitado() ? 'none' : ''; if(t.modo) b.classList.toggle('on', invitado()); if(t.fijar) b.classList.toggle('on', !!leer('fija', false)); }
   $('#pinCaja').style.display = 'none'; aviso('');
 }
 
@@ -264,7 +267,9 @@ const aviso = (t) => { $('#aviso').textContent = t; };
 $('#bBuscar').onclick = () => abrir('#pLanzar');
 $('#bCentro').onclick = () => abrir('#pCentro');
 document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => invoke('multimedia', { que: b.dataset.m }));
-escuchar('lanzador', () => abrir('#pLanzar'));
+escuchar('lanzador', () => { if(abierto !== '#pLanzar') abrir('#pLanzar'); else $('#q').focus(); });
+escuchar('vista', (e) => { aLaVista = !!(e.payload ?? e); if(aLaVista) medir(); else cerrar(); });
+if(leer('fija', false)) invoke('fijar', { si: true });
 escuchar('puente', (e) => { const n = e.payload ?? e; document.body.classList.toggle('puente', n > 0); $('#vr').title = n > 0 ? 'Puente VR conectado' : ''; });
 if(leer('invitado', false)) document.body.classList.add('invitado');
 cargarApps();

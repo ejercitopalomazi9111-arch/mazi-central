@@ -19,6 +19,7 @@
         "resizable": false,
         "shadow": false,
         "visible": false,
+        "focus": false,
         "windowEffects": { "effects": ["acrylic"], "color": [24, 18, 14, 140] }
       }
     ],

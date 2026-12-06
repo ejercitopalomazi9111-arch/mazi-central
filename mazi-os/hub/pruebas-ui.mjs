@@ -14,7 +14,7 @@ await ctx.addInitScript(() => {
     estado: () => ({ cpu: 23.4, ram: 61.2, ram_usada_gb: 7.3, ram_total_gb: 11.9, bateria: 78, cargando: true }),
     lista_apps: () => ['Microsoft Edge', 'Explorador de archivos', 'Spotify', 'Visual Studio Code', 'Steam', 'VRChat', 'Calculadora', 'Bloc de notas', 'Paint', 'OBS Studio']
       .map((n) => ({ nombre: n, ruta: `C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\${n}.lnk` })),
-    abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'),
+    abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
   };
   /* un fondo de escritorio detrás, para ver el vidrio en las capturas (en Windows lo pone Acrylic) */
   document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.background = 'linear-gradient(135deg,#3b6a8f,#c86b3c 60%,#2d1d14)'; });
@@ -81,6 +81,19 @@ t(!(await p.evaluate(() => document.body.classList.contains('invitado'))), 'PIN 
 /* el Puente avisa en la barra */
 await p.evaluate(() => window.__oyentes.puente({ payload: 1 })); t(await p.isVisible('#vr'), 'la barra enseña VR cuando el Puente está conectado');
 await p.evaluate(() => window.__oyentes.puente({ payload: 0 })); t(await p.isHidden('#vr'), 'y lo quita al irse');
+/* que no estorbe: Fijar, clic en otra ventana y escondida sin gastar */
+await p.click('.tile:has-text("Fijar")'); await p.waitForTimeout(80);
+t((await llam()).some(([n, a]) => n === 'fijar' && a.si === true) && await p.evaluate(() => [...document.querySelectorAll('.tile')].find((b) => b.textContent === 'Fijar').classList.contains('on')), 'Fijar la deja siempre a la vista');
+await p.click('.tile:has-text("Fijar")'); t((await llam()).some(([n, a]) => n === 'fijar' && a.si === false), 'y se quita');
+await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(250);
+t(!(await p.evaluate(() => document.body.classList.contains('abierta'))), 'clic en otra ventana: el panel se cierra solo');
+const antes = (await llam()).filter(([n]) => n === 'estado').length;
+await p.evaluate(() => { window.__falso.estado = () => { window.__llamadas.push(['estado']); return null; }; window.__oyentes.vista({ payload: false }); });
+await p.waitForTimeout(4300);
+t(!(await llam()).some(([n]) => n === 'estado'), 'escondida no pide el estado del equipo');
+await p.evaluate(() => window.__oyentes.vista({ payload: true })); await p.waitForTimeout(100);
+t((await llam()).some(([n]) => n === 'estado'), 'al aparecer lo vuelve a pedir');
+await p.click('#bCentro'); await p.waitForTimeout(250);
 await p.click('.tile:has-text("Salir")'); t((await llam()).some(([n]) => n === 'salir'), 'Salir cierra MAZI HUB');
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
 await b.close();

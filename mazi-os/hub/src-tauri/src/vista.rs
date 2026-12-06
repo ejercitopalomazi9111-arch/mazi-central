@@ -1,0 +1,129 @@
+//! QUE LA BARRA NO ESTORBE (Carlos, 6 dic: «asegúrate de que no estorbe ni dificulte mi trabajo»).
+//!   · Escondida de fábrica: aparece sólo si el mouse se queda en el borde de arriba, frente a la barra (un cuarto de
+//!     segundo, para que pasar rumbo a una pestaña no la saque), o con Alt+Espacio.
+//!   · Se vuelve a esconder cuando el mouse se va (menos de un segundo), salvo si hay un panel abierto o está «fija».
+//!   · Con un juego, un video o una presentación en pantalla completa no sale nunca.
+//!   · Aparece SIN robar el teclado: lo que estabas escribiendo sigue recibiendo las teclas.
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicIsize, Ordering};
+
+pub struct Vista {
+    pub hwnd: AtomicIsize,
+    pub visible: AtomicBool,
+    pub abierta: AtomicBool,
+    pub fija: AtomicBool,
+    pub x: AtomicI32, pub y: AtomicI32, pub w: AtomicI32, pub h: AtomicI32,
+    pub arriba: AtomicI32,
+}
+impl Vista {
+    pub const fn nueva() -> Self {
+        Vista { hwnd: AtomicIsize::new(0), visible: AtomicBool::new(false), abierta: AtomicBool::new(false), fija: AtomicBool::new(false),
+            x: AtomicI32::new(0), y: AtomicI32::new(0), w: AtomicI32::new(0), h: AtomicI32::new(0), arriba: AtomicI32::new(0) }
+    }
+    pub fn geometria(&self, x: i32, y: i32, w: i32, h: i32, arriba: i32) {
+        self.x.store(x, Ordering::SeqCst); self.y.store(y, Ordering::SeqCst); self.w.store(w, Ordering::SeqCst);
+        self.h.store(h, Ordering::SeqCst); self.arriba.store(arriba, Ordering::SeqCst);
+    }
+}
+pub static VISTA: Vista = Vista::nueva();
+
+/// La decisión, aparte de Windows para poder probarla: dónde está el mouse y cuánto lleva ahí → mostrar o esconder.
+#[derive(Default)]
+pub struct Reloj { pub en_borde: u32, pub fuera: u32 }
+pub enum Que { Mostrar, Esconder, Nada }
+pub fn decidir(r: &mut Reloj, visible: bool, abierta: bool, fija: bool, completa: bool,
+               cx: i32, cy: i32, (x, y, w, h): (i32, i32, i32, i32), arriba: i32) -> Que {
+    if completa { r.en_borde = 0; r.fuera = 0; return if visible { Que::Esconder } else { Que::Nada }; }
+    if fija { return if visible { Que::Nada } else { Que::Mostrar }; }
+    if !visible {
+        r.fuera = 0;
+        let frente = cy <= arriba + 1 && cx >= x - 40 && cx <= x + w + 40;
+        r.en_borde = if frente { r.en_borde + 1 } else { 0 };
+        if r.en_borde >= 2 { r.en_borde = 0; return Que::Mostrar; }      /* 2 vueltas de 120 ms */
+        return Que::Nada;
+    }
+    if abierta { r.fuera = 0; return Que::Nada; }
+    let dentro = cx >= x - 24 && cx <= x + w + 24 && cy >= arriba && cy <= y + h + 24;
+    r.fuera = if dentro { 0 } else { r.fuera + 1 };
+    if r.fuera >= 6 { r.fuera = 0; return Que::Esconder; }              /* ~0.7 s fuera */
+    Que::Nada
+}
+
+#[cfg(windows)]
+mod win {
+    use super::*;
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, ShowWindowAsync, SW_HIDE, SW_SHOWNOACTIVATE};
+    pub fn mostrar(si: bool) {
+        let h = VISTA.hwnd.load(Ordering::SeqCst);
+        if h == 0 { return; }
+        unsafe { ShowWindowAsync(h as _, if si { SW_SHOWNOACTIVATE } else { SW_HIDE }); }
+        VISTA.visible.store(si, Ordering::SeqCst);
+    }
+    /// QUNS_BUSY (2) = una app en pantalla completa, 3 = juego Direct3D, 4 = modo presentación.
+    pub fn pantalla_completa() -> bool {
+        let mut e = 0;
+        unsafe { SHQueryUserNotificationState(&mut e) == 0 && (2..=4).contains(&e) }
+    }
+    pub fn cursor() -> (i32, i32) { let mut p = POINT { x: 0, y: 0 }; unsafe { GetCursorPos(&mut p); } (p.x, p.y) }
+}
+
+pub fn mostrar(si: bool) {
+    #[cfg(windows)] win::mostrar(si);
+    #[cfg(not(windows))] VISTA.visible.store(si, Ordering::SeqCst);
+}
+
+/// El vigilante: cada 120 ms mira el mouse y la pantalla completa. Cuesta casi nada (dos llamadas a Windows).
+pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static) {
+    #[cfg(windows)]
+    std::thread::spawn(move || {
+        let mut r = Reloj::default();
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(120));
+            let v = &VISTA;
+            let (cx, cy) = win::cursor();
+            let geo = (v.x.load(Ordering::SeqCst), v.y.load(Ordering::SeqCst), v.w.load(Ordering::SeqCst), v.h.load(Ordering::SeqCst));
+            match decidir(&mut r, v.visible.load(Ordering::SeqCst), v.abierta.load(Ordering::SeqCst), v.fija.load(Ordering::SeqCst),
+                          win::pantalla_completa(), cx, cy, geo, v.arriba.load(Ordering::SeqCst)) {
+                Que::Mostrar => { win::mostrar(true); al_cambiar(true); }
+                Que::Esconder => { win::mostrar(false); al_cambiar(false); }
+                Que::Nada => {}
+            }
+        }
+    });
+    #[cfg(not(windows))] let _ = al_cambiar;
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    const G: (i32, i32, i32, i32) = (303, 6, 760, 48);
+    fn paso(r: &mut Reloj, vis: bool, ab: bool, fija: bool, comp: bool, cx: i32, cy: i32) -> &'static str {
+        match decidir(r, vis, ab, fija, comp, cx, cy, G, 0) { Que::Mostrar => "mostrar", Que::Esconder => "esconder", Que::Nada => "nada" }
+    }
+    #[test]
+    fn no_estorba() {
+        let mut r = Reloj::default();
+        assert_eq!(paso(&mut r, false, false, false, false, 600, 0), "nada", "un instante en el borde no la saca");
+        assert_eq!(paso(&mut r, false, false, false, false, 600, 0), "mostrar", "un cuarto de segundo en el borde sí");
+        let mut r = Reloj::default();
+        assert_eq!(paso(&mut r, false, false, false, false, 600, 0), "nada");
+        assert_eq!(paso(&mut r, false, false, false, false, 600, 30), "nada", "pasar rumbo a una pestaña no la saca");
+        assert_eq!(paso(&mut r, false, false, false, false, 600, 0), "nada");
+        let mut r = Reloj::default();
+        for _ in 0..5 { assert_eq!(paso(&mut r, false, false, false, false, 20, 0), "nada", "en la esquina (lejos de la barra) no sale"); }
+        let mut r = Reloj::default();
+        for _ in 0..5 { assert_eq!(paso(&mut r, true, false, false, false, 600, 400), "nada"); }
+        assert_eq!(paso(&mut r, true, false, false, false, 600, 400), "esconder", "se va sola cuando el mouse se va");
+        let mut r = Reloj::default();
+        for _ in 0..20 { assert_eq!(paso(&mut r, true, true, false, false, 600, 400), "nada", "con un panel abierto no se esconde"); }
+        let mut r = Reloj::default();
+        for _ in 0..20 { assert_eq!(paso(&mut r, true, false, false, false, 600, 40), "nada", "con el mouse encima no se esconde"); }
+        let mut r = Reloj::default();
+        assert_eq!(paso(&mut r, true, true, true, true, 600, 0), "esconder", "pantalla completa la esconde aunque esté fija");
+        for _ in 0..5 { assert_eq!(paso(&mut r, false, false, false, true, 600, 0), "nada", "y no sale mientras dure"); }
+        let mut r = Reloj::default();
+        assert_eq!(paso(&mut r, false, false, true, false, 600, 400), "mostrar", "fija: siempre a la vista");
+        assert_eq!(paso(&mut r, true, false, true, false, 600, 400), "nada");
+    }
+}
