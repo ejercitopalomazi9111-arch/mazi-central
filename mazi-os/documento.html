@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>MAZI · Investigación y plan</title>
+<style>
+@page{size:Letter;margin:2cm 1.9cm 2cm}
+:root{--crema:#F7F0E4;--naranja:#E2661A;--cafe:#6E4426;--tinta:#2E1E12;--gris:#6b625a;--linea:#e6dccb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Carlito,Calibri,Arial,sans-serif;color:var(--tinta);font-size:11.5pt;line-height:1.45;background:#fff}
+h1{font-size:30pt;line-height:1.05;margin:0 0 6px;letter-spacing:-.5px}
+h2{font-size:18pt;margin:26px 0 8px;padding-bottom:4px;border-bottom:3px solid var(--naranja);break-after:avoid}
+h2 .l{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;background:var(--naranja);color:#fff;border-radius:8px;margin-right:10px;font-size:16pt}
+h3{font-size:13.5pt;margin:16px 0 6px;color:var(--cafe);break-after:avoid}
+p{margin:6px 0}
+ul{margin:4px 0 8px;padding-left:20px}li{margin:2px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:10pt;break-inside:auto}
+th{background:var(--cafe);color:#fff;text-align:left;padding:5px 6px;font-weight:700}
+td{border-bottom:1px solid var(--linea);padding:4px 6px;vertical-align:top}
+tr{break-inside:avoid}
+.chip{display:inline-block;padding:0 6px;border-radius:5px;font-size:8.5pt;font-weight:700;color:#fff;white-space:nowrap}
+.I{background:#2f8a4a}.C{background:#2a5bd7}.D{background:#E2661A}.H{background:#7a3fb5}.X{background:#6b625a}
+.caja{border:2px solid var(--linea);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--crema);break-inside:avoid}
+.alerta{border-color:var(--naranja)}
+.portada{height:24.5cm;display:flex;flex-direction:column;justify-content:space-between;break-after:page}
+.marca{font-size:64pt;font-weight:700;letter-spacing:6px;color:var(--naranja);line-height:1}
+.sub{font-size:15pt;color:var(--cafe)}
+.peq{font-size:9pt;color:var(--gris)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.n{font-variant-numeric:tabular-nums;text-align:center}
+.salto{break-before:page}
+.fuentes{font-size:8.5pt;color:var(--gris);columns:2;column-gap:18px}
+.fuentes li{break-inside:avoid}
+code{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:9.5pt;background:var(--crema);padding:0 3px;border-radius:3px}
+svg text{font-family:Carlito,Calibri,Arial,sans-serif}
+</style></head><body>
+
+<section class="portada">
+ <div>
+  <div class="peq">GRUPO MAZI · INVESTIGACIÓN TÉCNICA · 6 DE DICIEMBRE DE 2026</div>
+  <div style="height:3cm"></div>
+  <div class="marca">MAZI</div>
+  <h1>Transformación total del PC</h1>
+  <div class="sub">Interfaz propia, asistente Matzi, subtítulos en vivo, iPhone y realidad aumentada sobre Windows 10.<br>Qué existe, qué se configura, qué construimos nosotros y en qué orden.</div>
+ </div>
+ <div class="caja">
+  <b>Cómo leer este documento.</b> Cada propuesta lleva una etiqueta:<br>
+  <span class="chip I">INSTALAR</span> existe y se instala ya ·
+  <span class="chip C">CONFIGURAR</span> está en Windows o en una app, sólo hay que ajustarlo ·
+  <span class="chip D">DESARROLLAR</span> lo construimos nosotros ·
+  <span class="chip H">HARDWARE</span> pide comprar algo ·
+  <span class="chip X">EXPERIMENTAL</span> inmaduro o inviable hoy.<br><br>
+  <b>Nada de esto se instala todavía.</b> Todo lo que dependa del equipo (tarjeta de video, RAM, disco) queda marcado como «depende del diagnóstico» hasta correr <code>diagnostico-mazi.ps1</code>, que viene junto a este documento y sólo lee.<br><br>
+  Lo que dice «verificado» se comprobó contra la fuente el 6 de diciembre de 2026; las fuentes están al final. Lo que no se pudo confirmar dice «por confirmar».
+ </div>
+</section>
+
+<h2><span class="l">0</span>Resumen en una página</h2>
+<div class="caja alerta">
+<b>1. Windows 10 tiene fecha.</b> El soporte normal terminó el 14 de octubre de 2025. Las actualizaciones de seguridad gratis para casa (ESU) se extendieron hasta el <b>12 de octubre de 2027</b> según varias fuentes de junio de 2026, pero sólo si el equipo está inscrito. Después de esa fecha, Windows 10 se queda sin parches. <b>Por eso MAZI no se casa con Windows 10:</b> se construye como una capa nuestra que corre igual en Windows 10, en Windows 11 y, más adelante, en Linux.
+</div>
+<div class="caja">
+<b>2. Sí se puede hacer que no parezca Windows</b>, sin reemplazar el sistema: una barra superior propia (HUB BAR), lanzador, centro de control, notificaciones y menú contextual propios encima de Windows. Reemplazar <code>explorer.exe</code> por completo es frágil y no hace falta: la vía estable es <b>esconder lo de Windows y poner lo nuestro encima</b>.
+</div>
+<div class="caja">
+<b>3. Matzi es viable hoy y casi gratis.</b> Palabra clave local, voz a texto local (Whisper), comandos sencillos resueltos sin IA y la IA grande sólo cuando hace falta. Para «ver» la pantalla primero se lee el <b>árbol de accesibilidad de Windows</b> (exacto y gratis) y sólo después una foto con un modelo de visión. Puede señalar botones con una flecha encima de la pantalla.
+</div>
+<div class="caja">
+<b>4. Lo que Windows 10 no trae, se construye.</b> No tiene subtítulos en vivo (son de Windows 11). No puede usar Phone Link con iPhone (también es sólo de Windows 11). Y su efecto de vidrio se traba al arrastrar ventanas. Las tres se resuelven con piezas nuestras: subtítulos con Whisper, un panel del teléfono como página web y el vidrio en paneles fijos.
+</div>
+<div class="caja">
+<b>5. El iPhone 13 sirve de control, de segunda pantalla y de sensor.</b> Hace seguimiento del cuerpo con la cámara de atrás y de la cara con la de enfrente. No tiene LiDAR, y Safari no abre realidad aumentada web: para eso usamos lo que ya funciona en Mazi VR (el App Clip de Variant y la app MAZI'S ARE 1). <b>Seguimiento de cuerpo completo preciso pide hardware</b> (por ejemplo, rastreadores SlimeVR).
+</div>
+
+<h2 class="salto"><span class="l">A</span>Diagnóstico inicial: qué necesitamos saber del equipo</h2>
+<p>Sin estos datos cualquier recomendación de rendimiento o de IA local sería inventada. El script <code>diagnostico-mazi.ps1</code> los junta en un archivo de texto en el Escritorio. No necesita administrador, no cambia nada y no guarda usuario, nombre del equipo ni números de serie.</p>
+<table>
+<tr><th style="width:26%">Dato</th><th>Para qué decide</th></tr>
+<tr><td>Edición y compilación de Windows 10</td><td>Si es 22H2 (la última). Muchas herramientas piden 1809, 2004 o 22H2. También si conviene revisar la inscripción a ESU.</td></tr>
+<tr><td>Procesador, núcleos, virtualización</td><td>Si la voz a texto local corre en tiempo real en CPU y si sirven WSL o Docker.</td></tr>
+<tr><td>RAM total y ranuras</td><td>Si cabe un modelo de IA local (8 GB es justo, 16 GB es cómodo, 32 GB es holgado) y si se puede ampliar barato.</td></tr>
+<tr><td>Tarjeta de video y su memoria (VRAM)</td><td>Lo que más pesa para la IA local. Con NVIDIA de 6–8 GB corren modelos de visión pequeños. Con integrada, la IA pesada va a la nube.</td></tr>
+<tr><td>Disco (SSD o HDD) y espacio libre</td><td>Un disco duro mecánico es el cuello de botella número uno en Windows 10. Los modelos ocupan de 2 a 10 GB cada uno.</td></tr>
+<tr><td>Laptop o escritorio, batería</td><td>Perfiles de energía y si el «modo silencioso» importa.</td></tr>
+<tr><td>Pantallas, resolución y Hz</td><td>Tamaño de la HUB BAR y si las animaciones van a 60 o a 144.</td></tr>
+<tr><td>Cámara, micrófono, Bluetooth, Wi-Fi</td><td>Gestos con cámara, palabra clave, conexión con el iPhone.</td></tr>
+<tr><td>Secure Boot y TPM</td><td>Si el equipo podría pasar a Windows 11 sin trucos.</td></tr>
+<tr><td>Lo que arranca solo y lo que más consume</td><td>Las optimizaciones reales empiezan ahí, no en «limpiadores».</td></tr>
+<tr><td>Personalización ya instalada</td><td>Ya tienen fondos animados, sonidos y cursor: no duplicar y evitar choques entre programas.</td></tr>
+</table>
+<p><b>Preguntas que no salen del script:</b> ¿quién usa la computadora (uno o varios)? ¿Está inscrita en ESU con cuenta Microsoft? ¿Hay presupuesto para hardware (micrófono, cámara, más RAM)? ¿Matzi puede mandar fotos de pantalla a la nube, o lo privado se queda local?</p>
+
+<h2><span class="l">B</span>Descubrimientos: lo que existe y sirve</h2>
+<h3>B.1 Interfaz y escritorio</h3>
+<table>
+<tr><th style="width:17%">Proyecto</th><th style="width:26%">Qué hace</th><th style="width:15%">Windows 10</th><th style="width:15%">Licencia / precio</th><th>Para MAZI</th></tr>
+<tr><td><b>Seelen UI</b><br><span class="peq">github.com/eythaann/seelen-ui</span></td><td>Entorno de escritorio completo hecho con tecnología web: barra superior, dock, ventanas en mosaico, lanzador.</td><td>Sí (trae WebView2 en el instalador)</td><td>AGPL-3.0 según su librería y OSS Insight (por confirmar en el archivo LICENSE). Gratis.</td><td><span class="chip I">INSTALAR</span> Para probar ya el concepto. Es la referencia más cercana a lo que queremos. Su licencia AGPL obliga a abrir el código si lo modificamos y distribuimos.</td></tr>
+<tr><td><b>YASB Reborn</b><br><span class="peq">github.com/amnweb/yasb</span></td><td>Barra de estado tipo Linux con widgets (Python + Qt), muy configurable con CSS.</td><td>Sí (x64 y ARM64)</td><td>Gratis, código abierto</td><td><span class="chip I">INSTALAR</span> HUB BAR provisional mientras construimos la nuestra.</td></tr>
+<tr><td><b>GlazeWM + Zebar</b><br><span class="peq">github.com/glzr-io</span></td><td>Gestor de ventanas en mosaico (tipo i3). Zebar es su barra hecha en web.</td><td>Sí, 1809+ (algunas funciones sólo en Windows 11)</td><td>Gratis, código abierto</td><td><span class="chip I">INSTALAR</span> Organización automática de ventanas por teclado. Zebar demuestra que una barra web es rápida.</td></tr>
+<tr><td><b>Komorebi</b></td><td>Gestor de ventanas en mosaico.</td><td>Sí</td><td>Gratis sólo para uso personal. El uso de trabajo es de paga.</td><td><span class="chip X">DESCARTADO</span> Lo usaríamos para trabajar, así que caería en la licencia de paga. GlazeWM hace lo mismo gratis.</td></tr>
+<tr><td><b>Windhawk</b><br><span class="peq">windhawk.net</span></td><td>Tienda de «mods» pequeños para Windows: barra de tareas, menú, ventanas.</td><td>Sí, pero cada mod dice sus compilaciones; varios son sólo de Windows 11</td><td>Gratis</td><td><span class="chip C">CONFIGURAR</span> Ajustes finos que no vale la pena programar. Revisar compatibilidad mod por mod.</td></tr>
+<tr><td><b>TranslucentTB</b></td><td>Barra de tareas transparente o con desenfoque.</td><td>Históricamente sí. La versión más nueva hay que confirmarla</td><td>Gratis, GPL</td><td><span class="chip I">INSTALAR</span> Si se conserva la barra de Windows, que sea de vidrio.</td></tr>
+<tr><td><b>Open-Shell</b></td><td>Menú de inicio alternativo, con su propio aspecto.</td><td>Sí</td><td>Gratis, MIT</td><td><span class="chip C">CONFIGURAR</span> Puente. El menú final será el lanzador de MAZI.</td></tr>
+<tr><td><b>Flow Launcher</b> + <b>Everything</b></td><td>Buscador universal (apps, archivos, comandos, calculadora, web) más el índice de archivos más rápido de Windows.</td><td>Sí (10+)</td><td>Gratis</td><td><span class="chip I">INSTALAR</span> Buscador universal desde el día 1. El de MAZI usará Everything como motor.</td></tr>
+<tr><td><b>PowerToys</b></td><td>FancyZones (zonas de ventanas), Command Palette, selector de color, mapeo de teclas.</td><td>Sí (2004+). Hubo versión con soporte de Windows 10 en agosto de 2026</td><td>Gratis, MIT (Microsoft)</td><td><span class="chip I">INSTALAR</span> FancyZones para «estación de trabajo».</td></tr>
+<tr><td><b>Nilesoft Shell</b></td><td>Reemplaza el menú del clic derecho con uno programable: íconos, submenús, colores.</td><td>Sí (7 a 11)</td><td>Gratis, MIT</td><td><span class="chip I">INSTALAR</span> Menú contextual con identidad propia. Se escribe en archivos de texto, así que se versiona en el repo.</td></tr>
+<tr><td><b>Files</b><br><span class="peq">files.community</span></td><td>Explorador moderno: pestañas, vista doble, etiquetas, vista previa.</td><td>Sí, 1809+ (sólo x64/ARM64)</td><td>Gratis, MIT</td><td><span class="chip I">INSTALAR</span> Explorador más bonito sin desarrollar uno.</td></tr>
+<tr><td><b>ModernFlyouts</b> / <b>Flylet</b> / <b>FluentFlyout</b></td><td>Reemplazan los indicadores de volumen, brillo y multimedia.</td><td>ModernFlyouts fue archivado (nov. 2025). FluentFlyout apunta a Windows 11</td><td>Gratis</td><td><span class="chip D">DESARROLLAR</span> Los indicadores van dentro de MAZI. Flylet sirve de puente (por confirmar).</td></tr>
+<tr><td><b>Rainmeter</b></td><td>Widgets de escritorio (sistema, clima, música) con «skins».</td><td>Sí</td><td>Gratis, GPL</td><td><span class="chip I">INSTALAR</span> Widgets mientras tanto. Ojo: los widgets definitivos se harán nuestros para no tener dos estilos.</td></tr>
+<tr><td><b>LibreHardwareMonitor</b></td><td>Lee temperaturas, ventiladores y voltajes, y los sirve por un servidor web local.</td><td>Sí</td><td>Gratis, código abierto</td><td><span class="chip I">INSTALAR</span> Fuente de datos del Centro de control (Windows no da temperaturas por sí solo).</td></tr>
+<tr><td><b>window-vibrancy</b> (Tauri)</td><td>Pone el efecto de vidrio de Windows (Acrylic) a una ventana web.</td><td>Acrylic sí (1809+). Mica no (es de Windows 11)</td><td>Gratis, MIT/Apache</td><td><span class="chip D">DESARROLLAR</span> Base técnica del vidrio de MAZI. <b>Su propia documentación avisa que Acrylic va lento al mover o redimensionar en Windows 10 1903+</b>: el vidrio va en paneles fijos, no en ventanas que se arrastran.</td></tr>
+</table>
+
+<h3>B.2 Inteligencia artificial y voz</h3>
+<table>
+<tr><th style="width:18%">Proyecto</th><th style="width:30%">Qué hace</th><th style="width:20%">Licencia / costo</th><th>Para Matzi</th></tr>
+<tr><td><b>openWakeWord</b></td><td>Detecta una palabra clave en el micrófono, en local y con poco CPU. Se pueden entrenar palabras propias.</td><td>Código Apache-2.0. Los modelos ya entrenados y algunos datos de entrenamiento son no comerciales (CC-BY-NC-SA)</td><td><span class="chip D">DESARROLLAR</span> Entrenar «Matzi». Para uso interno no hay problema. Si MAZI se vende, se entrena con datos que permitan uso comercial.</td></tr>
+<tr><td><b>faster-whisper</b> / <b>whisper.cpp</b></td><td>Voz a texto local con los modelos Whisper (español incluido). faster-whisper corre en CPU con int8. whisper.cpp usa GPU por Vulkan (cualquier marca).</td><td>MIT, gratis</td><td><span class="chip I">INSTALAR</span> El oído de Matzi y de los subtítulos. Modelo según el diagnóstico (small o medium).</td></tr>
+<tr><td><b>Ollama</b></td><td>Corre modelos de lenguaje y de visión en la PC. Soporta Windows 10 22H2.</td><td>Gratis, MIT</td><td><span class="chip I">INSTALAR</span> Cerebro local para lo sencillo. Qwen3-VL 4B pesa unos 3.3 GB y pide 6 GB de VRAM para ir cómodo. Hay modelos más chicos.</td></tr>
+<tr><td><b>Gemini API</b> (Google)</td><td>Modelos grandes con visión y voces (incluidas Charon, Orus, Fenrir y Despina, las voces de la casa).</td><td>Tiene nivel gratis con límites por proyecto que cambian seguido. El número exacto se ve en AI Studio</td><td><span class="chip C">CONFIGURAR</span> Ya la usamos en La Sala (Paulina). Matzi la llama por La Sala, así la llave nunca vive en la PC.</td></tr>
+<tr><td><b>Groq</b></td><td>Modelos abiertos muy rápidos.</td><td>Nivel gratis con límites por modelo (el número exacto, en su consola)</td><td><span class="chip C">CONFIGURAR</span> Ya la usamos (Negro). Respaldo rápido.</td></tr>
+<tr><td><b>Windows UI Automation</b> (pywinauto / uiautomation)</td><td>Lee el árbol de botones, menús y campos de cualquier ventana (lo mismo que usan los lectores de pantalla) y puede presionarlos.</td><td>Viene en Windows, gratis</td><td><span class="chip D">DESARROLLAR</span> Los ojos principales de Matzi: exacto, rápido y sin mandar fotos a nadie.</td></tr>
+<tr><td><b>Windows.Media.Ocr</b></td><td>Reconocimiento de texto que ya trae Windows 10 (1803+), con paquete de idioma español (es-MX).</td><td>Gratis</td><td><span class="chip C">CONFIGURAR</span> Leer texto de imágenes y de apps que no exponen accesibilidad.</td></tr>
+<tr><td><b>OmniParser v2</b> (Microsoft)</td><td>Convierte una foto de pantalla en una lista de botones e íconos con su lugar.</td><td>Detector original AGPL. Hay un detector v3 MIT y los modelos de descripción son MIT</td><td><span class="chip X">EXPERIMENTAL</span> Para apps sin accesibilidad (juegos, Electron mal hechos). Pide GPU.</td></tr>
+<tr><td><b>UFO² / UFO³</b> (Microsoft)</td><td>Agente que maneja Windows con lenguaje natural, combinando clics con llamadas nativas. Pide Windows 10+ y Python 3.10+.</td><td>Código abierto (MIT). Usa API de modelos</td><td><span class="chip X">EXPERIMENTAL</span> Referencia de arquitectura. Para el día a día es pesado; tomamos sus ideas, no el paquete.</td></tr>
+<tr><td><b>Clicky</b> (Farza)</td><td>Asistente de macOS que mira la pantalla al apretar una tecla, contesta con voz y señala botones con una capa transparente.</td><td>MIT. Hay copias para Windows (Flicky en Electron)</td><td><span class="chip D">DESARROLLAR</span> La experiencia de «Matzi, ¿dónde le pico?» se inspira aquí. Su código no corre en Windows; se rehace.</td></tr>
+<tr><td><b>Kokoro TTS</b></td><td>Voz local ligera.</td><td>Pesos Apache-2.0, pero depende de espeak-ng (GPL-3.0). El español está por confirmar</td><td><span class="chip X">RESPALDO</span> Voz sin internet. La voz principal son las de la casa.</td></tr>
+</table>
+
+<h3>B.3 Subtítulos en vivo</h3>
+<table>
+<tr><th style="width:20%">Opción</th><th>Qué es</th><th style="width:30%">Veredicto</th></tr>
+<tr><td>Live Captions de Windows</td><td>Subtítulos del sistema. Existen desde Windows 11 22H2. La traducción integrada pide además una Copilot+ PC con 24H2.</td><td><span class="chip X">NO EN WINDOWS 10</span></td></tr>
+<tr><td>LiveCaptions-Translator</td><td>Traduce lo que sale en Live Captions.</td><td>Depende de Live Captions: sólo Windows 11.</td></tr>
+<tr><td>whisper-burner, LiveTranslate, Aria, SubZero</td><td>Proyectos abiertos: capturan el audio del sistema (WASAPI loopback), lo pasan por Whisper y lo traducen en una capa flotante. whisper-burner guarda SRT.</td><td><span class="chip I">PROBAR</span> Sirven de referencia y de prueba rápida (soporte de Windows 10 por confirmar en cada uno). <span class="chip D">DESARROLLAR</span> la burbuja de MAZI.</td></tr>
+</table>
+
+<h3>B.4 Teléfono, realidad aumentada y seguimiento</h3>
+<table>
+<tr><th style="width:20%">Herramienta</th><th>Qué hace con iPhone 13 y Windows 10</th><th style="width:26%">Veredicto</th></tr>
+<tr><td><b>LocalSend</b></td><td>Pasa archivos entre teléfono y PC por Wi-Fi local, cifrado, sin internet. iOS 12+, Windows 10+.</td><td><span class="chip I">INSTALAR</span> Apache-2.0, gratis.</td></tr>
+<tr><td><b>KDE Connect</b></td><td>Portapapeles compartido, archivos y control. Hay app oficial para iOS (14+) y versión de Windows. En iPhone el portapapeles y los avisos sólo funcionan con la app abierta (límite de iOS).</td><td><span class="chip I">INSTALAR</span> Útil pero limitado en iPhone.</td></tr>
+<tr><td><b>spacedesk</b></td><td>Usa el iPhone como segunda pantalla por Wi-Fi o USB. Funciona en Windows 10.</td><td><span class="chip I">INSTALAR</span> Gratis con compras dentro de la app. Lo gratis es limitado.</td></tr>
+<tr><td>Phone Link (Microsoft)</td><td>Con iPhone pide Windows 11 y es limitado (mensajes sin fotos ni grupos).</td><td><span class="chip X">NO EN WINDOWS 10</span></td></tr>
+<tr><td>Intel Unison</td><td>Era la mejor opción para iPhone.</td><td><span class="chip X">CERRADO</span> Se apagó a mediados de 2025.</td></tr>
+<tr><td><b>ARKit</b> (iPhone)</td><td>Seguimiento del cuerpo con la cámara de atrás (pide chip A12 o más nuevo; el iPhone 13 tiene A15). Seguimiento de cara con la de enfrente (TrueDepth). <b>El iPhone 13 no tiene LiDAR</b> (eso es de los Pro).</td><td><span class="chip D">DESARROLLAR</span> En la app nativa o el App Clip que ya usa Mazi VR. Safari no abre realidad aumentada web.</td></tr>
+<tr><td><b>iFacialMocap</b></td><td>Manda la cara del iPhone a la PC (VSeeFace y otros).</td><td><span class="chip I">INSTALAR</span> Para avatar de videollamada o para Matzi con cara.</td></tr>
+<tr><td><b>XR Animator</b></td><td>Cuerpo completo con una cámara web (MediaPipe) y salida por protocolo VMC. Una GTX 1650 logra 20+ cuadros por segundo.</td><td><span class="chip I">INSTALAR</span> Gratis. Bueno para avatares y gestos; no tiene precisión de VR.</td></tr>
+<tr><td><b>SlimeVR</b></td><td>Rastreadores de cuerpo completo con sensores (IMU). Hechos en casa, de 80 a 100 USD el juego según su guía; los oficiales, desde 185 USD el de piernas (precios por confirmar).</td><td><span class="chip H">HARDWARE</span> La única vía seria de cuerpo completo preciso.</td></tr>
+</table>
+
+<h2><span class="l">C</span>Diseño conceptual: cómo se ve y se siente MAZI</h2>
+<p><b>La idea central:</b> al prender la computadora no aparece «Windows con tema». Aparece un escritorio con <b>tu fondo animado de siempre</b>, una <b>HUB BAR</b> de vidrio flotando arriba al centro y nada más. La barra de tareas de Windows queda escondida (se recupera con una tecla). Todo lo demás se abre desde la HUB BAR, con la voz o con <code>Alt+Espacio</code>.</p>
+<svg viewBox="0 0 760 300" width="100%" style="border:2px solid #e6dccb;border-radius:10px;background:#3b2a1f">
+ <rect x="0" y="0" width="760" height="300" fill="#4a3426"/>
+ <text x="380" y="285" fill="#cdb79c" font-size="11" text-anchor="middle">tu fondo animado (Wallpaper Engine / Lively) sigue abajo de todo</text>
+ <rect x="150" y="14" width="460" height="38" rx="19" fill="#f6efe6" stroke="#E2661A" stroke-width="2"/>
+ <circle cx="176" cy="33" r="11" fill="#E2661A"/><text x="176" y="37" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">M</text>
+ <rect x="196" y="22" width="150" height="22" rx="11" fill="#fff" stroke="#e6dccb"/><text x="206" y="37" fill="#6b625a" font-size="11">Buscar o pedir a Matzi…</text>
+ <g fill="#6E4426" font-size="10"><text x="358" y="37">Apps</text><text x="392" y="37">Recientes</text><text x="446" y="37">Modo: Trabajo</text></g>
+ <text x="520" y="37" fill="#2E1E12" font-size="10">Música</text>
+ <text x="566" y="37" fill="#2E1E12" font-size="10">CPU 12%</text>
+ <rect x="470" y="62" width="250" height="150" rx="14" fill="#f6efe6" stroke="#e6dccb"/>
+ <text x="486" y="84" fill="#2E1E12" font-size="12" font-weight="700">Centro de control</text>
+ <g fill="#6E4426" font-size="10"><text x="486" y="104">Volumen</text><rect x="540" y="98" width="150" height="5" rx="2" fill="#e6dccb"/><rect x="540" y="98" width="105" height="5" rx="2" fill="#E2661A"/><text x="486" y="122">Brillo</text><rect x="540" y="116" width="150" height="5" rx="2" fill="#e6dccb"/><rect x="540" y="116" width="125" height="5" rx="2" fill="#E2661A"/><text x="486" y="140">Wi-Fi · Bluetooth · No molestar</text><text x="486" y="158">RAM 6.1/16 GB · GPU 54 °C</text><text x="486" y="176">Perfiles: Trabajo · Estudio · Gaming</text><text x="486" y="194">Matzi: escuchando (local)</text></g>
+ <rect x="40" y="70" width="380" height="54" rx="27" fill="#2E1E12" stroke="#E2661A" stroke-width="2"/>
+ <text x="64" y="93" fill="#E2661A" font-size="10" font-weight="700">SUBTÍTULOS · EN a ES</text>
+ <text x="64" y="111" fill="#fff" font-size="12">«…y así es como el motor convierte la energía…»</text>
+ <rect x="40" y="150" width="220" height="62" rx="14" fill="#f6efe6" stroke="#e6dccb"/>
+ <text x="56" y="172" fill="#2E1E12" font-size="11" font-weight="700">Matzi</text>
+ <text x="56" y="190" fill="#6E4426" font-size="10">«El botón está aquí, arriba a</text>
+ <text x="56" y="204" fill="#6E4426" font-size="10">la derecha. ¿Lo presiono yo?»</text>
+ <path d="M260 180 Q330 150 380 230" stroke="#E2661A" stroke-width="3" fill="none"/>
+ <circle cx="380" cy="234" r="12" fill="none" stroke="#E2661A" stroke-width="3"/>
+</svg>
+<p class="peq">Boceto de distribución, no diseño final. El diseño final sale del comité de interfaz con capturas reales.</p>
+
+<h3>C.1 Las piezas y qué reemplazan</h3>
+<table>
+<tr><th style="width:23%">Elemento de Windows</th><th>Qué lo sustituye en MAZI</th><th style="width:15%">Tipo</th></tr>
+<tr><td>Barra de tareas</td><td>HUB BAR arriba al centro, más un dock opcional que aparece al acercar el cursor. La de Windows se esconde (auto-ocultar más mod de Windhawk) y nunca se borra.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Botón y menú de inicio</td><td>Lanzador de MAZI a pantalla completa con vidrio: favoritos, apps por categoría, búsqueda y Matzi en la misma caja. Mientras tanto: Open-Shell con piel propia.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Alt + Tab</td><td>Selector propio con miniaturas en vivo (API de miniaturas de DWM) y agrupado por perfil. Mientras tanto: el de Windows o Windhawk.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Explorador de archivos</td><td>Files (gratis). Más adelante, la búsqueda de MAZI encuentra sin abrir el explorador.</td><td><span class="chip I">INSTALAR</span></td></tr>
+<tr><td>Menú del clic derecho</td><td>Nilesoft Shell con el estilo MAZI y acciones nuestras («Mandar al iPhone», «Preguntarle a Matzi», «Convertir a PDF»).</td><td><span class="chip C">CONFIGURAR</span></td></tr>
+<tr><td>Ventanas y bordes</td><td>Bordes de color, esquinas y sombra con Windhawk (según compilación); orden automático con GlazeWM o FancyZones.</td><td><span class="chip C">CONFIGURAR</span></td></tr>
+<tr><td>Barra superior de las apps</td><td>No se puede rediseñar en todas las apps (cada app dibuja la suya). Se puede colorear con el «color de énfasis» y algunos mods.</td><td><span class="chip X">LIMITADO</span></td></tr>
+<tr><td>Centro de notificaciones</td><td>Centro de MAZI. Las notificaciones de Windows se leen con su API (UserNotificationListener, Windows 10 1607+, con permiso) y se muestran a nuestro estilo. Las de Windows se silencian.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Pantalla de bloqueo</td><td>Sólo se cambia imagen y datos; la de inicio de sesión es parte de seguridad y no se reemplaza.</td><td><span class="chip C">CONFIGURAR</span></td></tr>
+<tr><td>Panel de configuración</td><td>Centro de control de MAZI con los ajustes que sí usamos; lo raro abre la Configuración de Windows en la página exacta (enlaces <code>ms-settings:</code>).</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Buscador de Windows</td><td>Búsqueda MAZI (Everything + apps + comandos + Matzi). Mientras tanto: Flow Launcher.</td><td><span class="chip I">INSTALAR</span></td></tr>
+<tr><td>Animaciones de abrir y cerrar</td><td>Las del sistema casi no se pueden cambiar en Windows 10. Las de MAZI (paneles, lanzador, selector) sí son nuestras y coherentes.</td><td><span class="chip X">LIMITADO</span></td></tr>
+<tr><td>Escritorios virtuales</td><td>Un escritorio por perfil (Trabajo, Estudio…) con transición nuestra en la HUB BAR.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Ventana de copiar y transferir</td><td>No se puede reemplazar sin riesgo. Se deja la de Windows.</td><td><span class="chip X">NO</span></td></tr>
+<tr><td>Volumen y brillo</td><td>Indicador propio en la HUB BAR; el de Windows se esconde (Flylet o mod) cuando el nuestro esté listo.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+<tr><td>Accesos rápidos</td><td>Centro de control de MAZI.</td><td><span class="chip D">DESARROLLAR</span></td></tr>
+</table>
+
+<h3>C.2 Identidad visual</h3>
+<ul>
+<li><b>Vidrio en capas</b>: fondo con desenfoque fuerte, una capa de color muy tenue y un borde de luz de 1 px arriba. Es el truco que separa «vidrio» de «transparente».</li>
+<li><b>Profundidad por elevación</b>: paneles cerca, más claros y con sombra más corta; paneles lejos, más oscuros. Nada de sombras negras gruesas.</li>
+<li><b>Movimiento con resorte</b>: todo entra por escala y opacidad con rebote corto, a 60 o más cuadros por segundo, y nada parpadea (regla 13 de la casa).</li>
+<li><b>Paleta propia</b>, no morado ni vino de fábrica (Carlos, 2 de diciembre: «me cansaron la vista»). Un neutro oscuro de base con un acento que cambia por perfil: Trabajo ámbar, Estudio verde agua, Gaming rojo.</li>
+<li><b>Reacciona al contexto</b>: el color de acento puede salir del fondo animado del momento, y la HUB BAR se encoge en pantalla completa.</li>
+<li><b>Sonido</b>: ya tienen sonidos y teclado sonoro. MAZI pone uno por evento (abrir, cerrar, aviso) y respeta el modo silencioso.</li>
+<li><b>Lo que no se puede en Windows 10</b>: Mica (es de Windows 11) y vidrio fluido en ventanas que se arrastran. El vidrio se queda en paneles fijos.</li>
+</ul>
+
+<h2><span class="l">D</span>Matzi: el asistente</h2>
+<h3>D.1 Cómo funciona por dentro</h3>
+<p>El secreto para que sea <b>barato y rápido</b> es no mandar todo a una IA. Cada orden pasa por un embudo y se resuelve en la capa más barata que pueda:</p>
+<table>
+<tr><th style="width:5%">#</th><th style="width:24%">Capa</th><th>Qué resuelve</th><th style="width:16%">Costo</th></tr>
+<tr><td class="n">1</td><td>Palabra clave «Matzi»</td><td>openWakeWord en local, escuchando todo el tiempo con muy poco CPU. Nada sale de la PC hasta oír «Matzi».</td><td>Gratis</td></tr>
+<tr><td class="n">2</td><td>Voz a texto</td><td>faster-whisper o whisper.cpp en local, en español.</td><td>Gratis</td></tr>
+<tr><td class="n">3</td><td>Comandos fijos</td><td>«Abre Spotify», «modo estudio», «sube volumen», «pausa»: frases reconocidas sin IA, en milisegundos.</td><td>Gratis</td></tr>
+<tr><td class="n">4</td><td>IA local pequeña</td><td>Entender frases libres («ciérrame lo que no use») y convertirlas en una herramienta. Modelo chico en Ollama, si la tarjeta de video alcanza.</td><td>Gratis (luz)</td></tr>
+<tr><td class="n">5</td><td>IA grande en la nube</td><td>Explicar una pantalla, resolver un error, redactar. Gemini o Groq por La Sala, donde ya viven las llaves y los respaldos entre compañías.</td><td>Nivel gratis con límites</td></tr>
+<tr><td class="n">6</td><td>Voz de respuesta</td><td>Las voces de la casa (Charon, Orus, Fenrir, Despina) por La Sala; sin internet, voz local de respaldo.</td><td>Nivel gratis / gratis</td></tr>
+</table>
+
+<h3>D.2 Cómo «ve» la pantalla</h3>
+<ol>
+<li><b>Árbol de accesibilidad (UI Automation)</b>: el nombre, tipo y lugar exacto de cada botón de la ventana activa. Sirve para «¿dónde cambio esto?» en la mayoría de apps y no manda fotos a nadie.</li>
+<li><b>OCR de Windows</b> en español para texto dentro de imágenes o apps que no exponen accesibilidad.</li>
+<li><b>Foto más modelo de visión</b> sólo cuando lo anterior no alcanza (juegos, apps raras) o cuando se pide «explícame qué estoy viendo». Va a la nube sólo si se autoriza; hay modo «sólo local».</li>
+<li><b>Capa de señalar</b>: una ventana transparente que deja pasar los clics, siempre encima, donde Matzi dibuja una flecha y un círculo sobre el botón y el paso a paso al lado. Así funciona Clicky.</li>
+</ol>
+
+<h3>D.3 Permisos: qué hace solo y qué pregunta</h3>
+<table>
+<tr><th style="width:16%">Nivel</th><th>Ejemplos</th><th style="width:30%">Regla</th></tr>
+<tr><td><b>Verde</b></td><td>Abrir apps, mover ventanas, multimedia, buscar, leer pantalla en local, cambiar de perfil.</td><td>Lo hace y lo dice.</td></tr>
+<tr><td><b>Amarillo</b></td><td>Cerrar apps con trabajo sin guardar, renombrar o mover archivos, mandar una foto de pantalla a la nube, ejecutar un guion autorizado.</td><td>Pregunta antes, con lo que va a hacer en una línea.</td></tr>
+<tr><td><b>Rojo</b></td><td>Borrar, instalar software, cambiar ajustes de administrador o del registro, terminar procesos del sistema.</td><td>Confirmación explícita, en pantalla y nunca sólo por voz. Antes de cambios de sistema, punto de restauración.</td></tr>
+</table>
+<p>Todo lo que Matzi hace queda en una <b>bitácora local</b> con botón «deshacer» cuando se puede (mover, renombrar, cerrar ventanas).</p>
+
+<h3>D.4 Comandos de ejemplo y cómo se resuelven</h3>
+<table>
+<tr><th style="width:40%">Lo que se dice</th><th>Qué pasa</th></tr>
+<tr><td>«Matzi, abre Spotify»</td><td>Capa 3. Abre o enfoca la app.</td></tr>
+<tr><td>«Matzi, organiza mi escritorio como estación de trabajo»</td><td>Carga el perfil «Trabajo»: abre las apps de la lista, las acomoda en zonas y activa No molestar.</td></tr>
+<tr><td>«Matzi, busca todos los documentos de Grupo Mazi»</td><td>Everything por nombre y, en la fase avanzada, búsqueda por contenido (D.5).</td></tr>
+<tr><td>«Matzi, explícame qué estoy viendo»</td><td>Accesibilidad, más OCR, más foto con permiso; responde en voz.</td></tr>
+<tr><td>«Matzi, busca una solución para este error»</td><td>Lee el texto del error (accesibilidad u OCR), busca y propone pasos. No ejecuta nada sin permiso.</td></tr>
+<tr><td>«Matzi, prepara la computadora para una presentación»</td><td>Perfil «Presentación»: No molestar, cierra mensajería, pantalla extendida, abre el archivo.</td></tr>
+<tr><td>«Matzi, cierra lo que no necesito»</td><td>Lista lo que consume y no se ha usado en un rato y pregunta (nivel amarillo).</td></tr>
+</table>
+
+<h3>D.5 Costos reales</h3>
+<ul>
+<li><b>Todo lo local</b> (palabra clave, voz a texto, comandos, OCR, accesibilidad): <b>0 pesos</b>, sólo electricidad.</li>
+<li><b>IA en la nube</b>: Gemini y Groq tienen niveles gratis, pero <b>sus límites cambian y las fuentes no coinciden</b>. Los números de blogs (250, 1,000 o 14,400 al día) no se usan para planear: se miden en la consola de cada uno. Como cada orden sencilla no toca la nube, el uso diario debería caber de sobra en lo gratis; si no, La Sala ya cambia de compañía sola.</li>
+<li><b>Sin API de paga obligatoria.</b> Si algún día hace falta, se pone un tope de gasto mensual.</li>
+<li><b>IA local de visión</b> sólo si el diagnóstico dice 6 GB de VRAM o más. Si no, la visión va a la nube con permiso.</li>
+</ul>
+
+<h2><span class="l">E</span>Ecosistema: iPhone, realidad aumentada y seguimiento</h2>
+<h3>E.1 El teléfono como control de MAZI</h3>
+<p><b>«Mazi Remoto»</b> <span class="chip D">DESARROLLAR</span>: una página web (como CARYMO o Mazi VR) que sirve la propia PC en la red de la casa. Se agrega a la pantalla de inicio del iPhone y no pide App Store. Desde ahí:</p>
+<ul>
+<li>Estado del PC (CPU, RAM, temperaturas), música, volumen, perfiles y atajos.</li>
+<li><b>Hablarle a Matzi desde el teléfono</b> (el micrófono del iPhone manda el audio a la PC).</li>
+<li>Panel de presentación: siguiente diapositiva, puntero y notas.</li>
+<li>Mandar texto o una foto al portapapeles de la PC.</li>
+<li>Atajos de iOS (app Atajos) que llaman a Matzi: «Oye Siri, modo estudio en la compu».</li>
+</ul>
+<p><b>Mientras tanto</b> <span class="chip I">INSTALAR</span>: LocalSend (archivos), KDE Connect (portapapeles con la app abierta) y spacedesk (segunda pantalla).</p>
+<p><b>Lo que no se puede en iPhone:</b> traer las notificaciones del iPhone a la PC (Phone Link lo hace por Bluetooth sólo en Windows 11; replicarlo nosotros es posible pero <span class="chip X">EXPERIMENTAL</span>) y que una app corra libre en segundo plano.</p>
+
+<h3>E.2 HUB de realidad aumentada</h3>
+<ul>
+<li><b>Lo que ya tenemos y funciona</b>: Mazi VR corre en el iPhone con el App Clip de Variant (ARKit) y con la app nativa MAZI'S ARE 1. <b>Safari no abre WebXR en iPhone</b>, así que ésa es la vía.</li>
+<li><b>Nuevo</b> <span class="chip D">DESARROLLAR</span>: una escena de Mazi VR que se conecta por WebSocket con la PC y pone a tu alrededor paneles flotantes con la HUB, gráficas del sistema, el chat de Matzi y la música. Se tocan con la mano (MediaPipe ya está hecho) o con la mirada.</li>
+<li><b>Ventanas virtuales del PC en AR</b>: transmitir una ventana como video al teléfono es posible (como spacedesk), pero con retraso y gasto de batería. <span class="chip X">EXPERIMENTAL</span></li>
+<li><b>Límite real del iPhone 13</b>: no tiene LiDAR, así que los paneles se anclan a superficies con ARKit normal (funciona bien en mesas y paredes con textura).</li>
+</ul>
+
+<h3>E.3 Seguimiento del cuerpo</h3>
+<table>
+<tr><th style="width:24%">Qué</th><th>Con qué, sin comprar nada</th><th style="width:26%">Con hardware</th></tr>
+<tr><td>Manos</td><td>MediaPipe con la cámara web o con el iPhone (ya hecho en Mazi VR). Gestos para el escritorio: pellizcar, palma abierta.</td><td>Leap Motion o Ultraleap (por confirmar).</td></tr>
+<tr><td>Cara y cabeza</td><td>iPhone 13 con TrueDepth (iFacialMocap o app nuestra con ARKit) o cámara web.</td><td>No hace falta.</td></tr>
+<tr><td>Cuerpo (avatar, gestos grandes)</td><td>ARKit con la cámara de atrás del iPhone, o XR Animator con cámara web. Mandan los huesos a la PC.</td><td>No hace falta para avatar.</td></tr>
+<tr><td>Cuerpo completo preciso (VR, captura de movimiento)</td><td><b>Con un solo teléfono no es confiable</b>: se tapa, no ve piernas sentado y salta.</td><td><span class="chip H">HARDWARE</span> SlimeVR (desde unos 80–100 USD hecho en casa) o varias cámaras.</td></tr>
+</table>
+
+<h2><span class="l">F</span>Optimización de Windows 10</h2>
+<h3>F.1 Lo que sí mejora</h3>
+<table>
+<tr><th style="width:30%">Acción</th><th>Por qué funciona</th><th style="width:14%">Riesgo</th></tr>
+<tr><td>Pasar el sistema a SSD (si está en disco duro)</td><td>Es la mejora más grande que existe en Windows 10. Ningún ajuste se le acerca.</td><td>Bajo <span class="chip H">HARDWARE</span></td></tr>
+<tr><td>Quitar lo que arranca solo y no se usa</td><td>Menos RAM ocupada y arranque más corto. Desde el Administrador de tareas o Autoruns (Microsoft Sysinternals), desactivando, no borrando.</td><td>Bajo</td></tr>
+<tr><td>Desinstalar programas que no se usan</td><td>Quita servicios y tareas de fondo.</td><td>Bajo</td></tr>
+<tr><td>Drivers de video del fabricante</td><td>Rendimiento y estabilidad gráfica. Los de NVIDIA, AMD o Intel, no los genéricos.</td><td>Bajo</td></tr>
+<tr><td>Plan de energía «Alto rendimiento» en escritorio; «Equilibrado» en laptop</td><td>Evita que el CPU baje de velocidad cuando no debe.</td><td>Bajo</td></tr>
+<tr><td>Dejar al menos 15–20 % de disco libre</td><td>Windows y el SSD se vuelven lentos llenos.</td><td>Nulo</td></tr>
+<tr><td>Limpieza de disco de Windows (Sensor de almacenamiento)</td><td>Borra temporales y restos de actualizaciones de forma segura.</td><td>Nulo</td></tr>
+<tr><td>Revisar temperaturas y limpiar polvo y pasta térmica</td><td>Un CPU caliente baja de velocidad solo.</td><td>Bajo</td></tr>
+<tr><td>Más RAM si hay ranura libre y se usa más del 80 %</td><td>Deja de usar el disco como memoria.</td><td>Bajo <span class="chip H">HARDWARE</span></td></tr>
+<tr><td>Desactivar efectos que no se usan (no la transparencia, que MAZI necesita)</td><td>Ayuda poco en equipos modernos y algo en viejos.</td><td>Nulo</td></tr>
+</table>
+<h3>F.2 Mitos y cosas que empeoran</h3>
+<table>
+<tr><th style="width:32%">Mito</th><th>La realidad</th></tr>
+<tr><td>«Limpiadores de registro»</td><td>No aceleran nada medible y pueden romper programas. No se usan.</td></tr>
+<tr><td>«Liberadores de RAM»</td><td>La RAM libre es RAM desperdiciada: Windows la usa de caché y la suelta sola. Vaciarla hace todo más lento después.</td></tr>
+<tr><td>Desactivar Windows Defender «para que vuele»</td><td>Gana poco y deja el equipo abierto. No se toca.</td></tr>
+<tr><td>Apagar Windows Update</td><td>En Windows 10, con soporte limitado, es justo lo contrario de lo que hay que hacer.</td></tr>
+<tr><td>Desactivar SysMain, indexado o el archivo de paginación «porque sí»</td><td>Cada uno tiene su caso; a ciegas suele empeorar. Se decide con el diagnóstico.</td></tr>
+<tr><td>Scripts de «debloat» que hacen todo de golpe</td><td>Los hay serios (WinUtil de Chris Titus es abierto y crea punto de restauración), pero las pruebas muestran ganancias modestas (unos 0.5 GB de RAM) y pueden romper funciones. Si se usa, sólo desde su repositorio oficial, leyendo cada ajuste y nunca los marcados como riesgosos.</td></tr>
+<tr><td>«Optimizadores» de paga</td><td>Hacen lo mismo que lo de arriba con anuncios. No.</td></tr>
+</table>
+<h3>F.3 Red de seguridad antes de tocar nada</h3>
+<ul>
+<li>Punto de restauración y una imagen completa del disco (Macrium Reflect Free se descontinuó; opciones: la copia de seguridad de Windows o Veeam Agent Free, por confirmar).</li>
+<li>Una herramienta a la vez, con una semana de uso antes de la siguiente.</li>
+<li>Instalar con <code>winget</code> desde fuentes oficiales; nada de páginas de descarga con botones falsos.</li>
+<li>Todo lo de MAZI se apaga con un solo interruptor: «volver a Windows normal».</li>
+</ul>
+
+<h2><span class="l">G</span>Comparativa de caminos</h2>
+<table>
+<tr><th style="width:18%">Camino</th><th>Ventajas</th><th>Desventajas</th><th style="width:15%">Costo</th></tr>
+<tr><td><b>1. Sólo instalar y configurar</b> (Seelen o YASB, Flow, Nilesoft, Windhawk…)</td><td>Rápido, sin programar, reversible.</td><td>Se nota que son piezas de distintos autores; Matzi no existe; nada es nuestro.</td><td>Gratis</td></tr>
+<tr><td><b>2. MAZI Shell propio encima de Windows</b> (recomendado)</td><td>Identidad única, Matzi integrado, se mueve a Windows 11 o Linux casi igual (tecnología web + Tauri), es producto vendible.</td><td>Hay que construirlo por fases; algunas piezas de Windows quedan.</td><td>Gratis (nuestro tiempo)</td></tr>
+<tr><td><b>3. Reemplazar explorer.exe</b> (shell completo)</td><td>Control total.</td><td>Frágil: cada actualización lo puede romper y se pierden funciones del sistema.</td><td>Mucho tiempo</td></tr>
+<tr><td><b>4. Windows 11</b> (si el equipo califica)</td><td>Mica, subtítulos en vivo, Phone Link con iPhone, soporte vigente.</td><td>Requisitos de TPM 2.0 y CPU; algunos no lo quieren.</td><td>Gratis si califica</td></tr>
+<tr><td><b>5. Linux</b> (KDE Plasma o Hyprland)</td><td>Personalización sin límites, gratis, sin fecha de fin.</td><td>Juegos con antitrampas, Office y apps de Windows; cambiar de hábitos.</td><td>Gratis</td></tr>
+<tr><td>Windows 10 IoT LTSC 2021</td><td>Soporte hasta 2032.</td><td>Su licencia es para equipos dedicados (cajeros, máquinas). No es un camino legítimo para una PC de uso general.</td><td><span class="chip X">NO</span></td></tr>
+</table>
+<p><b>Recomendación:</b> camino 2, empezando con piezas del camino 1 como andamio, y diseñado para que el día que se pase a Windows 11 o a Linux, MAZI se mude con nosotros.</p>
+
+<h2><span class="l">H</span>Arquitectura técnica</h2>
+<svg viewBox="0 0 760 360" width="100%" style="border:2px solid #e6dccb;border-radius:10px;background:#fff">
+ <defs><marker id="f" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#6E4426"/></marker></defs>
+ <rect x="250" y="140" width="260" height="80" rx="12" fill="#2E1E12"/>
+ <text x="380" y="170" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">MAZI Core</text>
+ <text x="380" y="190" fill="#e8d9c4" font-size="11" text-anchor="middle">servicio local · bus de eventos · permisos</text>
+ <text x="380" y="206" fill="#e8d9c4" font-size="11" text-anchor="middle">bitácora · perfiles · registro de herramientas</text>
+ <g font-size="11" fill="#2E1E12">
+ <rect x="20" y="20" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#E2661A" stroke-width="2"/><text x="120" y="44" text-anchor="middle" font-weight="700">MAZI Shell (Tauri)</text><text x="120" y="62" text-anchor="middle">HUB BAR · lanzador · centro</text><text x="120" y="76" text-anchor="middle">notificaciones · selector</text>
+ <rect x="280" y="20" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#E2661A" stroke-width="2"/><text x="380" y="44" text-anchor="middle" font-weight="700">Matzi (Python)</text><text x="380" y="62" text-anchor="middle">palabra clave · Whisper</text><text x="380" y="76" text-anchor="middle">enrutador de IA · voz</text>
+ <rect x="540" y="20" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#E2661A" stroke-width="2"/><text x="640" y="44" text-anchor="middle" font-weight="700">Ojos de Matzi</text><text x="640" y="62" text-anchor="middle">UI Automation · OCR</text><text x="640" y="76" text-anchor="middle">capa para señalar</text>
+ <rect x="20" y="274" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#2a5bd7" stroke-width="2"/><text x="120" y="298" text-anchor="middle" font-weight="700">Subtítulos</text><text x="120" y="316" text-anchor="middle">audio del sistema, Whisper</text><text x="120" y="330" text-anchor="middle">traducción y burbuja</text>
+ <rect x="280" y="274" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#2a5bd7" stroke-width="2"/><text x="380" y="298" text-anchor="middle" font-weight="700">Mazi Remoto (iPhone)</text><text x="380" y="316" text-anchor="middle">página web en la red local</text><text x="380" y="330" text-anchor="middle">+ escena AR en Mazi VR</text>
+ <rect x="540" y="274" width="200" height="66" rx="10" fill="#F7F0E4" stroke="#2a5bd7" stroke-width="2"/><text x="640" y="298" text-anchor="middle" font-weight="700">Adaptadores</text><text x="640" y="316" text-anchor="middle">Everything · LibreHardware</text><text x="640" y="330" text-anchor="middle">Ollama · La Sala (nube)</text>
+ </g>
+ <g stroke="#6E4426" stroke-width="2" marker-end="url(#f)">
+ <line x1="120" y1="86" x2="290" y2="142"/><line x1="380" y1="86" x2="380" y2="138"/><line x1="640" y1="86" x2="470" y2="142"/>
+ <line x1="290" y1="220" x2="120" y2="272"/><line x1="380" y1="220" x2="380" y2="272"/><line x1="470" y1="220" x2="640" y2="272"/>
+ </g>
+ <text x="560" y="128" font-size="10" fill="#6b625a">WebSocket local (127.0.0.1)</text>
+</svg>
+<ul>
+<li><b>MAZI Core</b>: un proceso de fondo pequeño (Rust o Python) que es el único que toca Windows. Los demás le piden cosas por <b>WebSocket local</b> con mensajes JSON (<code>{"accion":"abrir","app":"spotify"}</code>). Si una pieza se cae, las demás siguen.</li>
+<li><b>Registro de herramientas</b>: cada acción (abrir app, mover ventana, buscar, cambiar perfil) es una herramienta con nombre, parámetros y nivel de permiso. La IA sólo puede pedir herramientas del registro; nunca escribe comandos libres de PowerShell.</li>
+<li><b>Adaptadores</b> (regla 2 de la casa): Everything, LibreHardwareMonitor, Ollama, Whisper y La Sala entran cada uno por su adaptador. Si mañana se cambia uno, se cambia el adaptador, no MAZI.</li>
+<li><b>Datos</b>: perfiles, comandos y bitácora en archivos JSON y SQLite locales, versionados en git (sin llaves). Las llaves de IA viven en La Sala, nunca en la PC.</li>
+<li><b>Teléfono</b>: MAZI Core sirve «Mazi Remoto» sólo en la red de la casa, con emparejamiento por código QR y llave por dispositivo.</li>
+<li><b>Sin choques</b>: un solo dueño por cosa (la HUB BAR es la única barra; GlazeWM o FancyZones, no los dos), y el arranque de MAZI espera a que Windows termine de cargar.</li>
+<li><b>Interruptor de emergencia</b>: <code>Ctrl+Alt+Shift+M</code> apaga MAZI y regresa la barra de Windows.</li>
+</ul>
+
+<h2 class="salto"><span class="l">I</span>Plan por fases</h2>
+<table>
+<tr><th style="width:12%">Fase</th><th style="width:22%">Qué</th><th>Entregable</th><th style="width:10%">Tamaño</th></tr>
+<tr><td class="n"><b>0</b></td><td>Diagnóstico y red de seguridad</td><td>Correr el script, punto de restauración e imagen del disco, decidir sobre ESU o Windows 11, optimizaciones reales de F.1.</td><td>Chico</td></tr>
+<tr><td class="n"><b>1</b></td><td>Andamio visual</td><td>Flow Launcher + Everything, Nilesoft Shell con estilo MAZI, TranslucentTB o barra escondida, YASB o Seelen como HUB provisional, Files, LocalSend. Todo con winget y una semana de prueba.</td><td>Chico</td></tr>
+<tr><td class="n"><b>2</b></td><td>MAZI Core + HUB BAR</td><td>Servicio de fondo y la barra propia con vidrio: apps favoritas, búsqueda, multimedia, estado, notificaciones y centro de control. Interruptor de emergencia.</td><td>Mediano</td></tr>
+<tr><td class="n"><b>3</b></td><td>Matzi voz</td><td>Palabra clave «Matzi», Whisper, comandos fijos, voces de la casa, perfiles por voz, bitácora y permisos.</td><td>Mediano</td></tr>
+<tr><td class="n"><b>4</b></td><td>Matzi ve</td><td>Accesibilidad + OCR + capa para señalar («¿dónde le pico?»), IA local o en la nube según el diagnóstico.</td><td>Grande</td></tr>
+<tr><td class="n"><b>5</b></td><td>Subtítulos</td><td>Burbuja flotante con audio del sistema o micrófono, traducción, guardar SRT bajo pedido.</td><td>Mediano</td></tr>
+<tr><td class="n"><b>6</b></td><td>Mazi Remoto</td><td>Panel del iPhone en la red local, hablarle a Matzi desde el teléfono, Atajos de iOS.</td><td>Mediano</td></tr>
+<tr><td class="n"><b>7</b></td><td>Lanzador, selector, escritorios</td><td>Menú de inicio y Alt+Tab propios, escritorios por perfil, automatizaciones por contexto.</td><td>Grande</td></tr>
+<tr><td class="n"><b>8</b></td><td>AR y seguimiento</td><td>Escena de paneles del PC en Mazi VR, gestos de manos para el escritorio, avatar con cara del iPhone.</td><td>Grande</td></tr>
+<tr><td class="n"><b>9</b></td><td>Inteligencia de fondo</td><td>Búsqueda por contenido, memoria del día, sugerencias del Centro (J).</td><td>Grande</td></tr>
+</table>
+<p>Cada fase se entrega funcionando, con pruebas y con forma de quitarla, antes de empezar la siguiente.</p>
+
+<h2><span class="l">J</span>Ideas extraordinarias</h2>
+<ol>
+<li><b>Matzi se sienta en La Sala.</b> Ya tenemos la mesa donde trabajan Sylcred, Luna, Godines, Paulina y Negro. Matzi entra como «el cuerpo» de la PC: les puede pedir ayuda y ellas pueden pedirle «abre el proyecto X en la compu de la oficina» (siempre con permiso de una persona).</li>
+<li><b>«Enséñame y luego hazlo tú».</b> Haces algo una vez mientras Matzi mira (con accesibilidad, no con video), lo guarda como receta y luego lo repite por voz: «Matzi, haz lo de las facturas».</li>
+<li><b>Búsqueda por significado.</b> «El PDF donde le cotizamos a Smiley's» sin acordarse del nombre: los documentos se resumen y se indexan en local.</li>
+<li><b>Memoria del día, privada.</b> Una línea de tiempo local de qué se abrió y cuándo («¿qué estaba haciendo el martes a las 5?»), con apps excluidas y borrado con un botón. Es la idea de Windows Recall, pero nuestra, opcional y en Windows 10.</li>
+<li><b>Gestos con la cámara web.</b> La lectura de manos de Mazi VR ya existe. Palma abierta pausa la música, pellizco y arrastre mueve una ventana, puño minimiza.</li>
+<li><b>El logo vivo como cara de Matzi.</b> La paloma de <code>vivo.js</code> levita en la HUB BAR, se infla al escuchar y rebota al hablar.</li>
+<li><b>Modo cliente.</b> «Matzi, modo cliente»: esconde lo privado, abre el portafolio y las demos y pone el fondo de la marca. Para las juntas de venta.</li>
+<li><b>Guardia nocturna.</b> Mientras no se usa, Matzi revisa disco, temperaturas, actualizaciones y respaldos, y deja un reporte en la mañana. Nunca borra nada solo.</li>
+<li><b>Dictado en cualquier caja.</b> Mantener una tecla y hablar escribe en la app que sea, con puntuación. Accesibilidad que también acelera.</li>
+<li><b>Teléfono como mando de presentaciones con notas y cronómetro</b>, conectado a la app de Presentaciones que ya tenemos.</li>
+<li><b>MAZI como producto.</b> Si queda bien, se vende como «estación MAZI» a otros negocios. Ojo con las licencias: AGPL (Seelen, detector viejo de OmniParser) y modelos no comerciales (openWakeWord) no pueden ir dentro de algo que se vende sin cumplir sus reglas. Por eso el núcleo se escribe nuestro.</li>
+</ol>
+
+<h2><span class="l">K</span>Lista de prioridades</h2>
+<p class="peq">Escala 1 a 5. Visual, Función y Rendimiento: más es mejor. Dificultad, Costo y Riesgo: más es peor. Compatibilidad: 5 es «funciona en Windows 10 sin problema».</p>
+<table>
+<tr><th>Propuesta</th><th class="n">Visual</th><th class="n">Función</th><th class="n">Rendim.</th><th class="n">Dificultad</th><th class="n">Costo</th><th class="n">Compat.</th><th class="n">Riesgo</th></tr>
+<tr><td>Diagnóstico + optimizaciones reales (F.1)</td><td class="n">1</td><td class="n">3</td><td class="n">5</td><td class="n">1</td><td class="n">1</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>Flow Launcher + Everything</td><td class="n">3</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">1</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>Nilesoft Shell (menú contextual)</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>HUB BAR provisional (YASB o Seelen)</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">4</td><td class="n">2</td></tr>
+<tr><td>LocalSend + spacedesk</td><td class="n">1</td><td class="n">4</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>MAZI Core + HUB BAR propia</td><td class="n">5</td><td class="n">4</td><td class="n">2</td><td class="n">3</td><td class="n">1</td><td class="n">5</td><td class="n">2</td></tr>
+<tr><td>Matzi voz (palabra clave, comandos)</td><td class="n">3</td><td class="n">5</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td class="n">5</td><td class="n">2</td></tr>
+<tr><td>Matzi ve (accesibilidad, señalar)</td><td class="n">4</td><td class="n">5</td><td class="n">1</td><td class="n">4</td><td class="n">2</td><td class="n">5</td><td class="n">3</td></tr>
+<tr><td>Subtítulos en vivo</td><td class="n">3</td><td class="n">4</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">1</td></tr>
+<tr><td>Mazi Remoto (iPhone)</td><td class="n">3</td><td class="n">4</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td class="n">5</td><td class="n">2</td></tr>
+<tr><td>Lanzador y Alt+Tab propios</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">1</td><td class="n">4</td><td class="n">2</td></tr>
+<tr><td>AR de paneles en Mazi VR</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">4</td><td class="n">1</td><td class="n">4</td><td class="n">2</td></tr>
+<tr><td>Gestos con cámara web</td><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">2</td></tr>
+<tr><td>Cuerpo completo (SlimeVR)</td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>Reemplazar explorer.exe</td><td class="n">5</td><td class="n">3</td><td class="n">2</td><td class="n">5</td><td class="n">1</td><td class="n">2</td><td class="n">5</td></tr>
+</table>
+
+<h2><span class="l">L</span>Próximos pasos</h2>
+<ol>
+<li><b>Correr el diagnóstico</b> (2 minutos): guardar <code>diagnostico-mazi.ps1</code> en el Escritorio, abrir PowerShell ahí y escribir <code>powershell -ExecutionPolicy Bypass -File .\diagnostico-mazi.ps1</code>. Mandar el <code>MAZI-diagnostico.txt</code> que sale. No cambia nada del equipo.</li>
+<li><b>Confirmar en Configuración a Windows Update</b> si dice que el equipo está inscrito en las actualizaciones extendidas (ESU). Si no, ver si se puede inscribir. Es lo más importante de seguridad.</li>
+<li><b>Contestar</b>: ¿la usa una sola persona? ¿Matzi puede mandar fotos de pantalla a la nube con permiso, o todo local? ¿Hay presupuesto para micrófono, cámara o RAM? ¿Se considera pasar a Windows 11 si el equipo califica?</li>
+<li><b>Elegir la paleta y el estilo</b> de MAZI entre tres propuestas que armamos con capturas reales (no bocetos).</li>
+<li>Con eso arranca la <b>Fase 1</b> (andamio) y, en paralelo, el código de MAZI Core y la HUB BAR en el repo, que se prueban en el navegador antes de tocar la PC.</li>
+</ol>
+
+<h2 class="salto">Fuentes (consultadas el 6 de diciembre de 2026)</h2>
+<ul class="fuentes">
+<li>ESU de Windows 10 extendido a oct. 2027: tomshardware.com/software/windows/microsoft-extends-free-windows-10-security-updates-for-a-second-year · helpnetsecurity.com/2026/06/26/microsoft-windows-10-free-security-updates-esu-program · bleepingcomputer.com/news/microsoft/microsoft-quietly-extends-free-windows-10-esu-support-to-october-2027 · microsoft.com/en-us/windows/extended-security-updates</li>
+<li>Windows 10 IoT Enterprise LTSC 2021: learn.microsoft.com/en-us/lifecycle/products/windows-10-iot-enterprise-ltsc-2021</li>
+<li>Seelen UI: github.com/eythaann/seelen-ui · jsr.io/@seelen-ui/lib</li>
+<li>YASB: github.com/amnweb/yasb · sourceforge.net/projects/yasb</li>
+<li>GlazeWM y Zebar: github.com/glzr-io/glazewm · github.com/glzr-io/zebar · deepwiki.com/glzr-io/glazewm/2.1-installation</li>
+<li>Komorebi (licencia): lgug2z.com/software/komorebi</li>
+<li>Windhawk: windhawk.net/mods/taskbar-vd-switcher · ramensoftware.com</li>
+<li>TranslucentTB: github.com/TranslucentTB/TranslucentTB/releases</li>
+<li>Open-Shell: github.com/Open-Shell/Open-Shell-Menu/releases</li>
+<li>Flow Launcher: flowlauncher.com · github.com/Flow-Launcher/Flow.Launcher</li>
+<li>PowerToys: developer.microsoft.com/windows/powertoys · devblogs.microsoft.com/commandline</li>
+<li>Nilesoft Shell: nilesoft.org · thewindowsclub.com/nilesoft-free-context-menu-manager-for-windows-explorer</li>
+<li>Files: files.community · techpp.com/2026/04/30/files-best-file-explorer-alternative-windows</li>
+<li>ModernFlyouts / FluentFlyout: github.com/ModernFlyouts-Community/ModernFlyouts · alternativeto.net/software/modernflyouts/about · github.com/unchihugo/fluentflyout</li>
+<li>Rainmeter + LibreHardwareMonitor: github.com/epinter/rainmeter-lhws</li>
+<li>window-vibrancy (Tauri): github.com/tauri-apps/window-vibrancy · docs.rs/window-vibrancy</li>
+<li>UFO²: github.com/microsoft/UFO · microsoft.github.io/UFO/getting_started/quick_start_ufo2 · arxiv.org/abs/2504.14603</li>
+<li>OmniParser: github.com/microsoft/OmniParser · huggingface.co/microsoft/OmniParser-v2.0</li>
+<li>openWakeWord: github.com/dscripka/openWakeWord · huggingface.co/davidscripka/openwakeword</li>
+<li>Clicky: github.com/farzaa/clicky · github.com/jvaught01/flicky</li>
+<li>Gemini API límites: ai.google.dev/gemini-api/docs/rate-limits</li>
+<li>Groq límites: console.groq.com/docs/rate-limits</li>
+<li>Ollama en Windows: docs.ollama.com/windows · codersera.com/blog/qwen3-vl-4b-vs-qwen3-vl-8b-benchmarks-vram-guide</li>
+<li>faster-whisper / whisper.cpp: github.com/SYSTRAN/faster-whisper · github.com/ggml-org/whisper.cpp</li>
+<li>Kokoro: github.com/hexgrad/kokoro · huggingface.co/hexgrad/Kokoro-82M</li>
+<li>OCR de Windows: learn.microsoft.com/uwp/api/windows.media.ocr · pypi.org/project/winrt-ocr-python</li>
+<li>UI Automation para agentes: pypi.org/project/windows-gui-mcp · github.com/yinkaisheng/Python-UIAutomation-for-Windows</li>
+<li>Live Captions: support.microsoft.com (Use live captions to better understand audio) · deepwiki.com/SakiRinn/LiveCaptions-Translator</li>
+<li>Subtítulos abiertos: github.com/nkmnhan/whisper-burner · github.com/TheDeathDragon/LiveTranslate · github.com/kiliasu/Aria · github.com/Tech-Genkai/SubZero</li>
+<li>LocalSend: github.com/localsend/localsend · apps.apple.com/app/id1661733229</li>
+<li>KDE Connect iOS: apps.apple.com/us/app/kde-connect/id1580245991 · apps.kde.org/kdeconnect</li>
+<li>spacedesk: apps.apple.com/app/id1069217220</li>
+<li>Phone Link e Intel Unison: ghacks.net/2025/07/04/intel-unison-is-dead-here-are-some-alternatives-you-can-switch-to · asus.com/support/faq/1051295</li>
+<li>ARKit body tracking: developer.apple.com/documentation/arkit/arbodytrackingconfiguration · developer.apple.com/forums/thread/127463</li>
+<li>iFacialMocap: apps.apple.com/app/id1489470545</li>
+<li>XR Animator: github.com/ButzYung/SystemAnimatorOnline</li>
+<li>SlimeVR: docs.slimevr.dev/diy/components-guide.html · crowdsupply.com/slimevr/slimevr-full-body-tracker</li>
+<li>WinUtil: christitus.com/windows-tool · ghacks.net/2024/08/12/windows-utility-winutil</li>
+</ul>
+<p class="peq">Preparado por Luna para Grupo Mazi. Lo marcado «por confirmar» se revisa contra la fuente oficial antes de instalar.</p>
+</body></html>
