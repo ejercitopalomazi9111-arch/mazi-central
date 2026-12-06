@@ -195,6 +195,6 @@ VigilarCargador() {
     global corriente
     ahora := EnCorriente()
     if (ahora = 1 && corriente = 0)
-        DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\hoi.wav", "Ptr", 0, "UInt", 0x20003)
+        DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\hoi-" (Random(1, 2) = 1 ? "a" : "b") ".wav", "Ptr", 0, "UInt", 0x20003)
     corriente := ahora
 }
