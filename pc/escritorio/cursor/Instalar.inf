@@ -1,0 +1,76 @@
+[Version]
+signature="$CHICAGO$"
+
+; Esquema de cursores de Grupo Mazi.
+; Clic derecho en este archivo -> Instalar. Luego: Mouse -> Punteros -> Grupo Mazi -> Aplicar.
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg    = Scheme.Reg, Wreg
+
+[DestinationDirs]
+Scheme.Cur = 10,"%CUR_DIR%"
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors\Schemes","%SCHEME_NAME%",,"%10%\%CUR_DIR%\%Arrow%,%10%\%CUR_DIR%\%Help%,%10%\%CUR_DIR%\%AppStarting%,%10%\%CUR_DIR%\%Wait%,%10%\%CUR_DIR%\%Crosshair%,%10%\%CUR_DIR%\%IBeam%,%10%\%CUR_DIR%\%NWPen%,%10%\%CUR_DIR%\%No%,%10%\%CUR_DIR%\%SizeNS%,%10%\%CUR_DIR%\%SizeWE%,%10%\%CUR_DIR%\%SizeNWSE%,%10%\%CUR_DIR%\%SizeNESW%,%10%\%CUR_DIR%\%SizeAll%,%10%\%CUR_DIR%\%UpArrow%,%10%\%CUR_DIR%\%Hand%,%10%\%CUR_DIR%\%Pin%,%10%\%CUR_DIR%\%Person%"
+
+[Wreg]
+HKCU,"Control Panel\Cursors",,0x00020000,"%SCHEME_NAME%"
+HKCU,"Control Panel\Cursors",Arrow,0x00020000,"%10%\%CUR_DIR%\%Arrow%"
+HKCU,"Control Panel\Cursors",Help,0x00020000,"%10%\%CUR_DIR%\%Help%"
+HKCU,"Control Panel\Cursors",AppStarting,0x00020000,"%10%\%CUR_DIR%\%AppStarting%"
+HKCU,"Control Panel\Cursors",Wait,0x00020000,"%10%\%CUR_DIR%\%Wait%"
+HKCU,"Control Panel\Cursors",Crosshair,0x00020000,"%10%\%CUR_DIR%\%Crosshair%"
+HKCU,"Control Panel\Cursors",IBeam,0x00020000,"%10%\%CUR_DIR%\%IBeam%"
+HKCU,"Control Panel\Cursors",NWPen,0x00020000,"%10%\%CUR_DIR%\%NWPen%"
+HKCU,"Control Panel\Cursors",No,0x00020000,"%10%\%CUR_DIR%\%No%"
+HKCU,"Control Panel\Cursors",SizeNS,0x00020000,"%10%\%CUR_DIR%\%SizeNS%"
+HKCU,"Control Panel\Cursors",SizeWE,0x00020000,"%10%\%CUR_DIR%\%SizeWE%"
+HKCU,"Control Panel\Cursors",SizeNWSE,0x00020000,"%10%\%CUR_DIR%\%SizeNWSE%"
+HKCU,"Control Panel\Cursors",SizeNESW,0x00020000,"%10%\%CUR_DIR%\%SizeNESW%"
+HKCU,"Control Panel\Cursors",SizeAll,0x00020000,"%10%\%CUR_DIR%\%SizeAll%"
+HKCU,"Control Panel\Cursors",UpArrow,0x00020000,"%10%\%CUR_DIR%\%UpArrow%"
+HKCU,"Control Panel\Cursors",Hand,0x00020000,"%10%\%CUR_DIR%\%Hand%"
+HKCU,"Control Panel\Cursors",Pin,0x00020000,"%10%\%CUR_DIR%\%Pin%"
+HKCU,"Control Panel\Cursors",Person,0x00020000,"%10%\%CUR_DIR%\%Person%"
+HKCU,"Control Panel\Cursors","Scheme Source",0x00010001,1
+
+[Scheme.Cur]
+normal.cur
+ayuda.cur
+segundo-plano.ani
+ocupado.ani
+precision.cur
+texto.cur
+escritura.cur
+no-disponible.cur
+vertical.cur
+horizontal.cur
+diagonal-1.cur
+diagonal-2.cur
+mover.cur
+alternativa.cur
+vinculo.cur
+ubicacion.cur
+persona.cur
+
+[Strings]
+CUR_DIR       = "Cursors\Grupo Mazi"
+SCHEME_NAME   = "Grupo Mazi"
+Arrow         = "normal.cur"
+Help          = "ayuda.cur"
+AppStarting   = "segundo-plano.ani"
+Wait          = "ocupado.ani"
+Crosshair     = "precision.cur"
+IBeam         = "texto.cur"
+NWPen         = "escritura.cur"
+No            = "no-disponible.cur"
+SizeNS        = "vertical.cur"
+SizeWE        = "horizontal.cur"
+SizeNWSE      = "diagonal-1.cur"
+SizeNESW      = "diagonal-2.cur"
+SizeAll       = "mover.cur"
+UpArrow       = "alternativa.cur"
+Hand          = "vinculo.cur"
+Pin           = "ubicacion.cur"
+Person        = "persona.cur"

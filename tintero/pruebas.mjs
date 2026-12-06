@@ -20,7 +20,8 @@ let bien = 0, mal = 0;
 const ok = (c, m) => { if (c) { bien++; console.log('  ✓', m); } else { mal++; console.log('  ✗', m); } };
 const foto = async (p, n) => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: false }); };
 
-const b = await pw.chromium.launch();
+/* sin LANG en UTF-8, este Chromium no sube archivos con acento en el nombre (el «Fotosíntesis.docx» nunca llegaba) */
+const b = await pw.chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, acceptDownloads: true });
 const p = await ctx.newPage(); const errores = [];
 if (process.env.VER404) p.on('response', (r) => r.status() >= 400 && console.log('    404:', r.url()));
@@ -181,7 +182,11 @@ const firmas = new Set([await firma()]);
 for (const t of ['Raya', 'Puntos', 'Profesional', 'Carpeta', 'Liso']) {
   await p.locator('#sheet .chip', { hasText: new RegExp('^' + t + '$') }).click(); await p.waitForTimeout(500);
   firmas.add(await firma());
-  if (t === 'Raya') { const az = await cuenta([150, 160, 230], 30), ro = await cuenta([240, 120, 120], 30); ok(az > 500 && ro > 50, `Raya: renglones azules y margen rojo (${az}, ${ro})`); }
+  if (t === 'Raya') {
+    /* el margen se mide en la franja de la izquierda: contar el rojo de toda la hoja también contaba el título rojo */
+    const az = await cuenta([150, 160, 230], 30), ro = await p.evaluate(() => { const L = document.getElementById('lienzo'), W = Math.round(L.width * .15), d = L.getContext('2d').getImageData(0, 0, W, L.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i] - d[i + 1] > 45 && d[i] - d[i + 2] > 25) n++; return n; });
+    ok(az > 500 && ro > 150, `Raya: renglones azules y margen rojo (${az}, ${ro})`);
+  }
   if (t === 'Carpeta') await foto(p, '08c-carpeta');
 }
 ok(firmas.size === 6, `los seis papeles se ven distintos (${firmas.size})`);
@@ -297,6 +302,30 @@ const textoPdf = await p.evaluate(async () => {
 });
 ok(/agua/i.test(textoPdf) && /Ríos/.test(textoPdf) && /es un recurso vital para/.test(textoPdf), 'el PDF trae el texto escondido: se puede buscar y copiar (' + textoPdf.replace(/\s+/g, ' ').slice(0, 60) + '…)');
 await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
+console.log('Papel vectorial');
+await p.locator('#b-pdf').click(); await p.waitForTimeout(300);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').check();
+await p.locator('#sheet-pie .btn', { hasText: 'Hacer PDF' }).click();
+await p.waitForFunction(() => /Listo/.test(document.querySelector('#sheet .estado')?.textContent || ''), null, { timeout: 60000 });
+const vec = await p.evaluate(async () => {
+  const a = document.querySelector('#sheet a[download]'), buf = new Uint8Array(await (await fetch(a.href)).arrayBuffer());
+  const txt = new TextDecoder('latin1').decode(buf);
+  /* el contenido de la página va comprimido: se infla aquí para ver los trazos del papel */
+  const m = /\/Filter \/FlateDecode >>\nstream\n/.exec(txt), ini = m.index + m[0].length, fin = txt.indexOf('\nendstream', ini);
+  const plano = await new Response(new Blob([buf.slice(ini, fin)]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+  const d = await pdfjsLib.getDocument({ data: buf }).promise, pag = await d.getPage(1), v = pag.getViewport({ scale: 1.5 }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
+  await pag.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+  const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let tinta = 0, papel = 0;
+  for (let i = 0; i < px.length; i += 4) { const mn = Math.min(px[i], px[i + 1], px[i + 2]), mx = Math.max(px[i], px[i + 1], px[i + 2]); if (mn < 120) tinta++; else if (mn < 245 && mx - mn > 12) papel++; }
+  return { multiplica: /\/BM \/Multiply/.test(txt), smask: /\/SMask/.test(txt), trazos: (plano.match(/ S\b/g) || []).length, tinta, papel, kb: Math.round(buf.length / 1024) };
+});
+ok(vec.multiplica && !vec.smask, 'el PDF vectorial multiplica la tinta sobre el papel y no lleva /SMask');
+ok(vec.trazos > 0, `el papel va en trazos del PDF (${vec.trazos} trazos, ${vec.kb} KB)`);
+ok(vec.tinta > 2000 && vec.papel > 2000, `al abrirlo se ven la tinta y la cuadrícula (${vec.tinta} px de tinta, ${vec.papel} de papel)`);
+await p.locator('#sheet .interruptor', { hasText: 'Papel vectorial' }).locator('input').uncheck();
+await p.locator('#sheet-cerrar').click(); await p.waitForTimeout(300);
+
 await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 
 console.log('Importar archivos y títulos sin quedarse solos');
@@ -431,6 +460,30 @@ console.log('Chueco, muy delgada y escaneado');
   ok(gris < 246, `el PDF escaneado sale con el papel gris (${gris.toFixed(0)} de 255)`);
   await foto(p, '19-pdf-escaneado'); await p.locator('#sheet-cerrar').click(); await p.locator('#b-volver').click(); await p.waitForTimeout(400);
 }
+console.log('Abreviar y títulos variados');
+{
+  const ab = await p.evaluate(async () => { const M = await import('./motor.js'); const t = 'porque también hay que ver, por ejemplo, la información aproximadamente.\n# porque no se toca'; return [M.abreviar(t, 3), M.abreviar(t, 3), M.abreviar('que que que que que que que que que que', 9), M.abreviar('Por ejemplo, esto.', 1)]; });
+  ok(ab[0] === ab[1], 'abreviar con la misma semilla sale igual');
+  ok(/p\. ej\./.test(ab[0]) && /aprox\./.test(ab[0]) && /\n# porque no se toca$/.test(ab[0]), 'abrevia lo común y no toca los títulos ' + JSON.stringify(ab[0]));
+  ok(ab[3] === 'P. ej., esto.', 'al inicio de la frase la abreviatura va con mayúscula ' + JSON.stringify(ab[3]));
+  ok(/\bq\b/.test(ab[2]) && /\bque\b/.test(ab[2]), 'no abrevia todas: unas «q» y otras «que» ' + JSON.stringify(ab[2]));
+  await p.locator('#b-pegar').click(); await p.waitForTimeout(300);
+  await p.locator('#p-titulo').fill('Variados');
+  await p.locator('#p-texto').fill(['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis'].map((t) => `## Tema ${t}\nUn renglón de texto que acompaña al subtítulo.`).join('\n'));
+  await p.locator('#p-abrevia').check();
+  await p.locator('#sheet-pie .btn', { hasText: 'Armar' }).click(); await p.waitForTimeout(1500);
+  const colores = () => p.evaluate(() => { const c = document.getElementById('lienzo'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cub = new Map();
+    for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx - mn < 60) continue; const k = (d[i] >> 6) + ',' + (d[i + 1] >> 6) + ',' + (d[i + 2] >> 6); cub.set(k, (cub.get(k) || 0) + 1); }
+    return [...cub.values()].filter((n) => n > 150).length; });
+  const c0 = await colores();
+  await p.locator('#tiles .tile', { hasText: /^Estilo$/ }).click(); await p.waitForTimeout(300);
+  await p.locator('#sheet .interruptor', { hasText: 'Títulos variados' }).locator('input').check(); await p.waitForTimeout(1200);
+  const c1 = await colores();
+  ok(c1 > c0, `«Títulos variados» pone colores distintos en los subtítulos (${c0} → ${c1} tonos)`);
+  await foto(p, '20-variados'); ok(errores.length === 0, 'abreviar y variados no truenan ' + errores.slice(0, 2).join(' | '));
+  await p.locator('#sheet-pie .btn', { hasText: 'Listo' }).click(); await p.waitForTimeout(300);
+  await p.locator('#b-volver').click(); await p.waitForTimeout(400);
+}
 console.log('Letras de la casa');
 await p.locator('#b-letra').click(); await p.waitForTimeout(400);
 ok(await p.locator('#casa').isVisible(), 'sale el candado de las letras de la casa');
@@ -461,8 +514,9 @@ if (process.env.CASA_CLAVE) {
 await p.locator('[data-volver]').first().click(); await p.waitForTimeout(300);
 console.log('Sin internet');
 await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(1200);
+const conRed = await p.locator('#lista .apunte').count();
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2000);
-ok(await p.locator('#lista .apunte').count() === (process.env.PERFIL2 ? 4 : 3), 'sin internet abre y enseña los apuntes');
+ok(conRed >= 3 && await p.locator('#lista .apunte').count() === conRed, `sin internet abre y enseña los apuntes (${conRed})`);
 await p.locator('#lista .apunte').first().click(); await p.waitForTimeout(800);
 ok(await blanca() > 50, 'sin internet la hoja se pinta con tu letra');
 await ctx.setOffline(false);

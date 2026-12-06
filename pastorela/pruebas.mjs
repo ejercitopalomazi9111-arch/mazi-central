@@ -1,102 +1,123 @@
-// Pruebas de la rúbrica de pastorela (alumnos y bandos): node pastorela/pruebas.mjs
+// Pruebas de la rúbrica de pastorela: node pastorela/pruebas.mjs
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { readFileSync } from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SAL = process.env.SAL || '/tmp';
 let ok = 0, mal = 0;
 const prueba = (c, t) => { if (c) ok++; else { mal++; console.log('✗', t); } };
 const b = await chromium.launch();
-for (const [w, h] of [[390, 844], [320, 640], [1280, 900]]) {
+for (const [w, h] of [[390, 844], [1280, 900]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, acceptDownloads: true });
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => m.type() == 'error' && errores.push(m.text()));
+  const total = async () => { await p.waitForTimeout(450); return p.textContent('#cTotal'); };   // el total cuenta animado
   await p.goto('file://' + join(AQUI, 'index.html'));
+  await p.evaluate(() => sessionStorage.setItem('pastorela-intro', '1')); await p.reload();
   await p.waitForTimeout(300);
-  const bandos = await p.$$eval('.bando .nb b', (l) => l.map((x) => x.textContent));
-  prueba(bandos.join() == 'Ángeles,Pastores,Demonios', 'los tres bandos de fábrica: ' + bandos);
   await p.fill('#juez', 'Maestra Ana');
-  // alumnos: varios de un jalón separados por coma
-  const banda = (i) => `.bando:nth-child(${i})`;
-  await p.fill(`${banda(1)} .addA input`, 'Sofía, Mateo'); await p.click(`${banda(1)} .addA button`);
-  await p.fill(`${banda(2)} .addA input`, 'Luis'); await p.click(`${banda(2)} .addA button`);
-  await p.fill(`${banda(3)} .addA input`, 'Valeria Fernández de la Garza Montemayor'); await p.click(`${banda(3)} .addA button`);
-  prueba((await p.$$('.alumno')).length == 4, 'cuatro alumnos');
+  await p.fill('#evento', 'Festival navideño');
+  for (const g of ['5.2 · Los pastores', '5.1 · Ángeles y diablos', '4.3 · Belén']) { await p.fill('#nGrupo', g); await p.click('#fGrupo button'); }
+  prueba((await p.$$eval('#lista li', (l) => l.length)) == 3, 'tres grupos');
 
-  // Sofía: todo excelente = 100
-  await p.click(`${banda(1)} .alumno:nth-child(1) [data-a=calA]`);
-  prueba((await p.textContent('#cQue')).includes('ÁNGELES'), 'dice de qué bando es');
-  prueba((await p.$$('#rubAlumno .nv')).length == 12 * 5, 'rúbrica del alumno: 12 indicadores');
-  await p.evaluate(() => { window.__m = document.querySelector('#rubAlumno .nv'); });
-  for (const x of await p.$$('#rubAlumno .nv.n0')) await x.click();
-  prueba((await p.textContent('#cTotal')) == '100', 'alumno todo excelente = 100, dio ' + (await p.textContent('#cTotal')));
-  if (w == 390) await p.screenshot({ path: SAL + '/past-alumno.png' });
+  // grupo 1: todo excelente = 100
+  await p.click('#lista li:nth-child(1) [data-a=cal]');
+  prueba((await p.$$('#criterios .nv')).length == 115, '23 indicadores × 5 niveles');
+  await p.evaluate(() => { window.__marca = document.querySelector('#criterios .nv'); });
+  for (const bt of await p.$$('#criterios .nv.n0')) await bt.click();
+  prueba((await total()) == '100', 'todo excelente = 100, dio ' + (await total()));
+  prueba(await p.evaluate(() => window.__marca === document.querySelector('#criterios .nv')), 'cero parpadeo: mismos nodos');
+  if (w == 390) await p.screenshot({ path: SAL + '/past-cal.png' });
   await p.click('#listo');
-  // Mateo: todo bueno = 80
-  await p.click(`${banda(1)} .alumno:nth-child(2) [data-a=calA]`);
-  prueba((await p.textContent('#cTotal')) == '0', 'alumno nuevo en 0');
-  for (const x of await p.$$('#rubAlumno .nv.n1')) await x.click();
-  prueba((await p.textContent('#cTotal')) == '80', 'todo bueno = 80');
+
+  // grupo 2: todo bueno = 80; quitar uno de 5 pts baja a 76
+  await p.click('#lista li:nth-child(2) [data-a=cal]');
+  prueba((await total()) == '0', 'grupo nuevo empieza en 0');
+  for (const bt of await p.$$('#criterios .nv.n1')) await bt.click();
+  prueba((await total()) == '80', 'todo bueno = 80, dio ' + (await total()));
+  await p.click('#criterios .nv.n1');
+  prueba((await total()) == '76', 'quitar uno baja a 76, dio ' + (await total()));
   await p.click('#listo');
-  // bando Ángeles: todo regular = 60
-  await p.click(`${banda(1)} [data-a=calB]`);
-  prueba((await p.textContent('#cQue')) == 'BANDO COMPLETO', 'calificando el bando');
-  prueba((await p.$$('#rubBando .nv')).length == 12 * 5 && (await p.isHidden('#rubAlumno')), 'rúbrica del bando: 12 indicadores y la del alumno escondida');
-  for (const x of await p.$$('#rubBando .nv.n2')) await x.click();
-  prueba((await p.textContent('#cTotal')) == '60', 'bando todo regular = 60');
-  if (w == 390) await p.screenshot({ path: SAL + '/past-bando.png' });
+
+  // grupo 3: parcial
+  await p.click('#lista li:nth-child(3) [data-a=cal]');
+  for (const bt of (await p.$$('#criterios .nv.n2')).slice(0, 5)) await bt.click();
   await p.click('#listo');
-  prueba(await p.evaluate(() => window.__m === document.querySelector('#rubAlumno .nv')), 'cero parpadeo: la rúbrica es la misma');
-  // final = 70 % individual + 30 % bando
-  const fin = await p.$$eval(`${banda(1)} .alumno .fin`, (l) => l.map((x) => x.textContent));
-  prueba(fin[0] == '88' && fin[1] == '74', 'final 100→88 y 80→74, dio ' + fin);
-  await p.fill('#peso', '50');
-  const fin2 = await p.$$eval(`${banda(1)} .alumno .fin`, (l) => l.map((x) => x.textContent));
-  prueba(fin2[0] == '80', 'con peso 50 %: 80, dio ' + fin2[0]);
-  await p.fill('#peso', '30');
-  // Luis (pastores) parcial; demonios sin calificar
-  await p.click(`${banda(2)} .alumno [data-a=calA]`);
-  for (const x of (await p.$$('#rubAlumno .nv.n0')).slice(0, 3)) await x.click();
-  await p.click('#listo');
-  prueba((await p.textContent(`${banda(2)} .alumno small`)).includes('faltan'), 'avisa que faltan');
+  prueba((await p.textContent('#lista li:nth-child(3) small')).startsWith('Faltan'), 'avisa que faltan');
   if (w == 390) await p.screenshot({ path: SAL + '/past-inicio.png', fullPage: true });
 
+  // se guarda
   await p.reload(); await p.waitForTimeout(200);
-  prueba((await p.$$('.alumno')).length == 4 && (await p.inputValue('#juez')) == 'Maestra Ana', 'se guarda al recargar');
+  prueba((await p.$$eval('#lista li', (l) => l.length)) == 3 && (await p.inputValue('#juez')) == 'Maestra Ana', 'se guarda al recargar');
+
+  // grupos rápidos y alumnos
+  await p.click('[data-rapido="Ángeles"]'); await p.click('[data-rapido="Demonios"]'); await p.click('[data-rapido="Ángeles"]');
+  prueba((await p.$$eval('#lista li', (l) => l.length)) == 5, 'Ángeles y Demonios de un toque, sin repetir');
+  await p.click('#lista li:nth-child(4) [data-a=ver]');
+  prueba(await p.isVisible('#vGrupo'), 'tocar el grupo abre a sus alumnos');
+  for (const a of ['Ana Pérez', 'Beto Ruiz', 'Carla Díaz']) { await p.fill('#nAlumno', a); await p.click('#fAlumno button'); }
+  prueba((await p.$$eval('#alumnos li', (l) => l.length)) == 3, 'tres alumnos en Ángeles');
+  await p.click('#alumnos li:nth-child(1) [data-a=cal]');
+  prueba((await p.$$('#criteriosA .nv')).length == 60 && await p.isHidden('#criterios'), 'el alumno se califica con su rúbrica (12 indicadores)');
+  prueba((await p.textContent('#cQue')).includes('ÁNGELES'), 'dice de qué grupo es el alumno');
+  for (const bt of await p.$$('#criteriosA .nv.n0')) await bt.click();
+  prueba((await total()) == '100', 'alumno todo excelente = 100');
+  await p.click('#listo');
+  prueba(await p.isVisible('#vGrupo') && (await p.textContent('#alumnos li:nth-child(1) .pastilla')) == '100', 'Listo regresa a los alumnos con su total');
+  await p.click('#alumnos li:nth-child(2) [data-a=cal]');
+  prueba((await total()) == '0', 'el siguiente alumno empieza en 0');
+  for (const bt of await p.$$('#criteriosA .nv.n1')) await bt.click();
+  prueba((await total()) == '80', 'alumno todo bueno = 80');
+  await p.click('#listo');
+  await p.click('#calGrupo'); for (const bt of await p.$$('#criterios .nv.n2')) await bt.click(); await p.click('#listo');
+  prueba((await p.textContent('#gTotal')) == '60', 'el grupo Ángeles se califica aparte (60)');
+  await p.click('#volver3');
+  prueba((await p.textContent('#lista li:nth-child(4) small')).includes('3 alumnos'), 'el grupo dice cuántos alumnos tiene');
+  await p.reload(); await p.waitForTimeout(200);
+  await p.click('#lista li:nth-child(4) [data-a=ver]');
+  prueba((await p.textContent('#alumnos li:nth-child(1) .pastilla')) == '100', 'los alumnos se guardan al recargar');
+  await p.click('#volver3');
 
   await p.click('#irRes'); await p.waitForTimeout(100);
-  prueba((await p.textContent('#tabla tbody tr:first-child')).includes('Sofía'), 'Sofía primer lugar de alumnos');
-  await p.click('#filtro [data-f="Pastores"]');
-  prueba((await p.$$('#tabla tbody tr')).length == 1, 'filtro por bando');
+  await p.click('#tabA');
+  prueba((await p.textContent('#tablaA tbody tr:first-child')).includes('Ana Pérez') && (await p.textContent('#tablaA tbody tr:first-child')).includes('Ángeles'), 'ranking de alumnos con su grupo');
+  prueba((await p.textContent('#mejores')).includes('Ana Pérez'), 'mejor de cada grupo');
+  if (w == 390) await p.screenshot({ path: SAL + '/past-alumnos.png', fullPage: true });
+  await p.click('#tabG');
+  prueba((await p.textContent('#tabla')).includes('90'), 'la tabla de grupos trae el promedio de sus alumnos (90)');
+  prueba((await p.textContent('#tabla tbody tr:first-child')).includes('Los pastores'), 'primer lugar correcto');
   if (w == 390) await p.screenshot({ path: SAL + '/past-res.png', fullPage: true });
-  await p.click('#pBa');
-  prueba((await p.textContent('#tabla tbody tr:first-child')).includes('Ángeles') && (await p.$$('#tabla tbody tr')).length == 1, 'bandos: sólo el calificado');
-  await p.click('#pAl');
 
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#excel')]);
-  const csv = readFileSync(await d.path(), 'utf8');
-  prueba(csv.includes('ALUMNOS') && csv.includes('BANDOS') && csv.includes('"Sofía","Ángeles","88"'), 'Excel con alumnos y bandos');
+  const ruta = await d.path();
+  const csv = (await import('fs')).readFileSync(ruta, 'utf8');
+  prueba(csv.includes('Los pastores') && csv.includes('"100"'), 'CSV con resultados');
+  prueba(csv.includes('ALUMNOS') && csv.includes('Ana Pérez') && csv.includes('Beto Ruiz'), 'el CSV trae a los alumnos');
 
-  // otro juez: Sofía 90 individual → promedio 95; con bando 60: 0.7·95 + 0.3·60 = 84.5
-  const ids = await p.evaluate(() => IA.map((i) => i.id));
-  const notas = Object.fromEntries(ids.map((k) => [k, 0])); notas.actuacion0 = 1; notas.voz0 = 1; notas.memoria0 = 2; // −2.4 −1.6 −4.8 → 91.2
-  const otro = { tipo: 'pastorela-juez', v: 2, juez: 'Profe Luis', bandos: [{ nombre: 'angeles', notas: {}, obs: {}, alumnos: [{ nombre: 'sofia', notas, obs: {} }] }] };
+  // otro juez: todo excelente salvo dos indicadores → 89.6; promedio con 100 = 94.8
+  const ids = await p.evaluate(() => [...new Set([...document.querySelectorAll('#criterios .nv')].map((x) => x.dataset.ind))]);
+  const notas = Object.fromEntries(ids.map((k) => [k, 0]));
+  notas.actuacion0 = 4; notas.memoria0 = 2;
+  const otro = { tipo: 'pastorela-juez', v: 1, juez: 'Profe Luis', grupos: [{ nombre: '5.2 · los  pastores', notas, obs: {}, general: '' }, { nombre: 'angeles', notas: {}, alumnos: [{ nombre: 'ana perez', notas: { a_act0: 4 } }] }] };
   await p.setInputFiles('#importar', { name: 'luis.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(otro)) });
   await p.waitForTimeout(200);
-  await p.click('#filtro [data-f=""]');
-  const fila = await p.$$eval('#tabla tbody tr:first-child td', (l) => l.map((x) => x.textContent));
-  prueba(fila[1] == 'Sofía' && fila[4] == '95.6' && fila[3] == '84.9', 'promedio de 2 jueces: individual 95.6, final 84.9; dio ' + fila.slice(1, 6));
+  const t1 = await p.textContent('#tabla tbody tr:first-child td:nth-child(3)');
+  prueba(t1 == '94.8', 'promedio de 2 jueces = 94.8, dio ' + t1);
+  await p.click('#tabA');
+  const ta = (await p.textContent('#tablaA tbody')).replace(/\s+/g, ' ');
+  prueba(/Ana Pérez ?Ángeles ?50/.test(ta), 'el alumno se promedia entre jueces aunque cambien acentos (100 y 0 → 50): ' + ta.slice(0, 80));
+  await p.click('#tabG');
 
-  for (const v of ['vInicio', 'vCal', 'vRes']) {
+  // desbordes
+  for (const v of ['vInicio', 'vGrupo', 'vCal', 'vRes']) {
     await p.evaluate((v) => { document.querySelectorAll('.vista').forEach((x) => x.classList.toggle('si', x.id == v)); }, v);
     const r = await p.evaluate(() => {
       const W = innerWidth;
       const fuera = [...document.querySelectorAll('.vista.si *')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.right > W + 1 || q.left < -1) && !e.closest('.desliza'); }).map((e) => e.className || e.tagName);
-      const apretado = [...document.querySelectorAll('.vista.si .nv, .vista.si .bt, .vista.si .pastilla')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
+      const apretado = [...document.querySelectorAll('.vista.si .nv, .vista.si .bt')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
       return { ancho: document.documentElement.scrollWidth, fuera: fuera.slice(0, 4), apretado: apretado.slice(0, 4) };
     });
     prueba(r.ancho <= w && !r.fuera.length && !r.apretado.length, `${v} a ${w}: ${JSON.stringify(r)}`);

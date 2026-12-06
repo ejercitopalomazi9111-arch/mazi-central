@@ -209,7 +209,7 @@ export class Mano {
     if (P) {
       const F = campoDe(v), S = F.S, FW = F.W, FH = F.H, info = PLUMAS[P.tipo] || PLUMAS.gel, aa = info.aa;
       const natural = this.L.trazo * s, meta = this.trazoBase * esc * this.f * gros;
-      const off = Math.max(-(natural / 2 - (gros < .7 ? .25 : .45)), (meta - natural) / 2), medio = Math.max(.6, meta / 2), clara = gros < .7 ? .72 : 1;   // muy delgada: además apenas pinta
+      const off = Math.max(-(natural / 2 - (gros < .7 ? .25 : .45)), (meta - natural) / 2), medio = Math.max(.6, meta / 2), clara = gros < .45 ? .72 : 1;   // muy delgada: además apenas pinta
       const dist2 = (u, w) => {                     // campo de distancia en (u, w) del glifo, bilineal
         u += PAD - m; w += PAD - m; if (u < 0 || w < 0 || u >= FW - 1 || w >= FH - 1) return -PAD;
         const i = u | 0, j = w | 0, fx = u - i, fy = w - j, k = j * FW + i;
@@ -695,6 +695,36 @@ function papel(ctx, g, cfg, REN) {
   }
   return tipo;
 }
+/* las cajas de las imágenes pegadas, en pixeles de la hoja */
+const cajasImagen = (pagina, g) => (pagina?.dibujos || []).filter((d) => d.tipo === 'imagen').map((d) => [g.x0 + d.x * g.C, g.y0 + d.y * g.C, (d.w || 8) * g.C, (d.h || 6) * g.C]);
+/* Un «lienzo» de mentiras que en vez de pintar escribe trazos de PDF: el papel vectorial sale del MISMO código que
+   pinta el papel en pantalla (`papel`), así que lo que se ve es lo que se imprime. Lo semitransparente se mezcla con
+   el color del papel (en el PDF nada lleva transparencia). Coordenadas en pixeles de la hoja; el PDF las voltea. */
+function lapizPDF(fondo) {
+  const ops = [], n = (v) => +(+v).toFixed(2); let camino = [], relleno = '0 0 0', linea = '0 0 0', ancho = 1;
+  const col = (s) => { const m = String(s).match(/[\d.]+/g).map(Number), a = m[3] ?? 1; return m.slice(0, 3).map((v, i) => ((v * a + fondo[i] * (1 - a)) / 255).toFixed(3)).join(' '); };
+  const curva = (x, y, r, k) => { const q = .5523 * r; return `${n(x + r)} ${n(y)} m ${n(x + r)} ${n(y + q)} ${n(x + q)} ${n(y + r)} ${n(x)} ${n(y + r)} c ${n(x - q)} ${n(y + r)} ${n(x - r)} ${n(y + q)} ${n(x - r)} ${n(y)} c ${n(x - r)} ${n(y - q)} ${n(x - q)} ${n(y - r)} ${n(x)} ${n(y - r)} c ${n(x + q)} ${n(y - r)} ${n(x + r)} ${n(y - q)} ${n(x + r)} ${n(y)} c`; };
+  return {
+    ops, set fillStyle(v) { relleno = col(v); }, set strokeStyle(v) { linea = col(v); }, set lineWidth(v) { ancho = v; }, get lineWidth() { return ancho; },
+    beginPath() { camino = []; }, moveTo(x, y) { camino.push(`${n(x)} ${n(y)} m`); }, lineTo(x, y) { camino.push(`${n(x)} ${n(y)} l`); },
+    arc(x, y, r) { camino.push(curva(x, y, r)); },        // el papel sólo usa círculos completos
+    roundRect(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2); const q = r * .4477;
+      camino.push(`${n(x + r)} ${n(y)} m ${n(x + w - r)} ${n(y)} l ${n(x + w - q)} ${n(y)} ${n(x + w)} ${n(y + q)} ${n(x + w)} ${n(y + r)} c ${n(x + w)} ${n(y + h - r)} l ${n(x + w)} ${n(y + h - q)} ${n(x + w - q)} ${n(y + h)} ${n(x + w - r)} ${n(y + h)} c ${n(x + r)} ${n(y + h)} l ${n(x + q)} ${n(y + h)} ${n(x)} ${n(y + h - q)} ${n(x)} ${n(y + h - r)} c ${n(x)} ${n(y + r)} l ${n(x)} ${n(y + q)} ${n(x + q)} ${n(y)} ${n(x + r)} ${n(y)} c h`);
+    },
+    rect(x, y, w, h) { camino.push(`${n(x)} ${n(y)} ${n(w)} ${n(h)} re`); },
+    fillRect(x, y, w, h) { ops.push(`${relleno} rg ${n(x)} ${n(y)} ${n(w)} ${n(h)} re f`); },
+    fill() { if (camino.length) ops.push(`${relleno} rg ${camino.join(' ')} f`); },
+    stroke() { if (camino.length) ops.push(`${linea} RG ${n(ancho)} w ${camino.join(' ')} S`); },
+  };
+}
+/** El papel de una hoja como trazos de PDF (en pixeles de la hoja, y hacia abajo), con blanco debajo de las imágenes. */
+export function papelPDF(pagina, cfg, letra) {
+  const g = geometria(cfg), L = lapizPDF(COLOR_PAPEL[cfg.color] || COLOR_PAPEL.blanco);
+  papel(L, g, { ...cfg, papelAparte: false }, letra?.renglon || 2);
+  for (const [x, y, w, h] of cajasImagen(pagina, g)) { L.fillStyle = 'rgb(255,255,255)'; L.fillRect(x, y, w, h); }
+  return L.ops.join('\n');
+}
 /** El paso de renglón (en cuadros) asentado en las rayas del papel: múltiplo de la distancia entre rayas. */
 export const enRaya = (paso, rayas) => (rayas ? Math.max(1, Math.ceil(paso / rayas - .001)) * rayas : paso);
 const MESES = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
@@ -734,6 +764,25 @@ function partir(mano, texto, ancho, sangria = 0) {
   return out;
 }
 
+/* «Abreviar» (2.º análisis, 4 dic): un alumno no escribe «porque» completo cada vez. Se cambia una parte de las
+   palabras comunes por su abreviatura de cuaderno, con semilla (la misma hoja sale igual). Sólo letras y punto:
+   nada de «/» ni «+», que la letra de la persona puede no traer. Los títulos (renglones con #) no se tocan. */
+const ABREV = [
+  [/\bporque\b/g, 'xq', .8], [/\bpor qué\b/g, 'x q', .6], [/\btambién\b/g, 'tmb', .7], [/\bpor ejemplo\b/gi, 'p. ej.', .9],
+  [/\bejemplo\b/g, 'ej.', .5], [/\baproximadamente\b/g, 'aprox.', .9], [/\bnúmero\b/g, 'núm.', .7], [/\bdefinición\b/g, 'def.', .6],
+  [/\binformación\b/g, 'info', .6], [/\bcaracterísticas\b/g, 'caract.', .6], [/\bimportante\b/g, 'imp.', .4],
+  [/\bque\b/g, 'q', .55], [/\bpor\b/g, 'x', .35], [/\bcon respecto a\b/g, 'resp. a', .8], [/\betcétera\b/g, 'etc.', 1],
+  [/\bmientras\b/g, 'mient.', .3], [/\bpersonas\b/g, 'pers.', .4], [/\bsiguiente\b/g, 'sig.', .6], [/\bgeneralmente\b/g, 'gralmente', .7],
+];
+export function abreviar(texto, semilla = 1) {
+  let n = 0; const tira = (p) => (hashCrudo(semilla + '|' + n++) % 1000) / 1000 < p;
+  return String(texto).split('\n').map((l) => {
+    if (/^\s*#/.test(l)) return l;
+    for (const [re, por, p] of ABREV) l = l.replace(re, (m) => (!tira(p) ? m : m[0] !== m[0].toLowerCase() ? por[0].toUpperCase() + por.slice(1) : por));
+    return l.replace(/(\b(?:aprox|ej|núm|def|caract|imp|etc|sig|mient|pers|resp)\.)\./g, '$1');   /* «aproximadamente.» → «aprox.», no «aprox..» */
+  }).join('\n');
+}
+
 /* ── el estilo del apunte: cómo van títulos, subtítulos, párrafos y listas (cada bloque puede cambiarlo) ── */
 export const ESTILO = {
   // de fábrica, como en los apuntes de verdad: título en rojo, subtítulo con pluma de gel más grande y su raya abajo
@@ -755,11 +804,24 @@ export const PERFILES = [
     roles: { titulo: { color: 'negro', adorno: 'ninguno', centrado: false, grande: 1.8, pluma: 'gel' }, sub: { color: 'negro', adorno: 'ninguno', grande: 1.2, pluma: '' }, lista: { marca: 'guion', color: 'morado' } }, humano: {} },
   { id: 'personal', nombre: 'Personal', papel: 'profesional', pen: { tipo: 'bolita', mm: 0.7 }, tinta: 'azul',
     roles: { titulo: { color: 'rojo', adorno: 'doble', colorAdorno: 'rosa' }, sub: { color: 'vino', adorno: 'sombra', colorAdorno: 'amarillo' }, lista: { marca: 'flecha', color: 'verde' } },
-    humano: { fina: true, prisa: true, tachones: true } },
+    humano: { fina: true, prisa: true, tachones: true, variado: true } },
 ];
-function efectivo(b, est) {
+/* «Títulos variados» (2.º análisis de realismo, 4 dic): en un apunte de verdad no todos los títulos llevan el mismo
+   adorno ni el mismo color. Cada uno elige el suyo por su propio texto (repetible) y lo que el bloque trae puesto a mano
+   manda. Sólo cambia color, adorno y si va centrado: el tamaño no, así el acomodo de la hoja no se mueve. */
+const VARIA = {
+  titulo: { ad: ['ninguno', 'resalta', 'doble', 'caja', 'subraya', 'sombra'], col: ['rojo', 'negro', 'azul', 'morado', 'vino', 'verde'] },
+  sub: { ad: ['linea', 'subraya', 'resalta', 'caja', 'sombra', 'ninguno', 'doble'], col: ['negro', 'azul', 'rojo', 'verde', 'morado', 'vino', 'cafe'] },
+};
+const VARIA_MARCA = ['amarillo', 'azul', 'rosa', 'naranja', 'verde', 'turquesa'];
+function efectivo(b, est, hm = null) {
   if (!b.rol) return b;
-  const e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }, o = { ...b };
+  let e = { ...ESTILO[b.rol], ...(est?.[b.rol] || {}) }; const o = { ...b };
+  if (hm?.variado && VARIA[b.rol]) {
+    const k = hashCrudo('varia|' + b.rol + '|' + (b.texto || '')), V = VARIA[b.rol];
+    e = { ...e, adorno: V.ad[k % V.ad.length], color: V.col[(k >>> 4) % V.col.length], colorAdorno: VARIA_MARCA[(k >>> 8) % VARIA_MARCA.length] };
+    if (b.rol === 'titulo') e.centrado = ((k >>> 12) & 3) !== 0;
+  }
   if (b.rol === 'titulo' || b.rol === 'sub') {
     o.color ??= e.color; o.grande ??= e.grande; o.centrado ??= e.centrado; o.plumaTipo ??= e.pluma;
     const ad = b.adorno ?? e.adorno, ca = e.colorAdorno || (b.rol === 'titulo' ? 'amarillo' : 'azul');
@@ -822,7 +884,15 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
   const anota = cfg.texto ? (t, x, y, w, s, l = Math.random()) => { t = String(t).trim(); if (t) cfg.texto.push({ t, x, y, w, s, l }); } : () => {};
   const manosChueco = new Map();
   const manoDe = (mult = 1, pen = PEN) => new Mano(letra, ALTO * C * mult * Math.min(1.08, 1 + .012 * cansa), { imp: impE, afilar: cfg.afilar ?? C > 40, pluma: pen, pxmm: C / g.mm, inclina: H_.prisa ? .13 : 0 });
-  ctx.save(); const tipoP = papel(ctx, g, cfg, REN), RAY = conRayas(tipoP) ? REN : 0;
+  ctx.save(); let tipoP;
+  if (cfg.papelAparte) {
+    /* papel vectorial: el papel va en trazos del PDF y aquí sólo la tinta, en blanco (el PDF la multiplica encima).
+       Debajo de cada imagen el papel sí se pinta aquí, y en el PDF ahí va blanco: las fotos no se transparentan. */
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); tipoP = tipoPapel(cfg);
+    const cajas = cajasImagen(pagina, g);
+    if (cajas.length) { ctx.save(); ctx.beginPath(); for (const [a, b2, c2, d2] of cajas) ctx.rect(a, b2, c2, d2); ctx.clip(); papel(ctx, g, cfg, REN); ctx.restore(); }
+  } else tipoP = papel(ctx, g, cfg, REN);
+  const RAY = conRayas(tipoP) ? REN : 0;
   const fe = manoDe(1);
   if (tipoP === 'profesional') {
     if (cfg.nombre && cfg.encabezado !== false) fe.escribir(ctx, x0 + 1.5 * C, g.top + .75 * C, cfg.nombre, TINTA, 'nombre' + num);
@@ -860,7 +930,7 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
   }
   // bloques de texto
   for (const b0 of pagina.bloques || []) {
-    const b = efectivo(b0, cfg.estilo), mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
+    const b = efectivo(b0, cfg.estilo, H_), mult = b.grande || 1, col = colorDe(b.color, TINTA), sem = hash(b.texto + num);
     const bx = x0 + Math.round(b.x) * C, by = y0 + Math.round(b.y) * C, ancho = Math.round(b.w || 10) * C;
     const pen = (b.plumaTipo || b.plumaMm != null) && PEN ? { tipo: b.plumaTipo || PEN.tipo, mm: b.plumaMm ?? (b.plumaTipo === 'plumon' ? 1.0 : PEN.mm) } : PEN;
     if (b.mate) {
@@ -873,7 +943,16 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
     const m = manoDe(mult, pen), sangria = b.vineta ? C * .75 : 0, sangria1 = (b.sangria || 0) * C;
     const ren = partir(m, b.texto, ancho - sangria - C * .2, sangria1);
     const paso = enRaya(Math.max(1, Math.round((b.inter || REN) * mult), Math.ceil(m.cap * 1.3 / C)), RAY) * C, fin = by + paso * ren.length;   // si la letra creció, el renglón también
-    if (b.caja) caja(ctx, bx - C * .25, by - C * .1, bx + ancho + C * .1, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    if (b.caja) {
+      /* en títulos y subtítulos el recuadro abraza al texto (Carlos vio uno que cruzaba la hoja casi vacío, 4 dic);
+         en un párrafo sigue siendo del ancho del bloque */
+      let izq = bx - C * .25, der = bx + ancho + C * .1;
+      if (b.rol === 'titulo' || b.rol === 'sub') {
+        const xs = ren.map((rn) => { const w = rn.palabras.reduce((s2, w2) => s2 + m.medir(w2.t), 0), libre = ancho - sangria - (rn.primero ? sangria1 : 0), x = bx + sangria + (rn.primero ? sangria1 : 0) + (b.centrado ? Math.max(0, (libre - w) / 2) : 0); return [x, x + w]; });
+        izq = Math.min(...xs.map((v) => v[0])) - C * .35; der = Math.max(...xs.map((v) => v[1])) + C * .4;
+      }
+      caja(ctx, izq, by - C * .1, der, fin + C * .3, colorDe(b.caja, TINTA), 4 * K, sem, C);
+    }
     let nLista = b.num || 1, primeraLetra = true;
     ren.forEach((rn, k) => {
       primeraLetra = rn.primero;
@@ -910,8 +989,9 @@ function pintarHoja(ctx, pagina, cfg, letra, num) {
         if (imp) { if (alto === null || r.si(.35)) alto = r.si(.45) ? 0 : r.u(.08, .26); else alto = Math.min(.3, Math.max(0, alto + r.u(-.07, .07))); yb = linea + C * .18 - C * alto * impH * Math.min(1, imp) - C * .02; }
         let mw_ = mr;
         if (chueco) { deriva = Math.max(-.2 * C, Math.min(.2 * C, deriva + r.u(-.06, .06) * C)); yb += (x - x00) * incl + deriva; const fz = Math.round(r.u(.88, 1.32) * 10) / 10; if (fz !== 1) { const kk = mult * f * fz + '|' + (pen === PEN); mw_ = manosChueco.get(kk) || manosChueco.set(kk, manoDe(mult * f * fz, pen)).get(kk); } }
-        let gros = 1; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
-        if (H_.delgada) gros *= .55;
+        /* de fábrica el trazo va delgado, como escribe Carlos (4 dic: «son mucho más delgadas»); «Trazo grueso» regresa al de antes */
+        let gros = H_.grueso ? 1 : .6; if (H_.fina) gros *= r.si(.25) ? r.u(.8, .9) : r.u(.95, 1.06);
+        if (H_.delgada) gros *= .62;
         if (w.neg) gros *= PEN ? 1.65 : 1;
         const ww = mr.medir(w.t);
         if (w.res) resaltar(ctx, x - 3 * K, yb - .62 * C * mult * f, x + ww - mr.espacio * .7, yb + 5 * K, MARCAS[b.marcatextos] || MARCAS.amarillo, sem + hash(w.t), K, C);
@@ -1088,7 +1168,12 @@ const pdfTexto = (t) => [...t].map((c) => {
   if (n < 32) return ''; if (n < 127) return c; if (n >= 160 && n <= 255) return '\\' + n.toString(8).padStart(3, '0');
   return '?';
 }).join('');
-export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h], texto?: [{ t, x, y, w, s }] (px de la imagen) }]
+/* el contenido de cada página va comprimido (zlib, lo que el PDF llama FlateDecode); sin CompressionStream, tal cual */
+async function desinflar(texto) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try { return new Uint8Array(await new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); } catch { return null; }
+}
+export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoPt, altoPt, paginaPt:[w,h], texto?: [{ t, x, y, w, s }] (px de la imagen), papel?: trazos de papelPDF }]
   const enc = new TextEncoder(), partes = [], offs = [];
   let largo = 0; const pon = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
   pon('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n'.replace(/[\u0080-ÿ]/g, 'x'));
@@ -1111,9 +1196,13 @@ export async function pdf(hojas) {   // hojas: [{ jpeg: Uint8Array, w, h, anchoP
       const tam = Math.max(4, p.s * ey / .72), largo = Math.max(1, p.t.length * .52 * tam), tz = Math.min(300, Math.max(30, p.w * ex / largo * 100));
       return `${tam.toFixed(2)} 0 0 ${tam.toFixed(2)} ${(p.x * ex).toFixed(2)} ${(PH - p.y * ey).toFixed(2)} Tm ${tz.toFixed(1)} Tz (${pdfTexto(p.t + ' ')}) Tj`;
     });
-    const c = `q ${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q` + (capa.length ? `\nBT 3 Tr /F1 1 Tf\n${capa.join('\n')}\nET` : '');
-    obj(co, () => { pon(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
-    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> /Font << /F1 ${fuente} 0 R >> >> /Contents ${co} 0 R >>`));
+    /* papel vectorial: primero el papel en trazos (en pixeles de la hoja, volteados), y la tinta encima MULTIPLICADA:
+       el blanco de la tinta deja ver el papel y las rayas se ven a través del marcatextos, como en papel de verdad */
+    const fondo = h.papel ? `q ${ex.toFixed(5)} 0 0 ${(-ey).toFixed(5)} 0 ${PH.toFixed(3)} cm\n${h.papel}\nQ\n` : '';
+    const c = fondo + `q ${h.papel ? '/M gs ' : ''}${h.anchoPt.toFixed(3)} 0 0 ${h.altoPt.toFixed(3)} 0 ${(PH - h.altoPt).toFixed(3)} cm /I Do Q` + (capa.length ? `\nBT 3 Tr /F1 1 Tf\n${capa.join('\n')}\nET` : '');
+    const z = await desinflar(c);
+    obj(co, () => { if (z) { pon(`<< /Length ${z.length} /Filter /FlateDecode >>\nstream\n`); pon(z); pon('\nendstream'); } else pon(`<< /Length ${enc.encode(c).length} >>\nstream\n${c}\nendstream`); });
+    obj(pg, () => pon(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /I ${im} 0 R >> /Font << /F1 ${fuente} 0 R >>${h.papel ? ' /ExtGState << /M << /Type /ExtGState /BM /Multiply >> >>' : ''} >> /Contents ${co} 0 R >>`));
   }
   const xr = largo, total = n + 1;
   pon(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: n }, (_, i) => `${String(offs[i + 1]).padStart(10, '0')} 00000 n \n`).join(''));

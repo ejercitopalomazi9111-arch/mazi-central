@@ -58,7 +58,15 @@ async function cargada(id) {
   return E.cargadas.get(id);
 }
 const LE = () => letraDe(E.ed?.apunte);   // la letra del apunte que se edita
-const letraDe = (a) => (a && a.letra && E.cargadas.get(a.letra)) || E.letra;
+const letraBase = (a) => (a && a.letra && E.cargadas.get(a.letra)) || E.letra;
+/* «Renglón por renglón» (Carlos, 4 dic: «las letras se escriben línea por línea»): de fábrica se escribe en CADA renglón
+   de la cuadrícula, sin saltarse uno; la letra se ajusta para caber en un cuadro. «Cada 2» deja el acomodo de antes. */
+const renglonCuadro = new WeakMap();
+const letraDe = (a) => {
+  const l = letraBase(a); if (!l || (a?.renglon ?? 1) !== 1 || M.conRayas(a?.papel || AJ.papel)) return l;   /* en hoja de rayas manda la raya */
+  let r = renglonCuadro.get(l); if (!r) { r = { ...l, renglon: 1, alto: Math.min(l.alto || .8, .74) }; renglonCuadro.set(l, r); }
+  return r;
+};
 async function prepararLetra() {
   try {
     E.letras = (await DB.lee('letras')) || [];
@@ -261,15 +269,16 @@ $('f-abrir').onchange = async (ev) => {
 /* ── pegar texto → apuntes acomodados solos ─────────────────────────────────────────────────────── */
 $('b-pegar').onclick = () => {
   const ti = h('input', { type: 'text', id: 'p-titulo', placeholder: 'Título' }), tx = h('textarea', { id: 'p-texto', rows: 9, placeholder: 'Pega aquí tu texto.\n# Título\n- punto de una lista' });
+  const abrev = h('input', { type: 'checkbox', role: 'switch', id: 'p-abrevia' }), abre = h('label', { class: 'interruptor' }, h('span', {}, h('b', {}, 'Abreviar'), h('small', {}, 'q, xq, tmb, p. ej.')), abrev);
   const est = h('p', { class: 'estado' }), arch = h('input', { type: 'file', accept: '.txt,.md,.pdf,.docx,text/plain,application/pdf', hidden: true, onchange: async () => {
     const f = arch.files[0]; arch.value = ''; if (!f) return; est.textContent = 'Leyendo…'; est.className = 'estado';
     try { tx.value = await textoDeArchivo(f); if (!ti.value.trim()) ti.value = f.name.replace(/\.[^.]+$/, ''); est.textContent = ''; }
     catch (e) { est.textContent = 'No se pudo leer: ' + (e.message || e); est.className = 'estado mal'; }
   } });
   abrirSheet('Pegar texto', [h('label', { class: 'campo' }, h('span', {}, 'Título'), ti), h('label', { class: 'campo' }, h('span', {}, 'Texto'), tx),
-    arch, boton('Archivo', 'file-up', () => arch.click(), 'suave'), est,
+    arch, boton('Archivo', 'file-up', () => arch.click(), 'suave'), abre, est,
     h('p', { class: 'nota' }, '# título · ## subtítulo · - lista · 1. lista numerada · **negrita** · ==marcatextos==. Un renglón corto que acaba en «?» o «:» sale de subtítulo. Cómo se ve cada cosa, en Estilo.')],
-  [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
+  [boton('Armar', 'sparkles', () => { if (!tx.value.trim()) return tx.focus(); const a = armarDesdeTexto(ti.value.trim() || 'Apunte', abrev.checked ? M.abreviar(tx.value, Date.now()) : tx.value); cerrarSheet(); ir('editor/' + a.id); })]);
   setTimeout(() => tx.focus(), 300);
 };
 /* ── importar: texto de un .txt, .pdf o .docx, ya con # para títulos y - para listas ─────────────── */
@@ -340,7 +349,7 @@ let armando = null;              // el estilo mientras se arma un apunte que tod
    un apunte pegado y para volver a acomodarlo cuando cambia la pluma o el estilo (la letra crece y no se enciman). */
 function paginar(bloques, est, pen, a = null) {
   const g = hojaG(a), filas = g.filas - 1, ray = rayasDe(a), paginas = [{ fecha: hoy(), bloques: [], dibujos: [] }]; let y = 0;
-  const caja = (b) => M.cajaBloque(LE(), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
+  const caja = (b) => M.cajaBloque(letraDe(a), b, est, pen, ray), asienta = () => { if (ray) y = Math.ceil(y / ray - .001) * ray; };
   const ajusta = (b) => (b && (b.lleno || (b.x === 1 && b.w === 33)) ? { ...b, lleno: 1, w: g.cols - 2 } : b);     // los armados ocupan el ancho de la hoja
   for (let i = 0; i < bloques.length; i++) {
     const b = ajusta(bloques[i]);
@@ -747,6 +756,8 @@ function hojaEstilo() {
     h('h3', {}, 'Listas'),
     campo('Viñeta', chips(MARCAS_LISTA.slice(1), v('lista', 'marca'), (x) => pon('lista', 'marca', x))),
     campo('Color', chips(OPC_MARCA_SOLO, v('lista', 'color'), (x) => pon('lista', 'color', x))),
+    h('h3', {}, 'Renglones'),
+    campo('Escribir', chips([[1, 'Cada cuadro'], [2, 'Cada 2']], a.renglon ?? 1, (x) => { foto(); a.renglon = +x; reacomodar(a); cambio(); })),
     h('h3', {}, 'Como escribe la gente'),
     humano('fina', 'Fina a ratos', 'La pluma no siempre aprieta igual'),
     humano('tamano', 'Cambia de tamaño', 'Renglones más chicos o más grandes'),
@@ -755,6 +766,8 @@ function hojaEstilo() {
     humano('tachones', 'Tachones', 'Se equivoca, tacha y lo vuelve a escribir'),
     humano('chueco', 'Chueco', 'El renglón se le va y las palabras cambian de tamaño'),
     humano('delgada', 'Muy delgada', 'Pluma de punto fino que apenas pinta'),
+    humano('variado', 'Títulos variados', 'Cada título con su adorno y su color'),
+    humano('grueso', 'Trazo grueso', 'Como antes: la tinta más cargada'),
     h('p', { class: 'nota' }, 'En el texto: **negrita** y ==marcatextos==.'),
   ], [boton('Listo', 'check', cerrarSheet, 'suave')]);
 }
@@ -1043,6 +1056,7 @@ $('b-pdf').onclick = () => {
     interruptor('pluma', 'Tinta de pluma', 'La presión cambia y la tinta trae su granito'),
     interruptor('calcar', 'Para calcar', 'Todo en gris clarito para repasarlo con tu pluma'),
     interruptor('escaneado', 'Escaneado', 'Papel gris, manchas y la hoja chueca'),
+    interruptor('vector', 'Papel vectorial', 'Rayas nítidas a cualquier zoom'),
     interruptor('encabezado', 'Encabezado', 'Días, fecha y tu nombre'),
     barra, est, resultado], [hacer]);
 };
@@ -1054,12 +1068,15 @@ async function exportar(avance) {
     avance(k, a.paginas.length); await pausa(30);
     const c = M.lienzo(g.W, g.H), x = c.getContext('2d', { willReadFrequently: true });
     const texto = []; cfg.texto = texto;
+    /* papel vectorial: el papel en trazos del PDF y aquí sólo la tinta (no aplica a «calcar» ni a «escaneado», que
+       cambian la hoja entera) */
+    const vector = AJ.vector && !AJ.calcar && !AJ.escaneado; cfg.papelAparte = vector;
     M.dibujarHoja(x, a.paginas[k], cfg, letraDe(a), k + 1);
     if (AJ.pluma && !AJ.calcar) M.pluma(x, g.W, g.H, 100 + k);
     if (AJ.calcar) M.calcar(x, g.W, g.H);
     if (AJ.escaneado) M.ensuciar(x, g.W, g.H, 100 + k);
     const blob = c.convertToBlob ? await c.convertToBlob({ type: 'image/jpeg', quality: .92 }) : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
-    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt, texto });
+    hojas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: g.W, h: g.H, anchoPt: g.W * g.ptPorPx, altoPt: g.H * g.ptPorPx, paginaPt, texto, papel: vector ? M.papelPDF(a.paginas[k], cfg, letraDe(a)) : null });
     c.width = c.height = 1;                                     // suelta la memoria antes de la siguiente hoja
   }
   avance(a.paginas.length, a.paginas.length);
@@ -1070,7 +1087,7 @@ async function exportar(avance) {
 async function intro() {
   const I = $('intro'); let visto = false; try { visto = sessionStorage.getItem('tintero-intro') === '1'; } catch { /* nada */ }
   if (visto || matchMedia('(prefers-reduced-motion: reduce)').matches) { I.remove(); return; }
-  try { $('intro-logo').innerHTML = await (await fetch('marca/tintero.svg')).text(); } catch { /* sin logo */ }
+  try { $('intro-logo').innerHTML = await (await fetch('marca/pluma.svg')).text(); } catch { /* sin logo */ }
   const fin = () => { if (!I.isConnected) return; I.classList.add('fuera'); setTimeout(() => I.remove(), 500); try { sessionStorage.setItem('tintero-intro', '1'); } catch { /* nada */ } };
   I.addEventListener('pointerdown', fin); requestAnimationFrame(() => I.classList.add('anda')); setTimeout(fin, 2700);
 }
