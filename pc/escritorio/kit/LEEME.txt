@@ -1,0 +1,23 @@
+KIT PC GRUPO MAZI
+
+1 Fondos              Fondo animado (video de 40 s en bucle, para Lively Wallpaper), fondo fijo y
+                      pantalla de bloqueo, en 4K y en 1366x768.
+2 Cursores            Los 17 cursores de Windows. Clic derecho en Instalar.inf -> Instalar.
+3 Iconos de carpetas  Un .ico por carpeta del escritorio (Grupo Mazi, Escuela, Juegos...).
+4 Sonidos de Windows  Esquema "Grupo Mazi". Se instala con Instalar-sonidos.ps1 (sin administrador).
+5 Teclas Mazi         Sonido de maquina de escribir al teclear, la tecla con rebote sobre la barra
+                      de tareas y el "hoooy" de Temmie al conectar el cargador.
+                      Cada boton tiene varias tomas (teclas 8, espacio 4, borrar 4, enter 3,
+                      Shift/Ctrl/Alt 3) y suena una al azar, nunca la misma dos veces seguidas.
+                      Ctrl+Alt+K lo apaga. No guarda nada de lo que escribes.
+                      Jugando (o con cualquier cosa en pantalla completa) las teclas se
+                      callan solas. Ctrl+Alt+J hace que SI suenen jugando; otra vez, se
+                      vuelven a callar. Se acuerda de lo que elegiste.
+                      Cada vez que conectas el cargador suena al azar uno de los dos
+                      (sonidos\hoi-a.wav o sonidos\hoi-b.wav).
+6 Rainmeter           Reloj con la estrella del logo, CPU/RAM/Disco en anillos y ondas de musica.
+7 Foto de cuenta      La cabeza del logo para tu cuenta de Windows.
+8 Vidrio              Paso a paso del efecto glass: menu Inicio, barra de tareas y ventanas de
+                      vidrio morado (Vidrio-paso-a-paso.txt).
+
+PROMPT-para-Claude.txt: lo que se le pasa al Claude de la laptop para que instale todo.

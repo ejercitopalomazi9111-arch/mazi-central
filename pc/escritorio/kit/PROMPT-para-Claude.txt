@@ -1,0 +1,36 @@
+Soy Carlos. Instala en mi PC (Windows 10, PowerShell) el "Kit PC Grupo Mazi" que esta en Descargas.
+Descomprimelo en C:\Users\<yo>\Pictures\Kit PC Grupo Mazi. Si algo de esto ya quedo de antes, saltalo
+o actualizalo con lo del kit. Antes de empezar mide RAM libre y CPU en reposo, y despues de cada paso
+otra vez; si algo gasta mas de 150 MB o mas de 3 % de CPU en reposo, dimelo antes de dejarlo.
+Nada se borra sin preguntarme.
+
+1. FONDOS: instala Lively Wallpaper (winget install rocksdanister.LivelyWallpaper) y pon de fondo
+   "1 Fondos\Fondo-animado-Grupo-Mazi.mp4" con decodificacion por hardware; en Rendimiento: pausar con
+   pantalla completa, con otra app enfocada y con bateria. Fondo fijo de respaldo:
+   "1 Fondos\Fondo-Grupo-Mazi-4K.jpg". Pantalla de bloqueo: abre ms-settings:lockscreen y dime que tocar
+   para poner "1 Fondos\Bloqueo-Grupo-Mazi-4K.jpg".
+2. CURSORES: instala "2 Cursores\Instalar.inf" (rundll32 setupapi,InstallHinfSection DefaultInstall 132
+   <ruta>, como administrador) y aplicalos con SystemParametersInfo SPI_SETCURSORS.
+3. ICONOS: cada carpeta del escritorio lleva el .ico de su mismo nombre de "3 Iconos de carpetas"
+   (copialo adentro como icono.ico, desktop.ini con IconResource=icono.ico,0, attrib +h +s a los dos,
+   attrib +r a la carpeta, y ie4uinit.exe -show).
+4. SONIDOS: powershell -ExecutionPolicy Bypass -File "4 Sonidos de Windows\Instalar-sonidos.ps1" y
+   comprueba en mmsys.cpl que el esquema sea "Grupo Mazi".
+5. TECLAS MAZI: winget install AutoHotkey.AutoHotkey (version 2). Copia "5 Teclas Mazi" a
+   %LOCALAPPDATA%\GrupoMazi\Teclas Mazi, crea un acceso directo a "Teclas Mazi.ahk" en shell:startup y
+   corrlo. Pruebalo: al teclear suena y sale la tecla sobre la barra; al conectar el cargador dice "hoooy".
+6. RAINMETER: winget install Rainmeter.Rainmeter. Copia "6 Rainmeter\GrupoMazi" a
+   Documentos\Rainmeter\Skins\GrupoMazi, carga Reloj, Sistema y Ondas y quita los de ejemplo. En 1366x768:
+   Reloj (x 1080, y 20), Sistema (x 1070, y 130), Ondas (x 330, y 690). Los tres "En el escritorio" y
+   "Click through".
+7. FOTO: pon "7 Foto de cuenta\cuenta-grupo-mazi.png" en Configuracion > Cuentas > Tu informacion.
+8. VIDRIO: sigue "8 Vidrio\Vidrio-paso-a-paso.txt" al pie de la letra. Lo del paso 1 hazlo por registro
+   (HKCU\...\Themes\Personalize EnableTransparency=1, AppsUseLightTheme=0, SystemUsesLightTheme=0,
+   ColorPrevalence=1; DWM ColorPrevalence=1; color de enfasis #AC27FF) y reinicia explorer. TranslucentTB
+   y ExplorerBlurMica: verifica el id con winget search y la pagina oficial de GitHub antes de instalar.
+   Mide CPU y RAM antes y despues de ExplorerBlurMica; si sube mucho, quitalo y dimelo.
+9. EXTRA (verifica cada id con winget search antes): TaskbarX (iconos centrados con animacion),
+   Flow Launcher (buscador con Alt+Espacio; si lo pones, apaga
+   PowerToys Run) y Nilesoft Shell (clic derecho moderno).
+10. Al final: captura del escritorio y una tabla con lo que instalaste, cuanta RAM y CPU gasta cada uno y
+   si algo fallo.
