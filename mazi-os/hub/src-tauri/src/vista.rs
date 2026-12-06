@@ -4,7 +4,7 @@
 //!   · Se vuelve a esconder cuando el mouse se va (menos de un segundo), salvo si hay un panel abierto o está «fija».
 //!   · Con un juego, un video o una presentación en pantalla completa no sale nunca.
 //!   · Aparece SIN robar el teclado: lo que estabas escribiendo sigue recibiendo las teclas.
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicIsize, AtomicU64, Ordering};
 
 pub struct Vista {
     pub hwnd: AtomicIsize,
@@ -13,11 +13,13 @@ pub struct Vista {
     pub fija: AtomicBool,
     pub x: AtomicI32, pub y: AtomicI32, pub w: AtomicI32, pub h: AtomicI32,
     pub arriba: AtomicI32,
+    /// hasta cuándo (ms) no se esconde sola: al abrirla desde el ícono o con el atajo, el mouse está lejos
+    pub gracia: AtomicU64,
 }
 impl Vista {
     pub const fn nueva() -> Self {
         Vista { hwnd: AtomicIsize::new(0), visible: AtomicBool::new(false), abierta: AtomicBool::new(false), fija: AtomicBool::new(false),
-            x: AtomicI32::new(0), y: AtomicI32::new(0), w: AtomicI32::new(0), h: AtomicI32::new(0), arriba: AtomicI32::new(0) }
+            x: AtomicI32::new(0), y: AtomicI32::new(0), w: AtomicI32::new(0), h: AtomicI32::new(0), arriba: AtomicI32::new(0), gracia: AtomicU64::new(0) }
     }
     pub fn geometria(&self, x: i32, y: i32, w: i32, h: i32, arriba: i32) {
         self.x.store(x, Ordering::SeqCst); self.y.store(y, Ordering::SeqCst); self.w.store(w, Ordering::SeqCst);
@@ -36,7 +38,7 @@ pub fn decidir(r: &mut Reloj, visible: bool, abierta: bool, fija: bool, completa
     if fija { return if visible { Que::Nada } else { Que::Mostrar }; }
     if !visible {
         r.fuera = 0;
-        let frente = cy <= arriba + 1 && cx >= x - 40 && cx <= x + w + 40;
+        let frente = cy <= arriba + 2 && cx >= x - 220 && cx <= x + w + 220;   /* zona ancha: casi todo el centro de arriba */
         r.en_borde = if frente { r.en_borde + 1 } else { 0 };
         if r.en_borde >= 2 { r.en_borde = 0; return Que::Mostrar; }      /* 2 vueltas de 120 ms */
         return Que::Nada;
@@ -52,21 +54,45 @@ pub fn decidir(r: &mut Reloj, visible: bool, abierta: bool, fija: bool, completa
 mod win {
     use super::*;
     use windows_sys::Win32::Foundation::POINT;
-    use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, ShowWindowAsync, SW_HIDE, SW_SHOWNOACTIVATE};
-    pub fn mostrar(si: bool) {
+    use windows_sys::Win32::Foundation::RECT;
+    use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetCursorPos, GetForegroundWindow, GetWindowRect, ShowWindowAsync, SW_HIDE, SW_SHOWNOACTIVATE};
+    pub fn ahora_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
+
+/// Mostrarla a mano (ícono, atajo): se queda unos segundos aunque el mouse esté lejos.
+pub fn mostrar_a_mano() { VISTA.gracia.store(ahora_ms() + 5000, Ordering::SeqCst); mostrar(true); }
+
+pub fn mostrar(si: bool) {
         let h = VISTA.hwnd.load(Ordering::SeqCst);
         if h == 0 { return; }
         unsafe { ShowWindowAsync(h as _, if si { SW_SHOWNOACTIVATE } else { SW_HIDE }); }
         VISTA.visible.store(si, Ordering::SeqCst);
     }
-    /// QUNS_BUSY (2) = una app en pantalla completa, 3 = juego Direct3D, 4 = modo presentación.
+    /// Pantalla completa = la ventana de enfrente cubre TODO su monitor y no es el escritorio ni la barra de tareas.
     pub fn pantalla_completa() -> bool {
-        let mut e = 0;
-        unsafe { SHQueryUserNotificationState(&mut e) == 0 && (2..=4).contains(&e) }
+        unsafe {
+            let f = GetForegroundWindow();
+            if f.is_null() || f as isize == VISTA.hwnd.load(Ordering::SeqCst) { return false; }
+            let mut clase = [0u16; 64];
+            let n = GetClassNameW(f, clase.as_mut_ptr(), 64) as usize;
+            let c = String::from_utf16_lossy(&clase[..n]);
+            if c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" { return false; }
+            let mut r: RECT = std::mem::zeroed();
+            if GetWindowRect(f, &mut r) == 0 { return false; }
+            let mon = MonitorFromWindow(f, MONITOR_DEFAULTTONEAREST);
+            let mut mi: MONITORINFO = std::mem::zeroed(); mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            if GetMonitorInfoW(mon, &mut mi) == 0 { return false; }
+            let m = mi.rcMonitor;
+            r.left <= m.left && r.top <= m.top && r.right >= m.right && r.bottom >= m.bottom
+        }
     }
     pub fn cursor() -> (i32, i32) { let mut p = POINT { x: 0, y: 0 }; unsafe { GetCursorPos(&mut p); } (p.x, p.y) }
 }
+
+pub fn ahora_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
+
+/// Mostrarla a mano (ícono, atajo): se queda unos segundos aunque el mouse esté lejos.
+pub fn mostrar_a_mano() { VISTA.gracia.store(ahora_ms() + 5000, Ordering::SeqCst); mostrar(true); }
 
 pub fn mostrar(si: bool) {
     #[cfg(windows)] win::mostrar(si);
@@ -83,7 +109,8 @@ pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static) {
             let v = &VISTA;
             let (cx, cy) = win::cursor();
             let geo = (v.x.load(Ordering::SeqCst), v.y.load(Ordering::SeqCst), v.w.load(Ordering::SeqCst), v.h.load(Ordering::SeqCst));
-            match decidir(&mut r, v.visible.load(Ordering::SeqCst), v.abierta.load(Ordering::SeqCst), v.fija.load(Ordering::SeqCst),
+            let gracia = ahora_ms() < v.gracia.load(Ordering::SeqCst);
+            match decidir(&mut r, v.visible.load(Ordering::SeqCst), v.abierta.load(Ordering::SeqCst) || gracia, v.fija.load(Ordering::SeqCst),
                           win::pantalla_completa(), cx, cy, geo, v.arriba.load(Ordering::SeqCst)) {
                 Que::Mostrar => { win::mostrar(true); al_cambiar(true); }
                 Que::Esconder => { win::mostrar(false); al_cambiar(false); }

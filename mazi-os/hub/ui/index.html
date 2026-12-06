@@ -14,10 +14,7 @@ body.abierta .marco{border-radius:18px;background:var(--tinte2)}
 .bt:hover{background:rgba(255,240,225,.1)}.bt:active{transform:scale(.94)}
 .bt svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .logo{padding:0 4px}.logo img{width:30px;height:30px;display:block}
-.buscar{flex:0 0 170px;justify-content:flex-start;background:rgba(255,240,225,.08);color:var(--suave)}
-.favs{display:flex;gap:2px}
-.fav{width:36px;padding:0;font-weight:700;font-size:14px;color:#fff}
-.fav i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-style:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.buscar{flex:0 0 150px;justify-content:flex-start;background:rgba(255,240,225,.08);color:var(--suave)}
 .sep{width:1px;height:22px;background:var(--linea);margin:0 2px}
 .dato{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:38px;height:36px;border-radius:12px;font-variant-numeric:tabular-nums}
 .dato b{font-size:12px}.dato small{font-size:9px;color:var(--suave);letter-spacing:.4px}
@@ -25,18 +22,20 @@ body.abierta .marco{border-radius:18px;background:var(--tinte2)}
 body.puente .vr{display:inline-flex}
 .hora{margin-left:auto;text-align:right;line-height:1.05;padding:0 8px}.hora b{font-size:15px;font-variant-numeric:tabular-nums}.hora small{display:block;color:var(--suave);font-size:10px;white-space:nowrap}
 .invitado-marca{display:none;height:22px;padding:0 8px;border-radius:11px;background:rgba(226,102,26,.22);color:var(--acento2);font-weight:700;font-size:11px;align-items:center}
-body.invitado .invitado-marca{display:inline-flex}body.invitado .favs,body.invitado .solo-dueno{display:none!important}
+body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{display:none!important}
 .panel{position:relative;padding:4px 14px 14px;display:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s cubic-bezier(.2,1.3,.4,1)}
 .panel.si{display:block}.panel.ver{opacity:1;transform:none}
 #q{width:100%;height:44px;border-radius:14px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:16px "Segoe UI",system-ui;padding:0 14px;outline:none}
 #q:focus{border-color:rgba(226,102,26,.7)}
-.lista{margin-top:8px;display:grid;gap:2px}
-.item{display:flex;align-items:center;gap:10px;height:40px;border-radius:12px;padding:0 10px;cursor:pointer}
-.item.sel,.item:hover{background:rgba(255,240,225,.1)}
-.item i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;flex:none}
-.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item small{color:var(--suave)}
-.estrella{opacity:.35;padding:4px 6px;border-radius:8px;display:grid}.estrella svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;pointer-events:none}.estrella.si{opacity:1;color:var(--acento2)}.estrella.si svg{fill:currentColor}
+.mbotones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mb{height:44px;border-radius:14px;border:0;font:700 14px "Segoe UI",system-ui;color:#fff;cursor:pointer;background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 4px 0 #8f3a08;transition:transform .12s,box-shadow .12s}
+.mb:active{transform:translateY(4px);box-shadow:0 0 0 #8f3a08}.mb.gris{background:linear-gradient(#4a3a2e,#33281f);box-shadow:0 4px 0 #1b1410}
+.mb:disabled{opacity:.5;cursor:default}
+.resp{margin-top:12px;max-height:300px;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;user-select:text;-webkit-user-select:text;color:var(--tinta)}
+.resp:empty{display:none}.resp.pensando{color:var(--suave)}
+.llave{display:none;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--suave)}.llave.si{display:flex}
+.llave input{flex:1;height:36px;border-radius:10px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);padding:0 10px}
+.llave button{height:36px;border-radius:10px;border:0;padding:0 14px;font-weight:700;color:#fff;background:#c8550f;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .tile{height:66px;border-radius:14px;border:0;background:rgba(255,240,225,.07);color:var(--tinta);font:600 12px "Segoe UI",system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background .15s,transform .12s}
 .tile:hover{background:rgba(255,240,225,.13)}.tile:active{transform:scale(.95)}
@@ -54,8 +53,9 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .favs,body.invit
 <div class="marco"></div>
 <div class="barra">
  <button class="bt logo" id="bCentro" title="Centro"><img src="logo.svg" alt="MAZI"></button>
- <button class="bt buscar" id="bBuscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar</button>
- <div class="favs" id="favs"></div>
+ <button class="bt buscar" id="bMatzi" title="Pregúntale a Matzi (Alt+Espacio)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Matzi</button>
+ <button class="bt solo-dueno" id="bPantalla" title="Revisar pantalla"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+ <button class="bt solo-dueno" id="bEquipo" title="Revisar equipo"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></button>
  <span class="invitado-marca">Invitado</span>
  <div class="sep"></div>
  <button class="bt" data-m="anterior" title="Anterior"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg></button>
@@ -69,9 +69,11 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .favs,body.invit
  <div class="hora"><b id="hora">--:--</b><small id="fecha"></small></div>
 </div>
 
-<section class="panel" id="pLanzar">
- <input id="q" placeholder="Abrir una app o una acción" autocomplete="off" spellcheck="false">
- <div class="lista" id="lista"></div>
+<section class="panel" id="pMatzi">
+ <input id="q" placeholder="Pregúntale a Matzi (opcional)" autocomplete="off" spellcheck="false">
+ <div class="mbotones"><button class="mb" id="mPantalla">Revisar pantalla</button><button class="mb gris" id="mEquipo">Revisar equipo</button></div>
+ <div class="resp" id="resp"></div>
+ <div class="llave" id="llaveCaja"><span>Llave de La Sala</span><input id="llave" type="password" autocomplete="off"><button id="llaveOk">Guardar</button></div>
 </section>
 
 <section class="panel" id="pCentro">
@@ -117,104 +119,51 @@ async function medir(){
 let aLaVista = true;
 medir(); setInterval(() => { if(aLaVista && !document.hidden) medir(); }, 2000);  /* escondida no gasta nada */
 
-/* ── las apps, los favoritos y las acciones ── */
-let APPS = [];
-const COLORES = ['#E2661A', '#2f8a4a', '#2a5bd7', '#7a3fb5', '#b5480a', '#0e8a8a', '#a8326e', '#6b625a'];
-const color = (n) => COLORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length];
-const sinAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\u00f1]/g, '');
-const ACCIONES = [
-  { nombre: 'Ajustes', abrir: 'ms-settings:' }, { nombre: 'Wi-Fi', abrir: 'ms-settings:network-wifi' },
-  { nombre: 'Bluetooth', abrir: 'ms-settings:bluetooth' }, { nombre: 'Sonido', abrir: 'ms-settings:sound' },
-  { nombre: 'Pantalla', abrir: 'ms-settings:display' }, { nombre: 'Notificaciones', abrir: 'ms-settings:notifications' },
-  { nombre: 'Windows Update', abrir: 'ms-settings:windowsupdate' }, { nombre: 'Almacenamiento', abrir: 'ms-settings:storagesense' },
-  { nombre: 'Explorador', abrir: 'explorer.exe' }, { nombre: 'Bloquear', hacer: () => invoke('bloquear') },
-  { nombre: 'Puente VR', abrir: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html', dueno: true },
-  { nombre: 'VRChat', abrir: 'steam://run/438100//--no-vr/', dueno: true },
-];
-const FAV_INICIO = ['Microsoft Edge', 'Explorador de archivos', 'Spotify', 'Visual Studio Code', 'Discord', 'Steam'];
-let favs = leer('favs', null);
-
-async function cargarApps(){
-  APPS = (await invoke('lista_apps')) || [];
-  if(!favs){ favs = FAV_INICIO.filter((f) => APPS.some((a) => a.nombre === f)).slice(0, 5); guardar('favs', favs); }
-  pintarFavs();
+/* ── Matzi: revisar la pantalla y el equipo (la IA de La Sala; la llave se pega una vez y vive en esta computadora) ── */
+let ocupado = false;
+const llave = () => leer('llave', '');
+function pedirLlave(){ $('#llaveCaja').classList.add('si'); reajustar(); setTimeout(() => $('#llave').focus(), 30); }
+$('#llaveOk').onclick = () => { const k = $('#llave').value.trim(); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); };
+$('#llave').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#llaveOk').click(); });
+function responder(t, pensando = false){ const r = $('#resp'); r.classList.toggle('pensando', pensando); r.textContent = String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''); reajustar(); }
+async function revisar(que){
+  if(ocupado) return;
+  if(!llave()){ abrir('#pMatzi', true); responder('Para que Matzi pueda ver y pensar, pega aquí abajo la llave de La Sala (una sola vez).'); pedirLlave(); return; }
+  if(abierto !== '#pMatzi') abrir('#pMatzi', true);
+  ocupado = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true;
+  responder(que === 'pantalla' ? 'Mirando tu pantalla…' : 'Revisando tu equipo…', true);
+  try{
+    const r = await invoke(que === 'pantalla' ? 'revisar_pantalla' : 'revisar_equipo', { llave: llave(), pregunta: $('#q').value.trim() });
+    responder(r || 'Matzi no contestó; intenta otra vez.');
+  }catch(e){ const m = String(e?.message || e); responder(m); if(/llave/i.test(m)){ guardar('llave', ''); pedirLlave(); } }
+  ocupado = false; $('#mPantalla').disabled = $('#mEquipo').disabled = false;
 }
-const favEls = new Map();
-function pintarFavs(){
-  /* se crea una vez por favorito y luego sólo se quita o se agrega el que cambió (regla 13: nada se vuelve a crear) */
-  const caja = $('#favs');
-  for(const [n, el] of favEls) if(!favs.includes(n)){ el.remove(); favEls.delete(n); }
-  favs.forEach((n, i) => {
-    let el = favEls.get(n);
-    if(!el){ el = document.createElement('button'); el.className = 'bt fav'; el.title = n;
-      el.innerHTML = `<i style="background:${color(n)}">${n[0].toUpperCase()}</i>`;
-      el.onclick = () => abrirApp(APPS.find((a) => a.nombre === n)); favEls.set(n, el); }
-    if(caja.children[i] !== el) caja.insertBefore(el, caja.children[i] || null);
-  });
-}
-async function abrirApp(a){ if(!a) return; try{ await invoke('abrir', { objetivo: a.ruta }); }catch(e){ aviso(String(e)); } cerrar(); }
+$('#mPantalla').onclick = () => revisar('pantalla');
+$('#mEquipo').onclick = () => revisar('equipo');
+$('#q').addEventListener('keydown', (e) => { if(e.key === 'Enter') revisar('pantalla'); });
 
 /* ── los paneles: la ventana crece para mostrarlos y regresa a barra ── */
 let abierto = null;
-function abrir(id){
-  if(abierto === id){ cerrar(); return; }
+function abrir(id, quedarse = false){
+  if(abierto === id && !quedarse){ cerrar(); return; }
+  if(abierto === id) return;
   if(abierto) $(abierto).classList.remove('si', 'ver');
   abierto = id; document.body.classList.add('abierta');
   const p = $(id); p.classList.add('si');
-  const alto = ALTO + p.scrollHeight + 4;
-  invoke('tamano', { alto: Math.min(alto, 520) });
+  invoke('tamano', { alto: Math.min(ALTO + p.scrollHeight + 4, 520) });
   requestAnimationFrame(() => p.classList.add('ver'));
-  if(id === '#pLanzar'){ $('#q').value = ''; $('#q').placeholder = 'Abrir una app o una acción'; filtrar(); setTimeout(() => $('#q').focus(), 30); }
+  if(id === '#pMatzi'){ if(!quedarse) $('#resp').textContent = ''; setTimeout(() => $('#q').focus(), 30); }
   if(id === '#pCentro') pintarTiles();
 }
 function cerrar(){
-  if(!abierto) return; const p = $(abierto); p.classList.remove('ver');
+  if(!abierto || ocupado) return; const p = $(abierto); p.classList.remove('ver');
   setTimeout(() => { p.classList.remove('si'); document.body.classList.remove('abierta'); invoke('tamano', { alto: ALTO }); }, 140);
   abierto = null;
 }
 const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 520) }); };
-
-/* ── el lanzador ── */
-let resultados = [], sel = 0;
 const invitado = () => document.body.classList.contains('invitado');
-function filtrar(){
-  const q = sinAcentos($('#q').value.trim());
-  const acciones = ACCIONES.filter((a) => !(a.dueno && invitado()));
-  const todo = [...acciones.map((a) => ({ ...a, tipo: 'accion' })), ...APPS.map((a) => ({ ...a, tipo: 'app' }))];
-  resultados = (q ? todo.filter((a) => sinAcentos(a.nombre).includes(q))
-    .sort((a, b) => sinAcentos(a.nombre).indexOf(q) - sinAcentos(b.nombre).indexOf(q)) : [...(invitado() ? [] : APPS.filter((a) => favs.includes(a.nombre)).map((a) => ({ ...a, tipo: 'app' }))), ...acciones.map((a) => ({ ...a, tipo: 'accion' }))]).slice(0, 7);
-  sel = 0; pintarLista();
-}
-function pintarLista(){
-  const l = $('#lista');
-  l.replaceChildren(...resultados.map((r, i) => {
-    const d = document.createElement('div'); d.className = 'item' + (i === sel ? ' sel' : '');
-    d.innerHTML = `<i style="background:${color(r.nombre)}">${r.nombre[0].toUpperCase()}</i><span></span>${r.tipo === 'app' && !invitado() ? `<b class="estrella${favs.includes(r.nombre) ? ' si' : ''}" title="Favorito"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></b>` : '<small>acción</small>'}`;
-    d.querySelector('span').textContent = r.nombre;
-    d.onclick = (e) => { if(e.target.closest('.estrella')){ alternarFav(r.nombre); e.stopPropagation(); return; } ejecutar(r); };
-    return d;
-  }));
-  reajustar();
-}
-function alternarFav(n){
-  if(!favs.includes(n) && favs.length >= 5){ $('#q').value = ''; $('#q').placeholder = 'Máximo 5 favoritos: quita uno con su estrella'; filtrar(); return; }
-  favs = favs.includes(n) ? favs.filter((f) => f !== n) : [...favs, n]; guardar('favs', favs); pintarFavs(); pintarLista(); }
-async function ejecutar(r){
-  if(!r) return;
-  if(r.hacer){ r.hacer(); cerrar(); return; }
-  if(r.tipo === 'app') return abrirApp(r);
-  try{ await invoke('abrir', { objetivo: r.abrir }); }catch(e){ aviso(String(e)); }
-  cerrar();
-}
-$('#q').addEventListener('input', filtrar);
-$('#q').addEventListener('keydown', (e) => {
-  if(e.key === 'ArrowDown'){ sel = Math.min(sel + 1, resultados.length - 1); marcarSel(); e.preventDefault(); }
-  else if(e.key === 'ArrowUp'){ sel = Math.max(sel - 1, 0); marcarSel(); e.preventDefault(); }
-  else if(e.key === 'Enter') ejecutar(resultados[sel]);
-});
-function marcarSel(){ [...$('#lista').children].forEach((c, i) => c.classList.toggle('sel', i === sel)); }
 addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrar(); });
-addEventListener('blur', () => { if(abierto && !alPin) cerrar(); });   /* clic en otra ventana: el panel se va solo */
+addEventListener('blur', () => { if(abierto && !alPin && !ocupado && !$('#resp').textContent) cerrar(); });   /* clic en otra ventana: el panel se va solo (menos si Matzi está contestando) */
 
 /* ── el centro de control ── */
 const ICO = {
@@ -264,13 +213,16 @@ $('#pin').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#pinOk')
 const aviso = (t) => { $('#aviso').textContent = t; };
 
 /* ── botones de la barra ── */
-$('#bBuscar').onclick = () => abrir('#pLanzar');
+$('#bMatzi').onclick = () => abrir('#pMatzi');
+$('#bPantalla').onclick = () => revisar('pantalla');
+$('#bEquipo').onclick = () => revisar('equipo');
 $('#bCentro').onclick = () => abrir('#pCentro');
 document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => invoke('multimedia', { que: b.dataset.m }));
-escuchar('lanzador', () => { if(abierto !== '#pLanzar') abrir('#pLanzar'); else $('#q').focus(); });
+escuchar('lanzador', () => { if(abierto !== '#pMatzi') abrir('#pMatzi'); else $('#q').focus(); });
+escuchar('fijar-alternar', () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); if(abierto === '#pCentro') pintarTiles(); });
 escuchar('vista', (e) => { aLaVista = !!(e.payload ?? e); if(aLaVista) medir(); else cerrar(); });
 if(leer('fija', false)) invoke('fijar', { si: true });
 escuchar('puente', (e) => { const n = e.payload ?? e; document.body.classList.toggle('puente', n > 0); $('#vr').title = n > 0 ? 'Puente VR conectado' : ''; });
 if(leer('invitado', false)) document.body.classList.add('invitado');
-cargarApps();
+
 </script></body></html>
