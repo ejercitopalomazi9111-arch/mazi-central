@@ -2,6 +2,7 @@
 //! y el ayudante del Puente VR. Ctrl+Alt+Shift+M la cierra al instante (interruptor de emergencia).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod apps;
+mod iconos;
 mod matzi;
 mod ayudante;
 mod sistema;
@@ -38,6 +39,12 @@ fn acomodar(w: &WebviewWindow, alto: f64, radio: f64) {
 
 #[tauri::command]
 fn estado(st: tauri::State<sistema::Estado>) -> sistema::Lectura { sistema::leer(&st) }
+
+/// El logo de una app (su acceso directo) para el buscador.
+#[tauri::command]
+async fn icono_app(ruta: String) -> Option<String> {
+    tauri::async_runtime::spawn_blocking(move || iconos::icono(&ruta)).await.ok().flatten()
+}
 
 #[tauri::command]
 fn lista_apps() -> Vec<apps::App> { apps::lista() }
@@ -122,7 +129,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![estado, lista_apps, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
+        .invoke_handler(tauri::generate_handler![estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
