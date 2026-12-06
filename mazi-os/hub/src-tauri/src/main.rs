@@ -25,9 +25,9 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 const ANCHO: f64 = 760.0;
 const ALTO_BARRA: f64 = 48.0;
 
-/// Pone la barra arriba al centro del monitor, del alto pedido, con las esquinas redondas (región de la ventana:
-/// así el vidrio Acrylic de Windows 10 también sale redondo y no como rectángulo).
-fn acomodar(w: &WebviewWindow, alto: f64, radio: f64) {
+/// Pone la barra arriba al centro del monitor, del alto pedido. Las esquinas redondas las pone `redondear` cuando
+/// Windows YA cambió el tamaño (antes se ponían aquí, con el tamaño viejo, y quedaban esquinas cuadradas).
+fn acomodar(w: &WebviewWindow, alto: f64, _radio: f64) {
     let Ok(Some(m)) = w.current_monitor().or_else(|_| w.primary_monitor()) else { return };
     let esc = m.scale_factor();
     let _ = w.set_size(LogicalSize::new(ANCHO, alto));
@@ -35,12 +35,19 @@ fn acomodar(w: &WebviewWindow, alto: f64, radio: f64) {
     let y = m.position().y + (6.0 * esc) as i32;
     let _ = w.set_position(PhysicalPosition::new(x, y));
     vista::VISTA.geometria(x, y, (ANCHO * esc) as i32, (alto * esc) as i32, m.position().y);
+}
+
+/// Recorta la ventana con esquinas redondas al tamaño que tiene DE VERDAD (se llama en cada cambio de tamaño):
+/// barra = píldora (radio 24), panel abierto = radio 18, igual que el CSS. Nada se pinta fuera de ahí.
+fn redondear(w: &tauri::Window) {
     #[cfg(windows)]
-    if let Ok(h) = w.hwnd() {
+    if let (Ok(h), Ok(t), Ok(esc)) = (w.hwnd(), w.inner_size(), w.scale_factor()) {
         use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-        let (pw, ph, r) = ((ANCHO * esc) as i32, (alto * esc) as i32, (radio * 2.0 * esc) as i32);
-        unsafe { let rg = CreateRoundRectRgn(0, 0, pw + 1, ph + 1, r, r); SetWindowRgn(h.0 as _, rg, 1); }
+        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { 18.0 };
+        let d = (radio * 2.0 * esc) as i32;
+        unsafe { let rg = CreateRoundRectRgn(0, 0, t.width as i32 + 1, t.height as i32 + 1, d, d); SetWindowRgn(h.0 as _, rg, 1); }
     }
+    #[cfg(not(windows))] let _ = w;
 }
 
 #[tauri::command]
@@ -257,6 +264,7 @@ fn main() {
             });
             Ok(())
         })
+        .on_window_event(|w, ev| { if let tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } = ev { redondear(w); } })
         .build(tauri::generate_context!())
         .expect("MAZI HUB no pudo arrancar")
         .run(|_app, ev| {

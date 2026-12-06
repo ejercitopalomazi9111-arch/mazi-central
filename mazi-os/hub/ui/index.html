@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>MAZI HUB</title>
 <style>
-/* La ventana es transparente y Windows le pone el vidrio (Acrylic) detrás; aquí van el tinte, la luz del borde y todo
-   lo demás. Sólo se anima posición y transparencia (la HD 620 no aguanta más sin trabarse). */
-:root{--tinte:rgba(30,23,18,.42);--tinte2:rgba(30,23,18,.62);--linea:rgba(255,240,225,.14);--luz:rgba(255,245,235,.22);
+/* La ventana es transparente y el vidrio lo pinta la propia barra: casi opaco, para que se lea encima de lo que sea
+   (el acrílico de Windows 10 dependía de «Efectos de transparencia» y del ahorro de batería, y cuando fallaba salía un
+   rectángulo de color sólido y el texto no se leía; Carlos, 6 dic). Sólo se anima posición y transparencia. */
+:root{--tinte:rgba(31,24,19,.95);--tinte2:rgba(27,21,17,.97);--linea:rgba(255,240,225,.14);--luz:rgba(255,245,235,.22);
  --tinta:#f7efe5;--suave:#c9b8a5;--acento:#E2661A;--acento2:#f08a47;--verde:#5cc98a}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
