@@ -7,6 +7,7 @@ mod brillo;
 mod inicio;
 mod sonido;
 mod iconos;
+mod macros;
 mod matzi;
 mod microfono;
 mod oido;
@@ -120,6 +121,30 @@ Dime en máximo 6 puntos cortos qué está bien, qué consume de más y qué me 
 #[tauri::command]
 fn version() -> String { env!("CARGO_PKG_VERSION").to_string() }
 
+/* ── MAZI MACROS (0.6) ── */
+#[tauri::command]
+fn macros_leer() -> macros::Datos { macros::app::datos() }
+#[tauri::command]
+fn macros_guardar(app: AppHandle, datos: macros::Datos) -> Result<(), String> { macros::app::guardar(&app, datos) }
+#[tauri::command]
+fn macro_correr(app: AppHandle, id: String) -> Result<(), String> { macros::app::correr(&app, &id) }
+#[tauri::command]
+fn macro_parar() { macros::app::parar(); }
+#[tauri::command]
+fn macro_corriendo() -> Option<String> { macros::app::corriendo() }
+#[tauri::command]
+async fn macro_grabar(app: AppHandle) -> Result<bool, String> { tauri::async_runtime::spawn_blocking(move || macros::app::grabar(&app)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn macro_tomar(app: AppHandle) -> Result<Option<macros::app::Punto>, String> { tauri::async_runtime::spawn_blocking(move || macros::app::tomar(&app)).await.map_err(|e| e.to_string())? }
+/// Abre (o trae al frente) la ventana de macros.
+#[tauri::command]
+fn abrir_macros(app: AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("macros") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(()); }
+    tauri::WebviewWindowBuilder::new(&app, "macros", tauri::WebviewUrl::App("macros.html".into()))
+        .title("MAZI Macros").inner_size(1080.0, 680.0).min_inner_size(860.0, 560.0).center()
+        .build().map(|_| ()).map_err(|e| e.to_string())
+}
+
 /* ── Matzi por voz (0.5) ── */
 /// Escucha el micrófono hasta que hablas y te callas; manda el nivel a la barra (las ondas de Matzi).
 #[tauri::command]
@@ -200,25 +225,32 @@ fn main() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, atajo, ev| {
                     if ev.state() != ShortcutState::Pressed { return; }
-                    if atajo == &panico { app.exit(0); }
+                    if atajo == &panico { app.exit(0); return; }
                     if atajo == &respaldo { vista::mostrar_a_mano(); return; }
                     if atajo == &hablar { vista::mostrar_a_mano(); let _ = app.emit("oido", "atajo"); return; }
                     if atajo == &lanzador {
                         vista::mostrar_a_mano();
                         if let Some(w) = app.get_webview_window("barra") { let _ = w.set_focus(); }
                         let _ = app.emit("lanzador", ());
+                        return;
                     }
+                    /* lo demás son atajos de las macros */
+                    macros::app::en_atajo(app, atajo.id());
                 })
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![matzi_escuchar, matzi_parar, matzi_hablar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
+        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_hablar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
             let _ = gs.register(panico);
             let _ = gs.register(respaldo);
             let _ = gs.register(hablar);
+            /* las macros: se leen del disco, se ponen sus atajos y arranca el horario */
+            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); }
+            macros::app::registrar(app.handle());
+            macros::app::programador(app.handle().clone());
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */
             let m_mostrar = MenuItem::with_id(app, "mostrar", "Mostrar la barra", true, None::<&str>)?;
             let m_fijar = MenuItem::with_id(app, "fijar", "Fijar o soltar la barra", true, None::<&str>)?;
@@ -269,6 +301,6 @@ fn main() {
         .expect("MAZI HUB no pudo arrancar")
         .run(|_app, ev| {
             /* al salir (también con Ctrl+Alt+Shift+M) se regresa el indicador de volumen de Windows */
-            if let RunEvent::Exit = ev { sonido::osd_windows(false); oido::apagar(); }
+            if let RunEvent::Exit = ev { sonido::osd_windows(false); oido::apagar(); macros::app::parar(); }
         });
 }

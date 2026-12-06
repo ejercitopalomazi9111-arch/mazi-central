@@ -20,6 +20,21 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.6 · Macros
+
+Centro → **Macros** (o Buscar «macros»). Una ventana para armar, grabar y correr macros:
+
+- **Pasos**: mover, clic (izq/der/medio, doble, triple), arrastrar, rueda, tecla o combinación (Ctrl+C, Alt+Tab, Win+D),
+  escribir texto (con acentos), esperar (con azar), abrir programa/archivo/página, **esperar un color** en un punto de la
+  pantalla (si no llega: seguir, parar o saltar el siguiente), **repetir … fin** (anidables), correr **otra macro** y notas.
+- **Grabar** (Ctrl+Alt+R): graba mouse, clics, rueda y teclado con sus tiempos; lo grabado queda como un paso.
+- **Tomar**: tocas un punto de la pantalla y se llenan x, y (y su color en «Color»).
+- **Cómo corre**: vueltas o **sin fin**, pausa entre vueltas, velocidad (0.25× a 4×), **mouse humano** (curvas, acelera y
+  frena, a veces se pasa y corrige, tarda más mientras más lejos) y variación de tiempos.
+- **Arranque**: atajo propio (apretarlo otra vez la para), **a una hora** (días de la semana o un día).
+- **Frenar**: Ctrl+Alt+Q (se cambia), el botón Parar, o llevar el mouse a la esquina de arriba a la izquierda.
+- Se guardan solas en `%APPDATA%\mx.grupomazi.hub\macros.json`; Exportar / Importar en `.json`.
+
 ## Novedades de la 0.5 · Matzi con voz
 
 - Di **«Matzi»** (o **Ctrl+Alt+Espacio**, o «Hablar»): te escucha hasta que te callas, ve tu pantalla y te contesta en
