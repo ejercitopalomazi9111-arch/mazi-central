@@ -177,6 +177,7 @@ for(const dir of ['escuela/tripticos-sedentarismo', 'escuela/patrones', 'empresa
    está aquí con su razón. Si no está en ninguna, el armado se para y la
    nombra. */
 const NO_SE_PUBLICA = {
+  'mazi-os': 'el plan de MAZI y el código de MAZI HUB (app de Windows): se instala, no se publica; lo de la web es /puente',
   'videos': 'fuentes de videos para Carlos (guion, voces y escenas de «La moto, explicada»): lo que sale es el MP4, no la composición',
   'urban-pest': 'la carpeta entera no: trae el servidor, el plan del negocio y la lista de empresas. Sólo se publica urban-pest/chat (está en VA), autorizado por Carlos el 11 nov para probar',
   'fadori-campana': 'fuentes de los pósters y el comercial de Fadori (13 MB de fotos en grande); lo que sale es el PDF y el MP4, no esto',
