@@ -69,6 +69,22 @@ svg text{font-family:Carlito,Calibri,Arial,sans-serif}
 <b>5. El iPhone 13 sirve de control, de segunda pantalla y de sensor.</b> Hace seguimiento del cuerpo con la cámara de atrás y de la cara con la de enfrente. No tiene LiDAR, y Safari no abre realidad aumentada web: para eso usamos lo que ya funciona en Mazi VR (el App Clip de Variant y la app MAZI'S ARE 1). <b>Seguimiento de cuerpo completo preciso pide hardware</b> (por ejemplo, rastreadores SlimeVR).
 </div>
 
+<h2 class="salto"><span class="l">+</span>Decisiones del 6 de diciembre: MAZI ajustado a tu laptop</h2>
+<p><b>El equipo</b> (lo que Carlos dijo el 5 de diciembre; el script lo confirma): Windows 10, Intel Core i5-7200U (2 núcleos, 4 hilos), gráficos Intel HD 620 (sin tarjeta de video aparte), 12 GB de RAM (4 + 8), SSD de 960 GB, pantalla de 1366 × 768, micrófono y cámara integrados.</p>
+<p><b>Las respuestas:</b> la usa una persona y a veces se presta · Matzi sí puede mandar la pantalla a la nube · presupuesto cero · no se pasa a Windows 11.</p>
+<table>
+<tr><th style="width:24%">Tema</th><th>Qué cambia en el plan</th></tr>
+<tr><td><b>IA en la computadora</b></td><td>Sin tarjeta de video, los modelos de visión locales (Ollama, OmniParser) quedan fuera: irían a pocos segundos por respuesta y se comerían el procesador. <b>El cerebro de Matzi va en la nube</b> (Gemini y Groq por La Sala, nivel gratis). En la laptop sólo corre lo ligero: palabra clave, comandos fijos, voz a texto corta, OCR y el árbol de accesibilidad.</td></tr>
+<tr><td><b>Voz a texto</b></td><td>Para órdenes cortas, Whisper <i>base</i> en int8 alcanza en 2 núcleos (por medir en la laptop). Se carga sólo al oír «Matzi» y se suelta después.</td></tr>
+<tr><td><b>Subtítulos</b></td><td>Dos modos: <b>Rápido</b> (audio a la nube, casi en vivo, gasta nivel gratis) y <b>Privado</b> (Whisper local; en este procesador irá con unos segundos de retraso, por medir). Se elige en la burbuja.</td></tr>
+<tr><td><b>Pantalla a la nube</b></td><td>Permitido. Cada vez que Matzi toma la pantalla se pinta un <b>borde de color</b> mientras dura y queda en la bitácora. Primero se intenta con accesibilidad y OCR (no sale nada); la foto sólo cuando hace falta.</td></tr>
+<tr><td><b>Cuando se presta</b></td><td><b>Modo invitado</b>: un atajo (o el teléfono) deja la HUB BAR básica, apaga Matzi y el micrófono, esconde recientes, bitácora y archivos privados. Volver pide PIN. Nunca se manda pantalla en modo invitado.</td></tr>
+<tr><td><b>Vidrio y animaciones</b></td><td>La HD 620 sí aguanta desenfoque, pero no en todo. Desenfoque sólo en la HUB BAR, el centro de control y el lanzador; animaciones sólo de posición y transparencia a 60 cuadros. HUB BAR de unos 36 px de alto para no robar pantalla en 1366 × 768. El fondo animado se pausa en pantalla completa y con batería (Wallpaper Engine y Lively traen ese ajuste).</td></tr>
+<tr><td><b>Memoria</b></td><td>Presupuesto: MAZI Shell + Core en menos de 300 MB, y Matzi con Whisper base cerca de 500 MB sólo mientras escucha. Por eso <b>Tauri</b> (usa el WebView2 de Windows) y no Electron, que pesa varias veces más.</td></tr>
+<tr><td><b>Presupuesto cero</b></td><td>Todo lo del plan es gratis. Sale SlimeVR (cuerpo completo con hardware). Los gestos se hacen con la <b>cámara integrada</b> (MediaPipe, sólo cuando se piden, a baja resolución) y el seguimiento con el iPhone.</td></tr>
+<tr><td><b>Sin Windows 11</b></td><td>Lo de Windows 11 (subtítulos, Phone Link con iPhone, Mica) ya estaba planeado como piezas nuestras: no cambia nada. <b>Lo que sí se vuelve obligatorio: la inscripción a ESU</b> en Configuración → Windows Update, para seguir con parches hasta octubre de 2027. Después de esa fecha la decisión se vuelve a tomar (Linux, por ejemplo), y MAZI se muda porque es nuestro.</td></tr>
+</table>
+<p><b>Orden que queda:</b> Fase 0 (diagnóstico, ESU, punto de restauración) → Fase 1 (andamio gratis) → Fase 2 (HUB BAR propia, que se puede ir construyendo y probando en el navegador desde ya) → Fase 3 (Matzi voz).</p>
 <h2 class="salto"><span class="l">A</span>Diagnóstico inicial: qué necesitamos saber del equipo</h2>
 <p>Sin estos datos cualquier recomendación de rendimiento o de IA local sería inventada. El script <code>diagnostico-mazi.ps1</code> los junta en un archivo de texto en el Escritorio. No necesita administrador, no cambia nada y no guarda usuario, nombre del equipo ni números de serie.</p>
 <table>
@@ -417,7 +433,7 @@ svg text{font-family:Carlito,Calibri,Arial,sans-serif}
 <ol>
 <li><b>Correr el diagnóstico</b> (2 minutos): guardar <code>diagnostico-mazi.ps1</code> en el Escritorio, abrir PowerShell ahí y escribir <code>powershell -ExecutionPolicy Bypass -File .\diagnostico-mazi.ps1</code>. Mandar el <code>MAZI-diagnostico.txt</code> que sale. No cambia nada del equipo.</li>
 <li><b>Confirmar en Configuración a Windows Update</b> si dice que el equipo está inscrito en las actualizaciones extendidas (ESU). Si no, ver si se puede inscribir. Es lo más importante de seguridad.</li>
-<li><b>Contestar</b>: ¿la usa una sola persona? ¿Matzi puede mandar fotos de pantalla a la nube con permiso, o todo local? ¿Hay presupuesto para micrófono, cámara o RAM? ¿Se considera pasar a Windows 11 si el equipo califica?</li>
+<li><b>Contestado el 6 de diciembre</b>: una persona (a veces se presta), pantalla a la nube sí, presupuesto cero, sin Windows 11. Ver «Decisiones».</li>
 <li><b>Elegir la paleta y el estilo</b> de MAZI entre tres propuestas que armamos con capturas reales (no bocetos).</li>
 <li>Con eso arranca la <b>Fase 1</b> (andamio) y, en paralelo, el código de MAZI Core y la HUB BAR en el repo, que se prueban en el navegador antes de tocar la PC.</li>
 </ol>
