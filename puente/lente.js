@@ -1,0 +1,69 @@
+/* PUENTE · el visor: la imagen de la PC en las dos mitades de la pantalla, con la corrección de lente de un visor tipo
+   Cardboard (barril: las lentes estiran la orilla, aquí se encoge para que se vea derecha).
+   Es la MISMA imagen en los dos ojos: con la laptop no hay forma de pintar VRChat dos veces (uno por ojo); la
+   profundidad de verdad sale el día que haya una PC con tarjeta de video y SteamVR.
+   WebGL 1 con la textura del <video>; si WebGL no está, se pinta con 2D sin lente. */
+const VS = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+const FS = `precision mediump float;
+varying vec2 uv; uniform sampler2D tex; uniform vec2 centro; uniform float k1, k2, escala, aspOjo, aspVid; uniform bool lente;
+void main(){
+  vec2 q = uv - centro; q.x *= aspOjo;
+  float r2 = dot(q, q);
+  if(lente) q *= 1. + k1 * r2 + k2 * r2 * r2;
+  q /= escala;
+  /* la imagen (16:9) cabe a lo ancho del ojo */
+  vec2 t = vec2(q.x / aspOjo, q.y * aspVid / aspOjo) + .5;
+  if(t.x < 0. || t.x > 1. || t.y < 0. || t.y > 1.){ gl_FragColor = vec4(0., 0., 0., 1.); return; }
+  gl_FragColor = texture2D(tex, vec2(t.x, 1. - t.y));
+}`;
+export function crearLente(lienzo, video){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const gl = lienzo.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  if(!gl) return crear2D(lienzo, video, dpr);
+  const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const U = (n) => gl.getUniformLocation(pr, n);
+  const u = { centro: U('centro'), k1: U('k1'), k2: U('k2'), escala: U('escala'), aspOjo: U('aspOjo'), aspVid: U('aspVid'), lente: U('lente') };
+  let w = 0, h = 0, cuadros = 0;
+  return {
+    get cuadros(){ return cuadros; },
+    pintar({ sep = 0, zoom = 1, lente = true } = {}){
+      const W = Math.round(lienzo.clientWidth * dpr), H = Math.round(lienzo.clientHeight * dpr);
+      if(W !== w || H !== h){ w = lienzo.width = W; h = lienzo.height = H; }  /* sólo si cambia: asignar width BORRA el lienzo */
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      if(video.readyState < 2 || !video.videoWidth) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      try{ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); }catch{ return; }
+      const aspOjo = (w / 2) / h, aspVid = video.videoWidth / video.videoHeight;
+      gl.uniform1f(u.k1, .22); gl.uniform1f(u.k2, .24); gl.uniform1f(u.escala, zoom * .92);
+      gl.uniform1f(u.aspOjo, aspOjo); gl.uniform1f(u.aspVid, aspVid); gl.uniform1i(u.lente, lente ? 1 : 0);
+      for(const ojo of [0, 1]){
+        gl.viewport(ojo * w / 2, 0, w / 2, h);
+        /* «separación» acerca o aleja el centro de cada ojo para que cuadre con las lentes del visor */
+        gl.uniform2f(u.centro, .5 + (ojo ? -sep : sep), .5);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      cuadros++;
+    },
+  };
+}
+function crear2D(lienzo, video, dpr){
+  const c = lienzo.getContext('2d'); let cuadros = 0;
+  return {
+    get cuadros(){ return cuadros; },
+    pintar({ sep = 0, zoom = 1 } = {}){
+      const W = Math.round(lienzo.clientWidth * dpr), H = Math.round(lienzo.clientHeight * dpr);
+      if(lienzo.width !== W || lienzo.height !== H){ lienzo.width = W; lienzo.height = H; }
+      c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+      if(video.readyState < 2 || !video.videoWidth) return;
+      const ow = W / 2, vw = ow * .92 * zoom, vh = vw * video.videoHeight / video.videoWidth;
+      for(const ojo of [0, 1]){ const cx = ojo * ow + ow / 2 + (ojo ? -sep : sep) * ow; c.drawImage(video, cx - vw / 2, (H - vh) / 2, vw, vh); }
+      cuadros++;
+    },
+  };
+}

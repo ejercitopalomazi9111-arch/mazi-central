@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Puente</title><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{--fondo:#16110d;--caja:#221a14;--linea:#3a2d22;--tinta:#f5ece0;--suave:#b9a894;--naranja:#E2661A;--verde:#3fae6a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
+#inicio{max-width:460px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+h1{font-size:26px;margin:0 0 2px}.sub{color:var(--suave);margin:0 0 18px}
+label{display:block;font-size:14px;color:var(--suave);margin:14px 0 6px}
+#cod{width:100%;font:700 40px/1 system-ui;letter-spacing:12px;text-align:center;padding:14px;border-radius:14px;border:1px solid var(--linea);background:var(--caja);color:var(--naranja)}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:10px 14px;margin-top:10px;min-height:52px}
+.fila input[type=range]{flex:1;max-width:58%;height:32px;accent-color:var(--naranja)}
+.fila input[type=checkbox]{width:26px;height:26px;accent-color:var(--naranja)}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 20px;min-height:52px;width:100%;margin-top:18px;color:#fff;
+ background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 5px 0 #8f3a08,0 8px 18px rgba(226,102,26,.25);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
+#estado{color:var(--suave);font-size:14px;margin-top:12px;min-height:20px;text-align:center}
+#visor{position:fixed;inset:0;background:#000;display:none;touch-action:none}
+#visor canvas{width:100%;height:100%;display:block}
+#gira{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--tinta);font-size:20px;background:#000}
+#punto{position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
+#punto.si{background:var(--verde)}
+#manos{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:12px system-ui;color:#888}
+video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (orientation:portrait){#visor.abierto #gira{display:flex}}
+</style></head><body>
+<section id="inicio">
+ <h1>Puente</h1><p class="sub">Tu iPhone de visor para VRChat.</p>
+ <label for="cod">Código de la PC</label>
+ <input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
+ <div class="fila"><span>Sensibilidad</span><input type="range" id="sens" min="0.3" max="3" step="0.1"></div>
+ <div class="fila"><span>Separación</span><input type="range" id="sep" min="-0.15" max="0.15" step="0.01"></div>
+ <div class="fila"><span>Tamaño</span><input type="range" id="zoom" min="0.6" max="1.6" step="0.05"></div>
+ <div class="fila"><span>Lente</span><input type="checkbox" id="lente"></div>
+ <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
+ <div class="fila"><span>Invertir arriba/abajo</span><input type="checkbox" id="inv"></div>
+ <button id="entrar">Entrar</button>
+ <div id="estado"></div>
+</section>
+<section id="visor"><canvas id="lienzo"></canvas><div id="punto"></div><div id="manos"></div><div id="gira">Gira el teléfono y ponlo en el visor</div></section>
+<video id="vid" playsinline autoplay></video>
+<video id="cam" playsinline muted autoplay></video>
+<script type="module">
+import { relevo, ICE, guardar, leer } from './comun.js';
+import { gesto, estabilizador, lado } from './gestos-vrc.js';
+import { crearLente } from './lente.js';
+const $ = (s) => document.querySelector(s);
+const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', true), inv: leer('inv', false) };
+$('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
+$('#cod').value = leer('codigo', '');
+for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#zoom', 'zoom', Number]]) $(id).oninput = (e) => { A[k] = f(e.target.value); guardar(k, A[k]); };
+for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
+const estado = (t) => { $('#estado').textContent = t; };
+
+let rel = null, pc = null, canal = null, lente = null, abierto = false;
+const vid = $('#vid');
+window.__puente = { A, get pc(){ return pc; }, get canal(){ return canal; }, get lente(){ return lente; }, enviados: [], mandar: (m) => mandar(m) };
+const mandar = (m) => { window.__puente.enviados.push(m); if(window.__puente.enviados.length > 300) window.__puente.enviados.shift();
+  if(canal && canal.readyState === 'open') canal.send(JSON.stringify(m)); };
+
+$('#entrar').onclick = async () => {
+  const codigo = $('#cod').value.trim();
+  if(!/^\d{4}$/.test(codigo)){ estado('Escribe los 4 números que salen en la PC.'); return; }
+  guardar('codigo', codigo);
+  /* todo lo que pide permiso va aquí, dentro del toque (iOS lo exige) */
+  try{ if(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch{}
+  vid.muted = false; vid.play().catch(() => {});
+  try{ await navigator.wakeLock?.request('screen'); }catch{}
+  abrirVisor();
+  if(A.manos) iniciarManos().catch((e) => { $('#manos').textContent = 'Manos: ' + (e.message || e); });
+  conectar(codigo);
+};
+
+function conectar(codigo){
+  rel?.cerrar();
+  rel = relevo(codigo, 'operador', {
+    alEstado: (e) => { if(e === 'listo') rel.mandar({ t: 'hola' }); },
+    alMensaje: async (m) => {
+      if(m.tipo === 'gente'){ if(!m.visores) estado('La PC no está abierta con ese código.'); return; }
+      if(m.t === 'espera'){ estado('Falta compartir la ventana en la PC.'); return; }
+      if(m.t === 'listo'){ rel.mandar({ t: 'hola' }); return; }
+      if(m.t === 'sdp' && m.sdp?.type === 'offer'){ await responder(m.sdp); return; }
+      if(m.t === 'ice' && pc && m.c){ try{ await pc.addIceCandidate(m.c); }catch{} }
+    },
+  });
+}
+async function responder(oferta){
+  try{ pc?.close(); }catch{}
+  pc = new RTCPeerConnection({ iceServers: ICE });
+  pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
+  pc.ontrack = (e) => { if(vid.srcObject !== e.streams[0]){ vid.srcObject = e.streams[0]; vid.play().catch(() => {}); } };
+  pc.ondatachannel = (e) => { canal = e.channel; };
+  pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; };
+  await pc.setRemoteDescription(oferta);
+  const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+  rel.mandar({ t: 'sdp', sdp: pc.localDescription });
+}
+
+/* ── el visor: las dos mitades con la imagen de la PC ── */
+function abrirVisor(){
+  abierto = true; $('#inicio').style.display = 'none'; const v = $('#visor'); v.style.display = 'block'; v.classList.add('abierto');
+  if(!lente) lente = crearLente($('#lienzo'), vid);
+  requestAnimationFrame(cuadro);
+}
+function cerrarVisor(){
+  abierto = false; $('#visor').style.display = 'none'; $('#inicio').style.display = 'block';
+  mandar({ t: 'boton', n: 'MoveForward', v: 0 }); mandar({ t: 'eje', n: 'LookHorizontal', v: 0 }); mandar({ t: 'eje', n: 'LookVertical', v: 0 });
+}
+function cuadro(){
+  if(!abierto) return;
+  lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente });
+  mando();
+  requestAnimationFrame(cuadro);
+}
+
+/* ── la cabeza: la velocidad de giro del teléfono (grados por segundo) se vuelve el eje de mirar de VRChat ──
+   En horizontal, el eje x del teléfono queda vertical en el mundo: girar la cabeza = girar alrededor de x (beta).
+   Con el teléfono acostado al revés (-90) el signo se voltea. Mirar arriba/abajo = alrededor de y (gamma). */
+const giro = { h: 0, v: 0 };
+addEventListener('devicemotion', (e) => {
+  const r = e.rotationRate; if(!r) return;
+  const ang = (screen.orientation?.angle ?? window.orientation ?? 90);
+  const s = (ang === -90 || ang === 270) ? -1 : 1;
+  const izquierda = (r.beta || 0) * s, arriba = -(r.gamma || 0) * s;
+  giro.h = giro.h * .5 + izquierda * .5; giro.v = giro.v * .5 + arriba * .5;
+});
+const eje = (gradosPorSeg) => { const m = Math.abs(gradosPorSeg) < 4 ? 0 : gradosPorSeg / 90 * A.sens; return Math.max(-1, Math.min(1, +m.toFixed(3))); };
+let ultimoEje = 0, enviadoCero = true;
+setInterval(() => {
+  if(!abierto) return;
+  const h = -eje(giro.h), v = eje(giro.v) * (A.inv ? -1 : 1);
+  if(h === 0 && v === 0){ if(enviadoCero) return; enviadoCero = true; } else enviadoCero = false;
+  mandar({ t: 'eje', n: 'LookHorizontal', v: h }); mandar({ t: 'eje', n: 'LookVertical', v });
+}, 33);
+
+/* ── el dedo: mantener = caminar; doble toque = saltar; dos dedos = salir ── */
+let ultimoToque = 0;
+const visor = $('#visor');
+visor.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  if(e.touches.length >= 2){ cerrarVisor(); return; }
+  const t = performance.now();
+  if(t - ultimoToque < 300){ mandar({ t: 'boton', n: 'Jump', v: 1 }); setTimeout(() => mandar({ t: 'boton', n: 'Jump', v: 0 }), 120); }
+  ultimoToque = t;
+  mandar({ t: 'boton', n: 'MoveForward', v: 1 });
+}, { passive: false });
+visor.addEventListener('touchend', (e) => { if(!e.touches.length) mandar({ t: 'boton', n: 'MoveForward', v: 0 }); });
+visor.addEventListener('touchcancel', () => mandar({ t: 'boton', n: 'MoveForward', v: 0 }));
+
+/* ── un control Bluetooth, si hay: palanca izquierda camina, A salta ── */
+let padAntes = { h: 0, v: 0, a: false };
+function mando(){
+  const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.axes.length >= 2 && g.buttons.length >= 10);
+  if(!p) return;
+  const dz = (x) => Math.abs(x) < .15 ? 0 : +x.toFixed(2);
+  const h = dz(p.axes[0]), v = dz(-p.axes[1]), a = !!p.buttons[0]?.pressed;
+  if(h !== padAntes.h) mandar({ t: 'eje', n: 'Horizontal', v: h });
+  if(v !== padAntes.v) mandar({ t: 'eje', n: 'Vertical', v });
+  if(a !== padAntes.a) mandar({ t: 'boton', n: 'Jump', v: a ? 1 : 0 });
+  padAntes = { h, v, a };
+}
+
+/* ── las manos: la cámara de atrás las ve por el hoyo del visor; cada una manda su gesto de VRChat ── */
+async function iniciarManos(){
+  const MP = '../presentaciones/vendor/mediapipe/';
+  const { FilesetResolver, HandLandmarker } = await import(MP + 'vision_bundle.mjs');
+  const fs = await FilesetResolver.forVisionTasks(MP + 'wasm');
+  const op = (delegate) => ({ baseOptions: { modelAssetPath: new URL('../vr/modelos/hand_landmarker.task', location.href).href, delegate },
+    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+  let lm; try{ lm = await HandLandmarker.createFromOptions(fs, op('GPU')); }catch{ lm = await HandLandmarker.createFromOptions(fs, op('CPU')); }
+  const cam = $('#cam');
+  cam.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  await cam.play();
+  const est = { i: estabilizador(3), d: estabilizador(3) }, visto = { i: 0, d: 0 }, puesto = { i: 1, d: 1 };
+  const nombre = ['', 'neutral', 'puño', 'abierta', 'apunta', 'victoria', 'rock', 'pistola', 'pulgar'];
+  let ult = 0;
+  (function paso(){
+    if(!abierto){ setTimeout(paso, 300); return; }
+    const t = performance.now();
+    if(t - ult >= 66 && cam.readyState >= 2){
+      ult = t;
+      const r = lm.detectForVideo(cam, t);
+      const lados = r.handedness || r.handednesses || [];
+      (r.landmarks || []).forEach((l, k) => {
+        const m = lado(lados[k]?.[0]?.categoryName, true);
+        visto[m] = t;
+        const g = est[m](gesto(l, r.worldLandmarks?.[k]));
+        if(g && g !== puesto[m]){ puesto[m] = g; mandar({ t: 'gesto', mano: m, n: g }); }
+      });
+      /* una mano que deja de verse regresa a neutral */
+      for(const m of ['i', 'd']) if(puesto[m] !== 1 && t - visto[m] > 800){ puesto[m] = 1; mandar({ t: 'gesto', mano: m, n: 1 }); }
+      $('#manos').textContent = `izq ${nombre[puesto.i]} · der ${nombre[puesto.d]}`;
+    }
+    requestAnimationFrame(paso);
+  })();
+}
+</script></body></html>

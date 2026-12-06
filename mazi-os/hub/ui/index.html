@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>MAZI HUB</title>
+<style>
+/* La ventana es transparente y Windows le pone el vidrio (Acrylic) detrás; aquí van el tinte, la luz del borde y todo
+   lo demás. Sólo se anima posición y transparencia (la HD 620 no aguanta más sin trabarse). */
+:root{--tinte:rgba(30,23,18,.42);--tinte2:rgba(30,23,18,.62);--linea:rgba(255,240,225,.14);--luz:rgba(255,245,235,.22);
+ --tinta:#f7efe5;--suave:#c9b8a5;--acento:#E2661A;--acento2:#f08a47;--verde:#5cc98a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.marco{position:absolute;inset:0;border-radius:24px;background:var(--tinte);box-shadow:inset 0 1px 0 var(--luz),inset 0 0 0 1px var(--linea)}
+body.abierta .marco{border-radius:18px;background:var(--tinte2)}
+.barra{position:relative;height:48px;display:flex;align-items:center;gap:6px;padding:0 8px 0 6px}
+.bt{height:36px;min-width:36px;border:0;border-radius:18px;background:transparent;color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:inherit;cursor:pointer;transition:background .15s,transform .12s}
+.bt:hover{background:rgba(255,240,225,.1)}.bt:active{transform:scale(.94)}
+.bt svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo{padding:0 4px}.logo img{width:30px;height:30px;display:block}
+.buscar{flex:0 0 170px;justify-content:flex-start;background:rgba(255,240,225,.08);color:var(--suave)}
+.favs{display:flex;gap:2px}
+.fav{width:36px;padding:0;font-weight:700;font-size:14px;color:#fff}
+.fav i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-style:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.sep{width:1px;height:22px;background:var(--linea);margin:0 2px}
+.dato{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:38px;height:36px;border-radius:12px;font-variant-numeric:tabular-nums}
+.dato b{font-size:12px}.dato small{font-size:9px;color:var(--suave);letter-spacing:.4px}
+.vr{display:none;height:22px;padding:0 8px;border-radius:11px;background:rgba(92,201,138,.18);color:var(--verde);font-weight:700;font-size:11px;align-items:center}
+body.puente .vr{display:inline-flex}
+.hora{margin-left:auto;text-align:right;line-height:1.05;padding:0 8px}.hora b{font-size:15px;font-variant-numeric:tabular-nums}.hora small{display:block;color:var(--suave);font-size:10px;white-space:nowrap}
+.invitado-marca{display:none;height:22px;padding:0 8px;border-radius:11px;background:rgba(226,102,26,.22);color:var(--acento2);font-weight:700;font-size:11px;align-items:center}
+body.invitado .invitado-marca{display:inline-flex}body.invitado .favs,body.invitado .solo-dueno{display:none!important}
+.panel{position:relative;padding:4px 14px 14px;display:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s cubic-bezier(.2,1.3,.4,1)}
+.panel.si{display:block}.panel.ver{opacity:1;transform:none}
+#q{width:100%;height:44px;border-radius:14px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:16px "Segoe UI",system-ui;padding:0 14px;outline:none}
+#q:focus{border-color:rgba(226,102,26,.7)}
+.lista{margin-top:8px;display:grid;gap:2px}
+.item{display:flex;align-items:center;gap:10px;height:40px;border-radius:12px;padding:0 10px;cursor:pointer}
+.item.sel,.item:hover{background:rgba(255,240,225,.1)}
+.item i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;flex:none}
+.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--suave)}
+.estrella{opacity:.35;padding:4px 6px;border-radius:8px;display:grid}.estrella svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;pointer-events:none}.estrella.si{opacity:1;color:var(--acento2)}.estrella.si svg{fill:currentColor}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.tile{height:66px;border-radius:14px;border:0;background:rgba(255,240,225,.07);color:var(--tinta);font:600 12px "Segoe UI",system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background .15s,transform .12s}
+.tile:hover{background:rgba(255,240,225,.13)}.tile:active{transform:scale(.95)}
+.tile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile.on{background:rgba(226,102,26,.28)}
+.titulo{font-weight:700;color:var(--suave);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin:6px 2px 4px}
+.medidores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.med{border-radius:14px;background:rgba(0,0,0,.2);padding:10px 12px}.med small{color:var(--suave)}.med b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.med .barrita{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}.med .barrita i{display:block;height:100%;background:var(--acento);transform-origin:left;transition:transform .5s}
+.pin{display:flex;gap:8px;margin-top:8px}.pin input{flex:1;height:44px;border-radius:12px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:20px system-ui;letter-spacing:8px;text-align:center}
+.pin button{height:44px;border-radius:12px;border:0;padding:0 16px;font:700 14px system-ui;color:#fff;background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 3px 0 #8f3a08;cursor:pointer}
+.aviso{color:var(--suave);font-size:12px;margin-top:6px;min-height:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="marco"></div>
+<div class="barra">
+ <button class="bt logo" id="bCentro" title="Centro"><img src="logo.svg" alt="MAZI"></button>
+ <button class="bt buscar" id="bBuscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar</button>
+ <div class="favs" id="favs"></div>
+ <span class="invitado-marca">Invitado</span>
+ <div class="sep"></div>
+ <button class="bt" data-m="anterior" title="Anterior"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg></button>
+ <button class="bt" data-m="play" title="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+ <button class="bt" data-m="siguiente" title="Siguiente"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg></button>
+ <div class="sep"></div>
+ <div class="dato"><b id="cpu">--</b><small>CPU</small></div>
+ <div class="dato"><b id="ram">--</b><small>RAM</small></div>
+ <div class="dato" id="datoBat"><b id="bat">--</b><small>BAT</small></div>
+ <span class="vr" id="vr">VR</span>
+ <div class="hora"><b id="hora">--:--</b><small id="fecha"></small></div>
+</div>
+
+<section class="panel" id="pLanzar">
+ <input id="q" placeholder="Abrir una app o una acción" autocomplete="off" spellcheck="false">
+ <div class="lista" id="lista"></div>
+</section>
+
+<section class="panel" id="pCentro">
+ <div class="medidores">
+  <div class="med"><small>Procesador</small><b id="mCpu">--</b><div class="barrita"><i id="bCpu"></i></div></div>
+  <div class="med"><small>Memoria</small><b id="mRam">--</b><div class="barrita"><i id="bRam"></i></div></div>
+  <div class="med"><small>Batería</small><b id="mBat">--</b><div class="barrita"><i id="bBat"></i></div></div>
+ </div>
+ <div class="titulo">Rápido</div>
+ <div class="tiles" id="tiles"></div>
+ <div id="pinCaja" style="display:none">
+  <div class="titulo" id="pinTitulo">PIN</div>
+  <div class="pin"><input id="pin" inputmode="numeric" maxlength="4" type="password"><button id="pinOk">Listo</button></div>
+ </div>
+ <div class="aviso" id="aviso"></div>
+</section>
+
+<script>
+/* ── el puente con Rust (o uno de mentiras para probar en el navegador) ── */
+const T = window.__TAURI__;
+const invoke = T ? T.core.invoke : async (cmd, a) => (window.__falso?.[cmd] || (() => null))(a);
+const escuchar = T ? (ev, f) => T.event.listen(ev, f) : (ev, f) => { (window.__oyentes ||= {})[ev] = f; };
+const $ = (s) => document.querySelector(s);
+const guardar = (k, v) => { try{ localStorage.setItem('hub.' + k, JSON.stringify(v)); }catch{} };
+const leer = (k, d) => { try{ const v = localStorage.getItem('hub.' + k); return v == null ? d : JSON.parse(v); }catch{ return d; } };
+const ALTO = 48;
+
+/* ── el reloj y el estado del equipo ── */
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function reloj(){ const d = new Date(); $('#hora').textContent = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+  $('#fecha').textContent = `${d.getDate()} ${MESES[d.getMonth()]}`; }
+reloj(); setInterval(reloj, 5000);
+const poner = (id, txt) => { const e = $(id); if(e.textContent !== txt) e.textContent = txt; };  /* sólo si cambió: cero parpadeo */
+async function medir(){
+  const e = await invoke('estado'); if(!e) return;
+  const cpu = Math.round(e.cpu), ram = Math.round(e.ram);
+  poner('#cpu', cpu + '%'); poner('#ram', ram + '%');
+  poner('#mCpu', cpu + ' %'); poner('#mRam', `${e.ram_usada_gb.toFixed(1)} / ${e.ram_total_gb.toFixed(0)} GB`);
+  $('#bCpu').style.transform = `scaleX(${cpu / 100})`; $('#bRam').style.transform = `scaleX(${ram / 100})`;
+  if(e.bateria < 0){ $('#datoBat').style.display = 'none'; poner('#mBat', 'Sin batería'); $('#bBat').style.transform = 'scaleX(0)'; }
+  else { poner('#bat', e.bateria + '%'); poner('#mBat', e.bateria + ' %' + (e.cargando ? ' · cargando' : '')); $('#bBat').style.transform = `scaleX(${e.bateria / 100})`; }
+}
+let aLaVista = true;
+medir(); setInterval(() => { if(aLaVista && !document.hidden) medir(); }, 2000);  /* escondida no gasta nada */
+
+/* ── las apps, los favoritos y las acciones ── */
+let APPS = [];
+const COLORES = ['#E2661A', '#2f8a4a', '#2a5bd7', '#7a3fb5', '#b5480a', '#0e8a8a', '#a8326e', '#6b625a'];
+const color = (n) => COLORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length];
+const sinAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\u00f1]/g, '');
+const ACCIONES = [
+  { nombre: 'Ajustes', abrir: 'ms-settings:' }, { nombre: 'Wi-Fi', abrir: 'ms-settings:network-wifi' },
+  { nombre: 'Bluetooth', abrir: 'ms-settings:bluetooth' }, { nombre: 'Sonido', abrir: 'ms-settings:sound' },
+  { nombre: 'Pantalla', abrir: 'ms-settings:display' }, { nombre: 'Notificaciones', abrir: 'ms-settings:notifications' },
+  { nombre: 'Windows Update', abrir: 'ms-settings:windowsupdate' }, { nombre: 'Almacenamiento', abrir: 'ms-settings:storagesense' },
+  { nombre: 'Explorador', abrir: 'explorer.exe' }, { nombre: 'Bloquear', hacer: () => invoke('bloquear') },
+  { nombre: 'Puente VR', abrir: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html', dueno: true },
+  { nombre: 'VRChat', abrir: 'steam://run/438100//--no-vr/', dueno: true },
+];
+const FAV_INICIO = ['Microsoft Edge', 'Explorador de archivos', 'Spotify', 'Visual Studio Code', 'Discord', 'Steam'];
+let favs = leer('favs', null);
+
+async function cargarApps(){
+  APPS = (await invoke('lista_apps')) || [];
+  if(!favs){ favs = FAV_INICIO.filter((f) => APPS.some((a) => a.nombre === f)).slice(0, 5); guardar('favs', favs); }
+  pintarFavs();
+}
+const favEls = new Map();
+function pintarFavs(){
+  /* se crea una vez por favorito y luego sólo se quita o se agrega el que cambió (regla 13: nada se vuelve a crear) */
+  const caja = $('#favs');
+  for(const [n, el] of favEls) if(!favs.includes(n)){ el.remove(); favEls.delete(n); }
+  favs.forEach((n, i) => {
+    let el = favEls.get(n);
+    if(!el){ el = document.createElement('button'); el.className = 'bt fav'; el.title = n;
+      el.innerHTML = `<i style="background:${color(n)}">${n[0].toUpperCase()}</i>`;
+      el.onclick = () => abrirApp(APPS.find((a) => a.nombre === n)); favEls.set(n, el); }
+    if(caja.children[i] !== el) caja.insertBefore(el, caja.children[i] || null);
+  });
+}
+async function abrirApp(a){ if(!a) return; try{ await invoke('abrir', { objetivo: a.ruta }); }catch(e){ aviso(String(e)); } cerrar(); }
+
+/* ── los paneles: la ventana crece para mostrarlos y regresa a barra ── */
+let abierto = null;
+function abrir(id){
+  if(abierto === id){ cerrar(); return; }
+  if(abierto) $(abierto).classList.remove('si', 'ver');
+  abierto = id; document.body.classList.add('abierta');
+  const p = $(id); p.classList.add('si');
+  const alto = ALTO + p.scrollHeight + 4;
+  invoke('tamano', { alto: Math.min(alto, 520) });
+  requestAnimationFrame(() => p.classList.add('ver'));
+  if(id === '#pLanzar'){ $('#q').value = ''; $('#q').placeholder = 'Abrir una app o una acción'; filtrar(); setTimeout(() => $('#q').focus(), 30); }
+  if(id === '#pCentro') pintarTiles();
+}
+function cerrar(){
+  if(!abierto) return; const p = $(abierto); p.classList.remove('ver');
+  setTimeout(() => { p.classList.remove('si'); document.body.classList.remove('abierta'); invoke('tamano', { alto: ALTO }); }, 140);
+  abierto = null;
+}
+const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 520) }); };
+
+/* ── el lanzador ── */
+let resultados = [], sel = 0;
+const invitado = () => document.body.classList.contains('invitado');
+function filtrar(){
+  const q = sinAcentos($('#q').value.trim());
+  const acciones = ACCIONES.filter((a) => !(a.dueno && invitado()));
+  const todo = [...acciones.map((a) => ({ ...a, tipo: 'accion' })), ...APPS.map((a) => ({ ...a, tipo: 'app' }))];
+  resultados = (q ? todo.filter((a) => sinAcentos(a.nombre).includes(q))
+    .sort((a, b) => sinAcentos(a.nombre).indexOf(q) - sinAcentos(b.nombre).indexOf(q)) : [...(invitado() ? [] : APPS.filter((a) => favs.includes(a.nombre)).map((a) => ({ ...a, tipo: 'app' }))), ...acciones.map((a) => ({ ...a, tipo: 'accion' }))]).slice(0, 7);
+  sel = 0; pintarLista();
+}
+function pintarLista(){
+  const l = $('#lista');
+  l.replaceChildren(...resultados.map((r, i) => {
+    const d = document.createElement('div'); d.className = 'item' + (i === sel ? ' sel' : '');
+    d.innerHTML = `<i style="background:${color(r.nombre)}">${r.nombre[0].toUpperCase()}</i><span></span>${r.tipo === 'app' && !invitado() ? `<b class="estrella${favs.includes(r.nombre) ? ' si' : ''}" title="Favorito"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></b>` : '<small>acción</small>'}`;
+    d.querySelector('span').textContent = r.nombre;
+    d.onclick = (e) => { if(e.target.closest('.estrella')){ alternarFav(r.nombre); e.stopPropagation(); return; } ejecutar(r); };
+    return d;
+  }));
+  reajustar();
+}
+function alternarFav(n){
+  if(!favs.includes(n) && favs.length >= 5){ $('#q').value = ''; $('#q').placeholder = 'Máximo 5 favoritos: quita uno con su estrella'; filtrar(); return; }
+  favs = favs.includes(n) ? favs.filter((f) => f !== n) : [...favs, n]; guardar('favs', favs); pintarFavs(); pintarLista(); }
+async function ejecutar(r){
+  if(!r) return;
+  if(r.hacer){ r.hacer(); cerrar(); return; }
+  if(r.tipo === 'app') return abrirApp(r);
+  try{ await invoke('abrir', { objetivo: r.abrir }); }catch(e){ aviso(String(e)); }
+  cerrar();
+}
+$('#q').addEventListener('input', filtrar);
+$('#q').addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowDown'){ sel = Math.min(sel + 1, resultados.length - 1); marcarSel(); e.preventDefault(); }
+  else if(e.key === 'ArrowUp'){ sel = Math.max(sel - 1, 0); marcarSel(); e.preventDefault(); }
+  else if(e.key === 'Enter') ejecutar(resultados[sel]);
+});
+function marcarSel(){ [...$('#lista').children].forEach((c, i) => c.classList.toggle('sel', i === sel)); }
+addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrar(); });
+addEventListener('blur', () => { if(abierto && !alPin) cerrar(); });   /* clic en otra ventana: el panel se va solo */
+
+/* ── el centro de control ── */
+const ICO = {
+  wifi: '<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r=".6"/>',
+  bt: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>', son: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  pan: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>', cand: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  inv: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', vr: '<path d="M3 8h18v8h-6l-2-3h-2l-2 3H3z"/>', act: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  pin: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
+  sal: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
+};
+const TILES = [
+  { n: 'Wi-Fi', i: 'wifi', f: () => invoke('abrir', { objetivo: 'ms-settings:network-wifi' }) },
+  { n: 'Bluetooth', i: 'bt', f: () => invoke('abrir', { objetivo: 'ms-settings:bluetooth' }) },
+  { n: 'Sonido', i: 'son', f: () => invoke('abrir', { objetivo: 'ms-settings:sound' }) },
+  { n: 'Pantalla', i: 'pan', f: () => invoke('abrir', { objetivo: 'ms-settings:display' }) },
+  { n: 'Avisos', i: 'notif', f: () => invoke('abrir', { objetivo: 'ms-settings:notifications' }) },
+  { n: 'Puente VR', i: 'vr', dueno: true, f: () => invoke('abrir', { objetivo: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html' }) },
+  { n: 'Actualizar', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
+  { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
+  { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
+  { n: 'Fijar', i: 'pin', fijar: true, f: () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); pintarTiles(); } },
+  { n: 'Salir', i: 'sal', dueno: true, f: () => invoke('salir') },
+];
+const tileEls = [];
+function pintarTiles(){
+  const caja = $('#tiles');
+  if(!tileEls.length) TILES.forEach((t) => { const b = document.createElement('button'); b.className = 'tile';
+    b.innerHTML = `<svg viewBox="0 0 24 24">${ICO[t.i]}</svg><span>${t.n}</span>`; b.onclick = () => { t.f(); if(!t.modo && !t.fijar) cerrar(); }; tileEls.push([t, b]); caja.append(b); });
+  for(const [t, b] of tileEls){ b.style.display = t.dueno && invitado() ? 'none' : ''; if(t.modo) b.classList.toggle('on', invitado()); if(t.fijar) b.classList.toggle('on', !!leer('fija', false)); }
+  $('#pinCaja').style.display = 'none'; aviso('');
+}
+
+/* ── modo invitado: esconde favoritos y lo del dueño; para regresar se pide el PIN ── */
+function modoInvitado(){
+  const pin = leer('pin', '');
+  if(!invitado()){
+    if(!pin){ pedirPin('Crea un PIN de 4 números para salir del modo invitado', (p) => { guardar('pin', p); ponerInvitado(true); }); return; }
+    ponerInvitado(true); return;
+  }
+  pedirPin('PIN para salir del modo invitado', (p) => { if(p === leer('pin', '')) ponerInvitado(false); else aviso('PIN incorrecto'); });
+}
+function ponerInvitado(si){ document.body.classList.toggle('invitado', si); guardar('invitado', si); pintarTiles(); reajustar(); }
+let alPin = null;
+function pedirPin(titulo, f){ alPin = f; $('#pinTitulo').textContent = titulo; $('#pinCaja').style.display = ''; $('#pin').value = ''; reajustar(); setTimeout(() => $('#pin').focus(), 30); }
+$('#pinOk').onclick = () => { const p = $('#pin').value; if(!/^\d{4}$/.test(p)){ aviso('Son 4 números'); return; } $('#pinCaja').style.display = 'none'; const f = alPin; alPin = null; f?.(p); reajustar(); };
+$('#pin').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#pinOk').click(); });
+const aviso = (t) => { $('#aviso').textContent = t; };
+
+/* ── botones de la barra ── */
+$('#bBuscar').onclick = () => abrir('#pLanzar');
+$('#bCentro').onclick = () => abrir('#pCentro');
+document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => invoke('multimedia', { que: b.dataset.m }));
+escuchar('lanzador', () => { if(abierto !== '#pLanzar') abrir('#pLanzar'); else $('#q').focus(); });
+escuchar('vista', (e) => { aLaVista = !!(e.payload ?? e); if(aLaVista) medir(); else cerrar(); });
+if(leer('fija', false)) invoke('fijar', { si: true });
+escuchar('puente', (e) => { const n = e.payload ?? e; document.body.classList.toggle('puente', n > 0); $('#vr').title = n > 0 ? 'Puente VR conectado' : ''; });
+if(leer('invitado', false)) document.body.classList.add('invitado');
+cargarApps();
+</script></body></html>

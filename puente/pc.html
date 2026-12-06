@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puente · PC</title><meta name="theme-color" content="#16110d">
+<link rel="icon" href="icono.svg">
+<style>
+:root{--fondo:#16110d;--caja:#221a14;--linea:#3a2d22;--tinta:#f5ece0;--suave:#b9a894;--naranja:#E2661A;--verde:#3fae6a;--rojo:#d9534f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.3px}.sub{color:var(--suave);margin:0 0 22px}
+.codigo{display:flex;align-items:center;gap:16px;background:var(--caja);border:1px solid var(--linea);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.codigo b{font-size:54px;letter-spacing:10px;font-variant-numeric:tabular-nums;color:var(--naranja);line-height:1}
+.codigo small{color:var(--suave);display:block}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.chip{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:12px 14px}
+.chip span{display:block;font-size:13px;color:var(--suave)}.chip b{font-size:16px}
+.chip.si b{color:var(--verde)}.chip.no b{color:var(--suave)}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 18px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 20px;min-height:48px;color:#fff;cursor:pointer;
+ background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 5px 0 #8f3a08,0 8px 18px rgba(226,102,26,.25);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08,0 3px 8px rgba(226,102,26,.2)}
+button.gris{background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c}
+button:disabled{opacity:.45;cursor:default}
+video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea);aspect-ratio:16/9;display:block}
+.pasos{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 18px;margin-top:16px;color:var(--suave)}
+.pasos ol{margin:4px 0 0;padding-left:20px}.pasos b{color:var(--tinta)}
+.ultimo{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--suave);margin-top:10px;min-height:18px}
+@media (max-width:520px){.chips{grid-template-columns:1fr}.codigo b{font-size:42px}}
+</style></head><body><main>
+<h1>Puente</h1><p class="sub">VRChat en el teléfono, con tu cabeza y tus manos.</p>
+<div class="codigo"><div><small>Código</small><b id="codigo">----</b></div><button class="gris" id="nuevo">Otro</button></div>
+<div class="chips">
+ <div class="chip no" id="cTel"><span>Teléfono</span><b>Esperando</b></div>
+ <div class="chip no" id="cImg"><span>Imagen</span><b>Sin compartir</b></div>
+ <div class="chip no" id="cHub"><span>MAZI HUB</span><b>Apagado</b></div>
+</div>
+<div class="botones">
+ <button id="compartir">Compartir VRChat</button>
+ <button class="gris" id="abrir">Abrir VRChat</button>
+</div>
+<video id="vista" muted playsinline autoplay></video>
+<div class="ultimo" id="ultimo"></div>
+<div class="pasos"><b>Así se usa</b><ol>
+ <li>Abre <b>MAZI HUB</b> (si no, el teléfono ve la imagen pero no manda cabeza ni manos).</li>
+ <li><b>Abrir VRChat</b> y entra en modo escritorio.</li>
+ <li><b>Compartir VRChat</b>: elige su ventana. Marca «Compartir audio» si quieres oírlo en el teléfono.</li>
+ <li>En el iPhone abre <b>/puente/telefono</b> y escribe el código.</li>
+</ol></div>
+</main>
+<script type="module">
+import { relevo, ayudante, preferirH264, ICE, guardar, leer } from './comun.js';
+const $ = (s) => document.querySelector(s);
+const chip = (id, si, txt) => { const c = $(id); c.className = 'chip ' + (si ? 'si' : 'no'); c.querySelector('b').textContent = txt; };
+let codigo = leer('codigo', '') ; if(!/^\d{4}$/.test(codigo)){ codigo = String(1000 + Math.floor(Math.random() * 9000)); guardar('codigo', codigo); }
+$('#codigo').textContent = codigo;
+
+let flujo = null, pc = null, canal = null, ultimoTel = 0;
+const hub = ayudante({ alEstado: (e, v) => chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado') });
+window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [] };
+
+const rel = relevo(codigo, 'visor', { alMensaje, alEstado: (e) => { if(e === 'tomado') chip('#cTel', false, 'Otro PC usa el código'); } });
+
+async function alMensaje(m){
+  if(m.tipo === 'gente'){ if(!m.operadores){ chip('#cTel', false, 'Esperando'); } return; }
+  if(m.t === 'hola'){ await conectar(); return; }
+  if(m.t === 'sdp' && pc){ await pc.setRemoteDescription(m.sdp); return; }
+  if(m.t === 'ice' && pc && m.c){ try{ await pc.addIceCandidate(m.c); }catch{} }
+}
+
+async function conectar(){
+  if(!flujo){ rel.mandar({ t: 'espera' }); chip('#cTel', true, 'Conectado, falta imagen'); return; }
+  try{ pc?.close(); }catch{}
+  pc = new RTCPeerConnection({ iceServers: ICE });
+  pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState;
+    chip('#cTel', s === 'connected', s === 'connected' ? 'Viendo' : s === 'failed' ? 'Se cayó' : 'Conectando');
+  };
+  for(const tr of flujo.getTracks()){
+    const t = pc.addTransceiver(tr, { direction: 'sendonly', streams: [flujo] });
+    if(tr.kind === 'video'){
+      preferirH264(t);
+      const p = t.sender.getParameters(); p.degradationPreference = 'maintain-framerate';
+      p.encodings = [{ ...(p.encodings?.[0] || {}), maxBitrate: 5_000_000, maxFramerate: 30 }];
+      try{ await t.sender.setParameters(p); }catch{}
+    }
+  }
+  canal = pc.createDataChannel('ctl');
+  canal.onmessage = (e) => { let m; try{ m = JSON.parse(e.data); }catch{ return; } recibir(m); };
+  const oferta = await pc.createOffer(); await pc.setLocalDescription(oferta);
+  rel.mandar({ t: 'sdp', sdp: pc.localDescription });
+}
+
+/* lo que manda el teléfono: cabeza, botones y gestos. Sólo pasa lo que el ayudante entiende. */
+const PERMITIDO = { eje: /^(LookHorizontal|LookVertical|Vertical|Horizontal)$/, boton: /^(MoveForward|MoveBackward|MoveLeft|MoveRight|Jump|Run|Voice)$/ };
+function recibir(m){
+  ultimoTel = performance.now();
+  window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
+  let limpio = null;
+  if(m.t === 'eje' && PERMITIDO.eje.test(m.n)) limpio = { t: 'eje', n: m.n, v: Math.max(-1, Math.min(1, +m.v || 0)) };
+  else if(m.t === 'boton' && PERMITIDO.boton.test(m.n)) limpio = { t: 'boton', n: m.n, v: m.v ? 1 : 0 };
+  else if(m.t === 'gesto' && (m.mano === 'i' || m.mano === 'd') && m.n >= 1 && m.n <= 8) limpio = { t: 'gesto', mano: m.mano, n: m.n | 0 };
+  if(!limpio) return;
+  hub.mandar(limpio);
+  if(limpio.t !== 'eje') $('#ultimo').textContent = JSON.stringify(limpio);
+}
+/* si el teléfono deja de hablar (se bloqueó, se fue el wifi), la cabeza se detiene: un eje en 1 giraría para siempre */
+setInterval(() => { if(ultimoTel && performance.now() - ultimoTel > 600){ ultimoTel = 0;
+  for(const n of ['LookHorizontal', 'LookVertical', 'Vertical', 'Horizontal']) hub.mandar({ t: 'eje', n, v: 0 });
+  hub.mandar({ t: 'boton', n: 'MoveForward', v: 0 }); } }, 200);
+
+$('#compartir').onclick = async () => {
+  try{
+    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 } }, audio: true });
+    const v = flujo.getVideoTracks()[0]; if(v) v.contentHint = 'motion';
+    $('#vista').srcObject = flujo;
+    chip('#cImg', true, 'Compartiendo');
+    v.onended = () => { flujo = null; chip('#cImg', false, 'Sin compartir'); };
+    rel.mandar({ t: 'listo' });
+  }catch(e){ chip('#cImg', false, 'Cancelado'); }
+};
+$('#abrir').onclick = () => { if(!hub.mandar({ t: 'abrir', que: 'vrchat' })) $('#ultimo').textContent = 'Abre MAZI HUB para abrir VRChat desde aquí.'; };
+$('#nuevo').onclick = () => { guardar('codigo', ''); location.reload(); };
+</script></body></html>
