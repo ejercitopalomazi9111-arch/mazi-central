@@ -18,7 +18,7 @@ await ctx.addInitScript(() => {
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
     revisar_pantalla: async (a) => { window.__llamadas.push(['revisar_pantalla', a]); await new Promise((r) => setTimeout(r, 300));
       if(a.llave === 'mala') throw 'La llave de La Sala no es correcta.'; return 'Veo **Brave** con un error 404:\n1. Revisa la dirección.'; },
-    version: () => '0.5.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    version: () => '0.5.1', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
     oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
@@ -147,7 +147,7 @@ t((await p.textContent('#volN')) === 'Silencio', 'silencio');
 await p.waitForTimeout(1800);
 t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '0'), 'y se va solo');
 await p.click('#bCentro'); await p.waitForTimeout(300);
-t((await p.textContent('#version')) === 'MAZI HUB 0.5.0', 'el centro dice la versión');
+t((await p.textContent('#version')) === 'MAZI HUB 0.5.1', 'el centro dice la versión');
 t(await p.isVisible('#brillo') && (await p.textContent('#brilloN')) === '60 %', 'barrita de brillo con el brillo de la laptop');
 await p.$eval('#brilloR', (e) => { e.value = 80; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
 t((await llam()).some(([n, a]) => n === 'brillo_poner' && a.nivel === 80), 'mover la barrita cambia el brillo');
