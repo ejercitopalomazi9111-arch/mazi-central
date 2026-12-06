@@ -18,7 +18,8 @@ Nada se borra sin preguntarme.
    comprueba en mmsys.cpl que el esquema sea "Grupo Mazi".
 5. TECLAS MAZI: winget install AutoHotkey.AutoHotkey (version 2). Copia "5 Teclas Mazi" a
    %LOCALAPPDATA%\GrupoMazi\Teclas Mazi, crea un acceso directo a "Teclas Mazi.ahk" en shell:startup y
-   corrlo. Pruebalo: al teclear suena y sale la tecla sobre la barra; al conectar el cargador dice "hoooy".
+   corrlo. Pruebalo: al teclear suena y sale la tecla sobre la barra; al conectar el cargador dice "hoooy" y al prender la compu suena el
+   inicio de Grupo Mazi.
 6. RAINMETER: winget install Rainmeter.Rainmeter. Copia "6 Rainmeter\GrupoMazi" a
    Documentos\Rainmeter\Skins\GrupoMazi, carga Reloj, Sistema y Ondas y quita los de ejemplo. En 1366x768:
    Reloj (x 1080, y 20), Sistema (x 1070, y 130), Ondas (x 330, y 690). Los tres "En el escritorio" y
@@ -32,5 +33,15 @@ Nada se borra sin preguntarme.
 9. EXTRA (verifica cada id con winget search antes): TaskbarX (iconos centrados con animacion),
    Flow Launcher (buscador con Alt+Espacio; si lo pones, apaga
    PowerToys Run) y Nilesoft Shell (clic derecho moderno).
-10. Al final: captura del escritorio y una tabla con lo que instalaste, cuanta RAM y CPU gasta cada uno y
+10. BRAVE: en brave://extensions prende "Modo de desarrollador" y con "Cargar descomprimida" carga
+   "9 Brave\Tema Grupo Mazi" y "9 Brave\Pestana Nido" (copialas antes a %LOCALAPPDATA%\GrupoMazi\Brave
+   para que no se pierdan si borro la carpeta del kit). En brave://settings/getStarted pon como pagina de
+   inicio https://mazi-central.palomazi9111.workers.dev/ . Comprueba que Ctrl+T abre Nido.
+11. TOQUES FINALES: como administrador, powershell -ExecutionPolicy Bypass -File
+   "10 Toques finales\Instalar-toques.ps1" (tema "Grupo Mazi", Acerca de con la marca, disco C: con el
+   logo e inicio de sesion con el fondo de bloqueo). Luego:
+   - Protector de pantalla: en Lively, Configuracion > Protector de pantalla, el fondo animado, a los 10 min.
+   - Nombre de la compu: PREGUNTAME antes; si digo que si, Rename-Computer -NewName "MAZI-CARLOS" (pide
+     reiniciar; dime y yo reinicio).
+12. Al final: captura del escritorio y una tabla con lo que instalaste, cuanta RAM y CPU gasta cada uno y
    si algo fallo.

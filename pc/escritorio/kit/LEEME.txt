@@ -19,5 +19,12 @@ KIT PC GRUPO MAZI
 7 Foto de cuenta      La cabeza del logo para tu cuenta de Windows.
 8 Vidrio              Paso a paso del efecto glass: menu Inicio, barra de tareas y ventanas de
                       vidrio morado (Vidrio-paso-a-paso.txt).
+9 Brave               Tema morado de Grupo Mazi y la pestana nueva que abre Nido. Nido ya sirve de
+                      navegador: escribes una pagina y te lleva; escribes otra cosa y la busca en
+                      internet (Brave Search). Si coincide con un proyecto, Enter lo abre y
+                      Shift+Enter busca en internet.
+10 Toques finales     Tema "Grupo Mazi" de un clic, Acerca de con la marca, disco C: con el logo
+                      e inicio de sesion con el fondo de bloqueo (Instalar-toques.ps1, como admin).
+                      Teclas Mazi ademas toca el sonido de inicio al prender la compu.
 
 PROMPT-para-Claude.txt: lo que se le pasa al Claude de la laptop para que instale todo.

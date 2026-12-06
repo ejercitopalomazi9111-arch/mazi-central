@@ -34,6 +34,10 @@ ih.OnKeyDown := AlBajar
 ih.OnKeyUp := AlSubir
 ih.Start()
 
+; al prender la compu (Windows 10 ya no toca sonido de inicio): si la sesion acaba de empezar, suena el de Grupo Mazi
+if (A_TickCount < 240000) && FileExist(A_ScriptDir "\sonidos\inicio.wav")
+    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\inicio.wav", "Ptr", 0, "UInt", 0x20003)
+
 ; el cargador: cuando pasa de bateria a conectado, «hOI!»
 global corriente := EnCorriente()
 SetTimer(VigilarCargador, 1500)
