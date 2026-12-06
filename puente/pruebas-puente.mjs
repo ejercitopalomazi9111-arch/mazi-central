@@ -1,0 +1,137 @@
+// node puente/pruebas-puente.mjs — la PC y el teléfono de punta a punta: relevo (imita sala/servidor/espejo.js),
+// WebRTC con imagen de verdad, cabeza, toques, gestos y el ayudante de MAZI HUB (uno de mentiras que apunta lo que recibe).
+import http from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { aceptar } from './pruebas/ws-mini.mjs';
+const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright');
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+let ok = 0, mal = 0; const t = (c, m) => { if(c) ok++; else { mal++; console.log('✗', m); } };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.task': 'application/octet-stream' };
+
+/* páginas + relevo en el mismo puerto */
+const salas = new Map();
+const web = http.createServer((q, r) => {
+  const f = join(RAIZ, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+  if(!f.startsWith(RAIZ) || !existsSync(f) || statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TIPOS[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f));
+});
+web.on('upgrade', (q, s) => {
+  const u = new URL(q.url, 'http://x'); const cod = u.pathname.split('/').pop(); const rol = u.searchParams.get('rol') === 'operador' ? 'operador' : 'visor';
+  const sala = salas.get(cod) || { visor: [], operador: [] }; salas.set(cod, sala);
+  const ws = aceptar(q, s); sala[rol].push(ws);
+  const gente = () => { for(const w of [...sala.visor, ...sala.operador]) w.send(JSON.stringify({ tipo: 'gente', visores: sala.visor.length, operadores: sala.operador.length })); };
+  ws.alMensaje = (m) => { for(const w of sala[rol === 'visor' ? 'operador' : 'visor']) w.send(m); };
+  ws.alCerrar = () => { sala[rol] = sala[rol].filter((x) => x !== ws); gente(); };
+  gente();
+});
+await new Promise((ok) => web.listen(0, '127.0.0.1', ok));
+const P = web.address().port;
+
+/* el ayudante de mentiras: contesta «hola» y apunta todo */
+const recibido = [];
+const hub = http.createServer(); hub.on('upgrade', (q, s) => { const ws = aceptar(q, s);
+  ws.alMensaje = (m) => { const o = JSON.parse(m); if(o.t === 'hola') ws.send(JSON.stringify({ t: 'hola', version: 'prueba' })); else recibido.push(o); }; });
+await new Promise((ok) => hub.listen(0, '127.0.0.1', ok));
+const H = hub.address().port;
+
+const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+const errores = [];
+const conf = (ctx) => ctx.addInitScript(([P, H]) => { globalThis.PUENTE_RELEVO = `ws://127.0.0.1:${P}/relevo`; globalThis.PUENTE_AYUDANTE = `ws://127.0.0.1:${H}/puente`; }, [P, H]);
+
+/* LA PC: getDisplayMedia se sustituye por un lienzo que se mueve (en esta máquina no hay pantalla que compartir) */
+const cPC = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cPC);
+await cPC.addInitScript(() => { navigator.mediaDevices.getDisplayMedia = async () => {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 360; const g = c.getContext('2d'); let i = 0;
+  setInterval(() => { g.fillStyle = `hsl(${i++ * 7 % 360} 70% 45%)`; g.fillRect(0, 0, 640, 360); g.fillStyle = '#fff'; g.fillRect(i * 9 % 600, 150, 40, 60); }, 33);
+  return c.captureStream(30); }; });
+const pc = await cPC.newPage(); pc.on('pageerror', (e) => errores.push('pc: ' + e.message));
+await pc.goto(`http://127.0.0.1:${P}/puente/pc.html`);
+await pc.waitForFunction(() => /^\d{4}$/.test(document.querySelector('#codigo').textContent));
+const codigo = await pc.textContent('#codigo');
+await pc.waitForFunction(() => document.querySelector('#cHub b').textContent === 'Listo', null, { timeout: 8000 }).catch(() => {});
+t((await pc.textContent('#cHub b')) === 'Listo', 'la PC ve a MAZI HUB');
+await pc.click('#compartir');
+t((await pc.textContent('#cImg b')) === 'Compartiendo', 'la PC comparte imagen');
+await pc.screenshot({ path: '/tmp/puente-pc.png' });
+
+/* EL TELÉFONO: iPhone 13 acostado, sin manos (la cámara de prueba no trae manos; los gestos se prueban aparte y aquí por el canal) */
+const cTel = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await conf(cTel);
+await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); }catch{} });
+const tel = await cTel.newPage(); tel.on('pageerror', (e) => errores.push('tel: ' + e.message));
+await tel.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+await tel.screenshot({ path: '/tmp/puente-tel-inicio.png' });
+await tel.fill('#cod', '12'); await tel.click('#entrar');
+t((await tel.textContent('#estado')).includes('4 números'), 'pide el código completo');
+await tel.fill('#cod', codigo); await tel.click('#entrar');
+await tel.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && window.__puente.canal?.readyState === 'open', null, { timeout: 15000 }).catch(() => {});
+t(await tel.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'el teléfono se conecta a la PC por WebRTC');
+await tel.waitForFunction(() => window.__puente.lente?.cuadros > 20, null, { timeout: 10000 }).catch(() => {});
+t(await tel.evaluate(() => document.querySelector('#vid').videoWidth) > 0, 'llega la imagen de la PC');
+t(await tel.evaluate(() => window.__puente.lente?.cuadros) > 20, 'el visor pinta cuadros');
+const foto = (await tel.screenshot()).toString('base64');
+const px = await tel.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+  const g = document.createElement('canvas'); g.width = im.width; g.height = im.height; const x = g.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = (px, py) => [...x.getImageData(px, py, 1, 1).data].slice(0, 3);
+  return { izq: d(im.width / 4, im.height / 2), der: d(im.width * 3 / 4, im.height / 2), orilla: d(2, im.height - 3) }; }, foto);
+t(px.izq.some((v) => v > 30) && px.der.some((v) => v > 30), 'las dos mitades tienen imagen: ' + JSON.stringify(px));
+t(px.orilla.every((v) => v < 10), 'la orilla queda negra (fuera de la lente)');
+await tel.screenshot({ path: '/tmp/puente-tel-visor.png' });
+
+/* LA CABEZA: girar a la izquierda 90°/s → mirar a la izquierda al tope */
+recibido.length = 0;
+await tel.evaluate(() => { for(let i = 0; i < 6; i++) setTimeout(() => window.dispatchEvent(Object.assign(new Event('devicemotion'), { rotationRate: { alpha: 0, beta: 90, gamma: 0 } })), i * 20); });
+await tel.waitForTimeout(400);
+const ejes = recibido.filter((m) => m.t === 'eje' && m.n === 'LookHorizontal');
+t(ejes.length > 0 && ejes.some((m) => m.v <= -0.5), 'girar la cabeza llega a VRChat como LookHorizontal: ' + JSON.stringify(ejes.slice(-2)));
+t(ejes.every((m) => m.v >= -1 && m.v <= 1), 'el eje nunca pasa de ±1');
+/* quieto: regresa a cero */
+recibido.length = 0;
+await tel.evaluate(() => { for(let i = 0; i < 8; i++) setTimeout(() => window.dispatchEvent(Object.assign(new Event('devicemotion'), { rotationRate: { alpha: 0, beta: 0, gamma: 0 } })), i * 20); });
+await tel.waitForTimeout(400);
+t(recibido.some((m) => m.t === 'eje' && m.n === 'LookHorizontal' && m.v === 0), 'quieto: la cabeza se detiene (eje en 0)');
+
+/* EL DEDO: mantener = caminar; soltar = parar */
+recibido.length = 0;
+const cdp = await cTel.newCDPSession(tel);
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 400, y: 200 }] });
+await tel.waitForTimeout(150);
+t(recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 1), 'tocar y mantener = caminar');
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+await tel.waitForTimeout(150);
+t(recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 0), 'soltar = parar');
+/* doble toque = saltar */
+recibido.length = 0;
+for(let i = 0; i < 2; i++){ await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 400, y: 200 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await tel.waitForTimeout(80); }
+await tel.waitForTimeout(250);
+t(recibido.some((m) => m.t === 'boton' && m.n === 'Jump' && m.v === 1) && recibido.some((m) => m.t === 'boton' && m.n === 'Jump' && m.v === 0), 'doble toque = saltar y soltar');
+
+/* LOS GESTOS: lo que manda el teléfono llega al ayudante; lo raro se queda en la PC */
+recibido.length = 0;
+await tel.evaluate(() => { const m = window.__puente.mandar; m({ t: 'gesto', mano: 'i', n: 5 }); m({ t: 'gesto', mano: 'd', n: 8 }); m({ t: 'gesto', mano: 'x', n: 3 }); m({ t: 'gesto', mano: 'i', n: 12 }); m({ t: 'boton', n: 'BorrarTodo', v: 1 }); m({ t: 'eje', n: 'LookHorizontal', v: 50 }); });
+await tel.waitForTimeout(300);
+t(recibido.some((m) => m.t === 'gesto' && m.mano === 'i' && m.n === 5) && recibido.some((m) => m.t === 'gesto' && m.mano === 'd' && m.n === 8), 'los gestos llegan con su mano');
+t(!recibido.some((m) => m.mano === 'x' || m.n === 12 || m.n === 'BorrarTodo'), 'lo que no es un gesto o botón de VRChat no pasa: ' + JSON.stringify(recibido));
+t(recibido.some((m) => m.t === 'eje' && m.v === 1), 'un eje exagerado se recorta a 1');
+
+/* SI EL TELÉFONO SE CALLA: la PC detiene todo sola */
+recibido.length = 0;
+await tel.evaluate(() => { window.__puente.mandar({ t: 'boton', n: 'MoveForward', v: 1 }); });
+await cTel.close();
+await pc.waitForTimeout(1200);
+t(recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 0) && recibido.some((m) => m.t === 'eje' && m.n === 'LookHorizontal' && m.v === 0), 'teléfono perdido: la PC suelta caminar y la cabeza');
+
+/* nada se sale de lado en la PC a 1366 ni el inicio del teléfono a 390 */
+t(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la PC no se sale de lado');
+const cT2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT2);
+const t2 = await cT2.newPage(); await t2.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+t(await t2.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'el teléfono no se sale de lado');
+const chicos = await t2.evaluate(() => [...document.querySelectorAll('button,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 26; }).map((e) => e.id));
+t(!chicos.length, 'controles de buen tamaño: ' + chicos);
+await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
+
+t(!errores.length, 'sin errores: ' + errores.join(' | '));
+await b.close(); web.close(); hub.close();
+console.log(`${ok} pasan · ${mal} fallan`); process.exit(mal ? 1 : 0);

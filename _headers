@@ -78,6 +78,11 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
 
+# Puente (6 dic): el teléfono usa la cámara para las manos y el giroscopio; la PC comparte la ventana de VRChat
+/puente/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), display-capture=(self), accelerometer=(self), gyroscope=(self), geolocation=(), payment=()
+
 # VITALIA 360 (1 dic): el sueño escucha con el micrófono, «Mandar mi ubicación» y HealthMap usan la ubicación,
 # NutriScan la cámara, el podómetro el acelerómetro y la báscula/banda el Bluetooth. Sin esto, publicado no jala nada de eso.
 /vitalia/*
