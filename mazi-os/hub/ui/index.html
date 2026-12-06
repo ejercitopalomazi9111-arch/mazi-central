@@ -272,6 +272,7 @@ let APPS = [];
 const MAZI = (window.APPS_MAZI || []).map((a) => ({ ...a, tipo: 'mazi' }));
 const ACCIONES = [
   { nombre: 'Puente VR', url: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html', dueno: true },
+  { nombre: 'Macros', que: 'automatizar mouse teclado grabar repetir', dueno: true, hacer: () => invoke('abrir_macros') },
   { nombre: 'Wi-Fi', url: 'ms-settings:network-wifi' }, { nombre: 'Bluetooth', url: 'ms-settings:bluetooth' },
   { nombre: 'Sonido', url: 'ms-settings:sound' }, { nombre: 'Pantalla', url: 'ms-settings:display' },
   { nombre: 'Windows Update', url: 'ms-settings:windowsupdate' }, { nombre: 'Almacenamiento', url: 'ms-settings:storagesense' },
@@ -372,6 +373,7 @@ const ICO = {
   pin: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
   arr: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M16 12h6M19 9v6"/>',
   des: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  mac: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
   oir: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
   voz: '<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
   sal: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
@@ -383,6 +385,7 @@ const TILES = [
   { n: 'Pantalla', i: 'pan', f: () => invoke('abrir', { objetivo: 'ms-settings:display' }) },
   { n: 'Avisos', i: 'notif', f: () => invoke('abrir', { objetivo: 'ms-settings:notifications' }) },
   { n: 'Puente VR', i: 'vr', dueno: true, f: () => invoke('abrir', { objetivo: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html' }) },
+  { n: 'Macros', i: 'mac', dueno: true, f: () => invoke('abrir_macros') },
   { n: 'Windows Update', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
   { n: 'Al iniciar', i: 'arr', dueno: true, queda: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); aviso(inicioSi ? 'MAZI HUB arranca solo con Windows' : 'Ya no arranca solo'); }catch(e){ aviso(String(e)); } pintarTiles(true); } },
   { n: 'Volumen MAZI', i: 'vol', queda: true, on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); aviso(si ? 'Volumen con el indicador de MAZI' : 'Volumen con el de Windows'); pintarTiles(true); } },

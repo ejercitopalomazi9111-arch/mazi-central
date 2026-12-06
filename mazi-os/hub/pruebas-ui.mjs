@@ -18,10 +18,10 @@ await ctx.addInitScript(() => {
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
     revisar_pantalla: async (a) => { window.__llamadas.push(['revisar_pantalla', a]); await new Promise((r) => setTimeout(r, 300));
       if(a.llave === 'mala') throw 'La llave de La Sala no es correcta.'; return 'Veo **Brave** con un error 404:\n1. Revisa la dirección.'; },
-    version: () => '0.5.1', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    version: () => '0.6.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
-    oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
+    abrir_macros: apuntar('abrir_macros'), oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
     matzi_escuchar: async () => { window.__llamadas.push(['matzi_escuchar']); for(const n of [.2, .7, .9, .4]){ window.__oyentes.nivel({ payload: n }); await new Promise((r) => setTimeout(r, 60)); } return 'UklGRg=='; },
     matzi_hablar: async (a) => { window.__llamadas.push(['matzi_hablar', a]); await new Promise((r) => setTimeout(r, 250));
       /* un WAV de verdad de 0.3 s (un tono), para que suene y se vean las ondas */
@@ -147,7 +147,7 @@ t((await p.textContent('#volN')) === 'Silencio', 'silencio');
 await p.waitForTimeout(1800);
 t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '0'), 'y se va solo');
 await p.click('#bCentro'); await p.waitForTimeout(300);
-t((await p.textContent('#version')) === 'MAZI HUB 0.5.1', 'el centro dice la versión');
+t((await p.textContent('#version')) === 'MAZI HUB 0.6.0', 'el centro dice la versión');
 t(await p.isVisible('#brillo') && (await p.textContent('#brilloN')) === '60 %', 'barrita de brillo con el brillo de la laptop');
 await p.$eval('#brilloR', (e) => { e.value = 80; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
 t((await llam()).some(([n, a]) => n === 'brillo_poner' && a.nivel === 80), 'mover la barrita cambia el brillo');
@@ -194,6 +194,14 @@ t((await llam()).filter(([n]) => n === 'oido_poner').pop()[1].si === false, 'y e
 await p.click('.tile:has-text("Oír «Matzi»")');
 await p.evaluate(() => window.__oyentes.oido({ payload: 'sin' }));
 t((await p.textContent('#aviso')).includes('Español (México)'), 'sin reconocedor en español explica cómo ponerlo');
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+
+/* 0.6: Macros desde el centro y desde Buscar */
+await p.click('#bCentro'); await p.waitForTimeout(250);
+await p.click('.tile:has-text("Macros")'); await p.waitForTimeout(80);
+t((await llam()).some(([n]) => n === 'abrir_macros'), 'el centro abre Macros');
+await p.click('#bBuscar'); await p.waitForTimeout(200); await p.keyboard.type('macro'); await p.waitForTimeout(80);
+t((await p.$$eval('#lista .item span', (l) => l.map((x) => x.textContent))).includes('Macros'), 'Buscar «macro» encuentra Macros');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 
 /* el Puente avisa en la barra */

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>MAZI Macros</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--fondo:#17120e;--panel:#211a15;--panel2:#2a211b;--linea:rgba(255,240,225,.1);--linea2:rgba(255,240,225,.18);
+ --tinta:#f7efe5;--suave:#b9a794;--acento:#E2661A;--acento2:#f08a47;--verde:#5cc98a;--rojo:#e0604f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--fondo);color:var(--tinta);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-rows:52px minmax(0,1fr);height:100%}
+/* arriba */
+.top{display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--linea);background:var(--panel)}
+.top h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.top h1 img{width:26px;height:26px}
+.estado{margin-left:auto;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,240,225,.06);color:var(--suave);font-size:13px;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado i{width:8px;height:8px;border-radius:50%;background:var(--suave);flex:none}
+.estado.corre{color:var(--tinta)}.estado.corre i{background:var(--verde)}.estado.graba i{background:var(--rojo)}.estado.mal{color:#ffb4a8}.estado.mal i{background:var(--rojo)}
+/* botones */
+.b{height:36px;min-width:36px;border:0;border-radius:11px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--panel2);cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,transform .12s}
+.b:hover{background:#352a22}.b:active{transform:translateY(2px)}
+.b.prin{background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 3px 0 #8f3a08;color:#fff}.b.prin:active{box-shadow:none}
+.b.rojo{background:#5a2620;color:#ffd6cf}.b.rojo:hover{background:#6c2d26}
+.b.chico{height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-weight:500}
+.b.solo{padding:0;width:32px;min-width:32px;height:32px}
+.b:disabled{opacity:.45;cursor:default}
+/* cuerpo */
+.cuerpo{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:0}
+.lado{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-height:0;background:#1c1612}
+.lado .arriba{padding:12px}.lado .arriba .b{width:100%}
+.lista{flex:1;overflow:auto;padding:0 8px 8px}
+.mac{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;cursor:pointer;margin-bottom:2px}
+.mac:hover{background:rgba(255,240,225,.05)}.mac.sel{background:rgba(226,102,26,.18)}
+.mac .txt{flex:1;min-width:0}.mac b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mac small{display:flex;gap:4px;flex-wrap:wrap;color:var(--suave);font-size:11px;margin-top:2px}
+.chip{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;background:rgba(255,240,225,.08);font-size:11px;white-space:nowrap}
+.mac.corre .txt b{color:var(--verde)}
+.lado .abajo{display:flex;gap:6px;padding:10px;border-top:1px solid var(--linea)}.lado .abajo .b{flex:1;padding:0 6px}
+.vacio{color:var(--suave);padding:24px 16px;text-align:center}
+/* editor */
+.editor{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.cabeza{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linea)}
+.cabeza input.nombre{flex:1;min-width:120px;height:38px;border-radius:11px;border:1px solid var(--linea);background:var(--panel);padding:0 12px;font-size:17px;font-weight:700;outline:none}
+.cabeza input.nombre:focus{border-color:rgba(226,102,26,.7)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 270px;min-height:0}
+.pasos{overflow:auto;padding:12px 14px 20px;min-height:0}
+.ajustes{border-left:1px solid var(--linea);overflow:auto;padding:12px 14px 20px;background:#1c1612}
+h2{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--suave);margin:4px 0 8px}
+/* un paso */
+.paso{display:grid;grid-template-columns:24px 100px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;padding:6px 8px;border-radius:12px;background:var(--panel);border:1px solid transparent;margin-bottom:6px}
+.paso.actual{border-color:var(--verde);background:rgba(92,201,138,.08)}
+.paso.dentro{margin-left:22px}
+.paso .n{color:var(--suave);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.paso .tipo{display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}.paso .tipo svg{color:var(--acento2)}
+.campos{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.campos label{display:inline-flex;align-items:center;gap:4px;color:var(--suave);font-size:12px}
+.campos input,.campos select,.ajustes input:not([type=checkbox]):not([type=range]),.ajustes select{height:30px;border-radius:8px;border:1px solid var(--linea2);background:#171210;padding:0 8px;outline:none;color:var(--tinta)}
+.campos input:focus,.ajustes input:focus{border-color:rgba(226,102,26,.7)}
+.campos input.num{width:68px}.campos input.ancho{width:min(320px,100%)}.campos input.tecla{width:150px;cursor:pointer}
+.campos .muestra{width:22px;height:22px;border-radius:6px;border:1px solid var(--linea2)}
+.acciones{display:grid;grid-template-columns:repeat(2,30px);gap:2px}.acciones .b.solo{width:30px;min-width:30px;height:26px;border-radius:8px}
+.agregar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--linea2)}
+.agregar .b{height:32px}
+/* ajustes */
+.fila{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;min-width:0}
+.fila span{color:var(--suave);min-width:0}
+.fila > input,.fila > div{max-width:62%;min-width:0}.fila input:not(.num):not([type=checkbox]):not([type=range]){width:140px;max-width:100%}
+.ajustes{overflow-x:hidden}
+.fila input.num{width:90px}
+.interruptor{position:relative;width:42px;height:24px;flex:none}
+.interruptor input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.interruptor i{position:absolute;inset:0;border-radius:12px;background:#3a2e25;transition:background .15s;pointer-events:none}
+.interruptor i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#f7efe5;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.interruptor input:checked+i{background:var(--acento)}.interruptor input:checked+i::after{transform:translateX(18px)}
+.interruptor input:focus-visible+i{outline:2px solid var(--acento2);outline-offset:2px}
+input[type=range]{accent-color:var(--acento);width:110px;min-width:0;flex:1}
+.dias{display:flex;gap:4px;margin:4px 0 6px}
+.dias button{width:30px;height:30px;border-radius:9px;border:0;background:var(--panel2);cursor:pointer;font-weight:700;font-size:12px}
+.dias button.on{background:var(--acento);color:#fff}
+.nota{color:var(--suave);font-size:12px;margin:2px 0 10px}
+.sep{height:1px;background:var(--linea);margin:12px 0}
+/* hoja de ajustes generales */
+dialog{border:0;border-radius:16px;background:var(--panel);color:var(--tinta);padding:18px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{font-size:16px;margin-bottom:10px}
+dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+dialog input:not([type=checkbox]){height:32px;border-radius:8px;border:1px solid var(--linea2);background:#171210;padding:0 8px;width:150px;cursor:pointer}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:980px){.dos{grid-template-columns:minmax(0,1fr) 240px}.paso{grid-template-columns:22px 88px minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+ <header class="top">
+  <h1><img src="logo.svg" alt="">Macros</h1>
+  <div class="estado" id="estado" role="status"><i></i><span id="estadoT">Listo</span></div>
+  <button class="b rojo" id="pararTodo" title="Parar lo que esté corriendo"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="pararT">Parar</span></button>
+  <button class="b solo" id="bAjustes" title="Atajos generales" aria-label="Atajos generales"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </header>
+ <div class="cuerpo">
+  <aside class="lado">
+   <div class="arriba"><button class="b prin" id="nueva"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nueva</button></div>
+   <div class="lista" id="lista"></div>
+   <div class="abajo">
+    <button class="b chico" id="importar"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Importar</button>
+    <button class="b chico" id="exportar"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Exportar</button>
+    <input type="file" id="archivo" accept=".json,application/json" class="oculto">
+   </div>
+  </aside>
+  <main class="editor" id="editor">
+   <div class="cabeza">
+    <input class="nombre" id="nombre" aria-label="Nombre de la macro" autocomplete="off" spellcheck="false">
+    <button class="b prin" id="probar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Probar</button>
+    <button class="b" id="grabar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg>Grabar</button>
+    <button class="b solo" id="duplicar" title="Duplicar macro" aria-label="Duplicar macro"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    <button class="b solo rojo" id="borrar" title="Borrar macro" aria-label="Borrar macro"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></button>
+   </div>
+   <div class="dos">
+    <section class="pasos" aria-label="Pasos"><h2>Pasos</h2><div id="pasos"></div><div class="agregar" id="agregar"></div></section>
+    <section class="ajustes" aria-label="Ajustes de la macro">
+     <h2>Cómo corre</h2>
+     <div class="fila"><span>Vueltas</span><div style="display:flex;gap:6px;align-items:center"><input class="num" id="vueltas" type="number" min="1" max="100000"><label class="interruptor" title="Sin fin"><input type="checkbox" id="infinito" aria-label="Sin fin"><i></i></label></div></div>
+     <p class="nota" id="notaVueltas">Con «sin fin» corre hasta que la pares.</p>
+     <div class="fila"><span>Pausa entre vueltas (ms)</span><input class="num" id="entre" type="number" min="0" step="100"></div>
+     <div class="fila"><span>Velocidad</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="velocidad" min="0.25" max="4" step="0.25" aria-label="Velocidad"><b id="velN">1×</b></div></div>
+     <div class="fila"><span>Mouse humano</span><label class="interruptor"><input type="checkbox" id="humano" aria-label="Mouse humano"><i></i></label></div>
+     <p class="nota">Curvas, acelera y frena, a veces se pasa tantito y corrige.</p>
+     <div class="fila"><span>Variación de tiempos</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="azar" min="0" max="50" step="5" aria-label="Variación de tiempos"><b id="azarN">0 %</b></div></div>
+     <div class="sep"></div>
+     <h2>Arranque</h2>
+     <div class="fila"><span>Atajo</span><input id="atajo" readonly placeholder="Toca y aprieta" title="Toca aquí y aprieta la combinación (Supr para quitar)"></div>
+     <div class="fila"><span>A una hora</span><label class="interruptor"><input type="checkbox" id="hActivo" aria-label="Correr a una hora"><i></i></label></div>
+     <div id="hCampos">
+      <div class="fila"><span>Hora</span><input id="hHora" type="time"></div>
+      <div class="dias" id="dias" aria-label="Días"></div>
+      <div class="fila"><span>Sólo el día</span><input id="hFecha" type="date"></div>
+      <p class="nota">Sin días ni fecha: todos los días. MAZI HUB tiene que estar abierto.</p>
+     </div>
+    </section>
+   </div>
+  </main>
+ </div>
+</div>
+
+<dialog id="dAjustes" aria-labelledby="dAjT">
+ <h3 id="dAjT">Atajos generales</h3>
+ <div class="fila"><span>Parar todo</span><input id="gParar" readonly></div>
+ <div class="fila"><span>Grabar / terminar</span><input id="gGrabar" readonly></div>
+ <div class="fila"><span>Esquina para frenar</span><label class="interruptor"><input type="checkbox" id="gEsquina" aria-label="Esquina para frenar"><i></i></label></div>
+ <p class="nota">Lleva el mouse a la esquina de arriba a la izquierda y la macro se detiene.</p>
+ <div class="pie"><button class="b prin" id="dCerrar">Listo</button></div>
+</dialog>
+
+<script>
+const T = window.__TAURI__;
+const invoke = T ? T.core.invoke : async (cmd, a) => (window.__falso?.[cmd] || (() => null))(a);
+const escuchar = T ? (ev, f) => T.event.listen(ev, f) : (ev, f) => { (window.__oyentes ||= {})[ev] = f; };
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); for(const h of hijos) if(h != null) e.append(h); return e; };
+const ico = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = d; return s; };
+
+/* íconos (trazos de Lucide) */
+const I = {
+  mover: '<path d="m3 3 7 18 2.5-7.5L20 11z"/>', clic: '<path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2 8 5.1M5.1 8 2.2 7.2M14 4.1 12 6M6 12l-1.9 2"/>',
+  arrastrar: '<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>', rueda: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
+  tecla: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>', escribir: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  esperar: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', abrir: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  color: '<path d="M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0z"/>', repetir: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  fin: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>', macro: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  grabacion: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/>', nota: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  arriba: '<path d="m18 15-6-6-6 6"/>', abajo: '<path d="m6 9 6 6 6-6"/>', copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  quitar: '<path d="M18 6 6 18M6 6l12 12"/>', tomar: '<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', play: '<path d="M7 4v16l13-8z"/>',
+};
+const TIPOS = {
+  mover: { n: 'Mover', nuevo: () => ({ t: 'mover', x: 0, y: 0, ms: 0 }) },
+  clic: { n: 'Clic', nuevo: () => ({ t: 'clic', boton: 'izq', x: null, y: null, veces: 1 }) },
+  arrastrar: { n: 'Arrastrar', nuevo: () => ({ t: 'arrastrar', x1: 0, y1: 0, x2: 0, y2: 0, boton: 'izq' }) },
+  rueda: { n: 'Rueda', nuevo: () => ({ t: 'rueda', cantidad: -3 }) },
+  tecla: { n: 'Tecla', nuevo: () => ({ t: 'tecla', tecla: 'Enter', veces: 1 }) },
+  escribir: { n: 'Escribir', nuevo: () => ({ t: 'escribir', texto: '', ms: 0 }) },
+  esperar: { n: 'Esperar', nuevo: () => ({ t: 'esperar', ms: 1000, azar: 0 }) },
+  abrir: { n: 'Abrir', nuevo: () => ({ t: 'abrir', objetivo: '' }) },
+  color: { n: 'Color', nuevo: () => ({ t: 'color', x: 0, y: 0, color: '#FFFFFF', tolerancia: 10, espera: 10000, si_no: 'seguir' }) },
+  repetir: { n: 'Repetir', nuevo: () => ({ t: 'repetir', veces: 3 }) },
+  fin: { n: 'Fin', nuevo: () => ({ t: 'fin' }) },
+  macro: { n: 'Macro', nuevo: () => ({ t: 'macro', id: '' }) },
+  nota: { n: 'Nota', nuevo: () => ({ t: 'nota', texto: '' }) },
+  grabacion: { n: 'Grabación', nuevo: () => ({ t: 'grabacion', eventos: [] }) },
+};
+
+let datos = { macros: [], ajustes: { parar: 'Ctrl+Alt+Q', grabar: 'Ctrl+Alt+R', esquina: true } };
+let sel = null, corriendo = null, grabando = false;
+const actual = () => datos.macros.find((m) => m.id === sel) || null;
+
+/* ── guardar (solo, medio segundo después del último cambio) ── */
+let reloj = 0, aviso = '';
+function cambio(){ clearTimeout(reloj); reloj = setTimeout(guardar, 500); pintarLista(); }
+async function guardar(){
+  clearTimeout(reloj);
+  try{ await invoke('macros_guardar', { datos }); if(aviso){ aviso = ''; estado(); } return true; }
+  catch(e){ aviso = String(e?.message || e); estado(); return false; }
+}
+function estado(texto){
+  const e = $('#estado'), m = actual();
+  e.className = 'estado' + (aviso ? ' mal' : grabando ? ' graba' : corriendo ? ' corre' : '');
+  const t = aviso || texto || (grabando ? `Grabando… ${datos.ajustes.grabar} para terminar` : corriendo ? `Corriendo «${datos.macros.find((x) => x.id === corriendo)?.nombre || ''}»` : 'Listo');
+  if($('#estadoT').textContent !== t) $('#estadoT').textContent = t;
+  $('#pararT').textContent = 'Parar · ' + datos.ajustes.parar;
+  $('#probar').disabled = !m || grabando;
+  $('#grabar').disabled = grabando || !!corriendo;
+}
+
+/* ── la lista de macros (cada macro es el MISMO nodo mientras exista) ── */
+const nodosMac = new Map();
+function nodoMac(m){
+  let n = nodosMac.get(m.id); if(n) return n;
+  const b = el('b'), chips = el('small'), txt = el('div', { className: 'txt' }, b, chips);
+  const play = el('button', { className: 'b chico solo', title: 'Correr', ariaLabel: 'Correr' }, ico(I.play));
+  play.onclick = async (e) => { e.stopPropagation(); if(corriendo === m.id){ invoke('macro_parar'); return; } if(await guardar()) invoke('macro_correr', { id: m.id }).catch((er) => { aviso = String(er); estado(); }); };
+  n = el('div', { className: 'mac', tabIndex: 0 }, txt, play);
+  n.onclick = () => elegir(m.id);
+  n.onkeydown = (e) => { if(e.key === 'Enter') elegir(m.id); };
+  n._b = b; n._chips = chips; n._play = play;
+  nodosMac.set(m.id, n); return n;
+}
+function pintarLista(){
+  const caja = $('#lista');
+  if(!datos.macros.length){ caja.replaceChildren(el('p', { className: 'vacio' }, 'Todavía no hay macros. Toca «Nueva» o graba una.')); return; }
+  for(const id of [...nodosMac.keys()]) if(!datos.macros.some((m) => m.id === id)) nodosMac.delete(id);
+  const nodos = datos.macros.map((m) => {
+    const n = nodoMac(m);
+    if(n._b.textContent !== (m.nombre || 'Sin nombre')) n._b.textContent = m.nombre || 'Sin nombre';
+    const ch = [];
+    if(m.atajo) ch.push(m.atajo);
+    if(m.repetir === 0) ch.push('sin fin'); else if(m.repetir > 1) ch.push(m.repetir + ' vueltas');
+    if(m.horario?.activo && m.horario.hora) ch.push(m.horario.hora);
+    ch.push(m.pasos.length + (m.pasos.length === 1 ? ' paso' : ' pasos'));
+    const clave = ch.join('|');
+    if(n._clave !== clave){ n._clave = clave; n._chips.replaceChildren(...ch.map((c) => el('span', { className: 'chip' }, c))); }
+    n.classList.toggle('sel', m.id === sel); n.classList.toggle('corre', m.id === corriendo);
+    n._play.replaceChildren(ico(m.id === corriendo ? '<rect x="6" y="6" width="12" height="12" rx="2"/>' : I.play));
+    return n;
+  });
+  if(nodos.some((n, i) => caja.children[i] !== n) || caja.children.length !== nodos.length) caja.replaceChildren(...nodos);
+}
+
+/* ── el editor ── */
+function elegir(id){ sel = id; pintarLista(); pintarEditor(); estado(); }
+function pintarEditor(){
+  const m = actual();
+  $('#editor').style.visibility = m ? '' : 'hidden';
+  if(!m) return;
+  $('#nombre').value = m.nombre;
+  $('#vueltas').value = m.repetir || 1; $('#infinito').checked = m.repetir === 0; $('#vueltas').disabled = m.repetir === 0;
+  $('#entre').value = m.entre || 0;
+  $('#velocidad').value = m.velocidad || 1; $('#velN').textContent = (m.velocidad || 1) + '×';
+  $('#humano').checked = m.humano !== false;
+  $('#azar').value = m.azar || 0; $('#azarN').textContent = (m.azar || 0) + ' %';
+  $('#atajo').value = m.atajo || '';
+  const h = m.horario || (m.horario = { activo: false, hora: '', dias: [], fecha: '' });
+  $('#hActivo').checked = !!h.activo; $('#hHora').value = h.hora || ''; $('#hFecha').value = h.fecha || '';
+  $('#hCampos').style.opacity = h.activo ? '1' : '.5';
+  [...$('#dias').children].forEach((b, i) => b.classList.toggle('on', (h.dias || []).includes(i)));
+  pintarPasos();
+}
+$('#nombre').addEventListener('input', () => { actual().nombre = $('#nombre').value; cambio(); });
+$('#vueltas').addEventListener('input', () => { const v = Math.max(1, +$('#vueltas').value || 1); actual().repetir = v; cambio(); });
+$('#infinito').addEventListener('change', () => { const m = actual(); m.repetir = $('#infinito').checked ? 0 : Math.max(1, +$('#vueltas').value || 1); $('#vueltas').disabled = m.repetir === 0; cambio(); });
+$('#entre').addEventListener('input', () => { actual().entre = Math.max(0, +$('#entre').value || 0); cambio(); });
+$('#velocidad').addEventListener('input', () => { actual().velocidad = +$('#velocidad').value; $('#velN').textContent = $('#velocidad').value + '×'; cambio(); });
+$('#humano').addEventListener('change', () => { actual().humano = $('#humano').checked; cambio(); });
+$('#azar').addEventListener('input', () => { actual().azar = +$('#azar').value; $('#azarN').textContent = $('#azar').value + ' %'; cambio(); });
+$('#hActivo').addEventListener('change', () => { const h = actual().horario; h.activo = $('#hActivo').checked; if(h.activo && !h.hora){ h.hora = '08:00'; $('#hHora').value = '08:00'; } $('#hCampos').style.opacity = h.activo ? '1' : '.5'; cambio(); });
+$('#hHora').addEventListener('input', () => { actual().horario.hora = $('#hHora').value; cambio(); });
+$('#hFecha').addEventListener('input', () => { actual().horario.fecha = $('#hFecha').value; cambio(); });
+'DLMMJVS'.split('').forEach((d, i) => { const b = el('button', { textContent: d, title: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][i], ariaLabel: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][i] });
+  b.onclick = () => { const h = actual().horario; h.dias = h.dias || []; h.dias = h.dias.includes(i) ? h.dias.filter((x) => x !== i) : [...h.dias, i].sort(); b.classList.toggle('on'); cambio(); }; $('#dias').append(b); });
+
+/* ── atajos y teclas: se capturan apretándolos ── */
+const NOMBRE_TECLA = { ' ': 'Espacio', Enter: 'Enter', Escape: 'Esc', Tab: 'Tab', Backspace: 'Borrar', Delete: 'Supr', Insert: 'Insert', Home: 'Inicio', End: 'Fin',
+  PageUp: 'RePag', PageDown: 'AvPag', ArrowUp: 'Arriba', ArrowDown: 'Abajo', ArrowLeft: 'Izquierda', ArrowRight: 'Derecha', PrintScreen: 'ImprPant', Pause: 'Pausa', ContextMenu: 'Menu' };
+function leerCombo(e){
+  if(['Control', 'Alt', 'Shift', 'Meta', 'AltGraph'].includes(e.key)) return null;
+  let k = NOMBRE_TECLA[e.key] || (/^F\d{1,2}$/.test(e.key) ? e.key : null);
+  if(!k && /^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
+  if(!k && /^Digit\d$/.test(e.code)) k = e.code.slice(5);
+  if(!k && /^Numpad\d$/.test(e.code)) k = e.code.slice(6);
+  if(!k) return null;
+  return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Win', k].filter(Boolean).join('+');
+}
+function capturador(input, alPoner, { borrar = true, conModificador = false } = {}){
+  input.addEventListener('keydown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if(borrar && (e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.altKey){ input.value = ''; alPoner(''); return; }
+    const c = leerCombo(e); if(!c) return;
+    if(conModificador && !/\+/.test(c) && !/^F\d+$/.test(c)){ input.value = c; input.title = 'Usa Ctrl, Alt o Shift con la tecla, o una F'; return; }
+    input.value = c; alPoner(c);
+  });
+}
+capturador($('#atajo'), (c) => { actual().atajo = c; cambio(); }, { conModificador: true });
+
+/* ── los pasos (cada paso, el MISMO nodo mientras exista; al moverlo se mueve el nodo) ── */
+const nodosPaso = new WeakMap();
+function num(valor, alCambiar, { min = -99999, max = 99999, vacio = false, titulo = '' } = {}){
+  const i = el('input', { className: 'num', type: 'number', min, max, value: valor ?? '', title: titulo, ariaLabel: titulo });
+  if(vacio) i.placeholder = '—';
+  i.addEventListener('input', () => { const v = i.value === '' ? (vacio ? null : 0) : Math.max(min, Math.min(max, Math.round(+i.value))); alCambiar(v); cambio(); });
+  return i;
+}
+function etq(t, ...hijos){ return el('label', {}, t, ...hijos); }
+function selector(opciones, valor, alCambiar, titulo){
+  const s = el('select', { title: titulo, ariaLabel: titulo }); for(const [v, t] of opciones) s.append(el('option', { value: v, textContent: t }));
+  s.value = valor; s.onchange = () => { alCambiar(s.value); cambio(); }; return s;
+}
+function botonTomar(alTomar, titulo = 'Toca el punto en la pantalla'){
+  const b = el('button', { className: 'b chico', title: titulo }, ico(I.tomar), 'Tomar');
+  b.onclick = async () => {
+    estado('Toca el punto en la pantalla (Esc cancela)…');
+    try{ const p = await invoke('macro_tomar'); if(p){ alTomar(p); cambio(); estado(`Tomado: ${p.x}, ${p.y}`); } else estado('Cancelado'); }
+    catch(e){ aviso = String(e); estado(); }
+  };
+  return b;
+}
+function camposDe(p){
+  const c = [];
+  const xy = (kx, ky, vacio) => { const ix = num(p[kx], (v) => p[kx] = v, { vacio, titulo: vacio ? 'x (vacío = donde esté el mouse)' : 'x' }), iy = num(p[ky], (v) => p[ky] = v, { vacio, titulo: vacio ? 'y (vacío = donde esté el mouse)' : 'y' });
+    return [etq('x', ix), etq('y', iy), botonTomar((t) => { p[kx] = t.x; p[ky] = t.y; ix.value = t.x; iy.value = t.y; })]; };
+  const BOTONES = [['izq', 'Izquierdo'], ['der', 'Derecho'], ['medio', 'Medio']];
+  switch(p.t){
+    case 'mover': c.push(...xy('x', 'y'), etq('ms', num(p.ms, (v) => p.ms = v, { min: 0, titulo: '0 = como persona' }))); break;
+    case 'clic': c.push(selector(BOTONES, p.boton, (v) => p.boton = v, 'Botón'), selector([['1', 'Un clic'], ['2', 'Doble'], ['3', 'Triple']], String(p.veces || 1), (v) => p.veces = +v, 'Veces'), ...xy('x', 'y', true));
+      break;
+    case 'arrastrar': c.push(el('span', { textContent: 'de' }), ...xy('x1', 'y1'), el('span', { textContent: 'a' }), ...xy('x2', 'y2'), selector(BOTONES, p.boton, (v) => p.boton = v, 'Botón')); break;
+    case 'rueda': c.push(etq('muescas', num(p.cantidad, (v) => p.cantidad = v, { min: -100, max: 100, titulo: 'positivo sube, negativo baja' })), el('span', { className: 'nota', textContent: '+ sube · − baja', style: 'margin:0' })); break;
+    case 'tecla': { const i = el('input', { className: 'tecla', readOnly: true, value: p.tecla, title: 'Toca aquí y aprieta la tecla o combinación', ariaLabel: 'Tecla' });
+      capturador(i, (v) => { p.tecla = v || p.tecla; cambio(); }, { borrar: false }); c.push(i, etq('veces', num(p.veces, (v) => p.veces = Math.max(1, v), { min: 1, titulo: 'veces' }))); break; }
+    case 'escribir': { const i = el('input', { className: 'ancho', value: p.texto, placeholder: 'Lo que va a escribir', ariaLabel: 'Texto' }); i.oninput = () => { p.texto = i.value; cambio(); };
+      c.push(i, etq('ms/letra', num(p.ms, (v) => p.ms = v, { min: 0, titulo: '0 = como persona' }))); break; }
+    case 'esperar': c.push(etq('ms', num(p.ms, (v) => p.ms = v, { min: 0, titulo: 'milisegundos (1000 = 1 s)' })), etq('+ azar', num(p.azar, (v) => p.azar = v, { min: 0, titulo: 'extra al azar (ms)' }))); break;
+    case 'abrir': { const i = el('input', { className: 'ancho', value: p.objetivo, placeholder: 'notepad · C:\\ruta\\archivo · https://…', ariaLabel: 'Qué abrir' }); i.oninput = () => { p.objetivo = i.value; cambio(); }; c.push(i); break; }
+    case 'color': { const m = el('span', { className: 'muestra' }); m.style.background = p.color;
+      const ic = el('input', { value: p.color, style: 'width:90px', ariaLabel: 'Color', title: '#RRGGBB' }); ic.oninput = () => { p.color = ic.value.toUpperCase(); m.style.background = p.color; cambio(); };
+      const ix = num(p.x, (v) => p.x = v, { titulo: 'x' }), iy = num(p.y, (v) => p.y = v, { titulo: 'y' });
+      c.push(etq('x', ix), etq('y', iy), botonTomar((t) => { p.x = t.x; p.y = t.y; p.color = t.color; ix.value = t.x; iy.value = t.y; ic.value = t.color; m.style.background = t.color; }, 'Toca el punto: se guarda su color de ahorita'), m, ic,
+        etq('±', num(p.tolerancia, (v) => p.tolerancia = Math.min(255, v), { min: 0, max: 255, titulo: 'tolerancia' })), etq('máx ms', num(p.espera, (v) => p.espera = v, { min: 0, titulo: '0 = espera para siempre' })),
+        selector([['seguir', 'Si no: seguir'], ['parar', 'Si no: parar'], ['saltar', 'Si no: saltar el siguiente']], p.si_no, (v) => p.si_no = v, 'Si no llega')); break; }
+    case 'repetir': c.push(etq('veces', num(p.veces, (v) => p.veces = v, { min: 0, titulo: '0 = mientras corra' })), el('span', { className: 'nota', style: 'margin:0', textContent: 'lo de abajo hasta «Fin» · 0 = siempre' })); break;
+    case 'fin': c.push(el('span', { className: 'nota', style: 'margin:0', textContent: 'cierra el «Repetir» de arriba' })); break;
+    case 'macro': { const s = el('select', { ariaLabel: 'Qué macro' }); const llenar = () => { const v = p.id; s.replaceChildren(el('option', { value: '', textContent: 'Elige una…' }), ...datos.macros.filter((x) => x.id !== sel).map((x) => el('option', { value: x.id, textContent: x.nombre || 'Sin nombre' }))); s.value = v; };
+      s.onfocus = llenar; llenar(); s.onchange = () => { p.id = s.value; cambio(); }; c.push(s); break; }
+    case 'grabacion': { const ms = (p.eventos || []).reduce((a, e) => a + e.ms, 0); const clics = (p.eventos || []).filter((e) => e.e.k === 'b' && e.e.abajo).length, teclas = (p.eventos || []).filter((e) => e.e.k === 'k' && e.e.abajo).length;
+      c.push(el('span', { textContent: `${(ms / 1000).toFixed(1)} s · ${clics} clics · ${teclas} teclas · ${(p.eventos || []).length} movimientos y eventos` })); break; }
+    case 'nota': { const i = el('input', { className: 'ancho', value: p.texto, placeholder: 'Apunte (no hace nada)', ariaLabel: 'Nota' }); i.oninput = () => { p.texto = i.value; cambio(); }; c.push(i); break; }
+  }
+  return c;
+}
+function nodoPaso(p){
+  let n = nodosPaso.get(p); if(n) return n;
+  const N = el('span', { className: 'n' });
+  const accion = (d, t, f) => { const b = el('button', { className: 'b chico solo', title: t, ariaLabel: t }, ico(d)); b.onclick = f; return b; };
+  const m = () => actual();
+  const mover = (d) => { const l = m().pasos, i = l.indexOf(p), j = i + d; if(j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; pintarPasos(); cambio(); };
+  n = el('div', { className: 'paso' }, N, el('div', { className: 'tipo' }, ico(I[p.t] || I.nota), TIPOS[p.t]?.n || p.t), el('div', { className: 'campos' }, ...camposDe(p)),
+    el('div', { className: 'acciones' }, accion(I.arriba, 'Subir', () => mover(-1)), accion(I.abajo, 'Bajar', () => mover(1)),
+      accion(I.copiar, 'Duplicar paso', () => { const l = m().pasos; l.splice(l.indexOf(p) + 1, 0, structuredClone(p)); pintarPasos(); cambio(); }),
+      accion(I.quitar, 'Quitar paso', () => { const l = m().pasos; l.splice(l.indexOf(p), 1); pintarPasos(); cambio(); })));
+  n._n = N; nodosPaso.set(p, n); return n;
+}
+function pintarPasos(){
+  const m = actual(); if(!m) return;
+  const caja = $('#pasos');
+  if(!m.pasos.length){ caja.replaceChildren(el('p', { className: 'vacio', textContent: 'Sin pasos. Agrega uno abajo o toca «Grabar» y haz lo que quieras repetir.' })); return; }
+  let hondo = 0;
+  const nodos = m.pasos.map((p, i) => {
+    const n = nodoPaso(p);
+    if(p.t === 'fin') hondo = Math.max(0, hondo - 1);
+    n.classList.toggle('dentro', hondo > 0); n.style.marginLeft = hondo > 0 ? (hondo * 22) + 'px' : '';
+    if(p.t === 'repetir') hondo++;
+    if(n._n.textContent !== String(i + 1)) n._n.textContent = String(i + 1);
+    return n;
+  });
+  if(nodos.some((n, i) => caja.children[i] !== n) || caja.children.length !== nodos.length) caja.replaceChildren(...nodos);
+  marcarActual(-1);
+}
+let pasoActual = -1;
+function marcarActual(i){ const m = actual(); if(!m) return; pasoActual = i; m.pasos.forEach((p, k) => nodosPaso.get(p)?.classList.toggle('actual', corriendo === m.id && k === i)); }
+for(const [t, d] of Object.entries(TIPOS)){
+  if(t === 'grabacion') continue;
+  const b = el('button', { className: 'b chico' }, ico(I[t]), d.n);
+  b.onclick = () => { const m = actual(); if(!m) return; m.pasos.push(d.nuevo()); pintarPasos(); cambio(); const ult = $('#pasos').lastElementChild; ult?.scrollIntoView({ block: 'nearest' }); ult?.querySelector('input,select')?.focus(); };
+  $('#agregar').append(b);
+}
+
+/* ── macros: nueva, duplicar, borrar (con segundo toque) ── */
+const nuevoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function nuevaMacro(nombre = 'Macro nueva', pasos = []){
+  const m = { id: nuevoId(), nombre, pasos, repetir: 1, entre: 0, velocidad: 1, humano: true, azar: 10, atajo: '', horario: { activo: false, hora: '', dias: [], fecha: '' } };
+  datos.macros.push(m); elegir(m.id); cambio(); return m;
+}
+$('#nueva').onclick = () => { nuevaMacro(); $('#nombre').select(); };
+$('#duplicar').onclick = () => { const m = actual(); if(!m) return; const c = structuredClone(m); c.id = nuevoId(); c.nombre = m.nombre + ' (copia)'; c.atajo = ''; datos.macros.splice(datos.macros.indexOf(m) + 1, 0, c); elegir(c.id); cambio(); };
+let borrarArmado = 0;
+$('#borrar').onclick = () => {
+  const m = actual(); if(!m) return;
+  if(Date.now() - borrarArmado > 3000){ borrarArmado = Date.now(); estado(`Toca otra vez para borrar «${m.nombre}»`); return; }
+  borrarArmado = 0; const i = datos.macros.indexOf(m); datos.macros.splice(i, 1);
+  sel = datos.macros[Math.min(i, datos.macros.length - 1)]?.id || null; pintarLista(); pintarEditor(); cambio(); estado('Borrada');
+};
+
+/* ── probar, parar, grabar ── */
+$('#probar').onclick = async () => { const m = actual(); if(!m) return; if(corriendo === m.id){ invoke('macro_parar'); return; } if(await guardar()) invoke('macro_correr', { id: m.id }).catch((e) => { aviso = String(e); estado(); }); };
+$('#pararTodo').onclick = () => invoke('macro_parar');
+$('#grabar').onclick = async () => { if(!(await guardar())) return; try{ await invoke('macro_grabar'); }catch(e){ aviso = String(e?.message || e); estado(); } };
+escuchar('macro-grabando', (e) => { grabando = !!(e.payload ?? e); estado(); });
+escuchar('macro-grabado', (e) => {
+  const ev = e.payload ?? e; grabando = false;
+  if(!ev?.length){ estado('No se grabó nada'); return; }
+  const m = actual() || nuevaMacro('Grabación');
+  m.pasos.push({ t: 'grabacion', eventos: ev }); pintarPasos(); cambio();
+  estado(`Grabado: ${(ev.reduce((a, x) => a + x.ms, 0) / 1000).toFixed(1)} s`);
+});
+escuchar('macro-estado', (e) => {
+  const s = e.payload ?? e; const antes = corriendo; corriendo = s.corriendo || null;
+  if(antes !== corriendo){ pintarLista(); $('#probar').replaceChildren(ico(corriendo && corriendo === sel ? '<rect x="6" y="6" width="12" height="12" rx="2"/>' : I.play), corriendo && corriendo === sel ? 'Parar' : 'Probar'); }
+  if(corriendo === sel) marcarActual(s.paso); else marcarActual(-1);
+  if(s.mensaje) estado(corriendo ? `${s.mensaje}` : s.mensaje); else estado(corriendo ? `Corriendo · vuelta ${s.vuelta}` : undefined);
+});
+
+/* ── importar / exportar ── */
+$('#exportar').onclick = () => {
+  const m = actual(); const que = m ? { macros: [m] } : { macros: datos.macros };
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(que, null, 2)], { type: 'application/json' })), download: (m ? (m.nombre || 'macro') : 'macros') + '.json' });
+  document.body.append(a); a.click(); a.remove(); estado('Exportada');
+};
+$('#importar').onclick = () => $('#archivo').click();
+$('#archivo').onchange = async () => {
+  const f = $('#archivo').files[0]; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text()); const lista = Array.isArray(j) ? j : j.macros || [j];
+    let n = 0; for(const m of lista){ if(!m || !Array.isArray(m.pasos)) continue; const c = { repetir: 1, entre: 0, velocidad: 1, humano: true, azar: 0, atajo: '', horario: { activo: false, hora: '', dias: [], fecha: '' }, ...m, id: nuevoId() };
+      if(datos.macros.some((x) => x.atajo && x.atajo === c.atajo)) c.atajo = ''; datos.macros.push(c); n++; sel = c.id; }
+    pintarLista(); pintarEditor(); cambio(); estado(n ? `Importadas: ${n}` : 'Ese archivo no trae macros');
+  }catch{ aviso = 'Ese archivo no es de macros.'; estado(); }
+  $('#archivo').value = '';
+};
+
+/* ── atajos generales ── */
+$('#bAjustes').onclick = () => { $('#gParar').value = datos.ajustes.parar; $('#gGrabar').value = datos.ajustes.grabar; $('#gEsquina').checked = datos.ajustes.esquina !== false; $('#dAjustes').showModal(); };
+capturador($('#gParar'), (c) => { if(c){ datos.ajustes.parar = c; cambio(); estado(); } }, { borrar: false, conModificador: true });
+capturador($('#gGrabar'), (c) => { if(c){ datos.ajustes.grabar = c; cambio(); estado(); } }, { borrar: false, conModificador: true });
+$('#gEsquina').onchange = () => { datos.ajustes.esquina = $('#gEsquina').checked; cambio(); };
+$('#dCerrar').onclick = () => $('#dAjustes').close();
+
+/* ── arranque ── */
+(async () => {
+  const d = await invoke('macros_leer');
+  if(d){ datos = { macros: d.macros || [], ajustes: { parar: 'Ctrl+Alt+Q', grabar: 'Ctrl+Alt+R', esquina: true, ...(d.ajustes || {}) } }; }
+  datos.macros.forEach((m) => { m.horario = m.horario || { activo: false, hora: '', dias: [], fecha: '' }; });
+  corriendo = await invoke('macro_corriendo') || null;
+  sel = datos.macros[0]?.id || null;
+  pintarLista(); pintarEditor(); estado();
+})();
+</script></body></html>
