@@ -36,7 +36,19 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
 .item small{color:var(--suave);white-space:nowrap}
 .grupo{font-weight:700;color:var(--suave);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin:8px 4px 2px}
 .mtz{width:36px;padding:0}
-.mbotones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mbotones{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:8px}
+/* MATZI = ondas de sonido (Carlos, 6 dic: «ondas tipo sonido o unos cristales», nada de la paloma). Las barras se crean
+   una vez y sólo se escalan: con tu voz cuando te oye, con la suya cuando habla, y respiran mientras piensa. */
+.ondas{display:flex;align-items:center;justify-content:center;gap:3px}
+.ondas i{display:block;width:3px;height:16px;border-radius:2px;background:linear-gradient(var(--acento2),var(--acento));transform:scaleY(.25);transition:transform .09s linear}
+.mtz .ondas{width:22px;height:20px;gap:2px}.mtz .ondas i{width:2.5px;height:18px}
+.mcara{display:flex;align-items:center;gap:12px;margin:2px 0 8px}
+.mcara .ondas{width:92px;height:40px;flex:none;border-radius:14px;background:rgba(0,0,0,.22);gap:4px}.mcara .ondas i{width:4px;height:30px}
+.mcara b{font-size:15px}.mcara small{display:block;color:var(--suave);font-size:12px}
+body.piensa .ondas i{animation:respira 1.1s ease-in-out infinite;transition:none}
+body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nth-child(3n){animation-delay:-.7s}
+@keyframes respira{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(.6)}}
+.mb.oir{background:linear-gradient(#5fd394,#2f9a5e);box-shadow:0 4px 0 #1f6a40}
 .mb{height:44px;border-radius:14px;border:0;font:700 14px "Segoe UI",system-ui;color:#fff;cursor:pointer;background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 4px 0 #8f3a08;transition:transform .12s,box-shadow .12s}
 .mb:active{transform:translateY(4px);box-shadow:0 0 0 #8f3a08}.mb.gris{background:linear-gradient(#4a3a2e,#33281f);box-shadow:0 4px 0 #1b1410}
 .mb:disabled{opacity:.5;cursor:default}
@@ -81,7 +93,7 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
 <div class="barra">
  <button class="bt logo" id="bCentro" title="Centro"><img src="logo.svg" alt="MAZI"></button>
  <button class="bt buscar" id="bBuscar" title="Buscar (Alt+Espacio)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar</button>
- <button class="bt mtz solo-dueno" id="bMatzi" title="Pregúntale a Matzi"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+ <button class="bt mtz solo-dueno" id="bMatzi" title="Matzi (di «Matzi» o Ctrl+Alt+Espacio)"><span class="ondas" data-ondas="5"></span></button>
  <button class="bt solo-dueno" id="bPantalla" title="Revisar pantalla"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="bt solo-dueno" id="bEquipo" title="Revisar equipo"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></button>
  <span class="invitado-marca">Invitado</span>
@@ -104,8 +116,9 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
 </section>
 
 <section class="panel" id="pMatzi">
- <input id="q" placeholder="Pregúntale a Matzi (opcional)" autocomplete="off" spellcheck="false">
- <div class="mbotones"><button class="mb" id="mPantalla">Revisar pantalla</button><button class="mb gris" id="mEquipo">Revisar equipo</button></div>
+ <div class="mcara"><span class="ondas" data-ondas="9"></span><div><b id="mEstado">Matzi</b><small id="mSub">Di «Matzi» o toca Hablar</small></div></div>
+ <input id="q" placeholder="O escríbele (opcional)" autocomplete="off" spellcheck="false">
+ <div class="mbotones"><button class="mb" id="mHablar">Hablar</button><button class="mb gris" id="mPantalla">Pantalla</button><button class="mb gris" id="mEquipo">Equipo</button></div>
  <div class="resp" id="resp"></div>
  <div class="llave" id="llaveCaja"><span>Llave de La Sala</span><input id="llave" type="password" autocomplete="off"><button id="llaveOk">Guardar</button></div>
 </section>
@@ -178,6 +191,79 @@ async function revisar(que){
 $('#mPantalla').onclick = () => revisar('pantalla');
 $('#mEquipo').onclick = () => revisar('equipo');
 $('#q').addEventListener('keydown', (e) => { if(e.key === 'Enter') revisar('pantalla'); });
+
+/* ── MATZI POR VOZ: «Matzi» (el oído de Windows, local) o Ctrl+Alt+Espacio o «Hablar» → te oye hasta que te callas →
+   la IA de La Sala oye el audio y ve tu pantalla → contesta con una voz de la casa ── */
+const voz = () => leer('voz', 'Charon');
+const ondas = [...document.querySelectorAll('[data-ondas]')].map((o) => { const n = +o.dataset.ondas;
+  for(let i = 0; i < n; i++) o.append(document.createElement('i')); return [...o.children]; });
+const PERFIL = [.55, .8, 1, .8, .55, .7, .95, .7, .5];
+function pintarOndas(nivel){
+  const t = performance.now() / 160;
+  ondas.forEach((barras) => barras.forEach((b, i) => {
+    const v = nivel <= .02 ? .25 : Math.min(1, .25 + nivel * PERFIL[i % 9] * (.75 + .25 * Math.sin(t + i * 1.7)));
+    b.style.transform = `scaleY(${v.toFixed(2)})`;
+  }));
+}
+let escuchando = false, nivelMic = 0, sonando = null, ctxAudio = null;
+escuchar('nivel', (e) => { nivelMic = +(e.payload ?? e) || 0; if(escuchando) pintarOndas(nivelMic); });
+function estadoMatzi(t, sub, clase){
+  poner('#mEstado', t); poner('#mSub', sub || '');
+  document.body.classList.toggle('piensa', clase === 'piensa');
+  $('#mHablar').classList.toggle('oir', clase === 'oye'); poner('#mHablar', clase === 'oye' ? 'Listo' : 'Hablar');
+}
+async function tocar(mime, b64){
+  try{
+    ctxAudio = ctxAudio || new AudioContext(); await ctxAudio.resume();
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const buf = await ctxAudio.decodeAudioData(bytes.buffer);
+    const src = ctxAudio.createBufferSource(), an = ctxAudio.createAnalyser(); an.fftSize = 512;
+    src.buffer = buf; src.connect(an); an.connect(ctxAudio.destination);
+    const datos = new Uint8Array(an.fftSize); sonando = src;
+    await new Promise((listo) => {
+      src.onended = listo; src.start();
+      const vuelta = () => { if(sonando !== src) return listo();
+        an.getByteTimeDomainData(datos); let s = 0; for(const x of datos){ const d = (x - 128) / 128; s += d * d; }
+        pintarOndas(Math.min(1, Math.sqrt(s / datos.length) * 5)); requestAnimationFrame(vuelta); };
+      vuelta();
+    });
+  }catch(e){ console.warn('voz', e); }
+  sonando = null; pintarOndas(0);
+}
+function callar(){ if(sonando){ try{ sonando.stop(); }catch{} sonando = null; } }
+async function conversar(){
+  if(escuchando){ invoke('matzi_parar'); return; }
+  if(sonando){ callar(); return; }
+  if(ocupado) return;
+  if(invitado()) return;
+  if(!llave()){ abrir('#pMatzi', true); responder('Para que Matzi pueda oír y pensar, pega aquí abajo la llave de La Sala (una sola vez).'); pedirLlave(); invoke('matzi_libre'); return; }
+  if(abierto !== '#pMatzi') abrir('#pMatzi', true);
+  ocupado = escuchando = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true;
+  estadoMatzi('Te escucho…', 'Habla; cuando te calles, pienso', 'oye'); responder('');
+  let audio = null;
+  try{ audio = await invoke('matzi_escuchar'); }
+  catch(e){ escuchando = false; estadoMatzi('Matzi', String(e?.message || e)); pintarOndas(0); terminarMatzi(); return; }
+  escuchando = false; pintarOndas(0);
+  estadoMatzi('Pensando…', 'Oyéndote y viendo tu pantalla', 'piensa');
+  try{
+    const d = await invoke('matzi_hablar', { llave: llave(), audio, voz: voz() });
+    estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : 'Di «Matzi» o toca Hablar');
+    responder(d.texto + (d.error_voz ? '\n\n(Sin voz: ' + d.error_voz + ')' : ''));
+    if(d.audio){ estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : '', 'habla'); await tocar(d.mime, d.audio); }
+    estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : 'Di «Matzi» o toca Hablar');
+  }catch(e){ const m = String(e?.message || e); estadoMatzi('Matzi', 'No salió'); responder(m); if(/llave/i.test(m)){ guardar('llave', ''); pedirLlave(); } }
+  terminarMatzi();
+}
+function terminarMatzi(){ ocupado = escuchando = false; $('#mPantalla').disabled = $('#mEquipo').disabled = false; document.body.classList.remove('piensa'); $('#mHablar').classList.remove('oir'); poner('#mHablar', 'Hablar'); invoke('matzi_libre'); }
+$('#mHablar').onclick = conversar;
+/* el oído de Windows: «listo», «sin» (no hay reconocedor en español), «oido» (dijiste Matzi), «atajo» (Ctrl+Alt+Espacio) */
+function oido(si){ invoke('oido_poner', { si: !!si && !document.body.classList.contains('invitado') && !leer('invitado', false) }).catch((e) => aviso(String(e))); }
+escuchar('oido', (e) => {
+  const q = e.payload ?? e;
+  if(q === 'oido' || q === 'atajo'){ if(!invitado()) conversar(); else invoke('matzi_libre'); }
+  else if(q === 'sin') aviso('Para decir «Matzi»: Configuración → Hora e idioma → Voz → agrega Español (México) con reconocimiento de voz. Mientras, Ctrl+Alt+Espacio.');
+});
+oido(leer('oido', true));
 
 /* ── el buscador: apps de Windows con su logo de verdad, las apps de Grupo Mazi y acciones; y si no, Matzi ── */
 let APPS = [];
@@ -272,7 +358,7 @@ function cerrar(ya = false){
 }
 const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 600) }); };
 const invitado = () => document.body.classList.contains('invitado');
-addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrar(); });
+addEventListener('keydown', (e) => { if(e.key !== 'Escape') return; if(escuchando) invoke('matzi_parar'); else if(sonando) callar(); else cerrar(); });
 addEventListener('blur', () => { if(abierto && !alPin && !ocupado && !$('#resp').textContent) cerrar(); });   /* clic en otra ventana: el panel se va solo (menos si Matzi está contestando) */
 
 /* ── el centro de control ── */
@@ -284,6 +370,8 @@ const ICO = {
   pin: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
   arr: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M16 12h6M19 9v6"/>',
   des: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  oir: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  voz: '<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
   sal: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
 };
 const TILES = [
@@ -296,6 +384,8 @@ const TILES = [
   { n: 'Windows Update', i: 'act', f: () => invoke('abrir', { objetivo: 'ms-settings:windowsupdate' }) },
   { n: 'Al iniciar', i: 'arr', dueno: true, queda: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); aviso(inicioSi ? 'MAZI HUB arranca solo con Windows' : 'Ya no arranca solo'); }catch(e){ aviso(String(e)); } pintarTiles(true); } },
   { n: 'Volumen MAZI', i: 'vol', queda: true, on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); aviso(si ? 'Volumen con el indicador de MAZI' : 'Volumen con el de Windows'); pintarTiles(true); } },
+  { n: 'Oír «Matzi»', i: 'oir', dueno: true, queda: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarTiles(true); } },
+  { n: 'Voz', i: 'voz', dueno: true, queda: true, etiqueta: () => 'Voz: ' + voz(), f: () => { const l = ['Charon', 'Orus', 'Fenrir', 'Despina']; guardar('voz', l[(l.indexOf(voz()) + 1) % 4]); pintarTiles(true); } },
   { n: 'Nueva versión', i: 'des', dueno: true, queda: true, nueva: true, f: () => instalarNueva() },
   { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
   { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
@@ -310,6 +400,7 @@ function pintarTiles(quedar = false){
   for(const [t, b] of tileEls){
     b.style.display = (t.dueno && invitado()) || (t.nueva && !nueva) ? 'none' : '';
     if(t.modo) b.classList.toggle('on', invitado()); if(t.fijar) b.classList.toggle('on', !!leer('fija', false)); if(t.on) b.classList.toggle('on', !!t.on());
+    if(t.etiqueta){ const sp = b.querySelector('span'), x = t.etiqueta(); if(sp.textContent !== x) sp.textContent = x; }
     if(t.nueva){ b.classList.toggle('nueva', !!nueva); const s = b.querySelector('span'); const txt = nueva ? 'MAZI ' + nueva.version : t.n; if(s.textContent !== txt) s.textContent = txt; }
   }
   if(!quedar){ $('#pinCaja').style.display = 'none'; aviso(''); }
@@ -358,7 +449,7 @@ function modoInvitado(){
   }
   pedirPin('PIN para salir del modo invitado', (p) => { if(p === leer('pin', '')) ponerInvitado(false); else aviso('PIN incorrecto'); });
 }
-function ponerInvitado(si){ document.body.classList.toggle('invitado', si); guardar('invitado', si); pintarTiles(); reajustar(); }
+function ponerInvitado(si){ document.body.classList.toggle('invitado', si); guardar('invitado', si); oido(!si && leer('oido', true)); pintarTiles(); reajustar(); }
 let alPin = null;
 function pedirPin(titulo, f){ alPin = f; $('#pinTitulo').textContent = titulo; $('#pinCaja').style.display = ''; $('#pin').value = ''; reajustar(); setTimeout(() => $('#pin').focus(), 30); }
 $('#pinOk').onclick = () => { const p = $('#pin').value; if(!/^\d{4}$/.test(p)){ aviso('Son 4 números'); return; } $('#pinCaja').style.display = 'none'; const f = alPin; alPin = null; f?.(p); reajustar(); };

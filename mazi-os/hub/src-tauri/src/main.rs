@@ -8,6 +8,8 @@ mod inicio;
 mod sonido;
 mod iconos;
 mod matzi;
+mod microfono;
+mod oido;
 mod ayudante;
 mod sistema;
 mod teclas;
@@ -111,6 +113,40 @@ Dime en máximo 6 puntos cortos qué está bien, qué consume de más y qué me 
 #[tauri::command]
 fn version() -> String { env!("CARGO_PKG_VERSION").to_string() }
 
+/* ── Matzi por voz (0.5) ── */
+/// Escucha el micrófono hasta que hablas y te callas; manda el nivel a la barra (las ondas de Matzi).
+#[tauri::command]
+async fn matzi_escuchar(app: AppHandle) -> Result<String, String> {
+    oido::OCUPADO.store(true, Ordering::SeqCst);
+    let r = tauri::async_runtime::spawn_blocking(move || microfono::escuchar(|n| { let _ = app.emit("nivel", n); })).await.map_err(|e| e.to_string())?;
+    if r.is_err() { oido::OCUPADO.store(false, Ordering::SeqCst); }
+    r
+}
+#[tauri::command]
+fn matzi_parar() { microfono::PARAR.store(true, Ordering::SeqCst); }
+/// Lo que dijiste (y tu pantalla) → la IA → la respuesta dicha con una voz de la casa.
+#[tauri::command]
+async fn matzi_hablar(llave: String, audio: String, voz: String) -> Result<matzi::Dicho, String> {
+    let r = tauri::async_runtime::spawn_blocking(move || {
+        let foto = matzi::captura().ok();   /* la barra sale en la foto: no se esconde para no parpadear mientras te oye */
+        matzi::hablar(&llave, &audio, foto, &voz)
+    }).await.map_err(|e| e.to_string())?;
+    if r.is_err() { oido::OCUPADO.store(false, Ordering::SeqCst); }
+    r
+}
+/// Matzi terminó de hablar: ya puede volver a despertarse con su nombre.
+#[tauri::command]
+fn matzi_libre() { oido::OCUPADO.store(false, Ordering::SeqCst); }
+/// Prender o apagar el oído de «Matzi» (el reconocedor de Windows, local).
+#[tauri::command]
+fn oido_poner(app: AppHandle, si: bool) -> Result<(), String> {
+    if !si { oido::apagar(); return Ok(()); }
+    oido::prender(move |q| {
+        if q == "oido" { oido::OCUPADO.store(true, Ordering::SeqCst); vista::mostrar_a_mano(); }
+        let _ = app.emit("oido", q);
+    })
+}
+
 /// El brillo de la laptop (lento: abre PowerShell por WMI, por eso en otro hilo)
 #[tauri::command]
 async fn brillo_leer() -> Result<u8, String> { tauri::async_runtime::spawn_blocking(brillo::leer).await.map_err(|e| e.to_string())? }
@@ -150,6 +186,8 @@ fn main() {
     let panico = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SHIFT), Code::KeyM);
     /* respaldo por si otra app ya tiene Alt+Espacio (PowerToys, por ejemplo) */
     let respaldo = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyM);
+    /* hablarle a Matzi sin decir su nombre */
+    let hablar = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space);
     tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -157,6 +195,7 @@ fn main() {
                     if ev.state() != ShortcutState::Pressed { return; }
                     if atajo == &panico { app.exit(0); }
                     if atajo == &respaldo { vista::mostrar_a_mano(); return; }
+                    if atajo == &hablar { vista::mostrar_a_mano(); let _ = app.emit("oido", "atajo"); return; }
                     if atajo == &lanzador {
                         vista::mostrar_a_mano();
                         if let Some(w) = app.get_webview_window("barra") { let _ = w.set_focus(); }
@@ -166,12 +205,13 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
+        .invoke_handler(tauri::generate_handler![matzi_escuchar, matzi_parar, matzi_hablar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
             let _ = gs.register(panico);
             let _ = gs.register(respaldo);
+            let _ = gs.register(hablar);
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */
             let m_mostrar = MenuItem::with_id(app, "mostrar", "Mostrar la barra", true, None::<&str>)?;
             let m_fijar = MenuItem::with_id(app, "fijar", "Fijar o soltar la barra", true, None::<&str>)?;
@@ -221,6 +261,6 @@ fn main() {
         .expect("MAZI HUB no pudo arrancar")
         .run(|_app, ev| {
             /* al salir (también con Ctrl+Alt+Shift+M) se regresa el indicador de volumen de Windows */
-            if let RunEvent::Exit = ev { sonido::osd_windows(false); }
+            if let RunEvent::Exit = ev { sonido::osd_windows(false); oido::apagar(); }
         });
 }

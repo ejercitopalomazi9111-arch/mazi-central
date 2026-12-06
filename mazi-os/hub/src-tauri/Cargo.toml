@@ -1,6 +1,6 @@
 [package]
 name = "mazi-hub"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 description = "MAZI HUB: la barra de Grupo Mazi y el ayudante del Puente VR"
 
@@ -22,6 +22,7 @@ rosc = "0.11"
 tungstenite = "0.26"
 
 [target.'cfg(windows)'.dependencies]
+cpal = "0.15"
 windows-sys = { version = "0.59", features = [
   "Win32_Foundation",
   "Win32_UI_Input_KeyboardAndMouse",

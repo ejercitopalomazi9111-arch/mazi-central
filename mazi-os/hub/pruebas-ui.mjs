@@ -18,9 +18,19 @@ await ctx.addInitScript(() => {
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
     revisar_pantalla: async (a) => { window.__llamadas.push(['revisar_pantalla', a]); await new Promise((r) => setTimeout(r, 300));
       if(a.llave === 'mala') throw 'La llave de La Sala no es correcta.'; return 'Veo **Brave** con un error 404:\n1. Revisa la dirección.'; },
-    version: () => '0.4.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    version: () => '0.5.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
+    oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
+    matzi_escuchar: async () => { window.__llamadas.push(['matzi_escuchar']); for(const n of [.2, .7, .9, .4]){ window.__oyentes.nivel({ payload: n }); await new Promise((r) => setTimeout(r, 60)); } return 'UklGRg=='; },
+    matzi_hablar: async (a) => { window.__llamadas.push(['matzi_hablar', a]); await new Promise((r) => setTimeout(r, 250));
+      /* un WAV de verdad de 0.3 s (un tono), para que suene y se vean las ondas */
+      const n = 4800, b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+      b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+      for(let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.sin(i / 8) * 12000, true);
+      let bin = ''; new Uint8Array(b.buffer).forEach((x) => bin += String.fromCharCode(x));
+      return { oi: '¿qué hora es?', texto: 'Son las cinco, compa.', mime: 'audio/wav', audio: btoa(bin), error_voz: '' }; },
     revisar_equipo: async (a) => { window.__llamadas.push(['revisar_equipo', a]); return 'Tu equipo va bien. Brave usa 1.8 GB.'; },
   };
   document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.background = 'linear-gradient(135deg,#3b6a8f,#c86b3c 60%,#2d1d14)'; });
@@ -107,6 +117,7 @@ t(await p.isVisible('#pinCaja'), 'la primera vez pide crear un PIN');
 await p.fill('#pin', '4821'); await p.click('#pinOk'); await p.waitForTimeout(100);
 t(await p.evaluate(() => document.body.classList.contains('invitado')), 'modo invitado puesto');
 t(await p.isHidden('#bPantalla') && await p.isHidden('#bEquipo'), 'en invitado Matzi no mira la pantalla');
+t((await llam()).filter(([n]) => n === 'oido_poner').pop()[1].si === false, 'en invitado no oye «Matzi»');
 t(await p.isHidden('.tile:has-text("Puente VR")') && await p.isHidden('.tile:has-text("Salir")'), 'en invitado no se ve lo del dueño');
 await p.click('.tile:has-text("Invitado")'); await p.fill('#pin', '1111'); await p.click('#pinOk');
 t(await p.evaluate(() => document.body.classList.contains('invitado')) && (await p.textContent('#aviso')).includes('incorrecto'), 'PIN malo no saca del modo invitado');
@@ -136,7 +147,7 @@ t((await p.textContent('#volN')) === 'Silencio', 'silencio');
 await p.waitForTimeout(1800);
 t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '0'), 'y se va solo');
 await p.click('#bCentro'); await p.waitForTimeout(300);
-t((await p.textContent('#version')) === 'MAZI HUB 0.4.0', 'el centro dice la versión');
+t((await p.textContent('#version')) === 'MAZI HUB 0.5.0', 'el centro dice la versión');
 t(await p.isVisible('#brillo') && (await p.textContent('#brilloN')) === '60 %', 'barrita de brillo con el brillo de la laptop');
 await p.$eval('#brilloR', (e) => { e.value = 80; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
 t((await llam()).some(([n, a]) => n === 'brillo_poner' && a.nivel === 80), 'mover la barrita cambia el brillo');
@@ -156,6 +167,33 @@ t(await p.isVisible('.tile:has-text("MAZI 0.5.0")'), 'y un botón para instalarl
 await p.screenshot({ path: '/tmp/hub-centro4.png' });
 await p.click('.tile:has-text("MAZI 0.5.0")'); await p.waitForTimeout(100);
 t((await llam()).some(([n, a]) => n === 'actualizar_ya' && a.url.endsWith('x.exe')), 'tocarlo baja e instala la nueva');
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+
+/* 0.5: Matzi por voz, con ondas en vez de la paloma */
+t(await p.$$eval('#bMatzi .ondas i', (l) => l.length) === 5 && !(await p.$('#bMatzi svg')), 'el botón de Matzi son ondas de sonido (nada de paloma)');
+t((await llam()).some(([n, a]) => n === 'oido_poner' && a.si === true), 'al arrancar prende el oído de «Matzi»');
+await p.evaluate(() => { window.__escalas = []; const o = window.__oyentes.nivel; window.__oyentes.nivel = (e) => { o(e); window.__escalas.push(document.querySelector('.mcara .ondas i:nth-child(3)')?.style.transform); }; });
+await p.evaluate(() => { window.__barra1 = document.querySelector('.mcara .ondas i'); });
+await p.evaluate(() => window.__oyentes.oido({ payload: 'oido' })); await p.waitForTimeout(120);
+t(await p.isVisible('#pMatzi') && (await p.textContent('#mEstado')).includes('escucho'), 'decir «Matzi» abre a Matzi escuchando');
+await p.waitForTimeout(500);
+t((await p.evaluate(() => window.__escalas)).some((x) => x && parseFloat(x.match(/[\d.]+/)[0]) > .5), 'las ondas se mueven con tu voz');
+t((await llam()).some(([n, a]) => n === 'matzi_hablar' && a.voz === 'Charon' && a.llave === 'buena-123'), 'manda lo que oyó con la voz de la casa (Charon)');
+await p.waitForTimeout(150);
+t((await p.textContent('#resp')).includes('Son las cinco') && (await p.textContent('#mSub')).includes('qué hora es'), 'enseña lo que oyó y lo que contesta');
+await p.screenshot({ path: '/tmp/hub-matzi-voz.png' });
+await p.waitForTimeout(700);
+t((await llam()).some(([n]) => n === 'matzi_libre'), 'al terminar de hablar, Matzi queda libre para otra');
+t(await p.evaluate(() => window.__barra1 === document.querySelector('.mcara .ondas i')), 'cero parpadeo: las barras son las mismas');
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+await p.click('#bCentro'); await p.waitForTimeout(250);
+await p.click('.tile:has-text("Voz: Charon")'); await p.waitForTimeout(60);
+t(await p.isVisible('.tile:has-text("Voz: Orus")'), 'la voz se cambia en el centro (Charon → Orus)');
+await p.click('.tile:has-text("Oír «Matzi»")'); await p.waitForTimeout(60);
+t((await llam()).filter(([n]) => n === 'oido_poner').pop()[1].si === false, 'y el oído se apaga ahí');
+await p.click('.tile:has-text("Oír «Matzi»")');
+await p.evaluate(() => window.__oyentes.oido({ payload: 'sin' }));
+t((await p.textContent('#aviso')).includes('Español (México)'), 'sin reconocedor en español explica cómo ponerlo');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 
 /* el Puente avisa en la barra */
