@@ -27,6 +27,8 @@ impl Vista {
     }
 }
 pub static VISTA: Vista = Vista::nueva();
+/// ¿Hay algo en pantalla completa? (lo apunta el vigilante cada 120 ms; lo lee el volumen)
+pub static COMPLETA: AtomicBool = AtomicBool::new(false);
 
 /// La decisión, aparte de Windows para poder probarla: dónde está el mouse y cuánto lleva ahí → mostrar o esconder.
 #[derive(Default)]
@@ -57,12 +59,7 @@ mod win {
     use windows_sys::Win32::Foundation::RECT;
     use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetCursorPos, GetForegroundWindow, GetWindowRect, ShowWindowAsync, SW_HIDE, SW_SHOWNOACTIVATE};
-    pub fn ahora_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
-
-/// Mostrarla a mano (ícono, atajo): se queda unos segundos aunque el mouse esté lejos.
-pub fn mostrar_a_mano() { VISTA.gracia.store(ahora_ms() + 5000, Ordering::SeqCst); mostrar(true); }
-
-pub fn mostrar(si: bool) {
+    pub fn mostrar(si: bool) {
         let h = VISTA.hwnd.load(Ordering::SeqCst);
         if h == 0 { return; }
         unsafe { ShowWindowAsync(h as _, if si { SW_SHOWNOACTIVATE } else { SW_HIDE }); }
@@ -91,6 +88,9 @@ pub fn mostrar(si: bool) {
 
 pub fn ahora_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
 
+/// Sale un momento (volumen, avisos) y se vuelve a esconder sola si el mouse no está ahí.
+pub fn destello(ms: u64) { VISTA.gracia.store(ahora_ms() + ms, Ordering::SeqCst); if !VISTA.visible.load(Ordering::SeqCst) { mostrar(true); } }
+
 /// Mostrarla a mano (ícono, atajo): se queda unos segundos aunque el mouse esté lejos.
 pub fn mostrar_a_mano() { VISTA.gracia.store(ahora_ms() + 5000, Ordering::SeqCst); mostrar(true); }
 
@@ -110,8 +110,10 @@ pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static) {
             let (cx, cy) = win::cursor();
             let geo = (v.x.load(Ordering::SeqCst), v.y.load(Ordering::SeqCst), v.w.load(Ordering::SeqCst), v.h.load(Ordering::SeqCst));
             let gracia = ahora_ms() < v.gracia.load(Ordering::SeqCst);
+            let completa = win::pantalla_completa();
+            COMPLETA.store(completa, Ordering::SeqCst);
             match decidir(&mut r, v.visible.load(Ordering::SeqCst), v.abierta.load(Ordering::SeqCst) || gracia, v.fija.load(Ordering::SeqCst),
-                          win::pantalla_completa(), cx, cy, geo, v.arriba.load(Ordering::SeqCst)) {
+                          completa, cx, cy, geo, v.arriba.load(Ordering::SeqCst)) {
                 Que::Mostrar => { win::mostrar(true); al_cambiar(true); }
                 Que::Esconder => { win::mostrar(false); al_cambiar(false); }
                 Que::Nada => {}
