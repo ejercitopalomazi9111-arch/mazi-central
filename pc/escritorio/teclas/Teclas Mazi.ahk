@@ -102,7 +102,9 @@ Nombre(vk, sc) {
 }
 
 Sonar(nombre) {
-    static n := 0
+    ; cada boton tiene varias tomas y se escoge una al azar, nunca la misma dos veces seguidas
+    static cuantas := Map("tecla", 8, "espacio", 4, "enter", 3, "borrar", 4, "mod", 3)
+    static ultima := Map()
     if (nombre = "Espacio")
         f := "espacio"
     else if (nombre = "Enter")
@@ -111,12 +113,14 @@ Sonar(nombre) {
         f := "borrar"
     else if (nombre = "Shift" || nombre = "Ctrl" || nombre = "Alt" || nombre = "AltGr" || nombre = "Win" || nombre = "Mayus")
         f := "mod"
-    else {
-        n := Mod(n + Random(1, 3), 4)
-        f := "tecla" (n + 1)
-    }
+    else
+        f := "tecla"
+    n := Random(1, cuantas[f])
+    if (ultima.Has(f) && n = ultima[f])
+        n := Mod(n, cuantas[f]) + 1
+    ultima[f] := n
     ; SND_ASYNC | SND_NODEFAULT | SND_FILENAME
-    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\" f ".wav", "Ptr", 0, "UInt", 0x20003)
+    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\" f "-" n ".wav", "Ptr", 0, "UInt", 0x20003)
 }
 
 BarraVisible(&bx, &by, &bw, &bh) {
