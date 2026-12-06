@@ -25,8 +25,17 @@ body.puente .vr{display:inline-flex}
 body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{display:none!important}
 .panel{position:relative;padding:4px 14px 14px;display:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s cubic-bezier(.2,1.3,.4,1)}
 .panel.si{display:block}.panel.ver{opacity:1;transform:none}
-#q{width:100%;height:44px;border-radius:14px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:16px "Segoe UI",system-ui;padding:0 14px;outline:none}
-#q:focus{border-color:rgba(226,102,26,.7)}
+#q,#b{width:100%;height:44px;border-radius:14px;border:1px solid var(--linea);background:rgba(0,0,0,.25);color:var(--tinta);font:16px "Segoe UI",system-ui;padding:0 14px;outline:none}
+#q:focus,#b:focus{border-color:rgba(226,102,26,.7)}
+.lista{margin-top:8px;display:grid;gap:2px}
+.item{display:flex;align-items:center;gap:10px;height:42px;border-radius:12px;padding:0 10px;cursor:pointer}
+.item.sel,.item:hover{background:rgba(255,240,225,.1)}
+.item .ic{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden}
+.item .ic img{width:28px;height:28px;object-fit:contain;display:block}
+.item span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--suave);white-space:nowrap}
+.grupo{font-weight:700;color:var(--suave);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin:8px 4px 2px}
+.mtz{width:36px;padding:0}
 .mbotones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .mb{height:44px;border-radius:14px;border:0;font:700 14px "Segoe UI",system-ui;color:#fff;cursor:pointer;background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 4px 0 #8f3a08;transition:transform .12s,box-shadow .12s}
 .mb:active{transform:translateY(4px);box-shadow:0 0 0 #8f3a08}.mb.gris{background:linear-gradient(#4a3a2e,#33281f);box-shadow:0 4px 0 #1b1410}
@@ -53,7 +62,8 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
 <div class="marco"></div>
 <div class="barra">
  <button class="bt logo" id="bCentro" title="Centro"><img src="logo.svg" alt="MAZI"></button>
- <button class="bt buscar" id="bMatzi" title="Pregúntale a Matzi (Alt+Espacio)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Matzi</button>
+ <button class="bt buscar" id="bBuscar" title="Buscar (Alt+Espacio)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar</button>
+ <button class="bt mtz solo-dueno" id="bMatzi" title="Pregúntale a Matzi"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
  <button class="bt solo-dueno" id="bPantalla" title="Revisar pantalla"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="bt solo-dueno" id="bEquipo" title="Revisar equipo"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></button>
  <span class="invitado-marca">Invitado</span>
@@ -68,6 +78,11 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
  <span class="vr" id="vr">VR</span>
  <div class="hora"><b id="hora">--:--</b><small id="fecha"></small></div>
 </div>
+
+<section class="panel" id="pBuscar">
+ <input id="b" placeholder="Apps, apps de Mazi o algo para Matzi" autocomplete="off" spellcheck="false">
+ <div class="lista" id="lista"></div>
+</section>
 
 <section class="panel" id="pMatzi">
  <input id="q" placeholder="Pregúntale a Matzi (opcional)" autocomplete="off" spellcheck="false">
@@ -91,6 +106,7 @@ body.invitado .invitado-marca{display:inline-flex}body.invitado .solo-dueno{disp
  <div class="aviso" id="aviso"></div>
 </section>
 
+<script src="apps-mazi.js"></script>
 <script>
 /* ── el puente con Rust (o uno de mentiras para probar en el navegador) ── */
 const T = window.__TAURI__;
@@ -142,6 +158,77 @@ $('#mPantalla').onclick = () => revisar('pantalla');
 $('#mEquipo').onclick = () => revisar('equipo');
 $('#q').addEventListener('keydown', (e) => { if(e.key === 'Enter') revisar('pantalla'); });
 
+/* ── el buscador: apps de Windows con su logo de verdad, las apps de Grupo Mazi y acciones; y si no, Matzi ── */
+let APPS = [];
+const MAZI = (window.APPS_MAZI || []).map((a) => ({ ...a, tipo: 'mazi' }));
+const ACCIONES = [
+  { nombre: 'Puente VR', url: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html', dueno: true },
+  { nombre: 'Wi-Fi', url: 'ms-settings:network-wifi' }, { nombre: 'Bluetooth', url: 'ms-settings:bluetooth' },
+  { nombre: 'Sonido', url: 'ms-settings:sound' }, { nombre: 'Pantalla', url: 'ms-settings:display' },
+  { nombre: 'Windows Update', url: 'ms-settings:windowsupdate' }, { nombre: 'Almacenamiento', url: 'ms-settings:storagesense' },
+  { nombre: 'Ajustes', url: 'ms-settings:' }, { nombre: 'Explorador', url: 'explorer.exe' }, { nombre: 'Bloquear', hacer: () => invoke('bloquear') },
+].map((a) => ({ ...a, tipo: 'accion' }));
+const sinAcentos = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]/g, '');
+const COLORES = ['#E2661A', '#2f8a4a', '#2a5bd7', '#7a3fb5', '#b5480a', '#0e8a8a', '#a8326e', '#6b625a'];
+const color = (n) => COLORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length];
+const iconos = new Map();   /* ruta → data URL del logo (se pide una vez) */
+async function cargarApps(){ APPS = ((await invoke('lista_apps')) || []).map((a) => ({ ...a, tipo: 'app' })); }
+cargarApps();
+let resultados = [], sel = 0;
+const nodos = new Map();    /* cada resultado es el MISMO nodo mientras exista (regla 13: nada se vuelve a crear) */
+function clave(r){ return r.tipo + ':' + (r.ruta || r.url || r.nombre); }
+function nodo(r){
+  const k = clave(r); let d = nodos.get(k); if(d) return d;
+  d = document.createElement('div'); d.className = 'item';
+  const ic = document.createElement('div'); ic.className = 'ic';
+  const logo = r.tipo === 'mazi' ? r.logo : r.tipo === 'app' ? iconos.get(r.ruta) : null;
+  if(logo){ const im = new Image(); im.src = logo; im.alt = ''; ic.append(im); if(r.fondo) ic.style.background = r.fondo; }
+  else if(r.tipo === 'matzi'){ ic.style.background = 'var(--acento)'; ic.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>'; }
+  else { ic.style.background = color(r.nombre); ic.textContent = r.nombre[0].toUpperCase(); }
+  if(r.tipo === 'app' && !iconos.has(r.ruta)) invoke('icono_app', { ruta: r.ruta }).then((u) => { iconos.set(r.ruta, u || '');
+    if(u){ const im = new Image(); im.src = u; im.alt = ''; ic.style.background = 'transparent'; ic.replaceChildren(im); } });
+  const t = document.createElement('span'); t.textContent = r.nombre;
+  const q = document.createElement('small'); q.textContent = r.tipo === 'mazi' ? 'Mazi' : r.tipo === 'accion' ? 'acción' : r.tipo === 'matzi' ? 'pregúntale' : '';
+  d.append(ic, t, q);
+  d.onclick = () => ejecutar(r);
+  nodos.set(k, d); return d;
+}
+function buscar(){
+  const q = sinAcentos($('#b').value.trim()), crudo = $('#b').value.trim();
+  const acciones = ACCIONES.filter((a) => !(a.dueno && invitado()));
+  const mazi = invitado() ? [] : MAZI;
+  if(!q) resultados = [...mazi.filter((a) => /Lo último|Apps de la casa/.test(a.seccion)).slice(0, 7)];
+  else {
+    const pos = (a) => sinAcentos(a.nombre).indexOf(q);
+    const hallar = (lista) => lista.filter((a) => pos(a) >= 0 || (a.que && sinAcentos(a.que).includes(q))).sort((a, b) => (pos(a) < 0) - (pos(b) < 0) || pos(a) - pos(b));
+    resultados = [...hallar(APPS).slice(0, 4), ...hallar(mazi).slice(0, 3), ...hallar(acciones).slice(0, 2)].slice(0, 7);
+    if(!invitado()) resultados.push({ tipo: 'matzi', nombre: `Preguntarle a Matzi: «${crudo}»`, pregunta: crudo });
+  }
+  sel = 0; pintarLista();
+}
+function pintarLista(){
+  const l = $('#lista');
+  const els = resultados.map(nodo);
+  if(!$('#b').value.trim() && els.length){ const g = l.querySelector('.grupo') || Object.assign(document.createElement('div'), { className: 'grupo', textContent: 'Grupo Mazi' }); els.unshift(g); }
+  l.replaceChildren(...els);
+  marcarSel();
+  reajustar();
+}
+function marcarSel(){ resultados.forEach((r, i) => nodo(r).classList.toggle('sel', i === sel)); }
+async function ejecutar(r){
+  if(!r) return;
+  if(r.tipo === 'matzi'){ cerrar(true); $('#q').value = r.pregunta; setTimeout(() => revisar('pantalla'), 160); return; }
+  if(r.hacer){ r.hacer(); cerrar(); return; }
+  try{ await invoke('abrir', { objetivo: r.tipo === 'app' ? r.ruta : r.url }); }catch(e){ console.warn(e); }
+  cerrar();
+}
+$('#b').addEventListener('input', buscar);
+$('#b').addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowDown'){ sel = Math.min(sel + 1, resultados.length - 1); marcarSel(); e.preventDefault(); }
+  else if(e.key === 'ArrowUp'){ sel = Math.max(sel - 1, 0); marcarSel(); e.preventDefault(); }
+  else if(e.key === 'Enter') ejecutar(resultados[sel]);
+});
+
 /* ── los paneles: la ventana crece para mostrarlos y regresa a barra ── */
 let abierto = null;
 function abrir(id, quedarse = false){
@@ -153,10 +240,12 @@ function abrir(id, quedarse = false){
   invoke('tamano', { alto: Math.min(ALTO + p.scrollHeight + 4, 520) });
   requestAnimationFrame(() => p.classList.add('ver'));
   if(id === '#pMatzi'){ if(!quedarse) $('#resp').textContent = ''; setTimeout(() => $('#q').focus(), 30); }
+  if(id === '#pBuscar'){ $('#b').value = ''; buscar(); setTimeout(() => $('#b').focus(), 30); }
   if(id === '#pCentro') pintarTiles();
 }
-function cerrar(){
+function cerrar(ya = false){
   if(!abierto || ocupado) return; const p = $(abierto); p.classList.remove('ver');
+  if(ya){ p.classList.remove('si'); abierto = null; return; }
   setTimeout(() => { p.classList.remove('si'); document.body.classList.remove('abierta'); invoke('tamano', { alto: ALTO }); }, 140);
   abierto = null;
 }
@@ -213,12 +302,13 @@ $('#pin').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#pinOk')
 const aviso = (t) => { $('#aviso').textContent = t; };
 
 /* ── botones de la barra ── */
+$('#bBuscar').onclick = () => abrir('#pBuscar');
 $('#bMatzi').onclick = () => abrir('#pMatzi');
 $('#bPantalla').onclick = () => revisar('pantalla');
 $('#bEquipo').onclick = () => revisar('equipo');
 $('#bCentro').onclick = () => abrir('#pCentro');
 document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => invoke('multimedia', { que: b.dataset.m }));
-escuchar('lanzador', () => { if(abierto !== '#pMatzi') abrir('#pMatzi'); else $('#q').focus(); });
+escuchar('lanzador', () => { if(abierto !== '#pBuscar') abrir('#pBuscar'); else $('#b').focus(); });
 escuchar('fijar-alternar', () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); if(abierto === '#pCentro') pintarTiles(); });
 escuchar('vista', (e) => { aLaVista = !!(e.payload ?? e); if(aLaVista) medir(); else cerrar(); });
 if(leer('fija', false)) invoke('fijar', { si: true });

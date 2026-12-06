@@ -25,7 +25,10 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 #punto{position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
 #punto.si{background:var(--verde)}
 #manos{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:12px system-ui;color:#888}
-video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+#cam{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+#vid{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1;pointer-events:none}
+#info{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 40px;color:#e9dccd;font:16px/1.5 system-ui;pointer-events:none}
+#info:empty{display:none}
 @media (orientation:portrait){#visor.abierto #gira{display:flex}}
 </style></head><body>
 <section id="inicio">
@@ -41,8 +44,8 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
  <button id="entrar">Entrar</button>
  <div id="estado"></div>
 </section>
-<section id="visor"><canvas id="lienzo"></canvas><div id="punto"></div><div id="manos"></div><div id="gira">Gira el teléfono y ponlo en el visor</div></section>
-<video id="vid" playsinline autoplay></video>
+<section id="visor"><canvas id="lienzo"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div><div id="gira">Gira el teléfono y ponlo en el visor</div></section>
+<video id="vid" playsinline autoplay muted></video>
 <video id="cam" playsinline muted autoplay></video>
 <script type="module">
 import { relevo, ICE, guardar, leer } from './comun.js';
@@ -56,7 +59,7 @@ for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#
 for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
 const estado = (t) => { $('#estado').textContent = t; };
 
-let rel = null, pc = null, canal = null, lente = null, abierto = false;
+let rel = null, pc = null, canal = null, lente = null, abierto = false, audio = null, fuenteAudio = null, desdeConexion = 0;
 const vid = $('#vid');
 window.__puente = { A, get pc(){ return pc; }, get canal(){ return canal; }, get lente(){ return lente; }, enviados: [], mandar: (m) => mandar(m) };
 const mandar = (m) => { window.__puente.enviados.push(m); if(window.__puente.enviados.length > 300) window.__puente.enviados.shift();
@@ -68,7 +71,8 @@ $('#entrar').onclick = async () => {
   guardar('codigo', codigo);
   /* todo lo que pide permiso va aquí, dentro del toque (iOS lo exige) */
   try{ if(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch{}
-  vid.muted = false; vid.play().catch(() => {});
+  vid.play().catch(() => {});
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); }catch{}
   try{ await navigator.wakeLock?.request('screen'); }catch{}
   abrirVisor();
   if(A.manos) iniciarManos().catch((e) => { $('#manos').textContent = 'Manos: ' + (e.message || e); });
@@ -92,9 +96,15 @@ async function responder(oferta){
   try{ pc?.close(); }catch{}
   pc = new RTCPeerConnection({ iceServers: ICE });
   pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
-  pc.ontrack = (e) => { if(vid.srcObject !== e.streams[0]){ vid.srcObject = e.streams[0]; vid.play().catch(() => {}); } };
+  pc.ontrack = (e) => {
+    const flujo = e.streams[0] || new MediaStream([e.track]);
+    if(e.track.kind === 'video'){ vid.srcObject = flujo; vid.muted = true; vid.play().catch(() => {}); }
+    if(e.track.kind === 'audio' && audio){ try{ fuenteAudio?.disconnect(); fuenteAudio = audio.createMediaStreamSource(new MediaStream([e.track])); fuenteAudio.connect(audio.destination); }catch{} }
+  };
   pc.ondatachannel = (e) => { canal = e.channel; };
-  pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; };
+  pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; diagnostico(); };
+  pc.oniceconnectionstatechange = diagnostico;
+  desdeConexion = performance.now();
   await pc.setRemoteDescription(oferta);
   const r = await pc.createAnswer(); await pc.setLocalDescription(r);
   rel.mandar({ t: 'sdp', sdp: pc.localDescription });
@@ -110,6 +120,21 @@ function cerrarVisor(){
   abierto = false; $('#visor').style.display = 'none'; $('#inicio').style.display = 'block';
   mandar({ t: 'boton', n: 'MoveForward', v: 0 }); mandar({ t: 'eje', n: 'LookHorizontal', v: 0 }); mandar({ t: 'eje', n: 'LookVertical', v: 0 });
 }
+function diagnostico(){
+  const info = $('#info'); if(!info) return;
+  const hay = vid.videoWidth > 0 && lente?.cuadros > 3;
+  let t = '';
+  if(!hay){
+    const s = pc?.connectionState, ice = pc?.iceConnectionState;
+    if(!pc) t = 'Esperando a la PC… (¿ya le diste «Compartir VRChat»?)';
+    else if(s === 'failed' || ice === 'failed' || (s !== 'connected' && performance.now() - desdeConexion > 12000))
+      t = 'No se pudo conectar directo con la PC. El teléfono y la PC tienen que estar en el MISMO Wi-Fi. En Brave: Configuración → Privacidad → «Política de manejo de IP de WebRTC» → Predeterminada.';
+    else if(s === 'connected') t = 'Conectado. Esperando la imagen…';
+    else t = 'Conectando con la PC…';
+  }
+  if(info.textContent !== t) info.textContent = t;
+}
+setInterval(diagnostico, 1000);
 function cuadro(){
   if(!abierto) return;
   lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente });
@@ -132,7 +157,7 @@ const eje = (gradosPorSeg) => { const m = Math.abs(gradosPorSeg) < 4 ? 0 : grado
 let ultimoEje = 0, enviadoCero = true;
 setInterval(() => {
   if(!abierto) return;
-  const h = -eje(giro.h), v = eje(giro.v) * (A.inv ? -1 : 1);
+  const h = Math.max(-1, Math.min(1, -eje(giro.h) + padMira.h)), v = Math.max(-1, Math.min(1, eje(giro.v) * (A.inv ? -1 : 1) + padMira.v * (A.inv ? -1 : 1)));
   if(h === 0 && v === 0){ if(enviadoCero) return; enviadoCero = true; } else enviadoCero = false;
   mandar({ t: 'eje', n: 'LookHorizontal', v: h }); mandar({ t: 'eje', n: 'LookVertical', v });
 }, 33);
@@ -151,17 +176,25 @@ visor.addEventListener('touchstart', (e) => {
 visor.addEventListener('touchend', (e) => { if(!e.touches.length) mandar({ t: 'boton', n: 'MoveForward', v: 0 }); });
 visor.addEventListener('touchcancel', () => mandar({ t: 'boton', n: 'MoveForward', v: 0 }));
 
-/* ── un control Bluetooth, si hay: palanca izquierda camina, A salta ── */
-let padAntes = { h: 0, v: 0, a: false };
+/* ── un control Bluetooth conectado al iPhone (Xbox, PlayStation…): ──
+   palanca izquierda = caminar · palanca derecha = mirar (se suma a la cabeza) · A/X = saltar · B/círculo = correr ·
+   cruceta = gestos de la mano derecha (arriba abierta, abajo puño, izquierda apuntar, derecha pulgar) */
+let padAntes = { h: 0, v: 0, a: false, b: false, cruz: -1 };
+const padMira = { h: 0, v: 0 };
 function mando(){
-  const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.axes.length >= 2 && g.buttons.length >= 10);
-  if(!p) return;
-  const dz = (x) => Math.abs(x) < .15 ? 0 : +x.toFixed(2);
-  const h = dz(p.axes[0]), v = dz(-p.axes[1]), a = !!p.buttons[0]?.pressed;
+  const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 2);
+  if(!p){ padMira.h = padMira.v = 0; return; }
+  const dz = (x) => Math.abs(x || 0) < .15 ? 0 : +(+x).toFixed(2);
+  const h = dz(p.axes[0]), v = dz(-p.axes[1]), a = !!p.buttons[0]?.pressed, b = !!p.buttons[1]?.pressed;
+  padMira.h = dz(p.axes[2]); padMira.v = dz(-p.axes[3]);
   if(h !== padAntes.h) mandar({ t: 'eje', n: 'Horizontal', v: h });
   if(v !== padAntes.v) mandar({ t: 'eje', n: 'Vertical', v });
   if(a !== padAntes.a) mandar({ t: 'boton', n: 'Jump', v: a ? 1 : 0 });
-  padAntes = { h, v, a };
+  if(b !== padAntes.b) mandar({ t: 'boton', n: 'Run', v: b ? 1 : 0 });
+  const cruz = [12, 13, 14, 15].findIndex((i) => p.buttons[i]?.pressed);
+  if(cruz !== padAntes.cruz && cruz >= 0) mandar({ t: 'gesto', mano: 'd', n: [3, 2, 4, 8][cruz] });
+  padAntes = { h, v, a, b, cruz };
+  $('#manos').dataset.control = p.id ? 'control' : '';
 }
 
 /* ── las manos: la cámara de atrás las ve por el hoyo del visor; cada una manda su gesto de VRChat ── */
