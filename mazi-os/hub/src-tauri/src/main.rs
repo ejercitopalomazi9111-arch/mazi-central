@@ -2,6 +2,7 @@
 //! y el ayudante del Puente VR. Ctrl+Alt+Shift+M la cierra al instante (interruptor de emergencia).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod apps;
+mod matzi;
 mod ayudante;
 mod sistema;
 mod teclas;
@@ -9,6 +10,8 @@ mod vista;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -68,6 +71,32 @@ fn tamano(app: AppHandle, alto: f64) {
 #[tauri::command]
 fn salir(app: AppHandle) { app.exit(0); }
 
+/// Matzi mira la pantalla: se esconde la barra, se toma la foto, regresa la barra y la IA contesta.
+#[tauri::command]
+async fn revisar_pantalla(llave: String, pregunta: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        vista::mostrar(false);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let foto = matzi::captura();
+        vista::mostrar_a_mano();
+        let foto = foto?;
+        let q = if pregunta.trim().is_empty() { "Revisa mi pantalla: dime qué estoy viendo y si hay algún error o algo raro, cómo arreglarlo.".to_string() } else { pregunta };
+        matzi::preguntar(&llave, &q, Some(foto))
+    }).await.map_err(|e| e.to_string())?
+}
+
+/// Matzi revisa el equipo: memoria, discos y lo que más consume, y dice qué mejorar sin cerrar nada importante.
+#[tauri::command]
+async fn revisar_equipo(app: AppHandle, llave: String, pregunta: String) -> Result<String, String> {
+    let datos = sistema::detalle(&app.state::<sistema::Estado>());
+    tauri::async_runtime::spawn_blocking(move || {
+        let q = format!("{}\n\nDatos de mi computadora (laptop con Windows 10, i5-7200U, Intel HD 620):\n{datos}\n\
+Dime en máximo 6 puntos cortos qué está bien, qué consume de más y qué me conviene hacer. No me pidas cerrar procesos del sistema ni desactivar el antivirus.",
+            if pregunta.trim().is_empty() { "Revisa cómo está mi computadora." } else { pregunta.trim() });
+        matzi::preguntar(&llave, &q, None)
+    }).await.map_err(|e| e.to_string())?
+}
+
 /// «Fijar»: siempre a la vista (de fábrica se esconde sola).
 #[tauri::command]
 fn fijar(si: bool) { vista::VISTA.fija.store(si, Ordering::SeqCst); if si { vista::mostrar(true); } }
@@ -75,14 +104,17 @@ fn fijar(si: bool) { vista::VISTA.fija.store(si, Ordering::SeqCst); if si { vist
 fn main() {
     let lanzador = Shortcut::new(Some(Modifiers::ALT), Code::Space);
     let panico = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SHIFT), Code::KeyM);
+    /* respaldo por si otra app ya tiene Alt+Espacio (PowerToys, por ejemplo) */
+    let respaldo = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyM);
     tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, atajo, ev| {
                     if ev.state() != ShortcutState::Pressed { return; }
                     if atajo == &panico { app.exit(0); }
+                    if atajo == &respaldo { vista::mostrar_a_mano(); return; }
                     if atajo == &lanzador {
-                        vista::mostrar(true);
+                        vista::mostrar_a_mano();
                         if let Some(w) = app.get_webview_window("barra") { let _ = w.set_focus(); }
                         let _ = app.emit("lanzador", ());
                     }
@@ -90,11 +122,31 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![estado, lista_apps, abrir, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![estado, lista_apps, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
             let _ = gs.register(panico);
+            let _ = gs.register(respaldo);
+            /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */
+            let m_mostrar = MenuItem::with_id(app, "mostrar", "Mostrar la barra", true, None::<&str>)?;
+            let m_fijar = MenuItem::with_id(app, "fijar", "Fijar o soltar la barra", true, None::<&str>)?;
+            let m_salir = MenuItem::with_id(app, "salir", "Salir de MAZI HUB", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&m_mostrar, &m_fijar, &m_salir])?;
+            let mut icono = TrayIconBuilder::with_id("mazi").tooltip("MAZI HUB · clic para la barra").menu(&menu).show_menu_on_left_click(false)
+                .on_menu_event(|app, ev| match ev.id.as_ref() {
+                    "mostrar" => vista::mostrar_a_mano(),
+                    "fijar" => { let _ = app.emit("fijar-alternar", ()); }
+                    "salir" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|_t, ev| {
+                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = ev {
+                        if vista::VISTA.visible.load(Ordering::SeqCst) { vista::mostrar(false); } else { vista::mostrar_a_mano(); }
+                    }
+                });
+            if let Some(i) = app.default_window_icon() { icono = icono.icon(i.clone()); }
+            icono.build(app)?;
             let w = app.get_webview_window("barra").expect("falta la ventana barra");
             acomodar(&w, ALTO_BARRA, ALTO_BARRA / 2.0);
             #[cfg(windows)]
