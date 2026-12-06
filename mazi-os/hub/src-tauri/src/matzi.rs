@@ -28,8 +28,16 @@ pub fn preguntar(llave: &str, texto: &str, imagen: Option<String>) -> Result<Str
     if llave.trim().is_empty() { return Err("Falta la llave de La Sala (Matzi → Llave).".into()); }
     let mut cuerpo = serde_json::json!({ "texto": texto, "sistema": SISTEMA, "tope": 2500, "espera": 90000 });
     if let Some(b) = imagen { cuerpo["imagenes"] = serde_json::json!([{ "mime": "image/jpeg", "data": b }]); }
-    let r = ureq::post(URL).timeout(std::time::Duration::from_secs(150))
-        .set("X-Llave", llave.trim()).send_json(cuerpo);
+    /* la conexión segura de WINDOWS (la misma que usa Brave), no la de Rust: en la laptop de Carlos la otra la cortaba
+       al saludar («tls connection init failed… os error 10054», 6 dic). Un reintento por si fue un tropezón. */
+    let tls = native_tls::TlsConnector::new().map_err(|e| format!("Sin conexión segura: {e}"))?;
+    let agente = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls))
+        .timeout(std::time::Duration::from_secs(150)).build();
+    let mut r = agente.post(URL).set("X-Llave", llave.trim()).send_json(cuerpo.clone());
+    if matches!(r, Err(ureq::Error::Transport(_))) {
+        std::thread::sleep(std::time::Duration::from_millis(1200));
+        r = agente.post(URL).set("X-Llave", llave.trim()).send_json(cuerpo);
+    }
     let v: serde_json::Value = match r {
         Ok(resp) => resp.into_json().map_err(|e| e.to_string())?,
         Err(ureq::Error::Status(401, _)) | Err(ureq::Error::Status(403, _)) => return Err("La llave de La Sala no es correcta.".into()),

@@ -71,6 +71,9 @@ t(await tel.evaluate(() => window.__puente.pc?.connectionState) === 'connected',
 await tel.waitForFunction(() => window.__puente.lente?.cuadros > 20, null, { timeout: 10000 }).catch(() => {});
 t(await tel.evaluate(() => document.querySelector('#vid').videoWidth) > 0, 'llega la imagen de la PC');
 t(await tel.evaluate(() => window.__puente.lente?.cuadros) > 20, 'el visor pinta cuadros');
+await tel.waitForTimeout(1200);
+t((await tel.textContent('#info')) === '', 'con imagen, el letrero de «conectando» desaparece');
+t(await tel.evaluate(() => document.querySelector('#vid').muted), 'el video va mudo (iOS no lo deja arrancar solo con sonido)');
 const foto = (await tel.screenshot()).toString('base64');
 const px = await tel.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
   const g = document.createElement('canvas'); g.width = im.width; g.height = im.height; const x = g.getContext('2d'); x.drawImage(im, 0, 0);
@@ -107,6 +110,20 @@ recibido.length = 0;
 for(let i = 0; i < 2; i++){ await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 400, y: 200 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await tel.waitForTimeout(80); }
 await tel.waitForTimeout(250);
 t(recibido.some((m) => m.t === 'boton' && m.n === 'Jump' && m.v === 1) && recibido.some((m) => m.t === 'boton' && m.n === 'Jump' && m.v === 0), 'doble toque = saltar y soltar');
+
+/* EL CONTROL: palanca izquierda camina, derecha mira, A salta, cruceta = gesto */
+recibido.length = 0;
+await tel.evaluate(() => { const bt = (p) => ({ pressed: p, value: p ? 1 : 0 });
+  window.__pad = { id: 'Xbox', connected: true, axes: [0, -1, .8, 0], buttons: Array.from({ length: 17 }, (_, i) => bt(i === 0 || i === 12)) };
+  navigator.getGamepads = () => [window.__pad]; });
+await tel.waitForTimeout(300);
+t(recibido.some((m) => m.t === 'eje' && m.n === 'Vertical' && m.v === 1), 'palanca izquierda adelante = caminar');
+t(recibido.some((m) => m.t === 'boton' && m.n === 'Jump' && m.v === 1), 'A = saltar');
+t(recibido.some((m) => m.t === 'eje' && m.n === 'LookHorizontal' && m.v < -0.5 || m.t === 'eje' && m.n === 'LookHorizontal' && m.v > 0.5), 'palanca derecha = mirar');
+t(recibido.some((m) => m.t === 'gesto' && m.mano === 'd' && m.n === 3), 'cruceta arriba = mano abierta');
+await tel.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; window.__pad.buttons.forEach((b) => { b.pressed = false; b.value = 0; }); });
+await tel.waitForTimeout(300);
+t(recibido.some((m) => m.t === 'eje' && m.n === 'Vertical' && m.v === 0), 'soltar la palanca = parar');
 
 /* LOS GESTOS: lo que manda el teléfono llega al ayudante; lo raro se queda en la PC */
 recibido.length = 0;

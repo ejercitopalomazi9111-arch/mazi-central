@@ -16,7 +16,8 @@ sysinfo = { version = "0.33", default-features = false, features = ["system", "d
 xcap = "0.9"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 base64 = "0.22"
-ureq = { version = "2", features = ["json"] }
+ureq = { version = "2", features = ["json", "native-tls"] }
+native-tls = "0.2"
 rosc = "0.11"
 tungstenite = "0.26"
 
