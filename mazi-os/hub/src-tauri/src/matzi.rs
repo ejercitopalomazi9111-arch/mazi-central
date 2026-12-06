@@ -33,7 +33,7 @@ pub fn preguntar(llave: &str, texto: &str, imagen: Option<String>) -> Result<Str
 }
 
 /* ── POR VOZ (0.5): la pregunta llega en audio y la respuesta se DICE con una voz de la casa ── */
-const SISTEMA_VOZ: &str = "Eres Matzi, el asistente de la computadora de Grupo Mazi (Windows 10). Te hablan por VOZ: el audio adjunto es lo que te dijeron y la imagen es su pantalla en ese momento (úsala sólo si la pregunta tiene que ver con la pantalla). Tu respuesta se va a DECIR en voz alta: español de México, de compa, máximo 3 oraciones cortas, sin listas, sin markdown, sin emojis, sin leer direcciones web. Si el audio no se entiende, dilo y pide que lo repitan. Nunca recomiendes desactivar el antivirus, borrar archivos del sistema ni instalar programas de dudosa procedencia. Contesta SÓLO JSON: {\"oi\": \"lo que te dijeron, escrito\", \"respuesta\": \"lo que vas a decir\"}";
+const SISTEMA_VOZ: &str = "Eres Matzi, el asistente de la computadora de Grupo Mazi (Windows 10). Te hablan por VOZ: el audio adjunto es lo que te dijeron y la imagen es su pantalla en ese momento (úsala sólo si la pregunta tiene que ver con la pantalla). Tu respuesta se va a DECIR en voz alta: español de México, de compa, máximo 3 oraciones cortas, sin listas, sin markdown, sin emojis, sin leer direcciones web. Si el audio no se entiende, dilo y pide que lo repitan. Nunca recomiendes desactivar el antivirus, borrar archivos del sistema ni instalar programas de dudosa procedencia. Contesta SÓLO JSON: {\"oi\": \"transcripción literal de lo que dijo la persona en el audio\", \"respuesta\": \"lo que vas a decir\"}";
 pub const VOCES: [&str; 4] = ["Charon", "Orus", "Fenrir", "Despina"];
 
 #[derive(serde::Serialize)]
@@ -60,11 +60,11 @@ pub fn a_wav(mime: &str, b64: &str) -> (String, String) {
     ("audio/wav".into(), base64::engine::general_purpose::STANDARD.encode(crate::microfono::wav(&m, tasa)))
 }
 
-pub fn hablar(llave: &str, audio_wav: &str, pantalla: Option<String>, voz: &str) -> Result<Dicho, String> {
+pub fn hablar(llave: &str, audio_wav: &str, pantalla: Option<String>, voz: &str, ahora: &str) -> Result<Dicho, String> {
     let mut adj = vec![serde_json::json!({ "mime": "audio/wav", "data": audio_wav })];
     if let Some(p) = pantalla { adj.push(serde_json::json!({ "mime": "image/jpeg", "data": p })); }
-    let v = pedir(llave, "ia-texto", serde_json::json!({ "texto": "Contesta lo que te digo en el audio.", "sistema": SISTEMA_VOZ,
-        "imagenes": adj, "tope": 2500, "espera": 90000, "json": true, "pensarPoco": true }))?;
+    let v = pedir(llave, "ia-texto", serde_json::json!({ "texto": format!("Ahora es {ahora}. Contesta lo que te digo en el audio."), "sistema": SISTEMA_VOZ,
+        "imagenes": adj, "tope": 2500, "espera": 120000, "json": true, "pensarPoco": true }))?;
     let crudo = v.get("texto").and_then(|t| t.as_str()).unwrap_or("").to_string();
     let (oi, texto) = entender(&crudo);
     if texto.is_empty() { return Err("Matzi no contestó; intenta otra vez.".into()); }

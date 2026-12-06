@@ -246,7 +246,8 @@ async function conversar(){
   escuchando = false; pintarOndas(0);
   estadoMatzi('Pensando…', 'Oyéndote y viendo tu pantalla', 'piensa');
   try{
-    const d = await invoke('matzi_hablar', { llave: llave(), audio, voz: voz() });
+    const ahora = new Date().toLocaleString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const d = await invoke('matzi_hablar', { llave: llave(), audio, voz: voz(), ahora });
     estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : 'Di «Matzi» o toca Hablar');
     responder(d.texto + (d.error_voz ? '\n\n(Sin voz: ' + d.error_voz + ')' : ''));
     if(d.audio){ estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : '', 'habla'); await tocar(d.mime, d.audio); }

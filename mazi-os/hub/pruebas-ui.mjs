@@ -178,7 +178,7 @@ await p.evaluate(() => window.__oyentes.oido({ payload: 'oido' })); await p.wait
 t(await p.isVisible('#pMatzi') && (await p.textContent('#mEstado')).includes('escucho'), 'decir «Matzi» abre a Matzi escuchando');
 await p.waitForTimeout(500);
 t((await p.evaluate(() => window.__escalas)).some((x) => x && parseFloat(x.match(/[\d.]+/)[0]) > .5), 'las ondas se mueven con tu voz');
-t((await llam()).some(([n, a]) => n === 'matzi_hablar' && a.voz === 'Charon' && a.llave === 'buena-123'), 'manda lo que oyó con la voz de la casa (Charon)');
+t((await llam()).some(([n, a]) => n === 'matzi_hablar' && a.voz === 'Charon' && a.llave === 'buena-123' && /20\d\d/.test(a.ahora)), 'manda lo que oyó, la fecha y la voz de la casa (Charon)');
 await p.waitForTimeout(150);
 t((await p.textContent('#resp')).includes('Son las cinco') && (await p.textContent('#mSub')).includes('qué hora es'), 'enseña lo que oyó y lo que contesta');
 await p.screenshot({ path: '/tmp/hub-matzi-voz.png' });

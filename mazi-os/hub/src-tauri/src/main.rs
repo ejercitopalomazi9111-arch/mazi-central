@@ -126,10 +126,10 @@ async fn matzi_escuchar(app: AppHandle) -> Result<String, String> {
 fn matzi_parar() { microfono::PARAR.store(true, Ordering::SeqCst); }
 /// Lo que dijiste (y tu pantalla) → la IA → la respuesta dicha con una voz de la casa.
 #[tauri::command]
-async fn matzi_hablar(llave: String, audio: String, voz: String) -> Result<matzi::Dicho, String> {
+async fn matzi_hablar(llave: String, audio: String, voz: String, ahora: String) -> Result<matzi::Dicho, String> {
     let r = tauri::async_runtime::spawn_blocking(move || {
         let foto = matzi::captura().ok();   /* la barra sale en la foto: no se esconde para no parpadear mientras te oye */
-        matzi::hablar(&llave, &audio, foto, &voz)
+        matzi::hablar(&llave, &audio, foto, &voz, &ahora)
     }).await.map_err(|e| e.to_string())?;
     if r.is_err() { oido::OCUPADO.store(false, Ordering::SeqCst); }
     r
