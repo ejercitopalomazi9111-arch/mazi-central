@@ -5,14 +5,19 @@
 ;  pantalla completa, no se muestra nada.
 ;  No guarda ni manda nada de lo que escribes.
 ;  Ctrl + Alt + K  prende / apaga (para contrasenas, por ejemplo).
+;  Mientras juegas (cualquier cosa en pantalla completa) las teclas no suenan solas.
+;  Ctrl + Alt + J  hace que SI suenen aunque estes jugando (y otra vez para quitarlo).
+;  Y al conectar el cargador, Temmie dice «hOI!».
 ; ─────────────────────────────────────────────────────────────────────────────
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 Persistent
 SetWorkingDir A_ScriptDir
-A_IconTip := "Teclas Mazi (Ctrl+Alt+K para apagar)"
+A_IconTip := "Teclas Mazi (Ctrl+Alt+K apaga · Ctrl+Alt+J sonar jugando)"
 
 global activo := true, sonar := true
+global ajustes := A_ScriptDir "\ajustes.ini"
+global enJuegos := IniRead(ajustes, "teclas", "sonar_en_juegos", "0") = "1"
 global abajo := Map()
 global ultimo := 0, alfa := 0.0, pos := 0.0, vel := 0.0
 global ancho := 60, alto := 30, texto := ""
@@ -29,9 +34,64 @@ ih.OnKeyDown := AlBajar
 ih.OnKeyUp := AlSubir
 ih.Start()
 
+; al prender la compu (Windows 10 ya no toca sonido de inicio): si la sesion acaba de empezar, suena el de Grupo Mazi
+if (A_TickCount < 240000) && FileExist(A_ScriptDir "\sonidos\inicio.wav")
+    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\inicio.wav", "Ptr", 0, "UInt", 0x20003)
+
+; el cargador: cuando pasa de bateria a conectado, «hOI!»
+global corriente := EnCorriente()
+SetTimer(VigilarCargador, 1500)
+
 A_TrayMenu.Add()
 A_TrayMenu.Add("Sonido de teclas", AlternarSonido)
 A_TrayMenu.Check("Sonido de teclas")
+A_TrayMenu.Add("Sonar aunque este jugando (Ctrl+Alt+J)", AlternarJuegos)
+if enJuegos
+    A_TrayMenu.Check("Sonar aunque este jugando (Ctrl+Alt+J)")
+
+^!j:: AlternarJuegos()
+
+AlternarJuegos(*) {
+    global enJuegos
+    enJuegos := !enJuegos
+    try IniWrite(enJuegos ? "1" : "0", ajustes, "teclas", "sonar_en_juegos")
+    if enJuegos
+        A_TrayMenu.Check("Sonar aunque este jugando (Ctrl+Alt+J)")
+    else
+        A_TrayMenu.Uncheck("Sonar aunque este jugando (Ctrl+Alt+J)")
+    TrayTip(enJuegos ? "Las teclas suenan tambien jugando" : "Las teclas se callan solas al jugar", "Teclas Mazi", 0x10)
+}
+
+; ¿hay un juego (o algo) en pantalla completa? Se revisa a lo mucho cada medio segundo.
+Jugando() {
+    static cuando := 0, ultimo := false
+    if (A_TickCount - cuando < 500)
+        return ultimo
+    cuando := A_TickCount
+    ultimo := false
+    ; lo que Windows mismo sabe: juego en pantalla completa (3), app en pantalla completa (2), presentacion (4)
+    estado := 0
+    if (DllCall("shell32\SHQueryUserNotificationState", "Int*", &estado) = 0) && (estado = 2 || estado = 3 || estado = 4)
+        ultimo := true
+    ; y los juegos en «ventana sin bordes»: la ventana activa tapa todo su monitor
+    if !ultimo {
+        try {
+            h := WinGetID("A")
+            cls := WinGetClass(h)
+            if (cls != "Progman" && cls != "WorkerW" && cls != "Shell_TrayWnd") {
+                WinGetPos(&ax, &ay, &aw, &ah, h)
+                mon := DllCall("MonitorFromWindow", "Ptr", h, "UInt", 2, "Ptr")
+                info := Buffer(40, 0), NumPut("UInt", 40, info)
+                if DllCall("GetMonitorInfo", "Ptr", mon, "Ptr", info) {
+                    ml := NumGet(info, 4, "Int"), mt := NumGet(info, 8, "Int"), mr := NumGet(info, 12, "Int"), mb := NumGet(info, 16, "Int")
+                    if (ax <= ml && ay <= mt && ax + aw >= mr && ay + ah >= mb)
+                        ultimo := true
+                }
+            }
+        }
+    }
+    return ultimo
+}
 
 ^!k:: {
     global activo
@@ -63,7 +123,7 @@ AlBajar(ih, vk, sc) {
         return
     abajo[llave] := true
     nombre := Nombre(vk, sc)
-    if sonar
+    if sonar && (enJuegos || !Jugando())
         Sonar(nombre)
     ; combinaciones: Ctrl, Alt y Win se anteponen; Shift no (es escribir normal)
     pre := ""
@@ -97,7 +157,9 @@ Nombre(vk, sc) {
 }
 
 Sonar(nombre) {
-    static n := 0
+    ; cada boton tiene varias tomas y se escoge una al azar, nunca la misma dos veces seguidas
+    static cuantas := Map("tecla", 8, "espacio", 4, "enter", 3, "borrar", 4, "mod", 3)
+    static ultima := Map()
     if (nombre = "Espacio")
         f := "espacio"
     else if (nombre = "Enter")
@@ -106,12 +168,14 @@ Sonar(nombre) {
         f := "borrar"
     else if (nombre = "Shift" || nombre = "Ctrl" || nombre = "Alt" || nombre = "AltGr" || nombre = "Win" || nombre = "Mayus")
         f := "mod"
-    else {
-        n := Mod(n + Random(1, 3), 4)
-        f := "tecla" (n + 1)
-    }
+    else
+        f := "tecla"
+    n := Random(1, cuantas[f])
+    if (ultima.Has(f) && n = ultima[f])
+        n := Mod(n, cuantas[f]) + 1
+    ultima[f] := n
     ; SND_ASYNC | SND_NODEFAULT | SND_FILENAME
-    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\" f ".wav", "Ptr", 0, "UInt", 0x20003)
+    DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\" f "-" n ".wav", "Ptr", 0, "UInt", 0x20003)
 }
 
 BarraVisible(&bx, &by, &bw, &bh) {
@@ -177,4 +241,19 @@ Animar() {
     }
     Colocar()
     WinSetTransparent(Round(alfa), g)
+}
+
+EnCorriente() {
+    est := Buffer(12, 0)                       ; SYSTEM_POWER_STATUS
+    if !DllCall("GetSystemPowerStatus", "Ptr", est)
+        return -1
+    return NumGet(est, 0, "UChar")             ; ACLineStatus: 0 bateria, 1 conectado
+}
+
+VigilarCargador() {
+    global corriente
+    ahora := EnCorriente()
+    if (ahora = 1 && corriente = 0)
+        DllCall("winmm\PlaySoundW", "Str", A_ScriptDir "\sonidos\hoi-" (Random(1, 2) = 1 ? "a" : "b") ".wav", "Ptr", 0, "UInt", 0x20003)
+    corriente := ahora
 }

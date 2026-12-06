@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Grupo Mazi",
+  "version": "1.0",
+  "description": "Tema morado de Grupo Mazi",
+  "theme": {
+    "colors": {
+      "frame": [23, 10, 38],
+      "frame_inactive": [18, 8, 30],
+      "toolbar": [42, 20, 66],
+      "tab_text": [240, 230, 255],
+      "tab_background_text": [190, 170, 215],
+      "bookmark_text": [233, 214, 255],
+      "toolbar_button_icon": [233, 214, 255],
+      "omnibox_background": [28, 13, 45],
+      "omnibox_text": [240, 230, 255],
+      "ntp_background": [23, 10, 38],
+      "ntp_text": [240, 230, 255],
+      "ntp_link": [199, 125, 255],
+      "button_background": [172, 39, 255]
+    },
+    "tints": { "buttons": [0.78, 0.6, 0.85] }
+  }
+}

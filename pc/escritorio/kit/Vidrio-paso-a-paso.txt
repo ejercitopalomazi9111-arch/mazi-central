@@ -1,0 +1,38 @@
+VIDRIO (efecto glass) en Windows 10 · Kit PC Grupo Mazi
+=========================================================
+Tu tarjeta (Intel HD 620) aguanta el difuminado, pero cada capa gasta un poco.
+Si notas la compu lenta, quita primero el paso 3.
+
+1. WINDOWS (sin instalar nada)
+   Configuracion > Personalizacion > Colores   (o Win+R: ms-settings:colors)
+   - Elige tu color: Oscuro
+   - Efectos de transparencia: Activado
+   - Color de enfasis: Personalizado > #AC27FF (el morado del logo)
+   - Mostrar el color de enfasis en: Inicio, barra de tareas y centro de actividades  [palomita]
+                                     Barras de titulo y bordes de ventanas            [palomita]
+   Con esto el menu Inicio y el centro de actividades ya salen de vidrio morado.
+
+2. BARRA DE TAREAS DE VIDRIO · TranslucentTB (gratis, Microsoft Store o winget)
+   winget install CharlesMilette.TranslucentTB
+   Clic derecho a su icono junto al reloj:
+   - Escritorio ............ Acrilico   (vidrio difuminado)
+   - Ventana visible ....... Acrilico
+   - Ventana maximizada .... Normal     (asi no estorba cuando trabajas)
+   - Menu Inicio abierto ... Normal
+   - Color de cada uno: 170A26 con transparencia 35 %  (morado oscuro de la casa)
+   - Abrir al iniciar Windows: palomita
+
+3. VENTANAS DEL EXPLORADOR DE VIDRIO · ExplorerBlurMica (gratis, de GitHub: Maplespe/ExplorerBlurMica)
+   - Baja el zip de la ultima version desde su pagina de GitHub (Releases), descomprimelo en
+     C:\Programas\ExplorerBlurMica (no lo muevas despues) y corre register.cmd como administrador.
+   - En Windows 10 usa el efecto "Blur" (Mica es de Windows 11). Abre config.ini y pon:
+       effect=0
+   - Para quitarlo: uninstall.cmd como administrador.
+   Es el que mas gasta de los tres: si la compu se siente lenta, quitalo.
+
+4. TERMINAL DE VIDRIO (si usas Windows Terminal)
+   Configuracion > Perfiles > Predeterminados > Apariencia:
+   - Transparencia: Habilitar acrilico, opacidad 70 %
+   - Esquema de color: el que quieras oscuro
+
+Todo se quita igual de facil: apaga "Efectos de transparencia" y cierra TranslucentTB.

@@ -1,0 +1,47 @@
+Soy Carlos. Instala en mi PC (Windows 10, PowerShell) el "Kit PC Grupo Mazi" que esta en Descargas.
+Descomprimelo en C:\Users\<yo>\Pictures\Kit PC Grupo Mazi. Si algo de esto ya quedo de antes, saltalo
+o actualizalo con lo del kit. Antes de empezar mide RAM libre y CPU en reposo, y despues de cada paso
+otra vez; si algo gasta mas de 150 MB o mas de 3 % de CPU en reposo, dimelo antes de dejarlo.
+Nada se borra sin preguntarme.
+
+1. FONDOS: instala Lively Wallpaper (winget install rocksdanister.LivelyWallpaper) y pon de fondo
+   "1 Fondos\Fondo-animado-Grupo-Mazi.mp4" con decodificacion por hardware; en Rendimiento: pausar con
+   pantalla completa, con otra app enfocada y con bateria. Fondo fijo de respaldo:
+   "1 Fondos\Fondo-Grupo-Mazi-4K.jpg". Pantalla de bloqueo: abre ms-settings:lockscreen y dime que tocar
+   para poner "1 Fondos\Bloqueo-Grupo-Mazi-4K.jpg".
+2. CURSORES: instala "2 Cursores\Instalar.inf" (rundll32 setupapi,InstallHinfSection DefaultInstall 132
+   <ruta>, como administrador) y aplicalos con SystemParametersInfo SPI_SETCURSORS.
+3. ICONOS: cada carpeta del escritorio lleva el .ico de su mismo nombre de "3 Iconos de carpetas"
+   (copialo adentro como icono.ico, desktop.ini con IconResource=icono.ico,0, attrib +h +s a los dos,
+   attrib +r a la carpeta, y ie4uinit.exe -show).
+4. SONIDOS: powershell -ExecutionPolicy Bypass -File "4 Sonidos de Windows\Instalar-sonidos.ps1" y
+   comprueba en mmsys.cpl que el esquema sea "Grupo Mazi".
+5. TECLAS MAZI: winget install AutoHotkey.AutoHotkey (version 2). Copia "5 Teclas Mazi" a
+   %LOCALAPPDATA%\GrupoMazi\Teclas Mazi, crea un acceso directo a "Teclas Mazi.ahk" en shell:startup y
+   corrlo. Pruebalo: al teclear suena y sale la tecla sobre la barra; al conectar el cargador dice "hoooy" y al prender la compu suena el
+   inicio de Grupo Mazi.
+6. RAINMETER: winget install Rainmeter.Rainmeter. Copia "6 Rainmeter\GrupoMazi" a
+   Documentos\Rainmeter\Skins\GrupoMazi, carga Reloj, Sistema y Ondas y quita los de ejemplo. En 1366x768:
+   Reloj (x 1080, y 20), Sistema (x 1070, y 130), Ondas (x 330, y 690). Los tres "En el escritorio" y
+   "Click through".
+7. FOTO: pon "7 Foto de cuenta\cuenta-grupo-mazi.png" en Configuracion > Cuentas > Tu informacion.
+8. VIDRIO: sigue "8 Vidrio\Vidrio-paso-a-paso.txt" al pie de la letra. Lo del paso 1 hazlo por registro
+   (HKCU\...\Themes\Personalize EnableTransparency=1, AppsUseLightTheme=0, SystemUsesLightTheme=0,
+   ColorPrevalence=1; DWM ColorPrevalence=1; color de enfasis #AC27FF) y reinicia explorer. TranslucentTB
+   y ExplorerBlurMica: verifica el id con winget search y la pagina oficial de GitHub antes de instalar.
+   Mide CPU y RAM antes y despues de ExplorerBlurMica; si sube mucho, quitalo y dimelo.
+9. EXTRA (verifica cada id con winget search antes): TaskbarX (iconos centrados con animacion),
+   Flow Launcher (buscador con Alt+Espacio; si lo pones, apaga
+   PowerToys Run) y Nilesoft Shell (clic derecho moderno).
+10. BRAVE: en brave://extensions prende "Modo de desarrollador" y con "Cargar descomprimida" carga
+   "9 Brave\Tema Grupo Mazi" y "9 Brave\Pestana Nido" (copialas antes a %LOCALAPPDATA%\GrupoMazi\Brave
+   para que no se pierdan si borro la carpeta del kit). En brave://settings/getStarted pon como pagina de
+   inicio https://mazi-central.palomazi9111.workers.dev/ . Comprueba que Ctrl+T abre Nido.
+11. TOQUES FINALES: como administrador, powershell -ExecutionPolicy Bypass -File
+   "10 Toques finales\Instalar-toques.ps1" (tema "Grupo Mazi", Acerca de con la marca, disco C: con el
+   logo e inicio de sesion con el fondo de bloqueo). Luego:
+   - Protector de pantalla: en Lively, Configuracion > Protector de pantalla, el fondo animado, a los 10 min.
+   - Nombre de la compu: PREGUNTAME antes; si digo que si, Rename-Computer -NewName "MAZI-CARLOS" (pide
+     reiniciar; dime y yo reinicio).
+12. Al final: captura del escritorio y una tabla con lo que instalaste, cuanta RAM y CPU gasta cada uno y
+   si algo fallo.

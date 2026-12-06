@@ -148,6 +148,10 @@ header p b{color:var(--acento-txt)}
 #q{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--tinta);font:400 16px/1.3 var(--ui);padding:14px 0}
 #q::placeholder{color:var(--tenue)}
 #q::-webkit-search-cancel-button{display:none}
+.web{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 16px;border-radius:14px;background:var(--tarjeta,rgba(127,127,127,.08));color:var(--tinta);text-decoration:none;font:500 15px/1.3 var(--ui);min-height:44px;box-sizing:border-box}
+.web[hidden]{display:none}
+.web b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.web .tecla{margin-left:auto;flex:none;font-size:12px;color:var(--tenue);border:1px solid currentColor;border-radius:6px;padding:1px 6px}
 #limpiar{background:none;border:0;color:var(--tenue);min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;border-radius:12px}
 #limpiar[hidden]{display:none}
 .indice{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
@@ -225,9 +229,10 @@ footer .sep{flex:1}
   <div class="buscador">
     <label class="campo">
       ${ico('search')}
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar entre ${total} proyectos" aria-label="Buscar">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Proyecto, página o búsqueda" aria-label="Buscar o escribir dirección" enterkeyhint="go">
       <button id="limpiar" type="button" hidden aria-label="Limpiar">${ico('x')}</button>
     </label>
+    <a id="web" class="web" hidden></a>
     <nav class="indice" aria-label="Secciones">${indice}</nav>
     <p id="sinnada" class="sin-nada" hidden>Nada con ese nombre.</p>
   </div>
@@ -290,7 +295,26 @@ ${secciones}
     for (const { f, t: txt } of heno) { const si = !t || txt.includes(t); f.hidden = !si; if (si) n++; }
     for (const g of $$('.grupo')) g.hidden = g.id === 'siempre' ? (!!t || !g.dataset.lleno) : !$$('.fila:not([hidden])', g).length;
     sinNada.hidden = n > 0;
+    pintarWeb();
   }
+  /* también es navegador: una dirección se abre, lo demás se busca en internet (Brave Search) */
+  const web = $('#web');
+  const esDireccion = (t) => /^(https?:\\/\\/|localhost(:\\d+)?(\\/|$))/i.test(t) || (/^[^\\s]+\\.[a-z]{2,}(:\\d+)?(\\/\\S*)?$/i.test(t) && !/\\s/.test(t));
+  const destino = (t) => esDireccion(t) ? (/^https?:\\/\\//i.test(t) ? t : 'https://' + t) : 'https://search.brave.com/search?q=' + encodeURIComponent(t);
+  function pintarWeb() {
+    const t = q.value.trim(); web.hidden = !t; if (!t) return;
+    web.href = destino(t);
+    web.innerHTML = (esDireccion(t) ? 'Ir a ' : 'Buscar en internet ') + '<b></b><span class="tecla">' + (heno.some(({ f }) => !f.hidden) ? 'Shift + Enter' : 'Enter') + '</span>';
+    web.querySelector('b').textContent = esDireccion(t) ? t : '«' + t + '»';
+  }
+  q.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const t = q.value.trim(); if (!t) return; e.preventDefault();
+    const primero = filas.find((f) => !f.hidden && !f.closest('#siempre'));
+    if (!e.shiftKey && !esDireccion(t) && primero) { $('.ir', primero).click(); return; }
+    location.href = destino(t);
+  });
+  if (matchMedia('(pointer: fine)').matches) q.focus();
   q.addEventListener('input', filtrar);
   q.addEventListener('keydown', (e) => { if (e.key === 'Escape' && q.value) { q.value = ''; filtrar(); } });
   limpiar.addEventListener('click', () => { q.value = ''; filtrar(); q.focus(); });
