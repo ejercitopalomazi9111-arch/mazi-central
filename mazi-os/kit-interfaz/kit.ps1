@@ -82,19 +82,51 @@ function Parte3(){
   return $true
 }
 function Parte4(){
-  if(-not (Preguntar '4. Menu del clic derecho MAZI: instalar Nilesoft Shell (gratis, codigo abierto) con winget y ponerle el tema MAZI. Windows va a pedir permiso de administrador.')){ return }
-  # --source winget: la tienda de Microsoft (msstore) a veces truena con «0x8a15005e certificado» y deja todo a medias
-  winget install --id Nilesoft.Shell -e --source winget --accept-package-agreements --accept-source-agreements
-  $base = @((Join-Path $env:ProgramFiles 'Nilesoft Shell'), (Join-Path ${env:ProgramFiles(x86)} 'Nilesoft Shell'), (Join-Path $env:LOCALAPPDATA 'Programs\Nilesoft Shell')) |
-    Where-Object { $_ -and (Test-Path (Join-Path $_ 'shell.exe')) } | Select-Object -First 1
-  if(-not $base){ $base = Join-Path $env:ProgramFiles 'Nilesoft Shell' }
+  if(-not (Preguntar '4. Menu del clic derecho MAZI: instalar Nilesoft Shell (gratis, codigo abierto) y ponerle el tema MAZI. Windows va a pedir permiso de administrador UNA vez.')){ return }
+  # winget lo instalaba sin permisos de administrador y el instalador truena con 1603 (Carlos, 6 dic).
+  # Ahora: se baja el instalador oficial y TODO (instalar, tema, activar) corre en una sola ventana de administrador.
+  $ver = '1.9.18'
+  $msi = Join-Path $env:TEMP "nilesoft-shell-$ver.msi"
+  $logMsi = Join-Path $dir 'nilesoft-instalacion.log'
   $tema = Join-Path $PSScriptRoot 'mazi.nss'
-  $dest = Join-Path $base 'imports\theme.nss'
-  if(-not (Test-Path $base)){ Write-Host "No encontre Nilesoft Shell en $base. Si se instalo en otro lado, copia mazi.nss sobre imports\theme.nss de su carpeta." -ForegroundColor Red; return }
-  if(Test-Path $dest){ Copy-Item $dest (Join-Path $dir 'theme-original.nss') -Force }
-  $cmd = "Copy-Item -LiteralPath '$tema' -Destination '$dest' -Force"
-  Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command', $cmd
-  Write-Host 'Listo. Haz clic derecho en el escritorio para verlo (si no cambia, reinicia la computadora).' -ForegroundColor Green
+  try {
+    Write-Host "Bajando Nilesoft Shell $ver de nilesoft.org..."
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -UseBasicParsing -Uri "https://nilesoft.org/download/shell/$ver/setup-x64.msi" -OutFile $msi
+  } catch { Write-Host "No pude bajarlo: $($_.Exception.Message)" -ForegroundColor Red; return }
+  $paso = Join-Path $dir 'nilesoft-paso.ps1'
+  $codigo = @"
+`$ErrorActionPreference = 'Continue'
+`$p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList '/i', '"$msi"', '/qb', '/norestart', '/l*v', '"$logMsi"'
+Set-Content -Path '$dir\nilesoft-codigo.txt' -Value `$p.ExitCode
+`$base = @(`"`$env:ProgramFiles\Nilesoft Shell`", `"`${env:ProgramFiles(x86)}\Nilesoft Shell`") | Where-Object { Test-Path (Join-Path `$_ 'shell.exe') } | Select-Object -First 1
+if(`$base){
+  New-Item -ItemType Directory -Force -Path (Join-Path `$base 'imports') | Out-Null
+  `$dest = Join-Path `$base 'imports\theme.nss'
+  if(Test-Path `$dest){ Copy-Item `$dest '$dir\theme-original.nss' -Force }
+  Copy-Item -LiteralPath '$tema' -Destination `$dest -Force
+  & (Join-Path `$base 'shell.exe') -register -treat -silent | Out-Null
+  Set-Content -Path '$dir\nilesoft-base.txt' -Value `$base
+}
+"@
+  Set-Content -Path $paso -Value $codigo -Encoding UTF8
+  Remove-Item "$dir\nilesoft-codigo.txt", "$dir\nilesoft-base.txt" -ErrorAction SilentlyContinue
+  Write-Host 'Windows te va a pedir permiso de administrador: dale Si.'
+  try { Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$paso`"" }
+  catch { Write-Host 'No se dio el permiso de administrador; no se instalo nada.' -ForegroundColor Red; return }
+  $codigoMsi = (Get-Content "$dir\nilesoft-codigo.txt" -ErrorAction SilentlyContinue | Select-Object -First 1)
+  $base = (Get-Content "$dir\nilesoft-base.txt" -ErrorAction SilentlyContinue | Select-Object -First 1)
+  if($base){
+    Write-Host "Listo: Nilesoft Shell con el tema MAZI en $base." -ForegroundColor Green
+    Write-Host 'Haz clic derecho en el escritorio para verlo (si no cambia, cierra sesion y vuelve a entrar).'
+    return
+  }
+  Write-Host "El instalador de Nilesoft termino con el codigo $codigoMsi." -ForegroundColor Red
+  if(Test-Path $logMsi){
+    Write-Host 'Lo que dijo el instalador (lineas de error):' -ForegroundColor Yellow
+    Get-Content $logMsi -Encoding Unicode -ErrorAction SilentlyContinue | Select-String -Pattern 'Value 3|error|Error 1' | Select-Object -Last 8 | ForEach-Object { Write-Host "  $($_.Line)" }
+    Write-Host "El registro completo esta en: $logMsi  (mandaselo a Luna)"
+  }
 }
 function Parte5(){
   if(-not (Preguntar '5. Barra de tareas transparente: instalar TranslucentTB (gratis) con winget. Se configura desde su icono junto al reloj.')){ return }

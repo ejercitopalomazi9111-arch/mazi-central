@@ -40,7 +40,8 @@ pub fn decidir(r: &mut Reloj, visible: bool, abierta: bool, fija: bool, completa
     if fija { return if visible { Que::Nada } else { Que::Mostrar }; }
     if !visible {
         r.fuera = 0;
-        let frente = cy <= arriba + 2 && cx >= x - 220 && cx <= x + w + 220;   /* zona ancha: casi todo el centro de arriba */
+        let (cx0, mitad) = (x + w / 2, (w / 2 + 220).max(320)); /* zona ancha: el centro de arriba, aunque la píldora sea chiquita */
+        let frente = cy <= arriba + 2 && cx >= cx0 - mitad && cx <= cx0 + mitad;
         r.en_borde = if frente { r.en_borde + 1 } else { 0 };
         if r.en_borde >= 2 { r.en_borde = 0; return Que::Mostrar; }      /* 2 vueltas de 120 ms */
         return Que::Nada;

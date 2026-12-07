@@ -1,6 +1,6 @@
 [package]
 name = "mazi-hub"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 description = "MAZI HUB: la barra de Grupo Mazi y el ayudante del Puente VR"
 
@@ -37,6 +37,7 @@ windows-sys = { version = "0.59", features = [
   "Win32_System_LibraryLoader",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_Security",
 ] }
 
 windows = { version = "0.62", features = [

@@ -48,9 +48,14 @@ pub fn oraciones(t: &str) -> Vec<String> {
 fn archivo(voz: &str, texto: &str) -> Option<PathBuf> { DIR.lock().unwrap().as_ref().map(|d| d.join(voz).join(format!("{}.wav", huella(voz, texto)))) }
 fn leer(p: &PathBuf) -> Option<Clip> { std::fs::read(p).ok().filter(|b| b.len() > 100).map(|b| Clip { mime: "audio/wav".into(), audio: base64::engine::general_purpose::STANDARD.encode(b), de: "guardada".into() }) }
 
-/// Una frase con la voz elegida: guardada → nube (y se guarda) → voz de Windows.
-pub fn decir(llave: &str, texto: &str, voz: &str) -> Result<Clip, String> {
+/// La voz propia de Matzi (el motor de sílabas, sin internet), si ya tiene el banco de esa voz.
+pub fn local(texto: &str, voz: &str) -> Option<Clip> {
+    crate::motor_voz::wav(voz, texto).map(|b| Clip { mime: "audio/wav".into(), audio: base64::engine::general_purpose::STANDARD.encode(b), de: "local".into() })
+}
+/// Una frase con la voz elegida: guardada → (local primero, si lo pidió) → nube (y se guarda) → motor local → voz de Windows.
+pub fn decir(llave: &str, texto: &str, voz: &str, local_primero: bool) -> Result<Clip, String> {
     if let Some(p) = archivo(voz, texto) { if let Some(c) = leer(&p) { return Ok(c); } }
+    if local_primero { if let Some(c) = local(texto, voz) { return Ok(c); } }
     match crate::matzi::voz_nube(llave, texto, voz) {
         Ok((mime, b64)) if !b64.is_empty() => {
             if mime == "audio/wav" { if let (Some(p), Ok(b)) = (archivo(voz, texto), base64::engine::general_purpose::STANDARD.decode(&b64)) {
@@ -59,19 +64,19 @@ pub fn decir(llave: &str, texto: &str, voz: &str) -> Result<Clip, String> {
             } }
             Ok(Clip { mime, audio: b64, de: "nube".into() })
         }
-        _ => windows_habla(texto),
+        _ => local(texto, voz).map(Ok).unwrap_or_else(|| windows_habla(texto)),
     }
 }
 /// Sólo lo guardado (o la voz de Windows): para las frases rápidas, que no esperan a la red.
 pub fn frase(texto: &str, voz: &str) -> Result<Clip, String> {
     if let Some(p) = archivo(voz, texto) { if let Some(c) = leer(&p) { return Ok(c); } }
-    windows_habla(texto)
+    local(texto, voz).map(Ok).unwrap_or_else(|| windows_habla(texto))
 }
 /// En segundo plano: deja guardadas las frases de siempre con esa voz.
 pub fn preparar(llave: String, voz: String) {
     std::thread::spawn(move || for (_, t) in FRASES {
         if archivo(&voz, t).map_or(false, |p| p.exists()) { continue; }
-        let _ = decir(&llave, t, &voz);
+        let _ = decir(&llave, t, &voz, false);
         std::thread::sleep(std::time::Duration::from_millis(700));
     });
 }
@@ -116,7 +121,7 @@ mod pruebas {
         let p = archivo("Charon", "Dime.").unwrap();
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, vec![1u8; 500]).unwrap();
-        let c = decir("sin-llave", "Dime.", "Charon").unwrap();
+        let c = decir("sin-llave", "Dime.", "Charon", false).unwrap();
         assert_eq!(c.de, "guardada", "lo guardado ni toca la red");
         let _ = std::fs::remove_dir_all(d);
     }
