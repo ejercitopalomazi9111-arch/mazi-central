@@ -1,0 +1,38 @@
+KIT GRUPO MAZI
+==============
+Todo el tema de la empresa en un solo lugar, y PRENDIDO cada vez que entras a Windows.
+
+INSTALAR (una sola vez)
+  Doble clic en "INSTALAR TODO.bat".
+  - Te ensena la lista de apps que arrancan solas (Spotify, WhatsApp, Discord, OneDrive...) y pregunta si las apaga.
+    Siguen instaladas: las abres cuando quieras, solo ya no se prenden solas.
+  - Windows pide permiso de administrador UNA vez (pantalla de bloqueo, apps de todo el equipo, Nilesoft si falta).
+  - Al final reinicia el Explorador (la barra parpadea) y pone el fondo animado.
+
+QUE QUEDA PRENDIDO AL ENCENDER
+  - Cursores animados (17, "Grupo Mazi Animado").
+  - Sonidos de cristal (inicio de sesion, notificacion, error, USB, papelera, clic...).
+  - Fondo y pantalla de bloqueo de Grupo Mazi.
+  - Windows oscuro con transparencias, sin cuadro de busqueda ni Cortana.
+  - Fondo animado (Lively Wallpaper) con WIDGETS: reloj, fecha, lo que suena, CPU y RAM.
+  - Barra de tareas transparente (TranslucentTB).
+  - MAZI HUB con Matzi (Alt+Espacio la barra, Ctrl+Alt+Espacio hablarle a Matzi, o di "Matzi").
+  - Clic derecho bonito (Nilesoft Shell, con su tema original).
+  Y NADA MAS: si Spotify, WhatsApp u otra app se vuelve a poner a arrancar sola, el kit la apaga otra vez.
+
+QUIERO QUE UNA APP SI ARRANQUE SOLA
+  Escribe su nombre (o parte) en  %LOCALAPPDATA%\GrupoMazi\permitidas.txt  (un nombre por renglon).
+
+QUITAR TODO
+  Doble clic en "Deshacer.bat": regresa cursores, sonidos, fondo, colores, pantalla de bloqueo y las apps que
+  arrancaban solas. Los programas (MAZI HUB, Lively, TranslucentTB, Nilesoft) se quitan en Configuracion > Aplicaciones.
+
+CARPETAS
+  Cursores\Animados   17 cursores animados (.ani).   Cursores\Estaticos  los mismos sin animacion (PC lenta).
+  Sonidos\            11 sonidos de cristal.
+  Animaciones\        vista previa en GIF de cada cursor.
+  Fondos\             fondo y bloqueo en 1366x768 y 4K.   Fondos\Animado\  el fondo vivo con widgets (index.html).
+  Iconos\             iconos de carpetas y subcarpetas (clic derecho en la carpeta > Propiedades > Personalizar).
+  Herramientas\       los scripts del kit. Lo que pasa al encender queda en %LOCALAPPDATA%\GrupoMazi\arranque.log
+
+Colores: morado oscuro #170A26, vino #7E1735, morado claro #AC27FF, acento #C77DFF.

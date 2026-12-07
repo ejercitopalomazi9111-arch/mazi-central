@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grupo Mazi - Fondo vivo</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0614; }
+  #bg { position: fixed; inset: 0; background: url("fondo-sin-temmie.png") center / cover no-repeat; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  /* Widgets (Carlos, 7 dic: «widgets que se activen al encender»): arriba a la izquierda, lejos del logo y de Temmie.
+     Se crean una vez y sólo cambia su texto (cero parpadeo). Lo que suena, CPU y RAM los manda Lively
+     (LivelyInfo.json: --system-nowplaying --system-information); en un navegador sólo sale el reloj. */
+  #w { position: fixed; left: 4.2vw; top: 6vh; color: #f3ecff; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+       text-shadow: 0 2px 18px rgba(23,10,38,.75); user-select: none; pointer-events: none; }
+  #wh { font-size: clamp(54px, 7.4vw, 120px); font-weight: 200; letter-spacing: -.02em; line-height: .95; font-variant-numeric: tabular-nums; }
+  #wf { margin-top: .5em; font-size: clamp(14px, 1.35vw, 22px); font-weight: 400; color: #d9c6f5; }
+  .wcaja { display: none; align-items: center; gap: 12px; margin-top: 22px; padding: 10px 14px 10px 10px; border-radius: 14px;
+           background: rgba(23,10,38,.52); box-shadow: 0 0 0 1px rgba(172,39,255,.22) inset; max-width: 360px; }
+  .wcaja.si { display: flex; }
+  #wmi { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex: none; background: #2a1440; }
+  #wmt { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  #wma { display: block; font-size: 13px; color: #c7a9ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  #ws { gap: 18px; padding: 10px 16px; font-size: 13px; color: #d9c6f5; }
+  #ws b { display: block; font-size: 20px; font-weight: 300; color: #fff; font-variant-numeric: tabular-nums; }
+  #ws i { display: block; width: 92px; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+  #ws i u { display: block; height: 100%; background: linear-gradient(90deg, #7E1735, #AC27FF); transform-origin: left; transition: transform .8s ease; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="c"></canvas>
+<div id="w">
+  <div id="wh">--:--</div>
+  <div id="wf"></div>
+  <div class="wcaja" id="wm"><img id="wmi" alt=""><div style="min-width:0"><b id="wmt"></b><span id="wma"></span></div></div>
+  <div class="wcaja" id="ws"><div>CPU<b id="wc">--</b><i><u id="wcb"></u></i></div><div>RAM<b id="wr">--</b><i><u id="wrb"></u></i></div></div>
+</div>
+<script>
+/* los widgets: el reloj cada segundo; lo demás cuando Lively lo manda. Sólo se toca el DOM si el valor CAMBIÓ. */
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const poner = (id, t) => { const e = $(id); if(e.textContent !== t) e.textContent = t; };
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function reloj(){
+    const d = new Date();
+    poner('wh', String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+    const dia = DIAS[d.getDay()]; poner('wf', `${dia[0].toUpperCase() + dia.slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`);
+  }
+  reloj(); setInterval(reloj, 1000);
+  let portada = '';
+  window.livelyCurrentTrack = function(data){
+    let o = null; try { o = JSON.parse(data); } catch {}
+    $('wm').classList.toggle('si', !!(o && o.Title));
+    if(!o || !o.Title) return;
+    poner('wmt', o.Title); poner('wma', o.Artist || o.AlbumArtist || '');
+    const t = o.Thumbnail ? 'data:image/png;base64,' + o.Thumbnail : '';
+    if(t !== portada){ portada = t; if(t) $('wmi').src = t; else $('wmi').removeAttribute('src'); }
+  };
+  window.livelySystemInformation = function(data){
+    let o = null; try { o = JSON.parse(data); } catch {}
+    if(!o) return;
+    $('ws').classList.add('si');
+    const cpu = Math.max(0, Math.min(100, Math.round(o.CurrentCpu || 0)));
+    const ram = o.TotalRam ? Math.max(0, Math.min(100, Math.round((o.TotalRam - o.CurrentRamAvail) / o.TotalRam * 100))) : 0;
+    poner('wc', cpu + '%'); poner('wr', ram + '%');
+    $('wcb').style.transform = `scaleX(${cpu / 100})`; $('wrb').style.transform = `scaleX(${ram / 100})`;
+  };
+})();
+</script>
+<script>
+// Fondo vivo Grupo Mazi: estrellas que titilan, cristales que levitan y el logo que respira.
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const LOGO = { x: 0.525, y: 0.46, r: 0.30 };   // centro del logo (proporcion de la pantalla)
+const STAR = { x: 0.522, y: 0.175 };          // estrella sobre la paloma
+function size() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', size); size();
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const stars = Array.from({ length: 110 }, () => ({
+  x: Math.random(), y: Math.random(), r: rnd(0.5, 1.7), p: rnd(0, 6.28), s: rnd(0.6, 1.8),
+  c: Math.random() < 0.35 ? '199,125,255' : '255,255,255'
+}));
+const crystals = Array.from({ length: 16 }, () => newCrystal(true));
+function newCrystal(anyY) {
+  return { x: rnd(0.05, 0.95), y: anyY ? rnd(0, 1) : rnd(1.02, 1.15), sz: rnd(4, 11), v: rnd(0.006, 0.016),
+           sw: rnd(0.004, 0.012), ph: rnd(0, 6.28), rot: rnd(-0.4, 0.4), vr: rnd(-0.25, 0.25) };
+}
+
+// Sprites pre-dibujados una sola vez (el brillo con desenfoque es lo que mas gasta en esta laptop).
+const CS = 11, CPAD = 14;                    // cristal de referencia y margen para su brillo
+const crystalSprite = document.createElement('canvas');
+(function () {
+  const k = 2, s = CS * k, p = CPAD * k;
+  crystalSprite.width = crystalSprite.height = (s + p) * 2;
+  const c = crystalSprite.getContext('2d'); c.translate(s + p, s + p);
+  c.shadowColor = 'rgba(172,39,255,0.9)'; c.shadowBlur = 10 * k;
+  c.beginPath(); c.moveTo(0, -s); c.lineTo(s * 0.6, 0); c.lineTo(0, s); c.lineTo(-s * 0.6, 0); c.closePath();
+  const g = c.createLinearGradient(-s, -s, s, s);
+  g.addColorStop(0, 'rgba(236,210,255,0.95)'); g.addColorStop(0.5, 'rgba(172,39,255,0.85)'); g.addColorStop(1, 'rgba(126,23,53,0.8)');
+  c.fillStyle = g; c.fill();
+  c.shadowBlur = 0; c.lineWidth = k; c.strokeStyle = 'rgba(255,255,255,0.55)'; c.stroke();
+})();
+function crystal(cx, cy, s, a, alpha) {
+  const d = (s + CPAD * s / CS) * 2;          // el sprite escala con el tamano del cristal
+  x.save(); x.translate(cx, cy); x.rotate(a); x.globalAlpha = alpha;
+  x.drawImage(crystalSprite, -d / 2, -d / 2, d, d);
+  x.restore();
+}
+function flare(cx, cy, r, alpha) {
+  x.save(); x.globalAlpha = alpha; x.translate(cx, cy);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+  g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.25, 'rgba(199,125,255,0.45)'); g.addColorStop(1, 'rgba(172,39,255,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * 2.2, 0, 6.29); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.95)';
+  for (const [w, h] of [[r * 0.12, r], [r, r * 0.12]]) { x.beginPath(); x.ellipse(0, 0, w, h, 0, 0, 6.29); x.fill(); }
+  x.restore();
+}
+
+// ---- Temmie: respira, se mece y ladea la cabeza ----
+const IW = 1366, IH = 768;                 // tamano de la imagen original del fondo
+const TM = { x: 980, y: 30 };              // donde va el recorte dentro de la imagen
+const FEET = { x: 1115, y: 722 };          // punto de apoyo (pies)
+const NECK = { x: 1132, y: 246 };          // punto de giro de la cabeza
+const load = s => { const i = new Image(); i.src = s; return i; };
+const tBody = load('temmie-cuerpo.png'), tHead = load('temmie-cabeza.png'), tFull = load('temmie.png');
+
+// aura de Temmie: se calcula una sola vez cuando carga la imagen
+let auraSprite = null;
+const AURA_PAD = 40;
+function buildAura() {
+  const c = document.createElement('canvas');
+  c.width = tFull.width + AURA_PAD * 2; c.height = tFull.height + AURA_PAD * 2;
+  const g = c.getContext('2d');
+  g.shadowColor = 'rgba(172,39,255,1)'; g.shadowBlur = 22; g.shadowOffsetX = 10000;
+  g.drawImage(tFull, AURA_PAD - 10000, AURA_PAD);
+  auraSprite = c;
+}
+
+function drawTemmie(t, breathe) {
+  if (!tBody.complete || !tHead.complete || !tFull.complete) return;
+  if (!auraSprite) buildAura();
+  const s = Math.max(W / IW, H / IH), ox = (W - IW * s) / 2, oy = (H - IH * s) / 2;
+  const br = Math.sin(t * 2 * Math.PI / 4.2);                       // respiracion
+  const sway = Math.sin(t * 2 * Math.PI / 7.5) * 0.007               // peso de un lado a otro
+             + Math.sin(t * 2 * Math.PI / 3.1) * 0.0015;
+  const tilt = Math.sin(t * 2 * Math.PI / 5.6 + 1) * 0.026           // ladea la cabeza
+             + Math.max(0, Math.sin(t * 2 * Math.PI / 11)) ** 8 * 0.05; // de vez en cuando, un ladeo con estilo
+  const sy = 1 + 0.009 * (br * 0.5 + 0.5), sx = 1 - 0.003 * (br * 0.5 + 0.5);
+
+  x.save();
+  x.translate(ox, oy); x.scale(s, s);
+
+  // aura morada que late con el logo (la sombra se desplaza fuera de pantalla: solo queda el brillo)
+  x.save();
+  x.globalAlpha = 0.35 + 0.35 * breathe;
+  x.drawImage(auraSprite, TM.x - AURA_PAD, TM.y - AURA_PAD);
+  x.restore();
+
+  x.translate(FEET.x, FEET.y); x.rotate(sway); x.scale(sx, sy); x.translate(-FEET.x, -FEET.y);
+  x.drawImage(tBody, TM.x, TM.y);
+  x.translate(NECK.x, NECK.y); x.rotate(tilt); x.translate(-NECK.x, -NECK.y);
+  x.drawImage(tHead, TM.x, TM.y);
+  x.restore();
+}
+
+let glowSprite = null;
+function buildGlow() {
+  glowSprite = document.createElement('canvas'); glowSprite.width = W; glowSprite.height = H;
+  const c = glowSprite.getContext('2d');
+  const lx = LOGO.x * W, ly = LOGO.y * H, lr = LOGO.r * Math.min(W, H) * 1.6;
+  const g = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
+  g.addColorStop(0, 'rgba(172,39,255,0.20)'); g.addColorStop(0.55, 'rgba(126,23,53,0.09)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+
+let last = 0, t0 = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 1000 / 24) return;          // 24 cuadros por segundo: ligero para la laptop
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  const t = (now - t0) / 1000;
+  x.clearRect(0, 0, W, H);
+
+  // el logo respira: halo morado detras de la paloma (pre-dibujado, solo cambia su intensidad)
+  const breathe = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 6);
+  if (!glowSprite || glowSprite.width !== W || glowSprite.height !== H) buildGlow();
+  x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.5 + 0.5 * breathe;
+  x.drawImage(glowSprite, 0, 0, W, H); x.restore();
+
+  // estrellas que titilan
+  for (const s of stars) {
+    const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+    x.fillStyle = `rgba(${s.c},${a * 0.85})`;
+    x.beginPath(); x.arc(s.x * W, s.y * H, s.r, 0, 6.29); x.fill();
+  }
+
+  // cristales que levitan y suben
+  x.save(); x.globalCompositeOperation = 'screen';
+  for (let i = 0; i < crystals.length; i++) {
+    const c = crystals[i];
+    c.y -= c.v * dt; c.rot += c.vr * dt;
+    if (c.y < -0.08) { crystals[i] = newCrystal(false); continue; }
+    const bob = Math.sin(t * 1.3 + c.ph) * c.sw;
+    const fade = Math.min(1, (1.05 - c.y) * 4, (c.y + 0.08) * 6);
+    crystal((c.x + bob) * W, c.y * H, c.sz, c.rot, 0.55 * Math.max(0, fade));
+  }
+  x.restore();
+
+  drawTemmie(t, breathe);
+
+  // destello de la estrella sobre la paloma
+  const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 4), 3);
+  x.save(); x.globalCompositeOperation = 'screen';
+  flare(STAR.x * W, STAR.y * H, Math.min(W, H) * (0.03 + 0.025 * pulse), 0.25 + 0.6 * pulse);
+  x.restore();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

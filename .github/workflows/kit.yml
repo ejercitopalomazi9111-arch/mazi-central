@@ -1,0 +1,79 @@
+# Kit Grupo Mazi (mazi-os/kit): aquí no hay Windows, así que una Windows de GitHub revisa que cada .ps1 se lea sin
+# errores en PowerShell 5.1 (el de la laptop de Carlos) y prueba de verdad el respaldo, el apagado de apps y el deshacer
+# contra un registro real (con claves de prueba, no con las del sistema).
+name: Kit Grupo Mazi
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mazi-os/kit/**', '.github/workflows/kit.yml']
+  workflow_dispatch:
+
+jobs:
+  revisar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxis (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $mal = 0
+          Get-ChildItem mazi-os/kit -Recurse -Filter *.ps1 | ForEach-Object {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            if($e.Count){ $mal++; $e | ForEach-Object { Write-Host "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)" } } else { Write-Host "ok $($_.Name)" }
+            if([IO.File]::ReadAllText($_.FullName) -match '[^\x00-\x7F]'){ $mal++; Write-Host "$($_.Name) trae letras fuera de ASCII (PowerShell 5.1 las rompe)" }
+          }
+          if($mal){ throw "$mal problemas" }
+      - name: Respaldo, apagar apps y deshacer (registro real, claves de prueba)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./mazi-os/kit/Herramientas/comun.ps1
+          $ok = 0; $malas = 0
+          function T($c, $m){ if($c){ $script:ok++ } else { $script:malas++; Write-Host "X $m" } }
+          # 1. Poner-Valor guarda el valor de ANTES una sola vez y deja el nuevo
+          $k = 'HKCU:\Software\MaziPrueba'; New-Item -Path $k -Force | Out-Null
+          Set-ItemProperty -LiteralPath $k -Name Viejo -Value 'antes' -Type String
+          Poner-Valor $k 'Viejo' 'despues' String
+          Poner-Valor $k 'Viejo' 'otra vez' String
+          Poner-Valor $k 'Nuevo' 7 DWord
+          Poner-Valor $k '(default)' 'Grupo Mazi' String
+          $R2 = Get-Content $Respaldo -Raw | ConvertFrom-Json
+          T ($R2."$k|Viejo".v -eq 'antes') 'el respaldo guarda el valor de antes, no el intermedio'
+          T ($null -eq $R2."$k|Nuevo".v) 'lo que no existia se respalda como nada'
+          T ((Get-ItemProperty $k).Viejo -eq 'otra vez' -and (Get-ItemProperty $k).Nuevo -eq 7) 'deja el valor nuevo'
+          T ((Get-Item $k).GetValue('') -eq 'Grupo Mazi') 'el valor (default) tambien'
+          # 2. una app que arranca sola se apaga, y Esta-Prendida lo ve
+          if(-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')){ New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Force | Out-Null }   # la Windows de GitHub no la trae
+          Set-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'SpotifyPrueba' -Value 'C:\x\Spotify.exe' -Type String
+          Set-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'MAZI HUB' -Value 'C:\x\mazi-hub.exe' -Type String
+          $p = Patron-Permitidas
+          $l = @(Lista-Arranque $false)
+          $sp = $l | Where-Object { $_.nombre -eq 'SpotifyPrueba' }
+          $hub = $l | Where-Object { $_.nombre -eq 'MAZI HUB' }
+          T ($sp -and (Esta-Prendida $sp) -and -not (Es-Permitida $sp $p)) 'Spotify sale prendida y no permitida'
+          T ($hub -and (Es-Permitida $hub $p)) 'MAZI HUB es permitida'
+          T (-not (Es-Permitida ([pscustomobject]@{ nombre = 'WhatsApp'; que = 'C:\x\WhatsApp.exe' }) $p)) 'WhatsApp no es permitida (ni por el \bHP\b)'
+          T (Es-Permitida ([pscustomobject]@{ nombre = 'SecurityHealth'; que = 'C:\Windows\system32\SecurityHealthSystray.exe' }) $p) 'el antivirus si'
+          Apagar-App $sp
+          T (-not (Esta-Prendida $sp)) 'apagada'
+          Apuntar-Apagadas @($sp)
+          Apuntar-Apagadas @($sp)
+          T (@(Leer-Apagadas).Count -eq 1) 'apuntada una sola vez'
+          Set-Content -Path $Extra -Value 'SpotifyPrueba'
+          T (Es-Permitida $sp (Patron-Permitidas)) 'permitidas.txt deja prender una app'
+          Remove-Item $Extra
+          Prender-App $sp
+          T (Esta-Prendida $sp) 'deshacer la vuelve a prender'
+          # 3. el arranque corre completo sin tronar (sin hub ni Lively instalados)
+          $kitDir = Join-Path $MaziDir 'Kit'; New-Item -ItemType Directory -Force -Path $kitDir | Out-Null
+          & powershell -NoProfile -ExecutionPolicy Bypass -File ./mazi-os/kit/Herramientas/arranque.ps1
+          $log = Get-Content (Join-Path $MaziDir 'arranque.log') -Raw
+          Write-Host $log
+          T ($log -match 'listo') 'el arranque llega al final'
+          T ($log -match 'apagada: SpotifyPrueba') 'el arranque vuelve a apagar lo que se prendio'
+          Remove-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'SpotifyPrueba', 'MAZI HUB'
+          Remove-Item $k -Recurse
+          Write-Host "$ok pasan, $malas fallan"
+          if($malas){ throw 'fallan' }
