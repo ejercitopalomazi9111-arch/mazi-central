@@ -159,7 +159,7 @@ try {
   `$img = Join-Path `$dest ('bloqueo' + [IO.Path]::GetExtension('$bloqueo'))
   Copy-Item -LiteralPath '$bloqueo' -Destination `$img -Force
   `$k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP'
-  New-Item -Path `$k -Force | Out-Null
+  if(-not (Test-Path `$k)){ New-Item -Path `$k -Force | Out-Null }   # -Force sobre una clave que ya existe le borra sus valores
   Set-ItemProperty -LiteralPath `$k -Name LockScreenImagePath -Value `$img -Type String
   Set-ItemProperty -LiteralPath `$k -Name LockScreenImageUrl -Value `$img -Type String
   Set-ItemProperty -LiteralPath `$k -Name LockScreenImageStatus -Value 1 -Type DWord

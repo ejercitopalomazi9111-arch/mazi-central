@@ -45,6 +45,7 @@ jobs:
           T ((Get-ItemProperty $k).Viejo -eq 'otra vez' -and (Get-ItemProperty $k).Nuevo -eq 7) 'deja el valor nuevo'
           T ((Get-Item $k).GetValue('') -eq 'Grupo Mazi') 'el valor (default) tambien'
           # 2. una app que arranca sola se apaga, y Esta-Prendida lo ve
+          if(-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')){ New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Force | Out-Null }   # la Windows de GitHub no la trae
           Set-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'SpotifyPrueba' -Value 'C:\x\Spotify.exe' -Type String
           Set-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'MAZI HUB' -Value 'C:\x\mazi-hub.exe' -Type String
           $p = Patron-Permitidas
