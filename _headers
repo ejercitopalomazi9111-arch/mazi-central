@@ -30,6 +30,14 @@
 # servidor de pruebas no manda cabeceras. Lo cazó la prueba contra la
 # dirección publicada. Y pasó OTRA VEZ con la cámara al llegar la cabina: se
 # abrió el micrófono y la cámara se quedó en ().
+# APUNTADOR (7 dic): el teleprompter oye tu voz para bajar el texto solo.
+/teleprompter/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
+/teleprompter
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
+
 /podcast/*
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
