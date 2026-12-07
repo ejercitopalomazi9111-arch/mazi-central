@@ -172,9 +172,12 @@ medir(); setInterval(() => { if(aLaVista && !document.hidden) medir(); }, 2000);
 
 /* ── Matzi: revisar la pantalla y el equipo (la IA de La Sala; la llave se pega una vez y vive en esta computadora) ── */
 let ocupado = false;
-const llave = () => leer('llave', '');
+/* la llave sola o la liga completa de La Sala («…/sala/?sala=GRUPAZ&llave=XXXX»): de la liga se saca la llave
+   (Carlos pegó la liga entera y La Sala contestaba «Llave que no reconozco», 7 dic) */
+const limpiarLlave = (t) => { t = String(t || '').trim(); const m = t.match(/[?&#]llave=([^&#\s]+)/i); return m ? decodeURIComponent(m[1]) : t.replace(/\s+/g, ''); };
+const llave = () => limpiarLlave(leer('llave', ''));
 function pedirLlave(){ $('#llaveCaja').classList.add('si'); reajustar(); setTimeout(() => $('#llave').focus(), 30); }
-$('#llaveOk').onclick = () => { const k = $('#llave').value.trim(); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); };
+$('#llaveOk').onclick = () => { const k = limpiarLlave($('#llave').value); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); };
 $('#llave').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#llaveOk').click(); });
 function responder(t, pensando = false){ const r = $('#resp'); r.classList.toggle('pensando', pensando); r.textContent = String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''); reajustar(); }
 async function revisar(que){

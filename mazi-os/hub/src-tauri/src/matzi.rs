@@ -82,7 +82,15 @@ pub fn hablar(llave: &str, audio_wav: &str, pantalla: Option<String>, voz: &str,
 }
 
 /// Una llamada a La Sala con la conexión segura de Windows y un reintento.
+/// La llave sola, aunque hayan pegado la liga completa de La Sala («…?sala=GRUPAZ&llave=XXXX»).
+pub fn limpiar_llave(t: &str) -> String {
+    let t = t.trim();
+    if let Some(i) = t.to_lowercase().find("llave=") { return t[i + 6..].split(|c| c == '&' || c == '#' || char::is_whitespace(c)).next().unwrap_or("").to_string(); }
+    t.split_whitespace().collect()
+}
+
 fn pedir(llave: &str, ruta: &str, cuerpo: serde_json::Value) -> Result<serde_json::Value, String> {
+    let llave = &limpiar_llave(llave);
     if llave.trim().is_empty() { return Err("Falta la llave de La Sala (Matzi → Llave).".into()); }
     let url = format!("{BASE}{ruta}");
     /* la conexión segura de WINDOWS (la misma que usa Brave), no la de Rust: en la laptop de Carlos la otra la cortaba
@@ -97,7 +105,11 @@ fn pedir(llave: &str, ruta: &str, cuerpo: serde_json::Value) -> Result<serde_jso
     }
     match r {
         Ok(resp) => resp.into_json().map_err(|e| e.to_string()),
-        Err(ureq::Error::Status(401, _)) | Err(ureq::Error::Status(403, _)) => return Err("La llave de La Sala no es correcta.".into()),
+        Err(ureq::Error::Status(c @ (401 | 403), resp)) => {
+            let t = resp.into_string().unwrap_or_default();
+            let dice = serde_json::from_str::<serde_json::Value>(&t).ok().and_then(|v| v.get("error").and_then(|e| e.as_str()).map(String::from)).unwrap_or_default();
+            return Err(format!("La llave de La Sala no es correcta ({c}{}). Pega sólo la llave o la liga completa de La Sala.", if dice.is_empty() { String::new() } else { format!(": {dice}") }));
+        }
         Err(ureq::Error::Status(c, resp)) => {
             let t = resp.into_string().unwrap_or_default();
             return Err(format!("La IA no contestó ({c}). {}", t.chars().take(160).collect::<String>()));
@@ -109,6 +121,12 @@ fn pedir(llave: &str, ruta: &str, cuerpo: serde_json::Value) -> Result<serde_jso
 #[cfg(test)]
 mod pruebas {
     use super::*;
+    #[test]
+    fn llave_de_la_liga() {
+        assert_eq!(limpiar_llave("https://mazi-central.palomazi9111.workers.dev/sala/?sala=GRUPAZ&llave=abc123xyz"), "abc123xyz");
+        assert_eq!(limpiar_llave("  abc123xyz \n"), "abc123xyz");
+        assert_eq!(limpiar_llave("…?llave=abc&otra=1"), "abc");
+    }
     #[test]
     fn entiende_la_respuesta() {
         assert_eq!(entender("```json\n{\"oi\": \"¿qué hora es?\", \"respuesta\": \"Son las cinco.\"}\n```"), ("¿qué hora es?".into(), "Son las cinco.".into()));
