@@ -1,37 +1,68 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apuntador</title>
 <link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-180.png"><meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-/* APUNTADOR (Carlos, 7 dic): teleprompter que baja solo con tu voz. La compu escucha (Web Speech, es-MX) y busca
-   las últimas palabras que dijiste un poco más adelante de donde vas; el teléfono graba. Edge o Chrome (Brave no oye).
-   Su regla de micrófono va en _headers. El texto se guarda en el navegador («Texto» para pegar otro). */
-:root{--t:52px}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#0d0d0f;color:#e8e8e8;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+/* APUNTADOR (Carlos, 7 dic): teleprompter que baja solo con tu voz y, en el teléfono, te graba mientras lees.
+   · En la compu sigue tus PALABRAS (Web Speech, es-MX; Edge o Chrome, Brave no oye).
+   · En el teléfono (o con «Al hablar») el texto avanza mientras hablas y se detiene cuando te callas: el iPhone no deja
+     reconocer voz y grabar con el mismo micrófono a la vez, así que ahí se mide el volumen del mismo micrófono que graba.
+   · «Grabar» usa la cámara de frente; el texto va arriba, junto al lente, para que no se note que lees.
+   Su regla de micrófono y cámara va en _headers. El texto se guarda en el navegador. */
+:root{--t:52px;--leer:32%}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d0d0f;color:#e8e8e8;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+body.camara #cam{display:block}
 #marco{position:absolute;inset:0;overflow:hidden}
+body.camara #marco{bottom:auto;height:46%;background:linear-gradient(#000000e0 70%,#00000000)}
 #texto{position:absolute;left:8%;right:8%;top:0;font-size:var(--t);line-height:1.45;font-weight:600;transition:transform .45s ease-out;will-change:transform}
-body.espejo #texto{transform-origin:center;scale:-1 1}
+body.espejo #texto{scale:-1 1}
 #texto p{margin-bottom:.9em}
 #texto .eti{display:block;font-size:.42em;font-weight:500;color:#f0a35a;margin:.6em 0 .3em;letter-spacing:.5px}
-.w{color:#e8e8e8;transition:color .2s}.w.ya{color:#6b6b72}.w.ahora{color:#ffd60a}
-#linea{position:absolute;left:0;right:0;top:32%;height:0;border-top:2px dashed rgba(255,214,10,.35);pointer-events:none}
-#barra{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:rgba(30,30,34,.92);z-index:5;transition:opacity .3s}
-body.grabando #barra{opacity:.15}body.grabando #barra:hover{opacity:1}
-button{font:600 16px "Segoe UI",system-ui;color:#fff;background:#2b2b31;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
-button:hover{background:#3a3a42}#go{background:#d71920}#go.on{background:#2f8a4a}
-#estado{position:fixed;top:12px;right:16px;font-size:14px;color:#9a9aa2;z-index:5}
-#editor{position:fixed;inset:5%;display:none;flex-direction:column;gap:10px;z-index:9;background:#18181c;border-radius:16px;padding:16px}
-#editor.si{display:flex}#editor textarea{flex:1;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:12px;font:16px/1.5 "Segoe UI",system-ui}
-#editor small{color:#9a9aa2}
+.w{transition:color .2s}.w.ya{color:#6b6b72}.w.ahora{color:#ffd60a}
+#linea{position:absolute;left:0;right:0;top:var(--leer);border-top:2px dashed rgba(255,214,10,.35);pointer-events:none}
+#barra{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:7px;border-radius:16px;background:rgba(30,30,34,.92);z-index:5;transition:opacity .3s;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
+body.leyendo:not(.tactil) #barra{opacity:.15}body.leyendo #barra:hover{opacity:1}
+button{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#2b2b31;border:0;border-radius:11px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+#go{background:#d71920}#go.on{background:#2f8a4a}
+#rec{background:#3a1012;color:#ff6b6b;display:flex;align-items:center;gap:7px}#rec i{width:14px;height:14px;border-radius:50%;background:#ff3b30;display:block}
+#rec.on{background:#ff3b30;color:#fff}#rec.on i{border-radius:3px;background:#fff}
+#estado{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;font-size:14px;color:#c9c9d0;z-index:6;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:9px}
+#estado:empty{display:none}
+#nivel{position:fixed;left:0;top:0;height:3px;background:#2f8a4a;width:0;z-index:6;transition:width .1s}
+.hoja{position:fixed;inset:5%;display:none;flex-direction:column;gap:10px;z-index:9;background:#18181c;border-radius:16px;padding:16px}
+.hoja.si{display:flex}.hoja textarea{flex:1;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:12px;font:16px/1.5 system-ui,-apple-system,sans-serif}
+.hoja small{color:#9a9aa2}.hoja .fila{display:flex;gap:8px;flex-wrap:wrap}
+#visto{width:100%;max-height:60vh;background:#000;border-radius:12px}
+.extra{display:contents}#ajustes{display:none}
+/* en el teléfono, un solo renglón; lo demás sale con «Ajustes» */
+body.tactil #ajustes{display:block}body.tactil .extra{display:none}
+body.tactil.ajustes .extra{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+body.tactil.ajustes #ajustes{background:#4a4a52}
+@media (max-width:820px){:root{--t:30px}#texto{left:5%;right:5%}button{padding:0 11px;font-size:14px}}
 </style></head><body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="nivel"></div>
 <div id="marco"><div id="texto"></div><div id="linea"></div></div>
-<div id="estado">Toca «Empezar»</div>
+<div id="estado"></div>
 <div id="barra">
-  <button id="go">Empezar</button><button id="menos">A−</button><button id="mas">A+</button>
-  <button id="atras">↑</button><button id="adelante">↓</button><button id="espejo">Espejo</button><button id="editar">Texto</button>
+  <button id="go">Empezar</button>
+  <button id="rec" aria-label="Grabar"><i></i><span id="recT">Grabar</span></button>
+  <button id="editar">Texto</button><button id="ajustes">Ajustes</button>
+  <span class="extra">
+  <button id="modo" aria-label="Cómo avanza">Voz</button>
+  <button id="lento" aria-label="Más lento">−</button><button id="rapido" aria-label="Más rápido">+</button>
+  <button id="menos" aria-label="Letra más chica">A−</button><button id="mas" aria-label="Letra más grande">A+</button>
+  <button id="atras" aria-label="Atrás">↑</button><button id="adelante" aria-label="Adelante">↓</button>
+  <button id="espejo">Espejo</button>
+  </span>
 </div>
-<div id="editor"><small>Pega tu guion. Los renglones que empiezan con # son notas (no se leen).</small><textarea id="ta"></textarea><button id="listo">Listo</button></div>
+<div class="hoja" id="editor"><small>Pega tu guion. Los renglones que empiezan con # son notas (no se leen).</small><textarea id="ta"></textarea><div class="fila"><button id="listo">Listo</button><button id="cerrarEd">Cancelar</button></div></div>
+<div class="hoja" id="final"><small id="finalT">Tu video</small><video id="visto" playsinline controls></video><div class="fila"><button id="guardar" style="background:#2f8a4a">Guardar</button><button id="bajar">Descargar</button><button id="otra">Otra vez</button></div></div>
 <script>
 const GUION = `# 0:00 · Presentación (de frente a la cámara)
 Hola, mi nombre es Carlos Eduardo Gutiérrez Guevara, soy del grupo 3.1 y en este video les voy a explicar qué son las habilidades motrices, cómo las usamos todos los días sin darnos cuenta y por qué son tan importantes para nuestro desarrollo. Al final les voy a enseñar un circuito de diez estaciones que hice con actividades de la vida cotidiana.
@@ -51,67 +82,150 @@ Y entonces, ¿por qué son tan importantes? Primero, porque nos dan autonomía: 
 Para terminar, me di cuenta de que las habilidades motrices están en casi todo lo que hacemos, y que gracias a ellas podemos ser independientes. Si no las practicamos, con el tiempo se pierden, por eso es importante mantenernos activos. Muévete, juega, haz ejercicio y cuida tu cuerpo, porque es el que te va a acompañar toda la vida. Gracias por ver mi video.
 `;
 const $ = (s) => document.querySelector(s);
+const tactil = matchMedia('(pointer:coarse)').matches; if(tactil) document.body.classList.add('tactil');
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]/g, '');
-let palabras = [], nodos = [], p = 0, escuchando = false, rec = null;
+const guardar = (k, v) => { try{ localStorage.setItem('tele.' + k, v); }catch{} };
+const leer = (k) => { try{ return localStorage.getItem('tele.' + k); }catch{ return null; } };
+const estado = (t) => { if($('#estado').textContent !== t) $('#estado').textContent = t; };
+let palabras = [], nodos = [], p = 0, pAntes = 0, pos = 0, leyendo = false, rec = null;
+/* «voz» = sigue tus palabras · «nivel» = avanza mientras hablas. En el teléfono, «nivel» de fábrica. */
+let modo = leer('modo') || (tactil ? 'nivel' : 'voz'); let ppm = +(leer('ppm') || 140);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) modo = 'nivel';
+
 function pintar(t){
-  const caja = $('#texto'); caja.innerHTML = ''; palabras = []; nodos = []; p = 0;
+  const caja = $('#texto'); caja.innerHTML = ''; palabras = []; nodos = []; p = pAntes = 0; pos = 0;
   for(const ren of t.split('\n')){
     if(!ren.trim()) continue;
     if(ren.trim().startsWith('#')){ const e = document.createElement('span'); e.className = 'eti'; e.textContent = ren.replace(/^#\s*/, ''); caja.append(e); continue; }
     const par = document.createElement('p');
-    for(const w of ren.split(/\s+/).filter(Boolean)){
-      const s = document.createElement('span'); s.className = 'w'; s.textContent = w + ' '; par.append(s);
-      nodos.push(s); palabras.push(norm(w));
-    }
+    for(const w of ren.split(/\s+/).filter(Boolean)){ const s = document.createElement('span'); s.className = 'w'; s.textContent = w + ' '; par.append(s); nodos.push(s); palabras.push(norm(w)); }
     caja.append(par);
   }
-  marcar();
+  marcar(true);
 }
-function marcar(){
-  nodos.forEach((n, i) => { n.classList.toggle('ya', i < p); n.classList.toggle('ahora', i >= p && i < p + 3); });
+/* sólo se tocan las palabras que cambiaron (cero parpadeo) */
+function marcar(todo){
+  const a = todo ? 0 : Math.max(0, Math.min(p, pAntes) - 1), b = todo ? nodos.length : Math.min(nodos.length, Math.max(p, pAntes) + 4);
+  for(let i = a; i < b; i++){ const n = nodos[i]; const ya = i < p, ahora = i >= p && i < p + 3;
+    if(n.classList.contains('ya') !== ya) n.classList.toggle('ya', ya); if(n.classList.contains('ahora') !== ahora) n.classList.toggle('ahora', ahora); }
+  pAntes = p;
   const n = nodos[Math.min(p, nodos.length - 1)]; if(!n) return;
-  const y = n.offsetTop; $('#texto').style.transform = `translateY(${innerHeight * 0.32 - y - 20}px)`;
-  try{ localStorage.setItem('tele.p', p); }catch{}
+  const alto = $('#marco').clientHeight, leerEn = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--leer')) / 100;
+  $('#texto').style.transform = `translateY(${alto * leerEn - n.offsetTop - 10}px)`;
+  guardar('p', p);
 }
-/* lo que oye: busca las últimas palabras dichas un poco más adelante de donde va, y avanza hasta ahí */
+const ir = (q) => { p = Math.max(0, Math.min(nodos.length - 1, q)); pos = p; marcar(); };
+
+/* ── modo «voz»: busca las últimas palabras que dijiste un poco más adelante de donde vas ── */
 function avanzar(dicho){
-  const oido = dicho.split(/\s+/).map(norm).filter((w) => w.length > 1);
-  if(!oido.length) return;
+  const oido = dicho.split(/\s+/).map(norm).filter((w) => w.length > 1); if(!oido.length) return;
   const cola = oido.slice(-4); let mejor = -1, puntos = 0;
   for(let j = p; j < Math.min(palabras.length, p + 30); j++){
-    let k = 0;
-    for(let q = 0; q < cola.length; q++){ const idx = j - (cola.length - 1 - q); if(idx >= 0 && palabras[idx] === cola[q]) k++; }
-    if(k > puntos || (k === puntos && k > 0 && j < mejor)){ puntos = k; mejor = j; }
+    let k = 0; for(let q = 0; q < cola.length; q++){ const idx = j - (cola.length - 1 - q); if(idx >= 0 && palabras[idx] === cola[q]) k++; }
+    if(k > puntos){ puntos = k; mejor = j; }
   }
-  if(mejor >= 0 && (puntos >= 2 || (puntos === 1 && cola.length === 1) || (puntos === 1 && mejor - p < 6))){ p = Math.max(p, mejor + 1); marcar(); }
+  if(mejor >= 0 && (puntos >= 2 || (puntos === 1 && (cola.length === 1 || mejor - p < 6)))) ir(Math.max(p, mejor + 1));
 }
-function empezar(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ $('#estado').textContent = 'Este navegador no oye: ábrelo en Edge o Chrome'; return; }
+function oirVoz(){
   rec = new SR(); rec.lang = 'es-MX'; rec.continuous = true; rec.interimResults = true;
   rec.onresult = (e) => { for(let i = e.resultIndex; i < e.results.length; i++) avanzar(e.results[i][0].transcript); };
-  rec.onerror = (e) => { $('#estado').textContent = e.error === 'not-allowed' ? 'Dale permiso al micrófono' : 'Micrófono: ' + e.error; };
-  rec.onend = () => { if(escuchando) try{ rec.start(); }catch{} };
+  rec.onerror = (e) => estado(e.error === 'not-allowed' ? 'Dale permiso al micrófono' : e.error === 'no-speech' ? '' : 'Micrófono: ' + e.error);
+  rec.onend = () => { if(leyendo && modo === 'voz') try{ rec.start(); }catch{} };
   try{ rec.start(); }catch{}
-  escuchando = true; $('#go').textContent = 'Pausa'; $('#go').classList.add('on'); document.body.classList.add('grabando'); $('#estado').textContent = 'Escuchando…';
 }
-function pausar(){ escuchando = false; try{ rec && rec.stop(); }catch{} $('#go').textContent = 'Empezar'; $('#go').classList.remove('on'); document.body.classList.remove('grabando'); $('#estado').textContent = 'En pausa'; }
-$('#go').onclick = () => escuchando ? pausar() : empezar();
-const tam = (d) => { const v = Math.max(28, Math.min(110, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) + d)); document.documentElement.style.setProperty('--t', v + 'px'); try{ localStorage.setItem('tele.t', v); }catch{} requestAnimationFrame(marcar); };
+
+/* ── modo «nivel»: mientras hay voz, avanza a ppm palabras por minuto; en silencio, se queda ── */
+let ctx = null, analizador = null, flujoAudio = null, piso = 0.01, hablando = 0, ultimo = 0;
+async function oirNivel(){
+  try{
+    if(!flujoAudio) flujoAudio = camara ? new MediaStream(camara.getAudioTracks()) : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    analizador = ctx.createAnalyser(); analizador.fftSize = 1024; ctx.createMediaStreamSource(flujoAudio).connect(analizador);
+    ultimo = performance.now(); requestAnimationFrame(paso);
+  }catch(e){ estado('Dale permiso al micrófono'); pausar(); }
+}
+const buf = new Float32Array(1024);
+function paso(ahora){
+  if(!leyendo || modo !== 'nivel' || !analizador) { $('#nivel').style.width = '0'; return; }
+  analizador.getFloatTimeDomainData(buf); let s = 0; for(const x of buf) s += x * x; const rms = Math.sqrt(s / buf.length);
+  piso = rms < piso ? piso * .9 + rms * .1 : piso * .999 + rms * .001;      /* el ruido de fondo, que se ajusta solo */
+  if(rms > Math.max(.012, piso * 2.6)) hablando = ahora + 450;                /* medio segundo de gracia entre palabras */
+  const dt = Math.min(.1, (ahora - ultimo) / 1000); ultimo = ahora;
+  $('#nivel').style.width = Math.min(100, rms * 900) + '%';
+  if(ahora < hablando){ pos += ppm / 60 * dt; const q = Math.floor(pos); if(q !== p && q < nodos.length){ p = q; marcar(); } }
+  requestAnimationFrame(paso);
+}
+
+async function empezar(){
+  leyendo = true; $('#go').textContent = 'Pausa'; $('#go').classList.add('on'); document.body.classList.add('leyendo');
+  pos = p; estado(modo === 'voz' ? 'Escuchando…' : 'Lee: avanza mientras hablas');
+  setTimeout(() => { if(leyendo) estado(''); }, 2500);
+  despierto();
+  if(modo === 'voz') oirVoz(); else oirNivel();
+}
+function pausar(){
+  leyendo = false; try{ rec && rec.stop(); }catch{} rec = null;
+  $('#go').textContent = 'Empezar'; $('#go').classList.remove('on'); document.body.classList.remove('leyendo');
+}
+$('#go').onclick = () => leyendo ? pausar() : empezar();
+
+/* ── la cámara y la grabación ── */
+let camara = null, grabadora = null, trozos = [], inicioRec = 0, reloj = 0, archivo = null, bloqueo = null;
+async function despierto(){ try{ bloqueo = await navigator.wakeLock?.request('screen'); }catch{} }
+async function abrirCamara(){
+  camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+  $('#cam').srcObject = camara; document.body.classList.add('camara'); flujoAudio = new MediaStream(camara.getAudioTracks()); analizador = null;
+  requestAnimationFrame(() => marcar(true));
+}
+function tipo(){ for(const t of ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']) if(window.MediaRecorder?.isTypeSupported?.(t)) return t; return ''; }
+async function grabar(){
+  if(grabadora){ grabadora.stop(); return; }
+  try{ if(!camara) await abrirCamara(); }catch(e){ estado('Dale permiso a la cámara y al micrófono'); return; }
+  if(modo === 'voz' && tactil){ modo = 'nivel'; pintarModo(); }
+  trozos = []; const t = tipo();
+  grabadora = new MediaRecorder(camara, t ? { mimeType: t, videoBitsPerSecond: 6e6 } : undefined);
+  grabadora.ondataavailable = (e) => { if(e.data.size) trozos.push(e.data); };
+  grabadora.onstop = terminar;
+  grabadora.start(1000); inicioRec = Date.now();
+  $('#rec').classList.add('on'); clearInterval(reloj);
+  reloj = setInterval(() => { const s = Math.floor((Date.now() - inicioRec) / 1000); $('#recT').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  if(!leyendo){ if(analizador) analizador = null; empezar(); }
+}
+function terminar(){
+  clearInterval(reloj); $('#rec').classList.remove('on'); $('#recT').textContent = 'Grabar'; pausar();
+  const t = grabadora.mimeType || 'video/mp4'; grabadora = null;
+  const ext = /mp4/.test(t) ? 'mp4' : 'webm', d = new Date(), z = (n) => String(n).padStart(2, '0');
+  const blob = new Blob(trozos, { type: t });
+  archivo = new File([blob], `apuntador-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.${ext}`, { type: t.split(';')[0] });
+  $('#visto').src = URL.createObjectURL(blob); $('#finalT').textContent = `Tu video · ${(blob.size / 1e6).toFixed(1)} MB`; $('#final').classList.add('si');
+  $('#guardar').style.display = navigator.canShare?.({ files: [archivo] }) ? '' : 'none';
+}
+$('#rec').onclick = grabar;
+$('#guardar').onclick = async () => { try{ await navigator.share({ files: [archivo], title: 'Apuntador' }); }catch{} };
+$('#bajar').onclick = () => { const a = document.createElement('a'); a.href = $('#visto').src; a.download = archivo.name; a.click(); };
+$('#otra').onclick = () => { $('#final').classList.remove('si'); ir(0); };
+
+/* ── los demás botones ── */
+function pintarModo(){ $('#modo').textContent = modo === 'voz' ? 'Voz' : 'Al hablar'; $('#lento').style.display = $('#rapido').style.display = modo === 'nivel' ? '' : 'none'; guardar('modo', modo); }
+$('#modo').onclick = () => { if(!SR && modo === 'nivel'){ estado('Este navegador sólo puede «Al hablar»'); return; } const ib = leyendo; if(ib) pausar(); modo = modo === 'voz' ? 'nivel' : 'voz'; pintarModo(); if(ib) empezar(); };
+const vel = (d) => { ppm = Math.max(80, Math.min(240, ppm + d)); guardar('ppm', ppm); estado(`${ppm} palabras por minuto`); setTimeout(() => estado(''), 1200); };
+$('#lento').onclick = () => vel(-10); $('#rapido').onclick = () => vel(10);
+const tam = (d) => { const v = Math.max(20, Math.min(110, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) + d)); document.documentElement.style.setProperty('--t', v + 'px'); guardar('t', v); requestAnimationFrame(() => marcar()); };
 $('#mas').onclick = () => tam(4); $('#menos').onclick = () => tam(-4);
-$('#atras').onclick = () => { p = Math.max(0, p - 12); marcar(); };
-$('#adelante').onclick = () => { p = Math.min(nodos.length - 1, p + 12); marcar(); };
+$('#atras').onclick = () => ir(p - 12); $('#adelante').onclick = () => ir(p + 12);
+$('#ajustes').onclick = () => document.body.classList.toggle('ajustes');
 $('#espejo').onclick = () => document.body.classList.toggle('espejo');
 $('#editar').onclick = () => { $('#ta').value = actual(); $('#editor').classList.add('si'); };
-$('#listo').onclick = () => { try{ localStorage.setItem('tele.texto', $('#ta').value); localStorage.removeItem('tele.p'); }catch{} pintar($('#ta').value); $('#editor').classList.remove('si'); };
+$('#cerrarEd').onclick = () => $('#editor').classList.remove('si');
+$('#listo').onclick = () => { guardar('texto', $('#ta').value); guardar('p', 0); pintar($('#ta').value); $('#editor').classList.remove('si'); };
 addEventListener('keydown', (e) => {
   if(e.target.tagName === 'TEXTAREA') return;
   if(e.code === 'Space'){ e.preventDefault(); $('#go').click(); }
-  if(e.key === 'ArrowUp'){ p = Math.max(0, p - 4); marcar(); } if(e.key === 'ArrowDown'){ p = Math.min(nodos.length - 1, p + 4); marcar(); }
+  if(e.key === 'ArrowUp') ir(p - 4); if(e.key === 'ArrowDown') ir(p + 4);
 });
-addEventListener('resize', marcar);
-const actual = () => { try{ return localStorage.getItem('tele.texto') || GUION; }catch{ return GUION; } };
-try{ const t = localStorage.getItem('tele.t'); if(t) document.documentElement.style.setProperty('--t', t + 'px'); }catch{}
-pintar(actual());
-try{ const q = +localStorage.getItem('tele.p'); if(q){ p = q; marcar(); } }catch{}
+addEventListener('resize', () => marcar());
+const actual = () => leer('texto') || GUION;
+{ const t = leer('t'); if(t) document.documentElement.style.setProperty('--t', t + 'px'); }
+pintar(actual()); pintarModo();
+{ const q = +leer('p'); if(q) ir(q); }
 </script></body></html>
