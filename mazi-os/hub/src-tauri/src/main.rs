@@ -27,19 +27,22 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
-const ANCHO: f64 = 760.0;
-const ALTO_BARRA: f64 = 48.0;
+/* 0.8 (Carlos, 7 dic: «más minimalista, más como Nilesoft, un solo botón»): cerrada es una píldora chiquita y al tocarla
+   se vuelve un menú. La ventana mide EXACTO lo que se ve (nada invisible tapando clics). */
+const ANCHO_PILDORA: f64 = 190.0;
+const ALTO_BARRA: f64 = 36.0;
 
 /// Pone la barra arriba al centro del monitor, del alto pedido. Las esquinas redondas las pone `redondear` cuando
 /// Windows YA cambió el tamaño (antes se ponían aquí, con el tamaño viejo, y quedaban esquinas cuadradas).
-fn acomodar(w: &WebviewWindow, alto: f64, _radio: f64) {
+fn acomodar(w: &WebviewWindow, ancho: f64, alto: f64) {
+    let ancho = ancho.clamp(120.0, 520.0);
     let Ok(Some(m)) = w.current_monitor().or_else(|_| w.primary_monitor()) else { return };
     let esc = m.scale_factor();
-    let _ = w.set_size(LogicalSize::new(ANCHO, alto));
-    let x = m.position().x + ((m.size().width as f64 - ANCHO * esc) / 2.0) as i32;
+    let _ = w.set_size(LogicalSize::new(ancho, alto));
+    let x = m.position().x + ((m.size().width as f64 - ancho * esc) / 2.0) as i32;
     let y = m.position().y + (6.0 * esc) as i32;
     let _ = w.set_position(PhysicalPosition::new(x, y));
-    vista::VISTA.geometria(x, y, (ANCHO * esc) as i32, (alto * esc) as i32, m.position().y);
+    vista::VISTA.geometria(x, y, (ancho * esc) as i32, (alto * esc) as i32, m.position().y);
 }
 
 /// Recorta la ventana con esquinas redondas al tamaño que tiene DE VERDAD (se llama en cada cambio de tamaño):
@@ -48,7 +51,7 @@ fn redondear(w: &tauri::Window) {
     #[cfg(windows)]
     if let (Ok(h), Ok(t), Ok(esc)) = (w.hwnd(), w.inner_size(), w.scale_factor()) {
         use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { 18.0 };
+        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { 10.0 };
         let d = (radio * 2.0 * esc) as i32;
         unsafe { let rg = CreateRoundRectRgn(0, 0, t.width as i32 + 1, t.height as i32 + 1, d, d); SetWindowRgn(h.0 as _, rg, 1); }
     }
@@ -85,11 +88,10 @@ fn bloquear() {
 }
 
 #[tauri::command]
-fn tamano(app: AppHandle, alto: f64) {
+fn tamano(app: AppHandle, ancho: Option<f64>, alto: f64) {
     if let Some(w) = app.get_webview_window("barra") {
-        let radio = if alto <= ALTO_BARRA + 1.0 { ALTO_BARRA / 2.0 } else { 18.0 };
         vista::VISTA.abierta.store(alto > ALTO_BARRA + 1.0, Ordering::SeqCst);
-        acomodar(&w, alto, radio);
+        acomodar(&w, ancho.unwrap_or(ANCHO_PILDORA), alto);
     }
 }
 
@@ -247,7 +249,20 @@ async fn actualizar_ya(app: AppHandle, url: String) -> Result<(), String> {
 #[tauri::command]
 fn fijar(si: bool) { vista::VISTA.fija.store(si, Ordering::SeqCst); if si { vista::mostrar(true); } }
 
+/// Una sola MAZI HUB: si el arranque del Kit y el «Arrancar con Windows» la abren a la vez, la segunda se va
+/// (si no, salían dos píldoras encimadas).
+#[cfg(windows)]
+fn ya_hay_otra() -> bool {
+    use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+    use windows_sys::Win32::System::Threading::CreateMutexW;
+    let nombre: Vec<u16> = "Local\\MAZI-HUB-una-sola".encode_utf16().chain(Some(0)).collect();
+    unsafe { let m = CreateMutexW(std::ptr::null(), 0, nombre.as_ptr()); !m.is_null() && GetLastError() == ERROR_ALREADY_EXISTS }
+}
+#[cfg(not(windows))]
+fn ya_hay_otra() -> bool { false }
+
 fn main() {
+    if ya_hay_otra() { return; }
     let lanzador = Shortcut::new(Some(Modifiers::ALT), Code::Space);
     let panico = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SHIFT), Code::KeyM);
     /* respaldo por si otra app ya tiene Alt+Espacio (PowerToys, por ejemplo) */
@@ -305,7 +320,7 @@ fn main() {
             if let Some(i) = app.default_window_icon() { icono = icono.icon(i.clone()); }
             icono.build(app)?;
             let w = app.get_webview_window("barra").expect("falta la ventana barra");
-            acomodar(&w, ALTO_BARRA, ALTO_BARRA / 2.0);
+            acomodar(&w, ANCHO_PILDORA, ALTO_BARRA);
             #[cfg(windows)]
             if let Ok(h) = w.hwnd() { vista::VISTA.hwnd.store(h.0 as isize, Ordering::SeqCst); }
             /* sale un momento al arrancar (para saber que está) y luego se esconde sola */
