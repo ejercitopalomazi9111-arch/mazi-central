@@ -1,0 +1,12 @@
+{
+  "AppVersion": "1.0.0.0",
+  "Title": "Grupo Mazi - Fondo vivo",
+  "Desc": "La paloma respira, estrellas, cristales, Temmie y widgets (reloj, fecha, lo que suena, CPU y RAM).",
+  "Author": "Grupo Mazi",
+  "License": null,
+  "Contact": null,
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--system-nowplaying --system-information",
+  "IsAbsolutePath": false
+}
