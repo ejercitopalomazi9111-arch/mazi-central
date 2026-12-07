@@ -410,21 +410,23 @@ function nuevaLlave(){
 }
 
 /* Las llaves de modelo que se pueden pegar desde la app, por motor. */
-const LLAVES_IA = { gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY', openrouter: 'OPENROUTER_API_KEY', cerebras: 'CEREBRAS_API_KEY', mistral: 'MISTRAL_API_KEY' };
+/* gemini2 y gemini3 son llaves de REPUESTO de otros proyectos de Google (Carlos, 7 dic: «usa otro acceso para que
+   no te bloquee»): cada proyecto trae su propio cupo gratis, y la voz pasa a la siguiente cuando una se topa. */
+const LLAVES_IA = { gemini: 'GEMINI_API_KEY', gemini2: 'GEMINI_API_KEY_2', gemini3: 'GEMINI_API_KEY_3', groq: 'GROQ_API_KEY', openrouter: 'OPENROUTER_API_KEY', cerebras: 'CEREBRAS_API_KEY', mistral: 'MISTRAL_API_KEY' };
 const NOMBRES_LLAVE_IA = Object.values(LLAVES_IA);
 
 /* Una pregunta que no cuesta nada: la lista de modelos. Contesta 200 con una
    llave buena y 400/401/403 con una mala. Se prueba ANTES de guardar. */
 async function probarLlaveIA(id, k){
   if(RESPALDOS[id]) return probarLlaveRespaldo(id, k);
-  const quien = id === 'gemini' ? 'Google' : 'Groq';
+  const esGoogle = /^gemini/.test(id), quien = esGoogle ? 'Google' : 'Groq';
   /* El formato sólo sirve de PISTA cuando la prueba falla: si un día cambian
      cómo empiezan las llaves, una regla fija rechazaría una llave buena. */
-  const pista = (id === 'gemini' ? /^AIza/ : /^gsk_/).test(k) ? '' : (id === 'gemini'
+  const pista = (esGoogle ? /^AIza/ : /^gsk_/).test(k) ? '' : (esGoogle
     ? ' Además no parece llave de Gemini (suelen empezar con «AIza»): cópiala otra vez de aistudio.google.com/apikey.'
     : ' Además no parece llave de Groq (empiezan con «gsk_»): cópiala otra vez de console.groq.com/keys.');
   try{
-    const r = id === 'gemini'
+    const r = esGoogle
       ? await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } })
       : await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${k}` } });
     if(r.ok) return { bien: true };
