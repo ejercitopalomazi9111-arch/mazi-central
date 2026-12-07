@@ -82,9 +82,12 @@ $('#entrar').onclick = async () => {
   conectar(codigo);
 };
 
-const conectado = () => pc && (pc.connectionState === 'connected' || pc.connectionState === 'connecting');
-/* mientras no haya imagen, cada 4 s se vuelve a pedir (por si se perdió un recado) */
-setInterval(() => { if(rel && !conectado()) rel.mandar({ t: 'hola' }); }, 4000);
+/* «conectado» también cuenta la conexión que va en camino (hasta 20 s): antes, mientras ICE tardaba, se volvía a
+   saludar cada 4 s y la PC tiraba la conexión a medias; en el wifi de verdad nunca terminaba (7 dic) */
+const conectado = () => !!pc && (pc.connectionState === 'connected' || (!['failed', 'closed', 'disconnected'].includes(pc.connectionState) && performance.now() - desdeConexion < 20000));
+let ultimaOferta = 0, sesionPC = '';
+/* mientras no haya imagen ni oferta reciente, cada 4 s se vuelve a pedir (por si se perdió un recado) */
+setInterval(() => { if(rel && !conectado() && performance.now() - ultimaOferta > 8000) rel.mandar({ t: 'hola' }); }, 4000);
 function conectar(codigo){
   codigoActual = codigo;
   rel?.cerrar();
@@ -95,7 +98,15 @@ function conectar(codigo){
       if(m.tipo === 'gente'){ if(!m.visores) estado(`La PC no está abierta con el código ${codigoActual}. Revisa que sea el mismo número.`); else if(!conectado()){ estado('La PC está abierta; pidiendo la imagen…'); rel.mandar({ t: 'hola' }); } return; }
       if(m.t === 'espera'){ estado('La PC está abierta, pero falta darle «Compartir VRChat».'); return; }
       if(m.t === 'listo'){ rel.mandar({ t: 'hola' }); return; }
-      if(m.t === 'sdp' && m.sdp?.type === 'offer'){ await responder(m.sdp); return; }
+      if(m.t === 'sdp' && m.sdp?.type === 'offer'){
+        ultimaOferta = performance.now();
+        /* la misma oferta otra vez (la PC la reenvía): se reenvía la respuesta, no se tira la conexión */
+        if(pc && pc.remoteDescription?.sdp === m.sdp.sdp){ if(pc.localDescription) rel.mandar({ t: 'sdp', s: sesionPC, sdp: pc.localDescription }); return; }
+        sesionPC = m.s || ''; iceEnEspera = iceEnEspera.filter((x) => (x.s || '') === sesionPC);
+        await responder(m.sdp); return;
+      }
+      if(m.t === 'ice' && m.s && sesionPC && m.s !== sesionPC) return;
+      if(m.t === 'ice' && m.c && !hayRemota){ iceEnEspera.push({ ...m.c, s: m.s }); return; }
       if(m.t === 'ice' && m.c){ if(pc && hayRemota){ try{ await pc.addIceCandidate(m.c); }catch{} } else iceEnEspera.push(m.c); }
     },
   });
@@ -103,7 +114,7 @@ function conectar(codigo){
 async function responder(oferta){
   try{ pc?.close(); }catch{}
   pc = new RTCPeerConnection({ iceServers: ICE });
-  pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
+  pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', s: sesionPC, c: e.candidate }); };
   pc.ontrack = (e) => {
     const flujo = e.streams[0] || new MediaStream([e.track]);
     if(e.track.kind === 'video'){ vid.srcObject = flujo; vid.muted = true; vid.play().catch(() => {}); }
@@ -115,9 +126,9 @@ async function responder(oferta){
   desdeConexion = performance.now(); hayRemota = false;
   await pc.setRemoteDescription(oferta); hayRemota = true;
   /* los datos de conexión que llegaron antes que la oferta ya no se tiran */
-  for(const c of iceEnEspera.splice(0)){ try{ await pc.addIceCandidate(c); }catch{} }
+  for(const c of iceEnEspera.splice(0)){ const { s: _s, ...cand } = c; try{ await pc.addIceCandidate(cand); }catch{} }
   const r = await pc.createAnswer(); await pc.setLocalDescription(r);
-  rel.mandar({ t: 'sdp', sdp: pc.localDescription });
+  rel.mandar({ t: 'sdp', s: sesionPC, sdp: pc.localDescription });
 }
 
 /* ── el visor: las dos mitades con la imagen de la PC ── */
