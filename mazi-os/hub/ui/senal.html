@@ -24,7 +24,7 @@ escuchar('senal', (e) => {
   aro.style.transform = `translate(${s.x}px, ${s.y}px)`;
   /* la etiqueta se voltea a la izquierda si no cabe */
   que.textContent = s.que || '';
-  const izq = s.x > innerWidth - 260; que.style.left = izq ? 'auto' : '44px'; que.style.right = izq ? '44px' : 'auto';
+  const izq = s.x + 44 + que.offsetWidth > innerWidth; que.style.left = izq ? 'auto' : '44px'; que.style.right = izq ? '44px' : 'auto';
   aro.classList.add('si'); clearTimeout(reloj); reloj = setTimeout(() => aro.classList.remove('si'), s.ms || 3000);
 });
 </script></body></html>
