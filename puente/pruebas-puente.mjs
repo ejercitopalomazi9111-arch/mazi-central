@@ -12,7 +12,7 @@ let ok = 0, mal = 0; const t = (c, m) => { if(c) ok++; else { mal++; console.log
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.task': 'application/octet-stream' };
 
 /* páginas + relevo en el mismo puerto */
-const salas = new Map();
+const salas = new Map(); let retraso = 0;   /* ms que tarda el relevo en pasar un recado (Cloudflare de verdad) */
 const web = http.createServer((q, r) => {
   const f = join(RAIZ, decodeURIComponent(new URL(q.url, 'http://x').pathname));
   if(!f.startsWith(RAIZ) || !existsSync(f) || statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
@@ -23,7 +23,7 @@ web.on('upgrade', (q, s) => {
   const sala = salas.get(cod) || { visor: [], operador: [] }; salas.set(cod, sala);
   const ws = aceptar(q, s); sala[rol].push(ws);
   const gente = () => { for(const w of [...sala.visor, ...sala.operador]) w.send(JSON.stringify({ tipo: 'gente', visores: sala.visor.length, operadores: sala.operador.length })); };
-  ws.alMensaje = (m) => { for(const w of sala[rol === 'visor' ? 'operador' : 'visor']) w.send(m); };
+  ws.alMensaje = (m) => { const d = retraso ? retraso * (0.5 + Math.random()) : 0; for(const w of sala[rol === 'visor' ? 'operador' : 'visor']) d ? setTimeout(() => { try{ w.send(m); }catch{} }, d) : w.send(m); };
   ws.alCerrar = () => { sala[rol] = sala[rol].filter((x) => x !== ws); gente(); };
   gente();
 });
@@ -175,6 +175,29 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await t2.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
   t(await t2.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'si la PC se reinicia, el teléfono se reconecta sin tocar nada');
   await cT2.close(); await cP2.close();
+}
+/* EL WIFI DE VERDAD (7 dic): ICE tarda segundos. Aquí la PC tarda 6 s en aceptar la respuesta y los datos de conexión;
+   mientras, el teléfono vuelve a saludar. Antes cada saludo tiraba la conexión a medias y nunca terminaba. */
+{
+  const cod3 = '5678'; retraso = 700;
+  const cP3 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP3);
+  await cP3.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    window.__armadas = 0; const RPC = window.RTCPeerConnection;
+    window.RTCPeerConnection = class extends RPC { constructor(...a){ super(...a); window.__armadas++; }
+      async setRemoteDescription(d){ await new Promise((r) => setTimeout(r, 6000)); return super.setRemoteDescription(d); } };
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 320; k.height = 180; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 320, 180); }, 33); return k.captureStream(30); }; }, cod3);
+  const p3 = await cP3.newPage(); p3.on('pageerror', (e) => errores.push('pc3: ' + e.message));
+  await p3.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p3.waitForTimeout(600); await p3.click('#compartir');
+  const cT3 = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await conf(cT3);
+  await cT3.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); }catch{} });
+  const t3 = await cT3.newPage(); t3.on('pageerror', (e) => errores.push('tel3: ' + e.message));
+  await t3.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t3.fill('#cod', cod3); await t3.click('#entrar');
+  await t3.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 25000 }).catch(() => {});
+  t(await t3.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'con una conexión lenta (6 s), igual se conecta: los saludos de espera ya no la tiran');
+  t(await p3.evaluate(() => window.__armadas) === 1, 'la PC armó UNA sola conexión, no una por cada saludo: ' + await p3.evaluate(() => window.__armadas));
+  await cT3.close(); await cP3.close(); retraso = 0;
 }
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
 await b.close(); web.close(); hub.close();
