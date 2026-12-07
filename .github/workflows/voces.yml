@@ -1,0 +1,25 @@
+# Las voces de Matzi sin internet (mazi-os/voces/*.mzv): se publican en el Release «voces-v1», de donde MAZI HUB las baja
+# (motor_voz.rs, DESCARGA). Desde este contenedor no se pueden subir archivos binarios a GitHub; por eso lo hace Actions.
+name: Voces de Matzi
+
+on:
+  push:
+    branches: [main]
+    paths: ['mazi-os/voces/**', '.github/workflows/voces.yml']
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publica los bancos de voz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la mazi-os/voces/*.mzv
+          for f in mazi-os/voces/*.mzv; do head -c 4 "$f" | grep -q MZV1 || { echo "$f no es un banco MZV1"; exit 1; }; done
+          if gh release view voces-v1 > /dev/null 2>&1; then gh release upload voces-v1 mazi-os/voces/*.mzv --clobber
+          else gh release create voces-v1 mazi-os/voces/*.mzv --title "Voces de Matzi v1" --notes "Bancos de sílabas para que Matzi hable sin internet. MAZI HUB los baja solo." --target "$GITHUB_SHA"; fi
