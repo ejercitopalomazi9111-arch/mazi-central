@@ -5,13 +5,11 @@
    tenga tanto texto, más aesthetic; limpia los bordes (tienen una capita blanca); el desplegable es enorme, hazlo más
    corto». Cerrada: una píldora (logo, ondas de Matzi, portada de lo que suena, hora) que es UN botón. Abierta: un menú
    tipo Nilesoft (renglones de 30 px, ícono, texto, flechita a los submenús). Sin bordes claros: nada de líneas blancas
-   ni brillos en la orilla. La ventana mide exacto lo que se ve.
-   Y es OPACA (Carlos, 7 dic: con la 0.7 transparente, Windows se le congelaba enseñando sólo el fondo hasta que algo
-   ocupaba la pantalla): el redondeo lo hace el recorte de la ventana (SetWindowRgn), no la transparencia. */
+   ni brillos en la orilla. La ventana mide exacto lo que se ve. */
 :root{--fondo:#1f1f1f;--fondo2:#2a2a2a;--hover:rgba(255,255,255,.075);--sep:#333;--tinta:#ececec;--suave:#9b9b9b;--tenue:#6e6e6e;
  --acento:#E2661A;--acento2:#f08a47;--verde:#5cc98a}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--fondo);color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:transparent;color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acento2);outline-offset:-2px;border-radius:6px}

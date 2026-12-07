@@ -10,21 +10,16 @@ use tauri::{AppHandle, Emitter, Manager};
 #[derive(serde::Serialize, Clone)]
 struct Senal { x: f64, y: f64, que: String, ms: u64 }
 
-/// La capa del aro: una ventanita transparente (560×120) puesta justo sobre el punto, que deja pasar los clics.
-/// NO cubre la pantalla entera: una ventana transparente del tamaño del monitor y siempre encima es justo lo que
-/// Windows confunde con «pantalla completa», y en la laptop de Carlos congelaba el escritorio (7 dic).
-const CAPA_W: f64 = 560.0;
-const CAPA_H: f64 = 120.0;
-fn capa(app: &AppHandle, p: &Pantalla, px: i32, py: i32) -> Option<tauri::WebviewWindow> {
+/// La capa transparente encima de todo, que deja pasar los clics. Se crea la primera vez.
+fn capa(app: &AppHandle, p: &Pantalla) -> Option<tauri::WebviewWindow> {
     let w = match app.get_webview_window("senal") {
         Some(w) => w,
         None => tauri::WebviewWindowBuilder::new(app, "senal", tauri::WebviewUrl::App("senal.html".into()))
             .title("Matzi").transparent(true).decorations(false).always_on_top(true).skip_taskbar(true).focused(false)
             .resizable(false).shadow(false).visible(false).build().ok()?,
     };
-    let esc = if p.escala > 0.0 { p.escala } else { 1.0 };
-    let _ = w.set_size(tauri::LogicalSize::new(CAPA_W, CAPA_H));
-    let _ = w.set_position(tauri::PhysicalPosition::new(px - (CAPA_W / 2.0 * esc) as i32, py - (CAPA_H / 2.0 * esc) as i32));
+    let _ = w.set_position(tauri::PhysicalPosition::new(p.x, p.y));
+    let _ = w.set_size(tauri::PhysicalSize::new(p.w, p.h));
     let _ = w.set_ignore_cursor_events(true);
     Some(w)
 }
@@ -40,9 +35,10 @@ fn mostrar_sin_foco(w: &tauri::WebviewWindow) {
 
 /// Pinta el aro en (px, py) reales durante `ms`.
 pub fn senalar(app: &AppHandle, p: &Pantalla, px: i32, py: i32, que: &str, ms: u64) {
-    let Some(w) = capa(app, p, px, py) else { return };
+    let Some(w) = capa(app, p) else { return };
+    let esc = if p.escala > 0.0 { p.escala } else { 1.0 };
     mostrar_sin_foco(&w);
-    let _ = w.emit("senal", Senal { x: CAPA_W / 2.0, y: CAPA_H / 2.0, que: que.to_string(), ms });
+    let _ = w.emit("senal", Senal { x: (px - p.x) as f64 / esc, y: (py - p.y) as f64 / esc, que: que.to_string(), ms });
     let w2 = w.clone();
     std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(ms + 400)); let _ = w2.hide(); });
 }
