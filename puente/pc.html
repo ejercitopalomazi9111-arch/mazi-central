@@ -57,26 +57,36 @@ let flujo = null, pc = null, canal = null, ultimoTel = 0;
 const hub = ayudante({ alEstado: (e, v) => chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado') });
 window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [] };
 
-const rel = relevo(codigo, 'visor', { alMensaje, alEstado: (e) => { if(e === 'tomado') chip('#cTel', false, 'Otro PC usa el código'); } });
+/* al (re)conectarse con la imagen lista, se avisa: si el teléfono ya estaba esperando, pide la imagen solo */
+const rel = relevo(codigo, 'visor', { alMensaje, alEstado: (e) => {
+  if(e === 'tomado') chip('#cTel', false, 'Este código se abrió en otra pestaña: usa esa o recarga ésta');
+  if(e === 'listo' && flujo) rel.mandar({ t: 'listo' });
+} });
+let iceEnEspera = [], hayRemota = false;
 
 async function alMensaje(m){
-  if(m.tipo === 'gente'){ if(!m.operadores){ chip('#cTel', false, 'Esperando'); } return; }
-  if(m.t === 'hola'){ await conectar(); return; }
-  if(m.t === 'sdp' && pc){ await pc.setRemoteDescription(m.sdp); return; }
-  if(m.t === 'ice' && pc && m.c){ try{ await pc.addIceCandidate(m.c); }catch{} }
+  if(m.tipo === 'gente'){ if(!m.operadores) chip('#cTel', false, 'Esperando'); else if(flujo && !(pc && /connect/.test(pc.connectionState))) await conectar(); return; }
+  if(m.t === 'hola'){ if(pc && pc.connectionState === 'connected') return; await conectar(); return; }
+  if(m.t === 'sdp' && pc && m.sdp?.type === 'answer'){ try{ await pc.setRemoteDescription(m.sdp); hayRemota = true; for(const c of iceEnEspera.splice(0)){ try{ await pc.addIceCandidate(c); }catch{} } }catch{} return; }
+  if(m.t === 'ice' && m.c){ if(pc && hayRemota){ try{ await pc.addIceCandidate(m.c); }catch{} } else iceEnEspera.push(m.c); }
 }
 
-async function conectar(){
+/* una conexión a la vez: el saludo y el aviso de «llegó el teléfono» pueden entrar juntos */
+let conectando = null;
+function conectar(){ if(!conectando) conectando = armar().finally(() => { conectando = null; }); return conectando; }
+async function armar(){
   if(!flujo){ rel.mandar({ t: 'espera' }); chip('#cTel', true, 'Conectado, falta imagen'); return; }
   try{ pc?.close(); }catch{}
-  pc = new RTCPeerConnection({ iceServers: ICE });
-  pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
-  pc.onconnectionstatechange = () => {
-    const s = pc.connectionState;
+  hayRemota = false; iceEnEspera = [];
+  const p = pc = new RTCPeerConnection({ iceServers: ICE });
+  p.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', c: e.candidate }); };
+  p.onconnectionstatechange = () => {
+    if(p !== pc) return;
+    const s = p.connectionState;
     chip('#cTel', s === 'connected', s === 'connected' ? 'Viendo' : s === 'failed' ? 'Se cayó' : 'Conectando');
   };
   for(const tr of flujo.getTracks()){
-    const t = pc.addTransceiver(tr, { direction: 'sendonly', streams: [flujo] });
+    const t = p.addTransceiver(tr, { direction: 'sendonly', streams: [flujo] });
     if(tr.kind === 'video'){
       preferirH264(t);
       const p = t.sender.getParameters(); p.degradationPreference = 'maintain-framerate';
@@ -84,10 +94,10 @@ async function conectar(){
       try{ await t.sender.setParameters(p); }catch{}
     }
   }
-  canal = pc.createDataChannel('ctl');
+  canal = p.createDataChannel('ctl');
   canal.onmessage = (e) => { let m; try{ m = JSON.parse(e.data); }catch{ return; } recibir(m); };
-  const oferta = await pc.createOffer(); await pc.setLocalDescription(oferta);
-  rel.mandar({ t: 'sdp', sdp: pc.localDescription });
+  const oferta = await p.createOffer(); await p.setLocalDescription(oferta);
+  if(p === pc) rel.mandar({ t: 'sdp', sdp: p.localDescription });
 }
 
 /* lo que manda el teléfono: cabeza, botones y gestos. Sólo pasa lo que el ayudante entiende. */

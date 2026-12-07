@@ -57,9 +57,12 @@ $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $
 $('#cod').value = leer('codigo', '');
 for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#zoom', 'zoom', Number]]) $(id).oninput = (e) => { A[k] = f(e.target.value); guardar(k, A[k]); };
 for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
-const estado = (t) => { $('#estado').textContent = t; };
+/* la razón de verdad también va al letrero del visor (antes se escribía en la pantalla de inicio, que se esconde al
+   entrar, y Carlos sólo veía «Esperando a la PC», 7 dic) */
+let razon = '';
+const estado = (t) => { $('#estado').textContent = t; razon = t; diagnostico(); };
 
-let rel = null, pc = null, canal = null, lente = null, abierto = false, audio = null, fuenteAudio = null, desdeConexion = 0;
+let rel = null, pc = null, canal = null, lente = null, abierto = false, audio = null, fuenteAudio = null, desdeConexion = 0, codigoActual = '', iceEnEspera = [], hayRemota = false;
 const vid = $('#vid');
 window.__puente = { A, get pc(){ return pc; }, get canal(){ return canal; }, get lente(){ return lente; }, enviados: [], mandar: (m) => mandar(m) };
 const mandar = (m) => { window.__puente.enviados.push(m); if(window.__puente.enviados.length > 300) window.__puente.enviados.shift();
@@ -79,16 +82,21 @@ $('#entrar').onclick = async () => {
   conectar(codigo);
 };
 
+const conectado = () => pc && (pc.connectionState === 'connected' || pc.connectionState === 'connecting');
+/* mientras no haya imagen, cada 4 s se vuelve a pedir (por si se perdió un recado) */
+setInterval(() => { if(rel && !conectado()) rel.mandar({ t: 'hola' }); }, 4000);
 function conectar(codigo){
+  codigoActual = codigo;
   rel?.cerrar();
   rel = relevo(codigo, 'operador', {
-    alEstado: (e) => { if(e === 'listo') rel.mandar({ t: 'hola' }); },
+    alEstado: (e) => { if(e === 'listo'){ estado('Buscando la PC…'); rel.mandar({ t: 'hola' }); } if(e === 'caido') estado('Se fue el internet del teléfono; reconectando…'); },
     alMensaje: async (m) => {
-      if(m.tipo === 'gente'){ if(!m.visores) estado('La PC no está abierta con ese código.'); return; }
-      if(m.t === 'espera'){ estado('Falta compartir la ventana en la PC.'); return; }
+      /* si la PC aparece DESPUÉS (o se reconectó sola), se le vuelve a saludar: antes se quedaban esperándose los dos */
+      if(m.tipo === 'gente'){ if(!m.visores) estado(`La PC no está abierta con el código ${codigoActual}. Revisa que sea el mismo número.`); else if(!conectado()){ estado('La PC está abierta; pidiendo la imagen…'); rel.mandar({ t: 'hola' }); } return; }
+      if(m.t === 'espera'){ estado('La PC está abierta, pero falta darle «Compartir VRChat».'); return; }
       if(m.t === 'listo'){ rel.mandar({ t: 'hola' }); return; }
       if(m.t === 'sdp' && m.sdp?.type === 'offer'){ await responder(m.sdp); return; }
-      if(m.t === 'ice' && pc && m.c){ try{ await pc.addIceCandidate(m.c); }catch{} }
+      if(m.t === 'ice' && m.c){ if(pc && hayRemota){ try{ await pc.addIceCandidate(m.c); }catch{} } else iceEnEspera.push(m.c); }
     },
   });
 }
@@ -104,8 +112,10 @@ async function responder(oferta){
   pc.ondatachannel = (e) => { canal = e.channel; };
   pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; diagnostico(); };
   pc.oniceconnectionstatechange = diagnostico;
-  desdeConexion = performance.now();
-  await pc.setRemoteDescription(oferta);
+  desdeConexion = performance.now(); hayRemota = false;
+  await pc.setRemoteDescription(oferta); hayRemota = true;
+  /* los datos de conexión que llegaron antes que la oferta ya no se tiran */
+  for(const c of iceEnEspera.splice(0)){ try{ await pc.addIceCandidate(c); }catch{} }
   const r = await pc.createAnswer(); await pc.setLocalDescription(r);
   rel.mandar({ t: 'sdp', sdp: pc.localDescription });
 }
@@ -126,7 +136,7 @@ function diagnostico(){
   let t = '';
   if(!hay){
     const s = pc?.connectionState, ice = pc?.iceConnectionState;
-    if(!pc) t = 'Esperando a la PC… (¿ya le diste «Compartir VRChat»?)';
+    if(!pc) t = razon || 'Esperando a la PC…';
     else if(s === 'failed' || ice === 'failed' || (s !== 'connected' && performance.now() - desdeConexion > 12000))
       t = 'No se pudo conectar directo con la PC. El teléfono y la PC tienen que estar en el MISMO Wi-Fi. En Brave: Configuración → Privacidad → «Política de manejo de IP de WebRTC» → Predeterminada.';
     else if(s === 'connected') t = 'Conectado. Esperando la imagen…';

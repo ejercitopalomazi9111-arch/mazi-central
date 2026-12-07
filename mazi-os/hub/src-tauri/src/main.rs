@@ -6,8 +6,10 @@ mod apps;
 mod brillo;
 mod inicio;
 mod sonido;
+mod suena;
 mod iconos;
 mod macros;
+mod hacer;
 mod matzi;
 mod microfono;
 mod oido;
@@ -15,6 +17,7 @@ mod ayudante;
 mod sistema;
 mod teclas;
 mod vista;
+mod voz;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -92,31 +95,63 @@ fn tamano(app: AppHandle, alto: f64) {
 #[tauri::command]
 fn salir(app: AppHandle) { app.exit(0); }
 
-/// Matzi mira la pantalla: se esconde la barra, se toma la foto, regresa la barra y la IA contesta.
+/// MATZI piensa: lo que pidió (escrito y/o en audio), su pantalla (si hace falta) y, si es del equipo, los datos de la
+/// computadora. Regresa lo que dice, lo que va a leer y, si se lo pidieron, la acción.
 #[tauri::command]
-async fn revisar_pantalla(llave: String, pregunta: String) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        vista::mostrar(false);
-        std::thread::sleep(std::time::Duration::from_millis(300));
-        let foto = matzi::captura();
-        vista::mostrar_a_mano();
-        let foto = foto?;
-        let q = if pregunta.trim().is_empty() { "Revisa mi pantalla: dime qué estoy viendo y si hay algún error o algo raro, cómo arreglarlo.".to_string() } else { pregunta };
-        matzi::preguntar(&llave, &q, Some(foto))
-    }).await.map_err(|e| e.to_string())?
+async fn matzi_pensar(app: AppHandle, llave: String, pregunta: String, audio: Option<String>, pantalla: bool, equipo: bool, ahora: String) -> Result<matzi::Respuesta, String> {
+    let datos = if equipo { sistema::detalle(&app.state::<sistema::Estado>()) } else { String::new() };
+    let r = tauri::async_runtime::spawn_blocking(move || {
+        let foto = if pantalla {
+            /* la barra se quita un instante para no salir en la foto (y para que Matzi vea lo que hay debajo) */
+            let estaba = vista::VISTA.visible.load(Ordering::SeqCst);
+            if estaba { vista::mostrar(false); std::thread::sleep(std::time::Duration::from_millis(220)); }
+            let f = matzi::captura();
+            if estaba { vista::mostrar(true); }
+            Some(f?)
+        } else { None };
+        let mut q = pregunta.trim().to_string();
+        if equipo {
+            q = format!("{}\n\nDatos de mi computadora (laptop con Windows 10, i5-7200U, Intel HD 620):\n{datos}\nDime qué está bien, qué consume de más y qué me conviene hacer (en «detalle», máximo 6 puntos). No me pidas cerrar procesos del sistema ni desactivar el antivirus.",
+                if q.is_empty() { "Revisa cómo está mi computadora." } else { &q });
+        } else if q.is_empty() && audio.is_none() {
+            q = "Revisa mi pantalla: dime qué estoy viendo y si hay algún error o algo raro, cómo arreglarlo.".into();
+        }
+        matzi::pensar(&llave, &q, audio.as_deref(), foto.as_ref(), &ahora)
+    }).await.map_err(|e| e.to_string())?;
+    if r.is_err() { oido::OCUPADO.store(false, Ordering::SeqCst); }
+    r
 }
+/// Matzi hace la acción (después de contestar, o cuando dijiste «Sí» a una delicada).
+#[tauri::command]
+async fn matzi_hacer(app: AppHandle, accion: matzi::Accion, pantalla: Option<matzi::Pantalla>) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || hacer::hacer(&app, &accion, pantalla.as_ref())).await.map_err(|e| e.to_string())?
+}
+/// Decir un texto con la voz elegida, por oraciones: cada una llega como «matzi-voz» {turno, i, n, …} en orden.
+#[tauri::command]
+fn voz_decir(app: AppHandle, llave: String, texto: String, voz: String, turno: u32) {
+    std::thread::spawn(move || {
+        let partes = voz::oraciones(&texto);
+        let n = partes.len();
+        let hilos: Vec<_> = partes.into_iter().map(|o| { let (l, v) = (llave.clone(), voz.clone()); std::thread::spawn(move || voz::decir(&l, &o, &v)) }).collect();
+        for (i, h) in hilos.into_iter().enumerate() {
+            let r = h.join().unwrap_or_else(|_| Err("se cayó".into()));
+            let _ = app.emit("matzi-voz", serde_json::json!({ "turno": turno, "i": i, "n": n, "clip": r.ok() }));
+        }
+    });
+}
+/// Una de las frases de siempre (guardada o con la voz de Windows), al instante.
+#[tauri::command]
+async fn voz_frase(clave: String, voz: String) -> Option<voz::Clip> {
+    let t = voz::FRASES.iter().find(|(k, _)| *k == clave)?.1;
+    tauri::async_runtime::spawn_blocking(move || voz::frase(t, &voz).ok()).await.ok().flatten()
+}
+/// Deja guardadas las frases de siempre con esa voz (en segundo plano).
+#[tauri::command]
+fn voz_preparar(llave: String, voz: String) { voz::preparar(llave, voz); }
 
-/// Matzi revisa el equipo: memoria, discos y lo que más consume, y dice qué mejorar sin cerrar nada importante.
+/// Que la barra salga y se quede unos segundos (cuando Matzi termina de pensar con la barra escondida).
 #[tauri::command]
-async fn revisar_equipo(app: AppHandle, llave: String, pregunta: String) -> Result<String, String> {
-    let datos = sistema::detalle(&app.state::<sistema::Estado>());
-    tauri::async_runtime::spawn_blocking(move || {
-        let q = format!("{}\n\nDatos de mi computadora (laptop con Windows 10, i5-7200U, Intel HD 620):\n{datos}\n\
-Dime en máximo 6 puntos cortos qué está bien, qué consume de más y qué me conviene hacer. No me pidas cerrar procesos del sistema ni desactivar el antivirus.",
-            if pregunta.trim().is_empty() { "Revisa cómo está mi computadora." } else { pregunta.trim() });
-        matzi::preguntar(&llave, &q, None)
-    }).await.map_err(|e| e.to_string())?
-}
+fn mostrar_barra(ms: u64) { vista::destello(ms.clamp(500, 30000)); }
 
 #[tauri::command]
 fn version() -> String { env!("CARGO_PKG_VERSION").to_string() }
@@ -156,16 +191,6 @@ async fn matzi_escuchar(app: AppHandle) -> Result<String, String> {
 }
 #[tauri::command]
 fn matzi_parar() { microfono::PARAR.store(true, Ordering::SeqCst); }
-/// Lo que dijiste (y tu pantalla) → la IA → la respuesta dicha con una voz de la casa.
-#[tauri::command]
-async fn matzi_hablar(llave: String, audio: String, voz: String, ahora: String) -> Result<matzi::Dicho, String> {
-    let r = tauri::async_runtime::spawn_blocking(move || {
-        let foto = matzi::captura().ok();   /* la barra sale en la foto: no se esconde para no parpadear mientras te oye */
-        matzi::hablar(&llave, &audio, foto, &voz, &ahora)
-    }).await.map_err(|e| e.to_string())?;
-    if r.is_err() { oido::OCUPADO.store(false, Ordering::SeqCst); }
-    r
-}
 /// Matzi terminó de hablar: ya puede volver a despertarse con su nombre.
 #[tauri::command]
 fn matzi_libre() { oido::OCUPADO.store(false, Ordering::SeqCst); }
@@ -240,7 +265,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_hablar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar, revisar_pantalla, revisar_equipo])
+        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -248,7 +273,7 @@ fn main() {
             let _ = gs.register(respaldo);
             let _ = gs.register(hablar);
             /* las macros: se leen del disco, se ponen sus atajos y arranca el horario */
-            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); }
+            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); }
             macros::app::registrar(app.handle());
             macros::app::programador(app.handle().clone());
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */
@@ -283,6 +308,9 @@ fn main() {
             ayudante::iniciar(Arc::new(AtomicUsize::new(0)), move |n| { let _ = h.emit("puente", n); });
             /* el volumen: al cambiar, la barra sale un momento con su indicador */
             let hs = app.handle().clone();
+            /* lo que suena (Spotify, Brave…): portada y canción detrás de los botones de reproducción */
+            let hm = app.handle().clone();
+            suena::vigilar(move |s| { let _ = hm.emit("suena", s); });
             sonido::vigilar(move |v| {
                 if !sonido::OSD_MAZI.load(Ordering::SeqCst) || vista::COMPLETA.load(Ordering::SeqCst) { return; }
                 vista::destello(1600); let _ = hs.emit("volumen", v);

@@ -15,7 +15,7 @@ $r = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
 if(-not $r){ [Console]::Out.WriteLine('SIN'); [Console]::Out.Flush(); exit }
 $e = New-Object System.Speech.Recognition.SpeechRecognitionEngine($r)
 $c = New-Object System.Speech.Recognition.Choices
-$c.Add([string[]]@('Matzi', 'Oye Matzi', 'Mazi', 'Oye Mazi'))
+$c.Add([string[]]@('Matzi', 'Oye Matzi', 'Mazi', 'Oye Mazi', 'Matsi', 'Oye Matsi', 'Maxi', 'Oye Maxi', 'Massi', 'Hey Matzi', 'Ey Matzi', 'Oiga Matzi'))
 $gb = New-Object System.Speech.Recognition.GrammarBuilder($c); $gb.Culture = $r.Culture
 $g = New-Object System.Speech.Recognition.Grammar($gb); $g.Name = 'matzi'
 $e.LoadGrammar($g)
