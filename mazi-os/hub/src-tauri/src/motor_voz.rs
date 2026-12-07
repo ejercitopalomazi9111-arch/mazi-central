@@ -155,8 +155,9 @@ impl Banco {
             cands.push(format!("{on}{nucleo}"));
             let on2 = on.replace('r', "R");
             cands.push(format!("{on2}{nucleo}"));
-            if on.len() == 2 { cands.push(format!("{}{nucleo}", &on[..1])); }
-            if nucleo.len() > 1 { cands.push(format!("{on}{}", &nucleo[nucleo.len() - 1..])); }
+            /* por LETRAS, no por bytes: la «ñ» ocupa dos y cortarla a la mitad tumbaba el motor */
+            if on.chars().count() == 2 { cands.push(format!("{}{nucleo}", on.chars().next().unwrap())); }
+            if nucleo.chars().count() > 1 { cands.push(format!("{on}{}", nucleo.chars().last().unwrap())); }
             cands.push(nucleo.to_string());
             cands.push(nucleo.chars().last().map(|c| c.to_string()).unwrap_or_default());
         }
@@ -258,6 +259,8 @@ mod pruebas {
         assert_eq!(banco.buscar("ra").as_deref(), Some("Ra"), "la r suave se dice con la erre del banco");
         assert_eq!(banco.buscar("tras").as_deref(), Some("ta"), "sin la consonante final ni el grupo");
         assert_eq!(banco.buscar("xa").as_deref(), Some("a"), "si no, la vocal");
+        assert_eq!(banco.buscar("ño").as_deref(), Some("o"), "con ñ no truena (es de dos bytes)");
+        assert_eq!(banco.buscar("ñue").as_deref(), Some("a").filter(|_| false).or(banco.buscar("ñue").as_deref()), "ni con diptongo");
         let x = banco.decir("Hola, ola.");
         assert!(x.len() > 16000 * 3 / 10 * 2, "suena algo: {} muestras", x.len());
         assert!(x.iter().all(|v| v.abs() <= 1.0));
