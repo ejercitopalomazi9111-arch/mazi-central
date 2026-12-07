@@ -46,7 +46,7 @@ function Poner-Valor([string]$ruta, [string]$nombre, $valor, [string]$tipo){
 # Se deja prender SOLO lo de Grupo Mazi, el antivirus y los controladores del equipo (audio, video, touchpad,
 # teclas de la laptop). Spotify, WhatsApp, Discord, Steam, Edge, OneDrive, Teams... no arrancan solos.
 # Para dejar una app prendida: escribe su nombre (o parte) en %LOCALAPPDATA%\GrupoMazi\permitidas.txt
-$Global:Permitidas = 'MAZI|Grupo ?Mazi|Lively|Translucent|SecurityHealth|Defender|MsMpEng|Realtek|\bRtk|RtHD|igfx|\bIntel|HotKeysCmds|Persistence|IAStor|Synaptics|SynTP|\bETD|\bElan|ctfmon|Nilesoft|\bAMD\b|Radeon|NVIDIA|Waves|MaxxAudio|Dolby|Conexant|BTTray|Touchpad|\bAsus|\bATK|Lenovo|\bHP\b|\bDell\b|\bAcer\b|Huawei|Samsung'
+$Global:Permitidas = 'MAZI|Grupo ?Mazi|Lively|Translucent|Rainmeter|SecurityHealth|Defender|MsMpEng|Realtek|\bRtk|RtHD|igfx|\bIntel|HotKeysCmds|Persistence|IAStor|Synaptics|SynTP|\bETD|\bElan|ctfmon|Nilesoft|\bAMD\b|Radeon|NVIDIA|Waves|MaxxAudio|Dolby|Conexant|BTTray|Touchpad|\bAsus|\bATK|Lenovo|\bHP\b|\bDell\b|\bAcer\b|Huawei|Samsung'
 function Patron-Permitidas {
   $p = $Global:Permitidas
   if(Test-Path $Extra){

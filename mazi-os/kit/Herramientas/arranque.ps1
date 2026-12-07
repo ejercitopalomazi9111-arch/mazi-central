@@ -39,6 +39,14 @@ try {
   }
 } catch { Apuntar "translucenttb: $_" }
 
+# 5b. Rainmeter (los widgets de escritorio de Carlos, 7 dic), si esta instalado
+try {
+  if(-not (Get-Process -Name 'Rainmeter' -ErrorAction SilentlyContinue)){
+    $rm = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if($rm){ Start-Process -FilePath $rm; Apuntar 'rainmeter' }
+  }
+} catch { Apuntar "rainmeter: $_" }
+
 # 6. el sonido de entrada (Windows 10 ya no suena al iniciar sesion; lo tocamos nosotros)
 try {
   $wav = Join-Path $KitDir 'Sonidos\Inicio de sesion.wav'

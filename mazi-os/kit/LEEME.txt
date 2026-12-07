@@ -18,6 +18,7 @@ QUE QUEDA PRENDIDO AL ENCENDER
   - Barra de tareas transparente (TranslucentTB).
   - MAZI HUB con Matzi (Alt+Espacio la barra, Ctrl+Alt+Espacio hablarle a Matzi, o di "Matzi").
   - Clic derecho bonito (Nilesoft Shell, con su tema original).
+  - Rainmeter, si lo tienes instalado.
   Y NADA MAS: si Spotify, WhatsApp u otra app se vuelve a poner a arrancar sola, el kit la apaga otra vez.
 
 QUIERO QUE UNA APP SI ARRANQUE SOLA

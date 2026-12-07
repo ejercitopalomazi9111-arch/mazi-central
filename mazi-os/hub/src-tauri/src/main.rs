@@ -185,7 +185,12 @@ async fn macro_tomar(app: AppHandle) -> Result<Option<macros::app::Punto>, Strin
 /// Abre (o trae al frente) la ventana de macros.
 #[tauri::command]
 fn abrir_macros(app: AppHandle) -> Result<(), String> {
-    if let Some(w) = app.get_webview_window("macros") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(()); }
+    if let Some(w) = app.get_webview_window("macros") {
+        /* si una versión vieja la dejó recortada o chiquita, se le regresa su tamaño */
+        #[cfg(windows)] if let Ok(h) = w.hwnd() { unsafe { windows_sys::Win32::Graphics::Gdi::SetWindowRgn(h.0 as _, std::ptr::null_mut(), 1); } }
+        if w.inner_size().map(|t| t.width < 600 || t.height < 400).unwrap_or(false) { let _ = w.set_size(tauri::LogicalSize::new(1080.0, 680.0)); let _ = w.center(); }
+        let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(());
+    }
     tauri::WebviewWindowBuilder::new(&app, "macros", tauri::WebviewUrl::App("macros.html".into()))
         .title("MAZI Macros").inner_size(1080.0, 680.0).min_inner_size(860.0, 560.0).center()
         .build().map(|_| ()).map_err(|e| e.to_string())
@@ -348,7 +353,12 @@ fn main() {
             });
             Ok(())
         })
-        .on_window_event(|w, ev| { if let tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } = ev { redondear(w); } })
+        .on_window_event(|w, ev| {
+            /* SÓLO la barra se recorta. Antes se recortaban todas las ventanas al cambiar de tamaño, y la de Macros (que sí
+               tiene marco) quedaba como un recuadro blanco chiquito junto a la píldora (Carlos, 7 dic) */
+            if w.label() != "barra" { return; }
+            if let tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } = ev { redondear(w); }
+        })
         .build(tauri::generate_context!())
         .expect("MAZI HUB no pudo arrancar")
         .run(|_app, ev| {
