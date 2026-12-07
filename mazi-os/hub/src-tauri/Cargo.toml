@@ -1,6 +1,6 @@
 [package]
 name = "mazi-hub"
-version = "0.6.1"
+version = "0.7.0"
 edition = "2021"
 description = "MAZI HUB: la barra de Grupo Mazi y el ayudante del Puente VR"
 
@@ -40,6 +40,9 @@ windows-sys = { version = "0.59", features = [
 ] }
 
 windows = { version = "0.62", features = [
+  "Media_Control",
+  "Storage_Streams",
+  "Foundation",
   "Win32_Foundation",
   "Win32_Media_Audio",
   "Win32_Media_Audio_Endpoints",

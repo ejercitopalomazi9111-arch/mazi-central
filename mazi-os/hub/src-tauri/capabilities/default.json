@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "La barra sólo habla con sus propios comandos y escucha eventos.",
-  "windows": ["barra", "macros"],
+  "windows": ["barra", "macros", "senal"],
   "permissions": ["core:default"]
 }

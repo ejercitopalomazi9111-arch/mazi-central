@@ -79,6 +79,18 @@ body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nt
 .vol .pista i{display:block;height:100%;background:linear-gradient(90deg,var(--acento),var(--acento2));transform-origin:left;transition:transform .12s}
 .vol b{width:58px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .vol.mudo .pista i{background:#6b625a}.vol .x{display:none}.vol.mudo .x{display:inline}.vol.mudo .ondas{display:none}
+/* lo que suena (Spotify, Brave…): la portada borrosa de fondo detrás de los botones, y la canción a un lado */
+.media{position:relative;display:flex;align-items:center;gap:2px;height:40px;padding:0 4px;border-radius:20px;overflow:hidden;isolation:isolate}
+.media .fondo{position:absolute;inset:-12px;z-index:-1;background-size:cover;background-position:center;filter:blur(10px) saturate(1.3) brightness(.55);opacity:0;transform:scale(1.1);transition:opacity .5s}
+.media.con .fondo{opacity:1}
+.media .bt{height:32px;min-width:32px;padding:0 6px}
+.media .tapa{width:28px;height:28px;border-radius:7px;background-size:cover;background-position:center;flex:none;display:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.media.con .tapa{display:block}
+.cancion{display:none;flex-direction:column;justify-content:center;max-width:104px;min-width:0;padding:0 6px 0 2px;line-height:1.15}
+.media.con .cancion{display:flex}
+.cancion b,.cancion small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cancion b{font-size:11.5px}.cancion small{font-size:10px;color:#e3d3c2}
+.confirma{display:none;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:14px;background:rgba(226,102,26,.14)}
+.confirma.si{display:flex}.confirma span{flex:1;min-width:0;font-weight:600}.confirma .mb{height:36px;padding:0 14px}
 /* hay versión nueva: puntito en el logo */
 .logo{position:relative}.logo.nueva::after{content:"";position:absolute;top:5px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 2px rgba(30,23,18,.9)}
 .version{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:var(--suave);font-size:12px}
@@ -99,9 +111,11 @@ body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nt
  <button class="bt solo-dueno" id="bEquipo" title="Revisar equipo"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></button>
  <span class="invitado-marca">Invitado</span>
  <div class="sep"></div>
+ <div class="media" id="media"><div class="fondo" id="mFondo"></div><div class="tapa" id="mTapa"></div>
  <button class="bt" data-m="anterior" title="Anterior"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg></button>
  <button class="bt" data-m="play" title="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
  <button class="bt" data-m="siguiente" title="Siguiente"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg></button>
+ <div class="cancion"><b id="cTit"></b><small id="cArt"></small></div></div>
  <div class="sep"></div>
  <div class="dato"><b id="cpu">--</b><small>CPU</small></div>
  <div class="dato"><b id="ram">--</b><small>RAM</small></div>
@@ -120,6 +134,7 @@ body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nt
  <div class="mcara"><span class="ondas" data-ondas="9"></span><div><b id="mEstado">Matzi</b><small id="mSub">Di «Matzi» o toca Hablar</small></div></div>
  <input id="q" placeholder="O escríbele (opcional)" autocomplete="off" spellcheck="false">
  <div class="mbotones"><button class="mb" id="mHablar">Hablar</button><button class="mb gris" id="mPantalla">Pantalla</button><button class="mb gris" id="mEquipo">Equipo</button></div>
+ <div class="confirma" id="mConfirma" role="alertdialog" aria-live="assertive"><span id="mConfQue"></span><button class="mb" id="mSi">Sí, hazlo</button><button class="mb gris" id="mNo">No</button></div>
  <div class="resp" id="resp"></div>
  <div class="llave" id="llaveCaja"><span>Llave de La Sala</span><input id="llave" type="password" autocomplete="off"><button id="llaveOk">Guardar</button></div>
 </section>
@@ -177,21 +192,10 @@ let ocupado = false;
 const limpiarLlave = (t) => { t = String(t || '').trim(); const m = t.match(/[?&#]llave=([^&#\s]+)/i); return m ? decodeURIComponent(m[1]) : t.replace(/\s+/g, ''); };
 const llave = () => limpiarLlave(leer('llave', ''));
 function pedirLlave(){ $('#llaveCaja').classList.add('si'); reajustar(); setTimeout(() => $('#llave').focus(), 30); }
-$('#llaveOk').onclick = () => { const k = limpiarLlave($('#llave').value); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); };
+$('#llaveOk').onclick = () => { const k = limpiarLlave($('#llave').value); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); prepararVoz(); };
 $('#llave').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#llaveOk').click(); });
 function responder(t, pensando = false){ const r = $('#resp'); r.classList.toggle('pensando', pensando); r.textContent = String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''); reajustar(); }
-async function revisar(que){
-  if(ocupado) return;
-  if(!llave()){ abrir('#pMatzi', true); responder('Para que Matzi pueda ver y pensar, pega aquí abajo la llave de La Sala (una sola vez).'); pedirLlave(); return; }
-  if(abierto !== '#pMatzi') abrir('#pMatzi', true);
-  ocupado = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true;
-  responder(que === 'pantalla' ? 'Mirando tu pantalla…' : 'Revisando tu equipo…', true);
-  try{
-    const r = await invoke(que === 'pantalla' ? 'revisar_pantalla' : 'revisar_equipo', { llave: llave(), pregunta: $('#q').value.trim() });
-    responder(r || 'Matzi no contestó; intenta otra vez.');
-  }catch(e){ const m = String(e?.message || e); responder(m); if(/llave/i.test(m)){ guardar('llave', ''); pedirLlave(); } }
-  ocupado = false; $('#mPantalla').disabled = $('#mEquipo').disabled = false;
-}
+function revisar(que){ preguntarMatzi({ pantalla: que === 'pantalla', equipo: que === 'equipo', pregunta: $('#q').value.trim() }); }
 $('#mPantalla').onclick = () => revisar('pantalla');
 $('#mEquipo').onclick = () => revisar('equipo');
 $('#q').addEventListener('keydown', (e) => { if(e.key === 'Enter') revisar('pantalla'); });
@@ -234,30 +238,85 @@ async function tocar(mime, b64){
   }catch(e){ console.warn('voz', e); }
   sonando = null; pintarOndas(0);
 }
-function callar(){ if(sonando){ try{ sonando.stop(); }catch{} sonando = null; } }
+/* ── LA VOZ: lo que dice llega por oraciones («matzi-voz») y se toca en orden; la primera suena en cuanto llega ── */
+let turnoVoz = 0, cola = [], esperados = 0, siguiente = 0, reproduciendo = false, finDeVoz = null;
+function callar(){ turnoVoz++; cola = []; esperados = 0; siguiente = 0; if(sonando){ try{ sonando.stop(); }catch{} sonando = null; } if(finDeVoz){ const f = finDeVoz; finDeVoz = null; f.listo(); } }
+function decir(texto){
+  callar(); if(!texto || !llave()) return Promise.resolve();
+  const mio = turnoVoz;
+  invoke('voz_decir', { llave: llave(), texto, voz: voz(), turno: mio });
+  return new Promise((listo) => { finDeVoz = { mio, listo }; setTimeout(() => { if(finDeVoz?.mio === mio && !esperados){ finDeVoz = null; listo(); } }, 45000); });
+}
+escuchar('matzi-voz', (e) => { const p = e.payload ?? e; if(p.turno !== turnoVoz) return; esperados = p.n; cola[p.i] = p.clip || 'nada'; avanzar(); });
+async function avanzar(){
+  if(reproduciendo) return; reproduciendo = true; const mio = turnoVoz;
+  while(mio === turnoVoz && siguiente < esperados && cola[siguiente] !== undefined){
+    const c = cola[siguiente++];
+    if(c !== 'nada'){ estadoMatzi('Matzi', $('#mSub').textContent, 'habla'); await tocar(c.mime, c.audio); }
+  }
+  reproduciendo = false;
+  if(mio === turnoVoz && esperados && siguiente >= esperados && finDeVoz?.mio === mio){ const f = finDeVoz; finDeVoz = null; f.listo(); }
+}
+/* las frases de siempre («Dime», «Déjame ver»…): guardadas en la laptop, suenan al instante */
+async function frase(clave){ try{ const c = await invoke('voz_frase', { clave, voz: voz() }); if(c) await tocar(c.mime, c.audio); }catch{} }
+function prepararVoz(){ if(llave()) invoke('voz_preparar', { llave: llave(), voz: voz() }); }
+setTimeout(prepararVoz, 4000);
+
+/* ── PREGUNTARLE: escrito, por voz, de la pantalla o del equipo. Se puede esconder la barra mientras piensa: al
+   terminar, la barra sale sola con la respuesta (Carlos, 7 dic: «no tengo manera de esconder la barra mientras piensa») ── */
+let pendiente = null;
+const ahoraTexto = () => new Date().toLocaleString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+async function preguntarMatzi({ audio = null, pantalla = true, equipo = false, pregunta = '', porVoz = false }){
+  if(ocupado) return;
+  if(!llave()){ abrir('#pMatzi', true); responder('Para que Matzi pueda ver y pensar, pega aquí abajo la llave de La Sala (una sola vez).'); pedirLlave(); invoke('matzi_libre'); return; }
+  if(abierto !== '#pMatzi') abrir('#pMatzi', true);
+  ocupado = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true; confirmar(null);
+  estadoMatzi('Pensando…', equipo ? 'Revisando tu equipo' : audio ? 'Oyéndote y viendo tu pantalla' : 'Viendo tu pantalla', 'piensa'); responder('');
+  if(porVoz) frase('pienso');
+  let r = null;
+  try{ r = await invoke('matzi_pensar', { llave: llave(), pregunta, audio, pantalla, equipo, ahora: ahoraTexto() }); }
+  catch(e){ const m = String(e?.message || e); if(abierto !== '#pMatzi') abrir('#pMatzi', true); estadoMatzi('Matzi', 'No salió'); responder(m); if(/llave/i.test(m)){ guardar('llave', ''); pedirLlave(); } if(porVoz) frase('error'); return terminarMatzi(); }
+  /* si escondió la barra mientras pensaba, sale sola con la respuesta */
+  if(abierto !== '#pMatzi') abrir('#pMatzi', true);
+  invoke('mostrar_barra', { ms: 9000 });
+  estadoMatzi('Matzi', r.oi ? '«' + r.oi + '»' : 'Di «Matzi» o toca Hablar');
+  responder([r.texto, r.detalle].filter(Boolean).join('\n\n') || 'Listo.');
+  const voz1 = porVoz ? decir(r.texto) : Promise.resolve();
+  if(r.accion){
+    if(r.accion.confirmar){ pendiente = r; confirmar('¿Lo hago? ' + nombreAccion(r.accion)); await voz1; return terminarMatzi(); }
+    await hacerAccion(r);
+  }
+  await voz1;
+  terminarMatzi();
+}
+function nombreAccion(a){
+  return (({ senalar: 'Señalar', clic: 'Clic en', doble: 'Doble clic en', derecho: 'Clic derecho en', escribir: 'Escribir', tecla: 'Apretar', macro_nueva: 'Armar la macro', macro_correr: 'Correr la macro', macro_parar: 'Parar la macro' })[a.tipo] || a.tipo)
+    + ' ' + (a.que || a.texto || a.tecla || a.nombre || a.macro?.nombre || '');
+}
+async function hacerAccion(r){
+  try{ const m = await invoke('matzi_hacer', { accion: r.accion, pantalla: r.pantalla || null }); responder([$('#resp').textContent, 'Hecho: ' + m].filter(Boolean).join('\n\n')); }
+  catch(e){ responder([$('#resp').textContent, 'No pude: ' + String(e?.message || e)].filter(Boolean).join('\n\n')); }
+}
+function confirmar(texto){ $('#mConfirma').classList.toggle('si', !!texto); if(texto) poner('#mConfQue', texto); reajustar(); }
+$('#mSi').onclick = async () => { const r = pendiente; pendiente = null; confirmar(null); if(r){ ocupado = true; await hacerAccion(r); terminarMatzi(); } };
+$('#mNo').onclick = () => { pendiente = null; confirmar(null); responder([$('#resp').textContent, 'Va, no hice nada.'].join('\n\n')); };
+
 async function conversar(){
   if(escuchando){ invoke('matzi_parar'); return; }
-  if(sonando){ callar(); return; }
+  if(sonando || esperados){ callar(); return; }
   if(ocupado) return;
   if(invitado()) return;
   if(!llave()){ abrir('#pMatzi', true); responder('Para que Matzi pueda oír y pensar, pega aquí abajo la llave de La Sala (una sola vez).'); pedirLlave(); invoke('matzi_libre'); return; }
   if(abierto !== '#pMatzi') abrir('#pMatzi', true);
-  ocupado = escuchando = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true;
+  ocupado = escuchando = true; $('#mPantalla').disabled = $('#mEquipo').disabled = true; confirmar(null);
   estadoMatzi('Te escucho…', 'Habla; cuando te calles, pienso', 'oye'); responder('');
+  await frase('oigo');                         /* «Dime.» y luego graba (para no grabarse a sí mismo) */
   let audio = null;
   try{ audio = await invoke('matzi_escuchar'); }
-  catch(e){ escuchando = false; estadoMatzi('Matzi', String(e?.message || e)); pintarOndas(0); terminarMatzi(); return; }
+  catch(e){ escuchando = false; estadoMatzi('Matzi', String(e?.message || e)); pintarOndas(0); frase('nooi'); terminarMatzi(); return; }
   escuchando = false; pintarOndas(0);
-  estadoMatzi('Pensando…', 'Oyéndote y viendo tu pantalla', 'piensa');
-  try{
-    const ahora = new Date().toLocaleString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const d = await invoke('matzi_hablar', { llave: llave(), audio, voz: voz(), ahora });
-    estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : 'Di «Matzi» o toca Hablar');
-    responder(d.texto + (d.error_voz ? '\n\n(Sin voz: ' + d.error_voz + ')' : ''));
-    if(d.audio){ estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : '', 'habla'); await tocar(d.mime, d.audio); }
-    estadoMatzi('Matzi', d.oi ? '«' + d.oi + '»' : 'Di «Matzi» o toca Hablar');
-  }catch(e){ const m = String(e?.message || e); estadoMatzi('Matzi', 'No salió'); responder(m); if(/llave/i.test(m)){ guardar('llave', ''); pedirLlave(); } }
-  terminarMatzi();
+  ocupado = false;
+  await preguntarMatzi({ audio, pantalla: true, porVoz: true });
 }
 function terminarMatzi(){ ocupado = escuchando = false; $('#mPantalla').disabled = $('#mEquipo').disabled = false; document.body.classList.remove('piensa'); $('#mHablar').classList.remove('oir'); poner('#mHablar', 'Hablar'); invoke('matzi_libre'); }
 $('#mHablar').onclick = conversar;
@@ -357,14 +416,14 @@ function abrir(id, quedarse = false){
   if(id === '#pCentro'){ pintarTiles(); leerBrillo(); }
 }
 function cerrar(ya = false){
-  if(!abierto || ocupado) return; const p = $(abierto); p.classList.remove('ver');
+  if(!abierto) return; const p = $(abierto); p.classList.remove('ver');
   if(ya){ p.classList.remove('si'); abierto = null; return; }
   setTimeout(() => { p.classList.remove('si'); document.body.classList.remove('abierta'); invoke('tamano', { alto: ALTO }); }, 140);
   abierto = null;
 }
 const reajustar = () => { if(abierto) invoke('tamano', { alto: Math.min(ALTO + $(abierto).scrollHeight + 4, 600) }); };
 const invitado = () => document.body.classList.contains('invitado');
-addEventListener('keydown', (e) => { if(e.key !== 'Escape') return; if(escuchando) invoke('matzi_parar'); else if(sonando) callar(); else cerrar(); });
+addEventListener('keydown', (e) => { if(e.key !== 'Escape') return; if(escuchando) invoke('matzi_parar'); else if(sonando || esperados) callar(); else cerrar(); });
 addEventListener('blur', () => { if(abierto && !alPin && !ocupado && !$('#resp').textContent) cerrar(); });   /* clic en otra ventana: el panel se va solo (menos si Matzi está contestando) */
 
 /* ── el centro de control ── */
@@ -393,7 +452,7 @@ const TILES = [
   { n: 'Al iniciar', i: 'arr', dueno: true, queda: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); aviso(inicioSi ? 'MAZI HUB arranca solo con Windows' : 'Ya no arranca solo'); }catch(e){ aviso(String(e)); } pintarTiles(true); } },
   { n: 'Volumen MAZI', i: 'vol', queda: true, on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); aviso(si ? 'Volumen con el indicador de MAZI' : 'Volumen con el de Windows'); pintarTiles(true); } },
   { n: 'Oír «Matzi»', i: 'oir', dueno: true, queda: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarTiles(true); } },
-  { n: 'Voz', i: 'voz', dueno: true, queda: true, etiqueta: () => 'Voz: ' + voz(), f: () => { const l = ['Charon', 'Orus', 'Fenrir', 'Despina']; guardar('voz', l[(l.indexOf(voz()) + 1) % 4]); pintarTiles(true); } },
+  { n: 'Voz', i: 'voz', dueno: true, queda: true, etiqueta: () => 'Voz: ' + voz(), f: () => { const l = ['Charon', 'Orus', 'Fenrir', 'Despina']; guardar('voz', l[(l.indexOf(voz()) + 1) % 4]); prepararVoz(); pintarTiles(true); } },
   { n: 'Nueva versión', i: 'des', dueno: true, queda: true, nueva: true, f: () => instalarNueva() },
   { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
   { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
@@ -447,6 +506,20 @@ async function instalarNueva(){
 async function leerBrillo(){ try{ const n = await invoke('brillo_leer'); if(n == null) return; $('#brillo').classList.add('si'); $('#brilloR').value = n; poner('#brilloN', n + ' %'); reajustar(); }catch{ $('#brillo').classList.remove('si'); } }
 $('#brilloR').addEventListener('input', () => poner('#brilloN', $('#brilloR').value + ' %'));
 $('#brilloR').addEventListener('change', () => invoke('brillo_poner', { nivel: +$('#brilloR').value }).catch((e) => aviso(String(e))));
+
+/* ── lo que suena: portada borrosa de fondo y la canción; el botón de reproducir cambia a pausa ── */
+const PLAY = '<path d="M7 4v16l13-8z"/>', PAUSA = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+let tocandoAntes = null;
+escuchar('suena', (e) => {
+  const s = e && typeof e === 'object' && 'payload' in e ? e.payload : e; const m = $('#media');
+  m.classList.toggle('con', !!s);
+  if(!s){ m.title = ''; return; }
+  const url = s.portada ? `url("${s.portada}")` : '';
+  if($('#mFondo').style.backgroundImage !== url){ $('#mFondo').style.backgroundImage = url; $('#mTapa').style.backgroundImage = url; }
+  poner('#cTit', s.titulo); poner('#cArt', s.artista);
+  m.title = s.titulo + (s.artista ? ' · ' + s.artista : '');
+  if(tocandoAntes !== s.tocando){ tocandoAntes = s.tocando; const b = $('[data-m=play]'); b.querySelector('svg').innerHTML = s.tocando ? PAUSA : PLAY; b.title = s.tocando ? 'Pausa' : 'Reproducir'; }
+});
 
 /* ── modo invitado: esconde favoritos y lo del dueño; para regresar se pide el PIN ── */
 function modoInvitado(){

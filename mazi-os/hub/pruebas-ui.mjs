@@ -16,22 +16,31 @@ await ctx.addInitScript(() => {
       .map((n) => ({ nombre: n, ruta: `C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\${n}.lnk` })),
     icono_app: async (a) => { window.__llamadas.push(['icono_app', a]); return 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#fb542b"/></svg>'); },
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
-    revisar_pantalla: async (a) => { window.__llamadas.push(['revisar_pantalla', a]); await new Promise((r) => setTimeout(r, 300));
-      if(a.llave === 'mala') throw 'La llave de La Sala no es correcta.'; return 'Veo **Brave** con un error 404:\n1. Revisa la dirección.'; },
-    version: () => '0.6.1', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    version: () => '0.7.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
     abrir_macros: apuntar('abrir_macros'), oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
     matzi_escuchar: async () => { window.__llamadas.push(['matzi_escuchar']); for(const n of [.2, .7, .9, .4]){ window.__oyentes.nivel({ payload: n }); await new Promise((r) => setTimeout(r, 60)); } return 'UklGRg=='; },
-    matzi_hablar: async (a) => { window.__llamadas.push(['matzi_hablar', a]); await new Promise((r) => setTimeout(r, 250));
-      /* un WAV de verdad de 0.3 s (un tono), para que suene y se vean las ondas */
-      const n = 4800, b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    /* un WAV de verdad de 0.3 s (un tono), para que suene y se vean las ondas */
+    __wav: () => { const n = 4800, b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
       w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
       b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
       for(let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.sin(i / 8) * 12000, true);
-      let bin = ''; new Uint8Array(b.buffer).forEach((x) => bin += String.fromCharCode(x));
-      return { oi: '¿qué hora es?', texto: 'Son las cinco, compa.', mime: 'audio/wav', audio: btoa(bin), error_voz: '' }; },
-    revisar_equipo: async (a) => { window.__llamadas.push(['revisar_equipo', a]); return 'Tu equipo va bien. Brave usa 1.8 GB.'; },
+      let bin = ''; new Uint8Array(b.buffer).forEach((x) => bin += String.fromCharCode(x)); return btoa(bin); },
+    matzi_pensar: async (a) => { window.__llamadas.push(['matzi_pensar', a]); await new Promise((r) => setTimeout(r, window.__tarda ?? 300));
+      if(a.llave === 'mala') throw 'La llave de La Sala no es correcta (401: Llave que no reconozco).';
+      const P = { x: 0, y: 0, w: 1366, h: 768, escala: 1 };
+      if(a.equipo) return { oi: '', texto: 'Tu equipo va bien. Brave usa 1.8 GB.', detalle: '', accion: null, pantalla: null };
+      if(a.audio) return { oi: '¿qué hora es?', texto: 'Son las cinco, compa.', detalle: '', accion: null, pantalla: P };
+      if(/clic/.test(a.pregunta)) return { oi: '', texto: 'Va, le doy clic.', detalle: '', accion: { tipo: 'clic', punto: [40, 960], que: 'Guardar', confirmar: false }, pantalla: P };
+      if(/borra/.test(a.pregunta)) return { oi: '', texto: 'Eso borra el archivo.', detalle: '', accion: { tipo: 'clic', punto: [500, 500], que: 'Eliminar', confirmar: true }, pantalla: P };
+      return { oi: '', texto: 'Veo **Brave** con un error 404:', detalle: '1. Revisa la dirección.', accion: null, pantalla: P }; },
+    matzi_hacer: async (a) => { window.__llamadas.push(['matzi_hacer', a]); return 'Listo, le di clic a ' + a.accion.que + '.'; },
+    mostrar_barra: apuntar('mostrar_barra'), voz_preparar: apuntar('voz_preparar'),
+    voz_frase: async (a) => { window.__llamadas.push(['voz_frase', a]); return { mime: 'audio/wav', audio: window.__falso.__wav(), de: 'guardada' }; },
+    voz_decir: (a) => { window.__llamadas.push(['voz_decir', a]);
+      setTimeout(() => window.__oyentes['matzi-voz']({ payload: { turno: a.turno, i: 1, n: 2, clip: { mime: 'audio/wav', audio: window.__falso.__wav(), de: 'nube' } } }), 40);
+      setTimeout(() => window.__oyentes['matzi-voz']({ payload: { turno: a.turno, i: 0, n: 2, clip: { mime: 'audio/wav', audio: window.__falso.__wav(), de: 'guardada' } } }), 90); return null; },
   };
   document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.background = 'linear-gradient(135deg,#3b6a8f,#c86b3c 60%,#2d1d14)'; });
 });
@@ -74,7 +83,7 @@ await p.click('[data-m=play]'); t((await llam()).some(([n, a]) => n === 'multime
 /* sin llave: la pide una vez */
 await p.click('#bPantalla'); await p.waitForTimeout(250);
 t(await p.isVisible('#llaveCaja') && (await p.textContent('#resp')).includes('llave'), 'sin llave, Matzi la pide');
-t(!(await llam()).some(([n]) => n === 'revisar_pantalla'), 'y no intenta revisar sin llave');
+t(!(await llam()).some(([n]) => n === 'matzi_pensar'), 'y no intenta revisar sin llave');
 await p.fill('#llave', 'mala'); await p.click('#llaveOk');
 await p.click('#mPantalla'); await p.waitForTimeout(450);
 t((await p.textContent('#resp')).includes('no es correcta') && await p.isVisible('#llaveCaja'), 'llave mala: lo dice y la vuelve a pedir');
@@ -84,16 +93,16 @@ await p.click('#bBuscar'); await p.waitForTimeout(200); await p.keyboard.type('p
 const ult = await p.$$eval('#lista .item span', (l) => l.pop().textContent);
 t(ult.startsWith('Preguntarle a Matzi'), 'al final: preguntarle a Matzi');
 await p.click('#lista .item:last-child'); await p.waitForTimeout(700);
-t((await llam()).some(([n, a]) => n === 'revisar_pantalla' && a.pregunta === 'por qué no carga brave'), 'y Matzi revisa la pantalla con esa pregunta');
+t((await llam()).some(([n, a]) => n === 'matzi_pensar' && a.pantalla && a.pregunta === 'por qué no carga brave'), 'y Matzi revisa la pantalla con esa pregunta');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 /* revisar pantalla, con pregunta */
 await p.click('#bMatzi'); await p.waitForTimeout(250);
 await p.fill('#q', '¿qué error es este?');
 await p.click('#mPantalla'); await p.waitForTimeout(60);
-t((await p.textContent('#resp')).includes('Mirando'), 'avisa que está mirando');
+t((await p.textContent('#mEstado')).includes('Pensando') && (await p.textContent('#mSub')).includes('pantalla'), 'avisa que está mirando');
 t(await p.isDisabled('#mPantalla'), 'no deja pedir dos veces a la vez');
 await p.waitForTimeout(450);
-const lp = (await llam()).filter(([n]) => n === 'revisar_pantalla').pop();
+const lp = (await llam()).filter(([n]) => n === 'matzi_pensar').pop();
 t(lp && lp[1].llave === 'buena-123' && lp[1].pregunta === '¿qué error es este?', 'manda la llave y la pregunta');
 t((await p.textContent('#resp')).startsWith('Veo Brave con un error 404'), 'enseña la respuesta (sin los ** de formato)');
 await p.screenshot({ path: '/tmp/hub-matzi.png' });
@@ -103,7 +112,7 @@ t(await p.evaluate(() => document.body.classList.contains('abierta')), 'con una 
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 t(!(await p.evaluate(() => document.body.classList.contains('abierta'))), 'Esc la cierra');
 /* revisar equipo desde la barra */
-await p.click('#bEquipo'); await p.waitForTimeout(200);
+await p.click('#bEquipo'); await p.waitForTimeout(500);
 t((await p.textContent('#resp')).includes('Brave usa'), 'revisar equipo contesta');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 
@@ -147,7 +156,7 @@ t((await p.textContent('#volN')) === 'Silencio', 'silencio');
 await p.waitForTimeout(1800);
 t(await p.$eval('#vol', (e) => getComputedStyle(e).opacity === '0'), 'y se va solo');
 await p.click('#bCentro'); await p.waitForTimeout(300);
-t((await p.textContent('#version')) === 'MAZI HUB 0.6.1', 'el centro dice la versión');
+t((await p.textContent('#version')) === 'MAZI HUB 0.7.0', 'el centro dice la versión');
 t(await p.isVisible('#brillo') && (await p.textContent('#brilloN')) === '60 %', 'barrita de brillo con el brillo de la laptop');
 await p.$eval('#brilloR', (e) => { e.value = 80; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
 t((await llam()).some(([n, a]) => n === 'brillo_poner' && a.nivel === 80), 'mover la barrita cambia el brillo');
@@ -176,14 +185,17 @@ await p.evaluate(() => { window.__escalas = []; const o = window.__oyentes.nivel
 await p.evaluate(() => { window.__barra1 = document.querySelector('.mcara .ondas i'); });
 await p.evaluate(() => window.__oyentes.oido({ payload: 'oido' })); await p.waitForTimeout(120);
 t(await p.isVisible('#pMatzi') && (await p.textContent('#mEstado')).includes('escucho'), 'decir «Matzi» abre a Matzi escuchando');
-await p.waitForTimeout(500);
+await p.waitForTimeout(900);
 t((await p.evaluate(() => window.__escalas)).some((x) => x && parseFloat(x.match(/[\d.]+/)[0]) > .5), 'las ondas se mueven con tu voz');
-t((await llam()).some(([n, a]) => n === 'matzi_hablar' && a.voz === 'Charon' && a.llave === 'buena-123' && /20\d\d/.test(a.ahora)), 'manda lo que oyó, la fecha y la voz de la casa (Charon)');
-await p.waitForTimeout(150);
+t((await llam()).some(([n, a]) => n === 'matzi_pensar' && a.audio && a.pantalla && a.llave === 'buena-123' && /20\d\d/.test(a.ahora)), 'manda lo que oyó, su pantalla y la fecha');
+t((await llam()).some(([n, a]) => n === 'voz_frase' && a.clave === 'oigo'), 'antes de oír dice «Dime» (de lo guardado en la laptop)');
+await p.waitForTimeout(450);
 t((await p.textContent('#resp')).includes('Son las cinco') && (await p.textContent('#mSub')).includes('qué hora es'), 'enseña lo que oyó y lo que contesta');
 await p.screenshot({ path: '/tmp/hub-matzi-voz.png' });
 await p.waitForTimeout(700);
-t((await llam()).some(([n]) => n === 'matzi_libre'), 'al terminar de hablar, Matzi queda libre para otra');
+t((await llam()).some(([n, a]) => n === 'voz_decir' && a.voz === 'Charon' && a.texto === 'Son las cinco, compa.'), 'contesta en voz alta con la voz de la casa (Charon)');
+await p.waitForTimeout(900);
+t((await llam()).some(([n]) => n === 'matzi_libre'), 'al terminar de hablar (las dos oraciones, en orden aunque lleguen al revés), Matzi queda libre');
 t(await p.evaluate(() => window.__barra1 === document.querySelector('.mcara .ondas i')), 'cero parpadeo: las barras son las mismas');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 await p.click('#bCentro'); await p.waitForTimeout(250);
@@ -195,6 +207,39 @@ await p.click('.tile:has-text("Oír «Matzi»")');
 await p.evaluate(() => window.__oyentes.oido({ payload: 'sin' }));
 t((await p.textContent('#aviso')).includes('Español (México)'), 'sin reconocedor en español explica cómo ponerlo');
 await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+
+/* 0.7: Matzi señala, hace clic, pregunta lo delicado, y se puede esconder mientras piensa */
+await p.click('#bMatzi'); await p.waitForTimeout(200);
+await p.fill('#q', 'dale clic a guardar'); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+const hecho = (await llam()).filter(([n]) => n === 'matzi_hacer').pop();
+t(hecho && hecho[1].accion.tipo === 'clic' && hecho[1].pantalla?.w === 1366, 'si se lo pides, hace el clic (con la medida de la pantalla para saber dónde)');
+t((await p.textContent('#resp')).includes('Hecho: Listo, le di clic a Guardar.'), 'y dice que lo hizo');
+await p.fill('#q', 'borra ese archivo'); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+t(await p.isVisible('#mConfirma') && (await p.textContent('#mConfQue')).includes('Eliminar'), 'lo delicado (borrar) primero pregunta «¿Lo hago?»');
+const antes = (await llam()).filter(([n]) => n === 'matzi_hacer').length;
+await p.screenshot({ path: '/tmp/hub-confirma.png' });
+await p.click('#mNo'); await p.waitForTimeout(100);
+t((await llam()).filter(([n]) => n === 'matzi_hacer').length === antes && (await p.textContent('#resp')).includes('no hice nada'), 'con «No» no hace nada');
+/* esconder la barra mientras piensa: cuando contesta, sale sola */
+await p.evaluate(() => { window.__tarda = 900; });
+await p.fill('#q', 'qué es esto'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+t(!(await p.evaluate(() => document.body.classList.contains('abierta'))), 'mientras piensa, Esc esconde el panel');
+await p.waitForTimeout(900);
+t(await p.isVisible('#pMatzi') && (await p.textContent('#resp')).includes('Brave') && (await llam()).some(([n]) => n === 'mostrar_barra'), 'al contestar, la barra sale sola con la respuesta');
+await p.evaluate(() => { window.__tarda = 300; });
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+/* lo que suena */
+await p.evaluate(() => window.__oyentes.suena({ payload: { titulo: 'Ojitos Lindos', artista: 'Bad Bunny', app: 'Spotify.exe', tocando: true,
+  portada: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#1DB954"/><rect width="2" height="2" fill="#191414"/></svg>') } }));
+await p.waitForTimeout(600);
+t(await p.$eval('#media', (e) => e.classList.contains('con')) && (await p.textContent('#cTit')) === 'Ojitos Lindos', 'lo que suena: la canción a un lado de los botones');
+t((await p.$eval('#mFondo', (e) => getComputedStyle(e).backgroundImage)).includes('data:image') && await p.$eval('[data-m=play]', (b) => b.title === 'Pausa'), 'la portada de fondo y el botón cambia a pausa');
+const fueraM = await p.evaluate(() => [...document.querySelectorAll('.barra > *')].filter((e) => e.getBoundingClientRect().right > 760 || e.getBoundingClientRect().left < 0).map((e) => e.className || e.id));
+t(!fueraM.length, 'con la canción todo sigue cabiendo en la barra: ' + fueraM);
+await p.screenshot({ path: '/tmp/hub-suena.png', clip: { x: 0, y: 0, width: 760, height: 60 } });
+await p.evaluate(() => window.__oyentes.suena({ payload: null }));
+t(!(await p.$eval('#media', (e) => e.classList.contains('con'))), 'si no suena nada, sólo los botones');
 
 /* 0.6: Macros desde el centro y desde Buscar */
 await p.click('#bCentro'); await p.waitForTimeout(250);
