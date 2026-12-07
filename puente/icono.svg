@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16110d"/><path d="M10 24h44a4 4 0 0 1 4 4v12a6 6 0 0 1-6 6H40l-5-6h-6l-5 6H12a6 6 0 0 1-6-6V28a4 4 0 0 1 4-4z" fill="#E2661A"/><circle cx="21" cy="34" r="5" fill="#16110d"/><circle cx="43" cy="34" r="5" fill="#16110d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="pu-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2717"/><stop offset="1" stop-color="#1c130c"/></linearGradient>
+    <linearGradient id="pu-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F08A47"/><stop offset="1" stop-color="#C9530F"/></linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#pu-f)"/>
+  <!-- el puente colgante: dos torres, el cable en arco y los tirantes -->
+  <path d="M14 62 Q64 6 114 62" fill="none" stroke="#F7F0E4" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#F7F0E4" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M34 46v16M49 39v23M64 36v26M79 39v23M94 46v16"/>
+  </g>
+  <path d="M10 64h108" stroke="#F7F0E4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 40v28M106 40v28" stroke="#F7F0E4" stroke-width="6" stroke-linecap="round"/>
+  <!-- el visor: lo que está del otro lado del puente -->
+  <path d="M24 78h80a8 8 0 0 1 8 8v14a10 10 0 0 1-10 10H80l-8-9h-16l-8 9H26a10 10 0 0 1-10-10V86a8 8 0 0 1 8-8z" fill="url(#pu-v)"/>
+  <circle cx="44" cy="92" r="7" fill="#1c130c"/><circle cx="84" cy="92" r="7" fill="#1c130c"/>
+  <circle cx="46" cy="90" r="2" fill="#F7F0E4" opacity=".8"/><circle cx="86" cy="90" r="2" fill="#F7F0E4" opacity=".8"/>
+</svg>

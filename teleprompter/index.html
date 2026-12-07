@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apuntador</title>
+<link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-180.png"><meta name="theme-color" content="#0d0d0f">
+<style>
+/* APUNTADOR (Carlos, 7 dic): teleprompter que baja solo con tu voz. La compu escucha (Web Speech, es-MX) y busca
+   las últimas palabras que dijiste un poco más adelante de donde vas; el teléfono graba. Edge o Chrome (Brave no oye).
+   Su regla de micrófono va en _headers. El texto se guarda en el navegador («Texto» para pegar otro). */
+:root{--t:52px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d0d0f;color:#e8e8e8;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#marco{position:absolute;inset:0;overflow:hidden}
+#texto{position:absolute;left:8%;right:8%;top:0;font-size:var(--t);line-height:1.45;font-weight:600;transition:transform .45s ease-out;will-change:transform}
+body.espejo #texto{transform-origin:center;scale:-1 1}
+#texto p{margin-bottom:.9em}
+#texto .eti{display:block;font-size:.42em;font-weight:500;color:#f0a35a;margin:.6em 0 .3em;letter-spacing:.5px}
+.w{color:#e8e8e8;transition:color .2s}.w.ya{color:#6b6b72}.w.ahora{color:#ffd60a}
+#linea{position:absolute;left:0;right:0;top:32%;height:0;border-top:2px dashed rgba(255,214,10,.35);pointer-events:none}
+#barra{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:rgba(30,30,34,.92);z-index:5;transition:opacity .3s}
+body.grabando #barra{opacity:.15}body.grabando #barra:hover{opacity:1}
+button{font:600 16px "Segoe UI",system-ui;color:#fff;background:#2b2b31;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+button:hover{background:#3a3a42}#go{background:#d71920}#go.on{background:#2f8a4a}
+#estado{position:fixed;top:12px;right:16px;font-size:14px;color:#9a9aa2;z-index:5}
+#editor{position:fixed;inset:5%;display:none;flex-direction:column;gap:10px;z-index:9;background:#18181c;border-radius:16px;padding:16px}
+#editor.si{display:flex}#editor textarea{flex:1;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:12px;font:16px/1.5 "Segoe UI",system-ui}
+#editor small{color:#9a9aa2}
+</style></head><body>
+<div id="marco"><div id="texto"></div><div id="linea"></div></div>
+<div id="estado">Toca «Empezar»</div>
+<div id="barra">
+  <button id="go">Empezar</button><button id="menos">A−</button><button id="mas">A+</button>
+  <button id="atras">↑</button><button id="adelante">↓</button><button id="espejo">Espejo</button><button id="editar">Texto</button>
+</div>
+<div id="editor"><small>Pega tu guion. Los renglones que empiezan con # son notas (no se leen).</small><textarea id="ta"></textarea><button id="listo">Listo</button></div>
+<script>
+const GUION = `# 0:00 · Presentación (de frente a la cámara)
+Hola, mi nombre es Carlos Eduardo Gutiérrez Guevara, soy del grupo 3.1 y en este video les voy a explicar qué son las habilidades motrices, cómo las usamos todos los días sin darnos cuenta y por qué son tan importantes para nuestro desarrollo. Al final les voy a enseñar un circuito de diez estaciones que hice con actividades de la vida cotidiana.
+# 0:45 · ¿Qué son y cómo se clasifican? (haz cada movimiento al nombrarlo)
+Las habilidades motrices son la capacidad de hacer movimientos con control y con un objetivo. Las aprendemos desde bebés y las vamos mejorando con la práctica. Se dividen en tres tipos. Primero, las locomotrices, que son las que nos mueven de un lugar a otro, como caminar, correr o saltar. Segundo, las no locomotrices, donde nos movemos pero sin desplazarnos, como agacharnos, girar, empujar o mantener el equilibrio. Y tercero, las manipulativas, donde usamos un objeto, como lanzar, atrapar, patear o cargar. Dentro de las manipulativas también está la motricidad fina, que son movimientos pequeños y precisos, como escribir o amarrarse las agujetas.
+# 2:15 · Ejemplos en la vida diaria (enseña tu tabla de la libreta)
+Ahora, ¿dónde usamos estas habilidades? En todos lados. Cuando subo las escaleras de la escuela uso una habilidad locomotriz y necesito fuerza en las piernas y equilibrio. Cuando cargo las bolsas del súper uso una habilidad manipulativa y trabajo la fuerza y la postura. Cuando me amarro las agujetas uso la motricidad fina y la coordinación. Cuando corro para alcanzar el camión uso la velocidad y la resistencia. Y cuando me visto de pie, aunque no lo parezca, uso el equilibrio. En mi investigación analicé quince actividades como estas, y en todas aparecen al mismo tiempo varias capacidades físicas.
+# 4:00 · Los sistemas del cuerpo (señala cabeza, brazo, pierna y pecho)
+Para que cualquier movimiento salga bien, varios sistemas del cuerpo trabajan juntos. El sistema nervioso es el centro de mando: el cerebro recibe lo que vemos y sentimos, decide qué hacer y manda la orden a los músculos. El sistema muscular produce el movimiento, porque los músculos se contraen y jalan los huesos, y trabajan en pares, como el bíceps y el tríceps. El sistema óseo sostiene el cuerpo y funciona como palancas, gracias a las articulaciones. Y el sistema cardiovascular lleva oxígeno a los músculos: por eso cuando corremos el corazón late más rápido y respiramos más profundo.
+# 5:30 · Cómo cambian (a la cámara)
+Las habilidades motrices no son iguales para todos ni en todo momento. Con la edad cambian: un niño apenas las está aprendiendo, en la adolescencia tenemos más fuerza y velocidad, y en los adultos mayores bajan el equilibrio y la fuerza, por eso algo tan simple como subir escaleras se vuelve difícil. El entorno también influye: no es lo mismo caminar en piso seco que mojado, o en una calle con mucha gente. Y la condición física cuenta mucho: una persona activa se cansa menos, y una lesión puede cambiar por completo la forma en que caminamos. Por eso la Organización Mundial de la Salud recomienda que los jóvenes hagamos al menos una hora de actividad física al día.
+# 6:45 · Demostración del circuito (enseña el dibujo y haz cada estación unos 15 segundos)
+Ahora les enseño el circuito que diseñé. Cada estación representa algo que hacemos todos los días. Estación uno: subir escaleras, subo y bajo un escalón, es locomotriz. Estación dos: cargar bolsas, camino con una botella en cada mano, es manipulativa. Estación tres: saltar charcos, salto con los pies juntos dentro de los aros, locomotriz. Estación cuatro: agacharse a recoger, hago una sentadilla y recojo la pelota, no locomotriz. Estación cinco: camino sobre una línea recta, eso trabaja el equilibrio. Estación seis: tirar la basura, lanzo pelotas de papel al bote, manipulativa. Estación siete: esquivar personas, corro en zigzag entre conos, locomotriz. Estación ocho: empujar una puerta pesada, empujo la pared y mantengo la postura. Estación nueve: atrapar objetos, atrapo una pelota. Y estación diez: correr al camión, una carrera rápida. Así se trabajan los tres tipos de habilidades motrices en un solo circuito.
+# 8:45 · ¿Por qué son importantes? (a la cámara)
+Y entonces, ¿por qué son tan importantes? Primero, porque nos dan autonomía: gracias a ellas podemos vestirnos, movernos, cargar nuestras cosas y hacer nuestras tareas sin depender de nadie. Segundo, por la salud: moverse ayuda al corazón, a los músculos y a los huesos, y previene enfermedades. Tercero, porque nos protegen: una persona con buen equilibrio y buena reacción se cae menos y se lastima menos. Y cuarto, porque también ayudan a la mente, ya que al movernos nos sentimos con más energía y con más confianza.
+# 9:30 · Cierre (de frente a la cámara)
+Para terminar, me di cuenta de que las habilidades motrices están en casi todo lo que hacemos, y que gracias a ellas podemos ser independientes. Si no las practicamos, con el tiempo se pierden, por eso es importante mantenernos activos. Muévete, juega, haz ejercicio y cuida tu cuerpo, porque es el que te va a acompañar toda la vida. Gracias por ver mi video.
+`;
+const $ = (s) => document.querySelector(s);
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]/g, '');
+let palabras = [], nodos = [], p = 0, escuchando = false, rec = null;
+function pintar(t){
+  const caja = $('#texto'); caja.innerHTML = ''; palabras = []; nodos = []; p = 0;
+  for(const ren of t.split('\n')){
+    if(!ren.trim()) continue;
+    if(ren.trim().startsWith('#')){ const e = document.createElement('span'); e.className = 'eti'; e.textContent = ren.replace(/^#\s*/, ''); caja.append(e); continue; }
+    const par = document.createElement('p');
+    for(const w of ren.split(/\s+/).filter(Boolean)){
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = w + ' '; par.append(s);
+      nodos.push(s); palabras.push(norm(w));
+    }
+    caja.append(par);
+  }
+  marcar();
+}
+function marcar(){
+  nodos.forEach((n, i) => { n.classList.toggle('ya', i < p); n.classList.toggle('ahora', i >= p && i < p + 3); });
+  const n = nodos[Math.min(p, nodos.length - 1)]; if(!n) return;
+  const y = n.offsetTop; $('#texto').style.transform = `translateY(${innerHeight * 0.32 - y - 20}px)`;
+  try{ localStorage.setItem('tele.p', p); }catch{}
+}
+/* lo que oye: busca las últimas palabras dichas un poco más adelante de donde va, y avanza hasta ahí */
+function avanzar(dicho){
+  const oido = dicho.split(/\s+/).map(norm).filter((w) => w.length > 1);
+  if(!oido.length) return;
+  const cola = oido.slice(-4); let mejor = -1, puntos = 0;
+  for(let j = p; j < Math.min(palabras.length, p + 30); j++){
+    let k = 0;
+    for(let q = 0; q < cola.length; q++){ const idx = j - (cola.length - 1 - q); if(idx >= 0 && palabras[idx] === cola[q]) k++; }
+    if(k > puntos || (k === puntos && k > 0 && j < mejor)){ puntos = k; mejor = j; }
+  }
+  if(mejor >= 0 && (puntos >= 2 || (puntos === 1 && cola.length === 1) || (puntos === 1 && mejor - p < 6))){ p = Math.max(p, mejor + 1); marcar(); }
+}
+function empezar(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ $('#estado').textContent = 'Este navegador no oye: ábrelo en Edge o Chrome'; return; }
+  rec = new SR(); rec.lang = 'es-MX'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (e) => { for(let i = e.resultIndex; i < e.results.length; i++) avanzar(e.results[i][0].transcript); };
+  rec.onerror = (e) => { $('#estado').textContent = e.error === 'not-allowed' ? 'Dale permiso al micrófono' : 'Micrófono: ' + e.error; };
+  rec.onend = () => { if(escuchando) try{ rec.start(); }catch{} };
+  try{ rec.start(); }catch{}
+  escuchando = true; $('#go').textContent = 'Pausa'; $('#go').classList.add('on'); document.body.classList.add('grabando'); $('#estado').textContent = 'Escuchando…';
+}
+function pausar(){ escuchando = false; try{ rec && rec.stop(); }catch{} $('#go').textContent = 'Empezar'; $('#go').classList.remove('on'); document.body.classList.remove('grabando'); $('#estado').textContent = 'En pausa'; }
+$('#go').onclick = () => escuchando ? pausar() : empezar();
+const tam = (d) => { const v = Math.max(28, Math.min(110, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) + d)); document.documentElement.style.setProperty('--t', v + 'px'); try{ localStorage.setItem('tele.t', v); }catch{} requestAnimationFrame(marcar); };
+$('#mas').onclick = () => tam(4); $('#menos').onclick = () => tam(-4);
+$('#atras').onclick = () => { p = Math.max(0, p - 12); marcar(); };
+$('#adelante').onclick = () => { p = Math.min(nodos.length - 1, p + 12); marcar(); };
+$('#espejo').onclick = () => document.body.classList.toggle('espejo');
+$('#editar').onclick = () => { $('#ta').value = actual(); $('#editor').classList.add('si'); };
+$('#listo').onclick = () => { try{ localStorage.setItem('tele.texto', $('#ta').value); localStorage.removeItem('tele.p'); }catch{} pintar($('#ta').value); $('#editor').classList.remove('si'); };
+addEventListener('keydown', (e) => {
+  if(e.target.tagName === 'TEXTAREA') return;
+  if(e.code === 'Space'){ e.preventDefault(); $('#go').click(); }
+  if(e.key === 'ArrowUp'){ p = Math.max(0, p - 4); marcar(); } if(e.key === 'ArrowDown'){ p = Math.min(nodos.length - 1, p + 4); marcar(); }
+});
+addEventListener('resize', marcar);
+const actual = () => { try{ return localStorage.getItem('tele.texto') || GUION; }catch{ return GUION; } };
+try{ const t = localStorage.getItem('tele.t'); if(t) document.documentElement.style.setProperty('--t', t + 'px'); }catch{}
+pintar(actual());
+try{ const q = +localStorage.getItem('tele.p'); if(q){ p = q; marcar(); } }catch{}
+</script></body></html>

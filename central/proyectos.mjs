@@ -30,6 +30,11 @@ export const SECCIONES = [
 
 /* Lo que no estaba en la central de antes: lleva su propio resumen y detalle. */
 export const NUEVOS = {
+  'teleprompter/': {
+    desde: '2026-12-07',
+    resumen: 'Teleprompter que baja solo con tu voz: lees en la compu y grabas con el teléfono.',
+    detalle: 'Abres la página en la compu (Edge o Chrome), das <b>Empezar</b> y el texto va bajando conforme hablas: lo dicho se pone gris y lo que sigue en amarillo. <b>Texto</b> para pegar otro guion, flechas para moverlo a mano, <b>Espejo</b> si usas cristal. Trae cargado el guion del video de Educación Física.',
+  },
   'puente/': {
     desde: '2026-12-06',
     resumen: 'VRChat de la computadora en el iPhone como visor: giras la cabeza y mueves las manos.',
@@ -54,6 +59,7 @@ export const NUEVOS = {
 
 export const P = {
   /* ── lo último ── */
+  'teleprompter/':            { n: 'Apuntador', q: 'Teleprompter por voz', s: 'nuevo', img: 'teleprompter/icono.svg', dest: 1 },
   'puente/':                  { n: 'Puente', q: 'VRChat en el iPhone', s: 'nuevo', img: 'puente/icono.svg' },
   'tintero/':                 { n: 'Pluma', q: 'Apuntes con tu letra', s: 'nuevo', img: 'tintero/marca/pluma.svg', dest: 1 },
   'vitalia2/':                { n: 'Vitalia 360', q: 'App de salud', s: 'nuevo', img: 'vitalia2/icono-192.png' },

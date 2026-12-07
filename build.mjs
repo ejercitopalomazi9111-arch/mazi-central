@@ -127,6 +127,8 @@ const VA = [
   'vr',
   /* Puente (6 dic): VRChat de la PC en el iPhone como visor, con giroscopio y gestos de las manos (mazi-os/hub hace de ayudante) */
   'puente',
+  /* Apuntador (7 dic): teleprompter que baja solo con tu voz; usa el micrófono (su regla va en _headers). */
+  'teleprompter',
   /* Simulador de física para teléfono (Carlos, 30 nov: «no solamente en VR, sino también en app normal»).
      Los 10 temas de Mazi VR en 2D; el motor NO se copia: se importa de ../vr/fisica/motor.js. */
   'fisica',
