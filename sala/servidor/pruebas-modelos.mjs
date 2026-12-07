@@ -283,7 +283,7 @@ console.log('\n· Notas de voz');
   const r1 = await generarVoz(env, { texto: 'Ya llegó tu pedido', voz: 'Aoede' }, falso([{ cuerpo: { steps: [{ type: 'model_output', content: [{ type: 'audio', mime_type: 'audio/wav', data: pcm }] }] } }]));
   ok('interactions: el audio sale de donde venga, con el primer modelo verificado', r1.bien && r1.data === pcm && r1.mime === 'audio/wav' && llamadas[0].cuerpo.model === MODELOS_VOZ[0], JSON.stringify(r1).slice(0, 160));
   ok('pide audio, con la voz elegida y la llave en la cabecera', llamadas[0].cuerpo.response_format.type === 'audio' && llamadas[0].cuerpo.generation_config.speech_config[0].voice === 'Aoede' && llamadas[0].cab['x-goog-api-key'] === 'llave-falsa' && !llamadas[0].url.includes('llave'));
-  ok('el texto va con la indicación de hablar en español de México', /español de México/.test(llamadas[0].cuerpo.input[0].text) && /Ya llegó tu pedido/.test(llamadas[0].cuerpo.input[0].text));
+  ok('a la voz va SÓLO lo que se dice, sin instrucciones que pueda leer en voz alta (13 nov)', llamadas[0].cuerpo.input[0].text === 'Ya llegó tu pedido', llamadas[0].cuerpo.input[0].text);
   llamadas.length = 0;
   const r2 = await generarVoz(env, { texto: 'hola', voz: 'Inventada' }, falso([{ estado: 404, cuerpo: 'no' }, { cuerpo: { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcm } }] } }] } }]));
   ok('si interactions da 404, generateContent con AUDIO y lee inlineData', r2.bien && /L16/.test(r2.mime) && llamadas[1].cuerpo.generationConfig.responseModalities[0] === 'AUDIO', JSON.stringify(r2).slice(0, 160));
@@ -293,6 +293,14 @@ console.log('\n· Notas de voz');
   ok('si un modelo ya no existe, prueba el siguiente', r3.bien && r3.modelo === MODELOS_VOZ[1], JSON.stringify(r3).slice(0, 120));
   ok('401 dice que la llave no sirve', /no sirve/.test((await generarVoz(env, { texto: 'x' }, falso([{ estado: 401, cuerpo: '' }]))).error));
   ok('200 sin audio no se hace pasar por audio', !(await generarVoz(env, { texto: 'x' }, falso(MODELOS_VOZ.flatMap(() => [{ cuerpo: { steps: [{ type: 'text', text: 'no' }] } }, { cuerpo: {} }])))).bien);
+  llamadas.length = 0;
+  const topes = MODELOS_VOZ.map(() => ({ estado: 429, cuerpo: '' }));
+  const r4 = await generarVoz({ GEMINI_API_KEY: 'llave-1', GEMINI_API_KEY_2: 'llave-2' }, { texto: 'hola' }, falso([...topes, { cuerpo: { steps: [{ type: 'audio', data: pcm }] } }]));
+  ok('si todos los modelos de una llave se topan (429), sigue con la llave de repuesto', r4.bien && llamadas.at(-1).cab['x-goog-api-key'] === 'llave-2' && llamadas.filter((l) => l.cab['x-goog-api-key'] === 'llave-1').length === MODELOS_VOZ.length, JSON.stringify(r4).slice(0, 120));
+  llamadas.length = 0;
+  const r5 = await generarVoz({ GEMINI_API_KEY: 'mala', GEMINI_API_KEY_2: 'buena' }, { texto: 'hola' }, falso([{ estado: 401, cuerpo: '' }, { cuerpo: { steps: [{ type: 'audio', data: pcm }] } }]));
+  ok('una llave revocada (401) no detiene: pasa a la de repuesto', r5.bien && llamadas.length === 2 && llamadas[1].cab['x-goog-api-key'] === 'buena');
+  ok('cabe un banco de sílabas de un jalón (3,000 letras)', (await (async () => { llamadas.length = 0; await generarVoz(env, { texto: 'ba... '.repeat(450) }, falso([{ cuerpo: { steps: [{ type: 'audio', data: pcm }] } }])); return llamadas[0].cuerpo.input[0].text.length; })()) >= 2600);
   ok('buscarAudio no confunde una imagen con audio', !buscarAudio({ inlineData: { mimeType: 'image/png', data: 'B'.repeat(200) } }));
 }
 

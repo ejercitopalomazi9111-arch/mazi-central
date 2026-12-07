@@ -621,17 +621,21 @@ export async function generarVoz(env, pedido = {}, hacer = fetch){
     if(!texto) return { bien: false, error: 'Falta qué decir.' };
     return generarVozNube(env, texto, vozPedida.slice(5));
   }
-  const k = env && env.GEMINI_API_KEY;
-  if(!k) return { bien: false, error: 'La voz está apagada: falta el secreto GEMINI_API_KEY en el proyecto sala de Cloudflare.' };
-  const texto = String(pedido.texto || '').trim().slice(0, 1500);
+  /* la llave de siempre y las de repuesto (otros proyectos de Google, cada uno con su cupo): si todos los modelos de
+     una se topan (429), se sigue con la siguiente */
+  const llaves = [...new Set([env && env.GEMINI_API_KEY, env && env.GEMINI_API_KEY_2, env && env.GEMINI_API_KEY_3].filter(Boolean))];
+  if(!llaves.length) return { bien: false, error: 'La voz está apagada: falta el secreto GEMINI_API_KEY en el proyecto sala de Cloudflare.' };
+  /* 3,000 letras y 150 s: el banco de sílabas de Matzi pide muchas de un jalón (menos peticiones = menos cupo) */
+  const texto = String(pedido.texto || '').trim().slice(0, 3000);
   if(!texto) return { bien: false, error: 'Falta qué decir.' };
   const voz = VOCES.includes(vozPedida.replace(/^google:/, '')) ? vozPedida.replace(/^google:/, '') : 'Kore';
   const dicho = texto;
   const corta = new AbortController();
-  const reloj = setTimeout(() => corta.abort(), 90_000);
-  const cab = { 'x-goog-api-key': k, 'Content-Type': 'application/json' };
+  const reloj = setTimeout(() => corta.abort(), 150_000);
   let ultimo = { bien: false, error: 'Ningún modelo de voz contestó.' };
   try{
+    otraLlave: for(const k of llaves){
+    const cab = { 'x-goog-api-key': k, 'Content-Type': 'application/json' };
     for(const modelo of MODELOS_VOZ){
       const rutas = [
         ['https://generativelanguage.googleapis.com/v1beta/interactions',
@@ -641,7 +645,7 @@ export async function generarVoz(env, pedido = {}, hacer = fetch){
       ];
       for(const [url, cuerpo] of rutas){
         const r = await hacer(url, { method: 'POST', signal: corta.signal, headers: cab, body: JSON.stringify(cuerpo) });
-        if(r.status === 401 || r.status === 403) return { bien: false, error: `Google rechazó la llave (${r.status}). GEMINI_API_KEY está puesta pero no sirve.` };
+        if(r.status === 401 || r.status === 403){ ultimo = { bien: false, error: `Google rechazó la llave (${r.status}): no sirve.` }; continue otraLlave; }
         /* cada modelo de voz tiene su propio cupo gratis: si uno ya se topó, se prueba el siguiente (antes se rendía aquí
            y el anuncio 2 de CARYMO se quedó dos líneas sin voz con tres modelos más sin tocar) */
         if(r.status === 429){ ultimo = { bien: false, error: 'Google dice que vamos muy seguido (429). Espera un momento.' }; break; }
@@ -652,9 +656,10 @@ export async function generarVoz(env, pedido = {}, hacer = fetch){
         ultimo = { bien: false, error: 'La IA contestó sin audio.' };
       }
     }
+    }
     return ultimo;
   }catch(e){
-    if(e && e.name === 'AbortError') return { bien: false, error: 'La voz no terminó en 90 s.' };
+    if(e && e.name === 'AbortError') return { bien: false, error: 'La voz no terminó en 150 s.' };
     return { bien: false, error: `La voz falló: ${e && e.message || e}` };
   }finally{ clearTimeout(reloj); }
 }
