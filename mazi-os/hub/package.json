@@ -1,7 +1,7 @@
 {
   "name": "mazi-hub",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "scripts": { "tauri": "tauri", "build": "tauri build" },
   "devDependencies": { "@tauri-apps/cli": "2.13.0" }
 }
