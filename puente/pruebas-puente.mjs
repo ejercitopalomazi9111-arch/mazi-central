@@ -149,6 +149,33 @@ const chicos = await t2.evaluate(() => [...document.querySelectorAll('button,inp
 t(!chicos.length, 'controles de buen tamaño: ' + chicos);
 await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
 
+/* EL CASO DE CARLOS (7 dic): el teléfono entra PRIMERO con un código y la PC se abre y comparte DESPUÉS.
+   Antes se quedaba para siempre en «Esperando a la PC»: nadie volvía a saludar. */
+{
+  const cod2 = '4321';
+  const cT2 = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await conf(cT2);
+  await cT2.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); }catch{} });
+  const t2 = await cT2.newPage(); t2.on('pageerror', (e) => errores.push('tel2: ' + e.message));
+  await t2.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t2.fill('#cod', cod2); await t2.click('#entrar'); await t2.waitForTimeout(1500);
+  t((await t2.textContent('#info')).includes(cod2) && (await t2.textContent('#info')).includes('no está abierta'), 'sin PC, el visor dice la razón de verdad (no está abierta con ese código)');
+  const cP2 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP2);
+  await cP2.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 320; k.height = 180; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 320, 180); }, 33); return k.captureStream(30); }; }, cod2);
+  const p2 = await cP2.newPage(); p2.on('pageerror', (e) => errores.push('pc2: ' + e.message));
+  await p2.goto(`http://127.0.0.1:${P}/puente/pc.html`);
+  await p2.waitForTimeout(1500);
+  t((await t2.textContent('#info')).includes('Compartir'), 'con la PC abierta sin compartir, dice que falta «Compartir VRChat»');
+  await p2.click('#compartir');
+  await t2.waitForFunction(() => window.__puente.pc?.connectionState === 'connected', null, { timeout: 15000 }).catch(() => {});
+  t(await t2.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'en cuanto la PC comparte, el teléfono que ya esperaba se conecta solo');
+  /* y si la PC se recarga (la pestaña se reinicia atrás de VRChat), el teléfono se vuelve a conectar solo */
+  await p2.reload(); await p2.waitForTimeout(800); await p2.click('#compartir');
+  await t2.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
+  t(await t2.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'si la PC se reinicia, el teléfono se reconecta sin tocar nada');
+  await cT2.close(); await cP2.close();
+}
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
 await b.close(); web.close(); hub.close();
 console.log(`${ok} pasan · ${mal} fallan`); process.exit(mal ? 1 : 0);

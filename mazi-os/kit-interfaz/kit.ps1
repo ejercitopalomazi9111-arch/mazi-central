@@ -83,8 +83,11 @@ function Parte3(){
 }
 function Parte4(){
   if(-not (Preguntar '4. Menu del clic derecho MAZI: instalar Nilesoft Shell (gratis, codigo abierto) con winget y ponerle el tema MAZI. Windows va a pedir permiso de administrador.')){ return }
-  winget install --id Nilesoft.Shell -e --accept-package-agreements --accept-source-agreements
-  $base = Join-Path $env:ProgramFiles 'Nilesoft Shell'
+  # --source winget: la tienda de Microsoft (msstore) a veces truena con «0x8a15005e certificado» y deja todo a medias
+  winget install --id Nilesoft.Shell -e --source winget --accept-package-agreements --accept-source-agreements
+  $base = @((Join-Path $env:ProgramFiles 'Nilesoft Shell'), (Join-Path ${env:ProgramFiles(x86)} 'Nilesoft Shell'), (Join-Path $env:LOCALAPPDATA 'Programs\Nilesoft Shell')) |
+    Where-Object { $_ -and (Test-Path (Join-Path $_ 'shell.exe')) } | Select-Object -First 1
+  if(-not $base){ $base = Join-Path $env:ProgramFiles 'Nilesoft Shell' }
   $tema = Join-Path $PSScriptRoot 'mazi.nss'
   $dest = Join-Path $base 'imports\theme.nss'
   if(-not (Test-Path $base)){ Write-Host "No encontre Nilesoft Shell en $base. Si se instalo en otro lado, copia mazi.nss sobre imports\theme.nss de su carpeta." -ForegroundColor Red; return }
@@ -95,7 +98,7 @@ function Parte4(){
 }
 function Parte5(){
   if(-not (Preguntar '5. Barra de tareas transparente: instalar TranslucentTB (gratis) con winget. Se configura desde su icono junto al reloj.')){ return }
-  winget install --id CharlesMilette.TranslucentTB -e --accept-package-agreements --accept-source-agreements
+  winget install --id CharlesMilette.TranslucentTB -e --source winget --accept-package-agreements --accept-source-agreements
   Write-Host 'Listo. Abre TranslucentTB desde el menu Inicio; en su icono junto al reloj eliges Clear (transparente) o Acrylic (vidrio).' -ForegroundColor Green
 }
 function Deshacer(){
