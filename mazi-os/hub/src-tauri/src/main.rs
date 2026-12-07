@@ -18,6 +18,7 @@ mod sistema;
 mod teclas;
 mod vista;
 mod voz;
+mod motor_voz;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -128,11 +129,12 @@ async fn matzi_hacer(app: AppHandle, accion: matzi::Accion, pantalla: Option<mat
 }
 /// Decir un texto con la voz elegida, por oraciones: cada una llega como «matzi-voz» {turno, i, n, …} en orden.
 #[tauri::command]
-fn voz_decir(app: AppHandle, llave: String, texto: String, voz: String, turno: u32) {
+fn voz_decir(app: AppHandle, llave: String, texto: String, voz: String, turno: u32, local: Option<bool>) {
+    let local = local.unwrap_or(false);
     std::thread::spawn(move || {
         let partes = voz::oraciones(&texto);
         let n = partes.len();
-        let hilos: Vec<_> = partes.into_iter().map(|o| { let (l, v) = (llave.clone(), voz.clone()); std::thread::spawn(move || voz::decir(&l, &o, &v)) }).collect();
+        let hilos: Vec<_> = partes.into_iter().map(|o| { let (l, v) = (llave.clone(), voz.clone()); std::thread::spawn(move || voz::decir(&l, &o, &v, local)) }).collect();
         for (i, h) in hilos.into_iter().enumerate() {
             let r = h.join().unwrap_or_else(|_| Err("se cayó".into()));
             let _ = app.emit("matzi-voz", serde_json::json!({ "turno": turno, "i": i, "n": n, "clip": r.ok() }));
@@ -144,6 +146,13 @@ fn voz_decir(app: AppHandle, llave: String, texto: String, voz: String, turno: u
 async fn voz_frase(clave: String, voz: String) -> Option<voz::Clip> {
     let t = voz::FRASES.iter().find(|(k, _)| *k == clave)?.1;
     tauri::async_runtime::spawn_blocking(move || voz::frase(t, &voz).ok()).await.ok().flatten()
+}
+/// ¿Ya tiene el motor propio de esa voz? Y si no, lo baja (en segundo plano) y avisa con «voz-motor».
+#[tauri::command]
+fn voz_motor(app: AppHandle, voz: String, bajar: bool) -> bool {
+    let ya = motor_voz::tiene(&voz);
+    if !ya && bajar { std::thread::spawn(move || { let r = motor_voz::bajar(&voz); let _ = app.emit("voz-motor", serde_json::json!({ "voz": voz, "listo": r.is_ok(), "error": r.err() })); }); }
+    ya
 }
 /// Deja guardadas las frases de siempre con esa voz (en segundo plano).
 #[tauri::command]
@@ -265,7 +274,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -273,7 +282,7 @@ fn main() {
             let _ = gs.register(respaldo);
             let _ = gs.register(hablar);
             /* las macros: se leen del disco, se ponen sus atajos y arranca el horario */
-            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); }
+            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); }
             macros::app::registrar(app.handle());
             macros::app::programador(app.handle().clone());
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */

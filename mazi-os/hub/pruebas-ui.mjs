@@ -36,7 +36,7 @@ await ctx.addInitScript(() => {
       if(/borra/.test(a.pregunta)) return { oi: '', texto: 'Eso borra el archivo.', detalle: '', accion: { tipo: 'clic', punto: [500, 500], que: 'Eliminar', confirmar: true }, pantalla: P };
       return { oi: '', texto: 'Veo **Brave** con un error 404:', detalle: '1. Revisa la dirección.', accion: null, pantalla: P }; },
     matzi_hacer: async (a) => { window.__llamadas.push(['matzi_hacer', a]); return 'Listo, le di clic a ' + a.accion.que + '.'; },
-    mostrar_barra: apuntar('mostrar_barra'), voz_preparar: apuntar('voz_preparar'),
+    mostrar_barra: apuntar('mostrar_barra'), voz_preparar: apuntar('voz_preparar'), voz_motor: (a) => { window.__llamadas.push(['voz_motor', a]); return false; },
     voz_frase: async (a) => { window.__llamadas.push(['voz_frase', a]); return { mime: 'audio/wav', audio: window.__falso.__wav(), de: 'guardada' }; },
     voz_decir: (a) => { window.__llamadas.push(['voz_decir', a]);
       setTimeout(() => window.__oyentes['matzi-voz']({ payload: { turno: a.turno, i: 1, n: 2, clip: { mime: 'audio/wav', audio: window.__falso.__wav(), de: 'nube' } } }), 40);
@@ -240,6 +240,15 @@ t(!fueraM.length, 'con la canción todo sigue cabiendo en la barra: ' + fueraM);
 await p.screenshot({ path: '/tmp/hub-suena.png', clip: { x: 0, y: 0, width: 760, height: 60 } });
 await p.evaluate(() => window.__oyentes.suena({ payload: null }));
 t(!(await p.$eval('#media', (e) => e.classList.contains('con'))), 'si no suena nada, sólo los botones');
+
+/* 0.8: el motor de voz propio */
+t((await llam()).some(([n, a]) => n === 'voz_motor' && a.voz && a.bajar), 'al arrancar baja el motor de voz propio de la voz elegida');
+await p.click('#bCentro'); await p.waitForTimeout(250);
+await p.click('.tile:has-text("Voz local")'); await p.waitForTimeout(60);
+t(await p.$eval('.tile:has-text("Voz local")', (e) => e.classList.contains('on')) && (await p.textContent('#aviso')).includes('sin internet'), '«Voz local» la prende');
+await p.evaluate(() => window.__oyentes['voz-motor']({ payload: { voz: 'Charon', listo: true } }));
+t((await p.textContent('#aviso')).includes('Charon lista'), 'avisa cuando el motor de esa voz quedó listo');
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
 
 /* 0.6: Macros desde el centro y desde Buscar */
 await p.click('#bCentro'); await p.waitForTimeout(250);

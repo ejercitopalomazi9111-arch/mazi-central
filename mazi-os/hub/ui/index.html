@@ -244,7 +244,7 @@ function callar(){ turnoVoz++; cola = []; esperados = 0; siguiente = 0; if(sonan
 function decir(texto){
   callar(); if(!texto || !llave()) return Promise.resolve();
   const mio = turnoVoz;
-  invoke('voz_decir', { llave: llave(), texto, voz: voz(), turno: mio });
+  invoke('voz_decir', { llave: llave(), texto, voz: voz(), turno: mio, local: !!leer('vozLocal', false) });
   return new Promise((listo) => { finDeVoz = { mio, listo }; setTimeout(() => { if(finDeVoz?.mio === mio && !esperados){ finDeVoz = null; listo(); } }, 45000); });
 }
 escuchar('matzi-voz', (e) => { const p = e.payload ?? e; if(p.turno !== turnoVoz) return; esperados = p.n; cola[p.i] = p.clip || 'nada'; avanzar(); });
@@ -259,7 +259,9 @@ async function avanzar(){
 }
 /* las frases de siempre («Dime», «Déjame ver»…): guardadas en la laptop, suenan al instante */
 async function frase(clave){ try{ const c = await invoke('voz_frase', { clave, voz: voz() }); if(c) await tocar(c.mime, c.audio); }catch{} }
-function prepararVoz(){ if(llave()) invoke('voz_preparar', { llave: llave(), voz: voz() }); }
+/* el motor propio (sílabas de la voz elegida, sin internet): el banco se baja una vez por voz */
+function prepararVoz(){ if(llave()) invoke('voz_preparar', { llave: llave(), voz: voz() }); invoke('voz_motor', { voz: voz(), bajar: true }).catch(() => {}); }
+escuchar('voz-motor', (e) => { const r = e.payload ?? e; if(abierto === '#pCentro') aviso(r.listo ? `Voz local de ${r.voz} lista: ya habla sin internet` : `No pude bajar la voz local: ${r.error || ''}`); });
 setTimeout(prepararVoz, 4000);
 
 /* ── PREGUNTARLE: escrito, por voz, de la pantalla o del equipo. Se puede esconder la barra mientras piensa: al
@@ -453,6 +455,7 @@ const TILES = [
   { n: 'Volumen MAZI', i: 'vol', queda: true, on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); aviso(si ? 'Volumen con el indicador de MAZI' : 'Volumen con el de Windows'); pintarTiles(true); } },
   { n: 'Oír «Matzi»', i: 'oir', dueno: true, queda: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarTiles(true); } },
   { n: 'Voz', i: 'voz', dueno: true, queda: true, etiqueta: () => 'Voz: ' + voz(), f: () => { const l = ['Charon', 'Orus', 'Fenrir', 'Despina']; guardar('voz', l[(l.indexOf(voz()) + 1) % 4]); prepararVoz(); pintarTiles(true); } },
+  { n: 'Voz local', i: 'voz', dueno: true, queda: true, on: () => leer('vozLocal', false), f: () => { const si = !leer('vozLocal', false); guardar('vozLocal', si); aviso(si ? 'Matzi habla con su motor propio (sin internet)' : 'Matzi habla con la voz de la nube y usa la local si no hay internet'); pintarTiles(true); } },
   { n: 'Nueva versión', i: 'des', dueno: true, queda: true, nueva: true, f: () => instalarNueva() },
   { n: 'Bloquear', i: 'cand', f: () => invoke('bloquear') },
   { n: 'Invitado', i: 'inv', modo: true, f: () => modoInvitado() },
