@@ -38,7 +38,7 @@ export const NUEVOS = {
   'puente/': {
     desde: '2026-12-06',
     resumen: 'La pantalla de tu PC en el teléfono (VRChat, un juego o lo que sea), derecho o acostado.',
-    detalle: 'La PC comparte la ventana de VRChat y el iPhone la enseña en las dos mitades con corrección de lente. El giroscopio mueve la mirada, mantener el dedo camina, doble toque salta y la cámara de atrás lee tus manos (los 8 gestos de VRChat). Necesita <b>MAZI HUB</b> abierto en la PC, que pasa todo a VRChat por OSC. <a href="puente/telefono.html">Abrir en el teléfono</a>.',
+    detalle: 'La PC comparte lo que quieras y el teléfono lo enseña en cuatro modos: <b>Normal</b> (la pantalla tal cual; el dedo mira y camina en VRChat), <b>VR</b> (dos lentes), <b>Tocar</b> (tu dedo es el mouse: clic, arrastrar, clic derecho y rueda en el mismo punto) y <b>Deck</b> (botones que armas en la PC: teclas, música, apps como Rainmeter, macros; con hora, CPU, RAM y lo que suena). Necesita <b>MAZI HUB</b> 0.9 abierto en la PC. <a href="puente/telefono.html">Abrir en el teléfono</a>.',
   },
   'tintero/': {
     desde: '2026-12-02',

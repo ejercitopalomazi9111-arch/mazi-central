@@ -334,12 +334,13 @@ fn main() {
             std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(2500));
                 vista::iniciar(move |vis| { let _ = hv.emit("vista", vis); }); });
             let h = app.handle().clone();
+            let _ = ayudante::APP.set(app.handle().clone());
             ayudante::iniciar(Arc::new(AtomicUsize::new(0)), move |n| { let _ = h.emit("puente", n); });
             /* el volumen: al cambiar, la barra sale un momento con su indicador */
             let hs = app.handle().clone();
             /* lo que suena (Spotify, Brave…): portada y canción detrás de los botones de reproducción */
             let hm = app.handle().clone();
-            suena::vigilar(move |s| { let _ = hm.emit("suena", s); });
+            suena::vigilar(move |s| { *ayudante::SUENA.lock().unwrap() = s.as_ref().map(|x| serde_json::json!({ "titulo": x.titulo, "artista": x.artista, "tocando": x.tocando })); let _ = hm.emit("suena", s); });
             sonido::vigilar(move |v| {
                 if !sonido::OSD_MAZI.load(Ordering::SeqCst) || vista::COMPLETA.load(Ordering::SeqCst) { return; }
                 vista::destello(1600); let _ = hs.emit("volumen", v);

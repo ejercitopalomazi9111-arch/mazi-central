@@ -32,14 +32,14 @@ export function relevo(codigo, rol, { alMensaje, alEstado } = {}){
 }
 
 /* el ayudante local: se reconecta solo cada 3 s; si no está, la página lo dice y sigue funcionando (sólo video) */
-export function ayudante({ alEstado } = {}){
+export function ayudante({ alEstado, alMensaje } = {}){
   let ws = null, vivo = true, version = '';
   const url = globalThis.PUENTE_AYUDANTE || AYUDANTE;
   function abrir(){
     if(!vivo) return;
     try{ ws = new WebSocket(url); }catch{ alEstado?.('falta'); return setTimeout(abrir, 3000); }
     ws.onopen = () => { ws.send(JSON.stringify({ t: 'hola' })); };
-    ws.onmessage = (e) => { try{ const m = JSON.parse(e.data); if(m.t === 'hola'){ version = m.version || '?'; alEstado?.('listo', version); } }catch{} };
+    ws.onmessage = (e) => { try{ const m = JSON.parse(e.data); if(m.t === 'hola'){ version = m.version || '?'; alEstado?.('listo', version); } else alMensaje?.(m); }catch{} };
     ws.onclose = () => { alEstado?.('falta'); setTimeout(abrir, 3000); };
     ws.onerror = () => { try{ ws.close(); }catch{} };
   }

@@ -24,6 +24,28 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 /* modo PANTALLA (8 dic, Carlos: «que no requiera girar el teléfono»): el video tal cual, con su tamaño de verdad,
    derecho o acostado; el lienzo de dos lentes sólo existe en modo «Visor VR» con el teléfono acostado */
 #visor.pantalla{background:transparent}#visor.pantalla canvas{display:none}
+/* los modos (8 dic): Normal (la pantalla, controla VRChat) · VR (dos lentes) · Tocar (tu dedo es el mouse de la PC) ·
+   Deck (botones y widgets). La barra se esconde sola en VR; dos dedos la vuelven a sacar. */
+#modos{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:14px;
+ background:rgba(22,17,13,.82);z-index:5;transition:opacity .3s;max-width:calc(100% - 16px)}
+#modos.oculta{opacity:0;pointer-events:none}
+#modos button{all:unset;font:600 14px system-ui,-apple-system,sans-serif;color:#e9dccd;padding:0 12px;min-height:40px;min-width:44px;display:grid;place-items:center;border-radius:10px;cursor:pointer}
+#modos button.si{background:var(--naranja);color:#fff}
+#dedo{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--naranja);pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+#dedo.si{opacity:.9}
+#deck{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:calc(64px + env(safe-area-inset-top)) 12px 16px;background:rgba(16,12,9,.9);overflow:auto;z-index:2}
+#visor.modo-deck #deck{display:flex}
+#widgets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#widgets b{font-size:34px;font-weight:300;font-variant-numeric:tabular-nums;margin-right:6px}
+#widgets span{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--suave)}
+#widgets span:empty{display:none}
+#botones{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#botones button{all:unset;box-sizing:border-box;min-height:84px;padding:10px;border-radius:16px;text-align:center;font:600 14px/1.25 system-ui,-apple-system,sans-serif;color:#fff;
+ background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c;display:grid;place-items:center;cursor:pointer;transition:transform .1s,box-shadow .1s}
+#botones button:active,#botones button.toca{transform:translateY(4px);box-shadow:0 1px 0 #15100c;background:linear-gradient(#ea7a33,#c8550f)}
+#aviso{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92%;background:rgba(22,17,13,.92);color:#f5ece0;
+ font:14px/1.4 system-ui;padding:10px 14px;border-radius:12px;z-index:6;text-align:center}
+#aviso:empty{display:none}
 body.viendo{background:transparent}html:has(body.viendo){background:#000}
 #punto{position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
 #punto.si{background:var(--verde)}
@@ -40,7 +62,6 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
  <div class="fila"><span>Sensibilidad</span><input type="range" id="sens" min="0.3" max="3" step="0.1"></div>
  <div class="fila"><span>Separación</span><input type="range" id="sep" min="-0.15" max="0.15" step="0.01"></div>
  <div class="fila"><span>Tamaño</span><input type="range" id="zoom" min="0.6" max="1.6" step="0.05"></div>
- <div class="fila"><span>Visor VR (dos lentes, acostado)</span><input type="checkbox" id="conVisor"></div>
  <div class="fila"><span>Mirar con el giroscopio</span><input type="checkbox" id="cabeza"></div>
  <div class="fila"><span>Lente</span><input type="checkbox" id="lente"></div>
  <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
@@ -48,7 +69,12 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
  <button id="entrar">Entrar</button>
  <div id="estado"></div>
 </section>
-<section id="visor"><canvas id="lienzo"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div></section>
+<section id="visor"><canvas id="lienzo"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div>
+ <div id="dedo"></div>
+ <div id="deck"><div id="widgets"><b id="wHora">--:--</b><span id="wCpu"></span><span id="wRam"></span><span id="wBat"></span><span id="wSuena"></span></div><div id="botones"></div></div>
+ <div id="aviso"></div>
+ <nav id="modos"><button data-m="normal">Normal</button><button data-m="vr">VR</button><button data-m="tocar">Tocar</button><button data-m="deck">Deck</button><button id="salir">Salir</button></nav>
+</section>
 <video id="vid" playsinline autoplay muted></video>
 <video id="cam" playsinline muted autoplay></video>
 <script type="module">
@@ -57,15 +83,15 @@ import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
-  visor: leer('visor', false), cabeza: leer('cabeza', false) };
+  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false) };
 $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
-$('#conVisor').checked = A.visor; $('#cabeza').checked = A.cabeza;
-/* modo pantalla: sin «Visor VR», o con el teléfono derecho (aunque esté prendido): nunca hay que girarlo */
-const vertical = matchMedia('(orientation: portrait)');
-const enPantalla = () => !A.visor || vertical.matches;
+$('#cabeza').checked = A.cabeza;
+/* el modo lo eliges TÚ en la barra de arriba (Carlos, 8 dic: «que yo pueda seleccionar si en VR o normal»);
+   todo lo que no es VR se ve como pantalla, derecho o acostado */
+const enPantalla = () => A.modo !== 'vr';
 $('#cod').value = leer('codigo', '');
 for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#zoom', 'zoom', Number]]) $(id).oninput = (e) => { A[k] = f(e.target.value); guardar(k, A[k]); };
-for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#conVisor', 'visor'], ['#cabeza', 'cabeza']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
+for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#cabeza', 'cabeza']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
 /* la razón de verdad también va al letrero del visor (antes se escribía en la pantalla de inicio, que se esconde al
    entrar, y Carlos sólo veía «Esperando a la PC», 7 dic) */
 let razon = '';
@@ -129,7 +155,7 @@ async function responder(oferta){
     if(e.track.kind === 'video'){ vid.srcObject = flujo; vid.muted = true; vid.play().catch(() => {}); }
     if(e.track.kind === 'audio' && audio){ try{ fuenteAudio?.disconnect(); fuenteAudio = audio.createMediaStreamSource(new MediaStream([e.track])); fuenteAudio.connect(audio.destination); }catch{} }
   };
-  pc.ondatachannel = (e) => { canal = e.channel; };
+  pc.ondatachannel = (e) => { canal = e.channel; canal.onmessage = (ev) => { let m; try{ m = JSON.parse(ev.data); }catch{ return; } deCanal(m); }; };
   pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; diagnostico(); };
   pc.oniceconnectionstatechange = diagnostico;
   desdeConexion = performance.now(); hayRemota = false;
@@ -142,7 +168,7 @@ async function responder(oferta){
 
 /* ── el visor: las dos mitades con la imagen de la PC ── */
 function abrirVisor(){
-  abierto = true; document.body.classList.add('viendo'); $('#inicio').style.display = 'none'; const v = $('#visor'); v.style.display = 'block'; v.classList.add('abierto');
+  abierto = true; document.body.classList.add('viendo'); setTimeout(() => ponerModo(A.modo), 0); $('#inicio').style.display = 'none'; const v = $('#visor'); v.style.display = 'block'; v.classList.add('abierto');
   if(!lente) lente = crearLente($('#lienzo'), vid);
   requestAnimationFrame(cuadro);
 }
@@ -165,6 +191,46 @@ function diagnostico(){
   if(info.textContent !== t) info.textContent = t;
 }
 setInterval(diagnostico, 1000);
+/* ── los modos ── */
+let barraReloj = 0;
+function ponerModo(m){
+  A.modo = m; guardar('modo', m);
+  for(const b of document.querySelectorAll('#modos [data-m]')) b.classList.toggle('si', b.dataset.m === m);
+  const v = $('#visor'); for(const k of ['normal', 'vr', 'tocar', 'deck']) v.classList.toggle('modo-' + k, k === m);
+  mostrarBarra(); avisar('');
+  if(m === 'tocar' && !permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».');
+  else if(m === 'tocar' && !permiso.pantalla) avisar('Para tocar, en la PC comparte la PANTALLA COMPLETA (no una ventana).');
+  else if(m === 'deck' && !permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC» para usar los botones.');
+}
+function mostrarBarra(){ $('#modos').classList.remove('oculta'); clearTimeout(barraReloj); if(A.modo === 'vr') barraReloj = setTimeout(() => $('#modos').classList.add('oculta'), 4000); }
+let avisoReloj = 0;
+function avisar(t, ms){ $('#aviso').textContent = t; clearTimeout(avisoReloj); if(t && ms) avisoReloj = setTimeout(() => { $('#aviso').textContent = ''; }, ms); }
+for(const b of document.querySelectorAll('#modos [data-m]')) b.onclick = (e) => { e.stopPropagation(); ponerModo(b.dataset.m); };
+$('#salir').onclick = (e) => { e.stopPropagation(); cerrarVisor(); };
+$('#modos').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+$('#deck').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+/* lo que manda la PC por el canal: el deck, los widgets y si te deja manejarla */
+let permiso = { si: false, pantalla: true }, botonesDeck = [];
+function deCanal(m){
+  if(m.t === 'deck' && Array.isArray(m.botones)){
+    botonesDeck = m.botones; const caja = $('#botones');
+    /* se crea de nuevo sólo si cambió la lista (cero parpadeo) */
+    const firma = JSON.stringify(m.botones); if(caja.dataset.firma === firma) return; caja.dataset.firma = firma;
+    caja.replaceChildren(...m.botones.map((b, i) => { const x = document.createElement('button'); x.textContent = b.n || 'Botón';
+      x.onclick = () => { mandar({ t: 'deck', i }); x.classList.add('toca'); setTimeout(() => x.classList.remove('toca'), 160); if(!permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».', 3000); };
+      return x; }));
+  }
+  if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
+  if(m.t === 'estado'){
+    const z = (n) => String(n).padStart(2, '0'), d = new Date(), pon = (id, t) => { if($(id).textContent !== t) $(id).textContent = t; };
+    pon('#wHora', `${z(d.getHours())}:${z(d.getMinutes())}`);
+    pon('#wCpu', m.cpu != null ? `CPU ${m.cpu}%` : ''); pon('#wRam', m.ram != null ? `RAM ${m.ram}%` : '');
+    pon('#wBat', m.bat >= 0 ? `Batería ${m.bat}%${m.carga ? '+' : ''}` : '');
+    pon('#wSuena', m.suena?.titulo ? `${m.suena.tocando ? 'Suena' : 'En pausa'}: ${m.suena.titulo}${m.suena.artista ? ' · ' + m.suena.artista : ''}` : '');
+  }
+}
+
 let enPantallaAntes = null;
 function cuadro(){
   if(!abierto) return;
@@ -205,9 +271,47 @@ let ultimoToque = 0, toque = null, caminando = false;
 const dedo = { h: 0, v: 0 };
 const visor = $('#visor');
 const caminar = (si) => { if(si !== caminando){ caminando = si; mandar({ t: 'boton', n: 'MoveForward', v: si ? 1 : 0 }); } };
+/* ── modo TOCAR: el punto que tocas en la imagen es el mismo punto en la pantalla de la PC ──
+   tocar y soltar = clic · mantener sin mover = clic derecho · tocar y arrastrar = arrastrar · dos dedos = rueda */
+function aPC(x, y){
+  const r = vid.getBoundingClientRect(), vw = vid.videoWidth, vh = vid.videoHeight; if(!vw || !vh) return null;
+  const k = Math.min(r.width / vw, r.height / vh), w = vw * k, h = vh * k, x0 = r.left + (r.width - w) / 2, y0 = r.top + (r.height - h) / 2;
+  const nx = (x - x0) / w, ny = (y - y0) / h;
+  return nx < 0 || nx > 1 || ny < 0 || ny > 1 ? null : { x: +nx.toFixed(4), y: +ny.toFixed(4) };
+}
+let raton = null, ultimoMover = 0;
+const puntito = (x, y, si) => { const d = $('#dedo'); if(si){ d.style.left = x + 'px'; d.style.top = y + 'px'; } d.classList.toggle('si', si); };
+function tocarInicio(e){
+  if(e.touches.length >= 2){ const t = e.touches; raton = { rueda: (t[0].clientY + t[1].clientY) / 2 }; puntito(0, 0, false); return; }
+  const t = e.touches[0], p = aPC(t.clientX, t.clientY); if(!p) return;
+  raton = { x0: t.clientX, y0: t.clientY, p, abajo: false, ini: performance.now() };
+  puntito(t.clientX, t.clientY, true);
+  mandar({ t: 'raton', a: 'mover', ...p });
+  raton.der = setTimeout(() => { if(raton && !raton.abajo){ mandar({ t: 'raton', a: 'bajar', b: 'der', ...raton.p }); mandar({ t: 'raton', a: 'subir', b: 'der', ...raton.p }); raton.hecho = true; avisar('Clic derecho', 900); } }, 650);
+}
+function tocarMover(e){
+  if(!raton) return;
+  if(raton.rueda != null && e.touches.length >= 2){ const y = (e.touches[0].clientY + e.touches[1].clientY) / 2, d = y - raton.rueda;
+    if(Math.abs(d) > 24){ mandar({ t: 'raton', a: 'rueda', n: d > 0 ? 1 : -1 }); raton.rueda = y; } return; }
+  if(raton.hecho) return;
+  const t = e.touches[0], p = aPC(t.clientX, t.clientY); if(!p) return;
+  if(!raton.abajo && Math.hypot(t.clientX - raton.x0, t.clientY - raton.y0) > 10){ clearTimeout(raton.der); raton.abajo = true; mandar({ t: 'raton', a: 'bajar', b: 'izq', ...raton.p }); }
+  raton.p = p; puntito(t.clientX, t.clientY, true);
+  const ahora = performance.now(); if(ahora - ultimoMover > 30){ ultimoMover = ahora; mandar({ t: 'raton', a: 'mover', ...p }); }
+}
+function tocarFin(){
+  if(!raton) return; clearTimeout(raton.der);
+  if(raton.rueda == null && !raton.hecho){
+    if(raton.abajo) mandar({ t: 'raton', a: 'subir', b: 'izq', ...raton.p });
+    else { mandar({ t: 'raton', a: 'bajar', b: 'izq', ...raton.p }); mandar({ t: 'raton', a: 'subir', b: 'izq', ...raton.p }); }
+  }
+  raton = null; setTimeout(() => puntito(0, 0, false), 250);
+}
 visor.addEventListener('touchstart', (e) => {
   e.preventDefault();
-  if(e.touches.length >= 2){ caminar(false); cerrarVisor(); return; }
+  if(A.modo === 'tocar'){ tocarInicio(e); return; }
+  if(A.modo === 'deck') return;
+  if(e.touches.length >= 2){ caminar(false); mostrarBarra(); return; }
   const t = performance.now(), x = e.touches[0].clientX, y = e.touches[0].clientY;
   if(t - ultimoToque < 300){ mandar({ t: 'boton', n: 'Jump', v: 1 }); setTimeout(() => mandar({ t: 'boton', n: 'Jump', v: 0 }), 120); }
   ultimoToque = t;
@@ -217,6 +321,7 @@ visor.addEventListener('touchstart', (e) => {
 }, { passive: false });
 visor.addEventListener('touchmove', (e) => {
   e.preventDefault();
+  if(A.modo === 'tocar'){ tocarMover(e); return; }
   if(!toque || !enPantalla()) return;
   const x = e.touches[0].clientX, y = e.touches[0].clientY;
   if(Math.hypot(x - toque.x0, y - toque.y0) > 12) toque.movio = true;
@@ -226,8 +331,8 @@ visor.addEventListener('touchmove', (e) => {
   clearTimeout(toque.suelta); toque.suelta = setTimeout(() => { dedo.h = dedo.v = 0; }, 60);
 }, { passive: false });
 const soltar = () => { toque = null; dedo.h = dedo.v = 0; caminar(false); };
-visor.addEventListener('touchend', (e) => { if(!e.touches.length) soltar(); });
-visor.addEventListener('touchcancel', soltar);
+visor.addEventListener('touchend', (e) => { if(A.modo === 'tocar'){ if(!e.touches.length) tocarFin(); return; } if(!e.touches.length) soltar(); });
+visor.addEventListener('touchcancel', () => { if(A.modo === 'tocar'){ tocarFin(); return; } soltar(); });
 
 /* ── un control Bluetooth conectado al iPhone (Xbox, PlayStation…): ──
    palanca izquierda = caminar · palanca derecha = mirar (se suma a la cabeza) · A/X = saltar · B/círculo = correr ·

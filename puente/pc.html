@@ -24,7 +24,14 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 .pasos{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 18px;margin-top:16px;color:var(--suave)}
 .pasos ol{margin:4px 0 0;padding-left:20px}.pasos b{color:var(--tinta)}
 .ultimo{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--suave);margin-top:10px;min-height:18px}
-@media (max-width:520px){.chips{grid-template-columns:1fr}.codigo b{font-size:42px}}
+.permiso{display:flex;gap:12px;align-items:center;background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;margin:0 0 16px;cursor:pointer}
+.permiso input{width:24px;height:24px;accent-color:var(--naranja)}.permiso small{display:block;color:var(--suave)}
+.deck{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;margin-top:16px}
+.deck h2{font-size:17px;margin:0 0 4px}.deck p{margin:0 0 10px;color:var(--suave);font-size:14px}
+.bt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 44px;gap:8px;margin-bottom:8px}
+.bt input,.bt select{font:inherit;font-size:14px;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;min-height:40px;min-width:0}
+.bt button,.deck .mas{min-height:40px;padding:0;box-shadow:none;border-radius:10px}.deck .mas{padding:0 16px;margin-top:6px}
+@media (max-width:520px){.chips{grid-template-columns:1fr}.codigo b{font-size:42px}.bt{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
 <h1>Puente</h1><p class="sub">Tu pantalla en el teléfono: VRChat, un juego, una ventana o todo el escritorio.</p>
 <div class="codigo"><div><small>Código</small><b id="codigo">----</b></div><button class="gris" id="nuevo">Otro</button></div>
@@ -33,17 +40,21 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
  <div class="chip no" id="cImg"><span>Imagen</span><b>Sin compartir</b></div>
  <div class="chip no" id="cHub"><span>MAZI HUB</span><b>Apagado</b></div>
 </div>
+<label class="permiso"><input type="checkbox" id="permiso"><span><b>Dejar que el teléfono maneje la PC</b><small>El modo Tocar (mouse) y los botones del Deck. Se apaga cada vez que abres esta página.</small></span></label>
 <div class="botones">
  <button id="compartir">Compartir pantalla</button>
  <button class="gris" id="abrir">Abrir VRChat</button>
 </div>
 <video id="vista" muted playsinline autoplay></video>
 <div class="ultimo" id="ultimo"></div>
+<section class="deck"><h2>Deck del teléfono</h2><p>Botones que salen en el teléfono (modo Deck). Cada uno hace una cosa en esta PC.</p>
+ <div id="filas"></div><button class="gris mas" id="agregar">Agregar botón</button></section>
 <div class="pasos"><b>Así se usa</b><ol>
  <li>Abre <b>MAZI HUB</b> (si no, el teléfono ve la imagen pero no manda cabeza ni manos).</li>
  <li>Si es VRChat: <b>Abrir VRChat</b> y entra en modo escritorio.</li>
  <li><b>Compartir pantalla</b>: elige lo que quieras ver (la ventana de VRChat, otra ventana o la pantalla completa). Marca «Compartir audio» si quieres oírlo en el teléfono.</li>
- <li>En el iPhone abre <b>/puente/telefono</b> y escribe el código.</li>
+ <li>En el iPhone abre <b>/puente/telefono</b> y escribe el código. Arriba eliges <b>Normal</b>, <b>VR</b>, <b>Tocar</b> (tu dedo es el mouse) o <b>Deck</b> (tus botones).</li>
+ <li>Para <b>Tocar</b>, comparte la <b>pantalla completa</b> (no una ventana) y marca «Dejar que el teléfono maneje la PC».</li>
 </ol></div>
 </main>
 <script type="module">
@@ -54,7 +65,69 @@ let codigo = leer('codigo', '') ; if(!/^\d{4}$/.test(codigo)){ codigo = String(1
 $('#codigo').textContent = codigo;
 
 let flujo = null, pc = null, canal = null, ultimoTel = 0;
-const hub = ayudante({ alEstado: (e, v) => chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado') });
+let LISTA = { macros: [], apps: [] };
+const hub = ayudante({
+  alEstado: (e, v) => { chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado'); if(e === 'listo') hub.mandar({ t: 'lista' }); },
+  alMensaje: (m) => {
+    if(m.t === 'lista'){ LISTA = { macros: m.macros || [], apps: m.apps || [] }; pintarDeck(); }
+    if(m.t === 'estado') aTel({ ...m });
+  },
+});
+const aTel = (m) => { if(canal && canal.readyState === 'open') try{ canal.send(JSON.stringify(m)); }catch{} };
+
+/* ── el deck: lo arma Carlos AQUÍ (el teléfono sólo puede tocar los botones que existen) ── */
+const DECK_FABRICA = [
+  { n: 'Play / Pausa', tipo: 'multimedia', v: 'play' }, { n: 'Siguiente', tipo: 'multimedia', v: 'siguiente' }, { n: 'Anterior', tipo: 'multimedia', v: 'anterior' },
+  { n: 'Subir volumen', tipo: 'multimedia', v: 'subir' }, { n: 'Bajar volumen', tipo: 'multimedia', v: 'bajar' }, { n: 'Silencio', tipo: 'multimedia', v: 'silencio' },
+  { n: 'Copiar', tipo: 'tecla', v: 'Ctrl+C' }, { n: 'Pegar', tipo: 'tecla', v: 'Ctrl+V' }, { n: 'Deshacer', tipo: 'tecla', v: 'Ctrl+Z' },
+  { n: 'Escritorio', tipo: 'tecla', v: 'Win+D' }, { n: 'Recorte', tipo: 'tecla', v: 'Win+Shift+S' }, { n: 'Cambiar ventana', tipo: 'tecla', v: 'Alt+Tab' },
+];
+let deck = leer('deck', null) || DECK_FABRICA;
+const TIPOS = { tecla: 'Teclas', multimedia: 'Música', app: 'Abrir app', macro: 'Macro', texto: 'Escribir', enlace: 'Página web' };
+function pintarDeck(){
+  const caja = $('#filas'); caja.replaceChildren();
+  deck.forEach((d, i) => {
+    const f = document.createElement('div'); f.className = 'bt';
+    const n = document.createElement('input'); n.value = d.n; n.placeholder = 'Nombre'; n.oninput = () => { d.n = n.value; guardarDeck(); };
+    const t = document.createElement('select'); for(const [k, v] of Object.entries(TIPOS)){ const o = new Option(v, k); t.append(o); } t.value = d.tipo;
+    t.onchange = () => { d.tipo = t.value; d.v = ''; guardarDeck(); pintarDeck(); };
+    let v;
+    if(d.tipo === 'app' || d.tipo === 'macro' || d.tipo === 'multimedia'){
+      v = document.createElement('select');
+      const ops = d.tipo === 'app' ? LISTA.apps.map((a) => [a.ruta, a.nombre]) : d.tipo === 'macro' ? LISTA.macros.map((m) => [m.id, m.nombre])
+        : [['play', 'Play / Pausa'], ['siguiente', 'Siguiente'], ['anterior', 'Anterior'], ['subir', 'Subir volumen'], ['bajar', 'Bajar volumen'], ['silencio', 'Silencio']];
+      v.append(new Option(ops.length ? 'Elige…' : (hub.listo ? 'No hay' : 'Abre MAZI HUB'), ''));
+      for(const [k, txt] of ops) v.append(new Option(txt, k));
+      if(d.v && ![...v.options].some((o) => o.value === d.v)) v.append(new Option(d.v.split(/[\\/]/).pop(), d.v));
+      v.value = d.v || '';
+      v.onchange = () => { d.v = v.value; if(!d.n && v.selectedOptions[0]) { d.n = v.selectedOptions[0].text.replace(/\.lnk$/i, ''); n.value = d.n; } guardarDeck(); };
+    } else {
+      v = document.createElement('input'); v.value = d.v || '';
+      v.placeholder = d.tipo === 'tecla' ? 'Ctrl+Shift+S' : d.tipo === 'enlace' ? 'https://…' : 'Lo que se escribe';
+      v.oninput = () => { d.v = v.value; guardarDeck(); };
+    }
+    const x = document.createElement('button'); x.className = 'gris'; x.textContent = '×'; x.title = 'Quitar'; x.onclick = () => { deck.splice(i, 1); guardarDeck(); pintarDeck(); };
+    f.append(n, t, v, x); caja.append(f);
+  });
+}
+function guardarDeck(){ guardar('deck', deck); aTel({ t: 'deck', botones: deck.map((d) => ({ n: d.n || TIPOS[d.tipo] })) }); }
+$('#agregar').onclick = () => { deck.push({ n: '', tipo: 'tecla', v: '' }); guardarDeck(); pintarDeck(); };
+pintarDeck();
+function deckToque(i){
+  const d = deck[i]; if(!d || !d.v) return;
+  if(d.tipo === 'tecla') hub.mandar({ t: 'tecla', combo: d.v });
+  else if(d.tipo === 'multimedia') hub.mandar({ t: 'multimedia', que: d.v });
+  else if(d.tipo === 'app') hub.mandar({ t: 'app', objetivo: d.v });
+  else if(d.tipo === 'enlace') hub.mandar({ t: 'app', objetivo: /^https:\/\//.test(d.v) ? d.v : 'https://' + d.v });
+  else if(d.tipo === 'macro') hub.mandar({ t: 'macro', id: d.v });
+  else if(d.tipo === 'texto') hub.mandar({ t: 'texto', texto: d.v });
+}
+/* los widgets del teléfono (CPU, RAM, batería, lo que suena) cada 2 s mientras haya teléfono */
+setInterval(() => { if(canal && canal.readyState === 'open' && hub.listo) hub.mandar({ t: 'estado' }); }, 2000);
+const permitido = () => $('#permiso').checked;
+let superficie = '';
+function avisarTel(){ aTel({ t: 'permiso', si: permitido(), pantalla: superficie === 'monitor' || superficie === '' }); }
+$('#permiso').onchange = avisarTel;
 window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [] };
 
 /* al (re)conectarse con la imagen lista, se avisa: si el teléfono ya estaba esperando, pide la imagen solo */
@@ -104,6 +177,7 @@ async function armar(){
   }
   canal = p.createDataChannel('ctl');
   canal.onmessage = (e) => { let m; try{ m = JSON.parse(e.data); }catch{ return; } recibir(m); };
+  canal.onopen = () => { guardarDeck(); avisarTel(); };
   const oferta = await p.createOffer(); await p.setLocalDescription(oferta);
   if(p === pc) rel.mandar({ t: 'sdp', s: mia, sdp: p.localDescription });
 }
@@ -113,6 +187,14 @@ const PERMITIDO = { eje: /^(LookHorizontal|LookVertical|Vertical|Horizontal)$/, 
 function recibir(m){
   ultimoTel = performance.now();
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
+  /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
+  if(m.t === 'raton' || m.t === 'deck'){
+    if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '' }); return; }
+    if(m.t === 'deck'){ deckToque(m.i | 0); $('#ultimo').textContent = 'Deck: ' + (deck[m.i | 0]?.n || ''); return; }
+    if(!/^(mover|bajar|subir|rueda)$/.test(m.a)) return;
+    hub.mandar({ t: 'raton', a: m.a, x: Math.max(0, Math.min(1, +m.x || 0)), y: Math.max(0, Math.min(1, +m.y || 0)), b: m.b === 'der' ? 'der' : 'izq', n: Math.max(-10, Math.min(10, m.n | 0)) });
+    return;
+  }
   let limpio = null;
   if(m.t === 'eje' && PERMITIDO.eje.test(m.n)) limpio = { t: 'eje', n: m.n, v: Math.max(-1, Math.min(1, +m.v || 0)) };
   else if(m.t === 'boton' && PERMITIDO.boton.test(m.n)) limpio = { t: 'boton', n: m.n, v: m.v ? 1 : 0 };
@@ -130,6 +212,7 @@ $('#compartir').onclick = async () => {
   try{
     flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 } }, audio: true });
     const v = flujo.getVideoTracks()[0]; if(v) v.contentHint = 'motion';
+    superficie = v?.getSettings?.().displaySurface || ''; avisarTel();
     $('#vista').srcObject = flujo;
     chip('#cImg', true, 'Compartiendo');
     v.onended = () => { flujo = null; chip('#cImg', false, 'Sin compartir'); };
