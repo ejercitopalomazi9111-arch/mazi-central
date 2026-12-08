@@ -71,8 +71,13 @@ fn redondear(w: &tauri::Window) {
     #[cfg(windows)]
     if let (Ok(h), Ok(t), Ok(esc)) = (w.hwnd(), w.inner_size(), w.scale_factor()) {
         use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { RADIO_MENU };
-        let d = (radio * 2.0 * esc) as i32;
+        /* la píldora cerrada va RECTANGULAR (Carlos, 8 dic: «cambia la píldora por algo rectangular para que no se note el
+           problema»): el recorte redondo de Windows no se suaviza y en las puntas de la píldora se notaba. El menú sí va redondo. */
+        if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc {
+            unsafe { SetWindowRgn(h.0 as _, std::ptr::null_mut(), 1); }
+            return;
+        }
+        let d = (RADIO_MENU * 2.0 * esc) as i32;
         unsafe { let rg = CreateRoundRectRgn(0, 0, t.width as i32 + 1, t.height as i32 + 1, d, d); SetWindowRgn(h.0 as _, rg, 1); }
     }
     #[cfg(not(windows))] let _ = w;
