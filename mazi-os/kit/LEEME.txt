@@ -21,6 +21,12 @@ QUE QUEDA PRENDIDO AL ENCENDER
   - Rainmeter, si lo tienes instalado.
   Y NADA MAS: si Spotify, WhatsApp u otra app se vuelve a poner a arrancar sola, el kit la apaga otra vez.
 
+LA PC EN EL BOLSILLO (Puente)
+  Doble clic en "Puente al encender.bat". Se abre una ventana del Puente que comparte la pantalla sola.
+  La primera vez: en el iPhone abre /puente/telefono, escribe el codigo y en la PC toca "Emparejar este telefono".
+  Desde ahi: prendes la PC, pones tu contrasena y en el telefono tocas "Mi PC" (desde donde estes).
+  Para quitarlo: "Puente - quitar del encendido.bat".
+
 QUIERO QUE UNA APP SI ARRANQUE SOLA
   Escribe su nombre (o parte) en  %LOCALAPPDATA%\GrupoMazi\permitidas.txt  (un nombre por renglon).
 

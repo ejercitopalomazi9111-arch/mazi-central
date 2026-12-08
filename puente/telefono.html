@@ -46,6 +46,40 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 #aviso{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92%;background:rgba(22,17,13,.92);color:#f5ece0;
  font:14px/1.4 system-ui;padding:10px 14px;border-radius:12px;z-index:6;text-align:center}
 #aviso:empty{display:none}
+/* 8 dic · «la PC en el bolsillo»: teclado, Matzi y el Deck por tableros */
+#modos{gap:2px;max-width:none}
+#modos button{font-size:13.5px;padding:0 9px;min-width:0;flex:none}
+#modos button.ic{padding:0;width:38px}#modos svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#modos button.ic.si{background:rgba(226,102,26,.85)}
+#teclado{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;font-size:16px;border:0;padding:0;z-index:0}
+.pestanas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px}.pestanas::-webkit-scrollbar{display:none}
+.pestanas button{all:unset;flex:none;font:600 14px system-ui;color:#d8c9b8;padding:0 14px;min-height:38px;display:grid;place-items:center;border-radius:19px;background:rgba(255,255,255,.07);cursor:pointer}
+.pestanas button.si{background:var(--naranja);color:#fff}
+#equipo{display:none;flex-direction:column;gap:12px}#deck.ver-equipo #equipo{display:flex}#deck.ver-equipo #botones{display:none}
+#equipo .vol{display:flex;align-items:center;gap:12px;background:var(--caja);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;min-height:56px}
+#equipo .vol input{flex:1;height:32px;accent-color:var(--naranja)}#equipo .vol b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#equipo .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#equipo .grid button{all:unset;box-sizing:border-box;min-height:64px;border-radius:16px;text-align:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c;display:grid;place-items:center;cursor:pointer}
+#equipo .grid button.peligro{background:linear-gradient(#8a2f22,#5e1d14);box-shadow:0 5px 0 #34100b}#equipo .grid button.seguro{background:linear-gradient(#d24a2e,#a5301a)}
+#equipo .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 #15100c}
+#equipo small{color:var(--suave);text-align:center}
+#botones .vacio{grid-column:1/-1;color:var(--suave);text-align:center;padding:24px 8px}
+/* Matzi desde el teléfono */
+#matzi{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;display:none;flex-direction:column;gap:10px;padding:14px;border-radius:20px;
+ background:rgba(22,17,13,.94);border:1px solid var(--linea);max-height:70%;max-width:560px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#matzi.si{display:flex}
+#matzi .cab{display:flex;align-items:center;gap:10px}#matzi .cab b{font-size:16px}#matzi .cab small{color:var(--suave);display:block;font-size:13px}
+#mOndas{display:flex;align-items:center;gap:3px;height:28px;width:40px;justify-content:center}#mOndas i{width:3px;height:22px;border-radius:2px;background:var(--naranja);transform:scaleY(.25);transition:transform .08s}
+#matzi .resp{overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.45;color:#f5ece0;max-height:38vh}#matzi .resp:empty{display:none}
+#matzi .fila2{display:flex;gap:8px;align-items:center}
+#mTexto{flex:1;min-width:0;font:16px system-ui;padding:0 12px;min-height:46px;border-radius:12px;border:1px solid var(--linea);background:var(--caja);color:var(--tinta)}
+#matzi .fila2 button,#mConf button{all:unset;box-sizing:border-box;min-width:46px;min-height:46px;padding:0 14px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3c3028,#2b221b);cursor:pointer}
+#mHablar{background:linear-gradient(#ea7a33,#c8550f)!important;min-width:64px!important}#mHablar.oye{background:linear-gradient(#3fae6a,#2b7c4b)!important}
+#matzi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mConf{display:none;gap:8px;align-items:center}#mConf.si{display:flex}#mConf span{flex:1;font-weight:600}#mConf .si{background:linear-gradient(#ea7a33,#c8550f)!important}
+#visor:has(#matzi.si) #aviso{top:calc(60px + env(safe-area-inset-top));bottom:auto}
+#miPC{margin-top:12px}#miPC[hidden]{display:none}
+.o{display:flex;align-items:center;gap:10px;color:var(--suave);font-size:14px;margin:18px 0 0}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
 body.viendo{background:transparent}html:has(body.viendo){background:#000}
 #punto{position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
 #punto.si{background:var(--verde)}
@@ -57,6 +91,8 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 </style></head><body>
 <section id="inicio">
  <h1>Puente</h1><p class="sub">La pantalla de tu PC en el teléfono. Derecho o acostado, como quieras.</p>
+ <button id="miPC" hidden>Mi PC</button>
+ <p class="o" id="oCodigo" hidden>o con código</p>
  <label for="cod">Código de la PC</label>
  <input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
  <div class="fila"><span>Sensibilidad</span><input type="range" id="sens" min="0.3" max="3" step="0.1"></div>
@@ -71,14 +107,27 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 </section>
 <section id="visor"><canvas id="lienzo"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div>
  <div id="dedo"></div>
- <div id="deck"><div id="widgets"><b id="wHora">--:--</b><span id="wCpu"></span><span id="wRam"></span><span id="wBat"></span><span id="wSuena"></span></div><div id="botones"></div></div>
+ <div id="deck"><div id="widgets"><b id="wHora">--:--</b><span id="wCpu"></span><span id="wRam"></span><span id="wBat"></span><span id="wObs"></span><span id="wSuena"></span></div>
+  <div class="pestanas" id="pestanas"></div>
+  <div id="botones"></div>
+  <div id="equipo">
+   <label class="vol"><span>Volumen</span><input type="range" id="eVol" min="0" max="100" step="2"><b id="eVolN">--</b></label>
+   <div class="grid"><button data-e="limpiar">Limpiar RAM</button><button data-e="bloquear">Bloquear</button><button data-e="suspender">Suspender</button>
+    <button data-e="reiniciar" class="peligro">Reiniciar</button><button data-e="apagar" class="peligro">Apagar</button><button data-e="cancelar">Cancelar apagado</button></div>
+   <small id="eNota">Apagar y Reiniciar piden un segundo toque y esperan 5 segundos.</small>
+  </div></div>
+ <div id="matzi" role="dialog" aria-label="Matzi"><div class="cab"><span id="mOndas"><i></i><i></i><i></i><i></i><i></i></span><div><b id="mEstado">Matzi</b><small id="mSub">Toca el micrófono y háblale</small></div></div>
+  <div class="resp" id="mResp"></div>
+  <div id="mConf"><span id="mConfT"></span><button class="si" id="mSi">Sí</button><button id="mNo">No</button></div>
+  <div class="fila2"><input id="mTexto" placeholder="Escríbele…" autocomplete="off" enterkeyhint="send"><button id="mHablar" aria-label="Hablar"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><button id="mCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
  <div id="aviso"></div>
- <nav id="modos"><button data-m="normal">Normal</button><button data-m="vr">VR</button><button data-m="tocar">Tocar</button><button data-m="deck">Deck</button><button id="salir">Salir</button></nav>
+ <nav id="modos"><button data-m="normal">Normal</button><button data-m="vr">VR</button><button data-m="tocar">Tocar</button><button data-m="deck">Deck</button><button class="ic" id="tKbd" aria-label="Teclado"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></svg></button><button class="ic" id="tMatzi" aria-label="Matzi"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><button class="ic" id="salir" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></nav>
 </section>
 <video id="vid" playsinline autoplay muted></video>
+<textarea id="teclado" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Teclado de la PC"></textarea>
 <video id="cam" playsinline muted autoplay></video>
 <script type="module">
-import { relevo, ICE, guardar, leer } from './comun.js';
+import { relevo, ICE, guardar, leer, servidoresIce, hayTurn, mandarGrande, juntador, parejaBuena, teclaDe } from './comun.js';
 import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 const $ = (s) => document.querySelector(s);
@@ -103,10 +152,16 @@ window.__puente = { A, get pc(){ return pc; }, get canal(){ return canal; }, get
 const mandar = (m) => { window.__puente.enviados.push(m); if(window.__puente.enviados.length > 300) window.__puente.enviados.shift();
   if(canal && canal.readyState === 'open') canal.send(JSON.stringify(m)); };
 
-$('#entrar').onclick = async () => {
+let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
+const pintarPareja = () => { $('#miPC').hidden = !pareja; $('#oCodigo').hidden = !pareja; };
+pintarPareja();
+$('#miPC').onclick = () => entrar(pareja);
+$('#entrar').onclick = () => {
   const codigo = $('#cod').value.trim();
   if(!/^\d{4}$/.test(codigo)){ estado('Escribe los 4 números que salen en la PC.'); return; }
-  guardar('codigo', codigo);
+  guardar('codigo', codigo); entrar(codigo);
+};
+async function entrar(codigo){
   /* todo lo que pide permiso va aquí, dentro del toque (iOS lo exige) */
   try{ if(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch{}
   vid.play().catch(() => {});
@@ -114,8 +169,10 @@ $('#entrar').onclick = async () => {
   try{ await navigator.wakeLock?.request('screen'); }catch{}
   abrirVisor();
   if(A.manos) iniciarManos().catch((e) => { $('#manos').textContent = 'Manos: ' + (e.message || e); });
+  iceActual = await servidoresIce();
   conectar(codigo);
-};
+}
+let iceActual = null;
 
 /* «conectado» también cuenta la conexión que va en camino (hasta 20 s): antes, mientras ICE tardaba, se volvía a
    saludar cada 4 s y la PC tiraba la conexión a medias; en el wifi de verdad nunca terminaba (7 dic) */
@@ -130,7 +187,7 @@ function conectar(codigo){
     alEstado: (e) => { if(e === 'listo'){ estado('Buscando la PC…'); rel.mandar({ t: 'hola' }); } if(e === 'caido') estado('Se fue el internet del teléfono; reconectando…'); },
     alMensaje: async (m) => {
       /* si la PC aparece DESPUÉS (o se reconectó sola), se le vuelve a saludar: antes se quedaban esperándose los dos */
-      if(m.tipo === 'gente'){ if(!m.visores) estado(`La PC no está abierta con el código ${codigoActual}. Revisa que sea el mismo número.`); else if(!conectado()){ estado('La PC está abierta; pidiendo la imagen…'); rel.mandar({ t: 'hola' }); } return; }
+      if(m.tipo === 'gente'){ if(!m.visores) estado(codigoActual === pareja ? 'Tu PC está apagada o el Puente no está abierto en ella.' : `La PC no está abierta con el código ${codigoActual}. Revisa que sea el mismo número.`); else if(!conectado()){ estado('La PC está abierta; pidiendo la imagen…'); rel.mandar({ t: 'hola' }); } return; }
       if(m.t === 'espera'){ estado('La PC está abierta, pero falta darle «Compartir pantalla».'); return; }
       if(m.t === 'listo'){ rel.mandar({ t: 'hola' }); return; }
       if(m.t === 'sdp' && m.sdp?.type === 'offer'){
@@ -148,14 +205,15 @@ function conectar(codigo){
 }
 async function responder(oferta){
   try{ pc?.close(); }catch{}
-  pc = new RTCPeerConnection({ iceServers: ICE });
+  /* los servidores de paso se piden ANTES (al entrar): esperar aquí dejaba colarse la oferta repetida y armaba dos */
+  pc = new RTCPeerConnection({ iceServers: iceActual || ICE });
   pc.onicecandidate = (e) => { if(e.candidate) rel.mandar({ t: 'ice', s: sesionPC, c: e.candidate }); };
   pc.ontrack = (e) => {
     const flujo = e.streams[0] || new MediaStream([e.track]);
     if(e.track.kind === 'video'){ vid.srcObject = flujo; vid.muted = true; vid.play().catch(() => {}); }
     if(e.track.kind === 'audio' && audio){ try{ fuenteAudio?.disconnect(); fuenteAudio = audio.createMediaStreamSource(new MediaStream([e.track])); fuenteAudio.connect(audio.destination); }catch{} }
   };
-  pc.ondatachannel = (e) => { canal = e.channel; canal.onmessage = (ev) => { let m; try{ m = JSON.parse(ev.data); }catch{ return; } deCanal(m); }; };
+  pc.ondatachannel = (e) => { canal = e.channel; const juntar = juntador(); canal.onmessage = (ev) => { let m; try{ m = juntar(JSON.parse(ev.data)); }catch{ return; } if(m) deCanal(m); }; };
   pc.onconnectionstatechange = () => { $('#punto').className = pc.connectionState === 'connected' ? 'si' : ''; diagnostico(); };
   pc.oniceconnectionstatechange = diagnostico;
   desdeConexion = performance.now(); hayRemota = false;
@@ -184,7 +242,8 @@ function diagnostico(){
     const s = pc?.connectionState, ice = pc?.iceConnectionState;
     if(!pc) t = razon || 'Esperando a la PC…';
     else if(s === 'failed' || ice === 'failed' || (s !== 'connected' && performance.now() - desdeConexion > 12000))
-      t = 'No se pudo conectar directo con la PC. El teléfono y la PC tienen que estar en el MISMO Wi-Fi. En Brave: Configuración → Privacidad → «Política de manejo de IP de WebRTC» → Predeterminada.';
+      t = hayTurn() ? 'No se pudo conectar con la PC. Revisa el internet de los dos y vuelve a entrar.'
+        : 'No se pudo conectar directo con la PC. En la misma casa: el mismo Wi-Fi. Desde fuera hace falta el servidor de paso (TURN) en La Sala. En Brave: Configuración → Privacidad → «Política de manejo de IP de WebRTC» → Predeterminada.';
     else if(s === 'connected') t = 'Conectado. Esperando la imagen…';
     else t = 'Conectando con la PC…';
   }
@@ -209,24 +268,156 @@ for(const b of document.querySelectorAll('#modos [data-m]')) b.onclick = (e) => 
 $('#salir').onclick = (e) => { e.stopPropagation(); cerrarVisor(); };
 $('#modos').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 $('#deck').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+$('#matzi').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+/* ── Equipo: volumen, limpiar, bloquear, suspender, reiniciar, apagar ── */
+let movVol = false, segundo = null;
+$('#eVol').addEventListener('input', () => { movVol = true; $('#eVolN').textContent = $('#eVol').value + '%'; mandar({ t: 'volumen', n: +$('#eVol').value }); });
+$('#eVol').addEventListener('change', () => { setTimeout(() => { movVol = false; }, 2500); });
+for(const b of document.querySelectorAll('#equipo [data-e]')) b.onclick = () => {
+  const a = b.dataset.e;
+  if(a === 'limpiar'){ mandar({ t: 'limpiar' }); avisar('Limpiando…', 1500); return; }
+  if((a === 'apagar' || a === 'reiniciar') && segundo !== b){
+    segundo = b; b.classList.add('seguro'); const t = b.textContent; b.textContent = '¿Seguro? Toca otra vez';
+    setTimeout(() => { if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = t; } }, 3000); return;
+  }
+  if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = a === 'apagar' ? 'Apagar' : 'Reiniciar'; }
+  mandar({ t: 'energia', a }); avisar(({ bloquear: 'Bloqueada', suspender: 'Suspendiendo…', reiniciar: 'Reinicia en 5 s (Cancelar apagado lo detiene)', apagar: 'Se apaga en 5 s (Cancelar apagado lo detiene)', cancelar: 'Cancelado' })[a], 3500);
+};
+
+/* ── el teclado: el del teléfono (botón de teclado de la barra) o uno conectado por Bluetooth ── */
+const tk = $('#teclado');
+let ultimaTecla = 0;
+$('#tKbd').onclick = (e) => { e.stopPropagation(); if(document.activeElement === tk){ tk.blur(); } else { tk.value = ''; tk.focus(); } };
+tk.addEventListener('focus', () => $('#tKbd').classList.add('si')); tk.addEventListener('blur', () => $('#tKbd').classList.remove('si'));
+const mandarTecla = (k) => { if(!k) return false; mandar(k); if(!permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».', 3000); return true; };
+tk.addEventListener('keydown', (e) => { const k = teclaDe(e); if(k && k.t === 'tecla'){ e.preventDefault(); ultimaTecla = performance.now(); mandarTecla(k); } });
+tk.addEventListener('beforeinput', (e) => {
+  e.preventDefault();
+  if(e.inputType === 'insertText' && e.data) mandarTecla({ t: 'texto', texto: e.data });
+  else if(performance.now() - ultimaTecla < 80) return;   /* la tecla ya salió por keydown */
+  else if(e.inputType === 'deleteContentBackward') mandarTecla({ t: 'tecla', combo: 'Backspace' });
+  else if(e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') mandarTecla({ t: 'tecla', combo: 'Enter' });
+});
+tk.addEventListener('input', () => { if(tk.value) { mandarTecla({ t: 'texto', texto: tk.value }); tk.value = ''; } });
+/* un teclado conectado al teléfono: cualquier tecla va a la PC (menos cuando escribes en Matzi) */
+addEventListener('keydown', (e) => {
+  if(!abierto || e.target === tk || e.target === $('#mTexto')) return;
+  const k = teclaDe(e); if(!k) return; e.preventDefault(); mandarTecla(k);
+});
+
+/* ── MATZI DESDE EL TELÉFONO: grabas aquí, la PC lo oye, ve su pantalla, lo hace y te contesta con la voz de Jorge ── */
+let grab = null, matziOcupada = false;
+const ondasM = [...document.querySelectorAll('#mOndas i')];
+const ondas = (n) => ondasM.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(.22, Math.min(1, n * [.6, .9, 1, .85, .65][i] * 2.2)).toFixed(2)})`; });
+function estadoM(t, sub){ $('#mEstado').textContent = t; $('#mSub').textContent = sub || ''; }
+$('#tMatzi').onclick = (e) => { e.stopPropagation(); const v = $('#matzi').classList.toggle('si'); $('#tMatzi').classList.toggle('si', v); if(v){ try{ audio?.resume(); }catch{} } };
+$('#mCerrar').onclick = () => { $('#matzi').classList.remove('si'); $('#tMatzi').classList.remove('si'); if(grab) pararGrabar(false); };
+$('#mHablar').onclick = async () => { if(grab) return pararGrabar(true); if(matziOcupada) return; await empezarGrabar(); };
+$('#mTexto').addEventListener('keydown', (e) => { if(e.key === 'Enter' && $('#mTexto').value.trim() && !matziOcupada){ preguntar({ pregunta: $('#mTexto').value.trim() }); $('#mTexto').value = ''; $('#mTexto').blur(); } });
+$('#mSi').onclick = () => { mandar({ t: 'matzi_si' }); $('#mConf').classList.remove('si'); };
+$('#mNo').onclick = () => { mandar({ t: 'matzi_no' }); $('#mConf').classList.remove('si'); $('#mResp').textContent += '\n\nVa, no hice nada.'; };
+async function empezarGrabar(){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume();
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    const src = audio.createMediaStreamSource(st), proc = audio.createScriptProcessor(4096, 1, 1), partes = [];
+    proc.onaudioprocess = (e) => { const d = e.inputBuffer.getChannelData(0); partes.push(new Float32Array(d)); let s = 0; for(const x of d) s += x * x; ondas(Math.sqrt(s / d.length) * 6); };
+    src.connect(proc); proc.connect(audio.destination);
+    grab = { st, src, proc, partes, tasa: audio.sampleRate, fin: setTimeout(() => pararGrabar(true), 30000) };
+    $('#mHablar').classList.add('oye'); estadoM('Te escucho…', 'Toca otra vez cuando termines'); $('#mResp').textContent = '';
+  }catch(e){ estadoM('Matzi', 'No pude usar el micrófono: ' + (e.message || e)); }
+}
+function pararGrabar(mandarlo){
+  const g = grab; grab = null; if(!g) return; clearTimeout(g.fin);
+  try{ g.proc.disconnect(); g.src.disconnect(); }catch{} g.st.getTracks().forEach((t) => t.stop()); ondas(0);
+  $('#mHablar').classList.remove('oye');
+  if(!mandarlo) return estadoM('Matzi', 'Toca el micrófono y háblale');
+  const largo = g.partes.reduce((a, p) => a + p.length, 0);
+  if(largo < g.tasa * 0.4) return estadoM('Matzi', 'Muy corto; mantén un poco más');
+  preguntar({ audio: wav16k(g.partes, g.tasa) });
+}
+/* el audio en WAV de 16 kHz (lo que oye Matzi), en base64 */
+function wav16k(partes, tasa){
+  const todo = new Float32Array(partes.reduce((a, p) => a + p.length, 0)); let o = 0; for(const p of partes){ todo.set(p, o); o += p.length; }
+  const paso = tasa / 16000, n = Math.floor(todo.length / paso), b = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (q, t) => [...t].forEach((c, i) => b.setUint8(q + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  for(let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, todo[Math.floor(i * paso)])); b.setInt16(44 + i * 2, x * 32767, true); }
+  return b64(new Uint8Array(b.buffer));
+}
+function b64(u8){ let s = ''; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
+function preguntar(q){
+  if(!canal || canal.readyState !== 'open'){ estadoM('Matzi', 'Primero conéctate a la PC'); return; }
+  matziOcupada = true; estadoM('Pensando…', q.audio ? 'La PC te está oyendo y viendo su pantalla' : 'Viendo la pantalla de la PC');
+  mandarGrande(canal, { t: 'matzi', ...q });
+  clearTimeout(preguntar.r); preguntar.r = setTimeout(() => { if(matziOcupada){ matziOcupada = false; estadoM('Matzi', 'No contestó; inténtalo otra vez'); } }, 70000);
+}
+async function deMatzi(m){
+  if(m.pensando) return;
+  if(m.error){ matziOcupada = false; estadoM('Matzi', 'No salió'); $('#mResp').textContent = m.error; return; }
+  if(m.hecho && !m.texto){ $('#mResp').textContent += '\n\nHecho: ' + m.hecho; return; }
+  matziOcupada = false; estadoM('Matzi', m.oi ? '«' + m.oi + '»' : 'Toca el micrófono y háblale');
+  $('#mResp').textContent = [m.texto, m.detalle, m.hecho && 'Hecho: ' + m.hecho].filter(Boolean).join('\n\n');
+  if(m.confirmar){ const c = m.confirmar.replace(/^(\w+) /, (x, t) => ({ clic: 'Clic en ', doble: 'Doble clic en ', derecho: 'Clic derecho en ', escribir: 'Escribir ', tecla: 'Apretar ', macro_nueva: 'Armar la macro ', macro_correr: 'Correr la macro ' })[t] || t + ' ');
+    $('#mConfT').textContent = '¿Lo hago? ' + c; $('#mConf').classList.add('si'); }
+  if(m.audio){ try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume();
+    const bytes = Uint8Array.from(atob(m.audio), (c) => c.charCodeAt(0));
+    const buf = await audio.decodeAudioData(bytes.buffer), src = audio.createBufferSource(), an = audio.createAnalyser(); an.fftSize = 256;
+    src.buffer = buf; src.connect(an); an.connect(audio.destination); src.start();
+    const d = new Uint8Array(an.fftSize); let vivo = true; src.onended = () => { vivo = false; ondas(0); };
+    const vuelta = () => { if(!vivo) return; an.getByteTimeDomainData(d); let s = 0; for(const x of d){ const y = (x - 128) / 128; s += y * y; } ondas(Math.sqrt(s / d.length) * 4); requestAnimationFrame(vuelta); };
+    vuelta();
+  }catch{} }
+}
+window.__puente.matzi = { wav16k, deMatzi, preguntar };
 
 /* lo que manda la PC por el canal: el deck, los widgets y si te deja manejarla */
 let permiso = { si: false, pantalla: true }, botonesDeck = [];
+let tableros = [], macros = [], tablero = leer('tablero', 0);
+function pintarPestanas(){
+  const nombres = [...tableros.map((t) => t.n), 'Equipo', 'Macros'], caja = $('#pestanas');
+  if(tablero >= nombres.length) tablero = 0;
+  const firma = nombres.join('|');
+  if(caja.dataset.firma !== firma){ caja.dataset.firma = firma;
+    caja.replaceChildren(...nombres.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { tablero = i; guardar('tablero', i); pintarPestanas(); pintarBotones(); }; return b; })); }
+  [...caja.children].forEach((b, i) => b.classList.toggle('si', i === tablero));
+  $('#deck').classList.toggle('ver-equipo', nombres[tablero] === 'Equipo');
+}
+function pintarBotones(){
+  const caja = $('#botones'), nombres = [...tableros.map((t) => t.n), 'Equipo', 'Macros'], cual = nombres[tablero];
+  const lista = cual === 'Macros' ? macros.map((x) => ({ n: x.nombre, m: x.id })) : (tableros[tablero]?.botones || []);
+  /* se crea de nuevo sólo si cambió la lista (cero parpadeo) */
+  const firma = cual + JSON.stringify(lista); if(caja.dataset.firma === firma) return; caja.dataset.firma = firma;
+  if(!lista.length){ const v = document.createElement('div'); v.className = 'vacio'; v.textContent = cual === 'Macros' ? 'No hay macros en MAZI HUB todavía.' : 'Este tablero no tiene botones. Agrégalos en la página de la PC.'; caja.replaceChildren(v); return; }
+  const p = tablero;
+  caja.replaceChildren(...lista.map((b, i) => { const x = document.createElement('button'); x.textContent = b.n || 'Botón';
+    x.onclick = () => { mandar(b.m ? { t: 'macro', id: b.m } : { t: 'deck', p, i }); x.classList.add('toca'); setTimeout(() => x.classList.remove('toca'), 160); if(!permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».', 3000); };
+    return x; }));
+}
 function deCanal(m){
-  if(m.t === 'deck' && Array.isArray(m.botones)){
-    botonesDeck = m.botones; const caja = $('#botones');
-    /* se crea de nuevo sólo si cambió la lista (cero parpadeo) */
-    const firma = JSON.stringify(m.botones); if(caja.dataset.firma === firma) return; caja.dataset.firma = firma;
-    caja.replaceChildren(...m.botones.map((b, i) => { const x = document.createElement('button'); x.textContent = b.n || 'Botón';
-      x.onclick = () => { mandar({ t: 'deck', i }); x.classList.add('toca'); setTimeout(() => x.classList.remove('toca'), 160); if(!permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».', 3000); };
-      return x; }));
+  if(m.t === 'deck'){
+    tableros = Array.isArray(m.perfiles) ? m.perfiles : Array.isArray(m.botones) ? [{ n: 'General', botones: m.botones }] : [];
+    macros = Array.isArray(m.macros) ? m.macros : [];
+    botonesDeck = tableros[0]?.botones || []; pintarPestanas(); pintarBotones();
   }
+  /* la PC te emparejó (o te olvidó): desde ahora «Mi PC» entra solo, sin código, desde cualquier red */
+  if(m.t === 'pareja'){
+    pareja = parejaBuena(m.sala) ? m.sala : ''; guardar('pareja', pareja); pintarPareja();
+    if(pareja){ avisar('Listo: ya no necesitas código. Abre Puente y toca «Mi PC».', 5000); setTimeout(() => conectar(pareja), 900); }
+  }
+  if(m.t === 'matzi') deMatzi(m);
+  if(m.t === 'limpieza'){ const r = m.r || {}; avisar(`RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%${r.cerrados?.length ? ' · cerré ' + r.cerrados.join(', ') : ''}`, 4000); }
   if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
   if(m.t === 'estado'){
     const z = (n) => String(n).padStart(2, '0'), d = new Date(), pon = (id, t) => { if($(id).textContent !== t) $(id).textContent = t; };
     pon('#wHora', `${z(d.getHours())}:${z(d.getMinutes())}`);
     pon('#wCpu', m.cpu != null ? `CPU ${m.cpu}%` : ''); pon('#wRam', m.ram != null ? `RAM ${m.ram}%` : '');
     pon('#wBat', m.bat >= 0 ? `Batería ${m.bat}%${m.carga ? '+' : ''}` : '');
+    pon('#wObs', m.obs ? `OBS ${m.obs.stream ? 'EN VIVO' : 'sin transmitir'}${m.obs.rec ? ' · grabando' : ''}` : '');
+    if(m.vol != null && !movVol){ $('#eVol').value = m.vol; pon('#eVolN', m.vol + '%'); }
     pon('#wSuena', m.suena?.titulo ? `${m.suena.tocando ? 'Suena' : 'En pausa'}: ${m.suena.titulo}${m.suena.artista ? ' · ' + m.suena.artista : ''}` : '');
   }
 }

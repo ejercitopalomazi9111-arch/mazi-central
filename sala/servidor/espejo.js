@@ -36,5 +36,6 @@ export class Espejo {
   webSocketClose(ws){ try{ ws.close(); }catch{} this.avisar(); }
   webSocketError(ws){ try{ ws.close(); }catch{} this.avisar(); }
 }
-/* el código: 4 dígitos; cualquier otra cosa no entra */
-export const codigoBueno = (c) => /^\d{4}$/.test(c || '');
+/* el código: 4 dígitos (el que se ve en la PC), o el de una PAREJA (24 letras y números, sólo los saben la PC y el
+   teléfono que se emparejó; así nadie que adivine 4 números entra a una PC que comparte sola). Lo demás no entra. */
+export const codigoBueno = (c) => /^\d{4}$/.test(c || '') || /^[a-z0-9]{24}$/.test(c || '');

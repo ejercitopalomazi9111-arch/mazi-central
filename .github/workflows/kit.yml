@@ -73,6 +73,11 @@ jobs:
           Write-Host $log
           T ($log -match 'listo') 'el arranque llega al final'
           T ($log -match 'apagada: SpotifyPrueba') 'el arranque vuelve a apagar lo que se prendio'
+          T ($log -notmatch 'puente:') 'sin "Puente al encender", el arranque no abre el Puente'
+          & powershell -NoProfile -ExecutionPolicy Bypass -File ./mazi-os/kit/Herramientas/puente.ps1 -Activar
+          T (Test-Path (Join-Path $MaziDir 'puente-auto.txt')) 'Puente al encender deja su marca'
+          & powershell -NoProfile -ExecutionPolicy Bypass -File ./mazi-os/kit/Herramientas/puente.ps1 -Quitar
+          T (-not (Test-Path (Join-Path $MaziDir 'puente-auto.txt'))) 'y quitarlo la borra'
           Remove-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'SpotifyPrueba', 'MAZI HUB'
           Remove-Item $k -Recurse
           Write-Host "$ok pasan, $malas fallan"
