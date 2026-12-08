@@ -59,7 +59,7 @@ await pc.screenshot({ path: '/tmp/puente-pc.png' });
 
 /* EL TELÉFONO: iPhone 13 acostado, sin manos (la cámara de prueba no trae manos; los gestos se prueban aparte y aquí por el canal) */
 const cTel = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await conf(cTel);
-await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); }catch{} });
+await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.visor', 'true'); }catch{} });
 const tel = await cTel.newPage(); tel.on('pageerror', (e) => errores.push('tel: ' + e.message));
 await tel.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
 await tel.screenshot({ path: '/tmp/puente-tel-inicio.png' });
@@ -166,7 +166,7 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   const p2 = await cP2.newPage(); p2.on('pageerror', (e) => errores.push('pc2: ' + e.message));
   await p2.goto(`http://127.0.0.1:${P}/puente/pc.html`);
   await p2.waitForTimeout(1500);
-  t((await t2.textContent('#info')).includes('Compartir'), 'con la PC abierta sin compartir, dice que falta «Compartir VRChat»');
+  t((await t2.textContent('#info')).includes('Compartir'), 'con la PC abierta sin compartir, dice que falta «Compartir pantalla»');
   await p2.click('#compartir');
   await t2.waitForFunction(() => window.__puente.pc?.connectionState === 'connected', null, { timeout: 15000 }).catch(() => {});
   t(await t2.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'en cuanto la PC comparte, el teléfono que ya esperaba se conecta solo');
@@ -198,6 +198,57 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   t(await t3.evaluate(() => window.__puente.pc?.connectionState) === 'connected', 'con una conexión lenta (6 s), igual se conecta: los saludos de espera ya no la tiran');
   t(await p3.evaluate(() => window.__armadas) === 1, 'la PC armó UNA sola conexión, no una por cada saludo: ' + await p3.evaluate(() => window.__armadas));
   await cT3.close(); await cP3.close(); retraso = 0;
+}
+/* MODO PANTALLA (8 dic): el teléfono DERECHO, sin girarlo: se ve la imagen completa (el video tal cual, sin lentes),
+   arrastrar el dedo mira, dejarlo quieto camina */
+{
+  const cod4 = '2468';
+  const cP4 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP4);
+  await cP4.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 320; k.height = 180; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 320, 180); }, 33); return k.captureStream(30); }; }, cod4);
+  const p4 = await cP4.newPage(); p4.on('pageerror', (e) => errores.push('pc4: ' + e.message));
+  await p4.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p4.waitForTimeout(600);
+  t((await p4.textContent('#compartir')).includes('Compartir pantalla'), 'la PC comparte cualquier cosa: «Compartir pantalla»');
+  await p4.click('#compartir');
+  const cT4 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT4);
+  await cT4.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); }catch{} });
+  const t4 = await cT4.newPage(); t4.on('pageerror', (e) => errores.push('tel4: ' + e.message));
+  await t4.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t4.fill('#cod', cod4); await t4.click('#entrar');
+  await t4.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
+  await t4.waitForTimeout(1200);
+  const v = await t4.evaluate(() => ({ pantalla: document.querySelector('#visor').classList.contains('pantalla'), lienzo: getComputedStyle(document.querySelector('#lienzo')).display,
+    info: document.querySelector('#info').textContent, gira: !!document.querySelector('#gira') }));
+  t(v.pantalla && v.lienzo === 'none' && !v.gira, 'derecho: modo pantalla, sin lentes y sin «Gira el teléfono»: ' + JSON.stringify(v));
+  t(v.info === '', 'derecho: con imagen, sin letrero encima');
+  const foto4 = (await t4.screenshot()).toString('base64');
+  const centro = await t4.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const g = document.createElement('canvas'); g.width = im.width; g.height = im.height; const x = g.getContext('2d'); x.drawImage(im, 0, 0);
+    return [...x.getImageData(im.width / 2, im.height / 2, 1, 1).data].slice(0, 3); }, foto4);
+  t(centro.some((c) => c > 30), 'derecho: la imagen de la PC se ve en medio: ' + centro);
+  await t4.screenshot({ path: '/tmp/puente-tel-derecho.png' });
+  /* arrastrar el dedo = mirar */
+  recibido.length = 0;
+  const cdp = await cT4.newCDPSession(t4);
+  const tocar = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await tocar('touchStart', 200, 400);
+  for(let i = 1; i <= 8; i++){ await tocar('touchMove', 200 - i * 15, 400); await t4.waitForTimeout(30); }
+  await tocar('touchEnd'); await t4.waitForTimeout(150);
+  t(recibido.some((m) => m.t === 'eje' && m.n === 'LookHorizontal' && m.v > 0.2), 'derecho: arrastrar el dedo mira (LookHorizontal)');
+  t(!recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 1), 'derecho: arrastrar NO camina');
+  /* dejar el dedo quieto = caminar; soltar = parar */
+  recibido.length = 0;
+  await tocar('touchStart', 200, 400); await t4.waitForTimeout(500);
+  t(recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 1), 'derecho: dejar el dedo quieto camina');
+  await tocar('touchEnd'); await t4.waitForTimeout(150);
+  t(recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 0), 'derecho: al soltar se detiene');
+  /* el giroscopio no mueve nada en modo pantalla, salvo que se prenda */
+  recibido.length = 0;
+  await t4.evaluate(() => { for(let i = 0; i < 6; i++) setTimeout(() => window.dispatchEvent(Object.assign(new Event('devicemotion'), { rotationRate: { alpha: 0, beta: 0, gamma: 90 } })), i * 20); });
+  await t4.waitForTimeout(400);
+  t(!recibido.some((m) => m.t === 'eje' && m.v !== 0), 'derecho: sin «Mirar con el giroscopio», mover el teléfono no gira la cámara');
+  await cT4.close(); await cP4.close();
 }
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
 await b.close(); web.close(); hub.close();
