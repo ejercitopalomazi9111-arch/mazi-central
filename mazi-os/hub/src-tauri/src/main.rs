@@ -37,6 +37,14 @@ const RADIO_MENU: f64 = 14.0;
 /// Los argumentos del motor web: TODAS las ventanas llevan los mismos (los de la barra en tauri.conf.json).
 pub const ARGUMENTOS_WEB: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
 
+/// Ningún comando que cree ventanas puede ser síncrono (ver `abrir_macros`).
+#[cfg(test)]
+#[test]
+fn ventanas_desde_comandos_async() {
+    let src = include_str!("main.rs");
+    let sincrono = ["\n", "fn abrir_macros(app: AppHandle)"].concat();
+    assert!(!src.contains(&sincrono), "abrir_macros tiene que ser async: si no, Windows traba la app al abrir Macros");
+}
 #[cfg(test)]
 #[test]
 fn argumentos_iguales() {
@@ -205,8 +213,11 @@ fn barra_limpia(app: &AppHandle) {
 }
 
 /// Abre (o trae al frente) la ventana de macros.
+/// ASYNC A PROPÓSITO (Carlos, 8 dic, captura: Macros en blanco, la barra gris y nada se cerraba): en Windows, crear una
+/// ventana desde un comando SÍNCRONO traba el hilo principal con WebView2 (lo dice la documentación de Tauri en
+/// `WebviewWindowBuilder::new`). Se trababa TODA la app; no eran los argumentos ni el recorte.
 #[tauri::command]
-fn abrir_macros(app: AppHandle) -> Result<(), String> {
+async fn abrir_macros(app: AppHandle) -> Result<(), String> {
     if let Some(w) = app.get_webview_window("macros") {
         /* si una versión vieja la dejó recortada o chiquita, se le regresa su tamaño */
         #[cfg(windows)] if let Ok(h) = w.hwnd() { unsafe { windows_sys::Win32::Graphics::Gdi::SetWindowRgn(h.0 as _, std::ptr::null_mut(), 1); } }

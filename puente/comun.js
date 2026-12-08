@@ -7,7 +7,7 @@
 export const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
 export const AYUDANTE = 'ws://127.0.0.1:47777/puente';
 
-export function relevo(codigo, rol, { alMensaje, alEstado } = {}){
+export function relevo(codigo, rol, { alMensaje, alEstado, alBinario } = {}){
   let ws = null, vivo = true, espera = 500, cola = [];
   const base = (globalThis.PUENTE_RELEVO || '').replace(/\/$/, '');
   function url(){
@@ -21,14 +21,19 @@ export function relevo(codigo, rol, { alMensaje, alEstado } = {}){
     alEstado?.('conectando');
     try{ ws = new WebSocket(url()); }catch{ return reintentar(); }
     ws.onopen = () => { espera = 500; alEstado?.('listo'); const c = cola; cola = []; c.forEach(mandar); };
-    ws.onmessage = (e) => { if(typeof e.data !== 'string') return; let m; try{ m = JSON.parse(e.data); }catch{ return; } alMensaje?.(m); };
+    ws.binaryType = 'blob';
+    ws.onmessage = (e) => { if(typeof e.data !== 'string'){ alBinario?.(e.data); return; } let m; try{ m = JSON.parse(e.data); }catch{ return; } alMensaje?.(m); };
     ws.onclose = (e) => { alEstado?.(e.code === 4000 ? 'tomado' : 'caido'); if(e.code !== 4000) reintentar(); };
     ws.onerror = () => { try{ ws.close(); }catch{} };
   }
   function reintentar(){ if(!vivo) return; setTimeout(abrir, espera); espera = Math.min(espera * 2, 5000); }
   function mandar(m){ const t = JSON.stringify(m); if(ws && ws.readyState === 1) ws.send(t); else cola.push(m); }
   abrir();
-  return { mandar, cerrar(){ vivo = false; try{ ws.close(); }catch{} } };
+  return { mandar,
+    /* un cuadro de imagen (el respaldo por La Sala); si el cuadro anterior no ha salido, éste se salta */
+    binario(b){ if(ws && ws.readyState === 1 && ws.bufferedAmount < 150000){ ws.send(b); return true; } return false; },
+    get abierto(){ return !!ws && ws.readyState === 1; },
+    cerrar(){ vivo = false; try{ ws.close(); }catch{} } };
 }
 
 /* el ayudante local: se reconecta solo cada 3 s; si no está, la página lo dice y sigue funcionando (sólo video) */

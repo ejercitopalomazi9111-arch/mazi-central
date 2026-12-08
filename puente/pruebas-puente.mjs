@@ -78,7 +78,7 @@ await pc.screenshot({ path: '/tmp/puente-pc.png', fullPage: true });
 
 /* EL TELÉFONO: iPhone 13 acostado, sin manos (la cámara de prueba no trae manos; los gestos se prueban aparte y aquí por el canal) */
 const cTel = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await conf(cTel);
-await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"vr"'); }catch{} });
+await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"vr"'); localStorage.setItem('puente.vrchat', 'true'); }catch{} });
 const tel = await cTel.newPage(); tel.on('pageerror', (e) => errores.push('tel: ' + e.message));
 await tel.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
 await tel.screenshot({ path: '/tmp/puente-tel-inicio.png' });
@@ -282,7 +282,10 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   t(!(await p5.isChecked('#permiso')), 'el permiso de manejar la PC nace APAGADO');
   await p5.click('#compartir');
   const cT5 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT5);
-  await cT5.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.removeItem('puente.modo'); }catch{} });
+  await cT5.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.removeItem('puente.modo'); }catch{}
+    /* aquí no se prueban las manos: sin cámara (MediaPipe se come el procesador de esta máquina y atrasa los toques) */
+    const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => c?.video ? Promise.reject(new DOMException('no', 'NotAllowedError')) : g(c); });
   const t5 = await cT5.newPage(); t5.on('pageerror', (e) => errores.push('tel5: ' + e.message));
   await t5.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
   await t5.fill('#cod', cod5); await t5.click('#entrar');
@@ -295,6 +298,10 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   /* elegir VR pone los lentes; Normal los quita */
   await t5.click('#modos [data-m="vr"]'); await t5.waitForTimeout(300);
   t(await t5.evaluate(() => !document.querySelector('#visor').classList.contains('pantalla') && getComputedStyle(document.querySelector('#lienzo')).display !== 'none'), 'VR: se ven los dos lentes aunque el teléfono esté derecho');
+  /* en VR la barra se esconde sola; dos dedos la sacan (y recentran el cuarto) */
+  { const c = await cT5.newCDPSession(t5); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 500, id: 1 }, { x: 260, y: 500, id: 2 }] });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t5.waitForTimeout(200); }
+  t(!(await t5.evaluate(() => document.querySelector('#modos').classList.contains('oculta'))), 'en VR, dos dedos vuelven a sacar la barra');
   await t5.click('#modos [data-m="normal"]'); await t5.waitForTimeout(300);
   t(await t5.evaluate(() => document.querySelector('#visor').classList.contains('pantalla')), 'Normal: la pantalla tal cual');
   /* Tocar SIN permiso: avisa y no mueve nada */
@@ -462,6 +469,114 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await t5.click('#salir'); await t5.waitForTimeout(300);
   t(!(await t5.evaluate(() => document.body.classList.contains('viendo'))), '«Salir» regresa al inicio');
   await cT5.close(); await cP5.close();
+}
+/* EL CUARTO 3D (8 dic): «VR» arma un cuarto con la PC en una pantalla curva, la cabeza mira, el índice apunta y pellizcar es clic */
+{
+  const cod7 = '8642';
+  const cP7 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP7);
+  await cP7.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 640; k.height = 360; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 640, 360); g.fillStyle = '#fff'; g.fillRect(300, 160, 40, 40); }, 33); return k.captureStream(30); }; }, cod7);
+  const p7 = await cP7.newPage(); p7.on('pageerror', (e) => errores.push('pc7: ' + e.message));
+  await p7.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p7.waitForTimeout(600); await p7.click('#compartir'); await p7.check('#permiso');
+  const cT7 = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await conf(cT7);
+  await cT7.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"normal"'); }catch{}
+    /* la mano se le da a mano (abajo); la cámara de prueba no trae manos y MediaPipe aquí se come el procesador */
+    const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => c?.video ? Promise.reject(new DOMException('no', 'NotAllowedError')) : g(c); });
+  const t7 = await cT7.newPage(); t7.on('pageerror', (e) => errores.push('tel7: ' + e.message));
+  await t7.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t7.fill('#cod', cod7); await t7.click('#entrar');
+  await t7.waitForFunction(() => window.__puente.canal?.readyState === 'open' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
+  await t7.click('#modos [data-m="vr"]');
+  await t7.waitForFunction(() => window.__puente.cuarto?.cuadros > 10, null, { timeout: 30000 }).catch(() => {});
+  t(await t7.evaluate(() => window.__puente.cuarto?.cuadros) > 10, 'VR arma el cuarto 3D y lo pinta: ' + await t7.evaluate(() => window.__puente.cuarto?.cuadros));
+  await t7.waitForTimeout(1500);
+  const f7 = (await t7.screenshot()).toString('base64');
+  const px7 = await t7.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const g = document.createElement('canvas'); g.width = im.width; g.height = im.height; const x = g.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = (px, py) => [...x.getImageData(px, py, 1, 1).data].slice(0, 3);
+    return { izq: d(im.width / 4, im.height / 2), der: d(im.width * 3 / 4, im.height / 2) }; }, f7);
+  t(px7.izq.some((v) => v > 40) && px7.der.some((v) => v > 40), 'los dos ojos ven la pantalla de la PC: ' + JSON.stringify(px7));
+  await t7.screenshot({ path: '/tmp/puente-cuarto.png' });
+  /* mirar de frente cae en la pantalla; tocar = clic ahí */
+  recibido.length = 0;
+  const cdp7 = await cT7.newCDPSession(t7);
+  await cdp7.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 420, y: 200 }] }); await t7.waitForTimeout(80);
+  await cdp7.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t7.waitForTimeout(300);
+  const c7 = recibido.filter((m) => m.t === 'raton');
+  const bj = c7.find((m) => m.a === 'bajar');
+  t(bj && Math.abs(bj.x - .5) < .08 && Math.abs(bj.y - .5) < .1, 'mirando al centro, tocar da clic en el centro de la PC: ' + JSON.stringify(bj));
+  t(!recibido.some((m) => m.t === 'eje'), 'en el cuarto la cabeza no le manda nada a VRChat');
+  /* mantener el dedo = caminar hacia la pantalla */
+  const z0 = await t7.evaluate(() => window.__puente.cuarto.cuerpo.position.z);
+  await cdp7.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 420, y: 200 }] }); await t7.waitForTimeout(1300);
+  await cdp7.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t7.waitForTimeout(200);
+  const z1 = await t7.evaluate(() => window.__puente.cuarto.cuerpo.position.z);
+  t(z1 < z0 - .3, `mantener el dedo camina hacia la pantalla: ${z0.toFixed(2)} → ${z1.toFixed(2)}`);
+  /* una mano: el índice apunta (arriba a la izquierda) y pellizcar es clic */
+  recibido.length = 0;
+  const mano = (pellizco) => t7.evaluate((pz) => {
+    const L = [], W = [];
+    for(let i = 0; i < 21; i++){ L.push({ x: .38 + (i % 5) * .01, y: .42 + Math.floor(i / 5) * .012, z: 0 }); W.push({ x: (i % 5) * .012 - .02, y: Math.floor(i / 5) * .018 - .04, z: 0 }); }
+    L[8] = { x: .3, y: .25, z: -.05 }; W[8] = { x: -.03, y: -.09, z: -.02 };
+    W[4] = pz ? { x: -.025, y: -.08, z: -.02 } : { x: .05, y: -.02, z: 0 };
+    window.__puente.cuarto.conManos({ landmarks: [L], worldLandmarks: [W], handedness: [[{ categoryName: 'Left' }]] });
+  }, pellizco);
+  await mano(false); await t7.waitForTimeout(300); await mano(false); await t7.waitForTimeout(200);
+  const ap = await t7.evaluate(() => window.__puente.cuarto.apunta);
+  t(ap && ap.x < .48 && ap.y < .5, 'el índice mueve el puntero hacia donde apunta: ' + JSON.stringify(ap));
+  t(await t7.evaluate(() => window.__puente.cuarto.manosVistas) === 1, 'se ve la mano');
+  await mano(true); await t7.waitForTimeout(150); await mano(false); await t7.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'raton' && m.a === 'bajar') && recibido.some((m) => m.t === 'raton' && m.a === 'subir'), 'pellizcar = clic en la PC');
+  await cT7.close(); await cP7.close();
+}
+/* EL RESPALDO POR LA SALA: si el teléfono no logra conectar directo (otra red, sin servidor de paso), la imagen llega en
+   cuadros por La Sala y el mouse, el Deck y Matzi van por el mismo camino */
+{
+  const cod8 = '9753';
+  const cP8 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP8);
+  await cP8.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 640; k.height = 360; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 640, 360); }, 33); return k.captureStream(30); }; }, cod8);
+  const p8 = await cP8.newPage(); p8.on('pageerror', (e) => errores.push('pc8: ' + e.message));
+  await p8.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p8.waitForTimeout(600); await p8.click('#compartir'); await p8.check('#permiso');
+  const cT8 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT8);
+  /* un teléfono en otra red: su WebRTC nunca conecta */
+  await cT8.addInitScript(() => { globalThis.PUENTE_ESPERA_SALA = 1500; try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"tocar"'); }catch{}
+    window.RTCPeerConnection = class { constructor(){ this.connectionState = 'new'; this.iceConnectionState = 'new'; }
+      async setRemoteDescription(d){ this.remoteDescription = d; } async createAnswer(){ return { type: 'answer', sdp: 'v=0' }; }
+      async setLocalDescription(d){ this.localDescription = d; } async addIceCandidate(){} close(){} }; });
+  const t8 = await cT8.newPage(); t8.on('pageerror', (e) => errores.push('tel8: ' + e.message));
+  await t8.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t8.fill('#cod', cod8); await t8.click('#entrar');
+  await t8.waitForFunction(() => window.__puente.porSala && document.querySelector('#vid').videoWidth > 0, null, { timeout: 20000 }).catch(() => {});
+  t(await t8.evaluate(() => !!window.__puente.porSala), 'sin conexión directa, se pasa solo al respaldo por La Sala');
+  await t8.waitForTimeout(1500);
+  const c8 = await t8.evaluate(() => { const v = document.querySelector('#vid'), k = document.createElement('canvas'); k.width = 20; k.height = 20; const g = k.getContext('2d'); g.drawImage(v, 0, 0, 20, 20); return [...g.getImageData(10, 10, 1, 1).data].slice(0, 3); });
+  t(c8.some((x) => x > 40), 'la imagen de la PC llega en cuadros: ' + c8);
+  t((await p8.textContent('#cTel b')).includes('La Sala'), 'la PC dice que va por La Sala');
+  recibido.length = 0;
+  const cdp8 = await cT8.newCDPSession(t8);
+  const caja8 = await t8.evaluate(() => { const v = document.querySelector('#vid'), r = v.getBoundingClientRect(), k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    const w = v.videoWidth * k, h = v.videoHeight * k; return { x0: r.left + (r.width - w) / 2, y0: r.top + (r.height - h) / 2, w, h }; });
+  await cdp8.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: caja8.x0 + caja8.w * .7, y: caja8.y0 + caja8.h * .3 }] }); await t8.waitForTimeout(60);
+  await cdp8.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t8.waitForTimeout(500);
+  const b8 = recibido.find((m) => m.t === 'raton' && m.a === 'bajar');
+  t(b8 && Math.abs(b8.x - .7) < .03 && Math.abs(b8.y - .3) < .03, 'tocar por La Sala da clic en el mismo punto de la PC: ' + JSON.stringify(b8));
+  await t8.locator('#modos [data-m=deck]').tap(); await t8.waitForTimeout(600);
+  t((await t8.$$('#pestanas button')).length >= 6, 'el Deck también llega por La Sala');
+  recibido.length = 0;
+  await t8.evaluate(() => window.__puente.matzi.preguntar({ pregunta: 'qué ves' })); await t8.waitForTimeout(800);
+  t(recibido.some((m) => m.t === 'matzi' && m.pregunta === 'qué ves') && (await t8.textContent('#mResp')).includes('Eliminar'), 'y Matzi contesta por La Sala');
+  /* Equipo: dormir, prender y despertar a una hora */
+  await t8.locator('#pestanas button', { hasText: 'Equipo' }).tap(); await t8.waitForTimeout(200); recibido.length = 0;
+  await t8.locator('#equipo [data-e=dormir]').tap(); await t8.locator('#equipo [data-e=prender]').tap();
+  await t8.fill('#eHora', '06:45'); await t8.locator('#equipo [data-e=despertar]').tap(); await t8.waitForTimeout(500);
+  t(recibido.some((m) => m.t === 'energia' && m.a === 'dormir') && recibido.some((m) => m.t === 'energia' && m.a === 'prender')
+    && recibido.some((m) => m.t === 'energia' && m.a === 'despertar' && m.hora === '06:45'), 'Dormir, Prender y «Despertar a las 06:45» llegan a MAZI HUB: ' + JSON.stringify(recibido.filter((m) => m.t === 'energia')));
+  await t8.screenshot({ path: '/tmp/puente-equipo2.png' });
+  await cT8.close(); await cP8.close();
 }
 /* QUE ARRANQUE SOLA: pc.html?auto=1 (la abre el Kit al prender) comparte sin que nadie toque nada */
 {
