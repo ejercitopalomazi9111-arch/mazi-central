@@ -194,6 +194,16 @@ fn macro_corriendo() -> Option<String> { macros::app::corriendo() }
 async fn macro_grabar(app: AppHandle) -> Result<bool, String> { tauri::async_runtime::spawn_blocking(move || macros::app::grabar(&app)).await.map_err(|e| e.to_string())? }
 #[tauri::command]
 async fn macro_tomar(app: AppHandle) -> Result<Option<macros::app::Punto>, String> { tauri::async_runtime::spawn_blocking(move || macros::app::tomar(&app)).await.map_err(|e| e.to_string())? }
+/// Seguro (Carlos, 8 dic, captura): después de abrir Macros la barra salía con marco (_ □ X) y un recuadro blanco junto
+/// a la píldora. La causa de fondo eran los argumentos distintos de WebView2 (arreglado en 0.10); por si Windows vuelve
+/// a pintarle el marco, cada vez que Macros nace, cambia de foco o se cierra, a la barra se le quita otra vez.
+fn barra_limpia(app: &AppHandle) {
+    if let Some(b) = app.get_webview_window("barra") {
+        let _ = b.set_decorations(false); let _ = b.set_shadow(false);
+        redondear(&b.as_ref().window());
+    }
+}
+
 /// Abre (o trae al frente) la ventana de macros.
 #[tauri::command]
 fn abrir_macros(app: AppHandle) -> Result<(), String> {
@@ -209,7 +219,7 @@ fn abrir_macros(app: AppHandle) -> Result<(), String> {
     tauri::WebviewWindowBuilder::new(&app, "macros", tauri::WebviewUrl::App("macros.html".into()))
         .additional_browser_args(ARGUMENTOS_WEB)
         .title("MAZI Macros").inner_size(1080.0, 680.0).min_inner_size(860.0, 560.0).center()
-        .build().map(|_| ()).map_err(|e| e.to_string())
+        .build().map(|_| { barra_limpia(&app); }).map_err(|e| e.to_string())
 }
 
 /* ── Matzi por voz (0.5) ── */
@@ -410,6 +420,10 @@ fn main() {
         .on_window_event(|w, ev| {
             /* SÓLO la barra se recorta. Antes se recortaban todas las ventanas al cambiar de tamaño, y la de Macros (que sí
                tiene marco) quedaba como un recuadro blanco chiquito junto a la píldora (Carlos, 7 dic) */
+            if w.label() == "macros" {
+                if let tauri::WindowEvent::Focused(_) | tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. } = ev { barra_limpia(w.app_handle()); }
+                return;
+            }
             if w.label() != "barra" { return; }
             if let tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } = ev { redondear(w); }
         })
