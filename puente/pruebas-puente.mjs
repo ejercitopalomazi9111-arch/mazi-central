@@ -282,7 +282,10 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   t(!(await p5.isChecked('#permiso')), 'el permiso de manejar la PC nace APAGADO');
   await p5.click('#compartir');
   const cT5 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT5);
-  await cT5.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.removeItem('puente.modo'); }catch{} });
+  await cT5.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.removeItem('puente.modo'); }catch{}
+    /* aquí no se prueban las manos: sin cámara (MediaPipe se come el procesador de esta máquina y atrasa los toques) */
+    const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => c?.video ? Promise.reject(new DOMException('no', 'NotAllowedError')) : g(c); });
   const t5 = await cT5.newPage(); t5.on('pageerror', (e) => errores.push('tel5: ' + e.message));
   await t5.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
   await t5.fill('#cod', cod5); await t5.click('#entrar');

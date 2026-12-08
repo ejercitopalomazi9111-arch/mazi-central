@@ -8,9 +8,10 @@
    ni brillos en la orilla. La ventana mide exacto lo que se ve. */
 /* 0.10 (Carlos, 8 dic: «estiliza todo el hub, semi transparente, más bonito»): vidrio. Windows desenfoca lo de atrás
    (efecto Blur) y aquí sólo va un tinte café oscuro encima. Con «Vidrio» apagado en Opciones, el tinte se vuelve sólido. */
-:root{--fondo:linear-gradient(180deg,rgba(38,29,23,.66),rgba(20,15,12,.74));--fondo2:rgba(255,255,255,.07);--hover:rgba(255,255,255,.09);--sep:rgba(255,255,255,.07);
+:root{--fondo:linear-gradient(180deg,rgba(38,29,23,.66),rgba(20,15,12,.74));--fondoP:linear-gradient(180deg,rgba(38,29,23,.46),rgba(20,15,12,.56));--fondo2:rgba(255,255,255,.07);--hover:rgba(255,255,255,.09);--sep:rgba(255,255,255,.07);
  --tinta:#f3ece4;--suave:#b5a99c;--tenue:#8a7e72;--acento:#E2661A;--acento2:#f39250;--verde:#62d394}
-body.solido{--fondo:linear-gradient(180deg,#2a211b,#1b1511);--fondo2:#2f2620}
+body.solido #menu{border-radius:14px}
+body.solido{--fondo:linear-gradient(180deg,#2a211b,#1b1511);--fondoP:var(--fondo);--fondo2:#2f2620}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -18,8 +19,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acento2);outline-offset:-2px;border-radius:6px}
 
 /* ── la píldora ── */
-#pildora{position:absolute;left:0;top:0;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:18px;background:var(--fondo);white-space:nowrap;transition:opacity .15s}
-#pildora:hover{background:linear-gradient(180deg,rgba(48,37,29,.72),rgba(26,20,16,.8))}
+/* 0.11 (Carlos, 8 dic: «transparentaste las esquinas, no la píldora»): el vidrio de Windows cubre la ventana ENTERA y
+   Windows la recorta redonda (sin suavizar). Si el tinte trae su propia curva, entre las dos queda una orillita de vidrio
+   sin tinte: la esquina clara. Ahora el tinte llena todo el rectángulo y la forma la da sólo Windows. */
+#pildora{position:absolute;left:0;top:0;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:0;background:var(--fondoP);white-space:nowrap;transition:opacity .15s}
+#pildora:hover{background:linear-gradient(180deg,rgba(48,37,29,.6),rgba(26,20,16,.68))}
+body.solido #pildora{border-radius:18px}
 /* el aviso del limpiador ocupa la píldora un momento, como el volumen */
 #pildora .nota{display:none;align-items:center;gap:7px;font-weight:600;font-size:12.5px}
 body.nota #pildora .nota{display:flex}body.nota #pildora .normal,body.nota #pildora .vol{display:none}
@@ -49,7 +54,7 @@ body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nt
 @keyframes respira{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(.7)}}
 
 /* ── el menú ── */
-#menu{position:absolute;left:0;top:0;width:100%;border-radius:14px;background:var(--fondo);padding:7px;display:none;opacity:0;transform:translateY(-4px);transition:opacity .14s,transform .18s cubic-bezier(.2,1.2,.4,1)}
+#menu{position:absolute;left:0;top:0;width:100%;border-radius:0;background:var(--fondo);padding:7px;display:none;opacity:0;transform:translateY(-4px);transition:opacity .14s,transform .18s cubic-bezier(.2,1.2,.4,1)}
 body.abierta #menu{display:block}#menu.ver{opacity:1;transform:none}
 .vista{display:none}.vista.si{display:block}
 .cab{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 8px;color:var(--suave)}
@@ -424,7 +429,8 @@ $('#b').addEventListener('keydown', (e) => {
 /* ── la píldora y el menú: la ventana mide exacto lo que se ve ── */
 let abierto = null;
 const invitado = () => document.body.classList.contains('invitado');
-function medidaPildora(){ const p = $('#pildora'); return Math.ceil(p.getBoundingClientRect().width); }
+/* hacia abajo: si la ventana quedara medio pixel más ancha que la píldora, esa tira sería vidrio sin tinte */
+function medidaPildora(){ const p = $('#pildora'); return Math.floor(p.getBoundingClientRect().width); }
 function ajustarPildora(){ if(!abierto) invoke('tamano', { ancho: medidaPildora(), alto: ALTO_PILDORA }); }
 function abrir(v, quedarse = false){
   if(abierto === v && !quedarse){ cerrar(); return; }

@@ -202,7 +202,7 @@ await cerrarTodo();
 t((await llam()).some(([n, a]) => n === 'osd' && a.mazi === true), 'al arrancar pide el indicador de volumen de MAZI');
 await p.evaluate(() => window.__oyentes.volumen({ payload: { nivel: 37, mudo: false } })); await p.waitForTimeout(120);
 t(await p.isVisible('#vol') && (await p.textContent('#volN')) === '37' && await p.isHidden('#hora'), 'al cambiar el volumen, la píldora enseña la barrita y el número');
-t((await tam()).alto === 36 && (await tam()).ancho === await p.$eval('#pildora', (e) => Math.ceil(e.getBoundingClientRect().width)), 'y la ventana mide la píldora con el volumen');
+t((await tam()).alto === 36 && (await tam()).ancho === await p.$eval('#pildora', (e) => Math.floor(e.getBoundingClientRect().width)), 'y la ventana mide la píldora con el volumen');
 await p.screenshot({ path: '/tmp/hub-volumen.png', clip: { x: 0, y: 0, width: (await tam()).ancho, height: 36 } });
 await p.evaluate(() => window.__oyentes.volumen({ payload: { nivel: 37, mudo: true } }));
 t((await p.textContent('#volN')) === '0' && await p.$eval('#vol', (e) => e.classList.contains('mudo')), 'silencio');
@@ -280,7 +280,7 @@ await p.screenshot({ path: '/tmp/hub-suena.png', clip: { x: 0, y: 0, width: 300,
 await p.click('[data-m=siguiente]'); t((await llam()).some(([n, a]) => n === 'multimedia' && a.que === 'siguiente'), 'siguiente canción');
 await cerrarTodo();
 await p.evaluate(() => window.__oyentes.suena({ payload: null })); await p.waitForTimeout(80);
-t(await p.isHidden('#pTapa') && (await tam()).ancho === await p.$eval('#pildora', (e) => Math.ceil(e.getBoundingClientRect().width)), 'si no suena nada, la píldora regresa a su tamaño');
+t(await p.isHidden('#pTapa') && (await tam()).ancho === await p.$eval('#pildora', (e) => Math.floor(e.getBoundingClientRect().width)), 'si no suena nada, la píldora regresa a su tamaño');
 
 /* 0.10: la barra de volumen, el limpiador, el clic fuera y el vidrio */
 await abrirMenu(); await p.waitForTimeout(120);

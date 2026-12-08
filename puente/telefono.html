@@ -615,6 +615,8 @@ function mando(){
 
 /* ── las manos: la cámara de atrás las ve por el hoyo del visor; cada una manda su gesto de VRChat ── */
 async function iniciarManos(){
+  /* primero la cámara: si no hay o le dicen que no, ni se carga MediaPipe (pesa y se come el procesador) */
+  const camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
   const MP = '../presentaciones/vendor/mediapipe/';
   const { FilesetResolver, HandLandmarker } = await import(MP + 'vision_bundle.mjs');
   const fs = await FilesetResolver.forVisionTasks(MP + 'wasm');
@@ -622,7 +624,7 @@ async function iniciarManos(){
     runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
   let lm; try{ lm = await HandLandmarker.createFromOptions(fs, op('GPU')); }catch{ lm = await HandLandmarker.createFromOptions(fs, op('CPU')); }
   const cam = $('#cam');
-  cam.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  cam.srcObject = camara;
   await cam.play();
   const est = { i: estabilizador(3), d: estabilizador(3) }, visto = { i: 0, d: 0 }, puesto = { i: 1, d: 1 };
   const nombre = ['', 'neutral', 'puño', 'abierta', 'apunta', 'victoria', 'rock', 'pistola', 'pulgar'];
