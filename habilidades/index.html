@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111013">
+<meta name="robots" content="noindex">
+<title>Habilidades motrices</title>
+<link rel="icon" href="escudo.png">
+<style>
+:root{--fondo:#111013;--sup:#1c1a20;--linea:#2c2930;--rojo:#D3122A;--rojo2:#a50d20;--txt:#f4f1f2;--suave:#b9b2b6}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--fondo);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;overflow-wrap:anywhere}
+.cab{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;max-width:980px;margin:0 auto}
+.cab img{width:46px;height:46px;flex:none}
+.cab h1{font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1.1}
+.cab p{font-size:13px;color:var(--suave)}
+main{max-width:980px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+.marco{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.marco video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.tapa{position:absolute;inset:0;display:grid;place-items:center;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tapa span{width:84px;height:84px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;box-shadow:0 8px 0 var(--rojo2),0 14px 30px rgba(0,0,0,.5);transition:transform .15s}
+.tapa:active span{transform:translateY(4px) scale(.96)}
+.tapa svg{width:36px;height:36px;margin-left:5px}
+.tapa[hidden]{display:none}
+.cargando{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:gira .8s linear infinite;pointer-events:none}
+.cargando[hidden]{display:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.barra{position:relative;height:28px;margin-top:12px;cursor:pointer;touch-action:none}
+.barra .riel{position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:var(--linea);overflow:hidden}
+.barra .lleno{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--rojo)}
+.barra .marca{position:absolute;top:9px;width:2px;height:10px;background:var(--fondo)}
+.barra .bola{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);left:0}
+.info{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:2px}
+.info b{font-size:17px;font-weight:800}
+.info small{color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.botones{display:flex;gap:10px;margin-top:14px}
+.botones button{flex:1 1 0;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--sup);color:var(--txt);font:700 15px system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 #0a090b;transition:transform .1s,box-shadow .1s;cursor:pointer}
+.botones button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a090b}
+.botones button{white-space:nowrap;overflow-wrap:normal}
+.botones .prin{flex:2 1 0;background:var(--rojo);box-shadow:0 4px 0 var(--rojo2)}
+@media (max-width:520px){.botones .tx{display:none}}
+.botones .prin:active{box-shadow:0 1px 0 var(--rojo2)}
+.botones svg{width:20px;height:20px;flex:none}
+h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--suave);margin:26px 0 10px}
+ol{list-style:none;padding:0;display:grid;gap:8px}
+ol button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--sup);color:var(--txt);font:600 15px system-ui,-apple-system,sans-serif;text-align:left;cursor:pointer}
+ol button .n{flex:none;width:30px;height:30px;border-radius:8px;background:var(--linea);display:grid;place-items:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+ol button .t{flex:1;min-width:0}
+ol button .d{flex:none;color:var(--suave);font-size:13px;font-variant-numeric:tabular-nums}
+ol button.actual{border-color:var(--rojo)}
+ol button.actual .n{background:var(--rojo)}
+ol button.visto .n{background:#3b2a2e}
+/* modo grande: la pantalla entera para el video (iPhone no deja pantalla completa en un div) */
+body.grande{overflow:hidden}
+body.grande .marco{position:fixed;inset:0;z-index:5;border-radius:0;aspect-ratio:auto}
+body.grande .salir{display:flex}
+.salir{display:none;position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+.salir svg{width:22px;height:22px}
+@media (min-width:860px){.cab{padding-top:28px}.cab h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header class="cab">
+  <img src="escudo.png" alt="Escudo del Instituto Rembrandt" width="46" height="46">
+  <div>
+    <h1>Habilidades motrices</h1>
+    <p>Carlos Eduardo Gutiérrez Guevara · Educación Física · 3.1</p>
+  </div>
+</header>
+<main>
+  <div class="marco" id="marco">
+    <video id="v" playsinline preload="metadata" poster="portada.jpg"></video>
+    <div class="cargando" id="cargando" hidden></div>
+    <button class="tapa" id="tapa" aria-label="Reproducir"><span><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></span></button>
+  </div>
+  <button class="salir" id="salir" aria-label="Salir de pantalla grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+
+  <div class="barra" id="barra" role="slider" aria-label="Avance del video" tabindex="0">
+    <div class="riel"><div class="lleno" id="lleno"></div></div>
+    <div id="marcas"></div>
+    <div class="bola" id="bola"></div>
+  </div>
+  <div class="info"><b id="titulo">Parte 1</b><small id="tiempo">0:00 / 0:00</small></div>
+
+  <div class="botones">
+    <button id="ant" aria-label="Parte anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 6.2v11.6a1 1 0 0 1-1.55.83L10 13a1.2 1.2 0 0 1 0-2l8.45-5.63A1 1 0 0 1 20 6.2z"/></svg><span class="tx">Anterior</span></button>
+    <button id="pp" class="prin"><svg id="icoPP" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><span id="txtPP">Ver</span></button>
+    <button id="sig" aria-label="Parte siguiente"><span class="tx">Siguiente</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 6.2v11.6a1 1 0 0 0 1.55.83L14 13a1.2 1.2 0 0 0 0-2L5.55 5.37A1 1 0 0 0 4 6.2z"/></svg></button>
+    <button id="gr" aria-label="Pantalla grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <h2>Partes</h2>
+  <ol id="lista"></ol>
+</main>
+<script>
+// Las partes: cada una es un minuto editado aparte; se pasan solas una tras otra.
+const PARTES = /*PARTES*/[{"src": "video/parte-00.mp4", "dur": 65.01, "titulo": "¿Qué son?"}, {"src": "video/parte-01.mp4", "dur": 60.38, "titulo": "Cómo se clasifican"}, {"src": "video/parte-02.mp4", "dur": 60.64, "titulo": "En la vida diaria"}, {"src": "video/parte-03.mp4", "dur": 56.73, "titulo": "Ejemplos de todos los días"}, {"src": "video/parte-04.mp4", "dur": 59.77, "titulo": "Los sistemas del cuerpo"}, {"src": "video/parte-05.mp4", "dur": 60.93, "titulo": "Huesos, corazón y pulmones"}, {"src": "video/parte-06.mp4", "dur": 55.97, "titulo": "Cómo cambian con la edad"}, {"src": "video/parte-07.mp4", "dur": 64.81, "titulo": "El entorno y el circuito"}, {"src": "video/parte-08.mp4", "dur": 58.71, "titulo": "Estaciones 2 a 5"}, {"src": "video/parte-09.mp4", "dur": 61.73, "titulo": "Estaciones 6 a 9"}, {"src": "video/parte-10.mp4", "dur": 59.07, "titulo": "¿Por qué son importantes?"}, {"src": "video/parte-11.mp4", "dur": 78.57, "titulo": "Conclusión"}];
+const v = document.getElementById('v'), $ = id => document.getElementById(id);
+const total = PARTES.reduce((s, p) => s + p.dur, 0);
+const inicio = []; { let s = 0; for (const p of PARTES) { inicio.push(s); s += p.dur; } }
+let i = 0, empezado = false, arrastrando = false;
+const mmss = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
+// lista y marcas: se crean una vez
+const botones = PARTES.map((p, k) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.innerHTML = `<span class="n">${k + 1}</span><span class="t"></span><span class="d">${mmss(p.dur)}</span>`;
+  b.querySelector('.t').textContent = p.titulo;
+  b.onclick = () => { ir(k, 0, true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  li.append(b); $('lista').append(li); return b;
+});
+for (let k = 1; k < PARTES.length; k++) {
+  const m = document.createElement('div'); m.className = 'marca'; m.style.left = (inicio[k] / total * 100) + '%'; $('marcas').append(m);
+}
+
+function pintar() {
+  const t = inicio[i] + (v.currentTime || 0), p = total ? t / total : 0;
+  $('lleno').style.width = (p * 100) + '%';
+  $('bola').style.left = (p * 100) + '%';
+  const txt = mmss(t) + ' / ' + mmss(total);
+  if ($('tiempo').textContent !== txt) $('tiempo').textContent = txt;
+  $('barra').setAttribute('aria-valuenow', Math.round(p * 100));
+}
+function marcarLista() {
+  botones.forEach((b, k) => { b.classList.toggle('actual', k === i); b.classList.toggle('visto', k < i); });
+  $('titulo').textContent = `Parte ${i + 1} de ${PARTES.length} · ${PARTES[i].titulo}`;
+}
+function ponerPP() {
+  const jugando = !v.paused && !v.ended;
+  $('txtPP').textContent = jugando ? 'Pausa' : (empezado ? 'Seguir' : 'Ver');
+  $('icoPP').innerHTML = jugando ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/>';
+  $('tapa').hidden = jugando || (empezado && !v.paused);
+}
+function ir(k, t = 0, jugar = !v.paused || !empezado) {
+  k = Math.max(0, Math.min(PARTES.length - 1, k));
+  if (k !== i || !v.src) {
+    i = k; v.src = PARTES[k].src;
+    v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = t; }, { once: true });
+  } else v.currentTime = t;
+  marcarLista(); pintar();
+  if (jugar) arrancar();
+  try { localStorage.setItem('hm-parte', i); } catch (e) {}
+}
+function arrancar() {
+  empezado = true;
+  const pr = v.play(); if (pr) pr.catch(() => { ponerPP(); });
+  ponerPP();
+}
+v.addEventListener('ended', () => {
+  if (i < PARTES.length - 1) ir(i + 1, 0, true);
+  else { empezado = false; ponerPP(); }
+});
+v.addEventListener('timeupdate', () => { if (!arrastrando) pintar(); });
+v.addEventListener('play', ponerPP); v.addEventListener('pause', ponerPP);
+v.addEventListener('waiting', () => $('cargando').hidden = false);
+['playing', 'canplay', 'pause'].forEach(e => v.addEventListener(e, () => $('cargando').hidden = true));
+v.addEventListener('click', () => v.paused ? arrancar() : v.pause());
+
+$('tapa').onclick = () => { if (!v.src) ir(i, 0, true); else arrancar(); };
+$('pp').onclick = () => { if (!v.src) ir(i, 0, true); else if (v.paused) arrancar(); else v.pause(); };
+$('ant').onclick = () => ir(v.currentTime > 3 ? i : i - 1, 0);
+$('sig').onclick = () => ir(i + 1, 0);
+$('gr').onclick = () => {
+  const m = $('marco');
+  if (m.requestFullscreen && !/iPhone|iPod/.test(navigator.userAgent)) { m.requestFullscreen().catch(() => document.body.classList.add('grande')); }
+  else document.body.classList.add('grande');
+};
+$('salir').onclick = () => document.body.classList.remove('grande');
+
+// barra: tocar o arrastrar salta a cualquier punto de todo el video
+function aTiempo(x) {
+  const r = $('barra').getBoundingClientRect(); const t = Math.max(0, Math.min(1, (x - r.left) / r.width)) * total;
+  let k = PARTES.length - 1; while (k > 0 && inicio[k] > t) k--;
+  return [k, Math.min(t - inicio[k], PARTES[k].dur - .2)];
+}
+$('barra').addEventListener('pointerdown', e => {
+  arrastrando = true; try { $('barra').setPointerCapture(e.pointerId); } catch (_) {}
+  const mover = x => { const p = Math.max(0, Math.min(1, (x - $('barra').getBoundingClientRect().left) / $('barra').getBoundingClientRect().width)); $('lleno').style.width = $('bola').style.left = (p * 100) + '%'; };
+  mover(e.clientX);
+  const mv = ev => mover(ev.clientX);
+  const up = ev => { arrastrando = false; $('barra').removeEventListener('pointermove', mv); const [k, t] = aTiempo(ev.clientX); ir(k, t); };
+  $('barra').addEventListener('pointermove', mv);
+  $('barra').addEventListener('pointerup', up, { once: true });
+  $('barra').addEventListener('pointercancel', () => { arrastrando = false; $('barra').removeEventListener('pointermove', mv); pintar(); }, { once: true });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); $('pp').click(); }
+  else if (e.key === 'ArrowRight') { const t = inicio[i] + v.currentTime + 10; const k = Math.min(PARTES.length - 1, inicio.filter(s => s <= t).length - 1); ir(k, Math.min(t - inicio[k], PARTES[k].dur - .2)); }
+  else if (e.key === 'ArrowLeft') { const t = Math.max(0, inicio[i] + v.currentTime - 10); const k = inicio.filter(s => s <= t).length - 1; ir(k, t - inicio[k]); }
+  else if (e.key === 'Escape') document.body.classList.remove('grande');
+});
+
+// arranca donde se quedó (sin reproducir: el navegador pide un toque)
+try { const g = +localStorage.getItem('hm-parte'); if (g > 0 && g < PARTES.length) i = g; } catch (e) {}
+marcarLista(); pintar(); ponerPP();
+</script>
+</body>
+</html>
