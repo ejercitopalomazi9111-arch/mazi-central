@@ -44,6 +44,32 @@ mod win {
         });
     }
 
+    fn bocina() -> windows::core::Result<IAudioEndpointVolume> {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let en: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+            en.GetDefaultAudioEndpoint(eRender, eConsole)?.Activate(CLSCTX_ALL, None)
+        }
+    }
+    /// El volumen de ahora (la barrita de la barra lo lee al abrir).
+    pub fn leer() -> Option<Volumen> {
+        let v = bocina().ok()?;
+        unsafe { Some(Volumen { nivel: (v.GetMasterVolumeLevelScalar().ok()? * 100.0).round() as u8, mudo: v.GetMute().ok()?.as_bool() }) }
+    }
+    /// Poner el volumen (0-100); subirlo quita el silencio.
+    pub fn poner(nivel: u8) -> Result<(), String> {
+        let v = bocina().map_err(|e| e.to_string())?;
+        unsafe {
+            v.SetMasterVolumeLevelScalar(nivel.min(100) as f32 / 100.0, std::ptr::null()).map_err(|e| e.to_string())?;
+            if nivel > 0 { let _ = v.SetMute(false, std::ptr::null()); }
+        }
+        Ok(())
+    }
+    pub fn silencio(si: bool) -> Result<(), String> {
+        let v = bocina().map_err(|e| e.to_string())?;
+        unsafe { v.SetMute(si, std::ptr::null()).map_err(|e| e.to_string()) }
+    }
+
     /// Esconde (true) o regresa (false) el indicador de volumen de Windows.
     pub fn osd_windows(esconder: bool) {
         use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowExW, ShowWindow, SW_MINIMIZE, SW_RESTORE};
@@ -60,6 +86,9 @@ mod win {
         }
     }
 }
-#[cfg(windows)] pub use win::{osd_windows, vigilar};
+#[cfg(windows)] pub use win::{leer, osd_windows, poner, silencio, vigilar};
 #[cfg(not(windows))] pub fn vigilar(_: impl Fn(Volumen) + Send + 'static) {}
+#[cfg(not(windows))] pub fn leer() -> Option<Volumen> { None }
+#[cfg(not(windows))] pub fn poner(_: u8) -> Result<(), String> { Err("sólo en Windows".into()) }
+#[cfg(not(windows))] pub fn silencio(_: bool) -> Result<(), String> { Err("sólo en Windows".into()) }
 #[cfg(not(windows))] pub fn osd_windows(_: bool) {}

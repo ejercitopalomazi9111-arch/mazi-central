@@ -17,6 +17,9 @@ await ctx.addInitScript(() => {
     icono_app: async (a) => { window.__llamadas.push(['icono_app', a]); return 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#fb542b"/></svg>'); },
     abrir: apuntar('abrir'), tamano: apuntar('tamano'), multimedia: apuntar('multimedia'), bloquear: apuntar('bloquear'), salir: apuntar('salir'), fijar: apuntar('fijar'),
     version: () => '0.8.0', inicio_estado: () => false, inicio_poner: (a) => { window.__llamadas.push(['inicio_poner', a]); return a.si; },
+    volumen_leer: async () => ({ nivel: 35, mudo: false }), volumen_poner: apuntar('volumen_poner'), volumen_silencio: apuntar('volumen_silencio'),
+    limpiar_ya: async () => { await new Promise((r) => setTimeout(r, 30)); return { antes: 82, despues: 64, liberado_mb: 1100, recortados: 140, temporales: 12, temporales_mb: 120, cerrados: ['GameBar.exe'] }; },
+    limpiar_conf: (a) => { window.__llamadas.push(['limpiar_conf', a]); return []; }, vidrio: apuntar('vidrio'), matzi_poner: apuntar('matzi_poner'),
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
     abrir_macros: apuntar('abrir_macros'), oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
@@ -68,13 +71,13 @@ await p.screenshot({ path: '/tmp/hub-pildora.png', clip: { x: 0, y: 0, width: t0
 await p.click('#pildora'); await p.waitForTimeout(300);
 t(await abierta() && await p.isVisible('.vista[data-v=inicio]'), 'tocar la píldora abre el menú');
 const t1 = await tam();
-t(t1.ancho === 300 && t1.alto <= 400, 'el menú es angosto y corto: ' + JSON.stringify(t1));
+t(t1.ancho === 300 && t1.alto <= 460, 'el menú es angosto y corto: ' + JSON.stringify(t1));
 t((await p.textContent('#cpu')) === 'CPU 23%' && (await p.textContent('#ram')) === 'RAM 61%' && (await p.textContent('#bat')) === 'Bat 78%+', 'abajo: CPU, RAM y batería');
 const pie = await p.$eval('#pie', (e) => e.getBoundingClientRect().height);
 t(pie <= 32, 'el pie es un solo renglón: ' + pie);
 t(!(await fuera('#menu .vista.si *', 300)).length, 'nada se sale del menú: ' + await fuera('#menu .vista.si *', 300));
 const filas = await p.$$eval('.vista.si .fila', (l) => l.filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height));
-t(filas.every((h) => h === 30), 'renglones de 30 px como Nilesoft');
+t(filas.every((h) => h === 32), 'renglones parejos de 32 px: ' + filas);
 const mx = await p.$eval('[data-ir=matzi] span:not(.ondas)', (e) => e.getBoundingClientRect().left);
 const mc = await p.$eval('#fMacros span', (e) => e.getBoundingClientRect().left);
 t(Math.abs(mx - mc) < 1, 'los textos alineados (Matzi junto a Macros): ' + mx + ' / ' + mc);
@@ -158,8 +161,9 @@ await p.click('#filasOpc .fila:has-text("Volumen de MAZI")'); await p.waitForTim
 t((await llam()).filter(([n]) => n === 'osd').pop()[1].mazi === false, '«Volumen de MAZI» regresa el de Windows');
 await p.click('#filasOpc .fila:has-text("Volumen de MAZI")');
 await p.click('#filasOpc .fila:has-text("Voz")'); await p.waitForTimeout(60);
-t((await p.textContent('#filasOpc .fila:has-text("Voz") .der')) === 'Orus', 'la voz se cambia (Charon → Orus)');
-for(let i = 0; i < 3; i++) await p.click('#filasOpc .fila >> text=Voz >> nth=0');
+t((await p.textContent('#filasOpc .fila:has-text("Voz") .der')) === 'Dalia', 'la voz se cambia (Jorge → Dalia)');
+for(let i = 0; i < 6; i++) await p.click('#filasOpc .fila >> text=Voz >> nth=0');
+t((await p.textContent('#filasOpc .fila:has-text("Voz") .der')) === 'Jorge', 'y da la vuelta a Jorge');
 await p.click('#filasOpc .fila:has-text("Oír")'); await p.waitForTimeout(60);
 t((await llam()).filter(([n]) => n === 'oido_poner').pop()[1].si === false, 'el oído de «Matzi» se apaga aquí');
 await p.click('#filasOpc .fila:has-text("Oír")');
@@ -234,7 +238,7 @@ t((await llam()).some(([n, a]) => n === 'voz_frase' && a.clave === 'oigo'), 'ant
 await p.waitForTimeout(450);
 t((await p.textContent('#resp')).includes('Son las cinco') && (await p.textContent('#mSub')).includes('qué hora es'), 'enseña lo que oyó y lo que contesta');
 await p.waitForTimeout(700);
-t((await llam()).some(([n, a]) => n === 'voz_decir' && a.voz === 'Charon' && a.texto === 'Son las cinco, compa.'), 'contesta en voz alta con la voz de la casa (Charon)');
+t((await llam()).some(([n, a]) => n === 'voz_decir' && a.voz === 'Jorge' && a.texto === 'Son las cinco, compa.'), 'contesta en voz alta con Jorge (la de fábrica)');
 await p.waitForTimeout(900);
 t((await llam()).some(([n]) => n === 'matzi_libre'), 'al terminar de hablar (en orden aunque lleguen al revés), Matzi queda libre');
 t(await p.evaluate(() => window.__barra1 === document.querySelector('.mcara .ondas i')), 'cero parpadeo: las barras son las mismas');
@@ -278,13 +282,29 @@ await cerrarTodo();
 await p.evaluate(() => window.__oyentes.suena({ payload: null })); await p.waitForTimeout(80);
 t(await p.isHidden('#pTapa') && (await tam()).ancho === await p.$eval('#pildora', (e) => Math.ceil(e.getBoundingClientRect().width)), 'si no suena nada, la píldora regresa a su tamaño');
 
-/* el motor de voz propio */
-t((await llam()).some(([n, a]) => n === 'voz_motor' && a.voz && a.bajar), 'al arrancar baja el motor de voz propio de la voz elegida');
+/* 0.10: la barra de volumen, el limpiador, el clic fuera y el vidrio */
+await abrirMenu(); await p.waitForTimeout(120);
+t((await p.textContent('#volRN')) === '35%' && (await p.$eval('#volR', (e) => e.style.getPropertyValue('--p'))) === '35%', 'la barra de volumen sale con el volumen de la PC');
+await p.$eval('#volR', (e) => { e.value = 70; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); });
+t((await llam()).some(([n, a]) => n === 'volumen_poner' && a.nivel === 70), 'moverla cambia el volumen');
+await p.click('#volMudo'); await p.waitForTimeout(60);
+t((await llam()).some(([n, a]) => n === 'volumen_silencio' && a.si === true), 'la bocina silencia');
+await p.click('#fLimpiar'); await p.waitForTimeout(120);
+t((await p.textContent('#limpiarDer')).includes('82% → 64%') && (await p.textContent('#limpiarDer')).includes('1.2 GB'), 'Limpiar RAM dice cuánto bajó: ' + await p.textContent('#limpiarDer'));
+await p.evaluate(() => window.__oyentes.afuera({ payload: null })); await p.waitForTimeout(200);
+t(!(await abierta()), 'un clic fuera de la barra la cierra');
+await p.evaluate(() => window.__oyentes.limpieza({ payload: { antes: 74, despues: 58, liberado_mb: 900, temporales_mb: 30, cerrados: [] } })); await p.waitForTimeout(60);
+t(await p.isVisible('#nota') && (await p.textContent('#notaT')).includes('74% → 58%'), 'el automático avisa en la píldora: ' + await p.textContent('#notaT'));
+await p.screenshot({ path: '/tmp/hub-nota.png', clip: { x: 0, y: 0, width: (await tam()).ancho, height: 36 } });
+await p.waitForTimeout(3600);
+t(!(await p.isVisible('#nota')) && await p.isVisible('#hora'), 'la nota se va sola y regresa la hora');
+t((await llam()).some(([n, a]) => n === 'limpiar_conf' && a.auto === true && a.umbral === 70), 'el limpiador automático nace prendido al 70 %');
+t((await llam()).some(([n, a]) => n === 'vidrio' && a.si === true), 'el vidrio nace prendido');
+t((await llam()).some(([n, a]) => n === 'matzi_poner' && a.voz === 'Jorge'), 'la barra le pasa a Rust la llave y la voz (para que Matzi le conteste al teléfono)');
 await ir('opciones');
-await p.click('#filasOpc .fila:has-text("Voz sin internet")'); await p.waitForTimeout(60);
-t(await p.$eval('#filasOpc .fila:has-text("Voz sin internet")', (e) => e.classList.contains('on')), '«Voz sin internet» se prende');
-await p.evaluate(() => window.__oyentes['voz-motor']({ payload: { voz: 'Charon', listo: true } }));
-t((await p.textContent('#aviso')).includes('Charon lista'), 'avisa cuando el motor de esa voz quedó listo');
+await p.click('#filasOpc .fila:has-text("Vidrio")'); await p.waitForTimeout(60);
+t((await llam()).filter(([n]) => n === 'vidrio').pop()[1].si === false && await p.evaluate(() => document.body.classList.contains('solido')), '«Vidrio» se apaga y el fondo se vuelve sólido');
+await p.click('#filasOpc .fila:has-text("Vidrio")');
 await cerrarTodo();
 
 /* Macros, Puente, Bloquear y Salir */

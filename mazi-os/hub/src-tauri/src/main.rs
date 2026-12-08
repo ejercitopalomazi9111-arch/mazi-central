@@ -19,6 +19,8 @@ mod teclas;
 mod vista;
 mod voz;
 mod motor_voz;
+mod edge;
+mod limpiar;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -31,6 +33,16 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
    se vuelve un menú. La ventana mide EXACTO lo que se ve (nada invisible tapando clics). */
 const ANCHO_PILDORA: f64 = 190.0;
 const ALTO_BARRA: f64 = 36.0;
+const RADIO_MENU: f64 = 14.0;
+/// Los argumentos del motor web: TODAS las ventanas llevan los mismos (los de la barra en tauri.conf.json).
+pub const ARGUMENTOS_WEB: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+
+#[cfg(test)]
+#[test]
+fn argumentos_iguales() {
+    let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    assert_eq!(conf["app"]["windows"][0]["additionalBrowserArgs"].as_str(), Some(ARGUMENTOS_WEB), "la barra y Macros deben arrancar el motor web igual");
+}
 
 /// Pone la barra arriba al centro del monitor, del alto pedido. Las esquinas redondas las pone `redondear` cuando
 /// Windows YA cambió el tamaño (antes se ponían aquí, con el tamaño viejo, y quedaban esquinas cuadradas).
@@ -51,7 +63,7 @@ fn redondear(w: &tauri::Window) {
     #[cfg(windows)]
     if let (Ok(h), Ok(t), Ok(esc)) = (w.hwnd(), w.inner_size(), w.scale_factor()) {
         use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { 10.0 };
+        let radio = if (t.height as f64) <= (ALTO_BARRA + 1.0) * esc { ALTO_BARRA / 2.0 } else { RADIO_MENU };
         let d = (radio * 2.0 * esc) as i32;
         unsafe { let rg = CreateRoundRectRgn(0, 0, t.width as i32 + 1, t.height as i32 + 1, d, d); SetWindowRgn(h.0 as _, rg, 1); }
     }
@@ -191,7 +203,11 @@ fn abrir_macros(app: AppHandle) -> Result<(), String> {
         if w.inner_size().map(|t| t.width < 600 || t.height < 400).unwrap_or(false) { let _ = w.set_size(tauri::LogicalSize::new(1080.0, 680.0)); let _ = w.center(); }
         let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(());
     }
+    /* con los MISMOS argumentos del motor web que la barra (tauri.conf.json): si no coinciden, WebView2 no puede
+       compartir el motor y la ventana nace en blanco y no se deja cerrar (Carlos, 8 dic; pasaba desde la 0.5,
+       cuando la barra estrenó «autoplay» para la voz de Matzi). La prueba `argumentos_iguales` lo cuida. */
     tauri::WebviewWindowBuilder::new(&app, "macros", tauri::WebviewUrl::App("macros.html".into()))
+        .additional_browser_args(ARGUMENTOS_WEB)
         .title("MAZI Macros").inner_size(1080.0, 680.0).min_inner_size(860.0, 560.0).center()
         .build().map(|_| ()).map_err(|e| e.to_string())
 }
@@ -225,6 +241,39 @@ fn oido_poner(app: AppHandle, si: bool) -> Result<(), String> {
 async fn brillo_leer() -> Result<u8, String> { tauri::async_runtime::spawn_blocking(brillo::leer).await.map_err(|e| e.to_string())? }
 #[tauri::command]
 async fn brillo_poner(nivel: u8) -> Result<(), String> { tauri::async_runtime::spawn_blocking(move || brillo::poner(nivel)).await.map_err(|e| e.to_string())? }
+
+/// Limpiar la RAM ya (botón del menú)
+#[tauri::command]
+async fn limpiar_ya(app: AppHandle) -> Result<limpiar::Resultado, String> {
+    tauri::async_runtime::spawn_blocking(move || limpiar::limpiar(&app.state::<sistema::Estado>())).await.map_err(|e| e.to_string())
+}
+/// Automático sí/no, el umbral (%) y la lista de lo que se puede cerrar
+#[tauri::command]
+fn limpiar_conf(auto: bool, umbral: u8, lista: Option<Vec<String>>) -> Vec<String> {
+    limpiar::AUTO.store(auto, Ordering::SeqCst); limpiar::UMBRAL.store(umbral.clamp(40, 95), Ordering::SeqCst);
+    if let Some(l) = lista { limpiar::poner_lista(l); }
+    limpiar::lista()
+}
+/// El vidrio: el fondo de Windows desenfocado detrás de la barra (Carlos, 8 dic: «semi transparente, más bonito»)
+#[tauri::command]
+fn vidrio(app: AppHandle, si: bool) {
+    let Some(w) = app.get_webview_window("barra") else { return };
+    if si {
+        let _ = w.set_effects(tauri::window::EffectsBuilder::new().effect(tauri::window::Effect::Blur).color(tauri::window::Color(22, 17, 13, 110)).build());
+    } else { let _ = w.set_effects(None); }
+}
+
+/// La llave de La Sala y la voz, para que Matzi también conteste al teléfono
+#[tauri::command]
+fn matzi_poner(llave: String, voz: String) { *matzi::LLAVE.lock().unwrap() = llave; *matzi::VOZ.lock().unwrap() = voz; }
+
+/// El volumen desde la barrita del menú
+#[tauri::command]
+fn volumen_leer() -> Option<sonido::Volumen> { sonido::leer() }
+#[tauri::command]
+fn volumen_poner(nivel: u8) -> Result<(), String> { sonido::poner(nivel) }
+#[tauri::command]
+fn volumen_silencio(si: bool) -> Result<(), String> { sonido::silencio(si) }
 
 /// «Al iniciar Windows»
 #[tauri::command]
@@ -294,7 +343,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -332,7 +381,8 @@ fn main() {
             vista::mostrar(true);
             let hv = app.handle().clone();
             std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(2500));
-                vista::iniciar(move |vis| { let _ = hv.emit("vista", vis); }); });
+                let hf = hv.clone();
+                vista::iniciar(move |vis| { let _ = hv.emit("vista", vis); }, move || { let _ = hf.emit("afuera", ()); }); });
             let h = app.handle().clone();
             let _ = ayudante::APP.set(app.handle().clone());
             ayudante::iniciar(Arc::new(AtomicUsize::new(0)), move |n| { let _ = h.emit("puente", n); });
@@ -345,6 +395,9 @@ fn main() {
                 if !sonido::OSD_MAZI.load(Ordering::SeqCst) || vista::COMPLETA.load(Ordering::SeqCst) { return; }
                 vista::destello(1600); let _ = hs.emit("volumen", v);
             });
+            /* la RAM: al pasar el 70 % se limpia sola y la barra avisa cuánto liberó */
+            let hl = app.handle().clone(); let hl2 = hl.clone();
+            limpiar::vigilar(hl, move |r| { vista::destello(3000); let _ = hl2.emit("limpieza", r.clone()); });
             /* versiones nuevas: a los 15 s de arrancar y cada 6 horas */
             let ha = app.handle().clone();
             std::thread::spawn(move || loop {

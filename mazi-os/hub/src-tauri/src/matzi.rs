@@ -81,6 +81,18 @@ pub fn entender(t: &str) -> Respuesta {
 }
 
 /// Pensar: lo que pidió (texto y/o audio), su pantalla y, si es del equipo, los datos de la computadora.
+/// La llave de La Sala (la barra la pasa al arrancar y al guardarla) y la voz elegida: así el teléfono también le habla.
+pub static LLAVE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+pub static VOZ: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+/// La hora de aquí, para que Matzi sepa qué día es.
+pub fn ahora_local() -> String {
+    #[cfg(windows)] unsafe {
+        let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = std::mem::zeroed();
+        windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t);
+        format!("{:04}-{:02}-{:02} {:02}:{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute)
+    }
+    #[cfg(not(windows))] format!("{} (hora UTC)", crate::edge::fecha_js(crate::vista::ahora_ms() as i64 / 1000))
+}
 pub fn pensar(llave: &str, texto: &str, audio: Option<&str>, foto: Option<&Foto>, ahora: &str) -> Result<Respuesta, String> {
     let (w, h) = foto.map(|f| (f.p.w, f.p.h)).unwrap_or((1366, 768));
     let mut adj = Vec::new();

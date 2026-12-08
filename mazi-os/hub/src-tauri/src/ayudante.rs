@@ -95,13 +95,41 @@ fn estado() -> String {
     if let Some(app) = APP.get() {
         let l = crate::sistema::leer(&app.state::<crate::sistema::Estado>());
         o["cpu"] = l.cpu.round().into(); o["ram"] = l.ram.round().into(); o["bat"] = l.bateria.into(); o["carga"] = l.cargando.into();
+        if let Some(v) = crate::sonido::leer() { o["vol"] = (if v.mudo { 0 } else { v.nivel }).into(); }
     }
     if let Some(s) = SUENA.lock().unwrap().clone() { o["suena"] = s; }
     o.to_string()
 }
 
+/// MATZI DESDE EL TELÉFONO: oye el audio (WAV) o lee lo escrito, ve la pantalla de la PC, contesta, hace la acción
+/// (las delicadas esperan tu «Sí» en el teléfono) y regresa la respuesta con la voz de Jorge. Va en su propio hilo:
+/// mientras piensa, el mouse y las teclas del teléfono siguen andando.
+static PENDIENTE: std::sync::Mutex<Option<crate::matzi::Respuesta>> = std::sync::Mutex::new(None);
+fn matzi_tel(v: serde_json::Value, tx: std::sync::mpsc::Sender<String>) {
+    std::thread::spawn(move || {
+        let manda = |j: serde_json::Value| { let _ = tx.send(j.to_string()); };
+        let llave = crate::matzi::LLAVE.lock().unwrap().clone();
+        if llave.is_empty() { return manda(serde_json::json!({ "t": "matzi", "error": "Abre la barra de MAZI en la PC y pon la llave de La Sala (Matzi › una sola vez)." })); }
+        let audio = v.get("audio").and_then(|a| a.as_str()).map(|a| a.to_string());
+        let pregunta = v.get("pregunta").and_then(|a| a.as_str()).unwrap_or("").chars().take(800).collect::<String>();
+        let foto = crate::matzi::captura().ok();
+        let r = match crate::matzi::pensar(&llave, &pregunta, audio.as_deref(), foto.as_ref(), &crate::matzi::ahora_local()) {
+            Ok(r) => r, Err(e) => return manda(serde_json::json!({ "t": "matzi", "error": e })),
+        };
+        let mut hecho = String::new(); let mut confirmar = String::new();
+        if let (Some(a), Some(app)) = (r.accion.as_ref(), APP.get()) {
+            if a.confirmar { confirmar = format!("{} {}", a.tipo, a.que); *PENDIENTE.lock().unwrap() = Some(r.clone()); }
+            else { hecho = crate::hacer::hacer(app, a, r.pantalla.as_ref()).unwrap_or_else(|e| format!("No pude: {e}")); }
+        }
+        let voz = { let v = crate::matzi::VOZ.lock().unwrap().clone(); if v.is_empty() { "Jorge".to_string() } else { v } };
+        let mp3 = crate::edge::voz_edge(&voz).or(Some("es-MX-JorgeNeural")).and_then(|ve| crate::edge::decir(ve, &r.texto, 4).ok());
+        manda(serde_json::json!({ "t": "matzi", "oi": r.oi, "texto": r.texto, "detalle": r.detalle, "hecho": hecho, "confirmar": confirmar,
+            "audio": mp3.map(|b| { use base64::Engine; base64::engine::general_purpose::STANDARD.encode(b) }) }));
+    });
+}
+
 /// Procesa un mensaje; regresa la respuesta (si hay) para mandarla de vuelta.
-pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str)) -> Option<String> {
+pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::sync::mpsc::Sender<String>) -> Option<String> {
     let v: serde_json::Value = serde_json::from_str(texto).ok()?;
     match v.get("t")?.as_str()? {
         "hola" => Some(format!(r#"{{"t":"hola","version":"{}"}}"#, env!("CARGO_PKG_VERSION"))),
@@ -133,10 +161,42 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str)) -> Option<S
         "multimedia" => { crate::teclas::multimedia(v.get("que")?.as_str()?); None }
         "macro" => { let id = v.get("id")?.as_str()?; if let Some(app) = APP.get() { let _ = crate::macros::app::correr(app, id); } None }
         "app" => { let o = v.get("objetivo")?.as_str()?; if objetivo_bueno(o) { abrir(o); } None }
+        "limpiar" => {
+            use tauri::Manager;
+            let app = APP.get()?;
+            let r = crate::limpiar::limpiar(&app.state::<crate::sistema::Estado>());
+            Some(serde_json::json!({ "t": "limpieza", "r": r }).to_string())
+        }
+        "volumen" => { let n = v.get("n")?.as_u64()?.min(100) as u8; let _ = crate::sonido::poner(n); None }
+        "energia" => { energia(v.get("a")?.as_str()?); None }
+        "matzi" => { matzi_tel(v.clone(), tx.clone()); Some(r#"{"t":"matzi","pensando":true}"#.into()) }
+        "matzi_si" => {
+            let r = PENDIENTE.lock().unwrap().take()?;
+            let hecho = crate::hacer::hacer(APP.get()?, r.accion.as_ref()?, r.pantalla.as_ref()).unwrap_or_else(|e| format!("No pude: {e}"));
+            Some(serde_json::json!({ "t": "matzi", "hecho": hecho }).to_string())
+        }
+        "matzi_no" => { PENDIENTE.lock().unwrap().take(); None }
         "lista" => Some(lista()),
         "estado" => Some(estado()),
         _ => None,
     }
+}
+
+/// Bloquear, suspender, reiniciar o apagar (desde el teléfono; sólo con el permiso marcado en la PC).
+pub fn energia(a: &str) {
+    #[cfg(windows)] {
+        use std::os::windows::process::CommandExt;
+        let corre = |args: &[&str]| { let _ = std::process::Command::new(args[0]).args(&args[1..]).creation_flags(0x0800_0000).spawn(); };
+        match a {
+            "bloquear" => unsafe { windows_sys::Win32::System::Shutdown::LockWorkStation(); },
+            "suspender" => corre(&["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"]),
+            "reiniciar" => corre(&["shutdown.exe", "/r", "/t", "5"]),
+            "apagar" => corre(&["shutdown.exe", "/s", "/t", "5"]),
+            "cancelar" => corre(&["shutdown.exe", "/a"]),
+            _ => {}
+        }
+    }
+    #[cfg(not(windows))] let _ = a;
 }
 
 /// Arranca el servidor en su propio hilo. `conectados` cuenta las páginas del Puente abiertas (lo enseña la barra).
@@ -155,16 +215,22 @@ pub fn iniciar(conectados: Arc<AtomicUsize>, al_cambiar: impl Fn(usize) + Send +
                         *r.status_mut() = tungstenite::http::StatusCode::FORBIDDEN; Err(r)
                     }
                 };
+                let _ = flujo.set_read_timeout(Some(std::time::Duration::from_millis(80)));
                 let Ok(mut ws) = accept_hdr(flujo, revisar) else { return };
+                let (tx, rx) = std::sync::mpsc::channel::<String>();
                 let Ok(sock) = UdpSocket::bind("127.0.0.1:0") else { return };
                 al_cambiar(conectados.fetch_add(1, Ordering::SeqCst) + 1);
                 let abrir = |u: &str| { let _ = crate::apps::abrir(u); };
                 loop {
+                    /* lo que contesta Matzi desde su hilo */
+                    while let Ok(r) = rx.try_recv() { let _ = ws.send(Message::text(r)); }
                     match ws.read() {
                         Ok(Message::Text(t)) => {
-                            if let Some(r) = procesar(t.as_str(), &sock, &abrir) { let _ = ws.send(Message::text(r)); }
+                            if let Some(r) = procesar(t.as_str(), &sock, &abrir, &tx) { let _ = ws.send(Message::text(r)); }
                         }
-                        Ok(Message::Close(_)) | Err(_) => break,
+                        Ok(Message::Close(_)) => break,
+                        Err(tungstenite::Error::Io(e)) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => continue,
+                        Err(_) => break,
                         _ => {}
                     }
                 }
@@ -195,28 +261,29 @@ mod pruebas {
         let vr = oir();
         let s = UdpSocket::bind("127.0.0.1:0").unwrap();
         let nada = |_: &str| {};
-        assert!(procesar(r#"{"t":"hola"}"#, &s, &nada).unwrap().contains("hola"));
-        procesar(r#"{"t":"eje","n":"LookHorizontal","v":-3}"#, &s, &nada);
+        let (tx, _rx) = std::sync::mpsc::channel::<String>();
+        assert!(procesar(r#"{"t":"hola"}"#, &s, &nada, &tx).unwrap().contains("hola"));
+        procesar(r#"{"t":"eje","n":"LookHorizontal","v":-3}"#, &s, &nada, &tx);
         let m = recibir(&vr).unwrap(); assert_eq!(m.addr, "/input/LookHorizontal"); assert_eq!(m.args, vec![OscType::Float(-1.0)]);
-        procesar(r#"{"t":"boton","n":"Jump","v":1}"#, &s, &nada);
+        procesar(r#"{"t":"boton","n":"Jump","v":1}"#, &s, &nada, &tx);
         let m = recibir(&vr).unwrap(); assert_eq!(m.addr, "/input/Jump"); assert_eq!(m.args, vec![OscType::Int(1)]);
-        procesar(r#"{"t":"boton","n":"Apagar","v":1}"#, &s, &nada);
-        procesar(r#"{"t":"eje","n":"/../avatar","v":1}"#, &s, &nada);
+        procesar(r#"{"t":"boton","n":"Apagar","v":1}"#, &s, &nada, &tx);
+        procesar(r#"{"t":"eje","n":"/../avatar","v":1}"#, &s, &nada, &tx);
         assert!(recibir(&vr).is_none(), "lo que no es de la lista no sale");
         let abierto = std::cell::RefCell::new(String::new());
         let abrir = |u: &str| { *abierto.borrow_mut() = u.to_string(); };
-        procesar(r#"{"t":"abrir","que":"vrchat"}"#, &s, &abrir);
+        procesar(r#"{"t":"abrir","que":"vrchat"}"#, &s, &abrir, &tx);
         assert_eq!(*abierto.borrow(), "steam://run/438100//--no-vr/");
-        procesar(r#"{"t":"abrir","que":"C:\\Windows\\System32\\cmd.exe"}"#, &s, &abrir);
+        procesar(r#"{"t":"abrir","que":"C:\\Windows\\System32\\cmd.exe"}"#, &s, &abrir, &tx);
         /* las coordenadas del teléfono (0..1) caen en la pantalla principal, sin salirse */
         assert_eq!(a_pixel(0.0, 0.0, (1366, 768)), (0, 0));
         assert_eq!(a_pixel(1.0, 1.0, (1366, 768)), (1365, 767));
         assert_eq!(a_pixel(0.5, 0.5, (1366, 768)), (683, 384));
         assert_eq!(a_pixel(-3.0, 9.0, (1366, 768)), (0, 767));
         assert!(objetivo_bueno("C:\\x\\Spotify.lnk") && objetivo_bueno("https://x.com") && !objetivo_bueno("C:\\Windows\\System32\\cmd.exe"));
-        assert!(procesar(r#"{"t":"lista"}"#, &s, &nada).unwrap().contains("\"macros\""));
-        assert!(procesar(r#"{"t":"estado"}"#, &s, &nada).unwrap().contains("estado"));
-        assert!(procesar(r#"{"t":"raton","a":"bajar","x":0.5,"y":0.5}"#, &s, &nada).is_none());
+        assert!(procesar(r#"{"t":"lista"}"#, &s, &nada, &tx).unwrap().contains("\"macros\""));
+        assert!(procesar(r#"{"t":"estado"}"#, &s, &nada, &tx).unwrap().contains("estado"));
+        assert!(procesar(r#"{"t":"raton","a":"bajar","x":0.5,"y":0.5}"#, &s, &nada, &tx).is_none());
         assert_eq!(*abierto.borrow(), "steam://run/438100//--no-vr/", "no abre nada que no sea VRChat");
         soltar_todo(&s);
         let mut n = 0; while recibir(&vr).is_some() { n += 1; }

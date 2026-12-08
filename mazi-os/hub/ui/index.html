@@ -6,8 +6,11 @@
    corto». Cerrada: una píldora (logo, ondas de Matzi, portada de lo que suena, hora) que es UN botón. Abierta: un menú
    tipo Nilesoft (renglones de 30 px, ícono, texto, flechita a los submenús). Sin bordes claros: nada de líneas blancas
    ni brillos en la orilla. La ventana mide exacto lo que se ve. */
-:root{--fondo:#1f1f1f;--fondo2:#2a2a2a;--hover:rgba(255,255,255,.075);--sep:#333;--tinta:#ececec;--suave:#9b9b9b;--tenue:#6e6e6e;
- --acento:#E2661A;--acento2:#f08a47;--verde:#5cc98a}
+/* 0.10 (Carlos, 8 dic: «estiliza todo el hub, semi transparente, más bonito»): vidrio. Windows desenfoca lo de atrás
+   (efecto Blur) y aquí sólo va un tinte café oscuro encima. Con «Vidrio» apagado en Opciones, el tinte se vuelve sólido. */
+:root{--fondo:linear-gradient(180deg,rgba(38,29,23,.66),rgba(20,15,12,.74));--fondo2:rgba(255,255,255,.07);--hover:rgba(255,255,255,.09);--sep:rgba(255,255,255,.07);
+ --tinta:#f3ece4;--suave:#b5a99c;--tenue:#8a7e72;--acento:#E2661A;--acento2:#f39250;--verde:#62d394}
+body.solido{--fondo:linear-gradient(180deg,#2a211b,#1b1511);--fondo2:#2f2620}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;color:var(--tinta);font:13px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -16,6 +19,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ── la píldora ── */
 #pildora{position:absolute;left:0;top:0;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:18px;background:var(--fondo);white-space:nowrap;transition:opacity .15s}
+#pildora:hover{background:linear-gradient(180deg,rgba(48,37,29,.72),rgba(26,20,16,.8))}
+/* el aviso del limpiador ocupa la píldora un momento, como el volumen */
+#pildora .nota{display:none;align-items:center;gap:7px;font-weight:600;font-size:12.5px}
+body.nota #pildora .nota{display:flex}body.nota #pildora .normal,body.nota #pildora .vol{display:none}
+#pildora .nota svg{color:var(--verde)}
 body.abierta #pildora{opacity:0;pointer-events:none}
 #pildora img.logo{width:22px;height:22px;display:block}
 #pildora .tapa{width:22px;height:22px;border-radius:5px;background-size:cover;background-position:center;display:none}
@@ -28,7 +36,7 @@ body.puente #pildora .punto.vr,body.nueva #pildora .punto.nv{display:block}
 #pildora .vol{display:none;align-items:center;gap:8px}
 body.volumen #pildora .vol{display:flex}body.volumen #pildora .normal{display:none}
 #pildora .normal{display:flex;align-items:center;gap:8px}
-.vol .pista{width:84px;height:4px;border-radius:2px;background:#3a3a3a;overflow:hidden}
+.vol .pista{width:84px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
 .vol .pista i{display:block;height:100%;background:var(--acento);transform-origin:left;transition:transform .12s}
 .vol b{font-size:12px;font-weight:600;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
 .vol .x{display:none}.vol.mudo .x{display:inline}.vol.mudo .on{display:none}.vol.mudo .pista i{background:#555}
@@ -41,7 +49,7 @@ body.piensa .ondas i:nth-child(2n){animation-delay:-.35s}body.piensa .ondas i:nt
 @keyframes respira{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(.7)}}
 
 /* ── el menú ── */
-#menu{position:absolute;left:0;top:0;width:100%;border-radius:10px;background:var(--fondo);padding:6px;display:none;opacity:0;transform:translateY(-4px);transition:opacity .14s,transform .18s cubic-bezier(.2,1.2,.4,1)}
+#menu{position:absolute;left:0;top:0;width:100%;border-radius:14px;background:var(--fondo);padding:7px;display:none;opacity:0;transform:translateY(-4px);transition:opacity .14s,transform .18s cubic-bezier(.2,1.2,.4,1)}
 body.abierta #menu{display:block}#menu.ver{opacity:1;transform:none}
 .vista{display:none}.vista.si{display:block}
 .cab{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 8px;color:var(--suave)}
@@ -49,8 +57,9 @@ body.abierta #menu{display:block}#menu.ver{opacity:1;transform:none}
 .atras{display:flex;align-items:center;gap:6px;height:30px;width:100%;padding:0 8px;border-radius:5px;color:var(--tinta);font-weight:600}
 .atras:hover{background:var(--hover)}
 hr{border:0;height:1px;background:var(--sep);margin:4px 6px}
-.fila{display:flex;align-items:center;gap:10px;width:100%;height:30px;padding:0 8px;border-radius:5px;text-align:left;white-space:nowrap}
-.fila:hover,.fila.sel{background:var(--hover)}
+.fila{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 9px;border-radius:8px;text-align:left;white-space:nowrap;transition:background .12s,transform .12s}
+.fila:hover,.fila.sel{background:var(--hover)}.fila:active{transform:scale(.985)}
+.fila>svg.i:first-child{color:var(--acento2)}
 .fila span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fila .der{flex:none;color:var(--tenue);font-size:11.5px}.fila>.ondas{flex:none;width:16px}
 .fila .chev{width:14px;height:14px;color:var(--tenue)}
@@ -58,7 +67,8 @@ hr{border:0;height:1px;background:var(--sep);margin:4px 6px}
 .fila:disabled{opacity:.45;cursor:default}
 body.invitado .solo-dueno{display:none!important}
 /* buscador */
-.buscador{display:flex;align-items:center;gap:8px;height:32px;margin:2px 2px 4px;padding:0 10px;border-radius:6px;background:var(--fondo2);color:var(--suave)}
+.buscador{display:flex;align-items:center;gap:8px;height:34px;margin:2px 2px 6px;padding:0 11px;border-radius:10px;background:var(--fondo2);color:var(--suave)}
+.buscador:focus-within{background:rgba(255,255,255,.1)}
 .buscador input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--tinta);font:13px "Segoe UI",system-ui;outline:none}
 #lista{display:none}body.buscando #lista{display:block}body.buscando #inicioFilas{display:none}
 .item{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;border-radius:5px;cursor:pointer}
@@ -75,17 +85,24 @@ body.suena #media{display:flex}
 #media .txt{flex:1;min-width:0;line-height:1.2}#media .txt b,#media .txt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #media .txt b{font-size:12.5px;font-weight:600}#media .txt small{font-size:11px;color:#d6d6d6}
 #media button{width:28px;height:28px;border-radius:14px;display:grid;place-items:center}#media button:hover{background:rgba(255,255,255,.12)}
-/* brillo, dentro de un renglón */
-.brillo{display:none;align-items:center;gap:10px;height:30px;padding:0 8px}.brillo.si{display:flex}
-.brillo input{flex:1;height:16px;accent-color:var(--acento);cursor:pointer}.brillo b{font-size:11.5px;color:var(--tenue);min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
-.pie{display:flex;align-items:center;gap:10px;height:30px;padding:0 2px 0 8px;color:var(--tenue);font-size:11px;font-variant-numeric:tabular-nums}
+/* volumen y brillo: una tarjetita con dos barras deslizantes (como el centro de control de Windows 11) */
+.ctl{margin:4px 2px 6px;padding:4px 6px;border-radius:12px;background:var(--fondo2)}
+.desl{display:flex;align-items:center;gap:8px;height:34px}.desl.no{display:none}
+.desl button{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--tinta)}.desl button:hover{background:var(--hover)}
+.desl b{font-size:11.5px;color:var(--suave);min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:22px;background:none;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acento),var(--acento2) var(--p),rgba(255,255,255,.16) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:transform .12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+#volMudo .x{display:none}#volMudo.mudo .x{display:inline}#volMudo.mudo .on{display:none}
+.pie{display:flex;align-items:center;gap:10px;height:32px;padding:0 2px 0 9px;color:var(--tenue);font-size:11px;font-variant-numeric:tabular-nums}
 .pie span{white-space:nowrap}.pie .esp{flex:1}.pie button{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--suave)}.pie button:hover{background:var(--hover);color:var(--tinta)}
 .aviso{color:var(--suave);font-size:11.5px;padding:2px 8px;min-height:0}.aviso:empty{display:none}
 /* Matzi */
 .mcara{display:flex;align-items:center;gap:10px;padding:4px 8px 8px}
 .mcara .ondas{width:44px;height:30px;flex:none;border-radius:8px;background:var(--fondo2);gap:3px}.mcara .ondas i{width:3px;height:20px}
 .mcara b{font-weight:600}.mcara small{display:block;color:var(--suave);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
-#q,.llave input,.pin input{width:100%;height:32px;border-radius:6px;border:0;background:var(--fondo2);color:var(--tinta);font:13px "Segoe UI",system-ui;padding:0 10px;outline:none}
+#q,.llave input,.pin input{width:100%;height:34px;border-radius:10px;border:0;background:var(--fondo2);color:var(--tinta);font:13px "Segoe UI",system-ui;padding:0 10px;outline:none}
 .qcaja{padding:0 2px 4px}
 .fila.oir{color:var(--verde)}
 .resp{margin:6px 4px 2px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.45;user-select:text;-webkit-user-select:text;padding:8px 8px;border-radius:6px;background:var(--fondo2)}
@@ -100,6 +117,7 @@ body.suena #media{display:flex}
 </style></head><body>
 <button id="pildora" title="MAZI (Alt+Espacio)" aria-haspopup="menu" aria-label="Abrir MAZI">
  <span class="normal"><img class="logo" src="logo.svg" alt=""><span class="ondas" data-ondas="4"></span><span class="tapa" id="pTapa"></span><b id="hora">--:--</b><i class="punto vr" title="Puente VR conectado"></i><i class="punto nv" title="Hay versión nueva"></i></span>
+ <span class="nota" id="nota" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span id="notaT"></span></span>
  <span class="vol" id="vol" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="x" d="m16 9 6 6M22 9l-6 6"/></svg><span class="pista"><i id="volI"></i></span><b id="volN">--</b></span>
 </button>
 
@@ -118,7 +136,11 @@ body.suena #media{display:flex}
    <button class="fila solo-dueno" id="fPuente"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h18v8h-6l-2-3h-2l-2 3H3z"/></svg><span>Puente VR</span><span class="der" id="puenteDer"></span></button>
    <hr>
    <button class="fila" data-ir="windows"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Windows</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-   <div class="brillo" id="brillo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input id="brilloR" type="range" min="0" max="100" step="5" aria-label="Brillo"><b id="brilloN">--</b></div>
+   <div class="ctl">
+    <div class="desl"><button id="volMudo" title="Silenciar" aria-label="Silenciar"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="x" d="m16 9 6 6M22 9l-6 6"/></svg></button><input id="volR" type="range" min="0" max="100" step="1" aria-label="Volumen"><b id="volRN">--</b></div>
+    <div class="desl no" id="brillo"><button tabindex="-1" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><input id="brilloR" type="range" min="0" max="100" step="5" aria-label="Brillo"><b id="brilloN">--</b></div>
+   </div>
+   <button class="fila" id="fLimpiar"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg><span>Limpiar RAM</span><span class="der" id="limpiarDer"></span></button>
    <button class="fila" data-ir="opciones"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Opciones</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
    <button class="fila solo-dueno" id="fNueva" style="display:none"><svg class="i" viewBox="0 0 24 24" style="color:var(--acento2)"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span id="fNuevaT">Actualizar</span></button>
   </div>
@@ -129,7 +151,7 @@ body.suena #media{display:flex}
 
  <section class="vista" data-v="matzi">
   <button class="atras" data-ir="inicio"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Matzi</button>
-  <div class="mcara"><span class="ondas" data-ondas="7"></span><div style="min-width:0"><b id="mEstado">Matzi</b><small id="mSub">Di «Matzi» o Ctrl+Alt+Espacio</small></div></div>
+  <div class="mcara"><span class="ondas" data-ondas="7"></span><div style="min-width:0"><b id="mEstado">Matzi</b><small id="mSub">Di «Oye Masi» o Ctrl+Alt+Espacio</small></div></div>
   <div class="qcaja"><input id="q" placeholder="Escríbele…" autocomplete="off" spellcheck="false" aria-label="Pregúntale a Matzi"></div>
   <button class="fila" id="mHablar"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span id="mHablarT">Hablar</span><span class="der">Ctrl+Alt+Espacio</span></button>
   <button class="fila" id="mPantalla"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Revisar pantalla</span></button>
@@ -185,7 +207,7 @@ let ocupado = false;
 const limpiarLlave = (t) => { t = String(t || '').trim(); const m = t.match(/[?&#]llave=([^&#\s]+)/i); return m ? decodeURIComponent(m[1]) : t.replace(/\s+/g, ''); };
 const llave = () => limpiarLlave(leer('llave', ''));
 function pedirLlave(){ $('#llaveCaja').classList.add('si'); reajustar(); setTimeout(() => $('#llave').focus(), 30); }
-$('#llaveOk').onclick = () => { const k = limpiarLlave($('#llave').value); if(!k) return; guardar('llave', k); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); prepararVoz(); };
+$('#llaveOk').onclick = () => { const k = limpiarLlave($('#llave').value); if(!k) return; guardar('llave', k); pasarMatzi(); $('#llave').value = ''; $('#llaveCaja').classList.remove('si'); responder('Listo, ya tengo la llave.'); prepararVoz(); };
 $('#llave').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('#llaveOk').click(); });
 function responder(t, pensando = false){ const r = $('#resp'); r.classList.toggle('pensando', pensando); r.textContent = String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''); reajustar(); }
 function revisar(que){ preguntarMatzi({ pantalla: que === 'pantalla', equipo: que === 'equipo', pregunta: $('#q').value.trim() }); }
@@ -195,7 +217,8 @@ $('#q').addEventListener('keydown', (e) => { if(e.key === 'Enter') revisar('pant
 
 /* ── MATZI POR VOZ: «Matzi» (el oído de Windows, local) o Ctrl+Alt+Espacio o «Hablar» → te oye hasta que te callas →
    la IA de La Sala oye el audio y ve tu pantalla → contesta con una voz de la casa ── */
-const voz = () => leer('voz', 'Charon');
+const VOCES = ['Jorge', 'Dalia', 'Alonso', 'Charon', 'Orus', 'Fenrir', 'Despina'], EDGE = ['Jorge', 'Dalia', 'Alonso'];
+const voz = () => { const v = leer('voz2', 'Jorge'); return VOCES.includes(v) ? v : 'Jorge'; };
 const ondas = [...document.querySelectorAll('[data-ondas]')].map((o) => { const n = +o.dataset.ondas;
   for(let i = 0; i < n; i++) o.append(document.createElement('i')); return [...o.children]; });
 const PERFIL = [.55, .8, 1, .8, .55, .7, .95, .7, .5];
@@ -235,9 +258,9 @@ async function tocar(mime, b64){
 let turnoVoz = 0, cola = [], esperados = 0, siguiente = 0, reproduciendo = false, finDeVoz = null;
 function callar(){ turnoVoz++; cola = []; esperados = 0; siguiente = 0; if(sonando){ try{ sonando.stop(); }catch{} sonando = null; } if(finDeVoz){ const f = finDeVoz; finDeVoz = null; f.listo(); } }
 function decir(texto){
-  callar(); if(!texto || !llave()) return Promise.resolve();
+  callar(); if(!texto || (!llave() && !EDGE.includes(voz()))) return Promise.resolve();
   const mio = turnoVoz;
-  invoke('voz_decir', { llave: llave(), texto, voz: voz(), turno: mio, local: !!leer('vozLocal', false) });
+  invoke('voz_decir', { llave: llave(), texto, voz: voz(), turno: mio, local: false });
   return new Promise((listo) => { finDeVoz = { mio, listo }; setTimeout(() => { if(finDeVoz?.mio === mio && !esperados){ finDeVoz = null; listo(); } }, 45000); });
 }
 escuchar('matzi-voz', (e) => { const p = e.payload ?? e; if(p.turno !== turnoVoz) return; esperados = p.n; cola[p.i] = p.clip || 'nada'; avanzar(); });
@@ -253,9 +276,12 @@ async function avanzar(){
 /* las frases de siempre («Dime», «Déjame ver»…): guardadas en la laptop, suenan al instante */
 async function frase(clave){ try{ const c = await invoke('voz_frase', { clave, voz: voz() }); if(c) await tocar(c.mime, c.audio); }catch{} }
 /* el motor propio (sílabas de la voz elegida, sin internet): el banco se baja una vez por voz */
-function prepararVoz(){ if(llave()) invoke('voz_preparar', { llave: llave(), voz: voz() }); invoke('voz_motor', { voz: voz(), bajar: true }).catch(() => {}); }
+function prepararVoz(){ if(llave() || EDGE.includes(voz())) invoke('voz_preparar', { llave: llave(), voz: voz() }); }
 escuchar('voz-motor', (e) => { const r = e.payload ?? e; if(abierto === 'opciones') aviso(r.listo ? `Voz local de ${r.voz} lista: ya habla sin internet` : `No pude bajar la voz local: ${r.error || ''}`); });
 setTimeout(prepararVoz, 4000);
+/* la llave y la voz también las usa Rust: así Matzi le contesta al teléfono (Puente › Deck) */
+const pasarMatzi = () => invoke('matzi_poner', { llave: llave(), voz: voz() }).catch(() => {});
+pasarMatzi();
 
 /* ── PREGUNTARLE: escrito, por voz, de la pantalla o del equipo. Se puede esconder la barra mientras piensa: al
    terminar, la barra sale sola con la respuesta (Carlos, 7 dic: «no tengo manera de esconder la barra mientras piensa») ── */
@@ -274,7 +300,7 @@ async function preguntarMatzi({ audio = null, pantalla = true, equipo = false, p
   /* si escondió la barra mientras pensaba, sale sola con la respuesta */
   if(abierto !== 'matzi') abrir('matzi', true);
   invoke('mostrar_barra', { ms: 9000 });
-  estadoMatzi('Matzi', r.oi ? '«' + r.oi + '»' : 'Di «Matzi» o toca Hablar');
+  estadoMatzi('Matzi', r.oi ? '«' + r.oi + '»' : 'Di «Oye Masi» o toca Hablar');
   responder([r.texto, r.detalle].filter(Boolean).join('\n\n') || 'Listo.');
   const voz1 = porVoz ? decir(r.texto) : Promise.resolve();
   if(r.accion){
@@ -404,7 +430,7 @@ function abrir(v, quedarse = false){
   if(abierto === v && !quedarse){ cerrar(); return; }
   document.querySelectorAll('.vista').forEach((s) => s.classList.toggle('si', s.dataset.v === v));
   const ya = !!abierto; abierto = v; document.body.classList.add('abierta');
-  if(v === 'inicio'){ $('#b').value = ''; buscar(); setTimeout(() => $('#b').focus(), 30); leerBrillo(); medir(); }
+  if(v === 'inicio'){ $('#b').value = ''; buscar(); setTimeout(() => $('#b').focus(), 30); leerBrillo(); leerVol(); medir(); }
   if(v === 'matzi'){ if(!quedarse && !ocupado) $('#resp').textContent = ''; setTimeout(() => $('#q').focus(), 30); }
   if(v === 'opciones') pintarOpciones();
   reajustar();
@@ -429,6 +455,9 @@ addEventListener('keydown', (e) => {
   else if(abierto && abierto !== 'inicio') abrir('inicio', true); else cerrar();
 });
 addEventListener('blur', () => { if(abierto && !alPin && !ocupado && !(abierto === 'matzi' && $('#resp').textContent)) cerrar(); });
+/* clic fuera de la barra (lo ve Rust, porque la barra casi nunca tiene el foco): se cierra. Si Matzi está pensando,
+   la barra vuelve sola con la respuesta. */
+escuchar('afuera', () => { if(abierto && !alPin) cerrar(); });
 
 /* ── Windows › ── */
 const IC = {
@@ -461,9 +490,10 @@ let inicioSi = false, nueva = null, bajando = false;
 const OPC = [
   { n: 'Arrancar con Windows', i: 'arr', dueno: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); }catch(e){ aviso(String(e)); } pintarOpciones(); } },
   { n: 'Volumen de MAZI', i: 'vol', on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); pintarOpciones(); } },
-  { n: 'Oír «Matzi»', i: 'oir', dueno: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarOpciones(); } },
-  { n: 'Voz', i: 'voz', dueno: true, der: () => voz(), f: () => { const l = ['Charon', 'Orus', 'Fenrir', 'Despina']; guardar('voz', l[(l.indexOf(voz()) + 1) % 4]); prepararVoz(); pintarOpciones(); } },
-  { n: 'Voz sin internet', i: 'voz', dueno: true, on: () => leer('vozLocal', false), f: () => { guardar('vozLocal', !leer('vozLocal', false)); pintarOpciones(); } },
+  { n: 'Oír «Oye Masi»', i: 'oir', dueno: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarOpciones(); } },
+  { n: 'Voz', i: 'voz', dueno: true, der: () => voz(), f: () => { guardar('voz2', VOCES[(VOCES.indexOf(voz()) + 1) % VOCES.length]); pasarMatzi(); prepararVoz(); pintarOpciones(); frase('listo'); } },
+  { n: 'Vidrio', i: 'pan', on: () => leer('vidrio', true), f: () => { guardar('vidrio', !leer('vidrio', true)); ponerVidrio(); pintarOpciones(); } },
+  { n: 'Limpiar RAM al 70%', i: 'cpu', on: () => leer('limpiarAuto', true), f: () => { guardar('limpiarAuto', !leer('limpiarAuto', true)); confLimpiar(); pintarOpciones(); } },
   { n: 'Fijar', i: 'pin', on: () => !!leer('fija', false), f: () => { const si = !leer('fija', false); guardar('fija', si); invoke('fijar', { si }); pintarOpciones(); } },
   { n: 'Modo invitado', i: 'inv', on: () => invitado(), f: () => modoInvitado() },
 ];
@@ -491,6 +521,7 @@ escuchar('volumen', (e) => {
   el.classList.toggle('mudo', !!v.mudo);
   $('#volI').style.transform = `scaleX(${v.mudo ? 0 : v.nivel / 100})`;
   poner('#volN', v.mudo ? '0' : String(v.nivel));
+  if(abierto) { pintarVol(v); return; }
   document.body.classList.add('volumen'); ajustarPildora();
   clearTimeout(volReloj); volReloj = setTimeout(() => { document.body.classList.remove('volumen'); ajustarPildora(); }, 1500);
 });
@@ -514,10 +545,36 @@ async function instalarNueva(){
   bajando = false;
 }
 
-/* el brillo (laptop): un renglón con su barrita; en un monitor de escritorio no sale */
-async function leerBrillo(){ try{ const n = await invoke('brillo_leer'); if(n == null) return; $('#brillo').classList.add('si'); $('#brilloR').value = n; poner('#brilloN', n + '%'); reajustar(); }catch{ $('#brillo').classList.remove('si'); } }
-$('#brilloR').addEventListener('input', () => poner('#brilloN', $('#brilloR').value + '%'));
+/* las barritas: el relleno naranja sigue al dedo (--p) */
+const rango = (el) => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+/* el brillo (laptop); en un monitor de escritorio no sale */
+async function leerBrillo(){ try{ const n = await invoke('brillo_leer'); if(n == null) return; $('#brillo').classList.remove('no'); $('#brilloR').value = n; rango($('#brilloR')); poner('#brilloN', n + '%'); reajustar(); }catch{ $('#brillo').classList.add('no'); } }
+$('#brilloR').addEventListener('input', () => { rango($('#brilloR')); poner('#brilloN', $('#brilloR').value + '%'); });
 $('#brilloR').addEventListener('change', () => invoke('brillo_poner', { nivel: +$('#brilloR').value }).catch(() => {}));
+/* el volumen (Carlos, 8 dic: «así como tienes barra de brillo, una de volumen») */
+let moviendoVol = false, volMudo = false;
+function pintarVol(v){ if(!v || moviendoVol) return; volMudo = !!v.mudo; $('#volMudo').classList.toggle('mudo', volMudo); $('#volR').value = v.mudo ? 0 : v.nivel; rango($('#volR')); poner('#volRN', (v.mudo ? 0 : v.nivel) + '%'); }
+async function leerVol(){ try{ pintarVol(await invoke('volumen_leer')); }catch{} }
+$('#volR').addEventListener('input', () => { moviendoVol = true; rango($('#volR')); poner('#volRN', $('#volR').value + '%'); invoke('volumen_poner', { nivel: +$('#volR').value }).catch(() => {}); });
+$('#volR').addEventListener('change', () => { moviendoVol = false; });
+$('#volMudo').onclick = async () => { await invoke('volumen_silencio', { si: !volMudo }).catch(() => {}); leerVol(); };
+
+/* el limpiador de RAM: el botón y el automático al 70 % */
+let limpiando = false;
+function notaPildora(t, ms = 3500){ poner('#notaT', t); document.body.classList.add('nota'); ajustarPildora(); clearTimeout(notaPildora.r); notaPildora.r = setTimeout(() => { document.body.classList.remove('nota'); ajustarPildora(); }, ms); }
+function textoLimpieza(r){ const mb = r.liberado_mb + r.temporales_mb; return `RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%` + (mb > 0 ? ` · ${mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB'}` : ''); }
+$('#fLimpiar').onclick = async () => {
+  if(limpiando) return; limpiando = true; poner('#limpiarDer', 'Limpiando…');
+  try{ const r = await invoke('limpiar_ya'); poner('#limpiarDer', textoLimpieza(r)); if(r?.cerrados?.length) aviso('Cerré: ' + r.cerrados.join(', ')); medir(); }
+  catch(e){ poner('#limpiarDer', 'No se pudo'); }
+  limpiando = false;
+};
+escuchar('limpieza', (e) => { const r = e.payload ?? e; notaPildora(textoLimpieza(r)); });
+function confLimpiar(){ invoke('limpiar_conf', { auto: leer('limpiarAuto', true), umbral: 70, lista: leer('cerrables', null) }).catch(() => {}); }
+confLimpiar();
+/* el vidrio */
+function ponerVidrio(){ const si = leer('vidrio', true); document.body.classList.toggle('solido', !si); invoke('vidrio', { si }).catch(() => {}); }
+ponerVidrio();
 
 /* ── lo que suena: la portada en la píldora y, al abrir, arriba del menú con sus botones ── */
 const PLAY = '<path d="M7 4v16l13-8z"/>', PAUSA = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
