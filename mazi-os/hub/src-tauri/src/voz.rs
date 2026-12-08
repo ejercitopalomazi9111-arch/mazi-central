@@ -4,6 +4,7 @@
 //!  2. Lo nuevo se pide a La Sala con la voz elegida (Charon, Orus, Fenrir o Despina), POR ORACIONES y en paralelo:
 //!     la primera suena en cuanto llega, no cuando acaba la última.
 //!  3. Sin internet o si la nube falla: la voz de Windows (System.Speech, en español si está instalada).
+//!  0. Desde 0.10 la de fábrica es JORGE (la neural de Microsoft de Edge, `edge.rs`): gratis, sin tope y suena natural.
 use base64::Engine;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -45,8 +46,23 @@ pub fn oraciones(t: &str) -> Vec<String> {
     res.into_iter().filter(|o| o.chars().any(|c| c.is_alphanumeric())).collect()
 }
 
-fn archivo(voz: &str, texto: &str) -> Option<PathBuf> { DIR.lock().unwrap().as_ref().map(|d| d.join(voz).join(format!("{}.wav", huella(voz, texto)))) }
-fn leer(p: &PathBuf) -> Option<Clip> { std::fs::read(p).ok().filter(|b| b.len() > 100).map(|b| Clip { mime: "audio/wav".into(), audio: base64::engine::general_purpose::STANDARD.encode(b), de: "guardada".into() }) }
+/* las voces de Edge (Jorge…) se guardan en MP3; las de La Sala en WAV */
+fn archivo(voz: &str, texto: &str) -> Option<PathBuf> {
+    let ext = if crate::edge::voz_edge(voz).is_some() { "mp3" } else { "wav" };
+    DIR.lock().unwrap().as_ref().map(|d| d.join(voz).join(format!("{}.{ext}", huella(voz, texto))))
+}
+fn leer(p: &PathBuf) -> Option<Clip> {
+    let mime = if p.extension().map_or(false, |e| e == "mp3") { "audio/mpeg" } else { "audio/wav" };
+    std::fs::read(p).ok().filter(|b| b.len() > 100).map(|b| Clip { mime: mime.into(), audio: base64::engine::general_purpose::STANDARD.encode(b), de: "guardada".into() })
+}
+/// Jorge y las demás de Edge: gratis y sin tope. Lo que sale se guarda para la próxima.
+fn edge_dice(texto: &str, voz: &str) -> Option<Result<Clip, String>> {
+    let v = crate::edge::voz_edge(voz)?;
+    Some(crate::edge::decir(v, texto, 4).map(|b| {
+        if let Some(p) = archivo(voz, texto) { if let Some(d) = p.parent() { let _ = std::fs::create_dir_all(d); } let _ = std::fs::write(&p, &b); }
+        Clip { mime: "audio/mpeg".into(), audio: base64::engine::general_purpose::STANDARD.encode(b), de: "edge".into() }
+    }))
+}
 
 /// La voz propia de Matzi (el motor de sílabas, sin internet), si ya tiene el banco de esa voz.
 pub fn local(texto: &str, voz: &str) -> Option<Clip> {
@@ -55,6 +71,7 @@ pub fn local(texto: &str, voz: &str) -> Option<Clip> {
 /// Una frase con la voz elegida: guardada → (local primero, si lo pidió) → nube (y se guarda) → motor local → voz de Windows.
 pub fn decir(llave: &str, texto: &str, voz: &str, local_primero: bool) -> Result<Clip, String> {
     if let Some(p) = archivo(voz, texto) { if let Some(c) = leer(&p) { return Ok(c); } }
+    if let Some(r) = edge_dice(texto, voz) { return r.or_else(|_| windows_habla(texto)); }
     if local_primero { if let Some(c) = local(texto, voz) { return Ok(c); } }
     match crate::matzi::voz_nube(llave, texto, voz) {
         Ok((mime, b64)) if !b64.is_empty() => {
@@ -70,6 +87,7 @@ pub fn decir(llave: &str, texto: &str, voz: &str, local_primero: bool) -> Result
 /// Sólo lo guardado (o la voz de Windows): para las frases rápidas, que no esperan a la red.
 pub fn frase(texto: &str, voz: &str) -> Result<Clip, String> {
     if let Some(p) = archivo(voz, texto) { if let Some(c) = leer(&p) { return Ok(c); } }
+    if let Some(Ok(c)) = edge_dice(texto, voz) { return Ok(c); }
     local(texto, voz).map(Ok).unwrap_or_else(|| windows_habla(texto))
 }
 /// En segundo plano: deja guardadas las frases de siempre con esa voz.

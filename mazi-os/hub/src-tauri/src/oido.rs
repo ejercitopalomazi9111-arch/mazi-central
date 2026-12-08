@@ -15,7 +15,10 @@ $r = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
 if(-not $r){ [Console]::Out.WriteLine('SIN'); [Console]::Out.Flush(); exit }
 $e = New-Object System.Speech.Recognition.SpeechRecognitionEngine($r)
 $c = New-Object System.Speech.Recognition.Choices
-$c.Add([string[]]@('Matzi', 'Oye Matzi', 'Mazi', 'Oye Mazi', 'Matsi', 'Oye Matsi', 'Maxi', 'Oye Maxi', 'Massi', 'Hey Matzi', 'Ey Matzi', 'Oiga Matzi'))
+$nombres = @('Matzi', 'Mazi', 'Masi', 'Massi', 'Matsi', 'Maxi', 'Maci', 'Mati', 'Marci', 'Mashi')
+$frases = New-Object System.Collections.Generic.List[string]
+foreach($n in $nombres){ $frases.Add($n); foreach($o in @('Oye', 'Ey', 'Hey', 'Oiga', 'Oye tú')){ $frases.Add("$o $n") } }
+$c.Add($frases.ToArray())
 $gb = New-Object System.Speech.Recognition.GrammarBuilder($c); $gb.Culture = $r.Culture
 $g = New-Object System.Speech.Recognition.Grammar($gb); $g.Name = 'matzi'
 $e.LoadGrammar($g)
@@ -24,7 +27,11 @@ $e.SetInputToDefaultAudioDevice()
 [Console]::Out.WriteLine('LISTO'); [Console]::Out.Flush()
 while($true){
   $res = $e.Recognize([TimeSpan]::FromSeconds(20))
-  if($res -and $res.Grammar.Name -eq 'matzi' -and $res.Confidence -ge 0.7){ [Console]::Out.WriteLine('OIDO'); [Console]::Out.Flush() }
+  if(-not $res){ continue }
+  # por la palabra (con confianza media: antes pedía 0.7 y «casi nunca respondía», Carlos 8 dic)
+  if($res.Grammar.Name -eq 'matzi' -and $res.Confidence -ge 0.45){ [Console]::Out.WriteLine('OIDO'); [Console]::Out.Flush(); continue }
+  # o por el dictado: si escribió «oye maxi…», «ey masi…», también cuenta (sólo con el «oye» delante, para que una plática no la despierte)
+  if($res.Text -match '^\s*(oye|ey|hey|oiga)[,\s]+(ma[tcsxz]{1,3}h?i|mazzi|marci|mati)\b'){ [Console]::Out.WriteLine('OIDO'); [Console]::Out.Flush() }
 }
 "#;
 
@@ -75,6 +82,8 @@ mod pruebas {
         assert_eq!(leer("OIDO"), Linea::Oido);
         assert_eq!(leer("SIN"), Linea::Sin);
         assert_eq!(leer("Exception calling…"), Linea::Otra);
-        assert!(GUION.contains("$res.Grammar.Name -eq 'matzi'"), "sólo la palabra despierta, no el dictado");
+        assert!(GUION.contains("$res.Grammar.Name -eq 'matzi'"), "la palabra despierta");
+        for n in ["'Masi'", "'Maxi'", "'Matsi'", "'Matzi'", "'Oye'"] { assert!(GUION.contains(n), "falta {n}"); }
+        assert!(GUION.contains("Confidence -ge 0.45"), "con confianza media");
     }
 }

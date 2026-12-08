@@ -32,7 +32,7 @@ pub static COMPLETA: AtomicBool = AtomicBool::new(false);
 
 /// La decisión, aparte de Windows para poder probarla: dónde está el mouse y cuánto lleva ahí → mostrar o esconder.
 #[derive(Default)]
-pub struct Reloj { pub en_borde: u32, pub fuera: u32 }
+pub struct Reloj { pub en_borde: u32, pub fuera: u32, pub vuelta: u32 }
 pub enum Que { Mostrar, Esconder, Nada }
 pub fn decidir(r: &mut Reloj, visible: bool, abierta: bool, fija: bool, completa: bool,
                cx: i32, cy: i32, (x, y, w, h): (i32, i32, i32, i32), arriba: i32) -> Que {
@@ -84,6 +84,10 @@ mod win {
             r.left <= m.left && r.top <= m.top && r.right >= m.right && r.bottom >= m.bottom
         }
     }
+    pub fn boton_abajo() -> bool {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
+        unsafe { (GetAsyncKeyState(VK_LBUTTON as i32) as u16 & 0x8000) != 0 || (GetAsyncKeyState(VK_RBUTTON as i32) as u16 & 0x8000) != 0 }
+    }
     pub fn cursor() -> (i32, i32) { let mut p = POINT { x: 0, y: 0 }; unsafe { GetCursorPos(&mut p); } (p.x, p.y) }
 }
 
@@ -101,14 +105,24 @@ pub fn mostrar(si: bool) {
 }
 
 /// El vigilante: cada 120 ms mira el mouse y la pantalla completa. Cuesta casi nada (dos llamadas a Windows).
-pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static) {
+/// ¿El clic cayó fuera de la barra? (Carlos, 8 dic: «que si hago clic fuera del hub se oculte»)
+pub fn fuera(cx: i32, cy: i32, (x, y, w, h): (i32, i32, i32, i32)) -> bool { cx < x || cx > x + w || cy < y || cy > y + h }
+
+pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static, al_clic_fuera: impl Fn() + Send + 'static) {
     #[cfg(windows)]
     std::thread::spawn(move || {
         let mut r = Reloj::default();
+        let mut apretado = false;
         loop {
-            std::thread::sleep(std::time::Duration::from_millis(120));
+            std::thread::sleep(std::time::Duration::from_millis(40));
             let v = &VISTA;
             let (cx, cy) = win::cursor();
+            /* el clic de afuera se mira cada 40 ms (un clic dura ~100 ms); lo demás cada 120 */
+            let boton = win::boton_abajo();
+            if boton && !apretado && v.visible.load(Ordering::SeqCst) && v.abierta.load(Ordering::SeqCst)
+                && fuera(cx, cy, (v.x.load(Ordering::SeqCst), v.y.load(Ordering::SeqCst), v.w.load(Ordering::SeqCst), v.h.load(Ordering::SeqCst))) { al_clic_fuera(); }
+            apretado = boton;
+            r.vuelta = (r.vuelta + 1) % 3; if r.vuelta != 0 { continue; }
             let geo = (v.x.load(Ordering::SeqCst), v.y.load(Ordering::SeqCst), v.w.load(Ordering::SeqCst), v.h.load(Ordering::SeqCst));
             let gracia = ahora_ms() < v.gracia.load(Ordering::SeqCst);
             let completa = win::pantalla_completa();
@@ -121,7 +135,7 @@ pub fn iniciar(al_cambiar: impl Fn(bool) + Send + 'static) {
             }
         }
     });
-    #[cfg(not(windows))] let _ = al_cambiar;
+    #[cfg(not(windows))] { let _ = al_cambiar; let _ = al_clic_fuera; }
 }
 
 #[cfg(test)]
@@ -155,5 +169,10 @@ mod pruebas {
         let mut r = Reloj::default();
         assert_eq!(paso(&mut r, false, false, true, false, 600, 400), "mostrar", "fija: siempre a la vista");
         assert_eq!(paso(&mut r, true, false, true, false, 600, 400), "nada");
+    }
+    #[test]
+    fn clic_fuera() {
+        assert!(!fuera(400, 20, G), "dentro de la barra no cuenta");
+        assert!(fuera(100, 20, G) && fuera(400, 300, G), "a un lado o abajo sí");
     }
 }

@@ -14,8 +14,10 @@ struct Senal { x: f64, y: f64, que: String, ms: u64 }
 fn capa(app: &AppHandle, p: &Pantalla) -> Option<tauri::WebviewWindow> {
     let w = match app.get_webview_window("senal") {
         Some(w) => w,
+        /* los mismos argumentos del motor web que la barra: sin ellos esta capa nacía como un recuadro blanco con
+           botones junto a la píldora y el aro nunca se veía (captura de Carlos, 8 dic) */
         None => tauri::WebviewWindowBuilder::new(app, "senal", tauri::WebviewUrl::App("senal.html".into()))
-            .title("Matzi").transparent(true).decorations(false).always_on_top(true).skip_taskbar(true).focused(false)
+            .additional_browser_args(crate::ARGUMENTOS_WEB).title("Matzi").transparent(true).decorations(false).always_on_top(true).skip_taskbar(true).focused(false)
             .resizable(false).shadow(false).visible(false).build().ok()?,
     };
     let _ = w.set_position(tauri::PhysicalPosition::new(p.x, p.y));
