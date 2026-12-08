@@ -480,7 +480,10 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   const p7 = await cP7.newPage(); p7.on('pageerror', (e) => errores.push('pc7: ' + e.message));
   await p7.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p7.waitForTimeout(600); await p7.click('#compartir'); await p7.check('#permiso');
   const cT7 = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await conf(cT7);
-  await cT7.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"normal"'); }catch{} });
+  await cT7.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"normal"'); }catch{}
+    /* la mano se le da a mano (abajo); la cámara de prueba no trae manos y MediaPipe aquí se come el procesador */
+    const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => c?.video ? Promise.reject(new DOMException('no', 'NotAllowedError')) : g(c); });
   const t7 = await cT7.newPage(); t7.on('pageerror', (e) => errores.push('tel7: ' + e.message));
   await t7.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
   await t7.fill('#cod', cod7); await t7.click('#entrar');

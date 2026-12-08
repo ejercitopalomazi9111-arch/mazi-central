@@ -180,7 +180,7 @@ export async function crearCuarto(lienzo, video, { alRaton } = {}){
   let cuadros = 0;
   function pintar({ sep = 0, zoom = 1, conLente = true } = {}){
     medir(); ajustarPantalla();
-    const t = performance.now(), dt = Math.min(.05, (t - ant.t) / 1000); ant.t = t;
+    const t = performance.now(), dt = Math.min(.25, (t - ant.t) / 1000); ant.t = t;   /* con cuadros lentos también se avanza lo justo */
     /* la cabeza */
     if(giro.listo) cabeza.quaternion.copy(ajusteYaw).multiply(giro.q);
     for(const [i, o] of ojos.entries()){ o.position.x = (i ? 1 : -1) * (IPD / 2 + sep * .1); o.fov = 80 / zoom; o.updateProjectionMatrix(); }
