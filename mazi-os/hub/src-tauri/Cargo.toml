@@ -1,6 +1,6 @@
 [package]
 name = "mazi-hub"
-version = "0.10.1"
+version = "0.11.0"
 edition = "2021"
 description = "MAZI HUB: la barra de Grupo Mazi y el ayudante del Puente VR"
 

@@ -168,7 +168,14 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
             Some(serde_json::json!({ "t": "limpieza", "r": r }).to_string())
         }
         "volumen" => { let n = v.get("n")?.as_u64()?.min(100) as u8; let _ = crate::sonido::poner(n); None }
-        "energia" => { energia(v.get("a")?.as_str()?); None }
+        "energia" => {
+            let a = v.get("a")?.as_str()?;
+            if a == "despertar" {
+                let r = despertar_a_las(v.get("hora")?.as_str()?);
+                return Some(serde_json::json!({ "t": "energia", "a": "despertar", "bien": r.is_ok(), "error": r.err() }).to_string());
+            }
+            energia(a); None
+        }
         "matzi" => { matzi_tel(v.clone(), tx.clone()); Some(r#"{"t":"matzi","pensando":true}"#.into()) }
         "matzi_si" => {
             let r = PENDIENTE.lock().unwrap().take()?;
@@ -183,13 +190,64 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
 }
 
 /// Bloquear, suspender, reiniciar o apagar (desde el teléfono; sólo con el permiso marcado en la PC).
+/// Mientras «duerme», Windows no se suspende solo (la conexión con el teléfono sigue viva).
+static DESPIERTA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+fn despierta(si: bool) {
+    DESPIERTA.store(si, Ordering::SeqCst);
+    #[cfg(windows)] if si {
+        std::thread::spawn(|| { use windows_sys::Win32::System::Power::{SetThreadExecutionState, ES_CONTINUOUS, ES_SYSTEM_REQUIRED};
+            unsafe { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED); }
+            while DESPIERTA.load(Ordering::SeqCst) { std::thread::sleep(std::time::Duration::from_secs(2)); }
+            unsafe { SetThreadExecutionState(ES_CONTINUOUS); } });
+    }
+}
+/// Apagar (false) o prender (true) la pantalla.
+fn pantalla(si: bool) {
+    #[cfg(windows)] unsafe {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SendMessageTimeoutW, HWND_BROADCAST, SC_MONITORPOWER, SMTO_ABORTIFHUNG, WM_SYSCOMMAND};
+        let mut r = 0usize;
+        SendMessageTimeoutW(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER as usize, if si { -1isize } else { 2 }, SMTO_ABORTIFHUNG, 800, &mut r);
+        if si { use crate::macros::app::{Manos, Reales}; let (x, y) = principal(); Reales.mover(x / 2, y / 2); Reales.mover(x / 2 + 1, y / 2); }
+    }
+    #[cfg(not(windows))] let _ = si;
+}
+/// La próxima vez que el reloj marque HH:MM (hoy o mañana), en minutos desde ahora.
+pub fn minutos_hasta(hora: &str, ahora_h: u32, ahora_m: u32) -> Option<u32> {
+    let (h, m) = hora.split_once(':')?; let (h, m): (u32, u32) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
+    if h > 23 || m > 59 { return None; }
+    let (a, b) = (ahora_h * 60 + ahora_m, h * 60 + m);
+    Some(if b > a { b - a } else { b + 1440 - a })
+}
+/// SUSPENDER Y DESPERTAR A LAS HH:MM: una tarea de Windows con «despertar para ejecutar» y luego a dormir.
+fn despertar_a_las(hora: &str) -> Result<(), String> {
+    #[cfg(windows)] {
+        use std::os::windows::process::CommandExt;
+        let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = unsafe { std::mem::zeroed() };
+        unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t); }
+        let min = minutos_hasta(hora, t.wHour as u32, t.wMinute as u32).ok_or("Hora no válida")?;
+        let guion = format!("$a = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c exit'; $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes({min});             $s = New-ScheduledTaskSettingsSet -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries;             Register-ScheduledTask -TaskName 'MAZI despertar' -Action $a -Trigger $t -Settings $s -Force | Out-Null;             powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 1; powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 1; powercfg /SETACTIVE SCHEME_CURRENT");
+        let o = std::process::Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &guion]).creation_flags(0x0800_0000).output().map_err(|e| e.to_string())?;
+        if !o.status.success() { return Err("Windows no dejó programar el despertador".into()); }
+        despierta(false);
+        std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_secs(3)); unsafe { windows_sys::Win32::System::Power::SetSuspendState(0, 0, 0); } });
+        Ok(())
+    }
+    #[cfg(not(windows))] { let _ = hora; Err("sólo en Windows".into()) }
+}
+
 pub fn energia(a: &str) {
     #[cfg(windows)] {
         use std::os::windows::process::CommandExt;
         let corre = |args: &[&str]| { let _ = std::process::Command::new(args[0]).args(&args[1..]).creation_flags(0x0800_0000).spawn(); };
         match a {
             "bloquear" => unsafe { windows_sys::Win32::System::Shutdown::LockWorkStation(); },
-            "suspender" => corre(&["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"]),
+            /* suspender de verdad (con rundll32 a veces hibernaba): directo a Windows, sin bloquear los despertadores */
+            "suspender" => { despierta(false); std::thread::spawn(|| unsafe { windows_sys::Win32::System::Power::SetSuspendState(0, 0, 0); }); }
+            /* DORMIR (Carlos, 8 dic: «prenderla desde el teléfono»): la pantalla se apaga y la PC se queda callada pero
+               CONECTADA (no se suspende), así «Prender» la regresa desde donde estés. No se bloquea: con la pantalla de
+               bloqueo de Windows nadie puede escribir la contraseña desde lejos (es un escritorio protegido). */
+            "dormir" => { despierta(true); pantalla(false); }
+            "prender" => { despierta(false); pantalla(true); }
             "reiniciar" => corre(&["shutdown.exe", "/r", "/t", "5"]),
             "apagar" => corre(&["shutdown.exe", "/s", "/t", "5"]),
             "cancelar" => corre(&["shutdown.exe", "/a"]),
@@ -262,6 +320,9 @@ mod pruebas {
         let s = UdpSocket::bind("127.0.0.1:0").unwrap();
         let nada = |_: &str| {};
         let (tx, _rx) = std::sync::mpsc::channel::<String>();
+        assert_eq!(minutos_hasta("07:30", 7, 0), Some(30));
+        assert_eq!(minutos_hasta("07:00", 7, 30), Some(1410), "si ya pasó, mañana");
+        assert_eq!(minutos_hasta("25:00", 7, 0), None);
         assert!(procesar(r#"{"t":"hola"}"#, &s, &nada, &tx).unwrap().contains("hola"));
         procesar(r#"{"t":"eje","n":"LookHorizontal","v":-3}"#, &s, &nada, &tx);
         let m = recibir(&vr).unwrap(); assert_eq!(m.addr, "/input/LookHorizontal"); assert_eq!(m.args, vec![OscType::Float(-1.0)]);

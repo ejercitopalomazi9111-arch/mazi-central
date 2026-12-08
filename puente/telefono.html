@@ -21,6 +21,8 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 #estado{color:var(--suave);font-size:14px;margin-top:12px;min-height:20px;text-align:center}
 #visor{position:fixed;inset:0;background:#000;display:none;touch-action:none;z-index:1}
 #visor canvas{width:100%;height:100%;display:block}
+/* el cuarto 3D (modo VR): su propio lienzo encima del de la lente; si no carga, queda la lente de antes */
+#cuarto{position:absolute;inset:0;display:none!important}#visor.con-cuarto #cuarto{display:block!important}#visor.con-cuarto #lienzo{visibility:hidden}
 /* modo PANTALLA (8 dic, Carlos: «que no requiera girar el teléfono»): el video tal cual, con su tamaño de verdad,
    derecho o acostado; el lienzo de dos lentes sólo existe en modo «Visor VR» con el teléfono acostado */
 #visor.pantalla{background:transparent}#visor.pantalla canvas{display:none}
@@ -63,6 +65,8 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 #equipo .grid button.peligro{background:linear-gradient(#8a2f22,#5e1d14);box-shadow:0 5px 0 #34100b}#equipo .grid button.seguro{background:linear-gradient(#d24a2e,#a5301a)}
 #equipo .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 #15100c}
 #equipo small{color:var(--suave);text-align:center}
+#equipo .vol input[type=time]{flex:1;max-width:130px;font:600 17px system-ui;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:6px 8px;min-height:44px}
+#equipo .vol button.chico{all:unset;box-sizing:border-box;padding:0 14px;min-height:44px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#ea7a33,#c8550f);cursor:pointer;margin-left:auto}
 #botones .vacio{grid-column:1/-1;color:var(--suave);text-align:center;padding:24px 8px}
 /* Matzi desde el teléfono */
 #matzi{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;display:none;flex-direction:column;gap:10px;padding:14px;border-radius:20px;
@@ -101,20 +105,23 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
  <div class="fila"><span>Mirar con el giroscopio</span><input type="checkbox" id="cabeza"></div>
  <div class="fila"><span>Lente</span><input type="checkbox" id="lente"></div>
  <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
+ <div class="fila"><span>VR para VRChat (sin cuarto 3D)</span><input type="checkbox" id="vrchat"></div>
  <div class="fila"><span>Invertir arriba/abajo</span><input type="checkbox" id="inv"></div>
  <button id="entrar">Entrar</button>
  <div id="estado"></div>
 </section>
-<section id="visor"><canvas id="lienzo"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div>
+<section id="visor"><canvas id="lienzo"></canvas><canvas id="cuarto"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div>
  <div id="dedo"></div>
  <div id="deck"><div id="widgets"><b id="wHora">--:--</b><span id="wCpu"></span><span id="wRam"></span><span id="wBat"></span><span id="wObs"></span><span id="wSuena"></span></div>
   <div class="pestanas" id="pestanas"></div>
   <div id="botones"></div>
   <div id="equipo">
    <label class="vol"><span>Volumen</span><input type="range" id="eVol" min="0" max="100" step="2"><b id="eVolN">--</b></label>
+   <div class="grid"><button data-e="dormir">Dormir</button><button data-e="prender">Prender</button></div>
+   <label class="vol"><span>Despertar a las</span><input type="time" id="eHora" value="07:00"><button class="chico" data-e="despertar">Suspender</button></label>
    <div class="grid"><button data-e="limpiar">Limpiar RAM</button><button data-e="bloquear">Bloquear</button><button data-e="suspender">Suspender</button>
     <button data-e="reiniciar" class="peligro">Reiniciar</button><button data-e="apagar" class="peligro">Apagar</button><button data-e="cancelar">Cancelar apagado</button></div>
-   <small id="eNota">Apagar y Reiniciar piden un segundo toque y esperan 5 segundos.</small>
+   <small id="eNota">«Dormir» apaga la pantalla y la deja conectada: «Prender» la regresa desde donde estés. «Despertar a las» la suspende y Windows la prende sola a esa hora. Apagar y Reiniciar piden un segundo toque.</small>
   </div></div>
  <div id="matzi" role="dialog" aria-label="Matzi"><div class="cab"><span id="mOndas"><i></i><i></i><i></i><i></i><i></i></span><div><b id="mEstado">Matzi</b><small id="mSub">Toca el micrófono y háblale</small></div></div>
   <div class="resp" id="mResp"></div>
@@ -132,15 +139,24 @@ import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
-  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false) };
+  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false) };
 $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
-$('#cabeza').checked = A.cabeza;
+$('#cabeza').checked = A.cabeza; $('#vrchat').checked = A.vrchat;
 /* el modo lo eliges TÚ en la barra de arriba (Carlos, 8 dic: «que yo pueda seleccionar si en VR o normal»);
    todo lo que no es VR se ve como pantalla, derecho o acostado */
 const enPantalla = () => A.modo !== 'vr';
+/* el cuarto 3D: «VR» lo usa salvo que se pida el VR de antes para VRChat (la cabeza mueve VRChat) */
+const enCuarto = () => A.modo === 'vr' && !A.vrchat;
+let cuarto = null, cargandoCuarto = null, manosVivas = false;
+function prepararCuarto(){
+  if(cuarto || cargandoCuarto) return cargandoCuarto;
+  cargandoCuarto = import('./cuarto.js').then(({ crearCuarto }) => crearCuarto($('#cuarto'), vid, { alRaton: (m) => mandar(m) }))
+    .then((c) => { cuarto = c; window.__puente.cuarto = c; }).catch((e) => { console.warn('cuarto', e); avisar('No pude armar el cuarto 3D; va la vista de lentes.', 3000); });
+  return cargandoCuarto;
+}
 $('#cod').value = leer('codigo', '');
 for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#zoom', 'zoom', Number]]) $(id).oninput = (e) => { A[k] = f(e.target.value); guardar(k, A[k]); };
-for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#cabeza', 'cabeza']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
+for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#cabeza', 'cabeza'], ['#vrchat', 'vrchat']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
 /* la razón de verdad también va al letrero del visor (antes se escribía en la pantalla de inicio, que se esconde al
    entrar, y Carlos sólo veía «Esperando a la PC», 7 dic) */
 let razon = '';
@@ -150,7 +166,27 @@ let rel = null, pc = null, canal = null, lente = null, abierto = false, audio = 
 const vid = $('#vid');
 window.__puente = { A, get pc(){ return pc; }, get canal(){ return canal; }, get lente(){ return lente; }, enviados: [], mandar: (m) => mandar(m) };
 const mandar = (m) => { window.__puente.enviados.push(m); if(window.__puente.enviados.length > 300) window.__puente.enviados.shift();
-  if(canal && canal.readyState === 'open') canal.send(JSON.stringify(m)); };
+  const c = ruta(); if(c) try{ c.send(JSON.stringify(m)); }catch{} };
+/* ── EL RESPALDO POR LA SALA (gratis): si no se logra conectar directo, la PC manda cuadros por el relevo y las órdenes van
+   por el mismo camino. Los cuadros se pintan en un lienzo cuyo video alimenta el MISMO <video>: Tocar, el cuarto 3D y las
+   lentes no se enteran del cambio. ── */
+let porSala = false, lienzoSala = null, ctxSala = null;
+const canalSala = { get readyState(){ return porSala && rel?.abierto ? 'open' : 'closed'; }, send: (s) => rel.mandar({ t: 'ctl', m: JSON.parse(s) }) };
+const ruta = () => canal && canal.readyState === 'open' ? canal : porSala ? canalSala : null;
+const juntarSala = juntador();
+function activarSala(){
+  if(porSala || !rel) return; porSala = true;
+  lienzoSala = document.createElement('canvas'); lienzoSala.width = 960; lienzoSala.height = 540; ctxSala = lienzoSala.getContext('2d');
+  vid.srcObject = lienzoSala.captureStream(15); vid.play().catch(() => {});
+  rel.mandar({ t: 'porSala' }); window.__puente.porSala = true;
+  avisar('Conectado por La Sala: la imagen va más ligera, pero funciona desde cualquier red.', 5000);
+}
+async function cuadroSala(blob){
+  if(!porSala || !ctxSala) return;
+  try{ const bm = await createImageBitmap(blob);
+    if(lienzoSala.width !== bm.width || lienzoSala.height !== bm.height){ lienzoSala.width = bm.width; lienzoSala.height = bm.height; }
+    ctxSala.drawImage(bm, 0, 0); bm.close?.(); }catch{}
+}
 
 let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
 const pintarPareja = () => { $('#miPC').hidden = !pareja; $('#oCodigo').hidden = !pareja; };
@@ -168,7 +204,7 @@ async function entrar(codigo){
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); }catch{}
   try{ await navigator.wakeLock?.request('screen'); }catch{}
   abrirVisor();
-  if(A.manos) iniciarManos().catch((e) => { $('#manos').textContent = 'Manos: ' + (e.message || e); });
+  if(A.manos && !manosVivas){ manosVivas = true; iniciarManos().catch((e) => { manosVivas = false; $('#manos').textContent = 'Manos: ' + (e.message || e); }); }
   iceActual = await servidoresIce();
   conectar(codigo);
 }
@@ -183,11 +219,14 @@ setInterval(() => { if(rel && !conectado() && performance.now() - ultimaOferta >
 function conectar(codigo){
   codigoActual = codigo;
   rel?.cerrar();
+  porSala = false;
   rel = relevo(codigo, 'operador', {
+    alBinario: cuadroSala,
     alEstado: (e) => { if(e === 'listo'){ estado('Buscando la PC…'); rel.mandar({ t: 'hola' }); } if(e === 'caido') estado('Se fue el internet del teléfono; reconectando…'); },
     alMensaje: async (m) => {
       /* si la PC aparece DESPUÉS (o se reconectó sola), se le vuelve a saludar: antes se quedaban esperándose los dos */
       if(m.tipo === 'gente'){ if(!m.visores) estado(codigoActual === pareja ? 'Tu PC está apagada o el Puente no está abierto en ella.' : `La PC no está abierta con el código ${codigoActual}. Revisa que sea el mismo número.`); else if(!conectado()){ estado('La PC está abierta; pidiendo la imagen…'); rel.mandar({ t: 'hola' }); } return; }
+      if(m.t === 'ctl' && m.m){ const x = juntarSala(m.m); if(x) deCanal(x); return; }
       if(m.t === 'espera'){ estado('La PC está abierta, pero falta darle «Compartir pantalla».'); return; }
       if(m.t === 'listo'){ rel.mandar({ t: 'hola' }); return; }
       if(m.t === 'sdp' && m.sdp?.type === 'offer'){
@@ -241,6 +280,8 @@ function diagnostico(){
   if(!hay){
     const s = pc?.connectionState, ice = pc?.iceConnectionState;
     if(!pc) t = razon || 'Esperando a la PC…';
+    else if(!porSala && (s === 'failed' || ice === 'failed' || (s !== 'connected' && performance.now() - desdeConexion > (globalThis.PUENTE_ESPERA_SALA || 12000)))){ activarSala(); t = 'Conectando por La Sala…'; }
+    else if(porSala) t = 'Conectando por La Sala…';
     else if(s === 'failed' || ice === 'failed' || (s !== 'connected' && performance.now() - desdeConexion > 12000))
       t = hayTurn() ? 'No se pudo conectar con la PC. Revisa el internet de los dos y vuelve a entrar.'
         : 'No se pudo conectar directo con la PC. En la misma casa: el mismo Wi-Fi. Desde fuera hace falta el servidor de paso (TURN) en La Sala. En Brave: Configuración → Privacidad → «Política de manejo de IP de WebRTC» → Predeterminada.';
@@ -257,6 +298,12 @@ function ponerModo(m){
   for(const b of document.querySelectorAll('#modos [data-m]')) b.classList.toggle('si', b.dataset.m === m);
   const v = $('#visor'); for(const k of ['normal', 'vr', 'tocar', 'deck']) v.classList.toggle('modo-' + k, k === m);
   mostrarBarra(); avisar('');
+  if(m === 'vr' && !A.vrchat){
+    prepararCuarto();
+    try{ DeviceOrientationEvent?.requestPermission?.().catch(() => {}); }catch{}
+    if(!manosVivas){ manosVivas = true; iniciarManos().catch((e) => { manosVivas = false; $('#manos').textContent = 'Manos: ' + (e.message || e); }); }
+    avisar('Índice = puntero · pellizca = clic · mantén el dedo = caminar · dos dedos = recentrar', 4500);
+  }
   if(m === 'tocar' && !permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».');
   else if(m === 'tocar' && !permiso.pantalla) avisar('Para tocar, en la PC comparte la PANTALLA COMPLETA (no una ventana).');
   else if(m === 'deck' && !permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC» para usar los botones.');
@@ -282,7 +329,8 @@ for(const b of document.querySelectorAll('#equipo [data-e]')) b.onclick = () => 
     setTimeout(() => { if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = t; } }, 3000); return;
   }
   if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = a === 'apagar' ? 'Apagar' : 'Reiniciar'; }
-  mandar({ t: 'energia', a }); avisar(({ bloquear: 'Bloqueada', suspender: 'Suspendiendo…', reiniciar: 'Reinicia en 5 s (Cancelar apagado lo detiene)', apagar: 'Se apaga en 5 s (Cancelar apagado lo detiene)', cancelar: 'Cancelado' })[a], 3500);
+  if(a === 'despertar'){ mandar({ t: 'energia', a, hora: $('#eHora').value }); avisar(`Se suspende y despierta a las ${$('#eHora').value}`, 3500); return; }
+  mandar({ t: 'energia', a }); avisar(({ dormir: 'Pantalla apagada; sigue conectada', prender: 'Prendiendo la pantalla…', bloquear: 'Bloqueada', suspender: 'Suspendiendo…', reiniciar: 'Reinicia en 5 s (Cancelar apagado lo detiene)', apagar: 'Se apaga en 5 s (Cancelar apagado lo detiene)', cancelar: 'Cancelado' })[a], 3500);
 };
 
 /* ── el teclado: el del teléfono (botón de teclado de la barra) o uno conectado por Bluetooth ── */
@@ -349,9 +397,9 @@ function wav16k(partes, tasa){
 }
 function b64(u8){ let s = ''; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
 function preguntar(q){
-  if(!canal || canal.readyState !== 'open'){ estadoM('Matzi', 'Primero conéctate a la PC'); return; }
+  if(!ruta()){ estadoM('Matzi', 'Primero conéctate a la PC'); return; }
   matziOcupada = true; estadoM('Pensando…', q.audio ? 'La PC te está oyendo y viendo su pantalla' : 'Viendo la pantalla de la PC');
-  mandarGrande(canal, { t: 'matzi', ...q });
+  mandarGrande(ruta(), { t: 'matzi', ...q });
   clearTimeout(preguntar.r); preguntar.r = setTimeout(() => { if(matziOcupada){ matziOcupada = false; estadoM('Matzi', 'No contestó; inténtalo otra vez'); } }, 70000);
 }
 async function deMatzi(m){
@@ -409,6 +457,7 @@ function deCanal(m){
     if(pareja){ avisar('Listo: ya no necesitas código. Abre Puente y toca «Mi PC».', 5000); setTimeout(() => conectar(pareja), 900); }
   }
   if(m.t === 'matzi') deMatzi(m);
+  if(m.t === 'energia' && m.a === 'despertar') avisar(m.bien ? 'Listo: despierta a esa hora.' : 'No se pudo programar: ' + (m.error || ''), 4000);
   if(m.t === 'limpieza'){ const r = m.r || {}; avisar(`RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%${r.cerrados?.length ? ' · cerré ' + r.cerrados.join(', ') : ''}`, 4000); }
   if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
   if(m.t === 'estado'){
@@ -427,7 +476,14 @@ function cuadro(){
   if(!abierto) return;
   const pa = enPantalla();
   if(pa !== enPantallaAntes){ enPantallaAntes = pa; $('#visor').classList.toggle('pantalla', pa); }
-  if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente });
+  const c3 = enCuarto() && !!cuarto;
+  $('#visor').classList.toggle('con-cuarto', c3);
+  if(c3){
+    const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 2), dz = (x) => Math.abs(x || 0) < .15 ? 0 : x;
+    cuarto.palanca(dz(p?.axes[0]), dz(p?.axes[1]));
+    cuarto.pintar({ sep: A.sep, zoom: A.zoom, conLente: A.lente });
+  }
+  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente });
   mando();
   requestAnimationFrame(cuadro);
 }
@@ -449,6 +505,7 @@ let ultimoEje = 0, enviadoCero = true;
 setInterval(() => {
   if(!abierto) return;
   /* en modo pantalla la cabeza sólo cuenta si se prendió «Mirar con el giroscopio»; el dedo siempre */
+  if(enCuarto()) return;   /* en el cuarto la cabeza mira el cuarto, no VRChat */
   const g = !enPantalla() || A.cabeza, gh = g ? giro.h : 0, gv = g ? giro.v : 0;
   const h = Math.max(-1, Math.min(1, -eje(gh) + padMira.h + dedo.h)), v = Math.max(-1, Math.min(1, (eje(gv) + padMira.v + dedo.v) * (A.inv ? -1 : 1)));
   if(h === 0 && v === 0){ if(enviadoCero) return; enviadoCero = true; } else enviadoCero = false;
@@ -502,6 +559,13 @@ visor.addEventListener('touchstart', (e) => {
   e.preventDefault();
   if(A.modo === 'tocar'){ tocarInicio(e); return; }
   if(A.modo === 'deck') return;
+  if(enCuarto() && cuarto){
+    /* en el cuarto: tocar = clic donde apuntas · mantener = caminar · dos dedos = recentrar y la barra */
+    if(e.touches.length >= 2){ cuarto.caminar(false); cuarto.recentrar(); mostrarBarra(); toqueC = null; return; }
+    const t0 = performance.now(); toqueC = { t0, camina: false };
+    setTimeout(() => { if(toqueC && toqueC.t0 === t0){ toqueC.camina = true; cuarto.caminar(true); } }, 300);
+    return;
+  }
   if(e.touches.length >= 2){ caminar(false); mostrarBarra(); return; }
   const t = performance.now(), x = e.touches[0].clientX, y = e.touches[0].clientY;
   if(t - ultimoToque < 300){ mandar({ t: 'boton', n: 'Jump', v: 1 }); setTimeout(() => mandar({ t: 'boton', n: 'Jump', v: 0 }), 120); }
@@ -522,7 +586,10 @@ visor.addEventListener('touchmove', (e) => {
   clearTimeout(toque.suelta); toque.suelta = setTimeout(() => { dedo.h = dedo.v = 0; }, 60);
 }, { passive: false });
 const soltar = () => { toque = null; dedo.h = dedo.v = 0; caminar(false); };
-visor.addEventListener('touchend', (e) => { if(A.modo === 'tocar'){ if(!e.touches.length) tocarFin(); return; } if(!e.touches.length) soltar(); });
+visor.addEventListener('touchend', (e) => { if(A.modo === 'tocar'){ if(!e.touches.length) tocarFin(); return; }
+  if(enCuarto() && cuarto){ if(!e.touches.length && toqueC){ if(toqueC.camina) cuarto.caminar(false); else cuarto.clic(); toqueC = null; } return; }
+  if(!e.touches.length) soltar(); });
+let toqueC = null;
 visor.addEventListener('touchcancel', () => { if(A.modo === 'tocar'){ tocarFin(); return; } soltar(); });
 
 /* ── un control Bluetooth conectado al iPhone (Xbox, PlayStation…): ──
@@ -566,6 +633,7 @@ async function iniciarManos(){
     if(t - ult >= 66 && cam.readyState >= 2){
       ult = t;
       const r = lm.detectForVideo(cam, t);
+      if(enCuarto() && cuarto){ cuarto.conManos(r, t); $('#manos').textContent = ''; requestAnimationFrame(paso); return; }
       const lados = r.handedness || r.handednesses || [];
       (r.landmarks || []).forEach((l, k) => {
         const m = lado(lados[k]?.[0]?.categoryName, true);

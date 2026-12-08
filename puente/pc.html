@@ -88,11 +88,16 @@ const hub = ayudante({
     if(m.t === 'lista'){ LISTA = { macros: m.macros || [], apps: m.apps || [] }; pintarDeck(); }
     if(m.t === 'estado') aTel({ ...m, obs: obs.listo ? { stream: obs.estado.stream, rec: obs.estado.rec } : null });
     /* Matzi le contesta al teléfono (texto + la voz de Jorge en MP3: va en trozos) */
-    if(m.t === 'matzi') mandarGrande(canal, m);
-    if(m.t === 'limpieza') aTel(m);
+    if(m.t === 'matzi') aTelGrande(m);
+    if(m.t === 'limpieza' || m.t === 'energia') aTel(m);
   },
 });
-const aTel = (m) => { if(canal && canal.readyState === 'open') try{ canal.send(JSON.stringify(m)); }catch{} };
+/* al teléfono: por el canal directo; si no se pudo conectar directo, por La Sala (el respaldo, gratis) */
+let porSala = false, bomba = 0;
+const canalSala = { get readyState(){ return porSala && rel?.abierto ? 'open' : 'closed'; }, send: (s) => rel.mandar({ t: 'ctl', m: JSON.parse(s) }) };
+const ruta = () => canal && canal.readyState === 'open' ? canal : porSala ? canalSala : null;
+const aTel = (m) => { const c = ruta(); if(c) try{ c.send(JSON.stringify(m)); }catch{} };
+const aTelGrande = (m) => mandarGrande(ruta(), m);
 
 /* ── el deck: lo arma Carlos AQUÍ (el teléfono sólo puede tocar los botones que existen) ── */
 const DECK_FABRICA = [
@@ -176,7 +181,21 @@ function deckToque(p, i){
   else if(d.tipo === 'texto') hub.mandar({ t: 'texto', texto: d.v });
 }
 /* los widgets del teléfono (CPU, RAM, batería, lo que suena) cada 2 s mientras haya teléfono */
-setInterval(() => { if(canal && canal.readyState === 'open' && hub.listo) hub.mandar({ t: 'estado' }); }, 2000);
+setInterval(() => { if(ruta() && hub.listo) hub.mandar({ t: 'estado' }); }, 2000);
+/* ── EL RESPALDO POR LA SALA (8 dic: Carlos no quiere pagar el servidor de paso): si el teléfono no logra conectar directo
+   (otra red, datos del celular), la imagen va como cuadros JPEG por el relevo de La Sala, y las órdenes por el mismo camino.
+   Más ligera (8 cuadros por segundo, 960 px) pero jala en cualquier red y no cuesta. ── */
+const marco = document.createElement('canvas'), juntarSala = juntador();
+function arrancarBomba(){
+  clearInterval(bomba); let enviando = false;
+  bomba = setInterval(() => {
+    const v = $('#vista'); if(!porSala || !flujo || enviando || !v.videoWidth) return;
+    const w = Math.min(960, v.videoWidth), h = Math.round(w * v.videoHeight / v.videoWidth);
+    if(marco.width !== w || marco.height !== h){ marco.width = w; marco.height = h; }
+    marco.getContext('2d').drawImage(v, 0, 0, w, h); enviando = true;
+    marco.toBlob((b) => { enviando = false; if(b) rel.binario(b); }, 'image/jpeg', .55);
+  }, 125);
+}
 /* con la pareja no hace falta la casilla: sólo TU teléfono conoce esa sala */
 const permitido = () => (!!pareja && salaAbierta === pareja) || $('#permiso').checked;
 let superficie = '';
@@ -252,6 +271,9 @@ const enCamino = () => !!pc && (pc.connectionState === 'connected' || (!['failed
 function reenviar(){ if(pc?.localDescription && pc.connectionState !== 'connected'){ rel.mandar({ t: 'sdp', s: sesion, sdp: pc.localDescription }); for(const c of misIce) rel.mandar({ t: 'ice', s: sesion, c }); } }
 
 async function alMensaje(m){
+  if(m.t === 'porSala'){ porSala = !m.no; if(porSala){ arrancarBomba(); chip('#cTel', true, 'Viendo (por La Sala)'); guardarDeck(); avisarTel(); } else clearInterval(bomba); return; }
+  if(m.t === 'ctl' && m.m){ const x = juntarSala(m.m); if(x){ ultimoTel = performance.now(); recibir(x); } return; }
+  if(m.tipo === 'gente' && !m.operadores){ porSala = false; clearInterval(bomba); }
   if(m.tipo === 'gente'){ if(!m.operadores){ chip('#cTel', false, 'Esperando'); $('#confiar').disabled = true; } else if(flujo && !enCamino()) await conectar(); return; }
   /* 7 dic: el teléfono vuelve a saludar mientras espera. Antes cada saludo TIRABA la conexión que iba a medias y
      empezaba otra; en el wifi de verdad (ICE tarda segundos) nunca terminaba. Ahora, si hay una en camino, sólo se le
@@ -307,7 +329,8 @@ function recibir(m){
     if(m.t === 'deck'){ deckToque(m.p | 0, m.i | 0); $('#ultimo').textContent = 'Deck: ' + (deckTel[m.p | 0]?.l[m.i | 0]?.n || ''); return; }
     if(m.t === 'tecla'){ if(typeof m.combo === 'string' && m.combo.length < 40) hub.mandar({ t: 'tecla', combo: m.combo }); return; }
     if(m.t === 'texto'){ if(typeof m.texto === 'string') hub.mandar({ t: 'texto', texto: m.texto.slice(0, 500) }); return; }
-    if(m.t === 'energia'){ if(/^(bloquear|suspender|reiniciar|apagar|cancelar)$/.test(m.a)) hub.mandar({ t: 'energia', a: m.a }); $('#ultimo').textContent = 'Equipo: ' + m.a; return; }
+    if(m.t === 'energia'){ if(/^(bloquear|suspender|reiniciar|apagar|cancelar|dormir|prender|despertar)$/.test(m.a))
+      hub.mandar({ t: 'energia', a: m.a, hora: typeof m.hora === 'string' ? m.hora.slice(0, 5) : undefined }); $('#ultimo').textContent = 'Equipo: ' + m.a; return; }
     if(m.t === 'limpiar'){ hub.mandar({ t: 'limpiar' }); return; }
     if(m.t === 'volumen'){ hub.mandar({ t: 'volumen', n: Math.max(0, Math.min(100, m.n | 0)) }); return; }
     if(m.t === 'macro'){ if(typeof m.id === 'string') hub.mandar({ t: 'macro', id: m.id }); return; }
