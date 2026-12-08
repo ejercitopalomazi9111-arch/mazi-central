@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    sin tinte: la esquina clara. Ahora el tinte llena todo el rectángulo y la forma la da sólo Windows. */
 #pildora{position:absolute;left:0;top:0;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:0;background:var(--fondoP);white-space:nowrap;transition:opacity .15s}
 #pildora:hover{background:linear-gradient(180deg,rgba(48,37,29,.6),rgba(26,20,16,.68))}
-body.solido #pildora{border-radius:18px}
+/* la píldora es rectangular siempre (también sin vidrio): la forma la da la ventana */
 /* el aviso del limpiador ocupa la píldora un momento, como el volumen */
 #pildora .nota{display:none;align-items:center;gap:7px;font-weight:600;font-size:12.5px}
 body.nota #pildora .nota{display:flex}body.nota #pildora .normal,body.nota #pildora .vol{display:none}
