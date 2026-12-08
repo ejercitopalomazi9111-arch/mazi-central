@@ -31,24 +31,34 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 .bt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 44px;gap:8px;margin-bottom:8px}
 .bt input,.bt select{font:inherit;font-size:14px;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;min-height:40px;min-width:0}
 .bt button,.deck .mas{min-height:40px;padding:0;box-shadow:none;border-radius:10px}.deck .mas{padding:0 16px;margin-top:6px}
+[hidden]{display:none!important}
+.codigo .chico{font-size:17px;letter-spacing:0;color:var(--tinta)}.codigo button{margin-left:auto}.codigo #nuevo{margin-left:auto}.codigo #confiar{margin-left:0}
+.perfiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.perfiles button{min-height:40px;padding:0 14px;box-shadow:none}.perfiles button:not(.si){background:linear-gradient(#3c3028,#2b221b)}
+.bt.obs{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.bt.obs button{padding:0 16px}.chipobs{color:var(--suave);font-size:14px}.chipobs.si{color:var(--verde)}
 @media (max-width:520px){.chips{grid-template-columns:1fr}.codigo b{font-size:42px}.bt{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
 <h1>Puente</h1><p class="sub">Tu pantalla en el teléfono: VRChat, un juego, una ventana o todo el escritorio.</p>
-<div class="codigo"><div><small>Código</small><b id="codigo">----</b></div><button class="gris" id="nuevo">Otro</button></div>
+<div class="codigo" id="cajaCodigo"><div><small>Código</small><b id="codigo">----</b></div><button class="gris" id="nuevo">Otro</button>
+ <button id="confiar" disabled title="Tu teléfono se conecta solo a esta PC desde cualquier lado, sin código">Emparejar este teléfono</button></div>
+<div class="codigo pareja" id="cajaPareja" hidden><div><small>Emparejada</small><b class="chico">Tu teléfono entra solo, desde donde estés</b></div><button class="gris" id="olvidar">Olvidar</button></div>
 <div class="chips">
  <div class="chip no" id="cTel"><span>Teléfono</span><b>Esperando</b></div>
  <div class="chip no" id="cImg"><span>Imagen</span><b>Sin compartir</b></div>
  <div class="chip no" id="cHub"><span>MAZI HUB</span><b>Apagado</b></div>
 </div>
-<label class="permiso"><input type="checkbox" id="permiso"><span><b>Dejar que el teléfono maneje la PC</b><small>El modo Tocar (mouse) y los botones del Deck. Se apaga cada vez que abres esta página.</small></span></label>
+<label class="permiso" id="cajaPermiso"><input type="checkbox" id="permiso"><span><b>Dejar que el teléfono maneje la PC</b><small>Mouse, teclado, Deck y Matzi. Se apaga cada vez que abres esta página. Tu teléfono emparejado no lo necesita.</small></span></label>
 <div class="botones">
  <button id="compartir">Compartir pantalla</button>
  <button class="gris" id="abrir">Abrir VRChat</button>
 </div>
 <video id="vista" muted playsinline autoplay></video>
 <div class="ultimo" id="ultimo"></div>
-<section class="deck"><h2>Deck del teléfono</h2><p>Botones que salen en el teléfono (modo Deck). Cada uno hace una cosa en esta PC.</p>
+<section class="deck"><h2>Deck del teléfono</h2><p>Botones que salen en el teléfono (modo Deck), por tablero. Cada uno hace una cosa en esta PC.</p>
+ <div class="perfiles" id="perfiles"></div>
  <div id="filas"></div><button class="gris mas" id="agregar">Agregar botón</button></section>
+<section class="deck"><h2>OBS</h2><p>Para el tablero de Streaming: en OBS, Herramientas › Ajustes del servidor WebSocket › Activar. Pega aquí su contraseña.</p>
+ <div class="bt obs"><input id="obsClave" type="password" placeholder="Contraseña de OBS" autocomplete="off"><button class="gris" id="obsOk">Conectar</button><span class="chipobs" id="obsChip">Sin OBS</span></div></section>
+<section class="deck"><h2>Que arranque sola</h2><p>Para usar la PC desde el bolsillo: corre <b>«Puente al encender.bat»</b> del Kit una vez. Desde ahí, al prender la PC y poner tu contraseña, esta página abre sola, comparte la pantalla y tu teléfono emparejado entra solo.</p></section>
 <div class="pasos"><b>Así se usa</b><ol>
  <li>Abre <b>MAZI HUB</b> (si no, el teléfono ve la imagen pero no manda cabeza ni manos).</li>
  <li>Si es VRChat: <b>Abrir VRChat</b> y entra en modo escritorio.</li>
@@ -58,19 +68,28 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 </ol></div>
 </main>
 <script type="module">
-import { relevo, ayudante, preferirH264, ICE, guardar, leer } from './comun.js';
+import { relevo, ayudante, preferirH264, guardar, leer, servidoresIce, mandarGrande, juntador, nuevaPareja, parejaBuena } from './comun.js';
+const AUTO = new URLSearchParams(location.search).has('auto');
 const $ = (s) => document.querySelector(s);
 const chip = (id, si, txt) => { const c = $(id); c.className = 'chip ' + (si ? 'si' : 'no'); c.querySelector('b').textContent = txt; };
 let codigo = leer('codigo', '') ; if(!/^\d{4}$/.test(codigo)){ codigo = String(1000 + Math.floor(Math.random() * 9000)); guardar('codigo', codigo); }
 $('#codigo').textContent = codigo;
 
 let flujo = null, pc = null, canal = null, ultimoTel = 0;
+/* la pareja (8 dic, «la PC en el bolsillo»): con ella, el teléfono entra por una sala que sólo saben los dos */
+let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
+const sala = () => pareja || codigo;
+function pintarPareja(){ $('#cajaCodigo').hidden = !!pareja; $('#cajaPareja').hidden = !pareja; $('#cajaPermiso').hidden = !!pareja; }
+pintarPareja();
 let LISTA = { macros: [], apps: [] };
 const hub = ayudante({
   alEstado: (e, v) => { chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado'); if(e === 'listo') hub.mandar({ t: 'lista' }); },
   alMensaje: (m) => {
     if(m.t === 'lista'){ LISTA = { macros: m.macros || [], apps: m.apps || [] }; pintarDeck(); }
-    if(m.t === 'estado') aTel({ ...m });
+    if(m.t === 'estado') aTel({ ...m, obs: obs.listo ? { stream: obs.estado.stream, rec: obs.estado.rec } : null });
+    /* Matzi le contesta al teléfono (texto + la voz de Jorge en MP3: va en trozos) */
+    if(m.t === 'matzi') mandarGrande(canal, m);
+    if(m.t === 'limpieza') aTel(m);
   },
 });
 const aTel = (m) => { if(canal && canal.readyState === 'open') try{ canal.send(JSON.stringify(m)); }catch{} };
@@ -82,8 +101,33 @@ const DECK_FABRICA = [
   { n: 'Copiar', tipo: 'tecla', v: 'Ctrl+C' }, { n: 'Pegar', tipo: 'tecla', v: 'Ctrl+V' }, { n: 'Deshacer', tipo: 'tecla', v: 'Ctrl+Z' },
   { n: 'Escritorio', tipo: 'tecla', v: 'Win+D' }, { n: 'Recorte', tipo: 'tecla', v: 'Win+Shift+S' }, { n: 'Cambiar ventana', tipo: 'tecla', v: 'Alt+Tab' },
 ];
-let deck = leer('deck', null) || DECK_FABRICA;
-const TIPOS = { tecla: 'Teclas', multimedia: 'Música', app: 'Abrir app', macro: 'Macro', texto: 'Escribir', enlace: 'Página web' };
+/* los tableros (Carlos, 8 dic: «un stream deck para streaming, otro para gaming y uno para editar videos») */
+const FABRICA = {
+  General: DECK_FABRICA,
+  Streaming: [{ n: 'Transmitir', tipo: 'obs', v: 'stream' }, { n: 'Grabar', tipo: 'obs', v: 'grabar' }, { n: 'Pausar grabación', tipo: 'obs', v: 'pausa' },
+    { n: 'Silenciar mic', tipo: 'obs', v: 'mic' }, { n: 'Guardar repetición', tipo: 'obs', v: 'clip' }, { n: 'Mute Discord', tipo: 'tecla', v: 'Ctrl+Shift+M' }],
+  Gaming: [{ n: 'Grabar (Game Bar)', tipo: 'tecla', v: 'Win+Alt+R' }, { n: 'Captura', tipo: 'tecla', v: 'Win+Alt+ImprPant' }, { n: 'Game Bar', tipo: 'tecla', v: 'Win+G' },
+    { n: 'Mute Discord', tipo: 'tecla', v: 'Ctrl+Shift+M' }, { n: 'Ensordecer Discord', tipo: 'tecla', v: 'Ctrl+Shift+D' }, { n: 'Steam', tipo: 'app', v: 'steam://open/main' },
+    { n: 'Cambiar ventana', tipo: 'tecla', v: 'Alt+Tab' }, { n: 'Limpiar RAM', tipo: 'limpiar', v: 'si' }],
+  Edición: [{ n: 'Play / Pausa', tipo: 'tecla', v: 'Espacio' }, { n: 'Cortar (CapCut)', tipo: 'tecla', v: 'Ctrl+B' }, { n: 'Cortar (Premiere)', tipo: 'tecla', v: 'Ctrl+K' },
+    { n: 'Deshacer', tipo: 'tecla', v: 'Ctrl+Z' }, { n: 'Rehacer', tipo: 'tecla', v: 'Ctrl+Shift+Z' }, { n: 'Guardar', tipo: 'tecla', v: 'Ctrl+S' },
+    { n: 'Cuadro atrás', tipo: 'tecla', v: 'Izquierda' }, { n: 'Cuadro adelante', tipo: 'tecla', v: 'Derecha' }, { n: 'Marcador', tipo: 'tecla', v: 'M' },
+    { n: 'Exportar (CapCut)', tipo: 'tecla', v: 'Ctrl+E' }, { n: 'Exportar (Premiere)', tipo: 'tecla', v: 'Ctrl+M' }, { n: 'Al inicio', tipo: 'tecla', v: 'Inicio' }],
+};
+const viejo = leer('deck', null);
+let perfiles = leer('perfiles', null) || { ...FABRICA, ...(Array.isArray(viejo) ? { General: viejo } : {}) };
+let perfil = Object.keys(perfiles)[0], deck = perfiles[perfil];
+const TIPOS = { tecla: 'Teclas', multimedia: 'Música', app: 'Abrir app', macro: 'Macro', texto: 'Escribir', enlace: 'Página web', obs: 'OBS', limpiar: 'Limpiar RAM', energia: 'Equipo' };
+const OPCIONES = {
+  multimedia: [['play', 'Play / Pausa'], ['siguiente', 'Siguiente'], ['anterior', 'Anterior'], ['subir', 'Subir volumen'], ['bajar', 'Bajar volumen'], ['silencio', 'Silencio']],
+  obs: () => [['stream', 'Transmitir / parar'], ['grabar', 'Grabar / parar'], ['pausa', 'Pausar grabación'], ['mic', 'Silenciar mic'], ['clip', 'Guardar repetición'], ...obs.escenas.map((e) => ['escena:' + e, 'Escena: ' + e])],
+  energia: [['bloquear', 'Bloquear'], ['suspender', 'Suspender'], ['reiniciar', 'Reiniciar'], ['apagar', 'Apagar']],
+  limpiar: [['si', 'Limpiar ya']],
+};
+function pintarPerfiles(){
+  $('#perfiles').replaceChildren(...Object.keys(perfiles).map((k) => { const b = document.createElement('button'); b.textContent = k; b.className = k === perfil ? 'si' : '';
+    b.onclick = () => { perfil = k; deck = perfiles[k]; pintarPerfiles(); pintarDeck(); }; return b; }));
+}
 function pintarDeck(){
   const caja = $('#filas'); caja.replaceChildren();
   deck.forEach((d, i) => {
@@ -92,10 +136,10 @@ function pintarDeck(){
     const t = document.createElement('select'); for(const [k, v] of Object.entries(TIPOS)){ const o = new Option(v, k); t.append(o); } t.value = d.tipo;
     t.onchange = () => { d.tipo = t.value; d.v = ''; guardarDeck(); pintarDeck(); };
     let v;
-    if(d.tipo === 'app' || d.tipo === 'macro' || d.tipo === 'multimedia'){
+    if(['app', 'macro', 'multimedia', 'obs', 'energia', 'limpiar'].includes(d.tipo)){
       v = document.createElement('select');
-      const ops = d.tipo === 'app' ? LISTA.apps.map((a) => [a.ruta, a.nombre]) : d.tipo === 'macro' ? LISTA.macros.map((m) => [m.id, m.nombre])
-        : [['play', 'Play / Pausa'], ['siguiente', 'Siguiente'], ['anterior', 'Anterior'], ['subir', 'Subir volumen'], ['bajar', 'Bajar volumen'], ['silencio', 'Silencio']];
+      const o = OPCIONES[d.tipo];
+      const ops = d.tipo === 'app' ? LISTA.apps.map((a) => [a.ruta, a.nombre]) : d.tipo === 'macro' ? LISTA.macros.map((m) => [m.id, m.nombre]) : typeof o === 'function' ? o() : o;
       v.append(new Option(ops.length ? 'Elige…' : (hub.listo ? 'No hay' : 'Abre MAZI HUB'), ''));
       for(const [k, txt] of ops) v.append(new Option(txt, k));
       if(d.v && ![...v.options].some((o) => o.value === d.v)) v.append(new Option(d.v.split(/[\\/]/).pop(), d.v));
@@ -110,11 +154,20 @@ function pintarDeck(){
     f.append(n, t, v, x); caja.append(f);
   });
 }
-function guardarDeck(){ guardar('deck', deck); aTel({ t: 'deck', botones: deck.map((d) => ({ n: d.n || TIPOS[d.tipo] })) }); }
+/* lo que ve el teléfono: cada tablero con sus botones (y las escenas de OBS solas en Streaming) y la lista de macros */
+let deckTel = [];
+function guardarDeck(){
+  guardar('perfiles', perfiles);
+  deckTel = Object.entries(perfiles).map(([n, l]) => ({ n, l: n === 'Streaming' && obs.listo ? [...l, ...obs.escenas.map((e) => ({ n: e, tipo: 'obs', v: 'escena:' + e }))] : l }));
+  aTel({ t: 'deck', perfiles: deckTel.map((p) => ({ n: p.n, botones: p.l.map((d) => ({ n: d.n || TIPOS[d.tipo] })) })), macros: LISTA.macros.map((m) => ({ id: m.id, nombre: m.nombre })) });
+}
 $('#agregar').onclick = () => { deck.push({ n: '', tipo: 'tecla', v: '' }); guardarDeck(); pintarDeck(); };
-pintarDeck();
-function deckToque(i){
-  const d = deck[i]; if(!d || !d.v) return;
+pintarPerfiles(); pintarDeck();
+function deckToque(p, i){
+  const d = deckTel[p]?.l[i] ?? deck[i]; if(!d || !d.v) return;
+  if(d.tipo === 'obs') obs.hacer(d.v);
+  else if(d.tipo === 'limpiar') hub.mandar({ t: 'limpiar' });
+  else if(d.tipo === 'energia') hub.mandar({ t: 'energia', a: d.v });
   if(d.tipo === 'tecla') hub.mandar({ t: 'tecla', combo: d.v });
   else if(d.tipo === 'multimedia') hub.mandar({ t: 'multimedia', que: d.v });
   else if(d.tipo === 'app') hub.mandar({ t: 'app', objetivo: d.v });
@@ -124,24 +177,82 @@ function deckToque(i){
 }
 /* los widgets del teléfono (CPU, RAM, batería, lo que suena) cada 2 s mientras haya teléfono */
 setInterval(() => { if(canal && canal.readyState === 'open' && hub.listo) hub.mandar({ t: 'estado' }); }, 2000);
-const permitido = () => $('#permiso').checked;
+/* con la pareja no hace falta la casilla: sólo TU teléfono conoce esa sala */
+const permitido = () => (!!pareja && salaAbierta === pareja) || $('#permiso').checked;
 let superficie = '';
 function avisarTel(){ aTel({ t: 'permiso', si: permitido(), pantalla: superficie === 'monitor' || superficie === '' }); }
 $('#permiso').onchange = avisarTel;
-window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [] };
+window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [], get pareja(){ return pareja; }, get obs(){ return obs; } };
+
+/* ── OBS por su WebSocket (viene en OBS 28 o más nuevo): transmitir, grabar, escenas y el micrófono ── */
+const obs = (() => {
+  let ws = null, listo = false, n = 0, escenas = [], mic = '', error = '', reloj = 0, pronto = false;
+  const pend = new Map(), estado = { stream: false, rec: false };
+  const sha = async (s) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))));
+  const chipo = () => { const c = $('#obsChip'); c.textContent = listo ? `Conectado · ${escenas.length} escenas` : error || 'Sin OBS'; c.className = 'chipobs' + (listo ? ' si' : ''); };
+  function abrir(){
+    clearTimeout(reloj);
+    try{ ws = new WebSocket(globalThis.PUENTE_OBS || 'ws://127.0.0.1:4455'); }catch{ reloj = setTimeout(abrir, 8000); return; }
+    ws.onmessage = async (e) => {
+      let m; try{ m = JSON.parse(e.data); }catch{ return; }
+      if(m.op === 0){ const d = { op: 1, d: { rpcVersion: 1, eventSubscriptions: 64 } };
+        if(m.d.authentication){ const { challenge, salt } = m.d.authentication; d.d.authentication = await sha(await sha(leer('obsClave', '') + salt) + challenge); }
+        ws.send(JSON.stringify(d)); }
+      else if(m.op === 2){ listo = true; error = ''; await refrescar(); }
+      else if(m.op === 7){ const f = pend.get(m.d.requestId); if(f){ pend.delete(m.d.requestId); f(m.d); } }
+      else if(m.op === 5){ const t = m.d.eventType, x = m.d.eventData || {};
+        if(t === 'StreamStateChanged') estado.stream = !!x.outputActive; if(t === 'RecordStateChanged') estado.rec = !!x.outputActive;
+        if(/^Scene(Created|Removed|NameChanged|ListChanged)/.test(t)) refrescar(); }
+    };
+    ws.onclose = (e) => { const era = listo; listo = false; if(e.code === 4009) error = 'Contraseña de OBS incorrecta'; chipo(); if(era) guardarDeck();
+      clearTimeout(reloj); reloj = setTimeout(abrir, pronto ? 100 : 8000); pronto = false; };
+    ws.onerror = () => {};
+  }
+  const pedir = (requestType, requestData = {}) => new Promise((ok) => {
+    if(!listo) return ok(null); const requestId = 'm' + (++n); pend.set(requestId, ok);
+    ws.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } })); setTimeout(() => { if(pend.delete(requestId)) ok(null); }, 4000); });
+  async function refrescar(){
+    escenas = ((await pedir('GetSceneList'))?.responseData?.scenes || []).map((x) => x.sceneName).reverse();
+    estado.stream = !!(await pedir('GetStreamStatus'))?.responseData?.outputActive;
+    estado.rec = !!(await pedir('GetRecordStatus'))?.responseData?.outputActive;
+    mic = ((await pedir('GetInputList'))?.responseData?.inputs || []).find((x) => /input_capture/.test(x.inputKind))?.inputName || '';
+    chipo(); guardarDeck(); if(['Streaming'].includes(perfil)) pintarDeck();
+  }
+  function hacer(v){
+    if(v === 'stream') return pedir('ToggleStream'); if(v === 'grabar') return pedir('ToggleRecord'); if(v === 'pausa') return pedir('ToggleRecordPause');
+    if(v === 'clip') return pedir('SaveReplayBuffer'); if(v === 'mic' && mic) return pedir('ToggleInputMute', { inputName: mic });
+    if(v.startsWith('escena:')) return pedir('SetCurrentProgramScene', { sceneName: v.slice(7) });
+  }
+  setTimeout(abrir, 300);
+  return { get listo(){ return listo; }, get escenas(){ return escenas; }, estado, hacer, pedir, reabrir(){ error = ''; if(!ws || ws.readyState >= 2){ abrir(); return; } pronto = true; try{ ws.close(); }catch{ abrir(); } } };
+})();
+$('#obsClave').value = leer('obsClave', '');
+$('#obsOk').onclick = () => { guardar('obsClave', $('#obsClave').value); obs.reabrir(); };
 
 /* al (re)conectarse con la imagen lista, se avisa: si el teléfono ya estaba esperando, pide la imagen solo */
-const rel = relevo(codigo, 'visor', { alMensaje, alEstado: (e) => {
-  if(e === 'tomado') chip('#cTel', false, 'Este código se abrió en otra pestaña: usa esa o recarga ésta');
-  if(e === 'listo' && flujo) rel.mandar({ t: 'listo' });
-} });
+let rel = null, salaAbierta = '';
+function abrirSala(){
+  rel?.cerrar(); salaAbierta = sala();
+  rel = relevo(salaAbierta, 'visor', { alMensaje, alEstado: (e) => {
+    if(e === 'tomado') chip('#cTel', false, 'Esta PC se abrió en otra pestaña: usa esa o recarga ésta');
+    if(e === 'listo' && flujo) rel.mandar({ t: 'listo' });
+  } });
+}
+abrirSala();
+/* emparejar: el teléfono que está conectado ahora recibe la sala secreta (por el canal cifrado, nunca por el servidor) */
+$('#confiar').onclick = () => {
+  if(!canal || canal.readyState !== 'open') return;
+  pareja = nuevaPareja(); guardar('pareja', pareja); aTel({ t: 'pareja', sala: pareja });
+  pintarPareja(); setTimeout(() => { try{ pc?.close(); }catch{} pc = null; abrirSala(); }, 700);
+};
+$('#olvidar').onclick = () => { aTel({ t: 'pareja', sala: '' }); pareja = ''; guardar('pareja', ''); pintarPareja(); try{ pc?.close(); }catch{} pc = null; abrirSala(); };
 let iceEnEspera = [], hayRemota = false, sesion = '', armadoEn = 0, misIce = [];
 /* ¿hay una conexión viva o que todavía va en camino? */
 const enCamino = () => !!pc && (pc.connectionState === 'connected' || (!['failed', 'closed', 'disconnected'].includes(pc.connectionState) && performance.now() - armadoEn < 20000));
 function reenviar(){ if(pc?.localDescription && pc.connectionState !== 'connected'){ rel.mandar({ t: 'sdp', s: sesion, sdp: pc.localDescription }); for(const c of misIce) rel.mandar({ t: 'ice', s: sesion, c }); } }
 
 async function alMensaje(m){
-  if(m.tipo === 'gente'){ if(!m.operadores) chip('#cTel', false, 'Esperando'); else if(flujo && !enCamino()) await conectar(); return; }
+  if(m.tipo === 'gente'){ if(!m.operadores){ chip('#cTel', false, 'Esperando'); $('#confiar').disabled = true; } else if(flujo && !enCamino()) await conectar(); return; }
   /* 7 dic: el teléfono vuelve a saludar mientras espera. Antes cada saludo TIRABA la conexión que iba a medias y
      empezaba otra; en el wifi de verdad (ICE tarda segundos) nunca terminaba. Ahora, si hay una en camino, sólo se le
      vuelve a mandar la misma oferta; se rehace únicamente si se cayó o lleva 20 s sin conectar. */
@@ -159,12 +270,14 @@ async function armar(){
   if(!flujo){ rel.mandar({ t: 'espera' }); chip('#cTel', true, 'Conectado, falta imagen'); return; }
   try{ pc?.close(); }catch{}
   hayRemota = false; iceEnEspera = []; misIce = []; armadoEn = performance.now(); sesion = Math.random().toString(36).slice(2, 10);
-  const p = pc = new RTCPeerConnection({ iceServers: ICE }), mia = sesion;
+  const ice = await servidoresIce();
+  const p = pc = new RTCPeerConnection({ iceServers: ice }), mia = sesion;
   p.onicecandidate = (e) => { if(e.candidate && p === pc){ misIce.push(e.candidate); rel.mandar({ t: 'ice', s: mia, c: e.candidate }); } };
   p.onconnectionstatechange = () => {
     if(p !== pc) return;
     const s = p.connectionState;
     chip('#cTel', s === 'connected', s === 'connected' ? 'Viendo' : s === 'failed' ? 'Se cayó' : 'Conectando');
+    $('#confiar').disabled = s !== 'connected';
   };
   for(const tr of flujo.getTracks()){
     const t = p.addTransceiver(tr, { direction: 'sendonly', streams: [flujo] });
@@ -176,7 +289,8 @@ async function armar(){
     }
   }
   canal = p.createDataChannel('ctl');
-  canal.onmessage = (e) => { let m; try{ m = JSON.parse(e.data); }catch{ return; } recibir(m); };
+  const juntar = juntador();
+  canal.onmessage = (e) => { let m; try{ m = juntar(JSON.parse(e.data)); }catch{ return; } if(m) recibir(m); };
   canal.onopen = () => { guardarDeck(); avisarTel(); };
   const oferta = await p.createOffer(); await p.setLocalDescription(oferta);
   if(p === pc) rel.mandar({ t: 'sdp', s: mia, sdp: p.localDescription });
@@ -188,9 +302,18 @@ function recibir(m){
   ultimoTel = performance.now();
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
   /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
-  if(m.t === 'raton' || m.t === 'deck'){
+  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'matzi', 'matzi_si', 'matzi_no'].includes(m.t)){
     if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '' }); return; }
-    if(m.t === 'deck'){ deckToque(m.i | 0); $('#ultimo').textContent = 'Deck: ' + (deck[m.i | 0]?.n || ''); return; }
+    if(m.t === 'deck'){ deckToque(m.p | 0, m.i | 0); $('#ultimo').textContent = 'Deck: ' + (deckTel[m.p | 0]?.l[m.i | 0]?.n || ''); return; }
+    if(m.t === 'tecla'){ if(typeof m.combo === 'string' && m.combo.length < 40) hub.mandar({ t: 'tecla', combo: m.combo }); return; }
+    if(m.t === 'texto'){ if(typeof m.texto === 'string') hub.mandar({ t: 'texto', texto: m.texto.slice(0, 500) }); return; }
+    if(m.t === 'energia'){ if(/^(bloquear|suspender|reiniciar|apagar|cancelar)$/.test(m.a)) hub.mandar({ t: 'energia', a: m.a }); $('#ultimo').textContent = 'Equipo: ' + m.a; return; }
+    if(m.t === 'limpiar'){ hub.mandar({ t: 'limpiar' }); return; }
+    if(m.t === 'volumen'){ hub.mandar({ t: 'volumen', n: Math.max(0, Math.min(100, m.n | 0)) }); return; }
+    if(m.t === 'macro'){ if(typeof m.id === 'string') hub.mandar({ t: 'macro', id: m.id }); return; }
+    if(m.t === 'matzi'){ if(!hub.mandar({ t: 'matzi', audio: typeof m.audio === 'string' ? m.audio : undefined, pregunta: typeof m.pregunta === 'string' ? m.pregunta.slice(0, 800) : '' }))
+      aTel({ t: 'matzi', error: 'MAZI HUB no está abierto en la PC.' }); return; }
+    if(m.t === 'matzi_si' || m.t === 'matzi_no'){ hub.mandar({ t: m.t }); return; }
     if(!/^(mover|bajar|subir|rueda)$/.test(m.a)) return;
     hub.mandar({ t: 'raton', a: m.a, x: Math.max(0, Math.min(1, +m.x || 0)), y: Math.max(0, Math.min(1, +m.y || 0)), b: m.b === 'der' ? 'der' : 'izq', n: Math.max(-10, Math.min(10, m.n | 0)) });
     return;
@@ -208,17 +331,20 @@ setInterval(() => { if(ultimoTel && performance.now() - ultimoTel > 600){ ultimo
   for(const n of ['LookHorizontal', 'LookVertical', 'Vertical', 'Horizontal']) hub.mandar({ t: 'eje', n, v: 0 });
   hub.mandar({ t: 'boton', n: 'MoveForward', v: 0 }); } }, 200);
 
-$('#compartir').onclick = async () => {
+async function compartir(){
   try{
-    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 } }, audio: true });
+    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 }, displaySurface: 'monitor' }, audio: true, selfBrowserSurface: 'exclude' });
     const v = flujo.getVideoTracks()[0]; if(v) v.contentHint = 'motion';
     superficie = v?.getSettings?.().displaySurface || ''; avisarTel();
     $('#vista').srcObject = flujo;
     chip('#cImg', true, 'Compartiendo');
     v.onended = () => { flujo = null; chip('#cImg', false, 'Sin compartir'); };
     rel.mandar({ t: 'listo' });
-  }catch(e){ chip('#cImg', false, 'Cancelado'); }
-};
+  }catch(e){ chip('#cImg', false, AUTO ? 'Toca «Compartir pantalla»' : 'Cancelado'); }
+}
+$('#compartir').onclick = compartir;
+/* abierta por el arranque de Windows (Kit › «Puente al encender»): comparte sola, sin que nadie toque nada */
+if(AUTO) setTimeout(compartir, 800);
 $('#abrir').onclick = () => { if(!hub.mandar({ t: 'abrir', que: 'vrchat' })) $('#ultimo').textContent = 'Abre MAZI HUB para abrir VRChat desde aquí.'; };
 $('#nuevo').onclick = () => { guardar('codigo', ''); location.reload(); };
 </script></body></html>

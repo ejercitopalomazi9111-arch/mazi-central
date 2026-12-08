@@ -26,5 +26,15 @@ sí(!op.llego.some((m) => m.byteLength === 300 * 1024), 'nada de más de 256 KB'
 const visor2 = await abrir('visor');
 sí(visor.cerrado?.[0] === 4000 && ctx.getWebSockets('visor').length === 1, 'un segundo visor con el mismo código saca al primero');
 sí(codigoBueno('0042') && !codigoBueno('12345') && !codigoBueno('abcd') && !codigoBueno('../x'), 'el código son 4 dígitos y nada más');
+sí(codigoBueno('a1b2c3d4e5f6g7h8i9j0k1l2') && !codigoBueno('a1b2c3d4e5f6g7h8i9j0k1l') && !codigoBueno('A1B2C3D4E5F6G7H8I9J0K1L2') && !codigoBueno('a1b2c3d4e5f6g7h8i9j0k1/2'), 'o el de una pareja: 24 letras minúsculas y números');
+{ const { servidoresIce } = await import('./index.js');
+  const sin = await servidoresIce({});
+  sí(sin.turn === false && sin.iceServers[0].urls.some((u) => u.startsWith('stun:')), 'sin llaves de TURN: sólo STUN');
+  let pidio = null;
+  const con = await servidoresIce({ TURN_KEY_ID: 'k1', TURN_KEY_TOKEN: 't1' }, async (u, o) => { pidio = { u, o }; return { ok: true, json: async () => ({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'u', credential: 'c' }] }) }; });
+  sí(con.turn === true && con.iceServers[1].username === 'u', 'con llaves: el servidor de paso de Cloudflare');
+  sí(pidio.u.includes('/turn/keys/k1/') && pidio.o.headers.authorization === 'Bearer t1', 'lo pide con su llave');
+  const mal = await servidoresIce({ TURN_KEY_ID: 'k1', TURN_KEY_TOKEN: 't1' }, async () => ({ ok: false, status: 401 }));
+  sí(mal.turn === false && mal.iceServers.length, 'si Cloudflare dice que no, cae a STUN'); }
 const r = await E.fetch(new Request('https://x/', {})); sí(r.status === 426, 'sin websocket: 426');
 console.log(`${ok} bien · ${mal} mal`); process.exit(mal ? 1 : 0);

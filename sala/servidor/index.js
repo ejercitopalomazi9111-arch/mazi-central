@@ -16,6 +16,18 @@ import { traer as traerInkwell } from './inkwell.js';
 import { buscarYouTube } from './youtube.js';
 import { navegar } from './web.js';
 import { codigoBueno } from './espejo.js';
+const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+export async function servidoresIce(env, traer = fetch){
+  if(!env.TURN_KEY_ID || !env.TURN_KEY_TOKEN) return { iceServers: STUN, turn: false };
+  try{
+    const r = await traer(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`,
+      { method: 'POST', headers: { authorization: 'Bearer ' + env.TURN_KEY_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 21600 }) });
+    if(!r.ok) return { iceServers: STUN, turn: false, error: 'TURN ' + r.status };
+    const j = await r.json();
+    const lista = Array.isArray(j.iceServers) ? j.iceServers : j.iceServers ? [j.iceServers] : [];
+    return { iceServers: lista.length ? lista : STUN, turn: lista.some((s) => [].concat(s.urls).some((u) => /^turns?:/.test(u))) };
+  }catch(e){ return { iceServers: STUN, turn: false, error: String(e) }; }
+}
 export { Espejo } from './espejo.js';
 import { esColeccion } from './pinguinos.js';
 export { Coleccion } from './pinguinos.js';
@@ -123,6 +135,9 @@ export default {
     /* MAZI VR: el navegador (web.js): la página limpia, sin scripts, servida desde nuestra dirección. Sin CORS: es para
        mostrarse en el marco del visor, no para leerse desde otro sitio */
     if(url.pathname === '/api/sala/vr/web') return await navegar(url, pedido);
+    /* PUENTE desde cualquier red: los datos del servidor de paso (TURN de Cloudflare). Sin las llaves TURN_KEY_ID y
+       TURN_KEY_TOKEN en el panel, sólo STUN (directo: funciona en casi todas las redes, no en todas). Duran 6 horas. */
+    if(url.pathname === '/api/sala/puente/ice') return conCORS(Response.json(await servidoresIce(env)), pedido);
     /* MAZI VR: el espejo (espejo.js): lo que ve el visor, en vivo, en el teléfono del docente, y sus órdenes de regreso */
     { const e = url.pathname.match(/^\/api\/sala\/vr\/espejo\/([^/]+)$/);
       if(e){ if(!codigoBueno(e[1]) || !env.ESPEJO) return conCORS(Response.json({ bien:false, error:'Código no válido.' }, { status:400 }), pedido);

@@ -35,13 +35,30 @@ const recibido = [];
 const hub = http.createServer(); hub.on('upgrade', (q, s) => { const ws = aceptar(q, s);
   ws.alMensaje = (m) => { const o = JSON.parse(m); if(o.t === 'hola') ws.send(JSON.stringify({ t: 'hola', version: 'prueba' })); else recibido.push(o);
   if(o.t === 'estado') ws.send(JSON.stringify({ t: 'estado', cpu: 23, ram: 61, bat: 80, carga: true, suena: { titulo: 'Canción de prueba', artista: 'Mazi', tocando: true } }));
+  if(o.t === 'matzi'){ ws.send(JSON.stringify({ t: 'matzi', pensando: true }));
+    setTimeout(() => ws.send(JSON.stringify({ t: 'matzi', oi: o.audio ? 'abre spotify' : '', texto: 'Va, le doy clic a Eliminar.', detalle: '', hecho: '', confirmar: 'clic Eliminar', audio: null, largoAudio: (o.audio || '').length })), 120); }
+  if(o.t === 'limpiar') ws.send(JSON.stringify({ t: 'limpieza', r: { antes: 81, despues: 63, liberado_mb: 900, cerrados: ['GameBar.exe'] } }));
   if(o.t === 'lista') ws.send(JSON.stringify({ t: 'lista', macros: [{ id: 'm1', nombre: 'Abrir todo' }], apps: [{ nombre: 'Rainmeter', ruta: 'C:\\x\\Rainmeter.lnk' }] })); }; });
 await new Promise((ok) => hub.listen(0, '127.0.0.1', ok));
 const H = hub.address().port;
 
+/* OBS de mentiras (su WebSocket v5 con contraseña): escenas, transmitir y grabar */
+const obsPedidos = []; let obsAuth = null;
+const obsSrv = http.createServer(); obsSrv.on('upgrade', (q, s) => { const ws = aceptar(q, s);
+  ws.send(JSON.stringify({ op: 0, d: { obsWebSocketVersion: '5.5.0', rpcVersion: 1, authentication: { challenge: 'reto', salt: 'sal' } } }));
+  ws.alMensaje = async (m) => { const o = JSON.parse(m);
+    if(o.op === 1){ obsAuth = o.d.authentication; const { createHash } = await import('node:crypto');
+      const b64 = (x) => createHash('sha256').update(x).digest('base64'); const bien = b64(b64('clave-obs' + 'sal') + 'reto');
+      if(o.d.authentication !== bien){ ws.close(4009); return; } ws.send(JSON.stringify({ op: 2, d: { negotiatedRpcVersion: 1 } })); return; }
+    if(o.op === 6){ obsPedidos.push(o.d); const rd = { GetSceneList: { scenes: [{ sceneName: 'Juego' }, { sceneName: 'Cámara' }] }, GetStreamStatus: { outputActive: false }, GetRecordStatus: { outputActive: true },
+        GetInputList: { inputs: [{ inputName: 'Mic', inputKind: 'wasapi_input_capture' }] } }[o.d.requestType] || {};
+      ws.send(JSON.stringify({ op: 7, d: { requestType: o.d.requestType, requestId: o.d.requestId, requestStatus: { result: true, code: 100 }, responseData: rd } })); } }; });
+await new Promise((ok) => obsSrv.listen(0, '127.0.0.1', ok));
+const O = obsSrv.address().port;
 const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const errores = [];
-const conf = (ctx) => ctx.addInitScript(([P, H]) => { globalThis.PUENTE_RELEVO = `ws://127.0.0.1:${P}/relevo`; globalThis.PUENTE_AYUDANTE = `ws://127.0.0.1:${H}/puente`; }, [P, H]);
+const conf = (ctx) => ctx.addInitScript(([P, H, O]) => { globalThis.PUENTE_RELEVO = `ws://127.0.0.1:${P}/relevo`; globalThis.PUENTE_AYUDANTE = `ws://127.0.0.1:${H}/puente`;
+  globalThis.PUENTE_OBS = `ws://127.0.0.1:${O}`; globalThis.PUENTE_ICE = `http://127.0.0.1:${P}/ice-falso`; }, [P, H, O]);
 
 /* LA PC: getDisplayMedia se sustituye por un lienzo que se mueve (en esta máquina no hay pantalla que compartir) */
 const cPC = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cPC);
@@ -272,8 +289,8 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await t5.waitForFunction(() => window.__puente.canal?.readyState === 'open' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
   await t5.waitForTimeout(800);
   const barra = await t5.evaluate(() => [...document.querySelectorAll('#modos button')].map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent, h: r.height, w: r.width, der: r.right }; }));
-  t(barra.map((x) => x.t).join() === 'Normal,VR,Tocar,Deck,Salir', 'la barra de modos: ' + barra.map((x) => x.t));
-  t(barra.every((x) => x.h >= 40 && x.der <= 390), 'la barra cabe a 390 y los botones son de dedo: ' + JSON.stringify(barra));
+  t(barra.map((x) => x.t).join() === 'Normal,VR,Tocar,Deck,,,', 'la barra de modos (y teclado, Matzi y salir como íconos): ' + barra.map((x) => x.t));
+  t(barra.every((x) => x.h >= 40 && x.w >= 36 && x.der <= 390), 'la barra cabe a 390 y los botones son de dedo: ' + JSON.stringify(barra));
   t(await t5.evaluate(() => document.querySelector('#modos [data-m="normal"]').classList.contains('si')), 'arranca en Normal');
   /* elegir VR pone los lentes; Normal los quita */
   await t5.click('#modos [data-m="vr"]'); await t5.waitForTimeout(300);
@@ -345,11 +362,116 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await p5.uncheck('#permiso'); await t5.waitForTimeout(300); recibido.length = 0;
   await t5.locator('#botones button').first().tap(); await t5.waitForTimeout(300);
   t(!recibido.some((m) => m.t !== 'estado' && m.t !== 'lista'), 'sin permiso, el Deck no hace nada en la PC');
+  /* ── 8 dic · la PC en el bolsillo ── */
+  await p5.check('#permiso'); await t5.waitForTimeout(300);
+  /* los tableros */
+  const tabs = await t5.$$eval('#pestanas button', (b) => b.map((x) => x.textContent));
+  t(tabs.join() === 'General,Streaming,Gaming,Edición,Equipo,Macros', 'el Deck trae sus tableros: ' + tabs);
+  await t5.locator('#pestanas button', { hasText: 'Gaming' }).tap(); await t5.waitForTimeout(150);
+  recibido.length = 0;
+  await t5.locator('#botones button', { hasText: 'Mute Discord' }).tap(); await t5.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+Shift+M'), 'Gaming › «Mute Discord» aprieta Ctrl+Shift+M');
+  await t5.locator('#pestanas button', { hasText: 'Edición' }).tap(); await t5.waitForTimeout(150);
+  recibido.length = 0; await t5.locator('#botones button', { hasText: 'Cortar (CapCut)' }).tap(); await t5.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+B'), 'Edición › «Cortar (CapCut)» = Ctrl+B');
+  /* OBS: la contraseña, las escenas solas en Streaming, transmitir y cambiar de escena */
+  await p5.fill('#obsClave', 'clave-obs'); await p5.click('#obsOk'); await p5.waitForTimeout(1500);
+  t((await p5.textContent('#obsChip')).includes('2 escenas'), 'la PC se conecta a OBS con su contraseña: ' + await p5.textContent('#obsChip'));
+  await t5.locator('#pestanas button', { hasText: 'Streaming' }).tap(); await t5.waitForTimeout(300);
+  const stream = await t5.$$eval('#botones button', (b) => b.map((x) => x.textContent));
+  t(stream.includes('Transmitir') && stream.includes('Juego') && stream.includes('Cámara'), 'Streaming trae las escenas de OBS solas: ' + stream);
+  obsPedidos.length = 0;
+  await t5.locator('#botones button', { hasText: 'Transmitir' }).tap(); await t5.locator('#botones button', { hasText: 'Cámara' }).tap();
+  await t5.locator('#botones button', { hasText: 'Silenciar mic' }).tap(); await t5.waitForTimeout(400);
+  t(obsPedidos.some((d) => d.requestType === 'ToggleStream') && obsPedidos.some((d) => d.requestType === 'SetCurrentProgramScene' && d.requestData.sceneName === 'Cámara')
+    && obsPedidos.some((d) => d.requestType === 'ToggleInputMute' && d.requestData.inputName === 'Mic'), 'OBS: transmitir, cambiar a «Cámara» y silenciar el mic: ' + obsPedidos.map((d) => d.requestType));
+  await t5.waitForTimeout(2200);
+  t((await t5.textContent('#wObs')).includes('grabando'), 'el widget dice si OBS transmite o graba: ' + await t5.textContent('#wObs'));
+  /* Macros */
+  await t5.locator('#pestanas button', { hasText: 'Macros' }).tap(); await t5.waitForTimeout(150);
+  recibido.length = 0; await t5.locator('#botones button', { hasText: 'Abrir todo' }).tap(); await t5.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'macro' && m.id === 'm1'), 'Macros › correr una macro de MAZI HUB');
+  /* Equipo: volumen, limpiar, apagar con segundo toque */
+  await t5.locator('#pestanas button', { hasText: 'Equipo' }).tap(); await t5.waitForTimeout(200);
+  t(await t5.isVisible('#equipo') && !(await t5.isVisible('#botones')), 'Equipo enseña sus controles');
+  recibido.length = 0;
+  await t5.$eval('#eVol', (e) => { e.value = 40; e.dispatchEvent(new Event('input')); });
+  await t5.locator('#equipo [data-e=limpiar]').tap(); await t5.waitForTimeout(300);
+  t(recibido.some((m) => m.t === 'volumen' && m.n === 40) && recibido.some((m) => m.t === 'limpiar'), 'Equipo: el volumen y Limpiar RAM llegan a MAZI HUB');
+  t((await t5.textContent('#aviso')).includes('81% → 63%'), 'y el teléfono dice cuánto bajó: ' + await t5.textContent('#aviso'));
+  recibido.length = 0; await t5.locator('#equipo [data-e=apagar]').tap(); await t5.waitForTimeout(200);
+  t(!recibido.some((m) => m.t === 'energia') && (await t5.textContent('#equipo [data-e=apagar]')).includes('Seguro'), 'Apagar pide un segundo toque');
+  await t5.locator('#equipo [data-e=apagar]').tap(); await t5.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'energia' && m.a === 'apagar'), 'y con el segundo, apaga');
+  await t5.screenshot({ path: '/tmp/puente-tel-equipo.png' });
+  /* el teclado del teléfono y uno conectado */
+  recibido.length = 0;
+  await t5.locator('#tKbd').tap(); await t5.waitForTimeout(150);
+  t(await t5.evaluate(() => document.activeElement?.id === 'teclado'), 'el botón de teclado abre el teclado del teléfono');
+  await t5.keyboard.type('hola ñ'); await t5.keyboard.press('Backspace'); await t5.keyboard.press('Enter'); await t5.waitForTimeout(300);
+  const escrito = recibido.filter((m) => m.t === 'texto').map((m) => m.texto).join('');
+  t(escrito === 'hola ñ' && recibido.some((m) => m.t === 'tecla' && m.combo === 'Backspace') && recibido.some((m) => m.t === 'tecla' && m.combo === 'Enter'), 'lo que escribes llega a la PC: «' + escrito + '», borrar y Enter');
+  await t5.locator('#tKbd').tap(); recibido.length = 0;
+  await t5.keyboard.press('Control+c'); await t5.keyboard.press('Alt+Tab'); await t5.waitForTimeout(250);
+  t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+C') && recibido.some((m) => m.t === 'tecla' && m.combo === 'Alt+Tab'), 'un teclado conectado manda sus atajos: ' + JSON.stringify(recibido.filter((m) => m.t === 'tecla')));
+  /* Matzi desde el teléfono: escrito, por audio grande (en trozos) y con su confirmación */
+  await t5.locator('#tMatzi').tap(); await t5.waitForTimeout(150);
+  t(await t5.isVisible('#matzi'), 'el botón de Matzi abre su panel');
+  recibido.length = 0;
+  await t5.fill('#mTexto', 'borra el archivo'); await t5.press('#mTexto', 'Enter'); await t5.waitForTimeout(600);
+  t(recibido.some((m) => m.t === 'matzi' && m.pregunta === 'borra el archivo'), 'lo escrito llega a Matzi en la PC');
+  t((await t5.textContent('#mResp')).includes('Eliminar') && await t5.isVisible('#mConf'), 'Matzi contesta y pide confirmar lo delicado');
+  await t5.click('#mSi'); await t5.waitForTimeout(200);
+  t(recibido.some((m) => m.t === 'matzi_si'), '«Sí» le dice a la PC que lo haga');
+  recibido.length = 0;
+  const largo = await t5.evaluate(() => { const n = 16000 * 6, f = new Float32Array(n); for(let i = 0; i < n; i++) f[i] = Math.sin(i / 9) * .3;
+    const w = window.__puente.matzi.wav16k([f], 16000); window.__puente.matzi.preguntar({ audio: w }); return w.length; });
+  await t5.waitForTimeout(900);
+  const llego = recibido.find((m) => m.t === 'matzi' && m.audio);
+  t(largo > 150000 && llego && llego.audio.length === largo && llego.audio.startsWith('UklGR'), `6 s de voz (${largo} letras) llegan completos en trozos: ${llego?.audio?.length}`);
+  t((await t5.textContent('#mSub')).includes('abre spotify'), 'y enseña lo que Matzi oyó');
+  await t5.screenshot({ path: '/tmp/puente-tel-matzi.png' });
+  await t5.click('#mCerrar');
+  /* EMPAREJAR: la PC le da al teléfono una sala secreta; desde ahí entra solo y no hace falta la casilla */
+  t(!(await p5.isDisabled('#confiar')), 'con el teléfono conectado, «Emparejar este teléfono» se puede tocar');
+  await p5.click('#confiar');
+  await t5.waitForFunction(() => /^[a-z0-9]{24}$/.test(JSON.parse(localStorage.getItem('puente.pareja') || '""')), null, { timeout: 5000 }).catch(() => {});
+  const par = await t5.evaluate(() => JSON.parse(localStorage.getItem('puente.pareja') || '""'));
+  t(par.length === 24 && par === await p5.evaluate(() => window.__puente.pareja), 'el teléfono y la PC guardan la misma sala secreta');
+  t(await p5.isVisible('#cajaPareja') && await p5.isHidden('#cajaCodigo'), 'la PC dice «Emparejada»');
+  await p5.uncheck('#permiso').catch(() => {});
+  await t5.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && window.__puente.canal?.readyState === 'open', null, { timeout: 15000 }).catch(() => {});
+  await t5.waitForTimeout(600);
+  recibido.length = 0;
+  await t5.locator('#modos [data-m=deck]').tap(); await t5.locator('#pestanas button', { hasText: 'General' }).tap(); await t5.waitForTimeout(150);
+  await t5.locator('#botones button', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
+  t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+C'), 'emparejado, maneja la PC sin la casilla');
+  /* el teléfono vuelve a abrir Puente: «Mi PC» entra solo */
+  await t5.click('#salir'); await t5.reload(); await t5.waitForTimeout(400);
+  t(await t5.isVisible('#miPC'), 'al volver a abrir, sale «Mi PC»');
+  await t5.click('#miPC');
+  await t5.waitForFunction(() => window.__puente.pc?.connectionState === 'connected', null, { timeout: 15000 }).catch(() => {});
+  t(await t5.evaluate(() => window.__puente.pc?.connectionState) === 'connected', '«Mi PC» conecta sin código');
+  /* alguien con el código de 4 números ya no entra a la PC emparejada */
+  const cX = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cX);
+  const tx = await cX.newPage(); await tx.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await tx.fill('#cod', cod5); await tx.click('#entrar'); await tx.waitForTimeout(2500);
+  t(await tx.evaluate(() => window.__puente.pc?.connectionState) !== 'connected', 'con la PC emparejada, el código de 4 números ya no ve nada');
+  await cX.close();
   /* Salir cierra el visor */
   await t5.click('#salir'); await t5.waitForTimeout(300);
   t(!(await t5.evaluate(() => document.body.classList.contains('viendo'))), '«Salir» regresa al inicio');
   await cT5.close(); await cP5.close();
 }
+/* QUE ARRANQUE SOLA: pc.html?auto=1 (la abre el Kit al prender) comparte sin que nadie toque nada */
+{
+  const cP6 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP6);
+  await cP6.addInitScript(() => { navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 320; k.height = 180; k.getContext('2d').fillRect(0, 0, 9, 9); return k.captureStream(10); }; });
+  const p6 = await cP6.newPage(); p6.on('pageerror', (e) => errores.push('pc6: ' + e.message));
+  await p6.goto(`http://127.0.0.1:${P}/puente/pc.html?auto=1`); await p6.waitForTimeout(1600);
+  t((await p6.textContent('#cImg b')) === 'Compartiendo', 'con ?auto=1 comparte sola');
+  await cP6.close();
+}
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
-await b.close(); web.close(); hub.close();
+await b.close(); web.close(); hub.close(); obsSrv.close();
 console.log(`${ok} pasan · ${mal} fallan`); process.exit(mal ? 1 : 0);

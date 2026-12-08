@@ -47,6 +47,12 @@ try {
   }
 } catch { Apuntar "rainmeter: $_" }
 
+# 5c. el Puente (la PC en el bolsillo), si se prendio con "Puente al encender.bat"
+try {
+  $r = & (Join-Path $PSScriptRoot 'puente.ps1')
+  if($r -ne 'apagado'){ Apuntar "puente: $r" }
+} catch { Apuntar "puente: $_" }
+
 # 6. el sonido de entrada (Windows 10 ya no suena al iniciar sesion; lo tocamos nosotros)
 try {
   $wav = Join-Path $KitDir 'Sonidos\Inicio de sesion.wav'
