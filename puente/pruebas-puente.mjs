@@ -33,7 +33,9 @@ const P = web.address().port;
 /* el ayudante de mentiras: contesta «hola» y apunta todo */
 const recibido = [];
 const hub = http.createServer(); hub.on('upgrade', (q, s) => { const ws = aceptar(q, s);
-  ws.alMensaje = (m) => { const o = JSON.parse(m); if(o.t === 'hola') ws.send(JSON.stringify({ t: 'hola', version: 'prueba' })); else recibido.push(o); }; });
+  ws.alMensaje = (m) => { const o = JSON.parse(m); if(o.t === 'hola') ws.send(JSON.stringify({ t: 'hola', version: 'prueba' })); else recibido.push(o);
+  if(o.t === 'estado') ws.send(JSON.stringify({ t: 'estado', cpu: 23, ram: 61, bat: 80, carga: true, suena: { titulo: 'Canción de prueba', artista: 'Mazi', tocando: true } }));
+  if(o.t === 'lista') ws.send(JSON.stringify({ t: 'lista', macros: [{ id: 'm1', nombre: 'Abrir todo' }], apps: [{ nombre: 'Rainmeter', ruta: 'C:\\x\\Rainmeter.lnk' }] })); }; });
 await new Promise((ok) => hub.listen(0, '127.0.0.1', ok));
 const H = hub.address().port;
 
@@ -55,11 +57,11 @@ await pc.waitForFunction(() => document.querySelector('#cHub b').textContent ===
 t((await pc.textContent('#cHub b')) === 'Listo', 'la PC ve a MAZI HUB');
 await pc.click('#compartir');
 t((await pc.textContent('#cImg b')) === 'Compartiendo', 'la PC comparte imagen');
-await pc.screenshot({ path: '/tmp/puente-pc.png' });
+await pc.screenshot({ path: '/tmp/puente-pc.png', fullPage: true });
 
 /* EL TELÉFONO: iPhone 13 acostado, sin manos (la cámara de prueba no trae manos; los gestos se prueban aparte y aquí por el canal) */
 const cTel = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await conf(cTel);
-await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.visor', 'true'); }catch{} });
+await cTel.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.setItem('puente.modo', '"vr"'); }catch{} });
 const tel = await cTel.newPage(); tel.on('pageerror', (e) => errores.push('tel: ' + e.message));
 await tel.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
 await tel.screenshot({ path: '/tmp/puente-tel-inicio.png' });
@@ -145,7 +147,7 @@ t(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '
 const cT2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT2);
 const t2 = await cT2.newPage(); await t2.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
 t(await t2.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'el teléfono no se sale de lado');
-const chicos = await t2.evaluate(() => [...document.querySelectorAll('button,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 26; }).map((e) => e.id));
+const chicos = await t2.evaluate(() => [...document.querySelectorAll('button,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.height < 26; }).map((e) => e.id));
 t(!chicos.length, 'controles de buen tamaño: ' + chicos);
 await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
 
@@ -249,6 +251,104 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await t4.waitForTimeout(400);
   t(!recibido.some((m) => m.t === 'eje' && m.v !== 0), 'derecho: sin «Mirar con el giroscopio», mover el teléfono no gira la cámara');
   await cT4.close(); await cP4.close();
+}
+/* TOCAR Y DECK (8 dic): el teléfono derecho elige el modo; en Tocar el dedo es el mouse de la PC en el MISMO punto,
+   y el Deck trae los botones y los widgets de la PC. Todo esto sólo con el permiso marcado en la PC. */
+{
+  const cod5 = '1357';
+  const cP5 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await conf(cP5);
+  await cP5.addInitScript((c) => { try{ localStorage.setItem('puente.codigo', JSON.stringify(c)); }catch{}
+    navigator.mediaDevices.getDisplayMedia = async () => { const k = document.createElement('canvas'); k.width = 1600; k.height = 900; const g = k.getContext('2d'); let i = 0;
+      setInterval(() => { g.fillStyle = `hsl(${i++ * 9 % 360} 70% 45%)`; g.fillRect(0, 0, 1600, 900); }, 33); return k.captureStream(30); }; }, cod5);
+  const p5 = await cP5.newPage(); p5.on('pageerror', (e) => errores.push('pc5: ' + e.message));
+  await p5.goto(`http://127.0.0.1:${P}/puente/pc.html`); await p5.waitForTimeout(600);
+  t(!(await p5.isChecked('#permiso')), 'el permiso de manejar la PC nace APAGADO');
+  await p5.click('#compartir');
+  const cT5 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await conf(cT5);
+  await cT5.addInitScript(() => { try{ localStorage.setItem('puente.manos', 'false'); localStorage.removeItem('puente.modo'); }catch{} });
+  const t5 = await cT5.newPage(); t5.on('pageerror', (e) => errores.push('tel5: ' + e.message));
+  await t5.goto(`http://127.0.0.1:${P}/puente/telefono.html`);
+  await t5.fill('#cod', cod5); await t5.click('#entrar');
+  await t5.waitForFunction(() => window.__puente.canal?.readyState === 'open' && document.querySelector('#vid').videoWidth > 0, null, { timeout: 15000 }).catch(() => {});
+  await t5.waitForTimeout(800);
+  const barra = await t5.evaluate(() => [...document.querySelectorAll('#modos button')].map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent, h: r.height, w: r.width, der: r.right }; }));
+  t(barra.map((x) => x.t).join() === 'Normal,VR,Tocar,Deck,Salir', 'la barra de modos: ' + barra.map((x) => x.t));
+  t(barra.every((x) => x.h >= 40 && x.der <= 390), 'la barra cabe a 390 y los botones son de dedo: ' + JSON.stringify(barra));
+  t(await t5.evaluate(() => document.querySelector('#modos [data-m="normal"]').classList.contains('si')), 'arranca en Normal');
+  /* elegir VR pone los lentes; Normal los quita */
+  await t5.click('#modos [data-m="vr"]'); await t5.waitForTimeout(300);
+  t(await t5.evaluate(() => !document.querySelector('#visor').classList.contains('pantalla') && getComputedStyle(document.querySelector('#lienzo')).display !== 'none'), 'VR: se ven los dos lentes aunque el teléfono esté derecho');
+  await t5.click('#modos [data-m="normal"]'); await t5.waitForTimeout(300);
+  t(await t5.evaluate(() => document.querySelector('#visor').classList.contains('pantalla')), 'Normal: la pantalla tal cual');
+  /* Tocar SIN permiso: avisa y no mueve nada */
+  await t5.click('#modos [data-m="tocar"]'); await t5.waitForTimeout(200);
+  t((await t5.textContent('#aviso')).includes('Dejar que el teléfono maneje la PC'), 'Tocar sin permiso: le dice qué marcar en la PC');
+  const cdp = await cT5.newCDPSession(t5);
+  const tocar = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  /* dónde queda el video en la pantalla (object-fit: contain) */
+  const caja = await t5.evaluate(() => { const v = document.querySelector('#vid'), r = v.getBoundingClientRect(), k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    const w = v.videoWidth * k, h = v.videoHeight * k; return { x0: r.left + (r.width - w) / 2, y0: r.top + (r.height - h) / 2, w, h }; });
+  recibido.length = 0;
+  await tocar('touchStart', caja.x0 + caja.w * .25, caja.y0 + caja.h * .5); await tocar('touchEnd'); await t5.waitForTimeout(300);
+  t(!recibido.some((m) => m.t === 'raton'), 'sin permiso, la PC no deja mover el mouse');
+  /* ahora sí */
+  await p5.check('#permiso'); await t5.waitForTimeout(300);
+  t((await t5.textContent('#aviso')) === '', 'con el permiso, el aviso se quita solo');
+  recibido.length = 0;
+  await tocar('touchStart', caja.x0 + caja.w * .25, caja.y0 + caja.h * .5); await t5.waitForTimeout(60); await tocar('touchEnd'); await t5.waitForTimeout(300);
+  const r1 = recibido.filter((m) => m.t === 'raton');
+  const baja = r1.find((m) => m.a === 'bajar'), sube = r1.find((m) => m.a === 'subir');
+  t(baja && sube && baja.b === 'izq' && Math.abs(baja.x - .25) < .02 && Math.abs(baja.y - .5) < .02, 'tocar = clic izquierdo en el MISMO punto de la PC: ' + JSON.stringify(r1));
+  /* tocar fuera de la imagen (en la franja negra) no hace nada */
+  recibido.length = 0;
+  await tocar('touchStart', 195, Math.max(2, caja.y0 - 20)); await tocar('touchEnd'); await t5.waitForTimeout(200);
+  t(caja.y0 < 30 || !recibido.some((m) => m.t === 'raton'), 'fuera de la imagen no hay clic');
+  /* arrastrar = botón abajo en el inicio, mover, botón arriba en el final */
+  recibido.length = 0;
+  await tocar('touchStart', caja.x0 + caja.w * .2, caja.y0 + caja.h * .2);
+  for(let i = 1; i <= 10; i++){ await tocar('touchMove', caja.x0 + caja.w * (.2 + i * .05), caja.y0 + caja.h * (.2 + i * .05)); await t5.waitForTimeout(40); }
+  await tocar('touchEnd'); await t5.waitForTimeout(300);
+  const r2 = recibido.filter((m) => m.t === 'raton'), i0 = r2.findIndex((m) => m.a === 'bajar'), i1 = r2.findIndex((m) => m.a === 'subir');
+  t(i0 >= 0 && i1 > i0 && Math.abs(r2[i0].x - .2) < .02 && Math.abs(r2[i1].x - .7) < .03 && r2.slice(i0, i1).some((m) => m.a === 'mover' && m.x > .4), 'arrastrar = se arrastra igual en la PC: ' + JSON.stringify(r2.map((m) => m.a + ':' + m.x)));
+  /* mantener quieto = clic derecho */
+  recibido.length = 0;
+  await tocar('touchStart', caja.x0 + caja.w * .6, caja.y0 + caja.h * .4); await t5.waitForTimeout(900); await tocar('touchEnd'); await t5.waitForTimeout(200);
+  const r3 = recibido.filter((m) => m.t === 'raton' && m.a === 'bajar');
+  t(r3.length === 1 && r3[0].b === 'der', 'mantener quieto = clic derecho (y uno solo): ' + JSON.stringify(r3));
+  /* dos dedos arriba/abajo = rueda */
+  recibido.length = 0;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: 300, id: 1 }, { x: 240, y: 300, id: 2 }] });
+  for(let i = 1; i <= 6; i++){ await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 150, y: 300 + i * 20, id: 1 }, { x: 240, y: 300 + i * 20, id: 2 }] }); await t5.waitForTimeout(30); }
+  await tocar('touchEnd'); await t5.waitForTimeout(200);
+  t(recibido.some((m) => m.t === 'raton' && m.a === 'rueda'), 'dos dedos = rueda del mouse');
+  t(!recibido.some((m) => m.t === 'raton' && m.a === 'bajar'), 'la rueda no hace clic');
+  t(!recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 1), 'en Tocar el dedo ya no camina en VRChat');
+  /* el Deck: botones de la PC y widgets */
+  await t5.click('#modos [data-m="deck"]'); await t5.waitForTimeout(2600);
+  const dk = await t5.evaluate(() => ({ botones: [...document.querySelectorAll('#botones button')].map((x) => x.textContent), cpu: document.querySelector('#wCpu').textContent,
+    suena: document.querySelector('#wSuena').textContent, hora: document.querySelector('#wHora').textContent }));
+  t(dk.botones.length >= 12 && dk.botones.includes('Copiar'), 'el Deck trae los botones de la PC: ' + dk.botones);
+  t(dk.cpu === 'CPU 23%' && dk.suena.includes('Canción de prueba') && /^\d\d:\d\d$/.test(dk.hora), 'los widgets: hora, CPU y lo que suena: ' + JSON.stringify(dk));
+  const nodo = await t5.evaluateHandle(() => document.querySelector('#botones button'));
+  recibido.length = 0;
+  await t5.locator('#botones button', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
+  t(recibido.some((m) => m.t === 'tecla' && /ctrl/i.test(JSON.stringify(m)) && /c/i.test(JSON.stringify(m))), 'tocar «Copiar» aprieta Ctrl+C en la PC: ' + JSON.stringify(recibido.filter((m) => m.t !== 'estado')));
+  await t5.waitForTimeout(2200);
+  t(await t5.evaluate((n) => n === document.querySelector('#botones button'), nodo), 'el Deck no se vuelve a crear con cada estado (cero parpadeo)');
+  const desb = await t5.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#botones button')].every((x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().height >= 44));
+  t(desb, 'el Deck cabe a 390 y sus botones son de dedo');
+  await t5.screenshot({ path: '/tmp/puente-tel-deck.png' });
+  /* un botón que agrega la PC aparece en el teléfono */
+  await p5.evaluate(() => { document.querySelector('#agregar').click(); }); await p5.waitForTimeout(500);
+  t((await t5.$$('#botones button')).length === dk.botones.length + 1, 'un botón nuevo en la PC aparece en el teléfono');
+  /* quitar el permiso apaga todo otra vez */
+  await p5.uncheck('#permiso'); await t5.waitForTimeout(300); recibido.length = 0;
+  await t5.locator('#botones button').first().tap(); await t5.waitForTimeout(300);
+  t(!recibido.some((m) => m.t !== 'estado' && m.t !== 'lista'), 'sin permiso, el Deck no hace nada en la PC');
+  /* Salir cierra el visor */
+  await t5.click('#salir'); await t5.waitForTimeout(300);
+  t(!(await t5.evaluate(() => document.body.classList.contains('viendo'))), '«Salir» regresa al inicio');
+  await cT5.close(); await cP5.close();
 }
 t(!errores.length, 'sin errores: ' + errores.join(' | '));
 await b.close(); web.close(); hub.close();
