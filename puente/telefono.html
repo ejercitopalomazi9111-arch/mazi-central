@@ -194,6 +194,7 @@ import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 import { crearDeck } from './deck.js';
 import { crearArchivos } from './archivos-tel.js';
+import { crearApuntadorTel } from './apuntador-tel.js';
 import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
@@ -593,9 +594,12 @@ let permiso = { si: false, pantalla: true }, botonesDeck = [];
 const archivosTel = crearArchivos({ mandar: (m) => { if(!ruta()) return false; mandar(m); return true; }, mandarGrande: (m) => mandarGrande(ruta(), m),
   avisar: (t, ms) => avisar(t, ms), matzi: (pregunta) => !!ruta() && mandarGrande(ruta(), { t: 'matzi', pregunta, solo_texto: true }) });
 window.__puente.archivosTel = archivosTel;
+/* APUNTADOR (10 dic): el mando del teleprompter y los guiones con Matzi (apuntador-tel.js) */
+const apuntadorTel = crearApuntadorTel({ mandar: (m) => { if(!ruta()) return false; mandar(m); return true; }, avisar: (t, ms) => avisar(t, ms) });
+window.__puente.apuntadorTel = apuntadorTel;
 const deck = crearDeck($('#deck'), { video: vid, mandar: (m) => mandar(m), avisar: (t, ms) => avisar(t, ms), guardar, leer,
-  fijas: { 'Equipo': $('#equipo'), 'Diagnóstico': $('#diag'), ...archivosTel.nodos }, permitido: () => permiso.si,
-  alCambiar: (n) => { if(n === 'Diagnóstico') diagEntrar(); archivosTel.alMostrar(n); },
+  fijas: { 'Equipo': $('#equipo'), 'Diagnóstico': $('#diag'), ...archivosTel.nodos, ...apuntadorTel.nodos }, permitido: () => permiso.si,
+  alCambiar: (n) => { if(n === 'Diagnóstico') diagEntrar(); archivosTel.alMostrar(n); apuntadorTel.alMostrar(n); },
   alTocarPantalla: () => ponerModo('tocar') });
 deck.pintar();
 window.__puente.deck = deck;
@@ -607,6 +611,7 @@ Object.assign(window.__puente, { abrirVisor: () => abrirVisor(), ponerModo: (m) 
 function deCanal(m){
   if(typeof m.t === 'string' && m.t.startsWith('tel_') && telPC.recibir(m)) return;
   if(archivosTel.recibir(m)) return;
+  if(apuntadorTel.recibir(m)) return;
   /* AVISOS DE LA PC (10 dic): terminó una descarga o un video */
   if(m.t === 'aviso' && typeof m.texto === 'string') avisoPC(m.texto.slice(0, 200));
   if(m.t === 'deck'){
