@@ -366,23 +366,48 @@ pub fn revisar(j: &Value, ram: f32) -> Vec<Punto> {
     v
 }
 
+/// Corre un guion de PowerShell como ARCHIVO (-File), no como -Command: así las comillas y los saltos de línea llegan tal
+/// cual (con -Command, Windows reparte las comillas de otro modo y PowerShell se puede quedar esperando). Máximo 60 s.
 #[cfg(windows)]
 fn powershell(guion: &str) -> Option<String> {
     use std::os::windows::process::CommandExt;
-    let o = std::process::Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", guion])
-        .creation_flags(0x0800_0000 | 0x0000_4000).output().ok()?;
-    Some(String::from_utf8_lossy(&o.stdout).into_owned())
+    use std::sync::atomic::AtomicU32;
+    static N: AtomicU32 = AtomicU32::new(0);
+    let f = std::env::temp_dir().join(format!("mazi-diag-{}-{}.ps1", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+    let mut b = vec![0xEF, 0xBB, 0xBF]; b.extend_from_slice(guion.as_bytes());   /* con BOM: PowerShell 5 lee bien los acentos */
+    std::fs::write(&f, b).ok()?;
+    let hijo = std::process::Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]).arg(&f)
+        .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null())
+        .creation_flags(0x0800_0000 | 0x0000_4000).spawn();
+    let r = hijo.ok().and_then(|mut h| {
+        /* la salida se lee en otro hilo: si se llenara el tubo mientras esperamos, PowerShell se quedaría trabado */
+        let mut sal = h.stdout.take()?;
+        let lector = std::thread::spawn(move || { let mut o = String::new(); let _ = std::io::Read::read_to_string(&mut sal, &mut o); o });
+        let fin = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            match h.try_wait() {
+                Ok(Some(_)) => break,
+                Ok(None) if std::time::Instant::now() < fin => std::thread::sleep(std::time::Duration::from_millis(100)),
+                _ => { let _ = h.kill(); let _ = h.wait(); return None; }
+            }
+        }
+        lector.join().ok()
+    });
+    let _ = std::fs::remove_file(&f);
+    r
 }
 #[cfg(not(windows))]
 fn powershell(_: &str) -> Option<String> { None }
 
 pub fn doctor(e: &crate::sistema::Estado) -> Value {
     let Some(salida) = powershell(GUION_DOCTOR) else { return json!({ "t": "diag_doctor", "error": "No pude revisar el equipo." }) };
-    let j: Value = serde_json::from_str(salida.trim()).unwrap_or(json!({}));
+    /* la última línea con «{» es el JSON (por si algún comando de Windows escribió algo antes) */
+    let Some(j) = salida.lines().rev().find(|l| l.trim_start().starts_with('{')).and_then(|l| serde_json::from_str::<Value>(l.trim()).ok())
+        else { return json!({ "t": "diag_doctor", "error": "Windows no contestó el chequeo. Intenta otra vez en un minuto." }) };
     let puntos = revisar(&j, crate::sistema::leer(e).ram);
     /* lo que arregla solo: pedirle a Defender que se actualice (no borra nada) */
     if puntos.iter().any(|p| p.id == "def" && p.arreglo == "solo") {
-        let _ = powershell(r#"& "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate | Out-Null"#);
+        std::thread::spawn(|| { let _ = powershell(r#"& "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate | Out-Null"#); });
     }
     json!({ "t": "diag_doctor", "puntos": puntos })
 }

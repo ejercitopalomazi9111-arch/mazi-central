@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Puente · PC</title><meta name="theme-color" content="#16110d">
-<link rel="icon" href="icono.svg">
+<title>Puente · PC</title><meta name="theme-color" content="#0d0814">
+<link rel="icon" href="icono.svg"><link rel="stylesheet" href="deck.css">
 <style>
-:root{--fondo:#16110d;--caja:#221a14;--linea:#3a2d22;--tinta:#f5ece0;--suave:#b9a894;--naranja:#E2661A;--verde:#3fae6a;--rojo:#d9534f}
+:root{--fondo:#0d0814;--caja:#1a1027;--linea:#33204a;--tinta:#f4ecff;--suave:#bfaedb;--naranja:#AC27FF;--verde:#3fae6a;--rojo:#d9534f}
 *{box-sizing:border-box}html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
 h1{font-size:28px;margin:0 0 4px;letter-spacing:-.3px}.sub{color:var(--suave);margin:0 0 22px}
@@ -16,9 +16,9 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.3px}.sub{color:var(--suave);ma
 .chip.si b{color:var(--verde)}.chip.no b{color:var(--suave)}
 .botones{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 18px}
 button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 20px;min-height:48px;color:#fff;cursor:pointer;
- background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 5px 0 #8f3a08,0 8px 18px rgba(226,102,26,.25);transition:transform .12s,box-shadow .12s}
-button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08,0 3px 8px rgba(226,102,26,.2)}
-button.gris{background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c}
+ background:linear-gradient(#C77DFF,#8E2BE8);box-shadow:0 5px 0 #4F1290,0 8px 18px rgba(172,39,255,.3);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(5px);box-shadow:0 0 0 #4F1290,0 3px 8px rgba(172,39,255,.25)}
+button.gris{background:linear-gradient(#3a2752,#24173a);box-shadow:0 5px 0 #0e0818}
 button:disabled{opacity:.45;cursor:default}
 video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea);aspect-ratio:16/9;display:block}
 .pasos{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 18px;margin-top:16px;color:var(--suave)}
@@ -28,12 +28,20 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 .permiso input{width:24px;height:24px;accent-color:var(--naranja)}.permiso small{display:block;color:var(--suave)}
 .deck{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;margin-top:16px}
 .deck h2{font-size:17px;margin:0 0 4px}.deck p{margin:0 0 10px;color:var(--suave);font-size:14px}
-.bt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) 44px;gap:8px;margin-bottom:8px}
+.bt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,.9fr) 44px 44px;gap:8px;margin-bottom:8px}
+.bt input[type=color]{padding:3px;cursor:pointer}
+.dk-prev{--gx:0;--gy:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 12px;margin:14px 0 6px;padding:16px;border-radius:18px;background:radial-gradient(120% 80% at 15% 0%,#2a1145,#120a1d 60%,#09060f)}
+.dk-prev .dk-tecla{font-family:'Inter Mazi',system-ui}.prevt{font-size:13px;color:var(--suave);margin:12px 0 0}
+.tel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}.tel .marco{aspect-ratio:3/4;max-height:380px;justify-self:center;width:100%;border-radius:22px;background:#000;border:1px solid var(--linea);display:grid;place-items:center;overflow:hidden;color:var(--suave);font-size:14px;text-align:center;padding:10px}
+.tel .marco img{width:100%;height:100%;object-fit:contain;display:block}.tel .acc{display:flex;flex-direction:column;gap:8px}.tel .acc button{min-height:42px;padding:0 14px;box-shadow:none}
+.tel .acc .fila{display:flex;gap:8px}.tel .acc .fila input{flex:1;min-width:0;font:inherit;font-size:14px;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:8px 10px}
+.tel .fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tel .fotos a img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--linea)}
+@media (max-width:600px){.tel{grid-template-columns:1fr}}
 .bt input,.bt select{font:inherit;font-size:14px;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;min-height:40px;min-width:0}
 .bt button,.deck .mas{min-height:40px;padding:0;box-shadow:none;border-radius:10px}.deck .mas{padding:0 16px;margin-top:6px}
 [hidden]{display:none!important}
 .codigo .chico{font-size:17px;letter-spacing:0;color:var(--tinta)}.codigo button{margin-left:auto}.codigo #nuevo{margin-left:auto}.codigo #confiar{margin-left:0}
-.perfiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.perfiles button{min-height:40px;padding:0 14px;box-shadow:none}.perfiles button:not(.si){background:linear-gradient(#3c3028,#2b221b)}
+.perfiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.perfiles button{min-height:40px;padding:0 14px;box-shadow:none}.perfiles button:not(.si){background:linear-gradient(#3a2752,#24173a)}
 .bt.obs{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.bt.obs button{padding:0 16px}.chipobs{color:var(--suave);font-size:14px}.chipobs.si{color:var(--verde)}
 @media (max-width:520px){.chips{grid-template-columns:1fr}.codigo b{font-size:42px}.bt{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
@@ -55,7 +63,16 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 <div class="ultimo" id="ultimo"></div>
 <section class="deck"><h2>Deck del teléfono</h2><p>Botones que salen en el teléfono (modo Deck), por tablero. Cada uno hace una cosa en esta PC.</p>
  <div class="perfiles" id="perfiles"></div>
- <div id="filas"></div><button class="gris mas" id="agregar">Agregar botón</button></section>
+ <div id="filas"></div><button class="gris mas" id="agregar">Agregar botón</button>
+ <p class="prevt">Así se ve en el teléfono (el ícono y el color salen solos; cámbialos en cada fila si quieres):</p><div class="dk-prev" id="vistaPrevia"></div></section>
+<section class="deck"><h2>Tu teléfono en la PC</h2><p>El iPhone no deja que una página comparta su pantalla ni que la manejen desde fuera (Apple lo bloquea). Lo que sí: ver su cámara aquí en vivo, tomar fotos, hacerlo sonar para encontrarlo y mandarle textos o enlaces. La cámara siempre pide tu «Permitir» en el teléfono.</p>
+ <div class="tel"><div class="marco" id="telMarco">Sin cámara del teléfono</div>
+  <div class="acc"><div class="fila"><button id="telAtras">Ver cámara de atrás</button><button class="gris" id="telFrente">De frente</button></div>
+   <div class="fila"><button class="gris" id="telFoto" disabled>Tomar foto</button><button class="gris" id="telParar" disabled>Dejar de ver</button></div>
+   <button class="gris" id="telSonar">Hacer sonar el teléfono</button>
+   <div class="fila"><input id="telTexto" placeholder="Texto para el teléfono" autocomplete="off"><button class="gris" id="telTextoOk">Mandar</button></div>
+   <div class="fila"><input id="telEnlace" placeholder="https://… enlace para el teléfono" autocomplete="off"><button class="gris" id="telEnlaceOk">Mandar</button></div>
+   <div class="fotos" id="telFotos"></div></div></div></section>
 <section class="deck"><h2>OBS</h2><p>Para el tablero de Streaming: en OBS, Herramientas › Ajustes del servidor WebSocket › Activar. Pega aquí su contraseña.</p>
  <div class="bt obs"><input id="obsClave" type="password" placeholder="Contraseña de OBS" autocomplete="off"><button class="gris" id="obsOk">Conectar</button><span class="chipobs" id="obsChip">Sin OBS</span></div></section>
 <section class="deck"><h2>Que arranque sola</h2><p>Para usar la PC desde el bolsillo: corre <b>«Puente al encender.bat»</b> del Kit una vez. Desde ahí, al prender la PC y poner tu contraseña, esta página abre sola, comparte la pantalla y tu teléfono emparejado entra solo.</p></section>
@@ -69,6 +86,7 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 </main>
 <script type="module">
 import { relevo, ayudante, preferirH264, guardar, leer, servidoresIce, mandarGrande, juntador, nuevaPareja, parejaBuena } from './comun.js';
+import { svgIcono, iconoDe, colorDe, tonos, NOMBRES_ICONOS } from './iconos.js';
 const AUTO = new URLSearchParams(location.search).has('auto');
 const $ = (s) => document.querySelector(s);
 const chip = (id, si, txt) => { const c = $(id); c.className = 'chip ' + (si ? 'si' : 'no'); c.querySelector('b').textContent = txt; };
@@ -81,9 +99,9 @@ let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
 const sala = () => pareja || codigo;
 function pintarPareja(){ $('#cajaCodigo').hidden = !!pareja; $('#cajaPareja').hidden = !pareja; $('#cajaPermiso').hidden = !!pareja; }
 pintarPareja();
-let LISTA = { macros: [], apps: [] };
+let LISTA = { macros: [], apps: [] }, hubVer = '';
 const hub = ayudante({
-  alEstado: (e, v) => { chip('#cHub', e === 'listo', e === 'listo' ? 'Listo' : 'Apagado'); if(e === 'listo') hub.mandar({ t: 'lista' }); },
+  alEstado: (e, v) => { chip('#cHub', e === 'listo', e === 'listo' ? 'Listo ' + (v || '') : 'Apagado'); hubVer = e === 'listo' ? v || '' : ''; if(e === 'listo') hub.mandar({ t: 'lista' }); try{ avisarTel(); }catch{} },
   alMensaje: (m) => {
     if(m.t === 'lista'){ LISTA = { macros: m.macros || [], apps: m.apps || [] }; pintarDeck(); }
     if(m.t === 'estado') aTel({ ...m, obs: obs.listo ? { stream: obs.estado.stream, rec: obs.estado.rec } : null });
@@ -135,7 +153,16 @@ function pintarPerfiles(){
   $('#perfiles').replaceChildren(...Object.keys(perfiles).map((k) => { const b = document.createElement('button'); b.textContent = k; b.className = k === perfil ? 'si' : '';
     b.onclick = () => { perfil = k; deck = perfiles[k]; pintarPerfiles(); pintarDeck(); }; return b; }));
 }
+/* la vista previa: las mismas teclas 3D que ve el teléfono */
+function pintarVista(){
+  $('#vistaPrevia').replaceChildren(...deck.map((d) => {
+    const t = tonos(colorDe(d)), k = document.createElement('div'); k.className = 'dk-tecla';
+    for(const [a, b] of Object.entries(t)) k.style.setProperty('--' + a, b);
+    const ic = iconoDe(d); k.innerHTML = `<span class="cara"><span class="ic">${svgIcono(ic, 'relieve')}${svgIcono(ic, 'frente')}</span><span class="nom"></span></span>`;
+    k.querySelector('.nom').textContent = d.n || TIPOS[d.tipo]; return k; }));
+}
 function pintarDeck(){
+  pintarVista();
   const caja = $('#filas'); caja.replaceChildren();
   deck.forEach((d, i) => {
     const f = document.createElement('div'); f.className = 'bt';
@@ -157,8 +184,13 @@ function pintarDeck(){
       v.placeholder = d.tipo === 'tecla' ? 'Ctrl+Shift+S' : d.tipo === 'enlace' ? 'https://…' : 'Lo que se escribe';
       v.oninput = () => { d.v = v.value; guardarDeck(); };
     }
+    const ic = document.createElement('select'); ic.title = 'Ícono'; ic.append(new Option('Ícono auto', ''));
+    for(const k of NOMBRES_ICONOS) ic.append(new Option(k, k)); ic.value = d.i || '';
+    ic.onchange = () => { d.i = ic.value || undefined; guardarDeck(); pintarVista(); };
+    const co = document.createElement('input'); co.type = 'color'; co.title = 'Color de la tecla'; co.value = colorDe(d);
+    co.oninput = () => { d.c = co.value; guardarDeck(); pintarVista(); };
     const x = document.createElement('button'); x.className = 'gris'; x.textContent = '×'; x.title = 'Quitar'; x.onclick = () => { deck.splice(i, 1); guardarDeck(); pintarDeck(); };
-    f.append(n, t, v, x); caja.append(f);
+    f.append(n, t, v, ic, co, x); caja.append(f);
   });
 }
 /* lo que ve el teléfono: cada tablero con sus botones (y las escenas de OBS solas en Streaming) y la lista de macros */
@@ -166,7 +198,9 @@ let deckTel = [];
 function guardarDeck(){
   guardar('perfiles', perfiles);
   deckTel = Object.entries(perfiles).map(([n, l]) => ({ n, l: n === 'Streaming' && obs.listo ? [...l, ...obs.escenas.map((e) => ({ n: e, tipo: 'obs', v: 'escena:' + e }))] : l }));
-  aTel({ t: 'deck', perfiles: deckTel.map((p) => ({ n: p.n, botones: p.l.map((d) => ({ n: d.n || TIPOS[d.tipo] })) })), macros: LISTA.macros.map((m) => ({ id: m.id, nombre: m.nombre })) });
+  const PUBLICO = ['tecla', 'multimedia', 'obs', 'limpiar', 'energia'];
+  aTel({ t: 'deck', perfiles: deckTel.map((p) => ({ n: p.n, botones: p.l.map((d) => ({ n: d.n || TIPOS[d.tipo], tipo: d.tipo, v: PUBLICO.includes(d.tipo) ? d.v : undefined,
+    i: d.i || undefined, c: /^#[0-9a-f]{6}$/i.test(d.c || '') ? d.c : undefined })) })), macros: LISTA.macros.map((m) => ({ id: m.id, nombre: m.nombre })) });
 }
 $('#agregar').onclick = () => { deck.push({ n: '', tipo: 'tecla', v: '' }); guardarDeck(); pintarDeck(); };
 pintarPerfiles(); pintarDeck();
@@ -203,7 +237,7 @@ function arrancarBomba(){
 /* con la pareja no hace falta la casilla: sólo TU teléfono conoce esa sala */
 const permitido = () => (!!pareja && salaAbierta === pareja) || $('#permiso').checked;
 let superficie = '';
-function avisarTel(){ aTel({ t: 'permiso', si: permitido(), pantalla: superficie === 'monitor' || superficie === '' }); }
+function avisarTel(){ aTel({ t: 'permiso', si: permitido(), pantalla: superficie === 'monitor' || superficie === '', hub: hubVer }); }
 $('#permiso').onchange = avisarTel;
 window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [], get pareja(){ return pareja; }, get obs(){ return obs; } };
 
@@ -322,14 +356,39 @@ async function armar(){
   if(p === pc) rel.mandar({ t: 'sdp', s: mia, sdp: p.localDescription });
 }
 
+/* ── TU TELÉFONO EN LA PC: la cámara del teléfono aquí, fotos, hacerlo sonar, mandarle texto o enlaces (ver tel-en-pc.js) ── */
+let telCam = false; const telFotos = [];
+function telBotones(){ $('#telFoto').disabled = !telCam; $('#telParar').disabled = !telCam; }
+function telRecibir(m){
+  if(m.t === 'tel_estado'){ telCam = !!m.camara; telBotones(); if(!telCam) $('#telMarco').textContent = 'El teléfono no está compartiendo la cámara'; return true; }
+  if(m.t === 'tel_cuadro' || m.t === 'tel_foto'){
+    if(typeof m.img !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img)) return true;
+    if(m.t === 'tel_cuadro'){ telCam = true; telBotones(); let im = $('#telMarco img'); if(!im){ im = document.createElement('img'); im.alt = 'Cámara del teléfono'; $('#telMarco').replaceChildren(im); } im.src = m.img; }
+    else { const a = document.createElement('a'), im = document.createElement('img'); a.href = im.src = m.img; a.download = 'telefono-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.jpg';
+      a.append(im); $('#telFotos').prepend(a); a.click(); telFotos.unshift(a); if(telFotos.length > 8) telFotos.pop().remove(); }
+    return true;
+  }
+  return false;
+}
+const telMandar = (m) => { if(!ruta()) return alert('Primero conecta el teléfono.'); aTel(m); };
+$('#telAtras').onclick = () => { telMandar({ t: 'tel_pedir', cara: 'environment' }); $('#telMarco').textContent = 'Toca «Permitir» en el teléfono…'; };
+$('#telFrente').onclick = () => { telMandar({ t: 'tel_pedir', cara: 'user' }); $('#telMarco').textContent = 'Toca «Permitir» en el teléfono…'; };
+$('#telFoto').onclick = () => telMandar({ t: 'tel_foto_pedir' });
+$('#telParar').onclick = () => { telMandar({ t: 'tel_parar' }); telCam = false; telBotones(); $('#telMarco').textContent = 'Sin cámara del teléfono'; };
+$('#telSonar').onclick = () => telMandar({ t: 'tel_sonar' });
+$('#telTextoOk').onclick = () => { const t = $('#telTexto').value.trim(); if(t){ telMandar({ t: 'tel_texto', texto: t.slice(0, 4000) }); $('#telTexto').value = ''; } };
+$('#telEnlaceOk').onclick = () => { let u = $('#telEnlace').value.trim(); if(!u) return; if(!/^https:\/\//.test(u)) u = 'https://' + u.replace(/^http:\/\//, '');
+  telMandar({ t: 'tel_enlace', url: u.slice(0, 2000) }); $('#telEnlace').value = ''; };
+
 /* lo que manda el teléfono: cabeza, botones y gestos. Sólo pasa lo que el ayudante entiende. */
 const PERMITIDO = { eje: /^(LookHorizontal|LookVertical|Vertical|Horizontal)$/, boton: /^(MoveForward|MoveBackward|MoveLeft|MoveRight|Jump|Run|Voice)$/ };
 function recibir(m){
   ultimoTel = performance.now();
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
   /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
-  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'matzi', 'matzi_si', 'matzi_no'].includes(m.t) || /^diag_/.test(m.t || '')){
-    if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '' }); return; }
+  if(telRecibir(m)) return;
+  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'multimedia', 'matzi', 'matzi_si', 'matzi_no'].includes(m.t) || /^diag_/.test(m.t || '')){
+    if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '', hub: hubVer }); return; }
     /* DIAGNÓSTICO: sólo lo que el ayudante entiende, con los datos limpios */
     if(/^diag_(vivo|bitacora|avisos|doctor)$/.test(m.t)){ hub.mandar({ t: m.t }); return; }
     if(m.t === 'diag_cerrar'){ if(typeof m.nombre === 'string' && m.nombre.length < 120) hub.mandar({ t: 'diag_cerrar', nombre: m.nombre }); return; }
@@ -342,13 +401,16 @@ function recibir(m){
     if(m.t === 'energia'){ if(/^(bloquear|suspender|reiniciar|apagar|cancelar|dormir|prender|despertar)$/.test(m.a))
       hub.mandar({ t: 'energia', a: m.a, hora: typeof m.hora === 'string' ? m.hora.slice(0, 5) : undefined }); $('#ultimo').textContent = 'Equipo: ' + m.a; return; }
     if(m.t === 'limpiar'){ hub.mandar({ t: 'limpiar' }); return; }
+    if(m.t === 'multimedia'){ if(/^(play|siguiente|anterior|subir|bajar|silencio)$/.test(m.que)) hub.mandar({ t: 'multimedia', que: m.que }); return; }
     if(m.t === 'volumen'){ hub.mandar({ t: 'volumen', n: Math.max(0, Math.min(100, m.n | 0)) }); return; }
     if(m.t === 'macro'){ if(typeof m.id === 'string') hub.mandar({ t: 'macro', id: m.id }); return; }
     if(m.t === 'matzi'){ if(!hub.mandar({ t: 'matzi', audio: typeof m.audio === 'string' ? m.audio : undefined, pregunta: typeof m.pregunta === 'string' ? m.pregunta.slice(0, 800) : '' }))
       aTel({ t: 'matzi', error: 'MAZI HUB no está abierto en la PC.' }); return; }
     if(m.t === 'matzi_si' || m.t === 'matzi_no'){ hub.mandar({ t: m.t }); return; }
     if(!/^(mover|bajar|subir|rueda)$/.test(m.a)) return;
-    hub.mandar({ t: 'raton', a: m.a, x: Math.max(0, Math.min(1, +m.x || 0)), y: Math.max(0, Math.min(1, +m.y || 0)), b: m.b === 'der' ? 'der' : 'izq', n: Math.max(-10, Math.min(10, m.n | 0)) });
+    const xy = Number.isFinite(+m.x) && Number.isFinite(+m.y) && m.x != null && m.y != null ? { x: Math.max(0, Math.min(1, +m.x)), y: Math.max(0, Math.min(1, +m.y)) } : {};
+    if(m.a === 'mover' && xy.x == null) return;
+    hub.mandar({ t: 'raton', a: m.a, ...xy, b: m.b === 'der' ? 'der' : 'izq', n: Math.max(-10, Math.min(10, m.n | 0)) });
     return;
   }
   let limpio = null;
@@ -359,6 +421,7 @@ function recibir(m){
   hub.mandar(limpio);
   if(limpio.t !== 'eje') $('#ultimo').textContent = JSON.stringify(limpio);
 }
+window.__puente.recibir = (m) => recibir(m);
 /* si el teléfono deja de hablar (se bloqueó, se fue el wifi), la cabeza se detiene: un eje en 1 giraría para siempre */
 setInterval(() => { if(ultimoTel && performance.now() - ultimoTel > 600){ ultimoTel = 0;
   for(const n of ['LookHorizontal', 'LookVertical', 'Vertical', 'Horizontal']) hub.mandar({ t: 'eje', n, v: 0 });

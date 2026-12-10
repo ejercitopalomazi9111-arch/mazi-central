@@ -69,7 +69,8 @@ fn mouse(v: &serde_json::Value) -> Option<()> {
     let pos = || Some(a_pixel(v.get("x")?.as_f64()?, v.get("y")?.as_f64()?, principal()));
     match a {
         "mover" => { let (x, y) = pos()?; m.mover(x, y); }
-        "bajar" => { let (x, y) = pos()?; m.mover(x, y); m.boton(b, true); }
+        /* sin x/y (los gatillos del control fuera del cuarto VR): el clic cae donde ya está el mouse */
+        "bajar" => { if let Some((x, y)) = pos() { m.mover(x, y); } m.boton(b, true); }
         "subir" => { if let Some((x, y)) = pos() { m.mover(x, y); } m.boton(b, false); }
         "rueda" => { let n = v.get("n")?.as_i64()?.clamp(-10, 10) as i32; if n != 0 { m.rueda(n); } }
         _ => return None,
