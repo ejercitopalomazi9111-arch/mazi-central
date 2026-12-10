@@ -20,6 +20,10 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.17 · El apuntador en el Deck y guiones con Matzi
+- **Apuntador** (página nueva del Deck): escribe el código del teleprompter (Ajustes › Remoto › Activar) y manéjalo desde el Deck: empezar, pausa, grabar, adelante, atrás y velocidad.
+- **Guion con Matzi**: le dictas la idea con el micrófono del teclado, escoges Personal, Grupo Mazi o Publicidad y te arma el guion con notas de toma, pausas y énfasis, más su descripción. Un toque y queda en el apuntador (y en «Míos»). Sólo usa los precios confirmados y nunca inventa clientes.
+
 ## Novedades de la 0.16 · Archivos, avisos y reels desde el teléfono
 - **Archivos** (página nueva del Deck): manda fotos o archivos del teléfono a la PC (llegan a Descargas › Del teléfono; si el nombre ya existe se guarda como «(2)», nunca se pisa nada) y baja al teléfono lo de Descargas, Escritorio, Videos, Imágenes o Documentos. Hasta 500 MB por archivo.
 - **Avisos**: con el Puente abierto, el teléfono avisa cuando termina una descarga o un video (un render) y cuando la batería de la PC baja de 15 % sin cargador.

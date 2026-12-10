@@ -186,6 +186,22 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
             Some(serde_json::json!({ "t": "matzi", "hecho": hecho }).to_string())
         }
         "matzi_no" => { PENDIENTE.lock().unwrap().take(); None }
+        /* APUNTADOR: guion de reel con Matzi (en su hilo; tarda unos segundos) */
+        "guion" => {
+            let (idea, cat) = (v.get("idea")?.as_str()?.to_string(), v.get("cat").and_then(|c| c.as_str()).unwrap_or("").to_string());
+            let tx = tx.clone();
+            std::thread::spawn(move || {
+                let llave = crate::matzi::LLAVE.lock().unwrap().clone();
+                let r = if llave.is_empty() { Err("Abre la barra de MAZI en la PC y pon la llave de La Sala (Matzi › una sola vez).".to_string()) }
+                    else { crate::matzi::guion(&llave, &idea, &cat) };
+                let j = match r {
+                    Ok((titulo, texto, desc)) => serde_json::json!({ "t": "guion", "titulo": titulo, "texto": texto, "desc": desc }),
+                    Err(e) => serde_json::json!({ "t": "guion", "error": e }),
+                };
+                let _ = tx.send(j.to_string());
+            });
+            Some(r#"{"t":"guion","pensando":true}"#.into())
+        }
         /* DIAGNÓSTICO (9 dic): sólo leer y acciones seguras; lo lento (Doctor, arreglos) va en su hilo */
         "diag_vivo" => { use tauri::Manager; Some(crate::diagnostico::vivo(&APP.get()?.state::<crate::sistema::Estado>()).to_string()) }
         "diag_cerrar" => { use tauri::Manager; let n = v.get("nombre")?.as_str()?.chars().take(120).collect::<String>();

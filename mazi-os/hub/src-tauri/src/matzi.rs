@@ -108,6 +108,44 @@ pub fn pensar(llave: &str, texto: &str, audio: Option<&str>, foto: Option<&Foto>
     Ok(r)
 }
 
+/// GUIONES PARA EL APUNTADOR (Carlos, 10 dic: «guiones con Matzi: le dices una idea y te arma el guion»).
+/// Con las reglas de la casa (CLAUDE.md): sólo los precios que Carlos confirmó, nada de clientes inventados, su lema y su
+/// WhatsApp. Regresa (título, guion con el formato del apuntador, descripción para Instagram).
+fn sistema_guion() -> &'static str {
+    r##"Eres el guionista de reels de Carlos (Palomazi), dueño de Grupo Mazi, en Querétaro: páginas web, sistemas a la medida y videos para negocios.
+Escribe UN guion de reel de 30 a 60 segundos sobre la idea que te den, en español de México, natural y directo, como habla Carlos (de tú, sin palabras rebuscadas).
+Formato del apuntador (respétalo):
+- Las líneas que empiezan con "#" son notas de toma (qué se ve o qué hace Carlos); no se leen. Pon una antes de cada parte, por ejemplo "# Gancho (a la cámara)".
+- "[pausa]" donde debe respirar. *palabra* para recalcar (máximo una vez por párrafo).
+- Primera frase = gancho fuerte. Frases cortas. Cierra con una llamada a la acción.
+Datos del negocio (sólo éstos; si no hacen falta, no los uses):
+Web Esencial $2,000. Web Completa $6,500 con 2 videos de regalo. Sistemas a la medida desde $9,000. 2 videos para redes $1,200. Toda página incluye 3 meses de mantenimiento. WhatsApp 442 883 3786. Lema: "si no existe la herramienta, se construye la herramienta". "Entregamos rápido y nos quedamos". En persona sólo en Querétaro.
+Nunca inventes clientes, testimonios, cifras, descuentos ni precios. Si la categoría es Personal, no vendas nada.
+Contesta SÓLO un JSON: {"titulo": "máximo 6 palabras", "texto": "el guion completo, con saltos de línea", "desc": "descripción para Instagram, 1 a 3 líneas y de 3 a 6 hashtags; en Publicidad incluye el WhatsApp"}"##
+}
+pub fn guion(llave: &str, idea: &str, cat: &str) -> Result<(String, String, String), String> {
+    let cat = if ["Personal", "Grupo Mazi", "Publicidad"].contains(&cat) { cat } else { "Grupo Mazi" };
+    let idea: String = idea.trim().chars().take(600).collect();
+    if idea.is_empty() { return Err("Falta la idea.".into()); }
+    let v = pedir(llave, "ia-texto", serde_json::json!({ "texto": format!("Categoría: {cat}\nIdea: {idea}"), "sistema": sistema_guion(),
+        "tope": 2500, "espera": 60000, "json": true, "pensarPoco": true }))?;
+    guion_de(v.get("texto").and_then(|t| t.as_str()).unwrap_or(""))
+}
+/// Lo que contestó la IA → (título, guion, descripción). Aguanta texto antes o después del JSON.
+pub fn guion_de(t: &str) -> Result<(String, String, String), String> {
+    let (ini, fin) = (t.find('{'), t.rfind('}'));
+    if let (Some(a), Some(b)) = (ini, fin) {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&t[a..=b]) {
+            let s = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
+            if !s("texto").is_empty() {
+                let titulo: String = s("titulo").chars().take(60).collect();
+                return Ok((if titulo.is_empty() { "Guion de Matzi".into() } else { titulo }, s("texto").chars().take(20000).collect(), s("desc").chars().take(2200).collect()));
+            }
+        }
+    }
+    Err("Matzi no armó el guion; intenta otra vez.".into())
+}
+
 /// [y, x] de 0 a 1000 → pixel real de la pantalla.
 pub fn a_pixel(punto: [f64; 2], p: &Pantalla) -> (i32, i32) {
     let y = punto[0].clamp(0.0, 1000.0); let x = punto[1].clamp(0.0, 1000.0);
@@ -170,6 +208,14 @@ fn pedir(llave: &str, ruta: &str, cuerpo: serde_json::Value) -> Result<serde_jso
 #[cfg(test)]
 mod pruebas {
     use super::*;
+    #[test]
+    fn guion_de_la_ia() {
+        let (t, g, d) = guion_de("Aquí va:\n{\"titulo\":\"Tu página en 3 días\",\"texto\":\"# Gancho\\n¿Tu negocio no sale en Google?\",\"desc\":\"#web\"} listo").unwrap();
+        assert_eq!(t, "Tu página en 3 días"); assert!(g.starts_with("# Gancho\n")); assert_eq!(d, "#web");
+        assert_eq!(guion_de("{\"texto\":\"hola\"}").unwrap().0, "Guion de Matzi");
+        assert!(guion_de("no hay json").is_err());
+        assert!(guion_de("{\"titulo\":\"x\",\"texto\":\"\"}").is_err());
+    }
     #[test]
     fn llave_de_la_liga() {
         assert_eq!(limpiar_llave("https://mazi-central.palomazi9111.workers.dev/sala/?sala=GRUPAZ&llave=abc123xyz"), "abc123xyz");

@@ -107,6 +107,7 @@ const hub = ayudante({
     if(m.t === 'estado') aTel({ ...m, obs: obs.listo ? { stream: obs.estado.stream, rec: obs.estado.rec } : null });
     /* Matzi le contesta al teléfono (texto + la voz de Jorge en MP3: va en trozos) */
     if(m.t === 'matzi') aTelGrande(m);
+    if(m.t === 'guion') aTelGrande(m);
     if(m.t === 'limpieza' || m.t === 'energia') aTel(m);
     /* diagnóstico: el Doctor y la bitácora pueden ser largos (van en trozos) */
     if(typeof m.t === 'string' && m.t.startsWith('diag_')) aTelGrande(m);
@@ -409,7 +410,7 @@ function recibir(m){
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
   /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
   if(telRecibir(m)) return;
-  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'multimedia', 'matzi', 'matzi_si', 'matzi_no', 'archivos', 'archivo_leer', 'archivo_escribir', 'reel_ultimo', 'reel_listo', 'obs_clip'].includes(m.t) || /^diag_/.test(m.t || '')){
+  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'multimedia', 'matzi', 'matzi_si', 'matzi_no', 'archivos', 'archivo_leer', 'archivo_escribir', 'reel_ultimo', 'reel_listo', 'obs_clip', 'guion'].includes(m.t) || /^diag_/.test(m.t || '')){
     if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '', hub: hubVer }); return; }
     /* DIAGNÓSTICO: sólo lo que el ayudante entiende, con los datos limpios */
     if(/^diag_(vivo|bitacora|avisos|doctor)$/.test(m.t)){ hub.mandar({ t: m.t }); return; }
@@ -438,6 +439,9 @@ function recibir(m){
     if(m.t === 'matzi'){ if(!hub.mandar({ t: 'matzi', audio: typeof m.audio === 'string' ? m.audio : undefined, pregunta: typeof m.pregunta === 'string' ? m.pregunta.slice(0, 800) : '', solo_texto: m.solo_texto === true }))
       aTel({ t: 'matzi', error: 'MAZI HUB no está abierto en la PC.' }); return; }
     if(m.t === 'matzi_si' || m.t === 'matzi_no'){ hub.mandar({ t: m.t }); return; }
+    /* APUNTADOR: que Matzi escriba un guion de reel (sólo la idea y la categoría) */
+    if(m.t === 'guion'){ if(typeof m.idea === 'string' && m.idea.trim()){ if(!hub.mandar({ t: 'guion', idea: m.idea.slice(0, 600), cat: /^(Personal|Grupo Mazi|Publicidad)$/.test(m.cat) ? m.cat : 'Grupo Mazi' }))
+      aTel({ t: 'guion', error: 'MAZI HUB no está abierto en la PC.' }); } return; }
     if(!/^(mover|bajar|subir|rueda)$/.test(m.a)) return;
     const xy = Number.isFinite(+m.x) && Number.isFinite(+m.y) && m.x != null && m.y != null ? { x: Math.max(0, Math.min(1, +m.x)), y: Math.max(0, Math.min(1, +m.y)) } : {};
     if(m.a === 'mover' && xy.x == null) return;
