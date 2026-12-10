@@ -64,8 +64,8 @@ function forma(l, asp){
 }
 
 /* recorre el video: regresa la PISTA (lo que vio cada 0.2 s) — sirve para pintar los efectos pegados a las manos */
-export async function analizarGestos(blob, { paso = .2, alAvance } = {}){
-  const [lm, seg] = await Promise.all([cargarManos(), cargarCara().catch(() => null)]);
+export async function analizarGestos(blob, { paso = .2, alAvance, tiempos = null, conCara = true } = {}){
+  const [lm, seg] = await Promise.all([cargarManos(), conCara ? cargarCara().catch(() => null) : null]);
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
   const url = URL.createObjectURL(blob); v.src = url;
   await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('No se pudo leer el video')); });
@@ -75,7 +75,8 @@ export async function analizarGestos(blob, { paso = .2, alAvance } = {}){
   const cs = document.createElement('canvas'); cs.width = 192; cs.height = Math.round(192 * sh / sw); const gs = cs.getContext('2d');
   const pista = [];
   try{
-    for(let t = 0; t < dur; t += paso){
+    const lista = tiempos || Array.from({ length: Math.ceil(dur / paso) }, (_, i) => i * paso);
+    for(let i = 0; i < lista.length; i++){ const t = lista[i];
       v.currentTime = t; await new Promise((ok) => { v.onseeked = ok; setTimeout(ok, 2500); });
       g.drawImage(v, 0, 0, W, H);
       const q = { t: +t.toFixed(2), m: [], cara: null, gente: 0 };
@@ -89,7 +90,7 @@ export async function analizarGestos(blob, { paso = .2, alAvance } = {}){
             if(n >= 12) q.cara = [+(x0 / w).toFixed(3), +(y0 / h).toFixed(3), +((x1 - x0 + 2) / w).toFixed(3), +((y1 - y0 + 2) / h).toFixed(3)]; }
         } finally { try{ r.close?.(); }catch{} }
       }
-      pista.push(q); alAvance?.(t / dur);
+      pista.push(q); alAvance?.((i + 1) / lista.length);
     }
   } finally { URL.revokeObjectURL(url); }
   return { pista, asp: sw / sh, dur };
@@ -168,6 +169,7 @@ const sinAc = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /* PISTA → MOMENTOS. Junta cuadros seguidos del mismo gesto (aguanta huecos de 0.4 s) y tira los de menos de 0.4 s.
    subs (opcional, con su tiempo) = lo que dijiste: si cerca de un gesto dijiste «fuego», ese gesto es fuego. */
 export function planearGestos({ pista, asp }, subs = []){
+  pista = pista.filter((q) => !q.f);   /* el plan sale de la pista pareja (cada 0.2 s); los cuadros finos son sólo para seguir */
   const marcas = pista.map((q) => ({ t: q.t, r: leerCuadro(q, asp) }));
   const out = [];
   for(const tipo of Object.keys(TIPOS)){
@@ -213,18 +215,39 @@ export function planearGestos({ pista, asp }, subs = []){
     .sort((x, y) => x.a - y.a);
 }
 
+/* AFINAR: en los ratos con efecto de manos se mira 15 veces por segundo (en vez de 5) para que el efecto siga a la
+   mano de cerca. Sólo agrega los cuadros que falten (se puede llamar otra vez si cambian los momentos). */
+export async function afinarGestos(blob, gestos, { alAvance } = {}){
+  const tiene = new Set(gestos.pista.map((q) => Math.round(q.t * 30)));
+  const tiempos = [];
+  for(const mo of gestos.momentos || []){
+    if(!['marco', 'telarana', 'cara', 'fuego', 'circulo', 'flex', 'like', 'paz'].includes(mo.tipo)) continue;
+    for(let t = Math.max(0, mo.a - .3); t < mo.b + .3; t += 1 / 15){ const k = Math.round(t * 30); if(!tiene.has(k)){ tiene.add(k); tiempos.push(+t.toFixed(3)); } }
+  }
+  if(!tiempos.length) return false;
+  tiempos.sort((a, b) => a - b);
+  const r = await analizarGestos(blob, { tiempos, alAvance, conCara: (gestos.momentos || []).some((mo) => mo.tipo === 'cara') });
+  gestos.pista = gestos.pista.concat(r.pista.map((q) => ({ ...q, f: 1 }))).sort((a, b) => a.t - b.t);
+  return true;
+}
+
 /* la mano (o manos) en el tiempo t, interpolada entre los cuadros de la pista */
 export function manosEn(pista, t){
   if(!pista?.length) return { m: [], cara: null };
   let lo = 0, hi = pista.length - 1;
   while(hi - lo > 1){ const mid = (lo + hi) >> 1; if(pista[mid].t <= t) lo = mid; else hi = mid; }
   const A = pista[lo], B = pista[hi], f = B.t > A.t ? Math.max(0, Math.min(1, (t - A.t) / (B.t - A.t))) : 0;
-  const cerca = f < .5 ? A : B;
-  if(A.m.length !== B.m.length || !A.m.length) return { m: cerca.m, cara: cerca.cara };
-  /* empareja cada mano de A con la más cercana de B (el modelo no siempre las da en el mismo orden) */
-  const m = A.m.map((la) => { const lb = B.m.reduce((best, l) => Math.abs(l[0][0] - la[0][0]) < Math.abs(best[0][0] - la[0][0]) ? l : best, B.m[0]);
-    return la.map((p, i) => [p[0] + (lb[i][0] - p[0]) * f, p[1] + (lb[i][1] - p[1]) * f]); });
-  return { m, cara: cerca.cara };
+  const cerca = f < .5 ? A : B, otro = f < .5 ? B : A;
+  if(!cerca.m.length) return { m: otro.m.length && Math.abs(otro.t - t) < .25 ? otro.m : [], cara: cerca.cara || otro.cara };
+  /* cada mano se empareja con la más cercana del otro cuadro (el modelo no siempre las da en el mismo orden);
+     si en el otro cuadro esa mano no salió, se queda como está en vez de desaparecer */
+  const ff = cerca === A ? f : 1 - f;
+  const m = cerca.m.map((la) => { const lb = otro.m.reduce((best, l) => !best || Math.hypot(l[9][0] - la[9][0], l[9][1] - la[9][1]) < Math.hypot(best[9][0] - la[9][0], best[9][1] - la[9][1]) ? l : best, null);
+    if(!lb || Math.hypot(lb[9][0] - la[9][0], lb[9][1] - la[9][1]) > .3) return la;
+    return la.map((p, i) => [p[0] + (lb[i][0] - p[0]) * ff, p[1] + (lb[i][1] - p[1]) * ff]); });
+  /* una mano que sólo está en el otro cuadro y ya casi llegamos a él, también cuenta */
+  if(ff > .3) for(const lb of otro.m) if(!m.some((l) => Math.hypot(l[9][0] - lb[9][0], l[9][1] - lb[9][1]) < .3)) m.push(lb);
+  return { m, cara: cerca.cara || otro.cara };
 }
 
 /* para CapCut: la lista de momentos con su hora, lo que hace Apuntador y lo que conviene retocar a mano */

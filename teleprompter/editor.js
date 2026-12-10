@@ -271,7 +271,22 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   /* GESTOS (gestos.js): cada toma puede traer su pista de manos y sus momentos */
   const conGestos = !!op.gestos && clips.some((x) => x.gestos?.momentos?.length);
   const manosEn = conGestos ? (await import('./gestos.js')).manosEn : null;
-  const fuego = crearFuego(), chispas = crearChispas(), yaSono = new Set(), recien = []; let abrirW = 0, ultR = performance.now();
+  const fuego = crearFuego(), chispas = crearChispas(), yaSono = new Set(), recien = [], SALE = .25;
+  /* el seguidor de manos (en coordenadas del video, 0 a 1, para que no se atrase cuando el encuadre se mueve) */
+  let segM = [], segT = -9;
+  function seguir(raw, t){
+    const salto = Math.abs(t - segT) > .15, k = salto ? 1 : 1 - Math.exp(-Math.max(0, t - segT) / .06); segT = t;
+    if(salto) segM = [];
+    const usadas = new Set();
+    for(const l of raw.slice().sort((a, b) => a[0][0] - b[0][0])){
+      let mejor = -1, md = .25;
+      segM.forEach((h, i) => { if(usadas.has(i)) return; const d = Math.hypot(h.l[9][0] - l[9][0], h.l[9][1] - l[9][1]); if(d < md){ md = d; mejor = i; } });
+      if(mejor >= 0){ usadas.add(mejor); const h = segM[mejor]; h.l = h.l.map((p, i) => [p[0] + (l[i][0] - p[0]) * k, p[1] + (l[i][1] - p[1]) * k]); h.visto = t; }
+      else { segM.push({ l: l.map((p) => p.slice()), visto: t }); usadas.add(segM.length - 1); }
+    }
+    segM = segM.filter((h) => t - h.visto < .5).sort((a, b) => b.visto - a.visto).slice(0, 2);
+    return segM.map((h) => h.l).sort((a, b) => a[0][0] - b[0][0]);
+  } let abrirW = 0, ultR = performance.now();
   let usaCara = !!op.cara, usaFondo = !!op.fondo;
   if(usaCara || usaFondo) try{ await cargarCara(); }catch{ usaCara = usaFondo = false; }
   /* para el fondo borroso: la silueta (chiquita) y una capa para recortar a la persona */
@@ -371,10 +386,16 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       if(gm){ const quiere = nivel > .02 ? volM * .3 : volM; if(Math.abs(gm.gain.value - quiere) > .01) gm.gain.setTargetAtTime(quiere, ac.currentTime, .18); }
       /* los gestos de este instante: qué momentos están vivos y dónde están las manos (0 a 1, en el video) */
       const ci = +v.dataset.i || 0, gsC = conGestos ? clips[ci].gestos : null, tc = tv();
-      const vivosG = gsC ? (gsC.momentos || []).map((mo, j) => ({ ...mo, j })).filter((mo) => tc >= mo.a && tc < mo.b) : [];
-      const mg = vivosG.length ? manosEn(gsC.pista, tc) : { m: [], cara: null };
+      /* cada efecto entra y sale suave (0.15 s de entrada, 0.25 s de salida) en vez de aparecer y cortarse de golpe */
+      const vivosG = gsC ? (gsC.momentos || []).map((mo, j) => ({ ...mo, j })).filter((mo) => tc >= mo.a && tc < mo.b + SALE)
+        .map((mo) => ({ ...mo, alfa: Math.min(1, (tc - mo.a) / .15, (mo.b + SALE - tc) / SALE) })) : [];
+      const activosG = vivosG.filter((mo) => tc < mo.b);
+      const mg0 = vivosG.length ? manosEn(gsC.pista, tc) : { m: [], cara: null };
+      /* SEGUIMIENTO: las manos se suavizan y, si el modelo pierde una un momento, se queda donde iba (hasta 0.5 s):
+         así el marco anime, la telaraña o el fuego no brincan ni se apagan a medio gesto */
+      const mg = { m: seguir(mg0.m, T), cara: mg0.cara };
       const ahoraR = lento ? T * 1000 : performance.now(), dtR = Math.max(0, Math.min(.1, (ahoraR - ultR) / 1000)); ultR = ahoraR;
-      for(const mo of vivosG){ const key = ci + '_' + mo.j; if(yaSono.has(key) || !grabar) continue; yaSono.add(key);
+      for(const mo of activosG){ const key = ci + '_' + mo.j; if(yaSono.has(key) || !grabar) continue; yaSono.add(key);
         const d = mo.b - mo.a;
         if(mo.tipo === 'marco'){ suena('s', 'click', .3); flash = Math.max(flash, .35); }
         else if(mo.tipo === 'fuego') suena('ef', 'fuego', d, .3);
@@ -391,7 +412,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       /* VERTICAL QUE SE ABRE: si las manos no caben en el cuadro 9:16, el encuadre se abre para que se vea el gesto
          completo (arriba y abajo queda el mismo video, borroso) y luego se vuelve a cerrar */
       let quiere = 0, mx = null;
-      if(vivosG.some((mo) => !['espalda', 'cara', 'golpe', 'aplauso', 'giro'].includes(mo.tipo)) && mg.m.length){
+      if(activosG.some((mo) => !['espalda', 'cara', 'golpe', 'aplauso', 'giro'].includes(mo.tipo)) && mg.m.length){
         /* las manos y la cara: que se vean las dos cosas */
         const cq = mg.cara || (cara ? [cara.x, cara.y, cara.w, cara.h] : null);
         const xs = mg.m.flat().map((p) => p[0] * sw).concat(cq ? [cq[0] * sw, (cq[0] + cq[2]) * sw] : []);
@@ -404,8 +425,8 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       const x0 = Math.max(0, Math.min(sw - ww, camX - ww / 2)), y0 = lb ? 0 : Math.max(0, Math.min(sh - wh, camY - wh / 2));
       const aX = (xn) => (xn * sw - x0) / ww * OW, aY = (yn) => (yn * sh - y0) / srcH * dh + dy;
       /* temblor con el beat (músculo) */
-      const ap = vivosG.find((mo) => mo.tipo === 'aplauso');
-      const tiembla = vivosG.some((mo) => mo.tipo === 'flex') ? OW * .012 * Math.max(0, Math.sin(T * Math.PI * 2 * 140 / 60))
+      const ap = activosG.find((mo) => mo.tipo === 'aplauso');
+      const tiembla = activosG.some((mo) => mo.tipo === 'flex') ? OW * .012 * Math.max(0, Math.sin(T * Math.PI * 2 * 140 / 60))
         : ap && tc - ap.a < .35 ? OW * .014 * (1 - (tc - ap.a) / .35) * Math.sin(T * 90) : 0;
       /* la imagen: color, y si va, fondo borroso con la persona nítida encima */
       if(lb){
@@ -423,16 +444,17 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
         const M = mg.m.map((l) => l.map(([x, y]) => [aX(x), aY(y)]));
         const tam = (l) => Math.hypot(l[0][0] - l[9][0], l[0][1] - l[9][1]) || OW * .05;
         let hayFuego = null, escF = OW * .05;
-        for(const mo of vivosG){ const vida = tc - mo.a;
+        for(const mo of vivosG){ const vida = tc - mo.a; g.save(); g.globalAlpha = Math.max(0, mo.alfa);
           if(mo.tipo === 'telarana') telarana(g, M, vida, T);
           else if(mo.tipo === 'marco') marco(g, M, vida);
-          else if(mo.tipo === 'fuego' && M.length){ const l = M.reduce((a, b) => tam(b) > tam(a) ? b : a); hayFuego = l[9]; escF = tam(l) * 1.6; }
+          else if(mo.tipo === 'fuego' && M.length && tc < mo.b){ const l = M.reduce((a, b) => tam(b) > tam(a) ? b : a); hayFuego = l[9]; escF = tam(l) * 1.6; }
           else if(mo.tipo === 'circulo' && M.length){ const l = M.reduce((a, b) => tam(b) > tam(a) ? b : a); circulo(g, l[9], tam(l) * 2.3, vida, T); }
           else if(mo.tipo === 'cara'){ const cq = mg.cara || (cara ? [cara.x, cara.y, cara.w, cara.h] : null);
             if(cq){ const fx = aX(cq[0]), fy = aY(cq[1]), fw = cq[2] * sw / ww * OW, fh = cq[3] * sh / srcH * dh, m2 = .25;
               anime(g, fx - fw * m2, fy - fh * m2, fw * (1 + 2 * m2), fh * (1 + 2 * m2), (c) => c.ellipse(fx + fw / 2, fy + fh / 2, fw * (.5 + m2), fh * (.5 + m2), 0, 0, 7));
               g.save(); g.globalAlpha = Math.min(1, vida * 3); g.strokeStyle = '#ffd6ff'; g.shadowColor = '#ff7cf0'; g.shadowBlur = fw * .2; g.lineWidth = Math.max(2, fw * .03);
               g.beginPath(); g.ellipse(fx + fw / 2, fy + fh / 2, fw * (.5 + m2), fh * (.5 + m2), 0, 0, 7); g.stroke(); g.restore(); } }
+          g.restore();
         }
         fuego(g, hayFuego, escF, !!hayFuego && grabar, dtR);
         /* movimientos y poses nuevas: líneas de velocidad, onda, chispas y emojis que siguen la mano */
