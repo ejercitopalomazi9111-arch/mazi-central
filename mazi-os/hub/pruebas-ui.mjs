@@ -22,7 +22,7 @@ await ctx.addInitScript(() => {
     limpiar_conf: (a) => { window.__llamadas.push(['limpiar_conf', a]); return []; }, vidrio: apuntar('vidrio'), matzi_poner: apuntar('matzi_poner'),
     osd: apuntar('osd'), brillo_leer: async () => 60, brillo_poner: apuntar('brillo_poner'),
     buscar_actualizacion: async () => null, actualizar_ya: apuntar('actualizar_ya'),
-    abrir_macros: apuntar('abrir_macros'), oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
+    abrir_macros: apuntar('abrir_macros'), abrir_puente: apuntar('abrir_puente'), oido_poner: apuntar('oido_poner'), matzi_libre: apuntar('matzi_libre'), matzi_parar: apuntar('matzi_parar'),
     matzi_escuchar: async () => { window.__llamadas.push(['matzi_escuchar']); for(const n of [.2, .7, .9, .4]){ window.__oyentes.nivel({ payload: n }); await new Promise((r) => setTimeout(r, 60)); } return 'UklGRg=='; },
     /* un WAV de verdad de 0.3 s (un tono), para que suene y se vean las ondas */
     __wav: () => { const n = 4800, b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -314,7 +314,7 @@ await p.evaluate(() => window.__oyentes.puente({ payload: 1 })); await p.waitFor
 t(await p.isVisible('#pildora .punto.vr'), 'la píldora enseña un puntito verde con el Puente conectado');
 await abrirMenu(); t((await p.textContent('#puenteDer')) === 'conectado', 'y el renglón dice «conectado»');
 await p.evaluate(() => window.__oyentes.puente({ payload: 0 })); t(await p.isHidden('#pildora .punto.vr'), 'y lo quita al irse');
-await p.click('#fPuente'); t((await llam()).some(([n, a]) => n === 'abrir' && a.objetivo.endsWith('/puente/pc.html')), 'Puente VR abre la página de la PC');
+await p.click('#fPuente'); t((await llam()).some(([n]) => n === 'abrir_puente'), 'Puente VR abre la app del Puente (ventana propia, no una pestaña)');
 await abrirMenu(); await p.click('#fBloquear'); t((await llam()).some(([n]) => n === 'bloquear'), 'Bloquear (ícono de abajo)');
 await abrirMenu(); await p.click('#fSalir'); t((await llam()).some(([n]) => n === 'salir'), 'Salir cierra MAZI HUB');
 t(!errores.length, 'sin errores: ' + errores.join(' | '));

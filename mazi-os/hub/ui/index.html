@@ -360,7 +360,7 @@ oido(leer('oido', true));
 let APPS = [];
 const MAZI = (window.APPS_MAZI || []).map((a) => ({ ...a, tipo: 'mazi' }));
 const ACCIONES = [
-  { nombre: 'Puente VR', url: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html', dueno: true },
+  { nombre: 'Puente VR', que: 'telefono deck vr control', dueno: true, hacer: () => invoke('abrir_puente') },
   { nombre: 'Macros', que: 'automatizar mouse teclado grabar repetir', dueno: true, hacer: () => invoke('abrir_macros') },
   { nombre: 'Wi-Fi', url: 'ms-settings:network-wifi' }, { nombre: 'Bluetooth', url: 'ms-settings:bluetooth' },
   { nombre: 'Sonido', url: 'ms-settings:sound' }, { nombre: 'Pantalla', url: 'ms-settings:display' },
@@ -514,7 +514,7 @@ const aviso = (t) => { poner('#aviso', t); reajustar(); };
 
 /* ── las filas de inicio ── */
 $('#fMacros').onclick = () => { invoke('abrir_macros'); cerrar(); };
-$('#fPuente').onclick = () => { invoke('abrir', { objetivo: 'https://mazi-central.palomazi9111.workers.dev/puente/pc.html' }); cerrar(); };
+$('#fPuente').onclick = () => { invoke('abrir_puente'); cerrar(); };
 $('#fBloquear').onclick = () => { invoke('bloquear'); cerrar(); };
 $('#fSalir').onclick = () => invoke('salir');
 document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => invoke('multimedia', { que: b.dataset.m }));

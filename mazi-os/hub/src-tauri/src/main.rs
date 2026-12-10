@@ -105,6 +105,11 @@ fn abrir(objetivo: String) -> Result<(), String> {
     apps::abrir(&objetivo)
 }
 
+/// El Puente VR como app (ventana propia del navegador). Sólo esa dirección: no abre otra cosa.
+#[tauri::command]
+async fn abrir_puente() -> Result<(), String> { apps::abrir_como_app(PUENTE_PC) }
+const PUENTE_PC: &str = "https://mazi-central.palomazi9111.workers.dev/puente/pc.html";
+
 #[tauri::command]
 fn multimedia(que: String) -> bool { teclas::multimedia(&que) }
 
@@ -371,7 +376,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, abrir_puente, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);

@@ -3,12 +3,23 @@
 @font-face{font-family:'Inter Mazi';src:url(fuentes/inter.woff2) format('woff2');font-weight:300 800;font-display:swap}
 #deck.dk{--lila:#C77DFF;--morado:#AC27FF;--turq:#9EE8FF;--rosa:#FF6E96;--vidrio:rgba(30,16,46,.55);--borde:rgba(214,170,255,.16);--gx:0;--gy:0;
  font-family:'Inter Mazi',system-ui,-apple-system,'Segoe UI',sans-serif;color:#F4ECFF;gap:12px;
- padding:calc(58px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
- background:radial-gradient(120% 70% at 15% 0%,#2a1145 0%,#120a1d 55%,#09060f 100%);overflow:hidden;isolation:isolate}
+ padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:radial-gradient(120% 70% at 15% 0%,#2a1145 0%,#120a1d 55%,#09060f 100%);isolation:isolate;
+ /* 0.15: TODO el Deck se desliza parejo hacia abajo (antes cada página tenía su propio deslizar y el encabezado se encogía:
+    eso hacía que «pataleara»). Nada cambia de tamaño al bajar. */
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none}
+#deck.dk::-webkit-scrollbar{display:none}
+.dk-izq,.dk-der{display:flex;flex-direction:column;gap:12px;flex:none;min-width:0}
+/* el espacio de la barra de arriba va como margen (no como relleno del Deck): así «pegada arriba» mide igual en todos los teléfonos */
+.dk-izq{margin-top:calc(58px + env(safe-area-inset-top))}
+/* la franja de arriba (detrás de los botones Normal/VR/Tocar/Deck): sólo se oscurece cuando ya bajaste */
+.dk-techo{position:fixed;left:0;right:0;top:0;height:calc(58px + env(safe-area-inset-top));z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:linear-gradient(180deg,rgba(14,8,24,.96) 0%,rgba(14,8,24,.9) 70%,rgba(14,8,24,0) 100%)}
+#deck.dk.bajado .dk-techo{opacity:1}
 /* el fondo: la pantalla de la PC en 48×27, estirada y muy borrosa (casi no cuesta) */
-.dk-fondo{position:absolute;inset:-12%;width:124%;height:124%;z-index:-2;filter:blur(30px) saturate(1.7) brightness(.42);opacity:0;transition:opacity 1.2s ease;transform:scale(1.05)}
+.dk-fondo{position:fixed;inset:-12%;width:124%;height:124%;z-index:-2;filter:blur(30px) saturate(1.7) brightness(.42);opacity:0;transition:opacity 1.2s ease;transform:scale(1.05)}
 #deck.dk.con-fondo .dk-fondo{opacity:1}
-#deck.dk::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+#deck.dk::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(80% 50% at 85% 8%,rgba(158,232,255,.10),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(172,39,255,.20),transparent 60%),linear-gradient(180deg,rgba(9,6,15,.15),rgba(9,6,15,.65))}
 
 /* ── el reloj del widget y la pantalla chiquita ── */
@@ -25,15 +36,18 @@
 .dk-hora{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1}
 .dk-hora b{font-weight:300;font-size:46px;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(172,39,255,.45)}
 .dk-hora small{margin-top:6px;font-weight:500;font-size:12.5px;line-height:1.25;color:rgba(226,212,255,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.dk-mini{all:unset;position:relative;flex:none;width:clamp(104px,30vw,170px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;cursor:pointer;background:#000;
- box-shadow:0 0 0 1px rgba(214,170,255,.28),0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(172,39,255,.25);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-.dk-mini:active{transform:scale(.95)}
-.dk-mini video{width:100%;height:100%;object-fit:cover;display:block}
-.dk-mini i{position:absolute;left:6px;top:6px;font:700 9px/1 'Inter Mazi',system-ui;letter-spacing:.8px;font-style:normal;padding:4px 6px 4px 14px;border-radius:6px;background:rgba(10,4,18,.7);color:#fff}
-.dk-mini i::before{content:'';position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#FF4F6E;box-shadow:0 0 6px #FF4F6E;animation:dkLatido 1.4s ease-in-out infinite}
+/* la pantalla de la PC, grande y debajo del reloj (tócala y entras a «Tocar») */
+.dk-video{all:unset;position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;cursor:pointer;background:#05020a;flex:none;
+ box-shadow:0 0 0 1px rgba(214,170,255,.28),0 12px 28px rgba(0,0,0,.5),0 0 30px rgba(172,39,255,.22);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.dk-video:active{transform:scale(.98)}
+.dk-video video{width:100%;height:100%;object-fit:contain;display:block}
+.dk-video i{position:absolute;left:10px;top:10px;font:700 10px/1 'Inter Mazi',system-ui;letter-spacing:.8px;font-style:normal;padding:5px 8px 5px 17px;border-radius:8px;background:rgba(10,4,18,.7);color:#fff}
+.dk-video i::before{content:'';position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#FF4F6E;box-shadow:0 0 6px #FF4F6E;animation:dkLatido 1.4s ease-in-out infinite}
+.dk-video span{position:absolute;right:10px;bottom:10px;font:650 12px/1 'Inter Mazi',system-ui;padding:7px 11px;border-radius:999px;color:#fff;
+ background:rgba(10,4,18,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(214,170,255,.25)}
 
 /* ── los anillos (como el widget «Sistema»: rosas arriba de 85 %) y lo que suena ── */
-.dk-medidores{display:flex;flex-wrap:wrap;gap:8px;flex:none;align-items:stretch}
+.dk-medidores{display:flex;gap:8px;flex:none;align-items:stretch}
 .dk-medidores .dk-med{flex:1 1 0;max-width:86px}
 .dk-med{position:relative;width:58px;display:flex;flex-direction:column;align-items:center;padding:6px 0 5px;border-radius:18px;background:var(--vidrio);border:1px solid var(--borde);
  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -46,7 +60,7 @@
 .dk-med b{position:absolute;top:17px;left:0;right:0;text-align:center;font:700 12px/1 'Inter Mazi',system-ui;font-variant-numeric:tabular-nums}
 .dk-med small{font:600 9.5px/1 'Inter Mazi',system-ui;color:rgba(226,212,255,.7);margin-top:4px;letter-spacing:.2px}
 .dk-med.no{opacity:.45}
-.dk-suena{flex:1 1 100%;min-width:0;display:none;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:18px;background:var(--vidrio);border:1px solid var(--borde);
+.dk-suena{flex:none;min-width:0;display:none;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:18px;background:var(--vidrio);border:1px solid var(--borde);
  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .dk-suena.si{display:flex}
 .dk-suena .eq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
@@ -64,9 +78,12 @@
 .dk-mm button.pum{animation:dkPum .3s ease-out}
 
 /* ── las pestañas: se deslizan con el dedo y la píldora sigue a la página ── */
-.dk-tabs{position:relative;display:flex;gap:4px;flex:none;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:rgba(20,10,32,.55);border:1px solid var(--borde);
+.dk-tabs{position:sticky;top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:4;display:flex;gap:4px;flex:none;
+ /* (Carlos, 10 dic) sólo de lado: nada de subir y bajar dentro de la barrita */
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;transition:background .25s,box-shadow .25s;padding:4px;border-radius:999px;background:rgba(20,10,32,.55);border:1px solid var(--borde);
  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .dk-tabs::-webkit-scrollbar{display:none}
+#deck.dk.pegada .dk-tabs{background:rgba(24,12,38,.92);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .dk-tabs button{all:unset;position:relative;z-index:1;flex:none;padding:0 15px;min-height:36px;display:grid;place-items:center;border-radius:999px;cursor:pointer;scroll-snap-align:center;
  font:600 14px 'Inter Mazi',system-ui;color:rgba(232,220,255,.72);transition:color .25s}
 .dk-tabs button.si{color:#fff}
@@ -74,10 +91,10 @@
  background:linear-gradient(135deg,#C77DFF,#8E2BE8 60%,#6A1FC2);box-shadow:0 4px 14px rgba(172,39,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 
 /* ── las páginas ── */
-.dk-paginas{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
- -webkit-overflow-scrolling:touch;margin:0 -12px;touch-action:pan-x pan-y}
+.dk-paginas{flex:none;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+ -webkit-overflow-scrolling:touch;margin:0 -12px;touch-action:pan-x pan-y;transition:height .3s cubic-bezier(.2,.8,.2,1)}
 .dk-paginas::-webkit-scrollbar{display:none}
-.dk-pag{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:4px 12px 18px;-webkit-overflow-scrolling:touch}
+.dk-pag{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 12px 22px}
 .dk-pag.fija > *{display:flex!important}
 .dk-puntos{display:flex;justify-content:center;gap:6px;flex:none;height:8px}
 .dk-puntos i{width:6px;height:6px;border-radius:3px;background:rgba(226,212,255,.3);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
@@ -119,11 +136,11 @@
 @keyframes dkChispa{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
 
 /* ── mantener una tecla: qué hace + Favoritos ── */
-.dk-info{position:absolute;inset:0;z-index:8;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));
+.dk-info{position:fixed;inset:0;z-index:8;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));
  background:rgba(8,4,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dk-info.si{display:flex;animation:dkAparece .25s ease-out}
 @keyframes dkAparece{from{opacity:0}}
-.dk-info-caja{width:100%;max-width:460px;display:grid;grid-template-columns:64px 1fr;gap:12px 14px;align-items:center;padding:16px;border-radius:26px;
+.dk-info-caja{position:relative;width:100%;max-width:460px;max-height:calc(100% - 8px);overflow:auto;display:grid;grid-template-columns:64px 1fr;gap:12px 14px;align-items:center;padding:16px;border-radius:26px;
  background:rgba(30,16,46,.92);border:1px solid var(--borde);box-shadow:0 20px 50px rgba(0,0,0,.6);animation:dkSube .32s cubic-bezier(.2,.9,.25,1.1)}
 @keyframes dkSube{from{transform:translateY(30px);opacity:0}}
 .dk-info-caja .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,var(--luz),var(--cuerpo));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
@@ -134,31 +151,39 @@
 .dk-info-caja .acc button{all:unset;flex:1;text-align:center;min-height:46px;display:grid;place-items:center;border-radius:14px;cursor:pointer;font:650 14px 'Inter Mazi',system-ui;
  background:rgba(255,255,255,.08);color:#fff}
 .dk-info-caja .acc .usar{background:linear-gradient(135deg,#C77DFF,#8E2BE8)}
+.dk-info-caja .x{all:unset;position:absolute;right:10px;top:10px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.08)}
+.dk-info-caja .x svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.dk-info-caja .x:active{transform:scale(.92)}
+.dk-info-caja .t{padding-right:44px}
 .dk-info-caja .acc button:active{transform:scale(.96)}
 
 /* transmitiendo en OBS: el Deck entero respira en rosa */
 #deck.dk.en-vivo .dk-cab{box-shadow:0 0 0 1px rgba(255,79,139,.6),0 0 26px rgba(255,79,139,.35),0 10px 30px rgba(0,0,0,.35)}
 
-/* acostado: el reloj y los anillos en una sola franja */
-@media (orientation:landscape) and (max-height:520px){
- #visor.modo-deck #deck.dk{display:grid;grid-template-columns:minmax(240px,32%) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;padding-top:calc(52px + env(safe-area-inset-top))}
- .dk-cab{grid-column:1;grid-row:1}.dk-medidores{grid-column:1;grid-row:2;flex-wrap:wrap}.dk-suena{flex-basis:100%}
- .dk-tabs{grid-column:2;grid-row:1;align-self:start}.dk-paginas{grid-column:2;grid-row:1/4;margin:56px 0 0}.dk-puntos{grid-column:2;grid-row:4}
- .dk-hora b{font-size:38px}.dk-mini{display:none}
- .dk-rejilla{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+/* acostado (Carlos, 10 dic: «mejora el horizontal»): a la izquierda el reloj, los anillos y la pantalla, quietos;
+   a la derecha las pestañas y los botones, que es lo que se desliza. */
+@media (orientation:landscape) and (max-height:540px){
+ #visor.modo-deck #deck.dk{display:grid;grid-template-columns:minmax(230px,34%) minmax(0,1fr);column-gap:16px;align-items:start}
+ .dk-izq,.dk-der{margin-top:calc(max(8px,env(safe-area-inset-top)) + 52px)}
+ /* la columna mide justo lo que hay de alto: si no cabe todo, la pantalla se hace un poco más bajita (nunca se corta nada) */
+ .dk-izq{position:sticky;top:calc(max(8px,env(safe-area-inset-top)) + 52px);gap:8px;overflow:hidden;
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - 62px - env(safe-area-inset-bottom))}
+ .dk-izq > *{flex:none}
+ .dk-izq > .dk-video{flex:0 1 auto;min-height:72px}
+ .dk-der{gap:10px}
+ .dk-tabs{top:calc(max(8px,env(safe-area-inset-top)) + 52px)}
+ .dk-cab{padding:8px 10px;gap:10px;border-radius:20px}
+ .dk-reloj{width:50px;height:50px}.dk-estrella{width:27px;height:27px;margin:-13.5px 0 0 -13.5px}
+ .dk-hora b{font-size:34px}.dk-hora small{font-size:11.5px;margin-top:4px}
+ .dk-medidores{gap:6px}.dk-med{padding:4px 0;border-radius:14px}.dk-med svg{width:34px;height:34px}.dk-med b{top:14px;font-size:11px}.dk-med small{font-size:9px;margin-top:2px}
+ .dk-video{border-radius:16px}.dk-video span{display:none}
+ .dk-suena{padding:4px 6px 4px 10px}
+ .dk-rejilla{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 12px}
+ .dk-puntos{display:none}
+ .dk-info{align-items:center}
+ .dk-techo{height:calc(max(8px,env(safe-area-inset-top)) + 52px)}
 }
 @media (prefers-reduced-motion:reduce){.dk-estrella,.vista .dk-tecla{animation:none}}
-
-/* ── al bajar en una página, el reloj y los anillos se hacen chiquitos (más espacio para las teclas) ── */
-.dk-cab,.dk-medidores,.dk-reloj,.dk-hora b,.dk-mini{transition:all .32s cubic-bezier(.2,.8,.2,1)}
-#deck.dk.compacto .dk-cab{padding:6px 10px;border-radius:18px}
-#deck.dk.compacto .dk-reloj{width:40px;height:40px}
-#deck.dk.compacto .dk-estrella{width:22px;height:22px;margin:-11px 0 0 -11px}
-#deck.dk.compacto .dk-hora b{font-size:28px}
-#deck.dk.compacto .dk-hora small{display:none}
-#deck.dk.compacto .dk-mini{width:72px}
-#deck.dk.compacto .dk-medidores{max-height:0;opacity:0;margin-top:-12px;overflow:hidden;pointer-events:none}
-.dk-medidores{max-height:200px}
 
 /* ── Equipo y Diagnóstico con el mismo vidrio ── */
 #deck.dk #equipo .vol,#deck.dk #diag .tile,#deck.dk #diag .fila{background:var(--vidrio);border:1px solid var(--borde);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}

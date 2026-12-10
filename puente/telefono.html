@@ -78,8 +78,46 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #4F1290}
 #mConf{display:none;gap:8px;align-items:center}#mConf.si{display:flex}#mConf span{flex:1;font-weight:600}#mConf .si{background:linear-gradient(#C77DFF,#8E2BE8)!important}
 #visor:has(#matzi.si) #aviso{top:calc(60px + env(safe-area-inset-top));bottom:auto}
 #miPC{margin-top:12px}#miPC[hidden]{display:none}
+/* ── 0.15 · EL MENÚ PRINCIPAL (Carlos, 10 dic: «un menú principal chingón para decidir si se ve la lap, el teléfono, etc.
+   y después el código y los ajustes») ── */
+#inicio{font-family:'Inter Mazi',system-ui,-apple-system,sans-serif;position:relative}
+html{background:#09060f radial-gradient(120% 60% at 15% 0%,#2a1145 0%,#120a1d 55%,#09060f 100%) no-repeat;background-size:100% 100vh}body{background:transparent}
+.ini-cab{display:flex;align-items:center;gap:14px;margin:4px 0 22px;animation:iniEntra .6s cubic-bezier(.2,.9,.25,1.1) both}
+.ini-logo{width:64px;height:64px;border-radius:17px;flex:none;box-shadow:0 10px 28px rgba(172,39,255,.45),0 0 0 1px rgba(214,170,255,.25);animation:iniFlota 5s ease-in-out infinite}
+@keyframes iniFlota{50%{transform:translateY(-3px) rotate(-2deg)}}
+.ini-cab h1{font-size:30px;font-weight:750;letter-spacing:-.6px;margin:0;background:linear-gradient(90deg,#fff,#E2B8FF 60%,#9EE8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ini-cab .sub{margin:0;font-size:15px}
+.ini-t{font:700 13px 'Inter Mazi',system-ui;letter-spacing:1.2px;text-transform:uppercase;color:rgba(226,212,255,.6);margin:22px 2px 10px}
+#opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#opciones button{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:132px;padding:14px 14px 13px;border-radius:24px;cursor:pointer;
+ -webkit-user-select:none;user-select:none;color:#fff;background:linear-gradient(165deg,rgba(60,36,92,.75),rgba(26,14,42,.85));border:1px solid rgba(214,170,255,.16);
+ box-shadow:0 6px 0 rgba(8,4,14,.9),0 14px 26px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .1s cubic-bezier(.3,.7,.4,1),box-shadow .1s,border-color .25s,background .25s;
+ animation:iniEntra .5s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc(var(--k,0) * 45ms + 80ms)}
+#opciones button .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;margin-bottom:auto;background:linear-gradient(160deg,var(--luz),var(--c) 55%,var(--sombra));
+ box-shadow:0 4px 0 var(--sombra),0 8px 16px -4px var(--brillo),inset 0 1px 0 rgba(255,255,255,.5)}
+#opciones button .ic svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#opciones button b{font:700 16px/1.2 'Inter Mazi',system-ui;margin-top:12px;letter-spacing:-.2px}
+#opciones button small{font:500 12.5px/1.3 'Inter Mazi',system-ui;color:rgba(226,212,255,.68)}
+#opciones button:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(8,4,14,.9),0 6px 12px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+#opciones button.si{border-color:var(--c);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 34%,#2a1545),rgba(26,14,42,.9));
+ box-shadow:0 6px 0 var(--sombra),0 0 0 1px var(--c),0 14px 30px -8px var(--brillo),inset 0 1px 0 rgba(255,255,255,.18)}
+#opciones button::after{content:'';position:absolute;right:13px;top:13px;width:24px;height:24px;border-radius:50%;border:2px solid rgba(226,212,255,.28);transition:all .25s cubic-bezier(.2,.9,.25,1.3)}
+#opciones button.si::after{border-color:#fff;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%238E2BE8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;transform:scale(1.08)}
+@keyframes iniEntra{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#ajustes{margin-top:16px;border-radius:18px;background:rgba(26,16,39,.7);border:1px solid var(--linea);padding:2px 12px 12px}
+#ajustes summary{list-style:none;cursor:pointer;font:650 15px 'Inter Mazi',system-ui;padding:12px 2px 8px;display:flex;align-items:center;gap:8px;color:#efe4ff}
+#ajustes summary::-webkit-details-marker{display:none}
+#ajustes summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid #C77DFF;border-bottom:2px solid #C77DFF;transform:rotate(45deg);transition:transform .25s}
+#ajustes[open] summary::after{transform:rotate(-135deg)}
+#entrar{font-family:'Inter Mazi',system-ui;font-size:17px;letter-spacing:-.1px}
+#cod{font-family:'Inter Mazi',system-ui}
+@media (min-width:620px){#inicio{max-width:620px}#opciones{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.ini-cab,.ini-logo,#opciones button{animation:none}}
 .o{display:flex;align-items:center;gap:10px;color:var(--suave);font-size:14px;margin:18px 0 0}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
+.o[hidden]{display:none}
 body.viendo{background:transparent}html:has(body.viendo){background:#000}
+/* en el menú la imagen de la PC no se pinta encima (sigue llegando, para volver al instante) */
+body:not(.viendo) #vid{opacity:0}
 #punto{position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
 #punto.si{background:var(--verde)}
 #manos{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:12px system-ui;color:#888}
@@ -89,11 +127,22 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 #info:empty{display:none}
 </style></head><body>
 <section id="inicio">
- <h1>Puente</h1><p class="sub">La pantalla de tu PC en el teléfono. Derecho o acostado, como quieras.</p>
+ <header class="ini-cab"><img class="ini-logo" src="icono.svg" alt=""><div><h1>Puente</h1><p class="sub">Tu laptop y tu teléfono, unidos.</p></div></header>
+ <h2 class="ini-t">¿Qué quieres ver?</h2>
+ <div id="opciones" role="radiogroup" aria-label="Qué quieres ver">
+  <button data-op="normal" role="radio" data-ic="laptop" data-c="#9B3CF0"><b>Ver la laptop</b><small>Su pantalla en tu teléfono</small></button>
+  <button data-op="tocar" role="radio" data-ic="dedo" data-c="#3D7BFF"><b>Manejarla</b><small>Tu dedo es el mouse</small></button>
+  <button data-op="deck" role="radio" data-ic="botonera" data-c="#22B8D6"><b>Stream Deck</b><small>Tus botones y la PC al día</small></button>
+  <button data-op="vr" role="radio" data-ic="visor" data-c="#FF4F8B"><b>Lentes VR</b><small>Con control y teclado</small></button>
+  <button data-op="telefono" role="radio" data-ic="telcam" data-c="#2EBF7A"><b>Tu teléfono en la PC</b><small>La PC ve tu cámara y lo hace sonar</small></button>
+  <button data-op="matzi" role="radio" data-ic="matzi" data-c="#F2A93B"><b>Matzi</b><small>Pídele algo a tu PC</small></button>
+ </div>
+ <h2 class="ini-t">Tu PC</h2>
  <button id="miPC" hidden>Mi PC</button>
  <p class="o" id="oCodigo" hidden>o con código</p>
  <label for="cod">Código de la PC</label>
  <input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
+ <details id="ajustes"><summary>Ajustes de la vista y de VR</summary>
  <div class="fila"><span>Sensibilidad</span><input type="range" id="sens" min="0.3" max="3" step="0.1"></div>
  <div class="fila"><span>Separación</span><input type="range" id="sep" min="-0.15" max="0.15" step="0.01"></div>
  <div class="fila"><span>Tamaño</span><input type="range" id="zoom" min="0.6" max="1.6" step="0.05"></div>
@@ -102,6 +151,7 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
  <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
  <div class="fila"><span>VR para VRChat (sin cuarto 3D)</span><input type="checkbox" id="vrchat"></div>
  <div class="fila"><span>Invertir arriba/abajo</span><input type="checkbox" id="inv"></div>
+ </details>
  <button id="entrar">Entrar</button>
  <div id="estado"></div>
 </section>
@@ -139,7 +189,7 @@ import { relevo, ICE, guardar, leer, servidoresIce, hayTurn, mandarGrande, junta
 import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 import { crearDeck } from './deck.js';
-import { svgIcono } from './iconos.js';
+import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
 const $ = (s) => document.querySelector(s);
@@ -197,6 +247,23 @@ let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
 const pintarPareja = () => { $('#miPC').hidden = !pareja; $('#oCodigo').hidden = !pareja; };
 pintarPareja();
 $('#miPC').onclick = () => entrar(pareja);
+/* el menú principal: qué quieres ver (se recuerda); «Tu teléfono en la PC» y «Matzi» entran al Deck y abren lo suyo */
+const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', telefono: 'deck', matzi: 'deck' };
+let opcion = leer('opcion', OPCIONES[A.modo] ? A.modo : 'normal'); if(!OPCIONES[opcion]) opcion = 'normal';
+document.querySelectorAll('#opciones [data-op]').forEach((b, k) => {
+  const t = tonos(b.dataset.c), ic = document.createElement('span'); ic.className = 'ic'; ic.innerHTML = svgIcono(b.dataset.ic);
+  b.style.setProperty('--k', k); b.style.setProperty('--c', t.cuerpo); b.style.setProperty('--luz', t.luz); b.style.setProperty('--sombra', t.sombra); b.style.setProperty('--brillo', t.brillo);
+  b.prepend(ic); b.onclick = () => elegirOpcion(b.dataset.op, true);
+});
+function elegirOpcion(o, tocado){
+  opcion = o; guardar('opcion', o); A.modo = OPCIONES[o]; guardar('modo', A.modo);
+  document.querySelectorAll('#opciones [data-op]').forEach((b) => { b.classList.toggle('si', b.dataset.op === o); b.setAttribute('aria-checked', b.dataset.op === o); });
+  const nom = document.querySelector(`#opciones [data-op="${o}"] b`)?.textContent || '';
+  $('#entrar').textContent = 'Entrar · ' + nom; $('#miPC').textContent = 'Mi PC · ' + nom;
+  if(o === 'vr' && tocado) $('#ajustes').open = true;
+  if(tocado) try{ navigator.vibrate?.(8); }catch{}
+}
+elegirOpcion(opcion, false);
 $('#entrar').onclick = () => {
   const codigo = $('#cod').value.trim();
   if(!/^\d{4}$/.test(codigo)){ estado('Escribe los 4 números que salen en la PC.'); return; }
@@ -271,9 +338,14 @@ async function responder(oferta){
 
 /* ── el visor: las dos mitades con la imagen de la PC ── */
 function abrirVisor(){
-  abierto = true; document.body.classList.add('viendo'); setTimeout(() => ponerModo(A.modo), 0); $('#inicio').style.display = 'none'; const v = $('#visor'); v.style.display = 'block'; v.classList.add('abierto');
+  abierto = true; document.body.classList.add('viendo'); setTimeout(() => { ponerModo(A.modo); alAbrir(); }, 0); $('#inicio').style.display = 'none'; const v = $('#visor'); v.style.display = 'block'; v.classList.add('abierto');
   if(!lente) lente = crearLente($('#lienzo'), vid);
   requestAnimationFrame(cuadro);
+}
+/* lo que hace cada opción del menú al entrar (además del modo) */
+function alAbrir(){
+  if(opcion === 'matzi') setTimeout(() => $('#tMatzi')?.click(), 400);
+  if(opcion === 'telefono') avisar('Listo. En la PC, en «Tu teléfono en la PC», elige qué ver: la cámara, una foto o hacerlo sonar. Aquí te pedirá permiso.', 7000);
 }
 function cerrarVisor(){
   abierto = false; deck.mostrar(false); telPC.parar(); document.body.classList.remove('viendo'); $('#visor').style.display = 'none'; $('#inicio').style.display = 'block';
@@ -349,10 +421,10 @@ function deDiag(m){
   if(m.t === 'diag_doctor') clearTimeout(diagEspera.doctor);
   if(m.t === 'diag_vivo'){
     const kb = (n) => n >= 1024 ? (n / 1024).toFixed(1) + ' MB/s' : Math.round(n) + ' KB/s';
-    $('#dVivo').replaceChildren(tile('Procesador', m.cpu + ' %', 'rayo', m.cpu), tile('Memoria', `${m.ram} % · ${m.ram_usada_gb} de ${m.ram_total_gb} GB`, 'app', m.ram),
-      tile('Disco C:', m.disco ? `${Math.round(m.disco.libre_gb)} GB libres` : '—', 'carpeta', m.disco?.uso), tile('Red', m.red ? `↓ ${kb(m.red.baja_kbs)}\n↑ ${kb(m.red.sube_kbs)}` : 'midiendo…', 'web'),
-      tile('Batería', m.bat >= 0 ? `${m.bat} %${m.carga ? ' cargando' : ''}` : 'Sin batería: va con el cargador', 'apagar', m.bat >= 0 ? m.bat : null, !(m.bat >= 0)),
-      tile('Temperatura', m.temp != null ? m.temp + ' °C' : 'Esta laptop no da una lectura real', 'fuego', null, m.temp == null));
+    $('#dVivo').replaceChildren(tile('Procesador', m.cpu + ' %', 'chip', m.cpu), tile('Memoria', `${m.ram} % · ${m.ram_usada_gb} de ${m.ram_total_gb} GB`, 'memoria', m.ram),
+      tile('Disco C:', m.disco ? `${Math.round(m.disco.libre_gb)} GB libres` : '—', 'disco', m.disco?.uso), tile('Red', m.red ? `↓ ${kb(m.red.baja_kbs)}\n↑ ${kb(m.red.sube_kbs)}` : 'midiendo…', 'red'),
+      tile('Batería', m.bat >= 0 ? `${m.bat} %${m.carga ? ' cargando' : ''}` : 'Sin batería: va con el cargador', 'bateria', m.bat >= 0 ? m.bat : null, !(m.bat >= 0)),
+      tile('Temperatura', m.temp != null ? m.temp + ' °C' : 'Esta laptop no da una lectura real', 'termometro', null, m.temp == null));
     $('#dTop').replaceChildren(...(m.top || []).map((p) => {
       const f = nodo('div', 'fila'), s = nodo('span', '', p.nombre); s.append(nodo('small', '', `${p.mb} MB${p.cpu >= 1 ? ' · ' + p.cpu + ' % CPU' : ''}${p.procesos > 1 ? ' · ' + p.procesos + ' procesos' : ''}`)); f.append(s);
       if(p.cerrar){ const b = nodo('button', 'd', 'Cerrar'); b.onclick = () => confirmar2(b, '¿Seguro?', () => { mandar({ t: 'diag_cerrar', nombre: p.nombre }); avisar('Cerrando ' + p.nombre + '…', 2000); }); f.append(b); }
@@ -400,7 +472,7 @@ window.__puente.diag = { deDiag, diagEntrar };
 let movVol = false, segundo = null;
 $('#eVol').addEventListener('input', () => { movVol = true; $('#eVolN').textContent = $('#eVol').value + '%'; mandar({ t: 'volumen', n: +$('#eVol').value }); });
 $('#eVol').addEventListener('change', () => { setTimeout(() => { movVol = false; }, 2500); });
-const IC_EQUIPO = { dormir: 'luna', prender: 'foco', limpiar: 'limpiar', bloquear: 'bloquear', suspender: 'luna', reiniciar: 'reiniciar', apagar: 'apagar', cancelar: 'deshacer' };
+const IC_EQUIPO = { dormir: 'pantallaoff', prender: 'sol', limpiar: 'escoba', bloquear: 'bloquear', suspender: 'luna', reiniciar: 'reiniciar', apagar: 'apagar', cancelar: 'cancelar' };
 for(const b of document.querySelectorAll('#equipo .grid [data-e]')){ const t = b.textContent; b.innerHTML = svgIcono(IC_EQUIPO[b.dataset.e] || 'estrella') + '<span></span>'; b.lastChild.textContent = t; }
 for(const b of document.querySelectorAll('#equipo [data-e]')) b.onclick = () => {
   const a = b.dataset.e;
