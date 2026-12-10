@@ -14,6 +14,12 @@
      circulo  — una mano en garra/apuntando sola: círculo mágico
      flex     — las dos manos arriba a los lados de la cabeza (sacando músculo): beat + temblor
      espalda  — se ve la persona pero no su cara (de espaldas): «cua cua cua» + funk
+     like     — pulgar arriba: lluvia de 👍 + moneda
+     paz      — dedos en V: chispas que siguen la mano + brillo
+   y MOVIMIENTOS (Carlos, 10 dic: «mejor detección de movimiento y seguimiento»), de la velocidad de manos y cara:
+     golpe    — una mano que se mueve muy rápido: líneas de velocidad + zoom + «swish»
+     aplauso  — las dos manos que se juntan de golpe: onda expansiva + flash + impacto
+     giro     — la cara desaparece y vuelve en menos de un segundo (o se mueve de lado muy rápido): giro + «swish»
    Si el audio está transcrito, lo que DICES manda: «fuego», «círculo», «anime», «telaraña», «música», «cua»,
    «funk» cerca del gesto escogen el efecto (planearGestos). La lista queda editable y se exporta para CapCut. */
 import { leer as leerMano } from '../vr/gestos.js';
@@ -22,7 +28,10 @@ import { cargarCara } from './editor.js';
 const MP = new URL('../presentaciones/vendor/mediapipe/', import.meta.url).href;
 const MANO = new URL('../vr/modelos/hand_landmarker.task', import.meta.url).href;
 export const TIPOS = { marco: 'Marco anime', telarana: 'Telaraña', cara: 'Cara anime', fuego: 'Fuego', circulo: 'Círculo mágico',
-  flex: 'Músculo + beat', espalda: 'Espalda: cua cua + funk', giro: 'Giro rápido' };
+  flex: 'Músculo + beat', espalda: 'Espalda: cua cua + funk', like: 'Pulgar arriba', paz: 'Amor y paz',
+  golpe: 'Golpe rápido', aplauso: 'Aplauso', giro: 'Giro' };
+/* los que duran un instante (salen del movimiento, no de una pose) */
+export const INSTANTES = ['golpe', 'aplauso', 'giro'];
 
 let manos = null, manosCargando = null;
 function cargarManos(){
@@ -48,7 +57,10 @@ function forma(l, asp){
   const ind = est(8, 5), med = est(12, 9), anu = est(16, 13), men = est(20, 17);
   const pulgar = dist(l[4], l[5]) > .62 * s && dist(l[4], l[0]) > dist(l[3], l[0]);
   const n = [ind, med, anu, men].filter(Boolean).length;
-  return { palma: n === 4, ele: ind && pulgar && !anu && !men, cerrada: n <= 1 && !(ind && pulgar), apunta: ind && !anu && !men && !pulgar };
+  const paz = ind && med && !anu && !men;
+  /* pulgar arriba: los cuatro dedos doblados y la punta del pulgar bien por encima de los nudillos */
+  const like = n === 0 && pulgar && l[4].y < l[3].y && l[4].y < l[5].y - .45 * s;
+  return { palma: n === 4, ele: ind && pulgar && !anu && !men && !med, cerrada: n <= 1 && !(ind && pulgar) && !like, apunta: ind && !med && !anu && !men && !pulgar, paz, like };
 }
 
 /* recorre el video: regresa la PISTA (lo que vio cada 0.2 s) — sirve para pintar los efectos pegados a las manos */
@@ -97,6 +109,8 @@ function leerCuadro(q, asp){
       const junto = cara && [a, b].every((l) => Math.abs(l[9][0] - cx) * asp < cara.w * asp * 2.2 && Math.abs(l[9][1] - (cara.y + cara.h / 2)) < cara.h * 2);
       if(junto && lejos < cara.w * asp * 4.5) r.cara = true; else r.telarana = true;
     }
+    if(!r.marco && !r.telarana && !r.cara && (fa.like || fb.like)) r.like = true;
+    else if(!r.marco && !r.telarana && !r.cara && (fa.paz || fb.paz)) r.paz = true;
     /* sacando músculo: las dos muñecas arriba (a la altura de la cara) y a los lados, lejos una de otra */
     if(cara && !r.marco && !r.telarana && !r.cara){
       const arriba = [a, b].every((l) => mu(l)[1] < cara.y + cara.h * 1.6 && Math.abs(mu(l)[0] - cx) > cara.w * 1.1);
@@ -105,7 +119,9 @@ function leerCuadro(q, asp){
   } else if(q.m.length === 1){
     const [f] = fs, l = q.m[0];
     const lejosCara = !cara || Math.hypot((l[9][0] - cx) * asp, l[9][1] - (cara.y + cara.h / 2)) > cara.h * 1.4;
-    if(f.palma && lejosCara) r.fuego = true;
+    if(f.like) r.like = true;
+    else if(f.paz) r.paz = true;
+    else if(f.palma && lejosCara) r.fuego = true;
     else if((f.apunta || f.ele) && lejosCara) r.circulo = true;
   }
   return r;
@@ -114,10 +130,39 @@ function leerCuadro(q, asp){
 /* palabras que dijiste → efecto (lo que dices manda sobre lo que adivina el gesto) */
 const DICHO = [[/fuego|flama|lumbre/, 'fuego'], [/circulo|magic|hechizo/, 'circulo'], [/anime|rectangulo|marco|cuadro/, 'marco'],
   [/telarana|arana/, 'telarana'], [/musica|musculo|mamad|perr/, 'flex'], [/cua|pato|espalda|funk/, 'espalda'], [/cara|rostro/, 'cara']];
-const MANUALES = ['fuego', 'circulo', 'marco', 'telarana', 'cara'];
+const MANUALES = ['fuego', 'circulo', 'marco', 'telarana', 'cara', 'like', 'paz'];
 /* lo dicho sólo cambia un gesto por otro que se le parece: una mano (fuego ↔ círculo) o dos palmas (telaraña ↔ cara) */
 const GRUPOS = [['fuego', 'circulo'], ['telarana', 'cara']];
-const MINIMO = { fuego: .8, circulo: .8, flex: 1, cara: .5, marco: .5, telarana: .6 };
+const MINIMO = { fuego: .8, circulo: .8, flex: 1, cara: .5, marco: .5, telarana: .6, like: .6, paz: .5 };
+
+/* MOVIMIENTOS: velocidad de cada mano (emparejada con la más cercana del cuadro anterior) y de la cara.
+   Unidades: «altos de imagen por segundo» (x se multiplica por el ancho/alto para que no cuente doble de lado). */
+function movimientos(pista, asp){
+  const out = [], ult = { golpe: -9, aplauso: -9, giro: -9 };
+  const pon = (tipo, t, p, extra = {}) => { if(t - ult[tipo] < (tipo === 'golpe' ? 1.3 : 1.6)) return; ult[tipo] = t; out.push({ tipo, a: +t.toFixed(2), b: +(t + .6).toFixed(2), p, ...extra }); };
+  for(let k = 1; k < pista.length; k++){
+    const A = pista[k - 1], B = pista[k], dt = B.t - A.t || .2;
+    /* aplauso: dos manos lejos → juntas */
+    if(A.m.length >= 2 && B.m.length >= 2){
+      const d = (q) => Math.hypot((q.m[0][9][0] - q.m[1][9][0]) * asp, q.m[0][9][1] - q.m[1][9][1]);
+      if(d(A) > .22 && d(B) < .1) pon('aplauso', B.t, [(B.m[0][9][0] + B.m[1][9][0]) / 2, (B.m[0][9][1] + B.m[1][9][1]) / 2]);
+    }
+    /* golpe: la mano más rápida */
+    for(const lb of B.m){
+      if(!A.m.length) break;
+      const la = A.m.reduce((x, y) => Math.abs(y[9][0] - lb[9][0]) + Math.abs(y[9][1] - lb[9][1]) < Math.abs(x[9][0] - lb[9][0]) + Math.abs(x[9][1] - lb[9][1]) ? y : x);
+      const dx = (lb[9][0] - la[9][0]) * asp, dy = lb[9][1] - la[9][1], vel = Math.hypot(dx, dy) / dt;
+      if(vel > 2.4 && Math.hypot(dx, dy) < .6) pon('golpe', A.t, [lb[9][0], lb[9][1]], { dir: [+(dx / Math.hypot(dx, dy)).toFixed(2), +(dy / Math.hypot(dx, dy)).toFixed(2)] });
+    }
+    /* giro: la cara se va y vuelve en menos de 1 s (dando la vuelta), o se mueve de lado muy rápido */
+    if(A.cara && !B.cara){
+      let j = k; while(j < pista.length && !pista[j].cara && pista[j].t - A.t < 1.1) j++;
+      if(j < pista.length && pista[j].cara && pista[j].t - A.t < 1.1 && j > k) pon('giro', A.t, [A.cara[0] + A.cara[2] / 2, A.cara[1] + A.cara[3] / 2]);
+    } else if(A.cara && B.cara && Math.abs((B.cara[0] + B.cara[2] / 2) - (A.cara[0] + A.cara[2] / 2)) * asp / dt > 1.6)
+      pon('giro', A.t, [B.cara[0] + B.cara[2] / 2, B.cara[1] + B.cara[3] / 2]);
+  }
+  return out;
+}
 const sinAc = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /* PISTA → MOMENTOS. Junta cuadros seguidos del mismo gesto (aguanta huecos de 0.4 s) y tira los de menos de 0.4 s.
@@ -126,7 +171,7 @@ export function planearGestos({ pista, asp }, subs = []){
   const marcas = pista.map((q) => ({ t: q.t, r: leerCuadro(q, asp) }));
   const out = [];
   for(const tipo of Object.keys(TIPOS)){
-    if(tipo === 'giro') continue;
+    if(INSTANTES.includes(tipo)) continue;
     let a = null, ult = null;
     for(const x of marcas){
       if(x.r[tipo]){ if(a == null) a = x.t; ult = x.t; }
@@ -160,6 +205,8 @@ export function planearGestos({ pista, asp }, subs = []){
   /* dos efectos de manos encimados: el que empieza después gana desde que empieza */
   const mano = fin.filter((x) => MANUALES.includes(x.tipo)).sort((x, y) => x.a - y.a);
   for(let i = 1; i < mano.length; i++) for(let j = 0; j < i; j++) if(mano[j].b > mano[i].a) mano[j].b = +mano[i].a.toFixed(2);
+  /* los movimientos, salvo dentro de un efecto de manos (ahí mover las manos es parte del gesto) o de espaldas */
+  for(const x of movimientos(pista, asp)) if(!fin.some((y) => (MANUALES.includes(y.tipo) || y.tipo === 'espalda' || y.tipo === 'flex') && x.a > y.a - .3 && x.a < y.b + .3)) fin.push(x);
   /* muy cortos no (salvo que lo hayas dicho), y la «espalda» no cuenta si en ese rato las manos hacían otro efecto */
   return fin.filter((x) => x.b - x.a >= .3).filter((x) => x.dicho || x.b - x.a >= (MINIMO[x.tipo] || 0))
     .filter((x) => x.tipo !== 'espalda' || !fin.some((y) => ['marco', 'telarana', 'cara'].includes(y.tipo) && y.a < x.b + .8 && y.b > x.a - .8))
@@ -183,7 +230,8 @@ export function manosEn(pista, t){
 /* para CapCut: la lista de momentos con su hora, lo que hace Apuntador y lo que conviene retocar a mano */
 const RETOQUE = { marco: 'Si quieres más anime: efecto «Anime» de CapCut dentro del recuadro.', telarana: 'Opcional: partículas o «Spider web» de CapCut.',
   cara: 'Para una cara 100 % anime: efecto de IA «Anime» de CapCut sólo en este tramo.', fuego: 'Opcional: sticker de fuego animado encima.',
-  circulo: 'Opcional: sticker «magic circle».', flex: 'Cambia el beat por una canción con licencia si lo vas a subir.', espalda: '—', giro: '—' };
+  circulo: 'Opcional: sticker «magic circle».', flex: 'Cambia el beat por una canción con licencia si lo vas a subir.', espalda: '—', giro: '—',
+  like: '—', paz: '—', golpe: '—', aplauso: '—' };
 export function paraCapCut(momentos, subs = []){
   const h = (s) => { const m = Math.floor(s / 60), x = (s % 60).toFixed(1).padStart(4, '0'); return `${m}:${x}`; };
   const lin = ['APUNTADOR · lista para CapCut', '', 'Momento | Efecto (ya puesto por Apuntador) | Retoque a mano sugerido', ''];

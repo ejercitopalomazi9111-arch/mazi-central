@@ -5,7 +5,10 @@
      fuego()    — partículas de fuego que salen de la palma
      circulo()  — círculo mágico que gira (anillos, runas y estrella) en la mano
      marco()    — esquinas de cámara alrededor del rectángulo que hacen las manos en «L»
-   y los sonidos: cuac, funk (bajo), beat (808 + platillos), fuego, magia. */
+     lineas()   — líneas de velocidad tipo anime (golpe rápido, giro)
+     onda()     — onda expansiva (aplauso)
+     crearChispas() — chispas o emojis que salen de un punto y caen (paz, pulgar arriba)
+   y los sonidos: cuac, funk (bajo), beat (808 + platillos), fuego, magia, swish, impacto, moneda, brillo, boing. */
 
 /* ── ANIME: se reduce, se cuantiza el color, se sacan bordes (Sobel) y se vuelve a pintar ── */
 const tmp = document.createElement('canvas'), gt = tmp.getContext('2d', { willReadFrequently: true });
@@ -131,6 +134,49 @@ function nodoRuido(ac){
   return b;
 }
 let ruido = null;
+/* ── LÍNEAS DE VELOCIDAD: rayas blancas desde los bordes hacia (cx, cy); duran ~0.5 s ── */
+export function lineas(g, cx, cy, vida, semilla = 1){
+  if(vida < 0 || vida > .55) return;
+  const W = g.canvas.width, H = g.canvas.height, R = Math.hypot(W, H), a = vida < .1 ? vida / .1 : 1 - (vida - .1) / .45;
+  g.save(); g.globalAlpha = Math.max(0, a) * .85; g.fillStyle = '#fff';
+  for(let i = 0; i < 46; i++){
+    const r1 = Math.sin(i * 12.9898 + semilla * 78.233) * 43758.5453, rr = r1 - Math.floor(r1);
+    const ang = i / 46 * Math.PI * 2 + rr * .12, ini = R * (.34 + rr * .18), an = R * .006 * (1 + rr * 2);
+    const x1 = cx + Math.cos(ang) * ini, y1 = cy + Math.sin(ang) * ini, x2 = cx + Math.cos(ang) * R, y2 = cy + Math.sin(ang) * R;
+    const nx = -Math.sin(ang) * an, ny = Math.cos(ang) * an;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 + nx, y2 + ny); g.lineTo(x2 - nx, y2 - ny); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+/* ── ONDA EXPANSIVA: dos anillos que crecen y se desvanecen (0.7 s) ── */
+export function onda(g, p, R, vida){
+  if(!p || vida < 0 || vida > .7) return;
+  g.save();
+  for(const [ret, col] of [[0, '#fff'], [.12, '#7CF7FF']]){ const v = vida - ret; if(v < 0) continue; const k = v / .58; if(k > 1) continue;
+    g.globalAlpha = (1 - k) * .9; g.strokeStyle = col; g.lineWidth = R * .12 * (1 - k) + 2; g.shadowColor = col; g.shadowBlur = R * .2;
+    g.beginPath(); g.arc(p[0], p[1], R * (.2 + k * 2.2), 0, 7); g.stroke(); }
+  g.restore();
+}
+/* ── CHISPAS / EMOJIS: partículas que salen de un punto. emitir(p, n, emoji) y luego pintar(g, dt) cada cuadro ── */
+export function crearChispas(){
+  const ps = [];
+  return {
+    emitir(p, n = 6, emoji = '', esc = 40){ if(!p) return; for(let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = esc * (1.5 + Math.random() * 3);
+      ps.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - esc * 2.5, vida: 0, max: emoji ? 1.3 : .7 + Math.random() * .5, emoji, t: esc * (emoji ? .9 + Math.random() * .6 : .22 + Math.random() * .15), giro: (Math.random() - .5) * 4 }); } },
+    pintar(g, dt){
+      g.save();
+      for(let i = ps.length - 1; i >= 0; i--){ const q = ps[i]; q.vida += dt; if(q.vida > q.max){ ps.splice(i, 1); continue; }
+        q.vy += q.t * (q.emoji ? 9 : 4) * dt; q.x += q.vx * dt; q.y += q.vy * dt; const k = q.vida / q.max;
+        g.globalAlpha = Math.max(0, 1 - k * k);
+        if(q.emoji){ g.save(); g.translate(q.x, q.y); g.rotate(q.giro * q.vida); g.font = `${Math.round(q.t)}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.emoji, 0, 0); g.restore(); }
+        else { const r = q.t * (1 - k * .5); g.fillStyle = k < .3 ? '#fff' : '#FFE27A'; g.shadowColor = '#FFD60A'; g.shadowBlur = r * 3;
+          g.beginPath(); for(let j = 0; j < 8; j++){ const a = j * Math.PI / 4 + q.vida * 3, rr = j % 2 ? r * .35 : r; g.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.shadowBlur = 0; }
+      }
+      g.restore();
+    }
+  };
+}
+
 export function sonarEf(ac, dst, tipo, dur = 1, vol = .22, retraso = 0){
   const t0 = ac.currentTime + .02 + retraso, sal = ac.createGain(); sal.gain.value = vol; sal.connect(dst);
   if(!ruido || ruido.sampleRate !== ac.sampleRate) ruido = nodoRuido(ac);
@@ -163,6 +209,20 @@ export function sonarEf(ac, dst, tipo, dur = 1, vol = .22, retraso = 0){
     }
   } else if(tipo === 'fuego'){
     golpe(t0, .7, .9, 'lowpass', 900); golpe(t0 + .05, .5, .5, 'bandpass', 2600); tono('sine', 90, t0, .5, .8, 50);
+  } else if(tipo === 'swish'){
+    /* swish: ruido que barre de agudo a grave, rápido */
+    const s = ac.createBufferSource(); s.buffer = ruido; const fi = ac.createBiquadFilter(); fi.type = 'bandpass'; fi.Q.value = 1.6;
+    fi.frequency.setValueAtTime(5200, t0); fi.frequency.exponentialRampToValueAtTime(420, t0 + .28);
+    const gg = ac.createGain(); gg.gain.setValueAtTime(.0001, t0); gg.gain.exponentialRampToValueAtTime(1.8, t0 + .05); gg.gain.exponentialRampToValueAtTime(.0001, t0 + .32);
+    s.connect(fi).connect(gg).connect(sal); s.start(t0); s.stop(t0 + .35);
+  } else if(tipo === 'impacto'){
+    tono('sine', 110, t0, .7, 2.2, 34); golpe(t0, .25, 1.6, 'lowpass', 2400); golpe(t0, .08, 1, 'highpass', 3000);
+  } else if(tipo === 'moneda'){
+    tono('square', 988, t0, .09, .35); tono('square', 1319, t0 + .08, .45, .35);
+  } else if(tipo === 'brillo'){
+    [1568, 2093, 2637, 3136, 2637, 3520].forEach((f, i) => tono('triangle', f, t0 + i * .045, .5, .3));
+  } else if(tipo === 'boing'){
+    const o = tono('sine', 180, t0, .55, 1.2); o.frequency.setValueAtTime(180, t0); for(let i = 1; i < 8; i++) o.frequency.linearRampToValueAtTime(i % 2 ? 420 - i * 25 : 160, t0 + i * .06);
   } else if(tipo === 'magia'){
     [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tono('sine', f, t0 + i * .07, .9, .5));
     golpe(t0, 1.2, .15, 'highpass', 6000);

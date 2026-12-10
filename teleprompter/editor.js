@@ -22,7 +22,7 @@
      imagen y el audio no se desfasan (antes se pausaba la grabadora y la imagen se adelantaba ~1 s).
    · Los subtítulos se pueden corregir a mano, exportar como .srt (CapCut, Premiere, o mandármelos para arreglarlos) y
      volver a importar; armar() se vuelve a correr con ellos. */
-import { anime, telarana, marco, crearFuego, circulo, sonarEf } from './efectos.js';
+import { anime, telarana, marco, crearFuego, circulo, sonarEf, lineas, onda, crearChispas } from './efectos.js';
 import { armarMp4 } from './mp4.js';
 const MP = new URL('../presentaciones/vendor/mediapipe/', import.meta.url).href;
 const MODELO = new URL('../recolor/vendor/selfie_multiclass_256x256.tflite', import.meta.url).href;
@@ -271,7 +271,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   /* GESTOS (gestos.js): cada toma puede traer su pista de manos y sus momentos */
   const conGestos = !!op.gestos && clips.some((x) => x.gestos?.momentos?.length);
   const manosEn = conGestos ? (await import('./gestos.js')).manosEn : null;
-  const fuego = crearFuego(), yaSono = new Set(); let abrirW = 0, ultR = performance.now();
+  const fuego = crearFuego(), chispas = crearChispas(), yaSono = new Set(), recien = []; let abrirW = 0, ultR = performance.now();
   let usaCara = !!op.cara, usaFondo = !!op.fondo;
   if(usaCara || usaFondo) try{ await cargarCara(); }catch{ usaCara = usaFondo = false; }
   /* para el fondo borroso: la silueta (chiquita) y una capa para recortar a la persona */
@@ -324,7 +324,8 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
     const act = Math.min(pal.length - 1, Math.floor((T - sub.a) / Math.max(.01, sub.b - sub.a) * pal.length));
     const fs = Math.round(FS * ({ caja: .88, karaoke: 1.08, simple: .82 }[est] || 1));
     g.save(); g.font = `${est === 'simple' ? 650 : est === 'karaoke' ? 900 : 800} ${fs}px ${LETRA}`; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const esp = g.measureText(' ').width, ren = [[]]; let ancho = 0;
+    /* en karaoke la palabra que va crece: más espacio para que no se encime con la de junto */
+    const esp = g.measureText(' ').width * (may ? 1.7 : 1), ren = [[]]; let ancho = 0;
     pal.forEach((t, i) => { const w = g.measureText(t).width; if(ancho + w > OW * .82 && ren.at(-1).length){ ren.push([]); ancho = 0; } ren.at(-1).push({ t, w, i }); ancho += w + esp; });
     ren.forEach((rr, j) => {
       const tot = rr.reduce((s2, x) => s2 + x.w, 0) + esp * (rr.length - 1); let x = (OW - tot) / 2; const y = capY + (j - (ren.length - 1) / 2) * fs * (est === 'caja' ? 1.45 : 1.2);
@@ -379,6 +380,10 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
         else if(mo.tipo === 'fuego') suena('ef', 'fuego', d, .3);
         else if(mo.tipo === 'flex'){ suena('ef', 'beat', d + .8, .32); vivos.push({ t0: T, tipo: 'emoji', val: '💪' }); }
         else if(mo.tipo === 'espalda'){ suena('ef', 'cuac', 1, .3); suena('ef', 'funk', Math.max(1, d - 1), .3, 1.1); vivos.push({ t0: T, tipo: 'emoji', val: '🦆' }); }
+        else if(mo.tipo === 'golpe' || mo.tipo === 'giro'){ suena('ef', 'swish', .6, .34); golpe = Math.max(golpe, mo.tipo === 'golpe' ? .12 : .08); }
+        else if(mo.tipo === 'aplauso'){ suena('ef', 'impacto', 1, .32); flash = Math.max(flash, .55); golpe = Math.max(golpe, .1); }
+        else if(mo.tipo === 'like'){ suena('ef', 'moneda', .6, .3); recien.push(mo); }
+        else if(mo.tipo === 'paz'){ suena('ef', 'brillo', 1, .24); recien.push(mo); }
         else suena('ef', 'magia', 1, .22);
       }
       const z = usaCara ? Math.max(1, zoom + habla + golpe) : 1 + golpe * .6;
@@ -386,7 +391,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       /* VERTICAL QUE SE ABRE: si las manos no caben en el cuadro 9:16, el encuadre se abre para que se vea el gesto
          completo (arriba y abajo queda el mismo video, borroso) y luego se vuelve a cerrar */
       let quiere = 0, mx = null;
-      if(vivosG.some((mo) => mo.tipo !== 'espalda' && mo.tipo !== 'cara') && mg.m.length){
+      if(vivosG.some((mo) => !['espalda', 'cara', 'golpe', 'aplauso', 'giro'].includes(mo.tipo)) && mg.m.length){
         /* las manos y la cara: que se vean las dos cosas */
         const cq = mg.cara || (cara ? [cara.x, cara.y, cara.w, cara.h] : null);
         const xs = mg.m.flat().map((p) => p[0] * sw).concat(cq ? [cq[0] * sw, (cq[0] + cq[2]) * sw] : []);
@@ -399,7 +404,9 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       const x0 = Math.max(0, Math.min(sw - ww, camX - ww / 2)), y0 = lb ? 0 : Math.max(0, Math.min(sh - wh, camY - wh / 2));
       const aX = (xn) => (xn * sw - x0) / ww * OW, aY = (yn) => (yn * sh - y0) / srcH * dh + dy;
       /* temblor con el beat (músculo) */
-      const tiembla = vivosG.some((mo) => mo.tipo === 'flex') ? OW * .012 * Math.max(0, Math.sin(T * Math.PI * 2 * 140 / 60)) : 0;
+      const ap = vivosG.find((mo) => mo.tipo === 'aplauso');
+      const tiembla = vivosG.some((mo) => mo.tipo === 'flex') ? OW * .012 * Math.max(0, Math.sin(T * Math.PI * 2 * 140 / 60))
+        : ap && tc - ap.a < .35 ? OW * .014 * (1 - (tc - ap.a) / .35) * Math.sin(T * 90) : 0;
       /* la imagen: color, y si va, fondo borroso con la persona nítida encima */
       if(lb){
         g.filter = `${filtro} blur(${Math.round(OW * .03)}px) brightness(.65)`.trim(); const cw = sh * asp; g.drawImage(v, Math.max(0, camX - cw / 2), 0, Math.min(sw, cw), sh, 0, 0, OW, OH);
@@ -428,6 +435,16 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
               g.beginPath(); g.ellipse(fx + fw / 2, fy + fh / 2, fw * (.5 + m2), fh * (.5 + m2), 0, 0, 7); g.stroke(); g.restore(); } }
         }
         fuego(g, hayFuego, escF, !!hayFuego && grabar, dtR);
+        /* movimientos y poses nuevas: líneas de velocidad, onda, chispas y emojis que siguen la mano */
+        const enLienzo = (p) => p ? [aX(p[0]), aY(p[1])] : [OW / 2, OH * .4];
+        for(const mo of vivosG){ const vida = tc - mo.a;
+          if(mo.tipo === 'golpe' || mo.tipo === 'giro'){ const [x, y] = enLienzo(mo.p); lineas(g, x, y, vida, mo.a); }
+          else if(mo.tipo === 'aplauso') onda(g, enLienzo(mo.p), OW * .14, vida);
+          else if(mo.tipo === 'paz' && M.length && grabar && Math.random() < dtR * 9){ const l = M[0]; chispas.emitir([(l[8][0] + l[12][0]) / 2, (l[8][1] + l[12][1]) / 2], 1, '', OW * .045); }
+        }
+        while(recien.length){ const mo = recien.shift(), l = M[0], p = l ? l[mo.tipo === 'like' ? 4 : 8] : enLienzo(null);
+          chispas.emitir(p, mo.tipo === 'like' ? 6 : 4, mo.tipo === 'like' ? '👍' : '✌️', OW * .07); chispas.emitir(p, 8, '', OW * .045); }
+        chispas.pintar(g, dtR);
       }
       if(tinte){ g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = tinte; g.fillRect(0, 0, OW, OH); g.restore(); }
       if(op.color === 'cine'){ const vg = g.createRadialGradient(OW / 2, OH / 2, OH * .3, OW / 2, OH / 2, OH * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = vg; g.fillRect(0, 0, OW, OH); }
