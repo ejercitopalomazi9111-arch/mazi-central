@@ -111,6 +111,7 @@ html{background:#09060f radial-gradient(120% 60% at 15% 0%,#2a1145 0%,#120a1d 55
 #ajustes[open] summary::after{transform:rotate(-135deg)}
 #entrar{font-family:'Inter Mazi',system-ui;font-size:17px;letter-spacing:-.1px}
 #cod{font-family:'Inter Mazi',system-ui}
+#opciones button:last-child:nth-child(odd){grid-column:1/-1;min-height:104px}
 @media (min-width:620px){#inicio{max-width:620px}#opciones{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.ini-cab,.ini-logo,#opciones button{animation:none}}
 .o{display:flex;align-items:center;gap:10px;color:var(--suave);font-size:14px;margin:18px 0 0}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
@@ -134,6 +135,7 @@ body:not(.viendo) #vid{opacity:0}
   <button data-op="tocar" role="radio" data-ic="dedo" data-c="#3D7BFF"><b>Manejarla</b><small>Tu dedo es el mouse</small></button>
   <button data-op="deck" role="radio" data-ic="botonera" data-c="#22B8D6"><b>Stream Deck</b><small>Tus botones y la PC al día</small></button>
   <button data-op="vr" role="radio" data-ic="visor" data-c="#FF4F8B"><b>Lentes VR</b><small>Con control y teclado</small></button>
+  <button data-op="vrsolo" role="radio" data-ic="mando" data-c="#6E5BFF"><b>VR sin lentes</b><small>Una vista grande y tu control</small></button>
   <button data-op="telefono" role="radio" data-ic="telcam" data-c="#2EBF7A"><b>Tu teléfono en la PC</b><small>La PC ve tu cámara y lo hace sonar</small></button>
   <button data-op="matzi" role="radio" data-ic="matzi" data-c="#F2A93B"><b>Matzi</b><small>Pídele algo a tu PC</small></button>
  </div>
@@ -148,6 +150,8 @@ body:not(.viendo) #vid{opacity:0}
  <div class="fila"><span>Tamaño</span><input type="range" id="zoom" min="0.6" max="1.6" step="0.05"></div>
  <div class="fila"><span>Mirar con el giroscopio</span><input type="checkbox" id="cabeza"></div>
  <div class="fila"><span>Lente</span><input type="checkbox" id="lente"></div>
+ <div class="fila"><span>VR sin visor (una sola vista)</span><input type="checkbox" id="unOjo"></div>
+ <div class="fila"><span>Palanca del control = mouse (clic en la palanca cambia)</span><input type="checkbox" id="joyRaton"></div>
  <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
  <div class="fila"><span>VR para VRChat (sin cuarto 3D)</span><input type="checkbox" id="vrchat"></div>
  <div class="fila"><span>Invertir arriba/abajo</span><input type="checkbox" id="inv"></div>
@@ -194,9 +198,9 @@ import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
-  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false) };
+  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false), unOjo: leer('unOjo', false), joyRaton: leer('joyRaton', true) };
 $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
-$('#cabeza').checked = A.cabeza; $('#vrchat').checked = A.vrchat;
+$('#cabeza').checked = A.cabeza; $('#vrchat').checked = A.vrchat; $('#unOjo').checked = A.unOjo; $('#joyRaton').checked = A.joyRaton;
 /* el modo lo eliges TÚ en la barra de arriba (Carlos, 8 dic: «que yo pueda seleccionar si en VR o normal»);
    todo lo que no es VR se ve como pantalla, derecho o acostado */
 const enPantalla = () => A.modo !== 'vr';
@@ -205,13 +209,13 @@ const enCuarto = () => A.modo === 'vr' && !A.vrchat;
 let cuarto = null, cargandoCuarto = null, manosVivas = false;
 function prepararCuarto(){
   if(cuarto || cargandoCuarto) return cargandoCuarto;
-  cargandoCuarto = import('./cuarto.js').then(({ crearCuarto }) => crearCuarto($('#cuarto'), vid, { alRaton: (m) => mandar(m) }))
+  cargandoCuarto = import('./cuarto.js').then(({ crearCuarto }) => crearCuarto($('#cuarto'), vid, { alRaton: (m) => { if(!(conPalancaRaton() && m.a === 'mover')) mandar(m); } }))
     .then((c) => { cuarto = c; window.__puente.cuarto = c; }).catch((e) => { console.warn('cuarto', e); avisar('No pude armar el cuarto 3D; va la vista de lentes.', 3000); });
   return cargandoCuarto;
 }
 $('#cod').value = leer('codigo', '');
 for(const [id, k, f] of [['#sens', 'sens', Number], ['#sep', 'sep', Number], ['#zoom', 'zoom', Number]]) $(id).oninput = (e) => { A[k] = f(e.target.value); guardar(k, A[k]); };
-for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#cabeza', 'cabeza'], ['#vrchat', 'vrchat']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
+for(const [id, k] of [['#lente', 'lente'], ['#conManos', 'manos'], ['#inv', 'inv'], ['#cabeza', 'cabeza'], ['#vrchat', 'vrchat'], ['#unOjo', 'unOjo'], ['#joyRaton', 'joyRaton']]) $(id).onchange = (e) => { A[k] = e.target.checked; guardar(k, A[k]); };
 /* la razón de verdad también va al letrero del visor (antes se escribía en la pantalla de inicio, que se esconde al
    entrar, y Carlos sólo veía «Esperando a la PC», 7 dic) */
 let razon = '';
@@ -248,7 +252,8 @@ const pintarPareja = () => { $('#miPC').hidden = !pareja; $('#oCodigo').hidden =
 pintarPareja();
 $('#miPC').onclick = () => entrar(pareja);
 /* el menú principal: qué quieres ver (se recuerda); «Tu teléfono en la PC» y «Matzi» entran al Deck y abren lo suyo */
-const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', telefono: 'deck', matzi: 'deck' };
+/* vrsolo (Carlos, 10 dic): el modo VR con el control, pero una sola vista grande, para usarlo sin el visor puesto */
+const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', vrsolo: 'vr', telefono: 'deck', matzi: 'deck' };
 let opcion = leer('opcion', OPCIONES[A.modo] ? A.modo : 'normal'); if(!OPCIONES[opcion]) opcion = 'normal';
 document.querySelectorAll('#opciones [data-op]').forEach((b, k) => {
   const t = tonos(b.dataset.c), ic = document.createElement('span'); ic.className = 'ic'; ic.innerHTML = svgIcono(b.dataset.ic);
@@ -260,6 +265,7 @@ function elegirOpcion(o, tocado){
   document.querySelectorAll('#opciones [data-op]').forEach((b) => { b.classList.toggle('si', b.dataset.op === o); b.setAttribute('aria-checked', b.dataset.op === o); });
   const nom = document.querySelector(`#opciones [data-op="${o}"] b`)?.textContent || '';
   $('#entrar').textContent = 'Entrar · ' + nom; $('#miPC').textContent = 'Mi PC · ' + nom;
+  if(o === 'vr' || o === 'vrsolo'){ A.unOjo = o === 'vrsolo'; guardar('unOjo', A.unOjo); $('#unOjo').checked = A.unOjo; }
   if(o === 'vr' && tocado) $('#ajustes').open = true;
   if(tocado) try{ navigator.vibrate?.(8); }catch{}
 }
@@ -620,10 +626,10 @@ function cuadro(){
   $('#visor').classList.toggle('con-cuarto', c3);
   if(c3){
     const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 2), dz = (x) => Math.abs(x || 0) < .15 ? 0 : x;
-    cuarto.palanca(dz(p?.axes[0]), dz(p?.axes[1]));
-    cuarto.pintar({ sep: A.sep, zoom: A.zoom, conLente: A.lente });
+    cuarto.palanca(A.joyRaton ? 0 : dz(p?.axes[0]), A.joyRaton ? 0 : dz(p?.axes[1]));
+    cuarto.pintar({ sep: A.sep, zoom: A.zoom, conLente: A.lente, unOjo: A.unOjo });
   }
-  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente });
+  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente, unOjo: A.unOjo });
   mando();
   requestAnimationFrame(cuadro);
 }
@@ -743,18 +749,54 @@ const padMira = { h: 0, v: 0 };
 const tv = crearTecladoVR($('#visor'), { escribir: (c) => mandarTecla({ t: 'texto', texto: c }), tecla: (k) => mandarTecla({ t: 'tecla', combo: k }) });
 window.__puente.tv = tv;
 let botAntes = [];
+function soltarVRChat(){
+  mandar({ t: 'eje', n: 'Horizontal', v: 0 }); mandar({ t: 'eje', n: 'Vertical', v: 0 });
+  mandar({ t: 'boton', n: 'Jump', v: 0 }); mandar({ t: 'boton', n: 'Run', v: 0 }); padAntes = { h: 0, v: 0, a: false, b: false, cruz: -1 };
+}
+/* ── la palanca como mouse (Carlos, 10 dic: «como si fuera el ratón o un navegador de consola») ──
+   La PC sólo entiende posiciones (0 a 1), así que aquí se lleva la cuenta de dónde va la flecha: empieza en medio de la
+   pantalla y la palanca la empuja; despacito al inclinarla poco, rápido hasta el fondo. */
+const flecha = { x: .5, y: .5, t: 0, env: 0, rueda: 0, cruz: -1 };
+const conPalancaRaton = () => A.joyRaton && [...(navigator.getGamepads?.() || [])].some((g) => g && g.connected);
+function ratonPad(p, nuevo, suelto){
+  const t = performance.now(), dt = flecha.t ? Math.min(.05, (t - flecha.t) / 1000) : 0; flecha.t = t;
+  const curva = (v) => { v = +v || 0; const a = Math.abs(v); return a < .12 ? 0 : Math.sign(v) * ((a - .12) / .88) ** 2; };
+  const vx = curva(p.axes[0]), vy = curva(p.axes[1]), vel = .6 * A.sens, ent = (v) => Math.max(0, Math.min(1, v));
+  if(vx || vy){
+    flecha.x = ent(flecha.x + vx * vel * dt); flecha.y = ent(flecha.y + vy * vel * dt * 16 / 9);
+    if(t - flecha.env > 30){ flecha.env = t; mandar({ t: 'raton', a: 'mover', x: +flecha.x.toFixed(4), y: +flecha.y.toFixed(4) }); }
+  }
+  const xy = { x: +flecha.x.toFixed(4), y: +flecha.y.toFixed(4) };
+  if(nuevo(0) || nuevo(7)) mandar({ t: 'raton', a: 'bajar', b: 'izq', ...xy }); else if(suelto(0) || suelto(7)) mandar({ t: 'raton', a: 'subir', b: 'izq', ...xy });
+  if(nuevo(1) || nuevo(6)) mandar({ t: 'raton', a: 'bajar', b: 'der', ...xy }); else if(suelto(1) || suelto(6)) mandar({ t: 'raton', a: 'subir', b: 'der', ...xy });
+  if(nuevo(4)) mandar({ t: 'raton', a: 'rueda', n: 2 }); if(nuevo(5)) mandar({ t: 'raton', a: 'rueda', n: -2 });
+  /* palanca derecha = la rueda: más inclinada, más seguido */
+  const r = curva(p.axes[3]);
+  if(r && t - flecha.rueda > 150 - 110 * Math.abs(r)){ flecha.rueda = t; mandar({ t: 'raton', a: 'rueda', n: r > 0 ? -1 : 1 }); }
+  /* cruceta = flechas del teclado, Start = Enter, Select = Esc (en el cuarto 3D, Select recentra) */
+  const cruz = [12, 13, 14, 15].findIndex((i) => p.buttons[i]?.pressed);
+  if(cruz !== flecha.cruz && cruz >= 0) mandarTecla({ t: 'tecla', combo: ['Up', 'Down', 'Left', 'Right'][cruz] });
+  flecha.cruz = cruz;
+  if(nuevo(9)) mandarTecla({ t: 'tecla', combo: 'Enter' });
+  if(nuevo(8)){ if(enCuarto()) cuarto?.recentrar(); else mandarTecla({ t: 'tecla', combo: 'Esc' }); }
+}
 function mando(){
   const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 2);
   if(!p){ padMira.h = padMira.v = 0; return; }
-  tv.estereo = A.modo === 'vr';
+  tv.estereo = A.modo === 'vr' && !A.unOjo;
   const apr = (n) => !!(p.buttons[n]?.pressed || p.buttons[n]?.value > .5), nuevo = (n) => apr(n) && !botAntes[n], suelto = (n) => !apr(n) && botAntes[n];
   if(tv.abierto){ tv.pad(p); botAntes = p.buttons.map((_, n) => apr(n)); padMira.h = padMira.v = 0; return; }
   if(nuevo(3)){
     /* al abrir el teclado se suelta todo lo de VRChat (si no, seguirías caminando) */
-    tv.poner(true, A.modo === 'vr'); mandar({ t: 'eje', n: 'Horizontal', v: 0 }); mandar({ t: 'eje', n: 'Vertical', v: 0 });
-    mandar({ t: 'boton', n: 'Jump', v: 0 }); mandar({ t: 'boton', n: 'Run', v: 0 }); padAntes = { h: 0, v: 0, a: false, b: false, cruz: -1 };
+    tv.poner(true, A.modo === 'vr' && !A.unOjo); soltarVRChat();
     botAntes = p.buttons.map((_, n) => apr(n)); padMira.h = padMira.v = 0; return;
   }
+  /* clic en cualquier palanca: cambia entre «palanca = mouse» y «palanca = VRChat» */
+  if(nuevo(10) || nuevo(11)){
+    A.joyRaton = !A.joyRaton; guardar('joyRaton', A.joyRaton); $('#joyRaton').checked = A.joyRaton; soltarVRChat();
+    avisar(A.joyRaton ? 'Palanca = mouse · A clic · B clic derecho · palanca derecha sube y baja · cruceta = flechas · Start = Enter' : 'Palanca = VRChat (caminar y mirar)', 3500);
+  }
+  if(A.joyRaton){ ratonPad(p, nuevo, suelto); botAntes = p.buttons.map((_, n) => apr(n)); padMira.h = padMira.v = 0; return; }
   const donde = () => (enCuarto() && cuarto?.apunta) || {};
   if(nuevo(7)) mandar({ t: 'raton', a: 'bajar', b: 'izq', ...donde() }); else if(suelto(7)) mandar({ t: 'raton', a: 'subir', b: 'izq', ...donde() });
   if(nuevo(6)) mandar({ t: 'raton', a: 'bajar', b: 'der', ...donde() }); else if(suelto(6)) mandar({ t: 'raton', a: 'subir', b: 'der', ...donde() });

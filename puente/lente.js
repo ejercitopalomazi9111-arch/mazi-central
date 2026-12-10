@@ -32,20 +32,21 @@ export function crearLente(lienzo, video){
   let w = 0, h = 0, cuadros = 0;
   return {
     get cuadros(){ return cuadros; },
-    pintar({ sep = 0, zoom = 1, lente = true } = {}){
+    /* unOjo (Carlos, 10 dic): VR sin visor, una sola vista a toda la pantalla (sin lente ni separación) */
+    pintar({ sep = 0, zoom = 1, lente = true, unOjo = false } = {}){
       const W = Math.round(lienzo.clientWidth * dpr), H = Math.round(lienzo.clientHeight * dpr);
       if(W !== w || H !== h){ w = lienzo.width = W; h = lienzo.height = H; }  /* sólo si cambia: asignar width BORRA el lienzo */
       gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       if(video.readyState < 2 || !video.videoWidth) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       try{ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); }catch{ return; }
-      const aspOjo = (w / 2) / h, aspVid = video.videoWidth / video.videoHeight;
+      const n = unOjo ? 1 : 2, aspOjo = (w / n) / h, aspVid = video.videoWidth / video.videoHeight;
       gl.uniform1f(u.k1, .22); gl.uniform1f(u.k2, .24); gl.uniform1f(u.escala, zoom * .92);
-      gl.uniform1f(u.aspOjo, aspOjo); gl.uniform1f(u.aspVid, aspVid); gl.uniform1i(u.lente, lente ? 1 : 0);
-      for(const ojo of [0, 1]){
-        gl.viewport(ojo * w / 2, 0, w / 2, h);
+      gl.uniform1f(u.aspOjo, aspOjo); gl.uniform1f(u.aspVid, aspVid); gl.uniform1i(u.lente, lente && !unOjo ? 1 : 0);
+      for(let ojo = 0; ojo < n; ojo++){
+        gl.viewport(ojo * w / n, 0, w / n, h);
         /* «separación» acerca o aleja el centro de cada ojo para que cuadre con las lentes del visor */
-        gl.uniform2f(u.centro, .5 + (ojo ? -sep : sep), .5);
+        gl.uniform2f(u.centro, unOjo ? .5 : .5 + (ojo ? -sep : sep), .5);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       cuadros++;
@@ -56,13 +57,13 @@ function crear2D(lienzo, video, dpr){
   const c = lienzo.getContext('2d'); let cuadros = 0;
   return {
     get cuadros(){ return cuadros; },
-    pintar({ sep = 0, zoom = 1 } = {}){
+    pintar({ sep = 0, zoom = 1, unOjo = false } = {}){
       const W = Math.round(lienzo.clientWidth * dpr), H = Math.round(lienzo.clientHeight * dpr);
       if(lienzo.width !== W || lienzo.height !== H){ lienzo.width = W; lienzo.height = H; }
       c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
       if(video.readyState < 2 || !video.videoWidth) return;
-      const ow = W / 2, vw = ow * .92 * zoom, vh = vw * video.videoHeight / video.videoWidth;
-      for(const ojo of [0, 1]){ const cx = ojo * ow + ow / 2 + (ojo ? -sep : sep) * ow; c.drawImage(video, cx - vw / 2, (H - vh) / 2, vw, vh); }
+      const n = unOjo ? 1 : 2, ow = W / n, vw = Math.min(ow * .92 * zoom, H * .96 * zoom * video.videoWidth / video.videoHeight), vh = vw * video.videoHeight / video.videoWidth;
+      for(let ojo = 0; ojo < n; ojo++){ const cx = ojo * ow + ow / 2 + (unOjo ? 0 : (ojo ? -sep : sep) * ow); c.drawImage(video, cx - vw / 2, (H - vh) / 2, vw, vh); }
       cuadros++;
     },
   };
