@@ -252,11 +252,12 @@ fn matzi_parar() { microfono::PARAR.store(true, Ordering::SeqCst); }
 /// Matzi terminó de hablar: ya puede volver a despertarse con su nombre.
 #[tauri::command]
 fn matzi_libre() { oido::OCUPADO.store(false, Ordering::SeqCst); }
-/// Prender o apagar el oído de «Matzi» (el reconocedor de Windows, local).
+/// Prender o apagar el oído de «Matzi» (el reconocedor de Windows, local). `ligero`: sin el dictado (gasta menos).
+/// Con un juego o pantalla completa se apaga solo y sólo queda Ctrl+Alt+Espacio (`oido::vigilar`).
 #[tauri::command]
-fn oido_poner(app: AppHandle, si: bool) -> Result<(), String> {
+fn oido_poner(app: AppHandle, si: bool, ligero: Option<bool>) -> Result<(), String> {
     if !si { oido::apagar(); return Ok(()); }
-    oido::prender(move |q| {
+    oido::prender(ligero.unwrap_or(false), move |q| {
         if q == "oido" { oido::OCUPADO.store(true, Ordering::SeqCst); vista::mostrar_a_mano(); }
         let _ = app.emit("oido", q);
     })
@@ -377,7 +378,9 @@ fn main() {
             let _ = gs.register(respaldo);
             let _ = gs.register(hablar);
             /* las macros: se leen del disco, se ponen sus atajos y arranca el horario */
-            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); }
+            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); oido::poner_dir(dir.clone()); }
+            /* con un juego o pantalla completa el oído de «Matzi» se apaga solo; al salir vuelve */
+            oido::vigilar(vista::hay_juego);
             macros::app::registrar(app.handle());
             macros::app::programador(app.handle().clone());
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */

@@ -20,6 +20,24 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.12 · El oído de Matzi gasta casi nada
+
+Carlos, 9 dic: «apaga la escucha activa en gaming… y mejora el motor para que no consuma tanto». Medido en su laptop:
+
+| | Antes (0.11) | Ahora (0.12) |
+|---|---|---|
+| Programa que escucha «Matzi» | PowerShell escondido, **~99 MB** | programa chiquito (`oido.cs`), **~33 MB** |
+| CPU sin hacer nada | 3.5 – 6 % | igual con el normal; **~0.5 %** con «Oído ligero» |
+| Con un juego o pantalla completa | seguía oyendo | **se apaga solo** (0 MB, 0 %) |
+
+- **Juegos**: con cualquier cosa en pantalla completa, o un juego en ventana (Steam, Epic/Fortnite, Riot, Roblox, Xbox,
+  Minecraft, VRChat…), el oído se apaga a los 1.5 s y Matzi sólo responde a **Ctrl+Alt+Espacio**. Al salir del juego
+  (4.5 s después, para que un Alt+Tab no lo prenda y apague) vuelve a oír solo.
+- **El oído chiquito**: el HUB lo arma una sola vez con el compilador de C# que ya trae Windows (.NET 4) en
+  `%APPDATA%\mx.grupomazi.hub\oido\`. Si no se puede, usa el PowerShell de antes. Oye exactamente lo mismo.
+- **Oído ligero** (centro → Opciones): quita el dictado de Windows, que es lo que más gasta (~6 % → ~0.5 % de CPU),
+  pero oye menos. Viene apagado: pruébalo diciendo «Oye Matzi» y si no te oye bien, déjalo apagado.
+
 ## Novedades de la 0.6 · Macros
 
 Centro → **Macros** (o Buscar «macros»). Una ventana para armar, grabar y correr macros:
