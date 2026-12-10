@@ -247,6 +247,10 @@ const permitido = () => (!!pareja && salaAbierta === pareja) || $('#permiso').ch
 let superficie = '';
 function avisarTel(){ aTel({ t: 'permiso', si: permitido(), pantalla: superficie === 'monitor' || superficie === '', hub: hubVer }); }
 $('#permiso').onchange = avisarTel;
+/* (Carlos, 10 dic, lo eligió sabiendo el riesgo) la ventana del Kit «Puente al encender» (?auto=1) arranca con el control
+   prendido: así maneja la PC desde fuera aunque el teléfono no esté emparejado. Quien tenga el código de 4 números
+   puede mover la PC; emparejar sigue siendo lo seguro. */
+if(new URLSearchParams(location.search).has('auto')) $('#permiso').checked = true;
 window.__puente = { get pc(){ return pc; }, get flujo(){ return flujo; }, hub, mensajes: [], get pareja(){ return pareja; }, get obs(){ return obs; } };
 
 /* ── OBS por su WebSocket (viene en OBS 28 o más nuevo): transmitir, grabar, escenas y el micrófono ── */
