@@ -193,6 +193,7 @@ import { relevo, ICE, guardar, leer, servidoresIce, hayTurn, mandarGrande, junta
 import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
 import { crearDeck } from './deck.js';
+import { crearArchivos } from './archivos-tel.js';
 import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
@@ -250,7 +251,7 @@ async function cuadroSala(blob){
 let pareja = parejaBuena(leer('pareja', '')) ? leer('pareja', '') : '';
 const pintarPareja = () => { $('#miPC').hidden = !pareja; $('#oCodigo').hidden = !pareja; };
 pintarPareja();
-$('#miPC').onclick = () => entrar(pareja);
+$('#miPC').onclick = () => { entrar(pareja); pedirAvisos(); };
 /* el menú principal: qué quieres ver (se recuerda); «Tu teléfono en la PC» y «Matzi» entran al Deck y abren lo suyo */
 /* vrsolo (Carlos, 10 dic): el modo VR con el control, pero una sola vista grande, para usarlo sin el visor puesto */
 const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', vrsolo: 'vr', telefono: 'deck', matzi: 'deck' };
@@ -274,7 +275,10 @@ $('#entrar').onclick = () => {
   const codigo = $('#cod').value.trim();
   if(!/^\d{4}$/.test(codigo)){ estado('Escribe los 4 números que salen en la PC.'); return; }
   guardar('codigo', codigo); entrar(codigo);
+  pedirAvisos();
 };
+/* los avisos de la PC como notificación: sólo si el Puente está instalado en la pantalla de inicio (el iPhone no deja otra) */
+function pedirAvisos(){ try{ if(matchMedia('(display-mode: standalone)').matches && window.Notification?.permission === 'default') Notification.requestPermission(); }catch{} }
 async function entrar(codigo){
   /* todo lo que pide permiso va aquí, dentro del toque (iOS lo exige) */
   try{ if(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch{}
@@ -585,9 +589,13 @@ window.__puente.matzi = { wav16k, deMatzi, preguntar };
 /* lo que manda la PC por el canal: el deck, los widgets y si te deja manejarla */
 let permiso = { si: false, pantalla: true }, botonesDeck = [];
 /* el Deck (10 dic): páginas que se deslizan, teclas 3D, el reloj del widget y la pantalla en chiquito (deck.js) */
+/* ARCHIVOS Y REELS (10 dic): dos páginas más del Deck (archivos-tel.js) */
+const archivosTel = crearArchivos({ mandar: (m) => { if(!ruta()) return false; mandar(m); return true; }, mandarGrande: (m) => mandarGrande(ruta(), m),
+  avisar: (t, ms) => avisar(t, ms), matzi: (pregunta) => !!ruta() && mandarGrande(ruta(), { t: 'matzi', pregunta, solo_texto: true }) });
+window.__puente.archivosTel = archivosTel;
 const deck = crearDeck($('#deck'), { video: vid, mandar: (m) => mandar(m), avisar: (t, ms) => avisar(t, ms), guardar, leer,
-  fijas: { 'Equipo': $('#equipo'), 'Diagnóstico': $('#diag') }, permitido: () => permiso.si,
-  alCambiar: (n) => { if(n === 'Diagnóstico') diagEntrar(); },
+  fijas: { 'Equipo': $('#equipo'), 'Diagnóstico': $('#diag'), ...archivosTel.nodos }, permitido: () => permiso.si,
+  alCambiar: (n) => { if(n === 'Diagnóstico') diagEntrar(); archivosTel.alMostrar(n); },
   alTocarPantalla: () => ponerModo('tocar') });
 deck.pintar();
 window.__puente.deck = deck;
@@ -598,6 +606,9 @@ window.__puente.telPC = telPC;
 Object.assign(window.__puente, { abrirVisor: () => abrirVisor(), ponerModo: (m) => ponerModo(m), deCanal: (m) => deCanal(m) });
 function deCanal(m){
   if(typeof m.t === 'string' && m.t.startsWith('tel_') && telPC.recibir(m)) return;
+  if(archivosTel.recibir(m)) return;
+  /* AVISOS DE LA PC (10 dic): terminó una descarga o un video */
+  if(m.t === 'aviso' && typeof m.texto === 'string') avisoPC(m.texto.slice(0, 200));
   if(m.t === 'deck'){
     const tabs = Array.isArray(m.perfiles) ? m.perfiles : Array.isArray(m.botones) ? [{ n: 'General', botones: m.botones }] : [];
     botonesDeck = tabs[0]?.botones || []; deck.poner({ tableros: tabs, macros: Array.isArray(m.macros) ? m.macros : [] });
@@ -614,10 +625,18 @@ function deCanal(m){
   if(m.t?.startsWith?.('diag_')) deDiag(m);
   if(m.t === 'estado'){
     deck.estado(m);
+    /* batería de la PC baja y sin cargador: avisa una vez (y otra vez sólo si se recarga) */
+    if(m.bat >= 0){ if(m.bat <= 15 && !m.carga && !batAvisada){ batAvisada = true; avisoPC(`La batería de la PC va en ${m.bat} %: conéctala.`); } else if(m.carga || m.bat > 25) batAvisada = false; }
     if(m.vol != null && !movVol){ $('#eVol').value = m.vol; if($('#eVolN').textContent !== m.vol + '%') $('#eVolN').textContent = m.vol + '%'; }
   }
 }
 
+let batAvisada = false;
+function avisoPC(t){
+  avisar(t, 6000); try{ navigator.vibrate?.([20, 80, 20]); }catch{}
+  /* si tienes el Puente en segundo plano y diste permiso de notificaciones, también sale como notificación */
+  try{ if(document.hidden && window.Notification?.permission === 'granted') new Notification('Puente', { body: t, icon: 'icono-180.png' }); }catch{}
+}
 let enPantallaAntes = null;
 function cuadro(){
   if(!abierto) return;

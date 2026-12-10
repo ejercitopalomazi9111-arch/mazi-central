@@ -22,6 +22,7 @@ mod motor_voz;
 mod edge;
 mod limpiar;
 mod diagnostico;
+mod archivos;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
