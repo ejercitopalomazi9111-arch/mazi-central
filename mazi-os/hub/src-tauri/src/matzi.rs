@@ -147,6 +147,31 @@ pub fn guion_de(t: &str) -> Result<(String, String, String), String> {
     Err("Matzi no armó el guion; intenta otra vez.".into())
 }
 
+/// TRANSCRIBIR PARA EL APUNTADOR (Carlos, 10 dic: editar videos subidos «con subtítulos al ritmo de mi voz»).
+/// El apuntador manda pedazos de ~18 s del audio (WAV 16 kHz mono) y regresa lo que se dijo, palabra por palabra.
+fn sistema_transcribir() -> &'static str {
+    r##"Eres un transcriptor. Escribe palabra por palabra lo que se dice en el audio, en el idioma en que se dice (casi siempre español de México), con puntuación normal.
+No resumas, no contestes, no expliques, no agregues nada que no se oiga. Si una palabra no se entiende, pon la más probable. Si no habla nadie, deja el texto vacío.
+Contesta SÓLO un JSON: {"texto": "lo que se dijo"}"##
+}
+pub fn transcribir(llave: &str, audio_wav_b64: &str) -> Result<String, String> {
+    if audio_wav_b64.is_empty() { return Err("Falta el audio.".into()); }
+    if audio_wav_b64.len() > 6_500_000 { return Err("El pedazo de audio es muy grande.".into()); }
+    let v = pedir(llave, "ia-texto", serde_json::json!({ "texto": "Transcribe este audio.", "sistema": sistema_transcribir(),
+        "imagenes": [{ "mime": "audio/wav", "data": audio_wav_b64 }], "tope": 2000, "espera": 60000, "json": true, "pensarPoco": true }))?;
+    texto_de(v.get("texto").and_then(|t| t.as_str()).unwrap_or(""))
+}
+/// Lo que contestó la IA → el texto (aguanta texto antes o después del JSON; vacío = no habló nadie).
+pub fn texto_de(t: &str) -> Result<String, String> {
+    let (ini, fin) = (t.find('{'), t.rfind('}'));
+    if let (Some(a), Some(b)) = (ini, fin) {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&t[a..=b]) {
+            if let Some(x) = v.get("texto").and_then(|x| x.as_str()) { return Ok(x.trim().chars().take(6000).collect()); }
+        }
+    }
+    Err("Matzi no pudo transcribir este pedazo; intenta otra vez.".into())
+}
+
 /// [y, x] de 0 a 1000 → pixel real de la pantalla.
 pub fn a_pixel(punto: [f64; 2], p: &Pantalla) -> (i32, i32) {
     let y = punto[0].clamp(0.0, 1000.0); let x = punto[1].clamp(0.0, 1000.0);
@@ -209,6 +234,12 @@ fn pedir(llave: &str, ruta: &str, cuerpo: serde_json::Value) -> Result<serde_jso
 #[cfg(test)]
 mod pruebas {
     use super::*;
+    #[test]
+    fn texto_de_la_ia() {
+        assert_eq!(texto_de("ok {\"texto\": \" Hola, ¿qué tal? \"} ").unwrap(), "Hola, ¿qué tal?");
+        assert_eq!(texto_de("{\"texto\": \"\"}").unwrap(), "", "nadie habló");
+        assert!(texto_de("Entendido, compa.").is_err(), "si no viene el JSON, es error (no se cuela basura a los subtítulos)");
+    }
     #[test]
     fn guion_de_la_ia() {
         let (t, g, d) = guion_de("Aquí va:\n{\"titulo\":\"Tu página en 3 días\",\"texto\":\"# Gancho\\n¿Tu negocio no sale en Google?\",\"desc\":\"#web\"} listo").unwrap();

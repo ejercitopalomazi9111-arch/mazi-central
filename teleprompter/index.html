@@ -13,8 +13,10 @@
    · PRO 2 (10 dic): grabar por tomas (una por cada nota «#») y unirlas; subtítulos y logo quemados en el video (lienzo);
      control remoto con código de 4 números (mando.js; el Deck del Puente trae la página «Apuntador»); lista de reels
      (por grabar → grabado → publicado); espejo; y en modo Voz aprende tu ritmo para el modo Auto.
-   · EDICIÓN (10 dic): se graba limpio y «Editar» (editor.js) arma el video: subtítulos al ritmo de tu voz (editables, .srt),
-     sigue tu cara, sonidos y cuadritos por el guion ([caja: …] [emoji: …] [sonido: …] [zoom]) sin tapar la cara.
+   · EDICIÓN (10 dic): se graba limpio y «Editar» (editor.js) arma el video: subtítulos al ritmo de tu voz (4 estilos,
+     editables, .srt), quitar silencios, mejorar voz, sigue tu cara, sonidos y cuadritos por el guion ([caja: …] [emoji: …]
+     [sonido: …] [zoom]) sin tapar la cara, título gancho, fondo borroso, color, música, barra, portada; subir videos de
+     otra app y «Borrador» (lo último se guarda en el teléfono).
    Su regla de micrófono y cámara va en _headers. El texto se guarda en el navegador. */
 :root{--t:52px;--leer:32%}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -113,9 +115,14 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
 #edicion .chips button.si{background:var(--ac);border-color:var(--ac);color:#fff}
 #armarB{min-height:52px;font-size:16px}#subsL{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:60px;max-height:38vh}
 #subsL div{display:flex;gap:8px;align-items:center}#subsL b{flex:none;width:44px;font:600 12px system-ui,sans-serif;color:var(--suave);text-align:right}
+#gestosL{display:flex;flex-direction:column;gap:6px;min-height:40px}#gestosL div{display:flex;gap:8px;align-items:center}#gestosL b{flex:none;width:92px;font:600 12px system-ui,sans-serif;color:var(--suave)}
+#gestosL select{flex:1;min-width:0;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:8px}#gestosL button{flex:none;min-height:36px;width:40px;padding:0}
 #subsL input{flex:1;min-width:0;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:9px 10px;font:15px system-ui,-apple-system,sans-serif}
 #subsL input:focus{border-color:var(--ac);outline:0}
-#edicion .fila button{flex:1}
+#edicion .fila button{flex:1}#edicion{overflow:auto}#subsL{max-height:none;overflow:visible}
+#vistaE canvas{display:block;margin:0 auto;max-height:42vh;max-width:100%;border-radius:14px;background:#000}
+#tituloE{background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:10px 12px;font:15px system-ui,-apple-system,sans-serif}
+#infoE{text-align:center}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video>
 <div id="nivel"></div>
@@ -149,22 +156,35 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
     <button class="tile" id="espejo"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>Espejo</button>
     <button class="tile" id="voltear"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2M15 13a3 3 0 0 1-5 2"/></svg>Voltear</button>
     <button class="tile" id="remotoB"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M12 6h.01M10 11h4M10 15h4"/></svg>Remoto</button>
-  </div>
+    <button class="tile" id="subirB"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Subir video</button>
+    <button class="tile" id="borradorB"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Borrador</button>
+  </div><input type="file" id="subirF" accept="video/*" hidden>
 </div>
 <div class="hoja" id="editor"><div class="cab"><h3>Texto</h3><button class="x" id="cerrarEd" aria-label="Cerrar">✕</button></div><small># nota (no se lee) · [pausa] respiro · *así* énfasis · [caja: texto] [emoji: 🔥] [sonido: ding] [zoom]</small><textarea id="ta"></textarea><div class="fila"><button id="listo" class="prim">Listo</button><button id="guardarMio">Guardar en Míos</button></div></div>
 <div class="hoja" id="biblio"><div class="cab"><h3>Guiones</h3><button class="x cerrar" id="cerrarB" aria-label="Cerrar">✕</button></div><div class="fila" id="cats"></div><div id="lista"></div></div>
 <div class="hoja" id="final"><div class="cab"><h3 id="finalT">Tu video</h3><button class="x" id="otra" aria-label="Cerrar">✕</button></div><video id="visto" playsinline controls></video>
 <div class="fila"><button class="ver listo prim" id="editarB">Editar</button><button class="ver toma prim" id="sigToma">Siguiente toma</button><button class="ver toma" id="repetir">Repetir</button><button class="ver toma" id="unirB">Unir</button><button class="ver toma" id="todasB">Guardar tomas</button>
-<button class="ver listo prim" id="guardar">Guardar</button><button class="ver listo" id="bajar">Descargar</button><button class="ver listo" id="copiarD">Copiar descripción</button><button class="ver listo" id="publicadoB">Publicado</button><button class="ver listo" id="sigGuion">Siguiente guion</button><button class="ver listo" id="otraVez">Otra vez</button></div></div>
+<button class="ver listo prim" id="guardar">Guardar</button><button class="ver listo" id="bajar">Descargar</button><button class="ver listo" id="copiarD">Copiar descripción</button><button class="ver listo" id="publicadoB">Publicado</button><button class="ver listo" id="sigGuion">Siguiente guion</button><button class="ver listo" id="portadaB">Portada</button><button class="ver listo" id="otraVez">Otra vez</button></div></div>
 <div class="hoja" id="remotoH"><div class="cab"><h3>Remoto</h3><button class="x cerrar" id="cerrarR" aria-label="Cerrar">✕</button></div>
 <small>Contrólalo desde el Deck del Puente u otro teléfono con este código:</small><div class="cod" id="codigoT"></div>
 <button id="remotoSi" class="prim">Activar</button><small id="remotoE" style="text-align:center"></small>
 <h4>Controlar otro</h4><div class="fila"><input id="otroCod" inputmode="numeric" maxlength="4" placeholder="0000"><button id="otroIr">Conectar</button></div></div>
 <div class="hoja" id="edicion"><div class="cab"><h3>Edición</h3><button class="x" id="cerrarE" aria-label="Cerrar">✕</button></div>
-<div class="chips" id="efectos"><button data-e="subs">Subtítulos</button><button data-e="cara">Seguir cara</button><button data-e="sonidos">Sonidos</button><button data-e="cajas">Cuadritos</button><button data-e="logo">Logo</button></div>
-<button id="armarB" class="prim">Armar video</button>
-<h4>Subtítulos</h4><div id="subsL"></div>
-<div class="fila"><button id="srtB">Bajar .srt</button><button id="srtSubir">Subir .srt</button><button id="srtCopiar">Copiar</button></div><input type="file" id="srtF" accept=".srt,text/plain" hidden></div>
+<div id="vistaE"></div>
+<button id="armarB" class="prim">Armar video</button><small id="infoE"></small>
+<h4>Efectos</h4>
+<div class="chips" id="efectos"><button data-e="subs">Subtítulos</button><button data-e="silencios">Quitar silencios</button><button data-e="voz">Mejorar voz</button><button data-e="cara">Seguir cara</button><button data-e="gestos">Gestos</button><button data-e="sonidos">Sonidos</button><button data-e="cajas">Cuadritos</button><button data-e="titulo">Título</button><button data-e="fondo">Fondo borroso</button><button data-e="logo">Logo</button><button data-e="barra">Barra</button></div>
+<input id="tituloE" maxlength="48" placeholder="Título del gancho">
+<h4>Estilo de subtítulos</h4>
+<div class="chips" id="estilos"><button data-v="clasico">Clásico</button><button data-v="caja">Caja</button><button data-v="karaoke">Karaoke</button><button data-v="simple">Simple</button></div>
+<h4>Color</h4>
+<div class="chips" id="colores"><button data-v="natural">Natural</button><button data-v="vivo">Vivo</button><button data-v="calido">Cálido</button><button data-v="frio">Frío</button><button data-v="cine">Cine</button><button data-v="bn">B/N</button></div>
+<h4>Música</h4>
+<div class="fila"><button id="musicaB">Elegir canción</button><button id="musicaX">Sin música</button></div><input type="file" id="musicaF" accept="audio/*" hidden>
+<h4>Gestos</h4><small>Lo que hiciste con las manos o el cuerpo. Cambia o quita lo que no va.</small><div id="gestosL"></div>
+<div class="fila"><button id="gestosB">Buscar</button><button id="capcutB">CapCut</button></div>
+<h4>Subtítulos</h4><small>Salen del guion o de «Transcribir» (Matzi, con el HUB abierto en la PC). Corrige aquí.</small><div id="subsL"></div>
+<div class="fila"><button id="transB">Transcribir</button><button id="srtB">Bajar .srt</button><button id="srtSubir">Subir .srt</button><button id="srtCopiar">Copiar</button></div><input type="file" id="srtF" accept=".srt,text/plain" hidden></div>
 <div class="hoja" id="mandoH"></div>
 <script src="guiones.js"></script>
 <script>
@@ -390,7 +410,7 @@ function terminar(){
   const t = grabadora.mimeType || 'video/mp4'; grabadora = null;
   const blob = new Blob(trozos, { type: t });
   if(tomaAhora >= 0){ tomas[tomaAhora] = blob; tls[tomaAhora] = tl; verToma(); }
-  else { crudo = { clips: [{ blob, tl }], subs: null }; marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
+  else { crudo = { clips: [{ blob, tl }], subs: null }; guardarBorrador(); marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
   avisarRemoto();
 }
 function mostrar(blob, titulo){
@@ -422,7 +442,7 @@ $('#todasB').onclick = async () => {
 /* UNIR: las tomas, en orden, en un solo video (se reproducen en un lienzo y se graban; tarda lo que duran) */
 $('#unirB').onclick = async () => {
   const ls = tomas.filter(Boolean); if(!ls.length) return;
-  crudo = { clips: tomas.map((b, k) => b && { blob: b, tl: tls[k] || [[0, secciones[k].ini]] }).filter(Boolean), subs: null };
+  crudo = { clips: tomas.map((b, k) => b && { blob: b, tl: tls[k] || [[0, secciones[k].ini]] }).filter(Boolean), subs: null }; guardarBorrador();
   if(ls.length === 1){ tomaAhora = -1; marcar(); marcarHecho(tituloActual, 'grabado'); return mostrar(ls[0], 'Tu video'); }
   const b = $('#unirB'); b.disabled = true; $('#repetir').disabled = $('#sigToma').disabled = true;
   try{
@@ -458,49 +478,204 @@ $('#sigGuion').onclick = () => { const g = siguientePendiente(); $('#final').cla
 $('#otraVez').onclick = () => { $('#final').className = 'hoja'; ir(0); };
 $('#otra').onclick = () => { $('#final').className = 'hoja'; };
 
-/* ── EDICIÓN AUTOMÁTICA (editor.js): subtítulos al ritmo de tu voz, seguir la cara, sonidos, cuadritos y logo ── */
-const efecto = (k) => opcion('e_' + k, k === 'logo' ? (opcion('logo', '0') ? '1' : '0') : k === 'subs' ? (leer('subs') === '0' ? '0' : '1') : '1');
-let ed = null, armando = false;
+/* ── EDICIÓN AUTOMÁTICA (editor.js) · lo de CapCut Pro, dentro del teléfono ──
+   Subtítulos al ritmo de tu voz (4 estilos, editables, .srt), quitar silencios, mejorar voz, seguir la cara, sonidos,
+   cuadritos y emojis, título gancho, fondo borroso, color, música con volumen automático, logo, barra de avance y portada.
+   Lo último que grabaste (o subiste) se guarda en el teléfono como «Borrador» por si se cierra la página. */
+const DEF_E = { subs: '1', silencios: '1', voz: '1', cara: '1', gestos: '1', sonidos: '1', cajas: '1', titulo: '1', fondo: '0', barra: '0' };
+const efecto = (k) => opcion('e_' + k, k === 'logo' ? (opcion('logo', '0') ? '1' : '0') : k === 'subs' ? (leer('subs') === '0' ? '0' : '1') : DEF_E[k] || '0');
+let ed = null, armando = false, musica = null;
+const editor = async () => (ed = ed || await import('./editor.js'));
 const ms = (x) => `${Math.floor(x / 60)}:${(x % 60).toFixed(1).padStart(4, '0')}`;
-function pintarEfectos(){ for(const b of document.querySelectorAll('#efectos button')) b.classList.toggle('si', efecto(b.dataset.e)); }
+const aviso = (t, ms2 = 2000) => { estado(t); setTimeout(() => estado(''), ms2); };
+function pintarEfectos(){
+  for(const b of document.querySelectorAll('#efectos button')) b.classList.toggle('si', efecto(b.dataset.e));
+  for(const b of document.querySelectorAll('#estilos button')) b.classList.toggle('si', b.dataset.v === (leer('e_estilo') || 'clasico'));
+  for(const b of document.querySelectorAll('#colores button')) b.classList.toggle('si', b.dataset.v === (leer('e_color') || 'natural'));
+  $('#tituloE').hidden = !efecto('titulo');
+  $('#musicaB').textContent = musica ? '♪ ' + (musica.name || 'Canción').replace(/\.[^.]+$/, '').slice(0, 26) : 'Elegir canción';
+  $('#musicaX').hidden = !musica;
+}
+/* borrador: lo último grabado o subido, en IndexedDB */
+const bd = () => new Promise((ok, no) => { const q = indexedDB.open('apuntador', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+let tBorr = 0;
+function guardarBorrador(){
+  clearTimeout(tBorr);
+  tBorr = setTimeout(async () => { if(!crudo) return;
+    try{ const d = await bd(); d.transaction('b', 'readwrite').objectStore('b').put({ clips: crudo.clips.map((c) => ({ blob: c.blob, tl: c.tl, dur: c.dur, subido: c.subido, gestos: c.gestos, transcrito: c.transcrito })),
+      subs: crudo.subs, eventos: crudo.eventos, titulo: $('#tituloE').value || tituloActual, fecha: Date.now() }, 'ultimo'); }catch{} }, 400);
+}
+const leerBorrador = async () => { try{ const d = await bd(); return await new Promise((ok) => { const q = d.transaction('b').objectStore('b').get('ultimo'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); }catch{ return null; } };
 function pintarSubs(){
   const L = $('#subsL'); L.innerHTML = '';
-  if(!crudo?.subs?.length){ L.innerHTML = '<small>Sin subtítulos.</small>'; return; }
+  if(!crudo?.subs?.length){ L.innerHTML = '<small>Sin subtítulos. Carga un guion en «Texto» o sube un .srt.</small>'; return; }
   crudo.subs.forEach((x, k) => { const r = document.createElement('div'), t = document.createElement('b'), i = document.createElement('input');
-    t.textContent = ms(x.a); i.value = x.texto; i.oninput = () => { crudo.subs[k].texto = i.value; }; r.append(t, i); L.append(r); });
+    t.textContent = ms(x.a); i.value = x.texto; i.oninput = () => { crudo.subs[k].texto = i.value; guardarBorrador(); }; r.append(t, i); L.append(r); });
+}
+function pintarInfo(){
+  if(!crudo) return; const tot = crudo.clips.reduce((s2, c) => s2 + (c.dur || 0), 0);
+  const quita = efecto('silencios') ? crudo.clips.reduce((s2, c) => s2 + (c.cortes || []).reduce((a, [x, y]) => a + Math.min(y, c.dur || y) - x, 0), 0) : 0;
+  $('#infoE').textContent = `Dura ${tot.toFixed(1)} s` + (quita > .2 ? ` → ${(tot - quita).toFixed(1)} s sin silencios` : '');
 }
 async function abrirEdicion(){
   if(!crudo) return;
-  ed = ed || await import('./editor.js');
-  $('#edicion').className = 'hoja si'; pintarEfectos();
-  for(const c of crudo.clips) if(!c.dur) c.dur = await ed.duracion(c.blob);
-  if(!crudo.subs){
-    const pl = ed.planear({ clips: crudo.clips, palabras: nodos.map((n) => n.textContent.trim()), enf: nodos.map((n) => n.classList.contains('en')),
-      frases, secciones: secciones.map((x) => x.ini).filter(Boolean), marcas });
-    crudo.subs = pl.subs; crudo.eventos = pl.eventos;
+  const e = await editor();
+  $('#final').className = 'hoja'; $('#edicion').className = 'hoja si'; $('#vistaE').innerHTML = '';
+  if(!$('#tituloE').value) $('#tituloE').value = crudo.titulo || tituloActual || '';
+  pintarEfectos(); $('#infoE').textContent = 'Revisando el audio…';
+  for(const c of crudo.clips){
+    if(!c.cortes){ const a = await e.analizarAudio(c.blob); c.cortes = a.cortes; c.habla = a.habla; if(!c.dur && a.dur) c.dur = a.dur; }
+    if(!c.dur) c.dur = await e.duracion(c.blob);
+    /* video subido: las palabras del guion se reparten donde hablas */
+    if(c.subido && !c.tl?.length && nodos.length && c.habla?.length) c.tl = e.alinear(nodos.map((n) => n.textContent.trim()), c.habla);
   }
-  pintarSubs();
+  if(!crudo.subs){
+    if(crudo.clips.some((c) => c.tl?.length) && nodos.length){
+      const pl = e.planear({ clips: crudo.clips, palabras: nodos.map((n) => n.textContent.trim()), enf: nodos.map((n) => n.classList.contains('en')),
+        frases, secciones: secciones.map((x) => x.ini).filter(Boolean), marcas });
+      crudo.subs = pl.subs; crudo.eventos = pl.eventos;
+    } else { crudo.subs = []; crudo.eventos = []; }
+    guardarBorrador();
+  }
+  pintarSubs(); pintarInfo(); pintarGestos();
+  /* video subido sin subtítulos: si el HUB está abierto en esta PC, Matzi lo transcribe solo */
+  if(!crudo.subs?.length && crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
+  if(efecto('gestos') && crudo.clips.some((c) => !c.gestos)) buscarGestos();
 }
 $('#editarB').onclick = abrirEdicion;
+/* ── GESTOS: se buscan una vez por toma (tarda más o menos lo que dura el video) y quedan en el borrador ── */
+let buscando = null;
+const offClip = (i) => crudo.clips.slice(0, i).reduce((s2, c) => s2 + (c.dur || 0), 0);
+function subsDeClip(i){ const o = offClip(i), d = crudo.clips[i].dur || 0;
+  return (crudo.subs || []).filter((x) => x.b > o && x.a < o + d).map((x) => ({ ...x, a: x.a - o, b: x.b - o })); }
+async function replanearGestos(){ const G = await import('./gestos.js');
+  crudo.clips.forEach((c, i) => { if(c.gestos?.pista) c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); }); pintarGestos(); guardarBorrador(); }
+function buscarGestos(){
+  if(buscando) return buscando;
+  buscando = (async () => {
+    try{
+      const G = await import('./gestos.js');
+      for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(c.gestos) continue;
+        const a = await G.analizarGestos(c.blob, { alAvance: (p) => { $('#infoE').textContent = `Buscando gestos${crudo.clips.length > 1 ? ` (toma ${i + 1})` : ''}… ${Math.round(p * 100)}%`; } });
+        c.gestos = { pista: a.pista, asp: a.asp, momentos: G.planearGestos(a, subsDeClip(i)) }; }
+      guardarBorrador(); pintarGestos();
+    }catch(err){ aviso('No se pudieron buscar los gestos: ' + (err.message || err), 3500); }
+    buscando = null; pintarInfo();
+  })();
+  return buscando;
+}
+const hm = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+async function pintarGestos(){
+  const L = $('#gestosL'); L.innerHTML = '';
+  const todos = (crudo?.clips || []).flatMap((c, i) => (c.gestos?.momentos || []).map((m) => ({ m, c, o: offClip(i) })));
+  if(!todos.length){ L.innerHTML = `<small>${buscando ? 'Buscando…' : crudo?.clips?.some((c) => c.gestos) ? 'No se vieron gestos.' : 'Toca «Buscar».'}</small>`; return; }
+  const { TIPOS } = await import('./gestos.js');
+  for(const { m, c, o } of todos){
+    const r = document.createElement('div'), t = document.createElement('b'), sel = document.createElement('select'), x = document.createElement('button');
+    t.textContent = `${hm(o + m.a)}–${hm(o + m.b)}`;
+    for(const [k, n] of Object.entries(TIPOS)) if(k !== 'giro') sel.append(new Option(n, k, false, k === m.tipo));
+    sel.onchange = () => { m.tipo = sel.value; m.dicho = true; guardarBorrador(); };
+    x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar'); x.onclick = () => { c.gestos.momentos = c.gestos.momentos.filter((y) => y !== m); guardarBorrador(); pintarGestos(); };
+    r.append(t, sel, x); L.append(r);
+  }
+}
+$('#gestosB').onclick = () => { if(!crudo) return; for(const c of crudo.clips) delete c.gestos; pintarGestos(); buscarGestos(); };
+$('#capcutB').onclick = async () => { if(!crudo) return; const G = await import('./gestos.js'), e = await editor();
+  const mom = crudo.clips.flatMap((c, i) => (c.gestos?.momentos || []).map((m) => ({ ...m, a: m.a + offClip(i), b: m.b + offClip(i) })));
+  const baja = (txt, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = n; a.click(); };
+  baja(G.paraCapCut(mom, crudo.subs || []), nombre('txt', '-capcut'));
+  if(crudo.subs?.length) setTimeout(() => baja(e.aSRT(crudo.subs), nombre('srt')), 400); };
+/* ── TRANSCRIBIR con Matzi (el HUB en la PC): el audio va en pedazos de ~18 s, cortados donde no hablas ── */
+async function transcribir(auto){
+  if(!crudo || armando) return; const b = $('#transB'); if(b.disabled) return;
+  const { ayudante } = await import('/puente/comun.js'), e = await editor();
+  b.disabled = true; b.textContent = 'Conectando…';
+  const esperas = new Map(); let listo = null; const hay = new Promise((ok) => { listo = ok; });
+  const ay = ayudante({ alEstado: (x, ver) => { if(x === 'listo') listo(ver || '0'); }, alMensaje: (m) => { if(m.t === 'transcribir' && esperas.has(m.id)){ esperas.get(m.id)(m); esperas.delete(m.id); } } });
+  try{
+    const ver = await Promise.race([hay, new Promise((ok) => setTimeout(() => ok(null), 4000))]);
+    if(!ver) throw new Error('Abre MAZI HUB en esta PC (desde el teléfono no se puede transcribir).');
+    const [ma, mi] = String(ver).split('.').map(Number); if(ma === 0 && mi < 19) throw new Error('Actualiza MAZI HUB (necesita la 0.19).');
+    const trozos = [], habla = []; let n = 0;
+    for(let i = 0; i < crudo.clips.length; i++){
+      const c = crudo.clips[i], o = offClip(i);
+      if(!c.habla){ const a = await e.analizarAudio(c.blob); c.habla = a.habla; c.cortes = c.cortes || a.cortes; }
+      const buf = await c.blob.arrayBuffer(), au = await new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf);
+      const sr = 16000, len = Math.ceil(au.duration * sr), off = new OfflineAudioContext(1, len, sr), src = off.createBufferSource(); src.buffer = au; src.connect(off.destination); src.start();
+      const pcm = (await off.startRendering()).getChannelData(0);
+      /* cortes en un silencio cerca de cada 18 s (para no partir palabras) */
+      const bordes = [0]; while(au.duration - bordes.at(-1) > 22){ const ideal = bordes.at(-1) + 18;
+        const hueco = (c.habla || []).map(([, f], k, arr) => arr[k + 1] ? (f + arr[k + 1][0]) / 2 : null).filter((x) => x && Math.abs(x - ideal) < 4).sort((x, y) => Math.abs(x - ideal) - Math.abs(y - ideal))[0];
+        bordes.push(hueco || ideal); }
+      bordes.push(au.duration);
+      for(let k = 0; k < bordes.length - 1; k++){
+        const a = bordes[k], z = bordes[k + 1]; b.textContent = `Transcribiendo… ${++n}`;
+        const m = await new Promise((ok) => { const id = Math.random().toString(36).slice(2); esperas.set(id, ok); setTimeout(() => { if(esperas.delete(id)) ok({ error: 'Matzi tardó mucho' }); }, 90000);
+          if(!ay.mandar({ t: 'transcribir', id, audio: wavB64(pcm.subarray(Math.floor(a * sr), Math.floor(z * sr)), sr) })) ok({ error: 'Se perdió la conexión con el HUB' }); });
+        if(m.error) throw new Error(m.error);
+        trozos.push({ a: o + a, b: o + z, texto: m.texto || '' });
+      }
+      for(const [x, y] of c.habla || []) habla.push([o + x, o + y]);
+      c.transcrito = true;
+    }
+    const r = e.subsDeTexto(trozos, habla);
+    if(!r.subs.length) throw new Error('No se oyó a nadie hablar.');
+    crudo.subs = r.subs; pintarSubs(); await replanearGestos(); guardarBorrador(); aviso(`Listo: ${r.subs.length} subtítulos`, 2200);
+  }catch(err){ if(!auto) aviso(err.message || String(err), 4200); }
+  ay.cerrar(); b.disabled = false; b.textContent = 'Transcribir';
+}
+$('#transB').onclick = () => transcribir(false);
+function wavB64(a, sr){
+  const bf = new ArrayBuffer(44 + a.length * 2), d = new DataView(bf), w = (o, t) => { for(let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); d.setUint32(4, 36 + a.length * 2, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, a.length * 2, true);
+  for(let i = 0; i < a.length; i++) d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a[i])) * 32767, true);
+  const u = new Uint8Array(bf); let s2 = ''; for(let i = 0; i < u.length; i += 32768) s2 += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s2);
+}
 $('#cerrarE').onclick = () => { if(!armando) $('#edicion').className = 'hoja'; };
-for(const b of document.querySelectorAll('#efectos button')) b.onclick = () => { guardar('e_' + b.dataset.e, efecto(b.dataset.e) ? '0' : '1'); pintarEfectos(); };
+for(const b of document.querySelectorAll('#efectos button')) b.onclick = () => { guardar('e_' + b.dataset.e, efecto(b.dataset.e) ? '0' : '1'); pintarEfectos(); pintarInfo(); };
+for(const b of document.querySelectorAll('#estilos button')) b.onclick = () => { guardar('e_estilo', b.dataset.v); pintarEfectos(); };
+for(const b of document.querySelectorAll('#colores button')) b.onclick = () => { guardar('e_color', b.dataset.v); pintarEfectos(); };
+$('#tituloE').oninput = () => guardarBorrador();
+$('#musicaB').onclick = () => $('#musicaF').click();
+$('#musicaF').onchange = (e) => { musica = e.target.files?.[0] || musica; e.target.value = ''; pintarEfectos(); };
+$('#musicaX').onclick = () => { musica = null; pintarEfectos(); };
 $('#armarB').onclick = async () => {
   if(armando || !crudo) return; armando = true; const b = $('#armarB'); b.disabled = true; b.textContent = 'Preparando…';
   try{
-    const op = {}; for(const k of ['subs', 'cara', 'sonidos', 'cajas', 'logo']) op[k] = efecto(k);
-    const blob = await ed.armar({ clips: crudo.clips, subs: crudo.subs.filter((x) => x.texto.trim()), eventos: crudo.eventos || [], op, logoImg, tipo: tipo(),
+    if(buscando){ b.textContent = 'Esperando gestos…'; await buscando; }
+    const e = await editor(), op = {};
+    for(const k of Object.keys(DEF_E).concat('logo')) op[k] = efecto(k);
+    Object.assign(op, { estilo: leer('e_estilo') || 'clasico', color: leer('e_color') || 'natural', textoTitulo: $('#tituloE').value.trim(), musica, volMusica: .35 });
+    const blob = await e.armar({ clips: crudo.clips, subs: crudo.subs.filter((x) => x.texto.trim()), eventos: crudo.eventos || [], op, logoImg, tipo: tipo(),
+      alLienzo: (c) => { $('#vistaE').innerHTML = ''; $('#vistaE').append(c); $('#vistaE').scrollIntoView({ block: 'nearest' }); },
       alAvance: (t, tot) => { const n = tot ? Math.min(99, Math.round(t / tot * 100)) : 0; const txt = `Armando… ${n}%`; if(b.textContent !== txt) b.textContent = txt; } });
-    $('#edicion').className = 'hoja'; mostrar(blob, 'Editado');
-  }catch(e){ estado('No se pudo editar: ' + (e.message || e)); setTimeout(() => estado(''), 4000); }
+    $('#edicion').className = 'hoja'; $('#vistaE').innerHTML = ''; mostrar(blob, 'Editado');
+  }catch(err){ aviso('No se pudo editar: ' + (err.message || err), 4000); }
   armando = false; b.disabled = false; b.textContent = 'Armar video';
 };
-$('#srtB').onclick = async () => { if(!crudo?.subs) return; ed = ed || await import('./editor.js');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.aSRT(crudo.subs)], { type: 'text/plain' })); a.download = nombre('srt'); a.click(); };
-$('#srtCopiar').onclick = async () => { if(!crudo?.subs) return; ed = ed || await import('./editor.js');
-  try{ await navigator.clipboard.writeText(ed.aSRT(crudo.subs)); estado('Subtítulos copiados'); }catch{ estado('No se pudo copiar'); } setTimeout(() => estado(''), 1800); };
+$('#srtB').onclick = async () => { if(!crudo?.subs) return; const e = await editor();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([e.aSRT(crudo.subs)], { type: 'text/plain' })); a.download = nombre('srt'); a.click(); };
+$('#srtCopiar').onclick = async () => { if(!crudo?.subs) return; const e = await editor();
+  try{ await navigator.clipboard.writeText(e.aSRT(crudo.subs)); aviso('Subtítulos copiados', 1800); }catch{ aviso('No se pudo copiar', 1800); } };
 $('#srtSubir').onclick = () => $('#srtF').click();
-$('#srtF').onchange = async (e) => { const f = e.target.files?.[0]; if(!f || !crudo) return; ed = ed || await import('./editor.js');
-  const n = ed.deSRT(await f.text()); if(n.length){ crudo.subs = n; pintarSubs(); estado(`${n.length} subtítulos cargados`); } else estado('Ese archivo no trae subtítulos'); setTimeout(() => estado(''), 2000); e.target.value = ''; };
+$('#srtF').onchange = async (ev) => { const f = ev.target.files?.[0]; if(!f || !crudo) return; const e = await editor();
+  const n = e.deSRT(await f.text()); if(n.length){ crudo.subs = n; pintarSubs(); guardarBorrador(); aviso(`${n.length} subtítulos cargados`); } else aviso('Ese archivo no trae subtítulos'); ev.target.value = ''; };
+/* PORTADA: el cuadro que estás viendo en el video + el título */
+$('#portadaB').onclick = async () => {
+  const e = await editor(), png = await e.portada($('#visto'), $('#tituloE').value.trim() || tituloActual);
+  const f = new File([png], nombre('png', '-portada'), { type: 'image/png' });
+  if(navigator.canShare?.({ files: [f] })){ try{ await navigator.share({ files: [f], title: 'Portada' }); }catch{} }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(png); a.download = f.name; a.click(); }
+};
+/* SUBIR un video del teléfono (grabado con otra app) para editarlo aquí */
+$('#subirB').onclick = () => { cerrarHojas(); $('#subirF').click(); };
+$('#subirF').onchange = async (ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if(!f) return;
+  crudo = { clips: [{ blob: f, tl: [], subido: true }], subs: null }; guardarBorrador(); abrirEdicion(); };
+$('#borradorB').onclick = async () => { cerrarHojas(); const b = await leerBorrador();
+  if(!b?.clips?.length){ aviso('No hay borrador guardado'); return; }
+  crudo = { clips: b.clips, subs: b.subs, eventos: b.eventos, titulo: b.titulo }; $('#tituloE').value = b.titulo || '';
+  aviso('Borrador del ' + new Date(b.fecha).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), 2500); abrirEdicion(); };
 
 /* ── los demás botones ── */
 function pintarModo(){

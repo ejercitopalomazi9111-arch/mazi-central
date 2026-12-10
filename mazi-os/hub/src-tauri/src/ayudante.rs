@@ -202,6 +202,19 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
             });
             Some(r#"{"t":"guion","pensando":true}"#.into())
         }
+        /* APUNTADOR: transcribir un pedazo de audio de un video (en su hilo; tarda unos segundos). Trae su «id» de vuelta */
+        "transcribir" => {
+            let audio = v.get("audio")?.as_str()?.to_string(); let id = v.get("id").cloned().unwrap_or(serde_json::Value::Null);
+            let tx = tx.clone();
+            std::thread::spawn(move || {
+                let llave = crate::matzi::LLAVE.lock().unwrap().clone();
+                let r = if llave.is_empty() { Err("Abre la barra de MAZI en la PC y pon la llave de La Sala (Matzi › una sola vez).".to_string()) }
+                    else { crate::matzi::transcribir(&llave, &audio) };
+                let j = match r { Ok(t) => serde_json::json!({ "t": "transcribir", "id": id, "texto": t }), Err(e) => serde_json::json!({ "t": "transcribir", "id": id, "error": e }) };
+                let _ = tx.send(j.to_string());
+            });
+            None
+        }
         /* DIAGNÓSTICO (9 dic): sólo leer y acciones seguras; lo lento (Doctor, arreglos) va en su hilo */
         "diag_vivo" => { use tauri::Manager; Some(crate::diagnostico::vivo(&APP.get()?.state::<crate::sistema::Estado>()).to_string()) }
         "diag_cerrar" => { use tauri::Manager; let n = v.get("nombre")?.as_str()?.chars().take(120).collect::<String>();
