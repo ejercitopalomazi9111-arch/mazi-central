@@ -146,6 +146,8 @@ function pintar(t){
   const caja = $('#texto'); caja.innerHTML = ''; palabras = []; nodos = []; p = pAntes = 0; pos = 0; pausas = new Set(); pausaHecha = -1;
   secciones = []; tomas = []; tomaAhora = -1;
   const CIERRA = /\*(?=[^*\p{L}\p{N}]*$)/u;
+  /* una nota «# …» pegada al final de un renglón (Matzi a veces lo hace) va en su propio renglón; «#hashtag» no se toca */
+  t = t.replace(/([^\n#])[ \t]+#[ \t]+([^\n]*)/g, '$1\n# $2');
   for(const ren of t.split('\n')){
     if(!ren.trim()) continue;
     if(ren.trim().startsWith('#')){ const e = document.createElement('span'); e.className = 'eti'; e.textContent = ren.replace(/^#\s*/, ''); caja.append(e);
