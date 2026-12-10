@@ -100,6 +100,7 @@ export const ICONOS = {
   botonera: ['M3.5 5h5v5h-5zM9.5 5h5v5h-5zM15.5 5h5v5h-5zM3.5 13h5v5h-5zM9.5 13h5v5h-5zM15.5 13h5v5h-5z'],
   visor: ['M3 8h18v8a2 2 0 0 1-2 2h-4l-2-2.5h-2L9 18H5a2 2 0 0 1-2-2z', 'M7.5 12.5m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M16.5 12.5m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0'],
   telcam: ['M6 3h9v18H6z', 'M9.5 18h2', 'M18 9a4.5 4.5 0 0 1 0 6M20.6 6.5a8 8 0 0 1 0 11'],
+  mando: ['M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.3A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z', 'M8 10.5v3M6.5 12h3', 'M15.5 11h.01M17.5 13h.01'],
   matzi: ['M4 5h16v11H9l-5 4z', 'M12 6.8c.3 1.9 1 2.6 3 3.4-2 .8-2.7 1.5-3 3.4-.3-1.9-1-2.6-3-3.4 2-.8 2.7-1.5 3-3.4z'],
 
 };
@@ -141,7 +142,7 @@ export function iconoDe(b){
    botones de lo que suena, la barra de arriba y la estrella del reloj) no se repiten en ninguna tecla. */
 export const RESERVADOS = ['pantallaoff', 'sol', 'escoba', 'bloquear', 'luna', 'reiniciar', 'apagar', 'cancelar',
   'chip', 'memoria', 'disco', 'red', 'bateria', 'termometro', 'retroceder', 'play', 'avanzar', 'teclado', 'mic', 'estrella',
-  'laptop', 'dedo', 'botonera', 'visor', 'telcam', 'matzi'];
+  'laptop', 'dedo', 'botonera', 'visor', 'mando', 'telcam', 'matzi'];
 /* si el ícono que le toca ya lo tiene otra tecla, el que se le parece más */
 const PARECIDOS = {
   playpausa: ['playcirculo', 'pausa'], siguiente: ['derecha'], anterior: ['izquierda'], volmas: ['ondas'], silencio: ['micno3'],

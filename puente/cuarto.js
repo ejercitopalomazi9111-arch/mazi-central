@@ -178,12 +178,12 @@ export async function crearCuarto(lienzo, video, { alRaton } = {}){
     quad.material.uniforms.asp.value = (w / 2) / h;
   }
   let cuadros = 0;
-  function pintar({ sep = 0, zoom = 1, conLente = true } = {}){
+  function pintar({ sep = 0, zoom = 1, conLente = true, unOjo = false } = {}){
     medir(); ajustarPantalla();
     const t = performance.now(), dt = Math.min(.25, (t - ant.t) / 1000); ant.t = t;   /* con cuadros lentos también se avanza lo justo */
     /* la cabeza */
     if(giro.listo) cabeza.quaternion.copy(ajusteYaw).multiply(giro.q);
-    for(const [i, o] of ojos.entries()){ o.position.x = (i ? 1 : -1) * (IPD / 2 + sep * .1); o.fov = 80 / zoom; o.updateProjectionMatrix(); }
+    for(const [i, o] of ojos.entries()){ o.position.x = unOjo ? 0 : (i ? 1 : -1) * (IPD / 2 + sep * .1); o.fov = 80 / zoom; o.aspect = (unOjo ? ancho : ancho / 2) / alto; o.updateProjectionMatrix(); }
     /* caminar hacia donde ves (sólo en el piso) y sin salirte del cuarto */
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cabeza.quaternion); f.y = 0; f.normalize();
     const der = new THREE.Vector3(-f.z, 0, f.x);
@@ -198,11 +198,16 @@ export async function crearCuarto(lienzo, video, { alRaton } = {}){
     const m0 = manos[0].punta || manos[1].punta;
     if(m0){ const p = cabeza.localToWorld(m0.clone()); apuntar(ojo, p.sub(ojo)); mira.visible = false; }
     else { apuntar(ojo, new THREE.Vector3(0, 0, -1).applyQuaternion(cabeza.getWorldQuaternion(new THREE.Quaternion()))); mira.visible = true; }
+    /* VR sin visor (Carlos, 10 dic): una sola vista, derecho a la pantalla, sin lente */
+    if(unOjo){ rend.setRenderTarget(null); rend.setViewport(0, 0, ancho, alto); rend.render(escena, ojos[0]); cuadros++; return; }
     /* dos ojos a la textura, luego la lente */
     rend.setRenderTarget(rt);
     const W = rt.width, H = rt.height;
     rend.setScissorTest(true);
-    for(const [i, o] of ojos.entries()){ rend.setViewport(i * W / 2, 0, W / 2, H); rend.setScissor(i * W / 2, 0, W / 2, H); rend.render(escena, o); }
+    /* (Carlos, 10 dic: «sólo se ve en grande uno de los lentes, el otro se sale») three multiplica setViewport/setScissor por
+       el pixelRatio también al pintar en la textura; la textura ya está en píxeles reales, así que se divide entre dpr. */
+    const pw = W / 2 / dpr, ph = H / dpr;
+    for(const [i, o] of ojos.entries()){ rend.setViewport(i * pw, 0, pw, ph); rend.setScissor(i * pw, 0, pw, ph); rend.render(escena, o); }
     rend.setScissorTest(false); rend.setRenderTarget(null);
     rend.setViewport(0, 0, ancho, alto);
     quad.material.uniforms.lente.value = conLente && lente;
