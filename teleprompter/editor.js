@@ -23,6 +23,7 @@
    · Los subtítulos se pueden corregir a mano, exportar como .srt (CapCut, Premiere, o mandármelos para arreglarlos) y
      volver a importar; armar() se vuelve a correr con ellos. */
 import { anime, telarana, marco, crearFuego, circulo, sonarEf } from './efectos.js';
+import { armarMp4 } from './mp4.js';
 const MP = new URL('../presentaciones/vendor/mediapipe/', import.meta.url).href;
 const MODELO = new URL('../recolor/vendor/selfie_multiclass_256x256.tflite', import.meta.url).href;
 export const SONIDOS = ['pop', 'ding', 'whoosh', 'boom', 'click'];
@@ -62,8 +63,8 @@ function verCuadro(lienzo, mascara){
 
 /* ── los sonidos (sintetizados) ── */
 let ruidoBuf = null;
-function sonar(ac, dst, tipo, vol = .2){
-  const t = ac.currentTime + .01, g = ac.createGain(); g.connect(dst);
+function sonar(ac, dst, tipo, vol = .2, en = 0){
+  const t = ac.currentTime + .01 + en, g = ac.createGain(); g.connect(dst);
   const osc = (tp, f0, f1, dur, v) => { const o = ac.createOscillator(); o.type = tp; o.frequency.setValueAtTime(f0, t); if(f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
     const gg = ac.createGain(); gg.gain.setValueAtTime(v, t); gg.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(gg).connect(g); o.start(t); o.stop(t + dur + .02); };
   const ruido = (dur) => { if(!ruidoBuf || ruidoBuf.sampleRate !== ac.sampleRate){ ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruidoBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -237,31 +238,32 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   /* DOS reproductores que se turnan: mientras uno suena, el otro ya espera en el siguiente pedazo (corte instantáneo) */
   const nuevoV = () => { const x = document.createElement('video'); x.playsInline = true; x.setAttribute('playsinline', ''); x.preload = 'auto'; return x; };
   const P = [nuevoV(), nuevoV()]; let v = P[0];
-  const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
-  const dst = ac.createMediaStreamDestination(), fuente = ac.createGain();
-  for(const x of P) ac.createMediaElementSource(x).connect(fuente);
-  const an = ac.createAnalyser(); an.fftSize = 512; fuente.connect(an); const onda = new Float32Array(512);
-  /* MEJORAR VOZ: quita el retumbe grave, da presencia, empareja el volumen (compresor) y lo sube */
-  if(op.voz){
-    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
-    const lo = ac.createBiquadFilter(); lo.type = 'peaking'; lo.frequency.value = 250; lo.gain.value = -2.5; lo.Q.value = 1;
-    const pr = ac.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 3200; pr.gain.value = 3.5; pr.Q.value = .9;
-    const ai = ac.createBiquadFilter(); ai.type = 'highshelf'; ai.frequency.value = 9000; ai.gain.value = 2;
-    const co = ac.createDynamicsCompressor(); co.threshold.value = -26; co.ratio.value = 3.5; co.knee.value = 8; co.attack.value = .005; co.release.value = .2;
-    const sube = ac.createGain(); sube.gain.value = 1.6;
-    fuente.connect(hp).connect(lo).connect(pr).connect(ai).connect(co).connect(sube).connect(dst);
-  } else fuente.connect(dst);
-  /* MÚSICA de fondo (un archivo tuyo): baja sola cuando hablas */
-  let am = null, gm = null; const volM = Math.max(0, Math.min(1, op.volMusica ?? .35));
-  if(op.musica){ am = new Audio(URL.createObjectURL(op.musica)); am.loop = true; am.crossOrigin = 'anonymous';
-    gm = ac.createGain(); gm.gain.value = volM; ac.createMediaElementSource(am).connect(gm).connect(dst); }
-
   const urls = clips.map((x) => URL.createObjectURL(x.blob));
   const carga = (x, i) => x.dataset.i === String(i) ? Promise.resolve() : new Promise((ok, no) => { x.onloadeddata = () => { x.dataset.i = String(i); ok(); }; x.onerror = () => no(new Error('No se pudo leer la toma')); x.src = urls[i]; });
   const ir = (x, t) => Math.abs(x.currentTime - t) < .02 ? Promise.resolve() : new Promise((ok) => { x.addEventListener('seeked', ok, { once: true }); x.currentTime = t; setTimeout(ok, 4000); });
   await carga(v, 0);
   const sw = v.videoWidth || 1080, sh = v.videoHeight || 1920;
   const OW = Math.min(1080, sh >= sw ? sw : Math.round(sh * 9 / 16)) & ~1, OH = Math.round(OW * 16 / 9) & ~1;
+  /* SIN PRISA (Carlos, 10 dic: «pierde muchos fps, se ve lento en relación al audio»): en tiempo real, si el aparato no
+     alcanza a dibujar los efectos, se tiran cuadros. Con WebCodecs se arma CUADRO POR CUADRO (el video se reproduce
+     más lento si hace falta) y el audio se arma aparte con tiempos exactos: sale a los cuadros del original y en
+     sincronía, aunque tarde más. Si el aparato no tiene WebCodecs, se usa el modo de antes (tiempo real). */
+  const vcfg = op.tiempoReal ? null : await configVideo(OW, OH);
+  const lento = !!vcfg && await aacSirve();
+  let ac = null, dst = null, an = null, onda = null, am = null, gm = null; const volM = Math.max(0, Math.min(1, op.volMusica ?? .35));
+  if(!lento){
+    ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+    dst = ac.createMediaStreamDestination(); const fuente = ac.createGain();
+    for(const x of P) ac.createMediaElementSource(x).connect(fuente);
+    an = ac.createAnalyser(); an.fftSize = 512; fuente.connect(an); onda = new Float32Array(512);
+    cadenaVoz(ac, fuente, dst, op.voz);
+    /* MÚSICA de fondo (un archivo tuyo): baja sola cuando hablas */
+    if(op.musica){ am = new Audio(URL.createObjectURL(op.musica)); am.loop = true; am.crossOrigin = 'anonymous';
+      gm = ac.createGain(); gm.gain.value = volM; ac.createMediaElementSource(am).connect(gm).connect(dst); }
+  } else for(const x of P) x.muted = true;
+  /* los sonidos: en tiempo real suenan ya; sin prisa se anotan con su tiempo de salida y se mezclan al final */
+  const cola = []; let tSal = 0;
+  const suena = (clase, ...a) => { if(lento) cola.push({ t: tSal, clase, a }); else if(clase === 'ef') sonarEf(ac, dst, ...a); else sonar(ac, dst, ...a); };
   const c = document.createElement('canvas'); c.width = OW; c.height = OH; const g = c.getContext('2d');
   alLienzo?.(c);
   const chico = document.createElement('canvas'); chico.width = 32; chico.height = 32; const gc = chico.getContext('2d', { willReadFrequently: true });
@@ -284,9 +286,15 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   const salida = (t) => t - cortes.reduce((s2, [a, b]) => s2 + Math.max(0, Math.min(b, t) - a), 0);
   eventos = eventos.map((e) => { const k = enCorte(e.t); return k ? { ...e, t: k[1] + .02 } : e; }).sort((x, y) => x.t - y.t);
 
-  const s = c.captureStream(30); dst.stream.getAudioTracks().forEach((t) => s.addTrack(t));
-  const r = new MediaRecorder(s, tipo ? { mimeType: tipo, videoBitsPerSecond: 8e6 } : undefined), partes = [];
-  r.ondataavailable = (e) => { if(e.data.size) partes.push(e.data); };
+  let r = null; const partes = [];
+  if(!lento){ const s = c.captureStream(30); dst.stream.getAudioTracks().forEach((t) => s.addTrack(t));
+    r = new MediaRecorder(s, tipo ? { mimeType: tipo, videoBitsPerSecond: 8e6 } : undefined);
+    r.ondataavailable = (e) => { if(e.data.size) partes.push(e.data); }; }
+  /* sin prisa: el audio de cada toma (para el nivel de voz que mueve el encuadre y para la mezcla final) */
+  const bufs = lento ? await Promise.all(clips.map((cl) => decodificar(cl.blob))) : [];
+  const env = bufs.map((bf) => { if(!bf) return null; const d = bf.getChannelData(0), n = Math.floor(bf.sampleRate * .02), out = new Float32Array(Math.ceil(d.length / n));
+    for(let k = 0; k < out.length; k++){ let e = 0; const a0 = k * n, a1 = Math.min(d.length, a0 + n); for(let i = a0; i < a1; i++) e += d[i] * d[i]; out[k] = Math.sqrt(e / Math.max(1, a1 - a0)); } return out; });
+  const rmsEn = (i, t) => { const e = env[i]; return e ? e[Math.max(0, Math.min(e.length - 1, Math.floor(t / .02)))] || 0 : 0; };
 
   const asp = OW / OH; let bw = sw, bh = sw / asp; if(bh > sh){ bh = sh; bw = sh * asp; }
   let cara = null, ultCara = -1, camX = sw / 2, camY = sh / 2, zoom = usaCara ? 1.06 : 1, golpe = 0, habla = 0, nivel = 0, flash = 0;
@@ -302,11 +310,11 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
     return { x: OW * .06, y: OH * .14, w, h };
   }
   function disparar(e, T){
-    const sonido = (n) => { if(op.sonidos && T - ultSon > .35){ sonar(ac, dst, n); ultSon = T; } };
+    const sonido = (n) => { if(op.sonidos && T - ultSon > .35){ suena('s', n); ultSon = T; } };
     if(e.tipo === 'enfasis'){ if(usaCara) golpe = .1; sonido('pop'); }
     else if(e.tipo === 'zoom'){ golpe = .14; sonido('whoosh'); }
     else if(e.tipo === 'seccion'){ sonido('whoosh'); if(usaCara) golpe = .06; }
-    else if(e.tipo === 'sonido'){ if(op.sonidos){ sonar(ac, dst, SONIDOS.includes(e.val) ? e.val : 'pop'); ultSon = T; } }
+    else if(e.tipo === 'sonido'){ if(op.sonidos){ suena('s', SONIDOS.includes(e.val) ? e.val : 'pop'); ultSon = T; } }
     else if((e.tipo === 'caja' || e.tipo === 'emoji') && op.cajas && e.val){ vivos.push({ t0: T, tipo: e.tipo, val: String(e.val).slice(0, 60) }); sonido(e.tipo === 'caja' ? 'ding' : 'pop'); }
   }
   /* SUBTÍTULOS en 4 estilos; la palabra que va se marca (el tiempo de la frase se reparte entre sus palabras) */
@@ -340,36 +348,38 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
     for(const [a, b] of (op.silencios ? cl.cortes || [] : []).slice().sort((x, y) => x[0] - y[0])){ if(a > t + .05) pedazos.push({ i, a: t, b: Math.min(a, d) }); t = Math.max(t, b); }
     if(d - t > .05) pedazos.push({ i, a: t, b: d }); });
   const offs = clips.map((_, i) => clips.slice(0, i).reduce((s2, x) => s2 + (x.dur || 0), 0));
-  const aplicar = () => r.state === 'recording';
-  const dibuja = () => {
-    if(!corriendo) return;
+  const aplicar = () => lento || r.state === 'recording';
+  let tMedia = 0;
+  const tv = () => lento ? tMedia : v.currentTime;
+  const cuadro = () => {
     if(v.readyState >= 2){
-      T = offs[+v.dataset.i || 0] + v.currentTime;
+      T = offs[+v.dataset.i || 0] + tv(); tSal = salida(T);
       const grabar = aplicar();
       while(k < eventos.length && eventos[k].t <= T){ if(!enCorte(T)) disparar(eventos[k], T); k++; }
       gc.drawImage(v, 0, 0, 32, 32); const px = gc.getImageData(0, 0, 32, 32).data;
       if(prevPix){ let d = 0; for(let i = 0; i < px.length; i += 4) d += Math.abs(px[i] - prevPix[i]) + Math.abs(px[i + 1] - prevPix[i + 1]); d /= 2048;
-        if(d > Math.max(14, movProm * 3.2) && T - ultMov > 2 && T > 1){ ultMov = T; if(op.sonidos && T - ultSon > .6 && grabar){ sonar(ac, dst, 'whoosh', .16); ultSon = T; } if(usaCara) golpe = Math.max(golpe, .05); }
+        if(d > Math.max(14, movProm * 3.2) && T - ultMov > 2 && T > 1){ ultMov = T; if(op.sonidos && T - ultSon > .6 && grabar){ suena('s', 'whoosh', .16); ultSon = T; } if(usaCara) golpe = Math.max(golpe, .05); }
         movProm = movProm * .95 + d * .05; }
       prevPix = px;
       /* el modelo: 3 veces por segundo para la cara, 10 si hay que recortar el fondo */
       if((usaCara || usaFondo) && T - ultCara > (usaFondo ? .1 : .33)){ ultCara = T; gcc.drawImage(v, 0, 0, cc.width, cc.height);
         try{ const q = verCuadro(cc, usaFondo); if(q.cara) cara = q.cara; if(q.sil === 'nadie') hayMascara = false; else if(q.sil){ if(sil.width !== q.sil.width){ sil.width = q.sil.width; sil.height = q.sil.height; } gs.putImageData(q.sil, 0, 0); hayMascara = true; } }catch{} }
-      an.getFloatTimeDomainData(onda); let e2 = 0; for(const x of onda) e2 += x * x; nivel = nivel * .9 + Math.sqrt(e2 / onda.length) * .1;
+      if(lento) nivel = nivel * .9 + rmsEn(+v.dataset.i || 0, tv()) * .1;
+      else { an.getFloatTimeDomainData(onda); let e2 = 0; for(const x of onda) e2 += x * x; nivel = nivel * .9 + Math.sqrt(e2 / onda.length) * .1; }
       habla += ((nivel > .02 ? .035 : 0) - habla) * .03; golpe *= .93;
       if(gm){ const quiere = nivel > .02 ? volM * .3 : volM; if(Math.abs(gm.gain.value - quiere) > .01) gm.gain.setTargetAtTime(quiere, ac.currentTime, .18); }
       /* los gestos de este instante: qué momentos están vivos y dónde están las manos (0 a 1, en el video) */
-      const ci = +v.dataset.i || 0, gsC = conGestos ? clips[ci].gestos : null, tc = v.currentTime;
+      const ci = +v.dataset.i || 0, gsC = conGestos ? clips[ci].gestos : null, tc = tv();
       const vivosG = gsC ? (gsC.momentos || []).map((mo, j) => ({ ...mo, j })).filter((mo) => tc >= mo.a && tc < mo.b) : [];
       const mg = vivosG.length ? manosEn(gsC.pista, tc) : { m: [], cara: null };
-      const ahoraR = performance.now(), dtR = Math.min(.1, (ahoraR - ultR) / 1000); ultR = ahoraR;
+      const ahoraR = lento ? T * 1000 : performance.now(), dtR = Math.max(0, Math.min(.1, (ahoraR - ultR) / 1000)); ultR = ahoraR;
       for(const mo of vivosG){ const key = ci + '_' + mo.j; if(yaSono.has(key) || !grabar) continue; yaSono.add(key);
         const d = mo.b - mo.a;
-        if(mo.tipo === 'marco'){ sonar(ac, dst, 'click', .3); flash = Math.max(flash, .35); }
-        else if(mo.tipo === 'fuego') sonarEf(ac, dst, 'fuego', d, .3);
-        else if(mo.tipo === 'flex'){ sonarEf(ac, dst, 'beat', d + .8, .32); vivos.push({ t0: T, tipo: 'emoji', val: '💪' }); }
-        else if(mo.tipo === 'espalda'){ sonarEf(ac, dst, 'cuac', 1, .3); sonarEf(ac, dst, 'funk', Math.max(1, d - 1), .3, 1.1); vivos.push({ t0: T, tipo: 'emoji', val: '🦆' }); }
-        else sonarEf(ac, dst, 'magia', 1, .22);
+        if(mo.tipo === 'marco'){ suena('s', 'click', .3); flash = Math.max(flash, .35); }
+        else if(mo.tipo === 'fuego') suena('ef', 'fuego', d, .3);
+        else if(mo.tipo === 'flex'){ suena('ef', 'beat', d + .8, .32); vivos.push({ t0: T, tipo: 'emoji', val: '💪' }); }
+        else if(mo.tipo === 'espalda'){ suena('ef', 'cuac', 1, .3); suena('ef', 'funk', Math.max(1, d - 1), .3, 1.1); vivos.push({ t0: T, tipo: 'emoji', val: '🦆' }); }
+        else suena('ef', 'magia', 1, .22);
       }
       const z = usaCara ? Math.max(1, zoom + habla + golpe) : 1 + golpe * .6;
       let ww = bw / z, wh = bh / z;
@@ -465,14 +475,15 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       if(op.depurar){ g.fillStyle = '#000'; g.fillRect(0, OH * .9, OW * .5, OH * .06); g.fillStyle = '#0f0'; g.font = `${OH * .045}px monospace`; g.fillText(T.toFixed(2), 10, OH * .945); }
       alAvance?.(ts, totalSal);
     }
-    requestAnimationFrame(dibuja);
   };
+  const dibuja = () => { if(!corriendo) return; cuadro(); requestAnimationFrame(dibuja); };
 
   for(const cl of clips) total += cl.dur || 0;
   totalSal = salida(total);
+  if(!pedazos.length) throw new Error('El video quedó vacío');
+  if(lento) return await sinPrisa();
   dibuja();
   try{
-    if(!pedazos.length) throw new Error('El video quedó vacío');
     await carga(P[0], pedazos[0].i); await ir(P[0], pedazos[0].a);
     let sig = null;
     for(let j = 0; j < pedazos.length; j++){
@@ -496,4 +507,129 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   if(r.state === 'inactive'){ r.start(); await new Promise((ok) => setTimeout(ok, 200)); }
   const listo = new Promise((ok) => { r.onstop = ok; }); r.stop(); await listo; try{ ac.close(); }catch{}
   return new Blob(partes, { type: r.mimeType || tipo || 'video/mp4' });
+
+  /* ── SIN PRISA: cada cuadro del original se dibuja y se codifica con su tiempo exacto ── */
+  async function sinPrisa(){
+    const mV = []; let desc = null, fallo = null;
+    const enc = new VideoEncoder({ output: (ch, md) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); mV.push({ datos: d, t: ch.timestamp, clave: ch.type === 'key' });
+      if(md?.decoderConfig?.description && !desc) desc = new Uint8Array(md.decoderConfig.description instanceof ArrayBuffer ? md.decoderConfig.description : md.decoderConfig.description.buffer.slice(0)); },
+      error: (e) => { fallo = e; } });
+    enc.configure(vcfg);
+    let vel = .5, nCuadros = 0, base = 0, ultMT = null, sinBrinco = 0, paso = 1 / 30, modoPaso = false;
+    const meter = async (x, pz, mt) => {
+      v = x; tMedia = mt; cuadro();
+      const fr = new VideoFrame(c, { timestamp: Math.round((base + Math.max(0, mt - pz.a)) * 1e6) });
+      enc.encode(fr, { keyFrame: nCuadros % 60 === 0 }); fr.close(); nCuadros++;
+    };
+    const esperaCola = () => enc.encodeQueueSize <= 6 ? null : new Promise((ok) => { const h = () => { if(enc.encodeQueueSize <= 2){ enc.removeEventListener('dequeue', h); ok(); } }; enc.addEventListener('dequeue', h); });
+    /* 1) reproduciendo (rápido): cada cuadro que se presenta se dibuja. Si el aparato se brinca cuadros aun lento,
+       se pasa al modo 2 desde donde iba. Regresa hasta dónde llegó */
+    const reproducir = (x, pz) => new Promise((ok, no) => {
+      let hecho = false; ultMT = null;
+      const fin = () => { if(!hecho){ hecho = true; x.pause(); ok(ultMT ?? pz.a - 1); } };
+      const alCuadro = (_, md) => {
+        if(hecho) return; if(fallo) return no(fallo);
+        const mt = md.mediaTime;
+        if(mt >= pz.b - .004 || x.ended) return fin();
+        if(mt >= pz.a - .004 && (ultMT == null || mt > ultMT + .001)){
+          if(ultMT != null) paso = Math.min(paso, Math.max(1 / 120, mt - ultMT));
+          /* se brincó cuadros: lo que falta de este pedazo va cuadro por cuadro (no se pierde ninguno), y el siguiente
+             pedazo se reproduce más lento; si ni así alcanza, todo lo demás va cuadro por cuadro */
+          if(ultMT != null && mt - ultMT > paso * 1.6){ vel *= .7; sinBrinco = 0; if(vel < .25) modoPaso = true; return fin(); }
+          else if(++sinBrinco > 120 && vel < 1){ vel = Math.min(1, vel * 1.08); x.playbackRate = vel; sinBrinco = 0; }
+          ultMT = mt; meter(x, pz, mt);
+          const w = esperaCola(); if(w){ x.pause(); w.then(() => { if(!hecho) x.play().catch(() => {}); }); }
+        }
+        x.requestVideoFrameCallback(alCuadro);
+      };
+      x.requestVideoFrameCallback(alCuadro); x.onended = fin;
+      x.playbackRate = vel; x.play().catch(no);
+    });
+    /* 2) cuadro por cuadro (seguro): se pone el video en cada tiempo y se espera a que esté listo */
+    const pasos = async (x, pz, desde) => {
+      x.pause();
+      const p2 = Math.max(paso, 1 / 60);
+      for(let t = desde < pz.a ? pz.a : desde + p2; t < pz.b - .004; t += p2){
+        await ir(x, t); if(fallo) throw fallo;
+        await meter(x, pz, t); const w = esperaCola(); if(w) await w;
+      }
+    };
+    try{
+      await carga(P[0], pedazos[0].i); await ir(P[0], pedazos[0].a);
+      let sig = null;
+      for(let j = 0; j < pedazos.length; j++){
+        const pz = pedazos[j], x = P[j % 2], otro = P[(j + 1) % 2];
+        if(sig) await sig;
+        if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; }
+        v = x;
+        const nx = pedazos[j + 1]; sig = nx ? (async () => { await carga(otro, nx.i); otro.pause(); await ir(otro, nx.a); })() : null;
+        let hasta = pz.a - 1;
+        if(!modoPaso) hasta = await reproducir(x, pz);
+        if(hasta < pz.b - paso) await pasos(x, pz, hasta);
+        base += pz.b - pz.a;
+      }
+      await enc.flush();
+    } finally { corriendo = false; try{ enc.close(); }catch{} }
+    if(fallo) throw fallo;
+    if(!mV.length || !desc) throw new Error('No salió ningún cuadro');
+    alAvance?.(totalSal * .995, totalSal);
+    const audio = await mezclar(base);
+    { const ts = mV.map((m) => m.t).sort((p, q) => p - q), gaps = ts.slice(1).map((t, i) => t - ts[i]);
+      armar.ultimo = { cuadros: mV.length, dur: base, vel, modoPaso, paso, huecos: gaps.filter((d) => d > paso * 1.5e6).length, maxHueco: Math.max(...gaps) / 1e3 }; }
+    return armarMp4({ muestras: mV, desc, w: OW, h: OH }, audio);
+  }
+  /* la mezcla final del audio, fuera de tiempo real: voz (con su cadena), música que baja cuando hablas y los sonidos */
+  async function mezclar(durSal){
+    const tasa = 48000, oac = new OfflineAudioContext(2, Math.max(1, Math.ceil(durSal * tasa)), tasa);
+    const voz = oac.createGain(); cadenaVoz(oac, voz, oac.destination, op.voz);
+    let o = 0; const hablaSal = [];
+    for(const pz of pedazos){ const bf = bufs[pz.i], d = pz.b - pz.a;
+      if(bf){ const s2 = oac.createBufferSource(); s2.buffer = bf; const gg = oac.createGain();
+        gg.gain.setValueAtTime(0, o); gg.gain.linearRampToValueAtTime(1, o + .004); gg.gain.setValueAtTime(1, Math.max(o + .004, o + d - .004)); gg.gain.linearRampToValueAtTime(0, o + d);
+        s2.connect(gg).connect(voz); s2.start(o, pz.a, d); }
+      for(const [ha, hb] of clips[pz.i].habla || []){ const a1 = Math.max(ha, pz.a), b1 = Math.min(hb, pz.b); if(b1 > a1) hablaSal.push([o + a1 - pz.a, o + b1 - pz.a]); }
+      o += d; }
+    if(op.musica){ try{ const mb = await oac.decodeAudioData(await op.musica.arrayBuffer()); const s2 = oac.createBufferSource(); s2.buffer = mb; s2.loop = true;
+      const gg = oac.createGain(); gg.gain.setValueAtTime(volM, 0);
+      for(const [ha, hb] of hablaSal){ gg.gain.setTargetAtTime(volM * .3, ha, .12); gg.gain.setTargetAtTime(volM, hb + .2, .3); }
+      s2.connect(gg).connect(oac.destination); s2.start(0); }catch{} }
+    for(const q of cola){ if(q.clase === 'ef'){ const [tp, du, vo, re] = q.a; sonarEf(oac, oac.destination, tp, du, vo, (re || 0) + q.t); } else { const [tp, vo] = q.a; sonar(oac, oac.destination, tp, vo, q.t); } }
+    const ren = await oac.startRendering();
+    const mA = []; let desc = null, fallo = null;
+    const ae = new AudioEncoder({ output: (ch, md) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); mA.push({ datos: d, t: ch.timestamp });
+      if(md?.decoderConfig?.description && !desc) desc = new Uint8Array(md.decoderConfig.description instanceof ArrayBuffer ? md.decoderConfig.description : md.decoderConfig.description.buffer.slice(0)); }, error: (e) => { fallo = e; } });
+    ae.configure({ codec: 'mp4a.40.2', sampleRate: tasa, numberOfChannels: 2, bitrate: 160000 });
+    const L = ren.getChannelData(0), R = ren.getChannelData(1), N = 4800;
+    for(let i = 0; i < ren.length; i += N){ const n = Math.min(N, ren.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: tasa, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / tasa * 1e6), data: d }); ae.encode(ad); ad.close(); }
+    await ae.flush(); ae.close(); if(fallo) throw fallo;
+    if(!desc) desc = Uint8Array.from([0x11, 0x90]);   /* AAC-LC, 48 kHz, estéreo */
+    return { muestras: mA, desc, tasa, canales: 2 };
+  }
+}
+
+/* MEJORAR VOZ: quita el retumbe grave, da presencia, empareja el volumen (compresor) y lo sube */
+function cadenaVoz(ac, fuente, dst, si){
+  if(!si){ fuente.connect(dst); return; }
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
+  const lo = ac.createBiquadFilter(); lo.type = 'peaking'; lo.frequency.value = 250; lo.gain.value = -2.5; lo.Q.value = 1;
+  const pr = ac.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 3200; pr.gain.value = 3.5; pr.Q.value = .9;
+  const ai = ac.createBiquadFilter(); ai.type = 'highshelf'; ai.frequency.value = 9000; ai.gain.value = 2;
+  const co = ac.createDynamicsCompressor(); co.threshold.value = -26; co.ratio.value = 3.5; co.knee.value = 8; co.attack.value = .005; co.release.value = .2;
+  const sube = ac.createGain(); sube.gain.value = 1.6;
+  fuente.connect(hp).connect(lo).connect(pr).connect(ai).connect(co).connect(sube).connect(dst);
+}
+async function decodificar(blob){ try{ return await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await blob.arrayBuffer()); }catch{ return null; } }
+/* ¿este aparato puede codificar H.264 de este tamaño y AAC? (WebCodecs) */
+async function configVideo(w, h){
+  if(!('VideoEncoder' in window) || !('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return null;
+  for(const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a']){
+    const cfg = { codec, width: w, height: h, bitrate: w > 700 ? 9e6 : 5e6, framerate: 30, avc: { format: 'avc' } };
+    try{ if((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; }catch{}
+  }
+  return null;
+}
+async function aacSirve(){
+  if(!('AudioEncoder' in window)) return false;
+  try{ return !!(await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 })).supported; }catch{ return false; }
 }
