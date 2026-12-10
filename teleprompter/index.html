@@ -574,7 +574,7 @@ async function abrirEdicion(){
   pintarSubs(); pintarInfo(); pintarGestos(); seekE(0);
   /* video subido: si el HUB está abierto en esta PC, Matzi lo transcribe solo (es mejor que repartir el guion) */
   if(crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
-  if(efecto('gestos') && crudo.clips.some((c) => !c.gestos)) buscarGestos();
+  if(efecto('gestos')) buscarGestos();
 }
 $('#editarB').onclick = abrirEdicion;
 /* ── GESTOS: se buscan una vez por toma (tarda más o menos lo que dura el video) y quedan en el borrador ── */
@@ -583,7 +583,8 @@ const offClip = (i) => crudo.clips.slice(0, i).reduce((s2, c) => s2 + (c.dur || 
 function subsDeClip(i){ const o = offClip(i), d = crudo.clips[i].dur || 0;
   return (crudo.subs || []).filter((x) => x.b > o && x.a < o + d).map((x) => ({ ...x, a: x.a - o, b: x.b - o })); }
 async function replanearGestos(){ const G = await import('./gestos.js');
-  crudo.clips.forEach((c, i) => { if(c.gestos?.pista){ c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 2; } }); pintarGestos(); guardarBorrador(); }
+  crudo.clips.forEach((c, i) => { if(c.gestos?.pista){ c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 2; } }); pintarGestos(); guardarBorrador();
+  if(efecto('gestos')) buscarGestos(); }
 function buscarGestos(){
   if(buscando) return buscando;
   buscando = (async () => {
@@ -592,6 +593,9 @@ function buscarGestos(){
       for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(c.gestos) continue;
         const a = await G.analizarGestos(c.blob, { alAvance: (p) => { $('#infoE').textContent = `Buscando gestos${crudo.clips.length > 1 ? ` (toma ${i + 1})` : ''}… ${Math.round(p * 100)}%`; } });
         c.gestos = { pista: a.pista, asp: a.asp, momentos: G.planearGestos(a, subsDeClip(i)), v: 2 }; }
+      /* afinar: más cuadros donde hay efecto de manos (para que lo sigan de cerca) */
+      for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(!c.gestos?.pista) continue;
+        await G.afinarGestos(c.blob, c.gestos, { alAvance: (p) => { $('#infoE').textContent = `Afinando manos… ${Math.round(p * 100)}%`; } }); }
       guardarBorrador(); pintarGestos();
     }catch(err){ aviso('No se pudieron buscar los gestos: ' + (err.message || err), 3500); }
     buscando = null; pintarInfo();
