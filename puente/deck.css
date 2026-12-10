@@ -1,0 +1,232 @@
+/* PUENTE · el Deck (10 dic). Los colores son los del widget de Rainmeter de Grupo Mazi: lila #C77DFF, morado #AC27FF,
+   turquesa #9EE8FF, rosa de alerta #FF6E96, sobre un morado casi negro. La letra: Inter (la del widget). */
+@font-face{font-family:'Inter Mazi';src:url(fuentes/inter.woff2) format('woff2');font-weight:300 800;font-display:swap}
+#deck.dk{--lila:#C77DFF;--morado:#AC27FF;--turq:#9EE8FF;--rosa:#FF6E96;--vidrio:rgba(30,16,46,.55);--borde:rgba(214,170,255,.16);--gx:0;--gy:0;
+ font-family:'Inter Mazi',system-ui,-apple-system,'Segoe UI',sans-serif;color:#F4ECFF;gap:12px;
+ padding:calc(58px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:radial-gradient(120% 70% at 15% 0%,#2a1145 0%,#120a1d 55%,#09060f 100%);overflow:hidden;isolation:isolate}
+/* el fondo: la pantalla de la PC en 48×27, estirada y muy borrosa (casi no cuesta) */
+.dk-fondo{position:absolute;inset:-12%;width:124%;height:124%;z-index:-2;filter:blur(30px) saturate(1.7) brightness(.42);opacity:0;transition:opacity 1.2s ease;transform:scale(1.05)}
+#deck.dk.con-fondo .dk-fondo{opacity:1}
+#deck.dk::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(80% 50% at 85% 8%,rgba(158,232,255,.10),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(172,39,255,.20),transparent 60%),linear-gradient(180deg,rgba(9,6,15,.15),rgba(9,6,15,.65))}
+
+/* ── el reloj del widget y la pantalla chiquita ── */
+.dk-cab{display:flex;align-items:center;gap:12px;flex:none;padding:10px 12px;border-radius:24px;background:var(--vidrio);border:1px solid var(--borde);
+ -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.dk-reloj{position:relative;width:66px;height:66px;flex:none}
+.dk-seg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dk-seg circle{fill:none;stroke-width:4.5}.dk-seg .pista{stroke:rgba(255,255,255,.12)}
+.dk-seg .avance{stroke:url(#dkG);stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(199,125,255,.8))}
+.dk-estrella{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;animation:dkGira 9s linear infinite,dkLatido 3.2s ease-in-out infinite;
+ filter:drop-shadow(0 0 6px rgba(199,125,255,.9)) drop-shadow(0 2px 2px rgba(40,0,70,.6))}
+@keyframes dkGira{to{transform:rotate(360deg)}}
+@keyframes dkLatido{0%,100%{opacity:.78}50%{opacity:1}}
+.dk-hora{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1}
+.dk-hora b{font-weight:300;font-size:46px;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(172,39,255,.45)}
+.dk-hora small{margin-top:6px;font-weight:500;font-size:12.5px;line-height:1.25;color:rgba(226,212,255,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dk-mini{all:unset;position:relative;flex:none;width:clamp(104px,30vw,170px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;cursor:pointer;background:#000;
+ box-shadow:0 0 0 1px rgba(214,170,255,.28),0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(172,39,255,.25);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.dk-mini:active{transform:scale(.95)}
+.dk-mini video{width:100%;height:100%;object-fit:cover;display:block}
+.dk-mini i{position:absolute;left:6px;top:6px;font:700 9px/1 'Inter Mazi',system-ui;letter-spacing:.8px;font-style:normal;padding:4px 6px 4px 14px;border-radius:6px;background:rgba(10,4,18,.7);color:#fff}
+.dk-mini i::before{content:'';position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#FF4F6E;box-shadow:0 0 6px #FF4F6E;animation:dkLatido 1.4s ease-in-out infinite}
+
+/* ── los anillos (como el widget «Sistema»: rosas arriba de 85 %) y lo que suena ── */
+.dk-medidores{display:flex;flex-wrap:wrap;gap:8px;flex:none;align-items:stretch}
+.dk-medidores .dk-med{flex:1 1 0;max-width:86px}
+.dk-med{position:relative;width:58px;display:flex;flex-direction:column;align-items:center;padding:6px 0 5px;border-radius:18px;background:var(--vidrio);border:1px solid var(--borde);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dk-med svg{width:40px;height:40px;transform:rotate(-90deg)}
+.dk-med circle{fill:none;stroke-width:4}.dk-med .pista{stroke:rgba(255,255,255,.1)}
+.dk-med .avance{stroke:var(--lila);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 3px rgba(199,125,255,.7))}
+.dk-med[data-k=vol] .avance{stroke:var(--turq);filter:drop-shadow(0 0 3px rgba(158,232,255,.7))}
+.dk-med.ac .avance{stroke:var(--turq);filter:drop-shadow(0 0 3px rgba(158,232,255,.7))}
+.dk-med.alto .avance,.dk-med.bajo .avance{stroke:var(--rosa);filter:drop-shadow(0 0 4px rgba(255,110,150,.9))}
+.dk-med b{position:absolute;top:17px;left:0;right:0;text-align:center;font:700 12px/1 'Inter Mazi',system-ui;font-variant-numeric:tabular-nums}
+.dk-med small{font:600 9.5px/1 'Inter Mazi',system-ui;color:rgba(226,212,255,.7);margin-top:4px;letter-spacing:.2px}
+.dk-med.no{opacity:.45}
+.dk-suena{flex:1 1 100%;min-width:0;display:none;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:18px;background:var(--vidrio);border:1px solid var(--borde);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dk-suena.si{display:flex}
+.dk-suena .eq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
+.dk-suena .eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(var(--turq),var(--lila));transform-origin:bottom;transform:scaleY(.25)}
+.dk-suena.toca .eq i{animation:dkEq .9s ease-in-out infinite}
+.dk-suena.toca .eq i:nth-child(2){animation-delay:-.3s}.dk-suena.toca .eq i:nth-child(3){animation-delay:-.6s}.dk-suena.toca .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes dkEq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.dk-suena .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.dk-suena .t b,.dk-suena .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-suena .t b{font:600 13px 'Inter Mazi',system-ui}.dk-suena .t small{font:500 11px 'Inter Mazi',system-ui;color:rgba(226,212,255,.72)}
+.dk-mm{display:flex;gap:2px;flex:none}
+.dk-mm button{all:unset;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:#fff;transition:transform .12s,background .12s}
+.dk-mm button:active{transform:scale(.86);background:rgba(255,255,255,.12)}
+.dk-mm svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.dk-mm button.pum{animation:dkPum .3s ease-out}
+
+/* ── las pestañas: se deslizan con el dedo y la píldora sigue a la página ── */
+.dk-tabs{position:relative;display:flex;gap:4px;flex:none;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:rgba(20,10,32,.55);border:1px solid var(--borde);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.dk-tabs::-webkit-scrollbar{display:none}
+.dk-tabs button{all:unset;position:relative;z-index:1;flex:none;padding:0 15px;min-height:36px;display:grid;place-items:center;border-radius:999px;cursor:pointer;scroll-snap-align:center;
+ font:600 14px 'Inter Mazi',system-ui;color:rgba(232,220,255,.72);transition:color .25s}
+.dk-tabs button.si{color:#fff}
+.dk-pildora{position:absolute;left:0;top:4px;height:36px;border-radius:999px;z-index:0;will-change:transform,width;
+ background:linear-gradient(135deg,#C77DFF,#8E2BE8 60%,#6A1FC2);box-shadow:0 4px 14px rgba(172,39,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* ── las páginas ── */
+.dk-paginas{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+ -webkit-overflow-scrolling:touch;margin:0 -12px;touch-action:pan-x pan-y}
+.dk-paginas::-webkit-scrollbar{display:none}
+.dk-pag{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:4px 12px 18px;-webkit-overflow-scrolling:touch}
+.dk-pag.fija > *{display:flex!important}
+.dk-puntos{display:flex;justify-content:center;gap:6px;flex:none;height:8px}
+.dk-puntos i{width:6px;height:6px;border-radius:3px;background:rgba(226,212,255,.3);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
+.dk-puntos i.si{width:18px;background:var(--lila);box-shadow:0 0 8px rgba(199,125,255,.8)}
+.dk-vacio{color:rgba(226,212,255,.7);text-align:center;padding:40px 10px;font:500 15px 'Inter Mazi',system-ui}
+
+/* ── LAS TECLAS: cara con luz, canto de color, ícono con relieve, se hunden y sueltan una chispa ── */
+.dk-rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding-top:4px}
+@media (min-width:520px){.dk-rejilla{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+.dk-tecla{all:unset;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;aspect-ratio:1;cursor:pointer;border-radius:24px;
+ --hundir:0px;transform:translateY(var(--hundir));transition:transform .09s cubic-bezier(.3,.7,.4,1);
+ background:linear-gradient(180deg,var(--cuerpo),var(--sombra));
+ box-shadow:0 7px 0 var(--sombra),0 7px 0 1px rgba(0,0,0,.35),0 16px 22px -6px rgba(0,0,0,.6),0 0 26px -6px var(--brillo)}
+.vista .dk-tecla{animation:dkEntra .5s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:var(--retraso)}
+@keyframes dkEntra{from{opacity:0;transform:translateY(14px) scale(.92)}}
+.dk-tecla .cara{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px 9px;
+ background:linear-gradient(160deg,var(--luz) 0%,var(--cuerpo) 52%,var(--sombra) 135%);
+ background:linear-gradient(160deg,var(--luz) 0%,var(--cuerpo) 48%,color-mix(in srgb,var(--cuerpo) 82%,#000) 100%);
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* el brillo de vidrio de arriba: se mueve con la inclinación del teléfono */
+.dk-tecla .cara::before{content:'';position:absolute;inset:-30%;pointer-events:none;
+ background:radial-gradient(42% 30% at calc(50% + var(--gx) * 28%) calc(18% + var(--gy) * 14%),rgba(255,255,255,.55),rgba(255,255,255,0) 70%);mix-blend-mode:soft-light}
+.dk-tecla .cara::after{content:'';position:absolute;left:8%;right:8%;top:3%;height:38%;border-radius:18px 18px 50% 50%/18px 18px 26px 26px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0))}
+.dk-tecla .ic{position:relative;width:46%;aspect-ratio:1;flex:none}
+.dk-tecla .ic svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* el relieve: la misma figura, más oscura y abajo (como si estuviera grabada) */
+.dk-tecla .ic .relieve{stroke:rgba(0,0,0,.38);transform:translate(0,1.8px);filter:blur(.6px)}
+.dk-tecla .ic .frente{stroke:#fff;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.dk-tecla .nom{position:relative;max-width:100%;font:650 12.5px/1.15 'Inter Mazi',system-ui;letter-spacing:-.1px;text-align:center;color:#fff;
+ text-shadow:0 1px 2px rgba(0,0,0,.45);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dk-tecla.abajo{--hundir:6px;box-shadow:0 1px 0 var(--sombra),0 1px 0 1px rgba(0,0,0,.35),0 5px 10px -4px rgba(0,0,0,.6),0 0 30px -2px var(--brillo)}
+.dk-tecla.abajo .cara{filter:brightness(1.12)}
+.dk-tecla.pum .cara{animation:dkFlash .45s ease-out}
+@keyframes dkFlash{0%{filter:brightness(1.6) saturate(1.2)}100%{filter:none}}
+@keyframes dkPum{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:none}}
+.dk-chispa{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;margin:-50% 0 0 -50%;border-radius:50%;pointer-events:none;z-index:2;
+ background:radial-gradient(circle,rgba(255,255,255,.85),var(--brillo) 35%,transparent 68%);animation:dkChispa .5s cubic-bezier(.1,.7,.3,1) forwards;mix-blend-mode:screen}
+@keyframes dkChispa{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
+
+/* ── mantener una tecla: qué hace + Favoritos ── */
+.dk-info{position:absolute;inset:0;z-index:8;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));
+ background:rgba(8,4,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dk-info.si{display:flex;animation:dkAparece .25s ease-out}
+@keyframes dkAparece{from{opacity:0}}
+.dk-info-caja{width:100%;max-width:460px;display:grid;grid-template-columns:64px 1fr;gap:12px 14px;align-items:center;padding:16px;border-radius:26px;
+ background:rgba(30,16,46,.92);border:1px solid var(--borde);box-shadow:0 20px 50px rgba(0,0,0,.6);animation:dkSube .32s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes dkSube{from{transform:translateY(30px);opacity:0}}
+.dk-info-caja .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,var(--luz),var(--cuerpo));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.dk-info-caja .ic svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk-info-caja .t{display:flex;flex-direction:column;min-width:0}.dk-info-caja .t b{font:700 18px 'Inter Mazi',system-ui}
+.dk-info-caja .t small{font:500 13px 'Inter Mazi',system-ui;color:rgba(226,212,255,.75);overflow-wrap:anywhere}
+.dk-info-caja .acc{grid-column:1/-1;display:flex;gap:8px}
+.dk-info-caja .acc button{all:unset;flex:1;text-align:center;min-height:46px;display:grid;place-items:center;border-radius:14px;cursor:pointer;font:650 14px 'Inter Mazi',system-ui;
+ background:rgba(255,255,255,.08);color:#fff}
+.dk-info-caja .acc .usar{background:linear-gradient(135deg,#C77DFF,#8E2BE8)}
+.dk-info-caja .acc button:active{transform:scale(.96)}
+
+/* transmitiendo en OBS: el Deck entero respira en rosa */
+#deck.dk.en-vivo .dk-cab{box-shadow:0 0 0 1px rgba(255,79,139,.6),0 0 26px rgba(255,79,139,.35),0 10px 30px rgba(0,0,0,.35)}
+
+/* acostado: el reloj y los anillos en una sola franja */
+@media (orientation:landscape) and (max-height:520px){
+ #visor.modo-deck #deck.dk{display:grid;grid-template-columns:minmax(240px,32%) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;padding-top:calc(52px + env(safe-area-inset-top))}
+ .dk-cab{grid-column:1;grid-row:1}.dk-medidores{grid-column:1;grid-row:2;flex-wrap:wrap}.dk-suena{flex-basis:100%}
+ .dk-tabs{grid-column:2;grid-row:1;align-self:start}.dk-paginas{grid-column:2;grid-row:1/4;margin:56px 0 0}.dk-puntos{grid-column:2;grid-row:4}
+ .dk-hora b{font-size:38px}.dk-mini{display:none}
+ .dk-rejilla{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.dk-estrella,.vista .dk-tecla{animation:none}}
+
+/* ── al bajar en una página, el reloj y los anillos se hacen chiquitos (más espacio para las teclas) ── */
+.dk-cab,.dk-medidores,.dk-reloj,.dk-hora b,.dk-mini{transition:all .32s cubic-bezier(.2,.8,.2,1)}
+#deck.dk.compacto .dk-cab{padding:6px 10px;border-radius:18px}
+#deck.dk.compacto .dk-reloj{width:40px;height:40px}
+#deck.dk.compacto .dk-estrella{width:22px;height:22px;margin:-11px 0 0 -11px}
+#deck.dk.compacto .dk-hora b{font-size:28px}
+#deck.dk.compacto .dk-hora small{display:none}
+#deck.dk.compacto .dk-mini{width:72px}
+#deck.dk.compacto .dk-medidores{max-height:0;opacity:0;margin-top:-12px;overflow:hidden;pointer-events:none}
+.dk-medidores{max-height:200px}
+
+/* ── Equipo y Diagnóstico con el mismo vidrio ── */
+#deck.dk #equipo .vol,#deck.dk #diag .tile,#deck.dk #diag .fila{background:var(--vidrio);border:1px solid var(--borde);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#deck.dk #equipo .vol{border-radius:20px;font:500 15px 'Inter Mazi',system-ui}
+#deck.dk #equipo .vol input[type=range]{accent-color:var(--lila)}
+#deck.dk #equipo .vol input[type=time]{max-width:150px;background:rgba(10,4,18,.6);border-color:var(--borde)}
+#deck.dk #equipo .grid button{position:relative;border-radius:20px;min-height:68px;display:flex;align-items:center;justify-content:center;gap:10px;font:650 15px 'Inter Mazi',system-ui;
+ background:linear-gradient(165deg,#4a3168,#2c1b44);box-shadow:0 6px 0 #170c27,0 12px 18px -6px rgba(0,0,0,.6),inset 0 1.5px 0 rgba(255,255,255,.22);transition:transform .09s,box-shadow .09s}
+#deck.dk #equipo .grid button:active{transform:translateY(5px);box-shadow:0 1px 0 #170c27,inset 0 1.5px 0 rgba(255,255,255,.22)}
+#deck.dk #equipo .grid button.peligro{background:linear-gradient(165deg,#c4305e,#7c1637);box-shadow:0 6px 0 #42091c,0 12px 18px -6px rgba(0,0,0,.6),inset 0 1.5px 0 rgba(255,255,255,.25)}
+#deck.dk #equipo .grid button.seguro{background:linear-gradient(165deg,#ff5f97,#c02a63)}
+#deck.dk #equipo button svg,#deck.dk #diag .tile svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#deck.dk #equipo small{font:500 12.5px/1.45 'Inter Mazi',system-ui;color:rgba(226,212,255,.65)}
+#deck.dk #diag .tiles{gap:10px}
+#deck.dk #diag .tile{border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#deck.dk #diag .tile small{font:600 11.5px 'Inter Mazi',system-ui;color:rgba(226,212,255,.7);letter-spacing:.2px;display:flex;align-items:center;gap:6px}
+#deck.dk #diag .tile small svg{width:15px;height:15px;stroke:var(--lila)}
+#deck.dk #diag .tile b{white-space:pre-line;font:650 17px/1.2 'Inter Mazi',system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#deck.dk #diag .tile.chica b{font-size:13.5px;font-weight:550;color:rgba(226,212,255,.8)}
+#deck.dk #diag h3{font:700 16px 'Inter Mazi',system-ui;margin:8px 4px 0;letter-spacing:-.2px}
+#deck.dk #diag .fila{border-radius:16px;padding:10px 12px;font:500 14px 'Inter Mazi',system-ui;gap:12px}
+#deck.dk #diag .fila small{color:rgba(226,212,255,.65);font-size:12px;margin-top:2px}
+#deck.dk #diag .barra{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+#deck.dk #diag .barra i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--turq),var(--lila));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#deck.dk #diag .punto{width:12px;height:12px;background:#3fdc8c;box-shadow:0 0 8px rgba(63,220,140,.7)}
+#deck.dk #diag .punto.aviso{background:#F2C14E;box-shadow:0 0 8px rgba(242,193,78,.7)}#deck.dk #diag .punto.mal{background:var(--rosa);box-shadow:0 0 8px rgba(255,110,150,.8)}
+#deck.dk #diag button.d{border-radius:12px;padding:9px 14px;background:rgba(255,255,255,.1);font:650 13px 'Inter Mazi',system-ui}
+#deck.dk #diag button.d.seguro{background:linear-gradient(135deg,#ff5f97,#c02a63)}
+#deck.dk #diag button.grande{border-radius:22px;min-height:60px;font:700 17px 'Inter Mazi',system-ui;background:linear-gradient(135deg,#C77DFF,#8E2BE8 55%,#6A1FC2);
+ box-shadow:0 7px 0 #3d0f78,0 14px 22px -6px rgba(0,0,0,.6),inset 0 1.5px 0 rgba(255,255,255,.4);transition:transform .09s,box-shadow .09s}
+#deck.dk #diag button.grande:active{transform:translateY(6px);box-shadow:0 1px 0 #3d0f78}
+#deck.dk #diag button.grande.pensando{background:linear-gradient(90deg,#8E2BE8,#C77DFF,#8E2BE8);background-size:200% 100%;animation:dkCarga 1.2s linear infinite}
+@keyframes dkCarga{to{background-position:-200% 0}}
+#deck.dk #dAvisos{border-radius:20px;background:linear-gradient(135deg,rgba(255,79,139,.35),rgba(124,22,55,.55));border:1px solid rgba(255,110,150,.5);padding:12px 14px;
+ font:600 14px/1.35 'Inter Mazi',system-ui;box-shadow:0 0 24px rgba(255,79,139,.25)}
+#deck.dk #dAvisos small{font-weight:500;color:rgba(255,230,240,.8)}
+#deck.dk #diag > small{font:500 12px/1.45 'Inter Mazi',system-ui;color:rgba(226,212,255,.6);text-align:center}
+
+/* ── tu teléfono en la PC: la tarjeta de permiso/texto/enlace y el aviso de cámara compartida ── */
+.tp-tarjeta{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,14,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tp-tarjeta.si{display:flex;animation:dkAparece .2s ease-out}
+.tp-caja{width:100%;max-width:400px;padding:20px;border-radius:26px;background:rgba(30,16,46,.96);border:1px solid rgba(214,170,255,.2);box-shadow:0 24px 60px rgba(0,0,0,.6);
+ font-family:'Inter Mazi',system-ui;color:#F4ECFF;animation:dkSube .3s cubic-bezier(.2,.9,.25,1.1)}
+.tp-caja b{font-size:19px;font-weight:700;display:block}.tp-caja p{margin:8px 0 0;color:rgba(226,212,255,.8);font-size:15px;overflow-wrap:anywhere;max-height:40vh;overflow:auto;white-space:pre-wrap}
+.tp-fila{display:flex;gap:8px;margin-top:16px}
+.tp-fila button{all:unset;flex:1;text-align:center;min-height:48px;display:grid;place-items:center;border-radius:14px;font:650 15px 'Inter Mazi',system-ui;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.tp-fila button.si{background:linear-gradient(135deg,#C77DFF,#8E2BE8)}
+.tp-parar{all:unset;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:29;padding:10px 16px;border-radius:999px;cursor:pointer;
+ font:650 13px 'Inter Mazi',system-ui;color:#fff;background:linear-gradient(135deg,#ff5f97,#c02a63);box-shadow:0 6px 20px rgba(255,79,139,.45);white-space:nowrap}
+.tp-flash::after{content:'';position:fixed;inset:0;background:#fff;z-index:40;animation:tpFlash .25s ease-out forwards;pointer-events:none}
+@keyframes tpFlash{from{opacity:.9}to{opacity:0}}
+.tp-sonando .tp-caja{animation:tpLate .6s ease-in-out infinite}
+@keyframes tpLate{50%{box-shadow:0 0 0 6px rgba(255,79,139,.7),0 0 60px rgba(255,79,139,.7)}}
+
+/* ── el teclado del control (uno por ojo en VR) ── */
+.tv{position:absolute;inset:0;z-index:6;display:none;align-items:flex-end;justify-content:center;padding:0 0 max(16px,env(safe-area-inset-bottom));pointer-events:none}
+.tv.si{display:flex}
+.tv.estereo{align-items:center;padding:0}
+.tv.estereo .tv-teclado{width:42%;margin:0 4%;transform:translateY(12%);font-size:10px;gap:4px;padding:8px}
+.tv-teclado{width:min(560px,94%);padding:10px;border-radius:20px;background:rgba(24,12,38,.92);border:1px solid rgba(214,170,255,.25);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 30px rgba(172,39,255,.25);
+ font:600 15px 'Inter Mazi',system-ui;color:#F4ECFF;display:flex;flex-direction:column;gap:5px}
+.tv-texto{min-height:1.7em;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.35);color:rgba(226,212,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.tv-fila{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.tv-k{display:grid;place-items:center;height:2.3em;border-radius:9px;background:linear-gradient(180deg,#3d2959,#281a3d);box-shadow:0 2px 0 #140a22,inset 0 1px 0 rgba(255,255,255,.12);transition:transform .08s,background .08s}
+.tv-k.on{color:#9EE8FF}
+.tv-k.si{background:linear-gradient(180deg,#d39bff,#8E2BE8);box-shadow:0 0 0 2px #fff,0 0 16px rgba(199,125,255,.9);transform:scale(1.08);color:#fff;z-index:1}
+.tv.pum .tv-k.si{animation:dkPum .22s ease-out}
+.tv-ayuda{text-align:center;font-size:.78em;color:rgba(226,212,255,.6);font-weight:500}
+/* sin barras de desplazamiento a la vista (se sigue pudiendo deslizar) */
+#deck.dk .dk-pag,#deck.dk .dk-paginas,#deck.dk .dk-tabs{scrollbar-width:none}
+#deck.dk .dk-pag::-webkit-scrollbar,#deck.dk .dk-paginas::-webkit-scrollbar,#deck.dk .dk-tabs::-webkit-scrollbar{display:none}

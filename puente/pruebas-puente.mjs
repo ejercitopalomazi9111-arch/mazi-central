@@ -9,7 +9,7 @@ import { aceptar } from './pruebas/ws-mini.mjs';
 const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright');
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 let ok = 0, mal = 0; const t = (c, m) => { if(c) ok++; else { mal++; console.log('✗', m); } };
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.task': 'application/octet-stream' };
+const TIPOS = { '.css': 'text/css', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.task': 'application/octet-stream' };
 
 /* páginas + relevo en el mismo puerto */
 const salas = new Map(); let retraso = 0;   /* ms que tarda el relevo en pasar un recado (Cloudflare de verdad) */
@@ -349,58 +349,59 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   t(!recibido.some((m) => m.t === 'boton' && m.n === 'MoveForward' && m.v === 1), 'en Tocar el dedo ya no camina en VRChat');
   /* el Deck: botones de la PC y widgets */
   await t5.click('#modos [data-m="deck"]'); await t5.waitForTimeout(2600);
-  const dk = await t5.evaluate(() => ({ botones: [...document.querySelectorAll('#botones button')].map((x) => x.textContent), cpu: document.querySelector('#wCpu').textContent,
-    suena: document.querySelector('#wSuena').textContent, hora: document.querySelector('#wHora').textContent }));
+  /* 10 dic: el Deck nuevo (deck.js): teclas .dk-tecla en páginas que se deslizan, anillos .dk-med y la tarjeta .dk-suena */
+  const dk = await t5.evaluate(() => ({ botones: [...document.querySelectorAll('.dk-pag.vista .dk-tecla')].map((x) => x.textContent), cpu: 'CPU ' + document.querySelector('.dk-med[data-k=cpu] b').textContent + '%',
+    suena: document.querySelector('.dk-suena').textContent, hora: document.querySelector('.dk-hora b').textContent }));
   t(dk.botones.length >= 12 && dk.botones.includes('Copiar'), 'el Deck trae los botones de la PC: ' + dk.botones);
   t(dk.cpu === 'CPU 23%' && dk.suena.includes('Canción de prueba') && /^\d\d:\d\d$/.test(dk.hora), 'los widgets: hora, CPU y lo que suena: ' + JSON.stringify(dk));
-  const nodo = await t5.evaluateHandle(() => document.querySelector('#botones button'));
+  const nodo = await t5.evaluateHandle(() => document.querySelector('.dk-pag.vista .dk-tecla'));
   recibido.length = 0;
-  await t5.locator('#botones button', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
+  await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
   t(recibido.some((m) => m.t === 'tecla' && /ctrl/i.test(JSON.stringify(m)) && /c/i.test(JSON.stringify(m))), 'tocar «Copiar» aprieta Ctrl+C en la PC: ' + JSON.stringify(recibido.filter((m) => m.t !== 'estado')));
   await t5.waitForTimeout(2200);
-  t(await t5.evaluate((n) => n === document.querySelector('#botones button'), nodo), 'el Deck no se vuelve a crear con cada estado (cero parpadeo)');
-  const desb = await t5.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#botones button')].every((x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().height >= 44));
+  t(await t5.evaluate((n) => n === document.querySelector('.dk-pag.vista .dk-tecla'), nodo), 'el Deck no se vuelve a crear con cada estado (cero parpadeo)');
+  const desb = await t5.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.dk-pag.vista .dk-tecla')].every((x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().height >= 44));
   t(desb, 'el Deck cabe a 390 y sus botones son de dedo');
   await t5.screenshot({ path: '/tmp/puente-tel-deck.png' });
   /* un botón que agrega la PC aparece en el teléfono */
   await p5.evaluate(() => { document.querySelector('#agregar').click(); }); await p5.waitForTimeout(500);
-  t((await t5.$$('#botones button')).length === dk.botones.length + 1, 'un botón nuevo en la PC aparece en el teléfono');
+  t((await t5.$$('.dk-pag.vista .dk-tecla')).length === dk.botones.length + 1, 'un botón nuevo en la PC aparece en el teléfono');
   /* quitar el permiso apaga todo otra vez */
   await p5.uncheck('#permiso'); await t5.waitForTimeout(300); recibido.length = 0;
-  await t5.locator('#botones button').first().tap(); await t5.waitForTimeout(300);
+  await t5.locator('.dk-pag.vista .dk-tecla').first().tap(); await t5.waitForTimeout(300);
   t(!recibido.some((m) => m.t !== 'estado' && m.t !== 'lista'), 'sin permiso, el Deck no hace nada en la PC');
   /* ── 8 dic · la PC en el bolsillo ── */
   await p5.check('#permiso'); await t5.waitForTimeout(300);
   /* los tableros */
-  const tabs = await t5.$$eval('#pestanas button', (b) => b.map((x) => x.textContent));
-  t(tabs.join() === 'General,Streaming,Gaming,Edición,Equipo,Macros', 'el Deck trae sus tableros: ' + tabs);
-  await t5.locator('#pestanas button', { hasText: 'Gaming' }).tap(); await t5.waitForTimeout(150);
+  const tabs = await t5.$$eval('.dk-tabs button', (b) => b.map((x) => x.textContent));
+  t(tabs.join() === 'General,Streaming,Gaming,Edición,Macros,Equipo,Diagnóstico', 'el Deck trae sus tableros: ' + tabs);
+  await t5.locator('.dk-tabs button', { hasText: 'Gaming' }).tap(); await t5.waitForTimeout(700);
   recibido.length = 0;
-  await t5.locator('#botones button', { hasText: 'Mute Discord' }).tap(); await t5.waitForTimeout(250);
+  await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Mute Discord' }).tap(); await t5.waitForTimeout(250);
   t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+Shift+M'), 'Gaming › «Mute Discord» aprieta Ctrl+Shift+M');
-  await t5.locator('#pestanas button', { hasText: 'Edición' }).tap(); await t5.waitForTimeout(150);
-  recibido.length = 0; await t5.locator('#botones button', { hasText: 'Cortar (CapCut)' }).tap(); await t5.waitForTimeout(250);
+  await t5.locator('.dk-tabs button', { hasText: 'Edición' }).tap(); await t5.waitForTimeout(700);
+  recibido.length = 0; await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Cortar (CapCut)' }).tap(); await t5.waitForTimeout(250);
   t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+B'), 'Edición › «Cortar (CapCut)» = Ctrl+B');
   /* OBS: la contraseña, las escenas solas en Streaming, transmitir y cambiar de escena */
   await p5.fill('#obsClave', 'clave-obs'); await p5.click('#obsOk'); await p5.waitForTimeout(1500);
   t((await p5.textContent('#obsChip')).includes('2 escenas'), 'la PC se conecta a OBS con su contraseña: ' + await p5.textContent('#obsChip'));
-  await t5.locator('#pestanas button', { hasText: 'Streaming' }).tap(); await t5.waitForTimeout(300);
-  const stream = await t5.$$eval('#botones button', (b) => b.map((x) => x.textContent));
+  await t5.locator('.dk-tabs button', { hasText: 'Streaming' }).tap(); await t5.waitForTimeout(300);
+  const stream = await t5.$$eval('.dk-pag.vista .dk-tecla', (b) => b.map((x) => x.textContent));
   t(stream.includes('Transmitir') && stream.includes('Juego') && stream.includes('Cámara'), 'Streaming trae las escenas de OBS solas: ' + stream);
   obsPedidos.length = 0;
-  await t5.locator('#botones button', { hasText: 'Transmitir' }).tap(); await t5.locator('#botones button', { hasText: 'Cámara' }).tap();
-  await t5.locator('#botones button', { hasText: 'Silenciar mic' }).tap(); await t5.waitForTimeout(400);
+  await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Transmitir' }).tap(); await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Cámara' }).tap();
+  await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Silenciar mic' }).tap(); await t5.waitForTimeout(400);
   t(obsPedidos.some((d) => d.requestType === 'ToggleStream') && obsPedidos.some((d) => d.requestType === 'SetCurrentProgramScene' && d.requestData.sceneName === 'Cámara')
     && obsPedidos.some((d) => d.requestType === 'ToggleInputMute' && d.requestData.inputName === 'Mic'), 'OBS: transmitir, cambiar a «Cámara» y silenciar el mic: ' + obsPedidos.map((d) => d.requestType));
   await t5.waitForTimeout(2200);
   t((await t5.textContent('#wObs')).includes('grabando'), 'el widget dice si OBS transmite o graba: ' + await t5.textContent('#wObs'));
   /* Macros */
-  await t5.locator('#pestanas button', { hasText: 'Macros' }).tap(); await t5.waitForTimeout(150);
-  recibido.length = 0; await t5.locator('#botones button', { hasText: 'Abrir todo' }).tap(); await t5.waitForTimeout(250);
+  await t5.locator('.dk-tabs button', { hasText: 'Macros' }).tap(); await t5.waitForTimeout(700);
+  recibido.length = 0; await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Abrir todo' }).tap(); await t5.waitForTimeout(250);
   t(recibido.some((m) => m.t === 'macro' && m.id === 'm1'), 'Macros › correr una macro de MAZI HUB');
   /* Equipo: volumen, limpiar, apagar con segundo toque */
-  await t5.locator('#pestanas button', { hasText: 'Equipo' }).tap(); await t5.waitForTimeout(200);
-  t(await t5.isVisible('#equipo') && !(await t5.isVisible('#botones')), 'Equipo enseña sus controles');
+  await t5.locator('.dk-tabs button', { hasText: 'Equipo' }).tap(); await t5.waitForTimeout(700);
+  t(await t5.isVisible('#equipo') && await t5.evaluate(() => window.__puente.deck.pagina) === 'Equipo', 'Equipo enseña sus controles');
   recibido.length = 0;
   await t5.$eval('#eVol', (e) => { e.value = 40; e.dispatchEvent(new Event('input')); });
   await t5.locator('#equipo [data-e=limpiar]').tap(); await t5.waitForTimeout(300);
@@ -450,8 +451,8 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   await t5.waitForFunction(() => window.__puente.pc?.connectionState === 'connected' && window.__puente.canal?.readyState === 'open', null, { timeout: 15000 }).catch(() => {});
   await t5.waitForTimeout(600);
   recibido.length = 0;
-  await t5.locator('#modos [data-m=deck]').tap(); await t5.locator('#pestanas button', { hasText: 'General' }).tap(); await t5.waitForTimeout(150);
-  await t5.locator('#botones button', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
+  await t5.locator('#modos [data-m=deck]').tap(); await t5.locator('.dk-tabs button', { hasText: 'General' }).tap(); await t5.waitForTimeout(700);
+  await t5.locator('.dk-pag.vista .dk-tecla', { hasText: 'Copiar' }).tap(); await t5.waitForTimeout(300);
   t(recibido.some((m) => m.t === 'tecla' && m.combo === 'Ctrl+C'), 'emparejado, maneja la PC sin la casilla');
   /* el teléfono vuelve a abrir Puente: «Mi PC» entra solo */
   await t5.click('#salir'); await t5.reload(); await t5.waitForTimeout(400);
@@ -565,12 +566,12 @@ await t2.screenshot({ path: '/tmp/puente-tel-390.png', fullPage: true });
   const b8 = recibido.find((m) => m.t === 'raton' && m.a === 'bajar');
   t(b8 && Math.abs(b8.x - .7) < .03 && Math.abs(b8.y - .3) < .03, 'tocar por La Sala da clic en el mismo punto de la PC: ' + JSON.stringify(b8));
   await t8.locator('#modos [data-m=deck]').tap(); await t8.waitForTimeout(600);
-  t((await t8.$$('#pestanas button')).length >= 6, 'el Deck también llega por La Sala');
+  t((await t8.$$('.dk-tabs button')).length >= 6, 'el Deck también llega por La Sala');
   recibido.length = 0;
   await t8.evaluate(() => window.__puente.matzi.preguntar({ pregunta: 'qué ves' })); await t8.waitForTimeout(800);
   t(recibido.some((m) => m.t === 'matzi' && m.pregunta === 'qué ves') && (await t8.textContent('#mResp')).includes('Eliminar'), 'y Matzi contesta por La Sala');
   /* Equipo: dormir, prender y despertar a una hora */
-  await t8.locator('#pestanas button', { hasText: 'Equipo' }).tap(); await t8.waitForTimeout(200); recibido.length = 0;
+  await t8.locator('.dk-tabs button', { hasText: 'Equipo' }).tap(); await t8.waitForTimeout(200); recibido.length = 0;
   await t8.locator('#equipo [data-e=dormir]').tap(); await t8.locator('#equipo [data-e=prender]').tap();
   await t8.fill('#eHora', '06:45'); await t8.locator('#equipo [data-e=despertar]').tap(); await t8.waitForTimeout(500);
   t(recibido.some((m) => m.t === 'energia' && m.a === 'dormir') && recibido.some((m) => m.t === 'energia' && m.a === 'prender')

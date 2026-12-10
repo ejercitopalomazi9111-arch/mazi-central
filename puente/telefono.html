@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Puente</title><meta name="theme-color" content="#000000">
+<title>Puente</title><meta name="theme-color" content="#0d0814">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="deck.css"><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-180.png">
 <style>
-:root{--fondo:#16110d;--caja:#221a14;--linea:#3a2d22;--tinta:#f5ece0;--suave:#b9a894;--naranja:#E2661A;--verde:#3fae6a}
+:root{--fondo:#0d0814;--caja:#1a1027;--linea:#33204a;--tinta:#f4ecff;--suave:#bfaedb;--naranja:#AC27FF;--verde:#3fae6a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
 #inicio{max-width:460px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
@@ -16,8 +16,8 @@ label{display:block;font-size:14px;color:var(--suave);margin:14px 0 6px}
 .fila input[type=range]{flex:1;max-width:58%;height:32px;accent-color:var(--naranja)}
 .fila input[type=checkbox]{width:26px;height:26px;accent-color:var(--naranja)}
 button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 20px;min-height:52px;width:100%;margin-top:18px;color:#fff;
- background:linear-gradient(#ea7a33,#c8550f);box-shadow:0 5px 0 #8f3a08,0 8px 18px rgba(226,102,26,.25);transition:transform .12s,box-shadow .12s}
-button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
+ background:linear-gradient(#C77DFF,#8E2BE8);box-shadow:0 5px 0 #4F1290,0 8px 18px rgba(172,39,255,.3);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(5px);box-shadow:0 0 0 #4F1290}
 #estado{color:var(--suave);font-size:14px;margin-top:12px;min-height:20px;text-align:center}
 #visor{position:fixed;inset:0;background:#000;display:none;touch-action:none;z-index:1}
 #visor canvas{width:100%;height:100%;display:block}
@@ -29,66 +29,53 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 /* los modos (8 dic): Normal (la pantalla, controla VRChat) · VR (dos lentes) · Tocar (tu dedo es el mouse de la PC) ·
    Deck (botones y widgets). La barra se esconde sola en VR; dos dedos la vuelven a sacar. */
 #modos{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:14px;
- background:rgba(22,17,13,.82);z-index:5;transition:opacity .3s;max-width:calc(100% - 16px)}
+ background:rgba(24,12,38,.78);z-index:5;transition:opacity .3s;max-width:calc(100% - 16px)}
 #modos.oculta{opacity:0;pointer-events:none}
-#modos button{all:unset;font:600 14px system-ui,-apple-system,sans-serif;color:#e9dccd;padding:0 12px;min-height:40px;min-width:44px;display:grid;place-items:center;border-radius:10px;cursor:pointer}
+#modos button{all:unset;font:600 14px system-ui,-apple-system,sans-serif;color:#ece2fb;padding:0 12px;min-height:40px;min-width:44px;display:grid;place-items:center;border-radius:10px;cursor:pointer}
 #modos button.si{background:var(--naranja);color:#fff}
 #dedo{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--naranja);pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 #dedo.si{opacity:.9}
-#deck{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:calc(64px + env(safe-area-inset-top)) 12px 16px;background:rgba(16,12,9,.9);overflow:auto;z-index:2}
+#deck{position:absolute;inset:0;display:none;flex-direction:column;z-index:2}
 #visor.modo-deck #deck{display:flex}
-#widgets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#widgets b{font-size:34px;font-weight:300;font-variant-numeric:tabular-nums;margin-right:6px}
-#widgets span{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--suave)}
-#widgets span:empty{display:none}
-#botones{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-#botones button{all:unset;box-sizing:border-box;min-height:84px;padding:10px;border-radius:16px;text-align:center;font:600 14px/1.25 system-ui,-apple-system,sans-serif;color:#fff;
- background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c;display:grid;place-items:center;cursor:pointer;transition:transform .1s,box-shadow .1s}
-#botones button:active,#botones button.toca{transform:translateY(4px);box-shadow:0 1px 0 #15100c;background:linear-gradient(#ea7a33,#c8550f)}
-#aviso{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92%;background:rgba(22,17,13,.92);color:#f5ece0;
+#aviso{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92%;background:rgba(24,12,38,.92);color:#f4ecff;
  font:14px/1.4 system-ui;padding:10px 14px;border-radius:12px;z-index:6;text-align:center}
 #aviso:empty{display:none}
 /* 8 dic · «la PC en el bolsillo»: teclado, Matzi y el Deck por tableros */
 #modos{gap:2px;max-width:none}
 #modos button{font-size:13.5px;padding:0 9px;min-width:0;flex:none}
 #modos button.ic{padding:0;width:38px}#modos svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#modos button.ic.si{background:rgba(226,102,26,.85)}
+#modos button.ic.si{background:rgba(172,39,255,.85)}
 #teclado{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;font-size:16px;border:0;padding:0;z-index:0}
-.pestanas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px}.pestanas::-webkit-scrollbar{display:none}
-.pestanas button{all:unset;flex:none;font:600 14px system-ui;color:#d8c9b8;padding:0 14px;min-height:38px;display:grid;place-items:center;border-radius:19px;background:rgba(255,255,255,.07);cursor:pointer}
-.pestanas button.si{background:var(--naranja);color:#fff}
-#equipo{display:none;flex-direction:column;gap:12px}#deck.ver-equipo #equipo{display:flex}#deck.ver-equipo #botones{display:none}
-#diag{display:none;flex-direction:column;gap:12px}#deck.ver-diag #diag{display:flex}#deck.ver-diag #botones{display:none}
+#equipo,#diag{display:none;flex-direction:column;gap:12px}
 #diag .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#diag .tile{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
-#diag .tile small{display:block;color:#bfae9b;font-size:12px}#diag .tile b{font:700 19px system-ui;font-variant-numeric:tabular-nums}#diag h3{margin:6px 2px 0;font:700 15px system-ui;color:#f5ece0}
+#diag .tile small{display:block;color:#bfaedb;font-size:12px}#diag .tile b{font:700 19px system-ui;font-variant-numeric:tabular-nums}#diag h3{margin:6px 2px 0;font:700 15px system-ui;color:#f4ecff}
 #diag .fila{display:flex;align-items:center;gap:10px;background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:8px 10px;font-size:14px}
-#diag .fila span{flex:1;min-width:0;overflow-wrap:anywhere}#diag .fila small{display:block;color:#bfae9b}#diag .punto{width:10px;height:10px;border-radius:50%;flex:none;background:#6c6}
-#diag .punto.aviso{background:#e8b33a}#diag .punto.mal{background:#e0523a}#diag button.d{all:unset;flex:none;padding:8px 12px;border-radius:10px;background:#3c3028;color:#fff;font:600 13px system-ui;cursor:pointer}
-#diag button.d.seguro{background:#d24a2e}#diag button.grande{all:unset;text-align:center;min-height:54px;border-radius:16px;font:700 16px system-ui;color:#fff;background:linear-gradient(#d24a2e,#a5301a);box-shadow:0 5px 0 #5e1d14;display:grid;place-items:center;cursor:pointer}
-#dAvisos{display:none;flex-direction:column;gap:6px;background:#5e1d14;border-radius:14px;padding:10px 12px}#dAvisos.si{display:flex}
+#diag .fila span{flex:1;min-width:0;overflow-wrap:anywhere}#diag .fila small{display:block;color:#bfaedb}#diag .punto{width:10px;height:10px;border-radius:50%;flex:none;background:#6c6}
+#diag .punto.aviso{background:#e8b33a}#diag .punto.mal{background:#e0523a}#diag button.d{all:unset;flex:none;padding:8px 12px;border-radius:10px;background:#3a2752;color:#fff;font:600 13px system-ui;cursor:pointer}
+#diag button.d.seguro{background:#FF4F8B}#diag button.grande{all:unset;text-align:center;min-height:54px;border-radius:16px;font:700 16px system-ui;color:#fff;background:linear-gradient(#FF4F8B,#C02A63);box-shadow:0 5px 0 #6b1438;display:grid;place-items:center;cursor:pointer}
+#dAvisos{display:none;flex-direction:column;gap:6px;background:#6b1438;border-radius:14px;padding:10px 12px}#dAvisos.si{display:flex}
 #equipo .vol{display:flex;align-items:center;gap:12px;background:var(--caja);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;min-height:56px}
 #equipo .vol input{flex:1;height:32px;accent-color:var(--naranja)}#equipo .vol b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 #equipo .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#equipo .grid button{all:unset;box-sizing:border-box;min-height:64px;border-radius:16px;text-align:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3c3028,#2b221b);box-shadow:0 5px 0 #15100c;display:grid;place-items:center;cursor:pointer}
-#equipo .grid button.peligro{background:linear-gradient(#8a2f22,#5e1d14);box-shadow:0 5px 0 #34100b}#equipo .grid button.seguro{background:linear-gradient(#d24a2e,#a5301a)}
-#equipo .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 #15100c}
+#equipo .grid button{all:unset;box-sizing:border-box;min-height:64px;border-radius:16px;text-align:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3a2752,#24173a);box-shadow:0 5px 0 #0e0818;display:grid;place-items:center;cursor:pointer}
+#equipo .grid button.peligro{background:linear-gradient(#9c2148,#6b1438);box-shadow:0 5px 0 #3d0a20}#equipo .grid button.seguro{background:linear-gradient(#FF4F8B,#C02A63)}
+#equipo .grid button:active{transform:translateY(4px);box-shadow:0 1px 0 #0e0818}
 #equipo small{color:var(--suave);text-align:center}
 #equipo .vol input[type=time]{flex:1;max-width:130px;font:600 17px system-ui;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:6px 8px;min-height:44px}
-#equipo .vol button.chico{all:unset;box-sizing:border-box;padding:0 14px;min-height:44px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#ea7a33,#c8550f);cursor:pointer;margin-left:auto}
-#botones .vacio{grid-column:1/-1;color:var(--suave);text-align:center;padding:24px 8px}
+#equipo .vol button.chico{all:unset;box-sizing:border-box;padding:0 14px;min-height:44px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#C77DFF,#8E2BE8);cursor:pointer;margin-left:auto}
 /* Matzi desde el teléfono */
 #matzi{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;display:none;flex-direction:column;gap:10px;padding:14px;border-radius:20px;
- background:rgba(22,17,13,.94);border:1px solid var(--linea);max-height:70%;max-width:560px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+ background:rgba(24,12,38,.94);border:1px solid var(--linea);max-height:70%;max-width:560px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.5)}
 #matzi.si{display:flex}
 #matzi .cab{display:flex;align-items:center;gap:10px}#matzi .cab b{font-size:16px}#matzi .cab small{color:var(--suave);display:block;font-size:13px}
 #mOndas{display:flex;align-items:center;gap:3px;height:28px;width:40px;justify-content:center}#mOndas i{width:3px;height:22px;border-radius:2px;background:var(--naranja);transform:scaleY(.25);transition:transform .08s}
-#matzi .resp{overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.45;color:#f5ece0;max-height:38vh}#matzi .resp:empty{display:none}
+#matzi .resp{overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.45;color:#f4ecff;max-height:38vh}#matzi .resp:empty{display:none}
 #matzi .fila2{display:flex;gap:8px;align-items:center}
 #mTexto{flex:1;min-width:0;font:16px system-ui;padding:0 12px;min-height:46px;border-radius:12px;border:1px solid var(--linea);background:var(--caja);color:var(--tinta)}
-#matzi .fila2 button,#mConf button{all:unset;box-sizing:border-box;min-width:46px;min-height:46px;padding:0 14px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3c3028,#2b221b);cursor:pointer}
-#mHablar{background:linear-gradient(#ea7a33,#c8550f)!important;min-width:64px!important}#mHablar.oye{background:linear-gradient(#3fae6a,#2b7c4b)!important}
+#matzi .fila2 button,#mConf button{all:unset;box-sizing:border-box;min-width:46px;min-height:46px;padding:0 14px;border-radius:12px;display:grid;place-items:center;font:600 15px system-ui;color:#fff;background:linear-gradient(#3a2752,#24173a);cursor:pointer}
+#mHablar{background:linear-gradient(#C77DFF,#8E2BE8)!important;min-width:64px!important}#mHablar.oye{background:linear-gradient(#3fae6a,#2b7c4b)!important}
 #matzi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mConf{display:none;gap:8px;align-items:center}#mConf.si{display:flex}#mConf span{flex:1;font-weight:600}#mConf .si{background:linear-gradient(#ea7a33,#c8550f)!important}
+#mConf{display:none;gap:8px;align-items:center}#mConf.si{display:flex}#mConf span{flex:1;font-weight:600}#mConf .si{background:linear-gradient(#C77DFF,#8E2BE8)!important}
 #visor:has(#matzi.si) #aviso{top:calc(60px + env(safe-area-inset-top));bottom:auto}
 #miPC{margin-top:12px}#miPC[hidden]{display:none}
 .o{display:flex;align-items:center;gap:10px;color:var(--suave);font-size:14px;margin:18px 0 0}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
@@ -98,7 +85,7 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 #manos{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:12px system-ui;color:#888}
 #cam{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 #vid{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:0;pointer-events:none}
-#info{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 40px;color:#e9dccd;font:16px/1.5 system-ui;pointer-events:none}
+#info{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 40px;color:#ece2fb;font:16px/1.5 system-ui;pointer-events:none}
 #info:empty{display:none}
 </style></head><body>
 <section id="inicio">
@@ -120,9 +107,7 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 </section>
 <section id="visor"><canvas id="lienzo"></canvas><canvas id="cuarto"></canvas><div id="info">Conectando con la PC…</div><div id="punto"></div><div id="manos"></div>
  <div id="dedo"></div>
- <div id="deck"><div id="widgets"><b id="wHora">--:--</b><span id="wCpu"></span><span id="wRam"></span><span id="wBat"></span><span id="wObs"></span><span id="wSuena"></span></div>
-  <div class="pestanas" id="pestanas"></div>
-  <div id="botones"></div>
+ <div id="deck">
   <div id="equipo">
    <label class="vol"><span>Volumen</span><input type="range" id="eVol" min="0" max="100" step="2"><b id="eVolN">--</b></label>
    <div class="grid"><button data-e="dormir">Dormir</button><button data-e="prender">Prender</button></div>
@@ -153,6 +138,10 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
 import { relevo, ICE, guardar, leer, servidoresIce, hayTurn, mandarGrande, juntador, parejaBuena, teclaDe } from './comun.js';
 import { gesto, estabilizador, lado } from './gestos-vrc.js';
 import { crearLente } from './lente.js';
+import { crearDeck } from './deck.js';
+import { svgIcono } from './iconos.js';
+import { crearTelEnPC } from './tel-en-pc.js';
+import { crearTecladoVR } from './teclado-vr.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
   modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false) };
@@ -216,6 +205,7 @@ $('#entrar').onclick = () => {
 async function entrar(codigo){
   /* todo lo que pide permiso va aquí, dentro del toque (iOS lo exige) */
   try{ if(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch{}
+  try{ if(typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); }catch{}
   vid.play().catch(() => {});
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); }catch{}
   try{ await navigator.wakeLock?.request('screen'); }catch{}
@@ -286,7 +276,7 @@ function abrirVisor(){
   requestAnimationFrame(cuadro);
 }
 function cerrarVisor(){
-  abierto = false; document.body.classList.remove('viendo'); $('#visor').style.display = 'none'; $('#inicio').style.display = 'block';
+  abierto = false; deck.mostrar(false); telPC.parar(); document.body.classList.remove('viendo'); $('#visor').style.display = 'none'; $('#inicio').style.display = 'block';
   mandar({ t: 'boton', n: 'MoveForward', v: 0 }); mandar({ t: 'eje', n: 'LookHorizontal', v: 0 }); mandar({ t: 'eje', n: 'LookVertical', v: 0 });
 }
 function diagnostico(){
@@ -313,6 +303,7 @@ function ponerModo(m){
   A.modo = m; guardar('modo', m);
   for(const b of document.querySelectorAll('#modos [data-m]')) b.classList.toggle('si', b.dataset.m === m);
   const v = $('#visor'); for(const k of ['normal', 'vr', 'tocar', 'deck']) v.classList.toggle('modo-' + k, k === m);
+  deck.mostrar(m === 'deck' && abierto);
   mostrarBarra(); avisar('');
   if(m === 'vr' && !A.vrchat){
     prepararCuarto();
@@ -330,37 +321,46 @@ function avisar(t, ms){ $('#aviso').textContent = t; clearTimeout(avisoReloj); i
 for(const b of document.querySelectorAll('#modos [data-m]')) b.onclick = (e) => { e.stopPropagation(); ponerModo(b.dataset.m); };
 $('#salir').onclick = (e) => { e.stopPropagation(); cerrarVisor(); };
 $('#modos').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
-$('#deck').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+for(const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) $('#deck').addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
 $('#matzi').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 
 /* ── DIAGNÓSTICO (9 dic): estado en vivo, lo que más gasta (con «Cerrar»), el Doctor, la bitácora y los avisos graves.
    Sólo pide datos mientras ves la pestaña (cada 3 s); los avisos los junta la PC y llegan aunque estés en otro modo. ── */
 const nodo = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
-const diagViendo = () => abierto && A.modo === 'deck' && $('#deck').classList.contains('ver-diag');
+const diagViendo = () => abierto && A.modo === 'deck' && deck.pagina === 'Diagnóstico';
 let diagVisto = leer('diagVisto', 0), diagAvisos = [];
-function diagEntrar(){ mandar({ t: 'diag_vivo' }); mandar({ t: 'diag_bitacora' }); mandar({ t: 'diag_avisos' }); }
+function diagEntrar(){ mandar({ t: 'diag_vivo' }); mandar({ t: 'diag_bitacora' }); mandar({ t: 'diag_avisos' }); esperarDiag('vivo', 9000, 'el diagnóstico'); }
 setInterval(() => { if(diagViendo()) mandar({ t: 'diag_vivo' }); }, 3000);
 function confirmar2(b, texto, hacer){
   if(b.dataset.seguro){ delete b.dataset.seguro; b.classList.remove('seguro'); hacer(); return; }
   const t = b.textContent; b.dataset.seguro = '1'; b.classList.add('seguro'); b.textContent = texto;
   setTimeout(() => { if(b.dataset.seguro){ delete b.dataset.seguro; b.classList.remove('seguro'); b.textContent = t; } }, 3000);
 }
-function tile(t, v){ const x = nodo('div', 'tile'); x.append(nodo('small', '', t), nodo('b', '', v)); return x; }
+function tile(t, v, ic, pct, chica){ const x = nodo('div', 'tile' + (chica ? ' chica' : '')), s = nodo('small'); s.innerHTML = svgIcono(ic || 'estrella'); s.append(t); x.append(s, nodo('b', '', v));
+  if(pct != null){ const b = nodo('span', 'barra'), i = nodo('i'); i.style.width = Math.max(0, Math.min(100, pct)) + '%'; b.append(i); x.append(b); } return x; }
+/* si el HUB no contesta (cerrado o viejo, antes de la 0.13), se dice en vez de quedarse «revisando» para siempre */
+const diagEspera = {}; let hubVersion = '';
+function esperarDiag(clave, ms, que){ clearTimeout(diagEspera[clave]); diagEspera[clave] = setTimeout(() => {
+  $('#dDoctor').classList.remove('pensando'); $('#dDoctor').textContent = 'Doctor: revisar todo';
+  const viejo = hubVersion && hubVersion.localeCompare('0.13.0', undefined, { numeric: true }) < 0;
+  avisar(viejo ? `Tu MAZI HUB es la ${hubVersion}: actualízalo en la PC (logo › Actualizar) para usar ${que}.` : `La PC no contestó ${que}. Revisa que MAZI HUB esté abierto.`, 7000); }, ms); }
 function deDiag(m){
+  if(m.t === 'diag_vivo' || m.t === 'diag_bitacora') clearTimeout(diagEspera.vivo);
+  if(m.t === 'diag_doctor') clearTimeout(diagEspera.doctor);
   if(m.t === 'diag_vivo'){
     const kb = (n) => n >= 1024 ? (n / 1024).toFixed(1) + ' MB/s' : Math.round(n) + ' KB/s';
-    $('#dVivo').replaceChildren(tile('Procesador', m.cpu + ' %'), tile('Memoria', `${m.ram} % · ${m.ram_usada_gb}/${m.ram_total_gb} GB`),
-      tile('Disco C:', m.disco ? `${Math.round(m.disco.libre_gb)} GB libres` : '—'), tile('Red', m.red ? `↓${kb(m.red.baja_kbs)} ↑${kb(m.red.sube_kbs)}` : 'midiendo…'),
-      tile('Batería', m.bat >= 0 ? `${m.bat} %${m.carga ? ' cargando' : ''}` : 'sin batería'), tile('Temperatura', m.temp != null ? m.temp + ' °C' : 'esta laptop no la da'));
+    $('#dVivo').replaceChildren(tile('Procesador', m.cpu + ' %', 'rayo', m.cpu), tile('Memoria', `${m.ram} % · ${m.ram_usada_gb} de ${m.ram_total_gb} GB`, 'app', m.ram),
+      tile('Disco C:', m.disco ? `${Math.round(m.disco.libre_gb)} GB libres` : '—', 'carpeta', m.disco?.uso), tile('Red', m.red ? `↓ ${kb(m.red.baja_kbs)}\n↑ ${kb(m.red.sube_kbs)}` : 'midiendo…', 'web'),
+      tile('Batería', m.bat >= 0 ? `${m.bat} %${m.carga ? ' cargando' : ''}` : 'Sin batería: va con el cargador', 'apagar', m.bat >= 0 ? m.bat : null, !(m.bat >= 0)),
+      tile('Temperatura', m.temp != null ? m.temp + ' °C' : 'Esta laptop no da una lectura real', 'fuego', null, m.temp == null));
     $('#dTop').replaceChildren(...(m.top || []).map((p) => {
       const f = nodo('div', 'fila'), s = nodo('span', '', p.nombre); s.append(nodo('small', '', `${p.mb} MB${p.cpu >= 1 ? ' · ' + p.cpu + ' % CPU' : ''}${p.procesos > 1 ? ' · ' + p.procesos + ' procesos' : ''}`)); f.append(s);
       if(p.cerrar){ const b = nodo('button', 'd', 'Cerrar'); b.onclick = () => confirmar2(b, '¿Seguro?', () => { mandar({ t: 'diag_cerrar', nombre: p.nombre }); avisar('Cerrando ' + p.nombre + '…', 2000); }); f.append(b); }
       return f; }));
   }
   if(m.t === 'diag_cerrar'){ avisar(m.bien ? `Cerré ${m.nombre}` : m.error, 3500); setTimeout(() => mandar({ t: 'diag_vivo' }), 800); }
-  if(m.t === 'diag_pensando') avisar('Revisando…', 6000);
   if(m.t === 'diag_doctor'){
-    avisar('', 0); $('#dDoctor').textContent = 'Doctor: revisar todo';
+    avisar('', 0); $('#dDoctor').textContent = 'Doctor: revisar todo'; $('#dDoctor').classList.remove('pensando');
     if(m.error){ $('#dDoc').replaceChildren(nodo('div', 'fila', m.error)); return; }
     $('#dDoc').replaceChildren(...(m.puntos || []).map((p) => {
       const f = nodo('div', 'fila'), s = nodo('span', '', p.titulo); s.append(nodo('small', '', p.detalle)); f.append(nodo('i', 'punto ' + p.estado), s);
@@ -393,21 +393,23 @@ function pintarAvisos(){
   if(n) n.onclick = () => Notification.requestPermission().then(pintarAvisos);
   c.replaceChildren(...diagAvisos.slice(-5).map((a) => { const s = nodo('div', '', a.titulo); s.append(nodo('small', '', ` · ${a.hora} · ${a.detalle}`)); return s; }), b, ...(n ? [n] : []));
 }
-$('#dDoctor').onclick = () => { mandar({ t: 'diag_doctor' }); $('#dDoctor').textContent = 'Revisando… (unos segundos)'; };
+$('#dDoctor').onclick = () => { if($('#dDoctor').classList.contains('pensando')) return; mandar({ t: 'diag_doctor' }); $('#dDoctor').classList.add('pensando'); $('#dDoctor').textContent = 'Revisando… (unos 10 segundos)'; esperarDiag('doctor', 80000, 'el Doctor'); };
 window.__puente.diag = { deDiag, diagEntrar };
 
 /* ── Equipo: volumen, limpiar, bloquear, suspender, reiniciar, apagar ── */
 let movVol = false, segundo = null;
 $('#eVol').addEventListener('input', () => { movVol = true; $('#eVolN').textContent = $('#eVol').value + '%'; mandar({ t: 'volumen', n: +$('#eVol').value }); });
 $('#eVol').addEventListener('change', () => { setTimeout(() => { movVol = false; }, 2500); });
+const IC_EQUIPO = { dormir: 'luna', prender: 'foco', limpiar: 'limpiar', bloquear: 'bloquear', suspender: 'luna', reiniciar: 'reiniciar', apagar: 'apagar', cancelar: 'deshacer' };
+for(const b of document.querySelectorAll('#equipo .grid [data-e]')){ const t = b.textContent; b.innerHTML = svgIcono(IC_EQUIPO[b.dataset.e] || 'estrella') + '<span></span>'; b.lastChild.textContent = t; }
 for(const b of document.querySelectorAll('#equipo [data-e]')) b.onclick = () => {
   const a = b.dataset.e;
   if(a === 'limpiar'){ mandar({ t: 'limpiar' }); avisar('Limpiando…', 1500); return; }
   if((a === 'apagar' || a === 'reiniciar') && segundo !== b){
-    segundo = b; b.classList.add('seguro'); const t = b.textContent; b.textContent = '¿Seguro? Toca otra vez';
-    setTimeout(() => { if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = t; } }, 3000); return;
+    const et = b.querySelector('span') || b; segundo = b; b.classList.add('seguro'); const t = et.textContent; et.textContent = '¿Seguro? Toca otra vez';
+    setTimeout(() => { if(segundo === b){ segundo = null; b.classList.remove('seguro'); et.textContent = t; } }, 3000); return;
   }
-  if(segundo === b){ segundo = null; b.classList.remove('seguro'); b.textContent = a === 'apagar' ? 'Apagar' : 'Reiniciar'; }
+  if(segundo === b){ segundo = null; b.classList.remove('seguro'); (b.querySelector('span') || b).textContent = a === 'apagar' ? 'Apagar' : 'Reiniciar'; }
   if(a === 'despertar'){ mandar({ t: 'energia', a, hora: $('#eHora').value }); avisar(`Se suspende y despierta a las ${$('#eHora').value}`, 3500); return; }
   mandar({ t: 'energia', a }); avisar(({ dormir: 'Pantalla apagada; sigue conectada', prender: 'Prendiendo la pantalla…', bloquear: 'Bloqueada', suspender: 'Suspendiendo…', reiniciar: 'Reinicia en 5 s (Cancelar apagado lo detiene)', apagar: 'Se apaga en 5 s (Cancelar apagado lo detiene)', cancelar: 'Cancelado' })[a], 3500);
 };
@@ -503,34 +505,23 @@ window.__puente.matzi = { wav16k, deMatzi, preguntar };
 
 /* lo que manda la PC por el canal: el deck, los widgets y si te deja manejarla */
 let permiso = { si: false, pantalla: true }, botonesDeck = [];
-let tableros = [], macros = [], tablero = leer('tablero', 0);
-function pintarPestanas(){
-  const nombres = [...tableros.map((t) => t.n), 'Equipo', 'Diagnóstico', 'Macros'], caja = $('#pestanas');
-  if(tablero >= nombres.length) tablero = 0;
-  const firma = nombres.join('|');
-  if(caja.dataset.firma !== firma){ caja.dataset.firma = firma;
-    caja.replaceChildren(...nombres.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { tablero = i; guardar('tablero', i); pintarPestanas(); pintarBotones(); }; return b; })); }
-  [...caja.children].forEach((b, i) => b.classList.toggle('si', i === tablero));
-  $('#deck').classList.toggle('ver-equipo', nombres[tablero] === 'Equipo');
-  const d = nombres[tablero] === 'Diagnóstico', antes = $('#deck').classList.contains('ver-diag');
-  $('#deck').classList.toggle('ver-diag', d); if(d && !antes) diagEntrar();
-}
-function pintarBotones(){
-  const caja = $('#botones'), nombres = [...tableros.map((t) => t.n), 'Equipo', 'Diagnóstico', 'Macros'], cual = nombres[tablero];
-  const lista = cual === 'Macros' ? macros.map((x) => ({ n: x.nombre, m: x.id })) : (tableros[tablero]?.botones || []);
-  /* se crea de nuevo sólo si cambió la lista (cero parpadeo) */
-  const firma = cual + JSON.stringify(lista); if(caja.dataset.firma === firma) return; caja.dataset.firma = firma;
-  if(!lista.length){ const v = document.createElement('div'); v.className = 'vacio'; v.textContent = cual === 'Macros' ? 'No hay macros en MAZI HUB todavía.' : 'Este tablero no tiene botones. Agrégalos en la página de la PC.'; caja.replaceChildren(v); return; }
-  const p = tablero;
-  caja.replaceChildren(...lista.map((b, i) => { const x = document.createElement('button'); x.textContent = b.n || 'Botón';
-    x.onclick = () => { mandar(b.m ? { t: 'macro', id: b.m } : { t: 'deck', p, i }); x.classList.add('toca'); setTimeout(() => x.classList.remove('toca'), 160); if(!permiso.si) avisar('En la PC marca «Dejar que el teléfono maneje la PC».', 3000); };
-    return x; }));
-}
+/* el Deck (10 dic): páginas que se deslizan, teclas 3D, el reloj del widget y la pantalla en chiquito (deck.js) */
+const deck = crearDeck($('#deck'), { video: vid, mandar: (m) => mandar(m), avisar: (t, ms) => avisar(t, ms), guardar, leer,
+  fijas: { 'Equipo': $('#equipo'), 'Diagnóstico': $('#diag') }, permitido: () => permiso.si,
+  alCambiar: (n) => { if(n === 'Diagnóstico') diagEntrar(); },
+  alTocarPantalla: () => ponerModo('tocar') });
+deck.pintar();
+window.__puente.deck = deck;
+/* tu teléfono en la PC (cámara, foto, sonar, texto y enlace): siempre con tu «Permitir» aquí */
+const telPC = crearTelEnPC({ mandar: (m) => mandar(m), mandarGrande: (m) => mandarGrande(ruta(), m), hayCanal: () => !!ruta(), avisar: (t, ms) => avisar(t, ms) });
+window.__puente.telPC = telPC;
+/* para las pruebas: abrir el visor, cambiar de modo y fingir mensajes de la PC */
+Object.assign(window.__puente, { abrirVisor: () => abrirVisor(), ponerModo: (m) => ponerModo(m), deCanal: (m) => deCanal(m) });
 function deCanal(m){
+  if(typeof m.t === 'string' && m.t.startsWith('tel_') && telPC.recibir(m)) return;
   if(m.t === 'deck'){
-    tableros = Array.isArray(m.perfiles) ? m.perfiles : Array.isArray(m.botones) ? [{ n: 'General', botones: m.botones }] : [];
-    macros = Array.isArray(m.macros) ? m.macros : [];
-    botonesDeck = tableros[0]?.botones || []; pintarPestanas(); pintarBotones();
+    const tabs = Array.isArray(m.perfiles) ? m.perfiles : Array.isArray(m.botones) ? [{ n: 'General', botones: m.botones }] : [];
+    botonesDeck = tabs[0]?.botones || []; deck.poner({ tableros: tabs, macros: Array.isArray(m.macros) ? m.macros : [] });
   }
   /* la PC te emparejó (o te olvidó): desde ahora «Mi PC» entra solo, sin código, desde cualquier red */
   if(m.t === 'pareja'){
@@ -540,16 +531,11 @@ function deCanal(m){
   if(m.t === 'matzi') deMatzi(m);
   if(m.t === 'energia' && m.a === 'despertar') avisar(m.bien ? 'Listo: despierta a esa hora.' : 'No se pudo programar: ' + (m.error || ''), 4000);
   if(m.t === 'limpieza'){ const r = m.r || {}; avisar(`RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%${r.cerrados?.length ? ' · cerré ' + r.cerrados.join(', ') : ''}`, 4000); }
-  if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
+  if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(typeof m.hub === 'string') hubVersion = m.hub; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
   if(m.t?.startsWith?.('diag_')) deDiag(m);
   if(m.t === 'estado'){
-    const z = (n) => String(n).padStart(2, '0'), d = new Date(), pon = (id, t) => { if($(id).textContent !== t) $(id).textContent = t; };
-    pon('#wHora', `${z(d.getHours())}:${z(d.getMinutes())}`);
-    pon('#wCpu', m.cpu != null ? `CPU ${m.cpu}%` : ''); pon('#wRam', m.ram != null ? `RAM ${m.ram}%` : '');
-    pon('#wBat', m.bat >= 0 ? `Batería ${m.bat}%${m.carga ? '+' : ''}` : '');
-    pon('#wObs', m.obs ? `OBS ${m.obs.stream ? 'EN VIVO' : 'sin transmitir'}${m.obs.rec ? ' · grabando' : ''}` : '');
-    if(m.vol != null && !movVol){ $('#eVol').value = m.vol; pon('#eVolN', m.vol + '%'); }
-    pon('#wSuena', m.suena?.titulo ? `${m.suena.tocando ? 'Suena' : 'En pausa'}: ${m.suena.titulo}${m.suena.artista ? ' · ' + m.suena.artista : ''}` : '');
+    deck.estado(m);
+    if(m.vol != null && !movVol){ $('#eVol').value = m.vol; if($('#eVolN').textContent !== m.vol + '%') $('#eVolN').textContent = m.vol + '%'; }
   }
 }
 
@@ -676,12 +662,33 @@ visor.addEventListener('touchcancel', () => { if(A.modo === 'tocar'){ tocarFin()
 
 /* ── un control Bluetooth conectado al iPhone (Xbox, PlayStation…): ──
    palanca izquierda = caminar · palanca derecha = mirar (se suma a la cabeza) · A/X = saltar · B/círculo = correr ·
-   cruceta = gestos de la mano derecha (arriba abierta, abajo puño, izquierda apuntar, derecha pulgar) */
+   cruceta = gestos de la mano derecha (arriba abierta, abajo puño, izquierda apuntar, derecha pulgar)
+   10 dic: gatillo derecho = CLIC IZQUIERDO (mantener = arrastrar) · gatillo izquierdo = CLIC DERECHO · L1/R1 = rueda ·
+   Y/triángulo = el TECLADO (se maneja con la cruceta, ver teclado-vr.js) · Select = recentrar el cuarto.
+   En el cuarto VR el clic cae donde apuntas con la mirada; en los otros modos, donde está el mouse de la PC. */
 let padAntes = { h: 0, v: 0, a: false, b: false, cruz: -1 };
 const padMira = { h: 0, v: 0 };
+const tv = crearTecladoVR($('#visor'), { escribir: (c) => mandarTecla({ t: 'texto', texto: c }), tecla: (k) => mandarTecla({ t: 'tecla', combo: k }) });
+window.__puente.tv = tv;
+let botAntes = [];
 function mando(){
   const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 2);
   if(!p){ padMira.h = padMira.v = 0; return; }
+  tv.estereo = A.modo === 'vr';
+  const apr = (n) => !!(p.buttons[n]?.pressed || p.buttons[n]?.value > .5), nuevo = (n) => apr(n) && !botAntes[n], suelto = (n) => !apr(n) && botAntes[n];
+  if(tv.abierto){ tv.pad(p); botAntes = p.buttons.map((_, n) => apr(n)); padMira.h = padMira.v = 0; return; }
+  if(nuevo(3)){
+    /* al abrir el teclado se suelta todo lo de VRChat (si no, seguirías caminando) */
+    tv.poner(true, A.modo === 'vr'); mandar({ t: 'eje', n: 'Horizontal', v: 0 }); mandar({ t: 'eje', n: 'Vertical', v: 0 });
+    mandar({ t: 'boton', n: 'Jump', v: 0 }); mandar({ t: 'boton', n: 'Run', v: 0 }); padAntes = { h: 0, v: 0, a: false, b: false, cruz: -1 };
+    botAntes = p.buttons.map((_, n) => apr(n)); padMira.h = padMira.v = 0; return;
+  }
+  const donde = () => (enCuarto() && cuarto?.apunta) || {};
+  if(nuevo(7)) mandar({ t: 'raton', a: 'bajar', b: 'izq', ...donde() }); else if(suelto(7)) mandar({ t: 'raton', a: 'subir', b: 'izq', ...donde() });
+  if(nuevo(6)) mandar({ t: 'raton', a: 'bajar', b: 'der', ...donde() }); else if(suelto(6)) mandar({ t: 'raton', a: 'subir', b: 'der', ...donde() });
+  if(nuevo(4)) mandar({ t: 'raton', a: 'rueda', n: 2 }); if(nuevo(5)) mandar({ t: 'raton', a: 'rueda', n: -2 });
+  if(nuevo(8) && enCuarto()) cuarto?.recentrar();
+  botAntes = p.buttons.map((_, n) => apr(n));
   const dz = (x) => Math.abs(x || 0) < .15 ? 0 : +(+x).toFixed(2);
   const h = dz(p.axes[0]), v = dz(-p.axes[1]), a = !!p.buttons[0]?.pressed, b = !!p.buttons[1]?.pressed;
   padMira.h = dz(p.axes[2]); padMira.v = dz(-p.axes[3]);

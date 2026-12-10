@@ -20,6 +20,13 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.14 · El Deck nuevo, el control en VR y tu teléfono en la PC
+- **Deck rediseñado** (morado MAZI): teclas 3D con ícono en relieve y brillo que sigue la inclinación del teléfono; reloj con la estrella girando y el anillo de segundos; anillos de CPU, RAM, batería/corriente y volumen; tarjeta de lo que suena con anterior/play/siguiente; la pantalla de la PC en chiquito (tócala para ir a Tocar). Los tableros **se deslizan** con el dedo; la píldora de pestañas sigue al dedo. Mantener una tecla = Favoritos. Al bajar en una página, el encabezado se hace chiquito.
+- **Íconos y colores por botón**: en la PC, cada fila del Deck tiene ícono y color, con vista previa igual a la del teléfono. Si no eliges, salen solos.
+- **Control en VR**: gatillo derecho = clic izquierdo (mantener = arrastrar), gatillo izquierdo = clic derecho, L1/R1 = rueda, Select = recentrar. **Y abre el teclado**: cruceta o palanca para moverte, A / X / gatillo para escribir, B borra, Start = Enter. En VR sale uno por ojo.
+- **Tu teléfono en la PC** (sección nueva en la página de la PC): ver la cámara del teléfono en vivo, tomar fotos (se guardan en la PC), hacerlo sonar para encontrarlo, mandarle textos (botón Copiar) o enlaces (botón Abrir). Siempre con tu «Permitir» en el teléfono. *El iPhone no deja que una página web comparta su pantalla ni que la manejen de fuera; eso no se puede sin una app nativa.*
+- **Doctor más firme**: ahora corre como archivo con límite de 60 s y, si Windows no contesta, lo dice en vez de quedarse «revisando». El teléfono avisa si el HUB de la PC es viejo y hay que darle **Actualizar** (la barra avisa con el puntito en el logo; no se actualiza sola).
+
 ## Novedades de la 0.13 · Diagnóstico desde el teléfono
 En el Puente, modo **Deck → pestaña Diagnóstico**:
 - **En vivo** (cada 3 s, sólo mientras miras la pestaña): procesador, memoria, disco, red y batería. La temperatura no: los sensores de esta laptop marcan 28 °C fijos y no se inventa.
