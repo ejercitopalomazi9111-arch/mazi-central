@@ -17,7 +17,7 @@ pub const DE_FABRICA: [&str; 8] = ["PhoneExperienceHost.exe", "YourPhone.exe", "
     "MicrosoftEdgeUpdate.exe", "GoogleUpdate.exe", "OneDriveStandaloneUpdater.exe"];
 pub static LISTA: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// Nunca, aunque estén en la lista: el sistema, el antivirus, el sonido, el escritorio y MAZI.
-const INTOCABLES: [&str; 16] = ["system", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
+pub const INTOCABLES: [&str; 16] = ["system", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
     "explorer.exe", "dwm.exe", "msmpeng.exe", "securityhealthservice.exe", "audiodg.exe", "mazi-hub.exe", "fontdrvhost.exe", "sihost.exe"];
 
 #[derive(serde::Serialize, Clone, Debug, Default)]

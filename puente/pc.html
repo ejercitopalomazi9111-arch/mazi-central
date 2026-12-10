@@ -90,6 +90,8 @@ const hub = ayudante({
     /* Matzi le contesta al teléfono (texto + la voz de Jorge en MP3: va en trozos) */
     if(m.t === 'matzi') aTelGrande(m);
     if(m.t === 'limpieza' || m.t === 'energia') aTel(m);
+    /* diagnóstico: el Doctor y la bitácora pueden ser largos (van en trozos) */
+    if(typeof m.t === 'string' && m.t.startsWith('diag_')) aTelGrande(m);
   },
 });
 /* al teléfono: por el canal directo; si no se pudo conectar directo, por La Sala (el respaldo, gratis) */
@@ -182,6 +184,8 @@ function deckToque(p, i){
 }
 /* los widgets del teléfono (CPU, RAM, batería, lo que suena) cada 2 s mientras haya teléfono */
 setInterval(() => { if(ruta() && hub.listo) hub.mandar({ t: 'estado' }); }, 2000);
+/* los avisos graves (pantallazo, cuelgue de video, RAM llena): el HUB los junta; aquí sólo se preguntan cada 20 s */
+setInterval(() => { if(ruta() && hub.listo && permitido()) hub.mandar({ t: 'diag_avisos' }); }, 20000);
 /* ── EL RESPALDO POR LA SALA (8 dic: Carlos no quiere pagar el servidor de paso): si el teléfono no logra conectar directo
    (otra red, datos del celular), la imagen va como cuadros JPEG por el relevo de La Sala, y las órdenes por el mismo camino.
    Más ligera (8 cuadros por segundo, 960 px) pero jala en cualquier red y no cuesta. ── */
@@ -324,8 +328,14 @@ function recibir(m){
   ultimoTel = performance.now();
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
   /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
-  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'matzi', 'matzi_si', 'matzi_no'].includes(m.t)){
+  if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'matzi', 'matzi_si', 'matzi_no'].includes(m.t) || /^diag_/.test(m.t || '')){
     if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '' }); return; }
+    /* DIAGNÓSTICO: sólo lo que el ayudante entiende, con los datos limpios */
+    if(/^diag_(vivo|bitacora|avisos|doctor)$/.test(m.t)){ hub.mandar({ t: m.t }); return; }
+    if(m.t === 'diag_cerrar'){ if(typeof m.nombre === 'string' && m.nombre.length < 120) hub.mandar({ t: 'diag_cerrar', nombre: m.nombre }); return; }
+    if(m.t === 'diag_visto'){ if(Number.isSafeInteger(m.hasta) && m.hasta > 0) hub.mandar({ t: 'diag_visto', hasta: m.hasta }); return; }
+    if(m.t === 'diag_arreglar'){ if(/^(bt|disco|ram|inicio:[\w .\-]{1,80})$/.test(m.id || '')) hub.mandar({ t: 'diag_arreglar', id: m.id }); return; }
+    if(/^diag_/.test(m.t)) return;
     if(m.t === 'deck'){ deckToque(m.p | 0, m.i | 0); $('#ultimo').textContent = 'Deck: ' + (deckTel[m.p | 0]?.l[m.i | 0]?.n || ''); return; }
     if(m.t === 'tecla'){ if(typeof m.combo === 'string' && m.combo.length < 40) hub.mandar({ t: 'tecla', combo: m.combo }); return; }
     if(m.t === 'texto'){ if(typeof m.texto === 'string') hub.mandar({ t: 'texto', texto: m.texto.slice(0, 500) }); return; }

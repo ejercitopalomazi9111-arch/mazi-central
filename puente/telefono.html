@@ -58,6 +58,14 @@ button:active{transform:translateY(5px);box-shadow:0 0 0 #8f3a08}
 .pestanas button{all:unset;flex:none;font:600 14px system-ui;color:#d8c9b8;padding:0 14px;min-height:38px;display:grid;place-items:center;border-radius:19px;background:rgba(255,255,255,.07);cursor:pointer}
 .pestanas button.si{background:var(--naranja);color:#fff}
 #equipo{display:none;flex-direction:column;gap:12px}#deck.ver-equipo #equipo{display:flex}#deck.ver-equipo #botones{display:none}
+#diag{display:none;flex-direction:column;gap:12px}#deck.ver-diag #diag{display:flex}#deck.ver-diag #botones{display:none}
+#diag .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#diag .tile{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
+#diag .tile small{display:block;color:#bfae9b;font-size:12px}#diag .tile b{font:700 19px system-ui;font-variant-numeric:tabular-nums}#diag h3{margin:6px 2px 0;font:700 15px system-ui;color:#f5ece0}
+#diag .fila{display:flex;align-items:center;gap:10px;background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:8px 10px;font-size:14px}
+#diag .fila span{flex:1;min-width:0;overflow-wrap:anywhere}#diag .fila small{display:block;color:#bfae9b}#diag .punto{width:10px;height:10px;border-radius:50%;flex:none;background:#6c6}
+#diag .punto.aviso{background:#e8b33a}#diag .punto.mal{background:#e0523a}#diag button.d{all:unset;flex:none;padding:8px 12px;border-radius:10px;background:#3c3028;color:#fff;font:600 13px system-ui;cursor:pointer}
+#diag button.d.seguro{background:#d24a2e}#diag button.grande{all:unset;text-align:center;min-height:54px;border-radius:16px;font:700 16px system-ui;color:#fff;background:linear-gradient(#d24a2e,#a5301a);box-shadow:0 5px 0 #5e1d14;display:grid;place-items:center;cursor:pointer}
+#dAvisos{display:none;flex-direction:column;gap:6px;background:#5e1d14;border-radius:14px;padding:10px 12px}#dAvisos.si{display:flex}
 #equipo .vol{display:flex;align-items:center;gap:12px;background:var(--caja);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;min-height:56px}
 #equipo .vol input{flex:1;height:32px;accent-color:var(--naranja)}#equipo .vol b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 #equipo .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -122,6 +130,14 @@ body.viendo{background:transparent}html:has(body.viendo){background:#000}
    <div class="grid"><button data-e="limpiar">Limpiar RAM</button><button data-e="bloquear">Bloquear</button><button data-e="suspender">Suspender</button>
     <button data-e="reiniciar" class="peligro">Reiniciar</button><button data-e="apagar" class="peligro">Apagar</button><button data-e="cancelar">Cancelar apagado</button></div>
    <small id="eNota">«Dormir» apaga la pantalla y la deja conectada: «Prender» la regresa desde donde estés. «Despertar a las» la suspende y Windows la prende sola a esa hora. Apagar y Reiniciar piden un segundo toque.</small>
+  </div>
+  <div id="diag">
+   <div id="dAvisos"></div>
+   <div class="tiles" id="dVivo"></div>
+   <h3>Lo que más gasta ahorita</h3><div id="dTop"></div>
+   <button class="grande" id="dDoctor">Doctor: revisar todo</button><div id="dDoc"></div>
+   <h3>Bitácora de errores</h3><div id="dBit"></div>
+   <small id="dNota">Sólo lee y hace cosas seguras: cerrar un programa pide un segundo toque; lo demás te pregunta antes. Nunca borra ni desinstala nada por su cuenta.</small>
   </div></div>
  <div id="matzi" role="dialog" aria-label="Matzi"><div class="cab"><span id="mOndas"><i></i><i></i><i></i><i></i><i></i></span><div><b id="mEstado">Matzi</b><small id="mSub">Toca el micrófono y háblale</small></div></div>
   <div class="resp" id="mResp"></div>
@@ -317,6 +333,69 @@ $('#modos').addEventListener('touchstart', (e) => e.stopPropagation(), { passive
 $('#deck').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 $('#matzi').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 
+/* ── DIAGNÓSTICO (9 dic): estado en vivo, lo que más gasta (con «Cerrar»), el Doctor, la bitácora y los avisos graves.
+   Sólo pide datos mientras ves la pestaña (cada 3 s); los avisos los junta la PC y llegan aunque estés en otro modo. ── */
+const nodo = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+const diagViendo = () => abierto && A.modo === 'deck' && $('#deck').classList.contains('ver-diag');
+let diagVisto = leer('diagVisto', 0), diagAvisos = [];
+function diagEntrar(){ mandar({ t: 'diag_vivo' }); mandar({ t: 'diag_bitacora' }); mandar({ t: 'diag_avisos' }); }
+setInterval(() => { if(diagViendo()) mandar({ t: 'diag_vivo' }); }, 3000);
+function confirmar2(b, texto, hacer){
+  if(b.dataset.seguro){ delete b.dataset.seguro; b.classList.remove('seguro'); hacer(); return; }
+  const t = b.textContent; b.dataset.seguro = '1'; b.classList.add('seguro'); b.textContent = texto;
+  setTimeout(() => { if(b.dataset.seguro){ delete b.dataset.seguro; b.classList.remove('seguro'); b.textContent = t; } }, 3000);
+}
+function tile(t, v){ const x = nodo('div', 'tile'); x.append(nodo('small', '', t), nodo('b', '', v)); return x; }
+function deDiag(m){
+  if(m.t === 'diag_vivo'){
+    const kb = (n) => n >= 1024 ? (n / 1024).toFixed(1) + ' MB/s' : Math.round(n) + ' KB/s';
+    $('#dVivo').replaceChildren(tile('Procesador', m.cpu + ' %'), tile('Memoria', `${m.ram} % · ${m.ram_usada_gb}/${m.ram_total_gb} GB`),
+      tile('Disco C:', m.disco ? `${Math.round(m.disco.libre_gb)} GB libres` : '—'), tile('Red', m.red ? `↓${kb(m.red.baja_kbs)} ↑${kb(m.red.sube_kbs)}` : 'midiendo…'),
+      tile('Batería', m.bat >= 0 ? `${m.bat} %${m.carga ? ' cargando' : ''}` : 'sin batería'), tile('Temperatura', m.temp != null ? m.temp + ' °C' : 'esta laptop no la da'));
+    $('#dTop').replaceChildren(...(m.top || []).map((p) => {
+      const f = nodo('div', 'fila'), s = nodo('span', '', p.nombre); s.append(nodo('small', '', `${p.mb} MB${p.cpu >= 1 ? ' · ' + p.cpu + ' % CPU' : ''}${p.procesos > 1 ? ' · ' + p.procesos + ' procesos' : ''}`)); f.append(s);
+      if(p.cerrar){ const b = nodo('button', 'd', 'Cerrar'); b.onclick = () => confirmar2(b, '¿Seguro?', () => { mandar({ t: 'diag_cerrar', nombre: p.nombre }); avisar('Cerrando ' + p.nombre + '…', 2000); }); f.append(b); }
+      return f; }));
+  }
+  if(m.t === 'diag_cerrar'){ avisar(m.bien ? `Cerré ${m.nombre}` : m.error, 3500); setTimeout(() => mandar({ t: 'diag_vivo' }), 800); }
+  if(m.t === 'diag_pensando') avisar('Revisando…', 6000);
+  if(m.t === 'diag_doctor'){
+    avisar('', 0); $('#dDoctor').textContent = 'Doctor: revisar todo';
+    if(m.error){ $('#dDoc').replaceChildren(nodo('div', 'fila', m.error)); return; }
+    $('#dDoc').replaceChildren(...(m.puntos || []).map((p) => {
+      const f = nodo('div', 'fila'), s = nodo('span', '', p.titulo); s.append(nodo('small', '', p.detalle)); f.append(nodo('i', 'punto ' + p.estado), s);
+      if(p.arreglo === 'pregunta' && p.boton){ const b = nodo('button', 'd', p.boton); b.onclick = () => confirmar2(b, '¿Lo hago?', () => { mandar({ t: 'diag_arreglar', id: p.id }); b.disabled = true; }); f.append(b); }
+      if(p.arreglo === 'solo') f.append(nodo('small', '', 'Lo arreglé solo'));
+      return f; }));
+  }
+  if(m.t === 'diag_arreglo'){ avisar(m.texto, 6000); if(m.bien) setTimeout(() => mandar({ t: 'diag_doctor' }), 1500); }
+  if(m.t === 'diag_bitacora'){
+    const l = m.lista || [];
+    $('#dBit').replaceChildren(...(l.length ? l.map((e) => { const f = nodo('div', 'fila'), s = nodo('span', '', e.que); s.append(nodo('small', '', `${e.hora} · código ${e.codigo}`)); f.append(nodo('i', 'punto ' + (e.grave ? 'mal' : 'aviso')), s); return f; })
+      : [nodo('div', 'fila', m.hay ? 'Sin errores guardados. ¡Bien!' : 'Todavía no hay bitácora en esta PC.')]));
+  }
+  if(m.t === 'diag_avisos'){
+    const nuevos = (m.avisos || []).filter((a) => a.id > diagVisto && !diagAvisos.some((x) => x.id === a.id));
+    if(!nuevos.length) return;
+    diagAvisos.push(...nuevos);
+    const u = nuevos[nuevos.length - 1];
+    avisar(`⚠ ${u.titulo} (${u.hora.slice(11, 16)})`, 10000); try{ navigator.vibrate?.([300, 120, 300]); }catch{}
+    try{ if(globalThis.Notification?.permission === 'granted') new Notification('MAZI · ' + u.titulo, { body: `${u.hora} · ${u.detalle}` }); }catch{}
+    pintarAvisos();
+  }
+}
+function pintarAvisos(){
+  const c = $('#dAvisos'); c.classList.toggle('si', diagAvisos.length > 0);
+  if(!diagAvisos.length){ c.replaceChildren(); return; }
+  const b = nodo('button', 'd', 'Ya lo vi');
+  b.onclick = () => { diagVisto = Math.max(diagVisto, ...diagAvisos.map((a) => a.id)); guardar('diagVisto', diagVisto); mandar({ t: 'diag_visto', hasta: diagVisto }); diagAvisos = []; pintarAvisos(); };
+  const n = globalThis.Notification && Notification.permission === 'default' ? nodo('button', 'd', 'Avisarme también con notificación') : null;
+  if(n) n.onclick = () => Notification.requestPermission().then(pintarAvisos);
+  c.replaceChildren(...diagAvisos.slice(-5).map((a) => { const s = nodo('div', '', a.titulo); s.append(nodo('small', '', ` · ${a.hora} · ${a.detalle}`)); return s; }), b, ...(n ? [n] : []));
+}
+$('#dDoctor').onclick = () => { mandar({ t: 'diag_doctor' }); $('#dDoctor').textContent = 'Revisando… (unos segundos)'; };
+window.__puente.diag = { deDiag, diagEntrar };
+
 /* ── Equipo: volumen, limpiar, bloquear, suspender, reiniciar, apagar ── */
 let movVol = false, segundo = null;
 $('#eVol').addEventListener('input', () => { movVol = true; $('#eVolN').textContent = $('#eVol').value + '%'; mandar({ t: 'volumen', n: +$('#eVol').value }); });
@@ -426,16 +505,18 @@ window.__puente.matzi = { wav16k, deMatzi, preguntar };
 let permiso = { si: false, pantalla: true }, botonesDeck = [];
 let tableros = [], macros = [], tablero = leer('tablero', 0);
 function pintarPestanas(){
-  const nombres = [...tableros.map((t) => t.n), 'Equipo', 'Macros'], caja = $('#pestanas');
+  const nombres = [...tableros.map((t) => t.n), 'Equipo', 'Diagnóstico', 'Macros'], caja = $('#pestanas');
   if(tablero >= nombres.length) tablero = 0;
   const firma = nombres.join('|');
   if(caja.dataset.firma !== firma){ caja.dataset.firma = firma;
     caja.replaceChildren(...nombres.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { tablero = i; guardar('tablero', i); pintarPestanas(); pintarBotones(); }; return b; })); }
   [...caja.children].forEach((b, i) => b.classList.toggle('si', i === tablero));
   $('#deck').classList.toggle('ver-equipo', nombres[tablero] === 'Equipo');
+  const d = nombres[tablero] === 'Diagnóstico', antes = $('#deck').classList.contains('ver-diag');
+  $('#deck').classList.toggle('ver-diag', d); if(d && !antes) diagEntrar();
 }
 function pintarBotones(){
-  const caja = $('#botones'), nombres = [...tableros.map((t) => t.n), 'Equipo', 'Macros'], cual = nombres[tablero];
+  const caja = $('#botones'), nombres = [...tableros.map((t) => t.n), 'Equipo', 'Diagnóstico', 'Macros'], cual = nombres[tablero];
   const lista = cual === 'Macros' ? macros.map((x) => ({ n: x.nombre, m: x.id })) : (tableros[tablero]?.botones || []);
   /* se crea de nuevo sólo si cambió la lista (cero parpadeo) */
   const firma = cual + JSON.stringify(lista); if(caja.dataset.firma === firma) return; caja.dataset.firma = firma;
@@ -460,6 +541,7 @@ function deCanal(m){
   if(m.t === 'energia' && m.a === 'despertar') avisar(m.bien ? 'Listo: despierta a esa hora.' : 'No se pudo programar: ' + (m.error || ''), 4000);
   if(m.t === 'limpieza'){ const r = m.r || {}; avisar(`RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%${r.cerrados?.length ? ' · cerré ' + r.cerrados.join(', ') : ''}`, 4000); }
   if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
+  if(m.t?.startsWith?.('diag_')) deDiag(m);
   if(m.t === 'estado'){
     const z = (n) => String(n).padStart(2, '0'), d = new Date(), pon = (id, t) => { if($(id).textContent !== t) $(id).textContent = t; };
     pon('#wHora', `${z(d.getHours())}:${z(d.getMinutes())}`);
