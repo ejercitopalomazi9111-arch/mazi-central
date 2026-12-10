@@ -538,8 +538,8 @@ async function abrirEdicion(){
     guardarBorrador();
   }
   pintarSubs(); pintarInfo(); pintarGestos();
-  /* video subido sin subtítulos: si el HUB está abierto en esta PC, Matzi lo transcribe solo */
-  if(!crudo.subs?.length && crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
+  /* video subido: si el HUB está abierto en esta PC, Matzi lo transcribe solo (es mejor que repartir el guion) */
+  if(crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
   if(efecto('gestos') && crudo.clips.some((c) => !c.gestos)) buscarGestos();
 }
 $('#editarB').onclick = abrirEdicion;
