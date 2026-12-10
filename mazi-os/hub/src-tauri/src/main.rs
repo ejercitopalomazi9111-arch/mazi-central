@@ -21,6 +21,7 @@ mod voz;
 mod motor_voz;
 mod edge;
 mod limpiar;
+mod diagnostico;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -378,7 +379,7 @@ fn main() {
             let _ = gs.register(respaldo);
             let _ = gs.register(hablar);
             /* las macros: se leen del disco, se ponen sus atajos y arranca el horario */
-            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); oido::poner_dir(dir.clone()); }
+            if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); oido::poner_dir(dir.clone()); diagnostico::vigilar(app.handle().clone(), dir.clone()); }
             /* con un juego o pantalla completa el oído de «Matzi» se apaga solo; al salir vuelve */
             oido::vigilar(vista::hay_juego);
             macros::app::registrar(app.handle());

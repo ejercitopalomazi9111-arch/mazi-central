@@ -20,6 +20,14 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.13 · Diagnóstico desde el teléfono
+En el Puente, modo **Deck → pestaña Diagnóstico**:
+- **En vivo** (cada 3 s, sólo mientras miras la pestaña): procesador, memoria, disco, red y batería. La temperatura no: los sensores de esta laptop marcan 28 °C fijos y no se inventa.
+- **Lo que más gasta**, con **Cerrar** (segundo toque para confirmar). Nunca cierra el sistema, el antivirus ni MAZI.
+- **Bitácora de errores** (la de `GrupoMazi\Bitacora errores\errores.log`) en palabras de persona: pantallazos con su código, apagones de golpe, cuelgues de video.
+- **Avisos graves**: pantallazo, cuelgue de video o RAM arriba de 92 %. El HUB los guarda hasta que tocas «Ya lo vi» (si la PC tronó, el aviso sale en cuanto vuelve y abres el Puente). Vibra y, si lo permites, manda notificación.
+- **Doctor de un toque**: Bluetooth, controladores con error, espacio, Defender, apagones de 7 días, programas repetidos al arrancar y salud de la batería. Arregla solo lo inofensivo (actualizar firmas de Defender) y **pregunta** antes de lo demás. No borra ni desinstala nada por su cuenta.
+
 ## Novedades de la 0.12 · El oído de Matzi gasta casi nada
 
 Carlos, 9 dic: «apaga la escucha activa en gaming… y mejora el motor para que no consuma tanto». Medido en su laptop:

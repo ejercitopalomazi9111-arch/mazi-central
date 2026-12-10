@@ -183,6 +183,24 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
             Some(serde_json::json!({ "t": "matzi", "hecho": hecho }).to_string())
         }
         "matzi_no" => { PENDIENTE.lock().unwrap().take(); None }
+        /* DIAGNÓSTICO (9 dic): sólo leer y acciones seguras; lo lento (Doctor, arreglos) va en su hilo */
+        "diag_vivo" => { use tauri::Manager; Some(crate::diagnostico::vivo(&APP.get()?.state::<crate::sistema::Estado>()).to_string()) }
+        "diag_cerrar" => { use tauri::Manager; let n = v.get("nombre")?.as_str()?.chars().take(120).collect::<String>();
+            Some(crate::diagnostico::cerrar(&APP.get()?.state::<crate::sistema::Estado>(), &n).to_string()) }
+        "diag_bitacora" => {
+            let t = std::fs::read(crate::diagnostico::archivo_bitacora()).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+            Some(serde_json::json!({ "t": "diag_bitacora", "hay": !t.is_empty(), "lista": crate::diagnostico::bitacora(&t, 40) }).to_string())
+        }
+        "diag_avisos" => Some(crate::diagnostico::avisos().to_string()),
+        "diag_visto" => { crate::diagnostico::visto(v.get("hasta")?.as_u64()?); None }
+        "diag_doctor" | "diag_arreglar" => {
+            let (tx, v) = (tx.clone(), v.clone());
+            std::thread::spawn(move || { use tauri::Manager; let Some(app) = APP.get() else { return };
+                let e = app.state::<crate::sistema::Estado>();
+                let r = if v["t"] == "diag_doctor" { crate::diagnostico::doctor(&e) } else { crate::diagnostico::arreglar(&e, v["id"].as_str().unwrap_or("")) };
+                let _ = tx.send(r.to_string()); });
+            Some(r#"{"t":"diag_pensando"}"#.into())
+        }
         "lista" => Some(lista()),
         "estado" => Some(estado()),
         _ => None,
