@@ -359,7 +359,8 @@ function cerrarVisor(){
 }
 function diagnostico(){
   const info = $('#info'); if(!info) return;
-  const hay = vid.videoWidth > 0 && (enPantalla() || lente?.cuadros > 3);
+  /* en el cuarto 3D pinta el cuarto, no la lente: si no se cuenta, «Esperando la imagen…» se quedaba encima (Carlos, 10 dic) */
+  const hay = vid.videoWidth > 0 && (enPantalla() || lente?.cuadros > 3 || (enCuarto() && cuarto?.cuadros > 3));
   let t = '';
   if(!hay){
     const s = pc?.connectionState, ice = pc?.iceConnectionState;
