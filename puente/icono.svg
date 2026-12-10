@@ -1,18 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PUENTE (logo 0.15, Carlos 10 dic: «el actual no representa bien la app»): tu laptop y tu teléfono unidos por un
+       arco de luz, con la estrella de Grupo Mazi en medio. Los colores del widget: lila, morado y turquesa. -->
   <defs>
-    <linearGradient id="pu-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2717"/><stop offset="1" stop-color="#1c130c"/></linearGradient>
-    <linearGradient id="pu-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F08A47"/><stop offset="1" stop-color="#C9530F"/></linearGradient>
+    <linearGradient id="pu-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B1468"/><stop offset=".55" stop-color="#1A0B2E"/><stop offset="1" stop-color="#0B0613"/></linearGradient>
+    <radialGradient id="pu-g" cx=".52" cy=".3" r=".6"><stop offset="0" stop-color="#AC27FF" stop-opacity=".6"/><stop offset="1" stop-color="#AC27FF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pu-a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9A6FF"/><stop offset=".5" stop-color="#C77DFF"/><stop offset="1" stop-color="#9EE8FF"/></linearGradient>
+    <linearGradient id="pu-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F0FF"/><stop offset="1" stop-color="#C9B2EC"/></linearGradient>
+    <linearGradient id="pu-p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#AC27FF" stop-opacity=".55"/><stop offset="1" stop-color="#5B16A8" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="pu-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE8FF" stop-opacity=".55"/><stop offset="1" stop-color="#2A7FA8" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="pu-e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E2B8FF"/><stop offset="1" stop-color="#9B3CF0"/></linearGradient>
+    <filter id="pu-b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
   </defs>
   <rect width="128" height="128" rx="28" fill="url(#pu-f)"/>
-  <!-- el puente colgante: dos torres, el cable en arco y los tirantes -->
-  <path d="M14 62 Q64 6 114 62" fill="none" stroke="#F7F0E4" stroke-width="5" stroke-linecap="round"/>
-  <g stroke="#F7F0E4" stroke-width="3" stroke-linecap="round" opacity=".85">
-    <path d="M34 46v16M49 39v23M64 36v26M79 39v23M94 46v16"/>
+  <rect width="128" height="128" rx="28" fill="url(#pu-g)"/>
+  <!-- el arco (con su resplandor) -->
+  <path d="M39 57C44 22 92 18 98 49" fill="none" stroke="#C77DFF" stroke-width="7" stroke-linecap="round" opacity=".55" filter="url(#pu-b)"/>
+  <path d="M39 57C44 22 92 18 98 49" fill="none" stroke="url(#pu-a)" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- la laptop -->
+  <rect x="15" y="61" width="49" height="32" rx="4.5" fill="#140A22" stroke="url(#pu-l)" stroke-width="4"/>
+  <rect x="21" y="67" width="37" height="20" rx="2" fill="url(#pu-p)"/>
+  <path d="M8 97.5h63a2 2 0 0 1 1.7 3l-1.6 2.6a3 3 0 0 1-2.6 1.4H10.5a3 3 0 0 1-2.6-1.4l-1.6-2.6A2 2 0 0 1 8 97.5z" fill="url(#pu-l)"/>
+  <!-- el teléfono -->
+  <rect x="84" y="53" width="28" height="51" rx="6.5" fill="#140A22" stroke="url(#pu-l)" stroke-width="4"/>
+  <rect x="89.5" y="60" width="17" height="33" rx="2" fill="url(#pu-t)"/>
+  <path d="M95 98.5h6" stroke="#F7F0FF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- las puntas del arco -->
+  <circle cx="39" cy="57" r="4" fill="#D9A6FF"/><circle cx="98" cy="49" r="4" fill="#9EE8FF"/>
+  <!-- la estrella de Grupo Mazi -->
+  <g transform="translate(53.6 13.6) scale(.6)">
+    <path d="M24 3c1.2 9.6 3.8 13.8 19 21-15.2 7.2-17.8 11.4-19 21-1.2-9.6-3.8-13.8-19-21 15.2-7.2 17.8-11.4 19-21z" fill="#C77DFF" opacity=".7" filter="url(#pu-b)"/>
+    <path d="M24 3c1.2 9.6 3.8 13.8 19 21-15.2 7.2-17.8 11.4-19 21-1.2-9.6-3.8-13.8-19-21 15.2-7.2 17.8-11.4 19-21z" fill="url(#pu-e)"/>
+    <path d="M24 3c1.2 9.6 3.8 13.8 19 21H24z" fill="#fff" opacity=".35"/>
   </g>
-  <path d="M10 64h108" stroke="#F7F0E4" stroke-width="5" stroke-linecap="round"/>
-  <path d="M22 40v28M106 40v28" stroke="#F7F0E4" stroke-width="6" stroke-linecap="round"/>
-  <!-- el visor: lo que está del otro lado del puente -->
-  <path d="M24 78h80a8 8 0 0 1 8 8v14a10 10 0 0 1-10 10H80l-8-9h-16l-8 9H26a10 10 0 0 1-10-10V86a8 8 0 0 1 8-8z" fill="url(#pu-v)"/>
-  <circle cx="44" cy="92" r="7" fill="#1c130c"/><circle cx="84" cy="92" r="7" fill="#1c130c"/>
-  <circle cx="46" cy="90" r="2" fill="#F7F0E4" opacity=".8"/><circle cx="86" cy="90" r="2" fill="#F7F0E4" opacity=".8"/>
 </svg>

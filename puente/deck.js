@@ -10,7 +10,7 @@
      sueltan una chispa y el brillo se mueve con la inclinación del teléfono.
    · Mantener una tecla: te dice qué hace y la puedes poner en Favoritos (la primera página, sólo en este teléfono).
    Gasta poco: todo lo animado corre sólo mientras el Deck está a la vista; el fondo se pinta 2 veces por segundo en 48×27. */
-import { svgIcono, iconoDe, colorDe, tonos } from './iconos.js';
+import { svgIcono, iconosUnicos, colorDe, tonos } from './iconos.js';
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -26,8 +26,11 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
     <circle cx="38" cy="38" r="${R_SEG}" class="pista"/><circle cx="38" cy="38" r="${R_SEG}" class="avance" stroke-dasharray="${LARGO_SEG}" stroke-dashoffset="${LARGO_SEG}"/></svg>
     <svg class="dk-estrella" viewBox="0 0 48 48"><defs><linearGradient id="dkE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E2B8FF"/><stop offset="1" stop-color="#9B3CF0"/></linearGradient></defs>
     <path d="M24 3c1.2 9.6 3.8 13.8 19 21-15.2 7.2-17.8 11.4-19 21-1.2-9.6-3.8-13.8-19-21 15.2-7.2 17.8-11.4 19-21z" fill="url(#dkE)"/><path d="M24 3c1.2 9.6 3.8 13.8 19 21H24z" fill="#fff" opacity=".35"/></svg></div>
-   <div class="dk-hora"><b>--:--</b><small></small></div>
-   <button class="dk-mini" aria-label="Ver y tocar la pantalla de la PC"><video muted playsinline autoplay></video><i>EN VIVO</i></button>`;
+   <div class="dk-hora"><b>--:--</b><small></small></div>`;
+  /* 0.15 (Carlos, 10 dic: «que el video se ponga abajo del reloj… y que no se haga chica la parte de arriba»): la pantalla
+     de la PC va grande, debajo del reloj y los anillos; nada se encoge al bajar (todo el Deck se desliza parejo). */
+  const pantalla = el('button', 'dk-video'); pantalla.setAttribute('aria-label', 'Ver y tocar la pantalla de la PC');
+  pantalla.innerHTML = '<video muted playsinline autoplay></video><i>EN VIVO</i><span>Tocar la PC</span>';
   const medidores = el('div', 'dk-medidores');
   const MED = [['cpu', 'CPU'], ['ram', 'RAM'], ['bat', 'Batería'], ['vol', 'Volumen']].map(([k, t]) => {
     const m = el('div', 'dk-med'); m.dataset.k = k;
@@ -36,41 +39,44 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
   });
   const suena = el('div', 'dk-suena'); suena.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="t"><b></b><small></small></span>';
   const mm = el('span', 'dk-mm');
-  for(const [q, ic] of [['anterior', 'anterior'], ['play', 'playpausa'], ['siguiente', 'siguiente']]){
+  for(const [q, ic] of [['anterior', 'retroceder'], ['play', 'play'], ['siguiente', 'avanzar']]){
     const b = el('button'); b.innerHTML = svgIcono(ic); b.setAttribute('aria-label', q);
     b.onclick = (e) => { e.stopPropagation(); mandar({ t: 'multimedia', que: q }); b.classList.remove('pum'); void b.offsetWidth; b.classList.add('pum'); };
     mm.append(b);
   }
   suena.append(mm);
-  medidores.append(suena);
   const tabs = el('nav', 'dk-tabs'), pildora = el('i', 'dk-pildora'); tabs.append(pildora);
   const paginas = el('div', 'dk-paginas'), puntos = el('div', 'dk-puntos'), info = el('div', 'dk-info');
-  raiz.replaceChildren(fondo, cab, medidores, tabs, paginas, puntos, info);
-  const mini = cab.querySelector('.dk-mini video');
-  cab.querySelector('.dk-mini').onclick = () => alTocarPantalla?.();
+  /* izq: reloj, anillos, la pantalla y lo que suena · der: las pestañas (se quedan pegadas arriba al bajar) y los tableros.
+     Derecho van una sobre otra; acostado, lado a lado. */
+  const izq = el('div', 'dk-izq'), der = el('div', 'dk-der'), techo = el('i', 'dk-techo');
+  izq.append(cab, medidores, pantalla, suena); der.append(tabs, paginas, puntos);
+  raiz.replaceChildren(fondo, techo, izq, der, info);
+  const mini = pantalla.querySelector('video');
+  pantalla.onclick = () => alTocarPantalla?.();
 
   /* ── las páginas ── */
   let tableros = [], macros = [], favs = (leer('favoritos', []) || []).filter((f) => f && f.n), actual = 0, nombres = [], viendo = false;
   const fijasNodos = Object.entries(fijas);   /* [['Equipo', nodo], ['Diagnóstico', nodo]] */
   function lista(){
     const l = [];
-    if(favs.length) l.push({ n: 'Favoritos', botones: favs.map((f) => ({ ...f.b, fav: f })) });
+    if(favs.length) l.push({ n: 'Favoritos', favs: true, botones: favs.map((f) => ({ ...f.b, fav: f })) });
     for(const [p, t] of tableros.entries()) l.push({ n: t.n, botones: (t.botones || []).map((b, i) => ({ ...b, p, i })) });
     l.push({ n: 'Macros', botones: macros.map((m) => ({ n: m.nombre, tipo: 'macro', m: m.id })) });
     for(const [n] of fijasNodos) l.push({ n, fija: true });
     return l;
   }
-  function tecla(b, k){
+  function tecla(b, k, ic){
     const x = el('button', 'dk-tecla'), t = tonos(colorDe(b));
     x.style.setProperty('--luz', t.luz); x.style.setProperty('--cuerpo', t.cuerpo); x.style.setProperty('--sombra', t.sombra); x.style.setProperty('--brillo', t.brillo);
     x.style.setProperty('--retraso', (k * 28) + 'ms');
-    const ic = iconoDe(b);
+    x.dataset.ic = ic;
     x.innerHTML = `<span class="cara"><span class="ic">${svgIcono(ic, 'relieve')}${svgIcono(ic, 'frente')}</span><span class="nom"></span></span>`;
     x.querySelector('.nom').textContent = b.n || 'Botón';
     x.setAttribute('aria-label', b.n || 'Botón');
     let ini = null, largo = 0;
     x.addEventListener('pointerdown', (e) => { ini = { x: e.clientX, y: e.clientY }; x.classList.add('abajo');
-      largo = setTimeout(() => { if(ini){ ini = null; x.classList.remove('abajo'); detalle(b, x); } }, 520); });
+      largo = setTimeout(() => { if(ini){ ini = null; x.classList.remove('abajo'); detalle(b, x); } }, 650); });
     x.addEventListener('pointermove', (e) => { if(ini && Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 12){ ini = null; clearTimeout(largo); x.classList.remove('abajo'); } });
     const fin = (disparar) => { clearTimeout(largo); x.classList.remove('abajo'); if(disparar && ini) tocar(b, x); ini = null; };
     x.addEventListener('pointerup', () => fin(true)); x.addEventListener('pointercancel', () => fin(false)); x.addEventListener('pointerleave', () => fin(false));
@@ -97,7 +103,7 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
     info.replaceChildren();
     const caja = el('div', 'dk-info-caja'), t = tonos(colorDe(b));
     caja.style.setProperty('--cuerpo', t.cuerpo); caja.style.setProperty('--luz', t.luz);
-    const ic = el('span', 'ic'); ic.innerHTML = svgIcono(iconoDe(b), 'frente');
+    const ic = el('span', 'ic'); ic.innerHTML = svgIcono(x.dataset.ic || 'estrella', 'frente');
     const txt = el('span', 't'); txt.append(el('b', '', b.n || 'Botón'), el('small', '', que + (b.v && b.tipo !== 'app' ? ' · ' + String(b.v).replace(/^escena:/, 'escena ') : '')));
     const fav = el('button', 'fav', esFav ? 'Quitar de Favoritos' : 'Poner en Favoritos');
     fav.onclick = () => {
@@ -107,15 +113,22 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
       avisar(esFav ? 'Quitado de Favoritos' : 'En Favoritos (la primera página)', 2200);
     };
     const usar = el('button', 'usar', 'Tocar'); usar.onclick = () => { info.classList.remove('si'); tocar(b, x); };
-    const cerrar = el('button', 'cerrar', 'Listo'); cerrar.onclick = () => info.classList.remove('si');
-    caja.append(ic, txt, el('div', 'acc'));
-    caja.lastChild.append(usar, fav, cerrar);
-    info.append(caja); info.classList.add('si');
+    const cerrar = el('button', 'cerrar', 'Volver'); cerrar.onclick = cerrarInfo;
+    /* (Carlos, 10 dic: «piqué en volumen, se abrió un submenú y jamás pude volver al principal»): ahora se cierra con la
+       ✕, con «Volver», tocando afuera, deslizando de página o cambiando de modo. */
+    const x2 = el('button', 'x'); x2.setAttribute('aria-label', 'Cerrar'); x2.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x2.onclick = cerrarInfo;
+    caja.append(x2, ic, txt, el('div', 'acc'));
+    caja.lastChild.append(cerrar, fav, usar);
+    info.append(caja); info.classList.add('si'); abiertaEn = performance.now();
   }
-  info.addEventListener('pointerdown', (e) => { if(e.target === info) info.classList.remove('si'); });
+  let abiertaEn = 0;
+  function cerrarInfo(){ info.classList.remove('si'); }
+  /* tocar afuera la cierra (pero no el mismo dedo que la abrió al soltarse: eso la cerraba al instante) */
+  info.addEventListener('click', (e) => { if(e.target === info && performance.now() - abiertaEn > 450) cerrarInfo(); });
+  addEventListener('keydown', (e) => { if(e.key === 'Escape') cerrarInfo(); });
 
   function pintar(){
-    const l = lista(), firma = JSON.stringify(l.map((p) => [p.n, p.fija ? 0 : p.botones.map((b) => [b.n, b.tipo, b.v, b.i, b.c])]));
+    const l = lista(), firma = JSON.stringify(l.map((p) => [p.n, p.fija ? 0 : p.botones.map((b) => [b.n, b.tipo, b.v, b.i, b.c, b.m])]));
     nombres = l.map((p) => p.n);
     if(paginas.dataset.firma === firma) return; paginas.dataset.firma = firma;
     const guardada = leer('tableroN', null), antes = nombres[actual];
@@ -124,15 +137,19 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
     l.forEach((p, i) => { const b = el('button', '', p.n); b.onclick = () => ir(i); tabs.append(b); });
     /* las páginas (las fijas, Equipo y Diagnóstico, se mueven tal cual: no se vuelven a crear) */
     for(const [, nodo] of fijasNodos) nodo.remove();
+    /* cada tecla con su propio ícono (los favoritos llevan el de su tecla original) */
+    const icono = iconosUnicos(l.filter((p) => !p.fija && !p.favs));
+    const iconoDeTecla = (p, b) => b.fav ? icono(b.fav.m ? 'Macros' : b.fav.tab, b.fav.m ? { n: b.n, tipo: 'macro', m: b.fav.m } : b.fav.b) : icono(p.n, b);
     paginas.replaceChildren(...l.map((p) => {
       const s = el('section', 'dk-pag'); s.dataset.n = p.n;
       if(p.fija){ s.classList.add('fija'); s.append(fijas[p.n]); return s; }
       if(!p.botones.length){ s.append(el('div', 'dk-vacio', p.n === 'Macros' ? 'No hay macros en MAZI HUB todavía.' : 'Este tablero no tiene botones. Agrégalos en la página del Puente en la PC.')); return s; }
-      const g = el('div', 'dk-rejilla'); p.botones.forEach((b, k) => g.append(tecla(b, k))); s.append(g); return s;
+      const g = el('div', 'dk-rejilla'); p.botones.forEach((b, k) => g.append(tecla(b, k, iconoDeTecla(p, b)))); s.append(g); return s;
     }));
     puntos.replaceChildren(...l.map(() => el('i')));
     let i = nombres.indexOf(antes ?? guardada); if(i < 0) i = Math.min(actual, l.length - 1);
     actual = -1; ir(Math.max(0, i), false);
+    vigilarAltos();
   }
   /* ── deslizar: la píldora sigue al dedo (posición fraccionaria entre dos pestañas) ── */
   function pildoraEn(f){
@@ -143,6 +160,7 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
     bs.forEach((x, j) => x.classList.toggle('si', j === Math.round(f)));
   }
   function ir(i, suave = true){
+    cerrarInfo();
     i = Math.max(0, Math.min(nombres.length - 1, i));
     const w = paginas.clientWidth || 1;
     paginas.scrollTo({ left: i * w, behavior: suave ? 'smooth' : 'instant' });
@@ -154,19 +172,39 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
     const b = tabs.querySelectorAll('button')[i]; b?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     pildoraEn(i);
     [...paginas.children].forEach((p, j) => p.classList.toggle('vista', j === i));
-    compactar(paginas.children[i]?.scrollTop || 0);
+    ajustarAlto();
+    /* si ya habías bajado, la página nueva empieza desde arriba (con las pestañas pegadas), no a la mitad */
+    const tope = topePestanas(); if(raiz.scrollTop > tope) raiz.scrollTo({ top: tope, behavior: 'instant' });
     alCambiar?.(nombres[i]);
   }
   let rafScroll = 0;
   paginas.addEventListener('scroll', () => {
     if(rafScroll) return;
     rafScroll = requestAnimationFrame(() => { rafScroll = 0; const w = paginas.clientWidth || 1, f = paginas.scrollLeft / w; pildoraEn(f);
-      const i = Math.round(f); if(Math.abs(f - i) < .02) elegir(i); });
+      const i = Math.round(f); if(Math.abs(f - i) < .02) elegir(i); if(Math.abs(f - actual) > .3) cerrarInfo(); });
   }, { passive: true });
-  addEventListener('resize', () => { if(viendo) ir(actual, false); });
-  /* bajar dentro de una página hace chiquito el encabezado (y subir lo regresa) */
-  const compactar = (y) => raiz.classList.toggle('compacto', y > 24);
-  paginas.addEventListener('scroll', (e) => { if(e.target !== paginas && e.target.classList?.contains('vista')) compactar(e.target.scrollTop); }, { capture: true, passive: true });
+  addEventListener('resize', () => { if(viendo){ ir(actual, false); ajustarAlto(); } });
+
+  /* ── bajar: TODO el Deck se desliza parejo (nada cambia de tamaño, así no «patalea»); las pestañas se quedan pegadas
+     arriba y sólo entonces les sale su fondo (cambiar un color no mueve nada) ── */
+  const topePestanas = () => Math.max(0, der.offsetTop - (parseFloat(getComputedStyle(tabs).top) || 0));
+  let rafV = 0;
+  raiz.addEventListener('scroll', (e) => {
+    if(e.target !== raiz || rafV) return;
+    rafV = requestAnimationFrame(() => { rafV = 0; const y = raiz.scrollTop;
+      raiz.classList.toggle('bajado', y > 4); raiz.classList.toggle('pegada', y > 0 && y >= topePestanas() - 1); });
+  }, { passive: true });
+  /* el alto de los tableros es el de la página que se ve (las otras no estiran el Deck con espacio vacío) */
+  function ajustarAlto(){
+    const p = paginas.children[actual]; if(!p) return;
+    const h = Math.ceil(p.offsetHeight); if(paginas.style.height !== h + 'px') paginas.style.height = h + 'px';
+  }
+  let ro = null;
+  function vigilarAltos(){
+    if(typeof ResizeObserver !== 'function') return;
+    ro?.disconnect(); ro = new ResizeObserver(() => ajustarAlto());
+    for(const p of paginas.children) ro.observe(p);
+  }
 
   /* ── vivo: el reloj, el fondo, la pantalla chiquita y la inclinación ── */
   const anillo = cab.querySelector('.avance'), horaB = cab.querySelector('.dk-hora b'), fechaS = cab.querySelector('.dk-hora small');
@@ -213,10 +251,10 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
 
   return {
     poner({ tableros: t, macros: m }){ tableros = Array.isArray(t) ? t : []; macros = Array.isArray(m) ? m : []; pintar(); },
-    estado, ir, pintar,
+    estado, ir, pintar, cerrarInfo,
     get pagina(){ return nombres[actual]; },
     mostrar(si){
-      if(si === viendo) return; viendo = si; raiz.classList.toggle('viendo', si);
+      if(si === viendo) return; viendo = si; raiz.classList.toggle('viendo', si); if(!si) cerrarInfo();
       if(si){ requestAnimationFrame(vuelta); requestAnimationFrame(() => ir(actual < 0 ? 0 : actual, false)); }
       else mini.pause?.();
       if(si) mini.play?.().catch(() => {});

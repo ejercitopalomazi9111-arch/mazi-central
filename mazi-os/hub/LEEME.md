@@ -20,6 +20,14 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.15 · El Puente como app, menú principal y el Deck más cómodo
+- **Puente VR abre como app**: el botón de la barra (y el buscador) lo abre en su propia ventana, sin pestañas ni barra de direcciones, con tu navegador de siempre (Brave, Chrome o Edge), así conserva tus botones guardados. Si tu navegador no puede, usa Edge; si tampoco, lo abre normal.
+- **Logo nuevo**: tu laptop y tu teléfono unidos por un arco de luz con la estrella de Mazi.
+- **Menú principal en el teléfono**: primero eliges qué quieres (ver la laptop, manejarla, Stream Deck, lentes VR, tu teléfono en la PC o Matzi), luego tu PC o el código, y los ajustes van en un apartado que se abre.
+- **Deck**: la pantalla de la PC va grande debajo del reloj; arriba ya **no se encoge** y todo el Deck se desliza parejo (se acabó el «pataleo» al bajar). Las pestañas sólo se deslizan de lado y se quedan pegadas arriba. Acostado: a la izquierda reloj, anillos, pantalla y lo que suena; a la derecha los botones.
+- **Ningún ícono se repite**: cada tecla (y Equipo, Diagnóstico y el menú) lleva un dibujo distinto; hay más de 100.
+- **La tarjeta de una tecla** (la que sale al dejarla apretada) se cierra con la ✕, con «Volver», tocando afuera o deslizando.
+
 ## Novedades de la 0.14 · El Deck nuevo, el control en VR y tu teléfono en la PC
 - **Deck rediseñado** (morado MAZI): teclas 3D con ícono en relieve y brillo que sigue la inclinación del teléfono; reloj con la estrella girando y el anillo de segundos; anillos de CPU, RAM, batería/corriente y volumen; tarjeta de lo que suena con anterior/play/siguiente; la pantalla de la PC en chiquito (tócala para ir a Tocar). Los tableros **se deslizan** con el dedo; la píldora de pestañas sigue al dedo. Mantener una tecla = Favoritos. Al bajar en una página, el encabezado se hace chiquito.
 - **Íconos y colores por botón**: en la PC, cada fila del Deck tiene ícono y color, con vista previa igual a la del teléfono. Si no eliges, salen solos.

@@ -86,7 +86,7 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 </main>
 <script type="module">
 import { relevo, ayudante, preferirH264, guardar, leer, servidoresIce, mandarGrande, juntador, nuevaPareja, parejaBuena } from './comun.js';
-import { svgIcono, iconoDe, colorDe, tonos, NOMBRES_ICONOS } from './iconos.js';
+import { svgIcono, iconosUnicos, colorDe, tonos, NOMBRES_ICONOS } from './iconos.js';
 const AUTO = new URLSearchParams(location.search).has('auto');
 const $ = (s) => document.querySelector(s);
 const chip = (id, si, txt) => { const c = $(id); c.className = 'chip ' + (si ? 'si' : 'no'); c.querySelector('b').textContent = txt; };
@@ -155,10 +155,12 @@ function pintarPerfiles(){
 }
 /* la vista previa: las mismas teclas 3D que ve el teléfono */
 function pintarVista(){
+  /* el mismo ícono que le tocará en el teléfono (ninguno se repite entre todos los tableros) */
+  const icono = iconosUnicos(tablerosTel().map((t) => ({ n: t.n, botones: t.l.map(comoTel) })));
   $('#vistaPrevia').replaceChildren(...deck.map((d) => {
     const t = tonos(colorDe(d)), k = document.createElement('div'); k.className = 'dk-tecla';
     for(const [a, b] of Object.entries(t)) k.style.setProperty('--' + a, b);
-    const ic = iconoDe(d); k.innerHTML = `<span class="cara"><span class="ic">${svgIcono(ic, 'relieve')}${svgIcono(ic, 'frente')}</span><span class="nom"></span></span>`;
+    const ic = icono(perfil, comoTel(d)); k.innerHTML = `<span class="cara"><span class="ic">${svgIcono(ic, 'relieve')}${svgIcono(ic, 'frente')}</span><span class="nom"></span></span>`;
     k.querySelector('.nom').textContent = d.n || TIPOS[d.tipo]; return k; }));
 }
 function pintarDeck(){
@@ -193,11 +195,17 @@ function pintarDeck(){
     f.append(n, t, v, ic, co, x); caja.append(f);
   });
 }
+function tablerosTel(){
+  let escenas = []; try{ if(obs.listo) escenas = obs.escenas; }catch{ /* al arrancar, OBS todavía no existe */ }
+  return Object.entries(perfiles).map(([n, l]) => ({ n, l: n === 'Streaming' && escenas.length ? [...l, ...escenas.map((e) => ({ n: e, tipo: 'obs', v: 'escena:' + e }))] : l }));
+}
+/* un botón tal como le llega al teléfono (así la vista previa saca exactamente el mismo ícono) */
+const comoTel = (d) => ({ n: d.n || TIPOS[d.tipo], tipo: d.tipo, v: ['tecla', 'multimedia', 'obs', 'limpiar', 'energia'].includes(d.tipo) ? d.v : undefined, i: d.i });
 /* lo que ve el teléfono: cada tablero con sus botones (y las escenas de OBS solas en Streaming) y la lista de macros */
 let deckTel = [];
 function guardarDeck(){
   guardar('perfiles', perfiles);
-  deckTel = Object.entries(perfiles).map(([n, l]) => ({ n, l: n === 'Streaming' && obs.listo ? [...l, ...obs.escenas.map((e) => ({ n: e, tipo: 'obs', v: 'escena:' + e }))] : l }));
+  deckTel = tablerosTel();
   const PUBLICO = ['tecla', 'multimedia', 'obs', 'limpiar', 'energia'];
   aTel({ t: 'deck', perfiles: deckTel.map((p) => ({ n: p.n, botones: p.l.map((d) => ({ n: d.n || TIPOS[d.tipo], tipo: d.tipo, v: PUBLICO.includes(d.tipo) ? d.v : undefined,
     i: d.i || undefined, c: /^#[0-9a-f]{6}$/i.test(d.c || '') ? d.c : undefined })) })), macros: LISTA.macros.map((m) => ({ id: m.id, nombre: m.nombre })) });
