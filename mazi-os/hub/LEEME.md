@@ -20,6 +20,12 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.16 · Archivos, avisos y reels desde el teléfono
+- **Archivos** (página nueva del Deck): manda fotos o archivos del teléfono a la PC (llegan a Descargas › Del teléfono; si el nombre ya existe se guarda como «(2)», nunca se pisa nada) y baja al teléfono lo de Descargas, Escritorio, Videos, Imágenes o Documentos. Hasta 500 MB por archivo.
+- **Avisos**: con el Puente abierto, el teléfono avisa cuando termina una descarga o un video (un render) y cuando la batería de la PC baja de 15 % sin cargador.
+- **Reels** (página nueva del Deck): «Guardar lo último» con el búfer de repetición de OBS; encuentra tu último video; Matzi escribe la descripción con hashtags; «Dejar listo» lo copia a Videos › Reels listos con su .txt, o «Bajar y compartir» lo trae al teléfono para mandarlo a Instagram con la descripción ya copiada. Publicar solo, sin tocar nada, falta conectar la cuenta de Instagram (Empresa o Creador).
+- **VR**: los dos ojos completos, «VR sin lentes» (una sola vista con el control) y la palanca del control como mouse.
+
 ## Novedades de la 0.15 · El Puente como app, menú principal y el Deck más cómodo
 - **Puente VR abre como app**: el botón de la barra (y el buscador) lo abre en su propia ventana, sin pestañas ni barra de direcciones, con tu navegador de siempre (Brave, Chrome o Edge), así conserva tus botones guardados. Si tu navegador no puede, usa Edge; si tampoco, lo abre normal.
 - **Logo nuevo**: tu laptop y tu teléfono unidos por un arco de luz con la estrella de Mazi.

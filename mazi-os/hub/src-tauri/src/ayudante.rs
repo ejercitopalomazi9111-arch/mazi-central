@@ -113,11 +113,13 @@ fn matzi_tel(v: serde_json::Value, tx: std::sync::mpsc::Sender<String>) {
         if llave.is_empty() { return manda(serde_json::json!({ "t": "matzi", "error": "Abre la barra de MAZI en la PC y pon la llave de La Sala (Matzi › una sola vez)." })); }
         let audio = v.get("audio").and_then(|a| a.as_str()).map(|a| a.to_string());
         let pregunta = v.get("pregunta").and_then(|a| a.as_str()).unwrap_or("").chars().take(800).collect::<String>();
-        let foto = crate::matzi::captura().ok();
+        let solo_texto = v.get("solo_texto").and_then(|s| s.as_bool()).unwrap_or(false);
+        let foto = if solo_texto { None } else { crate::matzi::captura().ok() };
         let r = match crate::matzi::pensar(&llave, &pregunta, audio.as_deref(), foto.as_ref(), &crate::matzi::ahora_local()) {
             Ok(r) => r, Err(e) => return manda(serde_json::json!({ "t": "matzi", "error": e })),
         };
         let mut hecho = String::new(); let mut confirmar = String::new();
+        if solo_texto { return manda(serde_json::json!({ "t": "matzi", "oi": r.oi, "texto": r.texto, "solo_texto": true })); }
         if let (Some(a), Some(app)) = (r.accion.as_ref(), APP.get()) {
             if a.confirmar { confirmar = format!("{} {}", a.tipo, a.que); *PENDIENTE.lock().unwrap() = Some(r.clone()); }
             else { hecho = crate::hacer::hacer(app, a, r.pantalla.as_ref()).unwrap_or_else(|e| format!("No pude: {e}")); }
@@ -202,6 +204,13 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
                 let _ = tx.send(r.to_string()); });
             Some(r#"{"t":"diag_pensando"}"#.into())
         }
+        /* ARCHIVOS, AVISOS Y REELS (10 dic): sólo carpetas del usuario, nada se borra ni se pisa (ver archivos.rs) */
+        "archivos" => Some(crate::archivos::archivos(&v).to_string()),
+        "archivo_leer" => Some(crate::archivos::leer(&v).to_string()),
+        "archivo_escribir" => Some(crate::archivos::escribir(&v).to_string()),
+        "vigia" => Some(crate::archivos::vigia(&v).to_string()),
+        "reel_ultimo" => Some(crate::archivos::reel_ultimo().to_string()),
+        "reel_listo" => Some(crate::archivos::reel_listo(&v).to_string()),
         "lista" => Some(lista()),
         "estado" => Some(estado()),
         _ => None,
