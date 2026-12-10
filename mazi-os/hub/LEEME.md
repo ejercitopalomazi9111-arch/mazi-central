@@ -20,6 +20,9 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.19 · Matzi transcribe tus videos
+- **Transcribir** (Apuntador › Editar › Subtítulos): con el HUB abierto en la PC, Matzi escucha el video que subiste y escribe lo que dices, palabra por palabra; salen los subtítulos al ritmo de tu voz y lo que dices también escoge efectos («fuego», «círculo mágico», «telaraña»…).
+
 ## Novedades de la 0.18 · Guiones listos para editarse solos
 - **Guion con Matzi** ahora marca dónde van los efectos: cuadritos con datos o precios, emojis, sonidos y acercamientos. El apuntador los convierte en edición automática al tocar «Editar» después de grabar.
 

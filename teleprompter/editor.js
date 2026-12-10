@@ -15,8 +15,14 @@
        – los sonidos se generan aquí mismo (Web Audio), no hay archivos de audio;
        – subtítulos, cuadritos, emojis y el logo se acomodan donde NO tapen la cara ni las zonas de Instagram
          (arriba 11 %, abajo 22 %, los botones a la derecha).
+   · GESTOS (gestos.js + efectos.js): manos en «L» → marco anime; manos abiertas → telaraña o cara anime; una mano →
+     fuego o círculo mágico; músculo → beat y temblor; de espaldas → «cua cua» y funk. El cuadro vertical se abre
+     cuando el gesto no cabe. Lo que dices (transcrito por Matzi) escoge el efecto.
+   · Quitar silencios: dos reproductores se turnan (uno ya espera en el siguiente pedazo): el corte es instantáneo y la
+     imagen y el audio no se desfasan (antes se pausaba la grabadora y la imagen se adelantaba ~1 s).
    · Los subtítulos se pueden corregir a mano, exportar como .srt (CapCut, Premiere, o mandármelos para arreglarlos) y
      volver a importar; armar() se vuelve a correr con ellos. */
+import { anime, telarana, marco, crearFuego, circulo, sonarEf } from './efectos.js';
 const MP = new URL('../presentaciones/vendor/mediapipe/', import.meta.url).href;
 const MODELO = new URL('../recolor/vendor/selfie_multiclass_256x256.tflite', import.meta.url).href;
 export const SONIDOS = ['pop', 'ding', 'whoosh', 'boom', 'click'];
@@ -36,16 +42,22 @@ export function cargarCara(){
   segCargando.catch(() => { segCargando = null; });
   return segCargando;
 }
-/* la caja de la cara (0 a 1, en coordenadas del video), o null */
-function buscarCara(lienzo){
-  const r = seg.segment(lienzo);
+/* una pasada del modelo: la caja de la cara (0 a 1, en coordenadas del video) y, si se pide, la silueta de la persona
+   (alfa = 1 − «fondo») para desenfocar lo de atrás */
+function verCuadro(lienzo, mascara){
+  const r = seg.segment(lienzo); let cara = null, sil = null;
   try{
-    const m = r.confidenceMasks?.[3]; if(!m) return null;
-    const f = m.getAsFloat32Array(), w = m.width, h = m.height; let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0;
-    for(let y = 0; y < h; y += 2) for(let x = 0; x < w; x += 2) if(f[y * w + x] > .5){ n++; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-    if(n < 10) return null;
-    return { x: x0 / w, y: y0 / h, w: (x1 - x0 + 2) / w, h: (y1 - y0 + 2) / h };
+    const m = r.confidenceMasks?.[3];
+    if(m){ const f = m.getAsFloat32Array(), w = m.width, h = m.height; let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0;
+      for(let y = 0; y < h; y += 2) for(let x = 0; x < w; x += 2) if(f[y * w + x] > .5){ n++; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      if(n >= 10) cara = { x: x0 / w, y: y0 / h, w: (x1 - x0 + 2) / w, h: (y1 - y0 + 2) / h }; }
+    const b = r.confidenceMasks?.[0];
+    if(mascara && b){ const f = b.getAsFloat32Array(), d = new ImageData(b.width, b.height);
+      let n = 0; for(let i = 0; i < f.length; i++){ const al = Math.max(0, Math.min(255, (1 - f[i]) * 320 - 40)); d.data[i * 4 + 3] = al; if(al > 128) n++; }
+      /* si casi no ve a nadie (mala luz, sin persona) no se desenfoca nada: mejor sin efecto que todo borroso */
+      sil = n > f.length * .03 ? d : 'nadie'; }
   } finally { try{ r.close?.(); }catch{} }
+  return { cara, sil };
 }
 
 /* ── los sonidos (sintetizados) ── */
@@ -142,38 +154,150 @@ export function deSRT(t){
   }).filter((s) => s && s.texto);
 }
 
+/* ── EL AUDIO de una toma: dónde hablas y qué silencios se pueden cortar ──
+   Volumen cada 20 ms; el umbral sale de la propia toma (entre el ruido de fondo y tu voz), así sirve en un cuarto
+   callado o en la calle. Silencio de más de 0.6 s → se corta dejando un respiro natural (0.18 s antes, 0.12 s después). */
+export async function analizarAudio(blob){
+  try{
+    const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const d = buf.getChannelData(0), tasa = buf.sampleRate, paso = Math.round(tasa * .02), n = Math.floor(d.length / paso), rms = new Float32Array(n);
+    for(let k = 0; k < n; k++){ let e = 0; for(let i = k * paso; i < (k + 1) * paso; i++) e += d[i] * d[i]; rms[k] = Math.sqrt(e / paso); }
+    const ord = [...rms].sort((a, b) => a - b), piso = ord[Math.floor(n * .1)] || 0, voz = ord[Math.floor(n * .9)] || 0;
+    const umbral = Math.max(piso * 2.5, piso + (voz - piso) * .18, .004);
+    const quietos = []; let ini = -1;
+    for(let k = 0; k <= n; k++){ const q = k < n && rms[k] < umbral; if(q && ini < 0) ini = k; if(!q && ini >= 0){ quietos.push([ini * .02, k * .02]); ini = -1; } }
+    const dur = n * .02, cortes = [], habla = []; let t = 0;
+    for(const [a, b] of quietos){
+      if(b - a >= .25){ if(a > t) habla.push([t, a]); t = b; }
+      if(b - a >= .6){ const ca = a === 0 ? 0 : a + .18, cb = b >= dur - .02 ? dur + 1 : b - .12; if(cb - ca > .3) cortes.push([ca, cb]); }
+    }
+    if(t < dur) habla.push([t, dur]);
+    return { cortes, habla, dur };
+  }catch{ return { cortes: [], habla: [], dur: 0 }; }
+}
+/* Video SUBIDO (sin línea de tiempo del apuntador): reparte las palabras del guion en los tramos donde hablas,
+   según lo largo de cada palabra. Da una línea de tiempo [[ms, palabra]] como la que se graba aquí. */
+export function alinear(palabras, habla){
+  if(!palabras.length || !habla.length) return [];
+  const peso = palabras.map((w) => w.length + 2 + (/[.,;:?!…]$/.test(w) ? 4 : 0)), tot = peso.reduce((a, b) => a + b, 0);
+  const largo = habla.reduce((s, [a, b]) => s + b - a, 0), tl = []; let acum = 0;
+  const enTiempo = (x) => { let r = x * largo; for(const [a, b] of habla){ if(r <= b - a) return a + r; r -= b - a; } return habla.at(-1)[1]; };
+  palabras.forEach((_, i) => { tl.push([Math.round(enTiempo(acum / tot) * 1000), i]); acum += peso[i]; });
+  return tl;
+}
+/* TRANSCRIPCIÓN → SUBTÍTULOS. trozos = [{ a, b, texto }] (lo que se dijo en cada pedazo del audio, de Matzi);
+   cada palabra se acomoda dentro de los ratos en que de verdad hablas, y se arman frases de hasta 4 palabras
+   (se corta antes si hay punto o una pausa). Regresa los subtítulos y la línea de tiempo por palabra. */
+export function subsDeTexto(trozos, habla){
+  const subs = [], todas = [];
+  for(const tr of trozos){
+    const pal = String(tr.texto || '').replace(/[{}"]|\\n/g, ' ').split(/\s+/).filter(Boolean); if(!pal.length) continue;
+    const h = (habla || []).map(([a, b]) => [Math.max(a, tr.a), Math.min(b, tr.b)]).filter(([a, b]) => b - a > .05);
+    const tl = alinear(pal, h.length ? h : [[tr.a, tr.b]]);
+    pal.forEach((w, i) => todas.push({ w, t: tl[i][0] / 1000, fin: tr.b }));
+  }
+  for(let i = 0; i < todas.length;){
+    let j = i; while(j + 1 < todas.length && j - i < 3 && !/[.?!…,;:]$/.test(todas[j].w) && todas[j + 1].t - todas[j].t < .9) j++;
+    const a = todas[i].t, sig = todas[j + 1]?.t, b = Math.min(sig != null ? sig : a + 2, a + (j - i + 1) * .6 + .8, todas[j].fin);
+    subs.push({ a: +a.toFixed(2), b: +Math.max(a + .3, b).toFixed(2), texto: todas.slice(i, j + 1).map((x) => x.w).join(' ') });
+    i = j + 1;
+  }
+  return { subs, palabras: todas };
+}
+/* PORTADA: el cuadro del video que se está viendo + el título grande, en 1080 × 1920 (PNG) */
+export async function portada(video, titulo){
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const vw = video.videoWidth || W, vh = video.videoHeight || H, e = Math.max(W / vw, H / vh);
+  g.drawImage(video, (W - vw * e) / 2, (H - vh * e) / 2, vw * e, vh * e);
+  const gr = g.createLinearGradient(0, H * .5, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(0, H * .5, W, H * .5);
+  const t = String(titulo || '').trim().toUpperCase();
+  if(t){ let fs = 120; g.font = `900 ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`;
+    const ren = (f) => { g.font = `900 ${f}px system-ui,-apple-system,"Segoe UI",sans-serif`; const out = [[]]; let an = 0; const esp = g.measureText(' ').width;
+      for(const w of t.split(/\s+/)){ const ww = g.measureText(w).width; if(an + ww > W * .86 && out.at(-1).length){ out.push([]); an = 0; } out.at(-1).push(w); an += ww + esp; } return out.map((r) => r.join(' ')); };
+    let rr = ren(fs); while(rr.length > 3 && fs > 60){ fs -= 10; rr = ren(fs); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    rr.forEach((r, k) => { const y = H * .74 + (k - (rr.length - 1) / 2) * fs * 1.12; g.lineWidth = fs * .16; g.strokeStyle = '#000'; g.strokeText(r, W / 2, y); g.fillStyle = k === rr.length - 1 ? '#FFD60A' : '#fff'; g.fillText(r, W / 2, y); }); }
+  return new Promise((ok) => c.toBlob(ok, 'image/png'));
+}
+
 /* ── ARMAR: las tomas → un video 9:16 editado ──
-   op: { subs, cara, sonidos, cajas, logo } (verdadero/falso); logoImg: <img> ya cargada. */
-export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg = null, tipo = '', alAvance }){
-  const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', '');
+   op: { subs, cara, sonidos, cajas, logo, silencios, voz, fondo, titulo, barra } (verdadero/falso),
+       estilo ('clasico' | 'caja' | 'karaoke' | 'simple'), color ('natural' | 'vivo' | 'calido' | 'frio' | 'cine' | 'bn'),
+       textoTitulo, musica (Blob o File), volMusica (0 a 1).
+   clips: [{ blob, dur, cortes }] (cortes = silencios de analizarAudio, en segundos de la toma).
+   El video se reproduce y se graba (tarda lo que duran las tomas); los silencios se brincan pausando la grabación. */
+export const COLORES = { natural: '', vivo: 'saturate(1.28) contrast(1.06)', calido: 'sepia(.16) saturate(1.18) brightness(1.03)',
+  frio: 'saturate(.92) brightness(1.04) contrast(1.04)', cine: 'contrast(1.14) saturate(.82) brightness(.97)', bn: 'grayscale(1) contrast(1.12)' };
+const TINTES = { frio: 'rgba(70,130,255,.13)', calido: 'rgba(255,150,60,.08)', cine: 'rgba(0,120,140,.10)' };
+const LETRA = 'system-ui,-apple-system,"Segoe UI",sans-serif';
+
+export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg = null, tipo = '', alAvance, alLienzo }){
+  subs = subs || []; eventos = eventos || [];
+  /* DOS reproductores que se turnan: mientras uno suena, el otro ya espera en el siguiente pedazo (corte instantáneo) */
+  const nuevoV = () => { const x = document.createElement('video'); x.playsInline = true; x.setAttribute('playsinline', ''); x.preload = 'auto'; return x; };
+  const P = [nuevoV(), nuevoV()]; let v = P[0];
   const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
-  const dst = ac.createMediaStreamDestination(), fuente = ac.createMediaElementSource(v); fuente.connect(dst);
+  const dst = ac.createMediaStreamDestination(), fuente = ac.createGain();
+  for(const x of P) ac.createMediaElementSource(x).connect(fuente);
   const an = ac.createAnalyser(); an.fftSize = 512; fuente.connect(an); const onda = new Float32Array(512);
-  const carga = (blob) => new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('No se pudo leer la toma')); v.src = URL.createObjectURL(blob); });
-  await carga(clips[0].blob);
+  /* MEJORAR VOZ: quita el retumbe grave, da presencia, empareja el volumen (compresor) y lo sube */
+  if(op.voz){
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
+    const lo = ac.createBiquadFilter(); lo.type = 'peaking'; lo.frequency.value = 250; lo.gain.value = -2.5; lo.Q.value = 1;
+    const pr = ac.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 3200; pr.gain.value = 3.5; pr.Q.value = .9;
+    const ai = ac.createBiquadFilter(); ai.type = 'highshelf'; ai.frequency.value = 9000; ai.gain.value = 2;
+    const co = ac.createDynamicsCompressor(); co.threshold.value = -26; co.ratio.value = 3.5; co.knee.value = 8; co.attack.value = .005; co.release.value = .2;
+    const sube = ac.createGain(); sube.gain.value = 1.6;
+    fuente.connect(hp).connect(lo).connect(pr).connect(ai).connect(co).connect(sube).connect(dst);
+  } else fuente.connect(dst);
+  /* MÚSICA de fondo (un archivo tuyo): baja sola cuando hablas */
+  let am = null, gm = null; const volM = Math.max(0, Math.min(1, op.volMusica ?? .35));
+  if(op.musica){ am = new Audio(URL.createObjectURL(op.musica)); am.loop = true; am.crossOrigin = 'anonymous';
+    gm = ac.createGain(); gm.gain.value = volM; ac.createMediaElementSource(am).connect(gm).connect(dst); }
+
+  const urls = clips.map((x) => URL.createObjectURL(x.blob));
+  const carga = (x, i) => x.dataset.i === String(i) ? Promise.resolve() : new Promise((ok, no) => { x.onloadeddata = () => { x.dataset.i = String(i); ok(); }; x.onerror = () => no(new Error('No se pudo leer la toma')); x.src = urls[i]; });
+  const ir = (x, t) => Math.abs(x.currentTime - t) < .02 ? Promise.resolve() : new Promise((ok) => { x.addEventListener('seeked', ok, { once: true }); x.currentTime = t; setTimeout(ok, 4000); });
+  await carga(v, 0);
   const sw = v.videoWidth || 1080, sh = v.videoHeight || 1920;
-  /* salida vertical 9:16, sin agrandar de más (máx. 1080 × 1920) */
   const OW = Math.min(1080, sh >= sw ? sw : Math.round(sh * 9 / 16)) & ~1, OH = Math.round(OW * 16 / 9) & ~1;
   const c = document.createElement('canvas'); c.width = OW; c.height = OH; const g = c.getContext('2d');
+  alLienzo?.(c);
   const chico = document.createElement('canvas'); chico.width = 32; chico.height = 32; const gc = chico.getContext('2d', { willReadFrequently: true });
   const cc = document.createElement('canvas'); cc.width = 192; cc.height = Math.max(64, Math.round(192 * sh / sw)); const gcc = cc.getContext('2d');
-  let usaCara = !!op.cara;
-  if(usaCara) try{ await cargarCara(); }catch{ usaCara = false; }
+  /* GESTOS (gestos.js): cada toma puede traer su pista de manos y sus momentos */
+  const conGestos = !!op.gestos && clips.some((x) => x.gestos?.momentos?.length);
+  const manosEn = conGestos ? (await import('./gestos.js')).manosEn : null;
+  const fuego = crearFuego(), yaSono = new Set(); let abrirW = 0, ultR = performance.now();
+  let usaCara = !!op.cara, usaFondo = !!op.fondo;
+  if(usaCara || usaFondo) try{ await cargarCara(); }catch{ usaCara = usaFondo = false; }
+  /* para el fondo borroso: la silueta (chiquita) y una capa para recortar a la persona */
+  const sil = document.createElement('canvas'), gs = sil.getContext('2d');
+  const capa = usaFondo ? document.createElement('canvas') : null, gp = capa?.getContext('2d'); if(capa){ capa.width = OW; capa.height = OH; }
+  let hayMascara = false;
+  const filtro = COLORES[op.color] || '', tinte = TINTES[op.color];
+
+  /* los silencios que se brincan, en tiempo del video completo; los efectos que caen en uno se pasan al final del corte */
+  const cortes = []; { let off = 0; for(const cl of clips){ if(op.silencios) for(const [a, b] of cl.cortes || []) cortes.push([off + a, off + Math.min(b, cl.dur || b)]); off += cl.dur || 0; } }
+  const enCorte = (t) => cortes.find(([a, b]) => t >= a && t < b);
+  const salida = (t) => t - cortes.reduce((s2, [a, b]) => s2 + Math.max(0, Math.min(b, t) - a), 0);
+  eventos = eventos.map((e) => { const k = enCorte(e.t); return k ? { ...e, t: k[1] + .02 } : e; }).sort((x, y) => x.t - y.t);
+
   const s = c.captureStream(30); dst.stream.getAudioTracks().forEach((t) => s.addTrack(t));
   const r = new MediaRecorder(s, tipo ? { mimeType: tipo, videoBitsPerSecond: 8e6 } : undefined), partes = [];
   r.ondataavailable = (e) => { if(e.data.size) partes.push(e.data); };
 
-  /* estado de la «cámara» */
   const asp = OW / OH; let bw = sw, bh = sw / asp; if(bh > sh){ bh = sh; bw = sh * asp; }
-  let cara = null, ultCara = -1, camX = sw / 2, camY = sh / 2, zoom = usaCara ? 1.06 : 1, golpe = 0, habla = 0, nivel = 0;
-  let prevPix = null, movProm = 4, ultMov = -9, ultSon = -9, k = 0, offset = 0, total = 0, capY = OH * .70;
-  const vivos = []; let logoQ = null;   /* cuadritos y emojis en pantalla: { t0, tipo, val, x, y, w, h } */
+  let cara = null, ultCara = -1, camX = sw / 2, camY = sh / 2, zoom = usaCara ? 1.06 : 1, golpe = 0, habla = 0, nivel = 0, flash = 0;
+  let prevPix = null, movProm = 4, ultMov = -9, ultSon = -9, k = 0, offset = 0, total = 0, capY = OH * .70, sonando = false;
+  const vivos = []; let logoQ = null, tituloQ = null;
   const FS = Math.round(OW * .072);
 
   const choca = (a, b) => a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const zonaIG = { x: OW * .87, y: OH * .11, w: OW * .13, h: OH * .67 };
   function lugar(w, h, evitar){
-    const cands = [[.06, .30], [.06, .48], [.06, .16], [.5 - w / OW / 2, .14], [.06, .60], [.5 - w / OW / 2, .58], [.81 - w / OW, .30]];
+    const cands = [[.06, .30], [.06, .48], [.06, .16], [.5 - w / OW / 2, .14], [.06, .60], [.5 - w / OW / 2, .58], [.81 - w / OW, .30], [.81 - w / OW, .48]];
     for(const [fx, fy] of cands){ const q = { x: fx * OW, y: fy * OH, w, h }; if(!evitar.some((e) => e && choca(q, e)) && !choca(q, zonaIG)) return q; }
     return { x: OW * .06, y: OH * .14, w, h };
   }
@@ -185,53 +309,149 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
     else if(e.tipo === 'sonido'){ if(op.sonidos){ sonar(ac, dst, SONIDOS.includes(e.val) ? e.val : 'pop'); ultSon = T; } }
     else if((e.tipo === 'caja' || e.tipo === 'emoji') && op.cajas && e.val){ vivos.push({ t0: T, tipo: e.tipo, val: String(e.val).slice(0, 60) }); sonido(e.tipo === 'caja' ? 'ding' : 'pop'); }
   }
+  /* SUBTÍTULOS en 4 estilos; la palabra que va se marca (el tiempo de la frase se reparte entre sus palabras) */
+  function pintarSub(sub, T){
+    const est = op.estilo || 'clasico', may = est === 'karaoke';
+    const pal = sub.texto.split(/\s+/).filter(Boolean).map((x) => may ? x.toUpperCase() : x);
+    const act = Math.min(pal.length - 1, Math.floor((T - sub.a) / Math.max(.01, sub.b - sub.a) * pal.length));
+    const fs = Math.round(FS * ({ caja: .88, karaoke: 1.08, simple: .82 }[est] || 1));
+    g.save(); g.font = `${est === 'simple' ? 650 : est === 'karaoke' ? 900 : 800} ${fs}px ${LETRA}`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const esp = g.measureText(' ').width, ren = [[]]; let ancho = 0;
+    pal.forEach((t, i) => { const w = g.measureText(t).width; if(ancho + w > OW * .82 && ren.at(-1).length){ ren.push([]); ancho = 0; } ren.at(-1).push({ t, w, i }); ancho += w + esp; });
+    ren.forEach((rr, j) => {
+      const tot = rr.reduce((s2, x) => s2 + x.w, 0) + esp * (rr.length - 1); let x = (OW - tot) / 2; const y = capY + (j - (ren.length - 1) / 2) * fs * (est === 'caja' ? 1.45 : 1.2);
+      if(est === 'caja'){ g.fillStyle = 'rgba(10,8,14,.78)'; g.beginPath(); g.roundRect(x - fs * .4, y - fs * .68, tot + fs * .8, fs * 1.36, fs * .3); g.fill(); }
+      for(const p of rr){
+        const es = p.i === act;
+        if(est === 'simple'){ g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = fs * .3; g.fillStyle = '#fff'; g.fillText(p.t, x, y); g.shadowColor = 'transparent'; }
+        else if(est === 'caja'){ if(es){ g.fillStyle = '#B44CFF'; g.beginPath(); g.roundRect(x - fs * .12, y - fs * .56, p.w + fs * .24, fs * 1.12, fs * .2); g.fill(); } g.fillStyle = '#fff'; g.fillText(p.t, x, y); }
+        else { const e2 = es && est === 'karaoke' ? 1.14 : 1; g.save(); g.translate(x + p.w / 2, y); g.scale(e2, e2);
+          g.lineWidth = fs * .2; g.strokeStyle = '#000'; g.strokeText(p.t, -p.w / 2, 0); g.fillStyle = es ? (est === 'karaoke' ? '#7CFF6B' : '#FFD60A') : '#fff'; g.fillText(p.t, -p.w / 2, 0); g.restore(); }
+        x += p.w + esp;
+      }
+    });
+    g.restore();
+  }
 
-  let corriendo = true, T = 0;
+  let corriendo = true, T = 0, totalSal = 0;
+  /* los pedazos que se quedan (sin los silencios), en orden: { i: toma, a, b } en segundos de la toma */
+  const pedazos = [];
+  clips.forEach((cl, i) => { let t = 0; const d = cl.dur || 0;
+    for(const [a, b] of (op.silencios ? cl.cortes || [] : []).slice().sort((x, y) => x[0] - y[0])){ if(a > t + .05) pedazos.push({ i, a: t, b: Math.min(a, d) }); t = Math.max(t, b); }
+    if(d - t > .05) pedazos.push({ i, a: t, b: d }); });
+  const offs = clips.map((_, i) => clips.slice(0, i).reduce((s2, x) => s2 + (x.dur || 0), 0));
+  const aplicar = () => r.state === 'recording';
   const dibuja = () => {
     if(!corriendo) return;
     if(v.readyState >= 2){
-      T = offset + v.currentTime;
-      while(k < eventos.length && eventos[k].t <= T){ disparar(eventos[k], T); k++; }
-      /* movimiento brusco */
+      T = offs[+v.dataset.i || 0] + v.currentTime;
+      const grabar = aplicar();
+      while(k < eventos.length && eventos[k].t <= T){ if(!enCorte(T)) disparar(eventos[k], T); k++; }
       gc.drawImage(v, 0, 0, 32, 32); const px = gc.getImageData(0, 0, 32, 32).data;
       if(prevPix){ let d = 0; for(let i = 0; i < px.length; i += 4) d += Math.abs(px[i] - prevPix[i]) + Math.abs(px[i + 1] - prevPix[i + 1]); d /= 2048;
-        if(d > Math.max(14, movProm * 3.2) && T - ultMov > 2 && T > 1){ ultMov = T; if(op.sonidos && T - ultSon > .6){ sonar(ac, dst, 'whoosh', .16); ultSon = T; } if(usaCara) golpe = Math.max(golpe, .05); }
+        if(d > Math.max(14, movProm * 3.2) && T - ultMov > 2 && T > 1){ ultMov = T; if(op.sonidos && T - ultSon > .6 && grabar){ sonar(ac, dst, 'whoosh', .16); ultSon = T; } if(usaCara) golpe = Math.max(golpe, .05); }
         movProm = movProm * .95 + d * .05; }
       prevPix = px;
-      /* la cara, 3 veces por segundo */
-      if(usaCara && T - ultCara > .33){ ultCara = T; gcc.drawImage(v, 0, 0, cc.width, cc.height); try{ const q = buscarCara(cc); if(q) cara = q; }catch{} }
-      /* la voz: el encuadre «respira» un poco mientras hablas */
+      /* el modelo: 3 veces por segundo para la cara, 10 si hay que recortar el fondo */
+      if((usaCara || usaFondo) && T - ultCara > (usaFondo ? .1 : .33)){ ultCara = T; gcc.drawImage(v, 0, 0, cc.width, cc.height);
+        try{ const q = verCuadro(cc, usaFondo); if(q.cara) cara = q.cara; if(q.sil === 'nadie') hayMascara = false; else if(q.sil){ if(sil.width !== q.sil.width){ sil.width = q.sil.width; sil.height = q.sil.height; } gs.putImageData(q.sil, 0, 0); hayMascara = true; } }catch{} }
       an.getFloatTimeDomainData(onda); let e2 = 0; for(const x of onda) e2 += x * x; nivel = nivel * .9 + Math.sqrt(e2 / onda.length) * .1;
       habla += ((nivel > .02 ? .035 : 0) - habla) * .03; golpe *= .93;
+      if(gm){ const quiere = nivel > .02 ? volM * .3 : volM; if(Math.abs(gm.gain.value - quiere) > .01) gm.gain.setTargetAtTime(quiere, ac.currentTime, .18); }
+      /* los gestos de este instante: qué momentos están vivos y dónde están las manos (0 a 1, en el video) */
+      const ci = +v.dataset.i || 0, gsC = conGestos ? clips[ci].gestos : null, tc = v.currentTime;
+      const vivosG = gsC ? (gsC.momentos || []).map((mo, j) => ({ ...mo, j })).filter((mo) => tc >= mo.a && tc < mo.b) : [];
+      const mg = vivosG.length ? manosEn(gsC.pista, tc) : { m: [], cara: null };
+      const ahoraR = performance.now(), dtR = Math.min(.1, (ahoraR - ultR) / 1000); ultR = ahoraR;
+      for(const mo of vivosG){ const key = ci + '_' + mo.j; if(yaSono.has(key) || !grabar) continue; yaSono.add(key);
+        const d = mo.b - mo.a;
+        if(mo.tipo === 'marco'){ sonar(ac, dst, 'click', .3); flash = Math.max(flash, .35); }
+        else if(mo.tipo === 'fuego') sonarEf(ac, dst, 'fuego', d, .3);
+        else if(mo.tipo === 'flex'){ sonarEf(ac, dst, 'beat', d + .8, .32); vivos.push({ t0: T, tipo: 'emoji', val: '💪' }); }
+        else if(mo.tipo === 'espalda'){ sonarEf(ac, dst, 'cuac', 1, .3); sonarEf(ac, dst, 'funk', Math.max(1, d - 1), .3, 1.1); vivos.push({ t0: T, tipo: 'emoji', val: '🦆' }); }
+        else sonarEf(ac, dst, 'magia', 1, .22);
+      }
       const z = usaCara ? Math.max(1, zoom + habla + golpe) : 1 + golpe * .6;
-      const ww = bw / z, wh = bh / z;
-      const tx = cara && usaCara ? (cara.x + cara.w / 2) * sw : sw / 2, ty = cara && usaCara ? (cara.y + cara.h / 2) * sh + wh * .1 : sh / 2;
+      let ww = bw / z, wh = bh / z;
+      /* VERTICAL QUE SE ABRE: si las manos no caben en el cuadro 9:16, el encuadre se abre para que se vea el gesto
+         completo (arriba y abajo queda el mismo video, borroso) y luego se vuelve a cerrar */
+      let quiere = 0, mx = null;
+      if(vivosG.some((mo) => mo.tipo !== 'espalda' && mo.tipo !== 'cara') && mg.m.length){
+        /* las manos y la cara: que se vean las dos cosas */
+        const cq = mg.cara || (cara ? [cara.x, cara.y, cara.w, cara.h] : null);
+        const xs = mg.m.flat().map((p) => p[0] * sw).concat(cq ? [cq[0] * sw, (cq[0] + cq[2]) * sw] : []);
+        quiere = Math.min(sw, (Math.max(...xs) - Math.min(...xs)) * 1.3 + sw * .06); mx = (Math.max(...xs) + Math.min(...xs)) / 2; }
+      abrirW += (quiere - abrirW) * (quiere > abrirW ? .16 : .06);
+      if(abrirW > ww){ ww = Math.min(sw, abrirW); wh = ww / asp; }
+      const lb = wh > sh + 1, srcH = lb ? sh : wh, dh = lb ? Math.min(OH, OW * sh / ww) : OH, dy = (OH - dh) / 2;
+      const tx = mx != null && abrirW > bw / z ? mx : cara && usaCara ? (cara.x + cara.w / 2) * sw : sw / 2, ty = cara && usaCara ? (cara.y + cara.h / 2) * sh + srcH * .1 : sh / 2;
       camX += (tx - camX) * .07; camY += (ty - camY) * .07;
-      const x0 = Math.max(0, Math.min(sw - ww, camX - ww / 2)), y0 = Math.max(0, Math.min(sh - wh, camY - wh / 2));
-      g.drawImage(v, x0, y0, ww, wh, 0, 0, OW, OH);
-      /* la cara en la salida (con aire), para no taparla */
-      const fc = cara ? { x: (cara.x * sw - x0) / ww * OW, y: (cara.y * sh - y0) / wh * OH, w: cara.w * sw / ww * OW, h: cara.h * sh / wh * OH } : null;
+      const x0 = Math.max(0, Math.min(sw - ww, camX - ww / 2)), y0 = lb ? 0 : Math.max(0, Math.min(sh - wh, camY - wh / 2));
+      const aX = (xn) => (xn * sw - x0) / ww * OW, aY = (yn) => (yn * sh - y0) / srcH * dh + dy;
+      /* temblor con el beat (músculo) */
+      const tiembla = vivosG.some((mo) => mo.tipo === 'flex') ? OW * .012 * Math.max(0, Math.sin(T * Math.PI * 2 * 140 / 60)) : 0;
+      /* la imagen: color, y si va, fondo borroso con la persona nítida encima */
+      if(lb){
+        g.filter = `${filtro} blur(${Math.round(OW * .03)}px) brightness(.65)`.trim(); const cw = sh * asp; g.drawImage(v, Math.max(0, camX - cw / 2), 0, Math.min(sw, cw), sh, 0, 0, OW, OH);
+        g.filter = filtro || 'none'; g.drawImage(v, x0, 0, ww, sh, 0, dy, OW, dh); g.filter = 'none';
+      } else if(usaFondo && hayMascara){
+        g.filter = `${filtro} blur(${Math.round(OW * .022)}px)`.trim(); g.drawImage(v, x0, y0, ww, wh, -OW * .03, -OH * .03, OW * 1.06, OH * 1.06); g.filter = 'none';
+        gp.globalCompositeOperation = 'source-over'; gp.clearRect(0, 0, OW, OH); gp.filter = filtro || 'none'; gp.drawImage(v, x0, y0, ww, wh, 0, 0, OW, OH);
+        gp.globalCompositeOperation = 'destination-in'; gp.filter = `blur(${Math.max(1, Math.round(OW * .004))}px)`;
+        const ex = sil.width / sw, ey = sil.height / sh; gp.drawImage(sil, x0 * ex, y0 * ey, ww * ex, wh * ey, 0, 0, OW, OH);
+        gp.filter = 'none'; gp.globalCompositeOperation = 'source-over'; g.drawImage(capa, 0, 0);
+      } else { if(filtro) g.filter = filtro; g.drawImage(v, x0, y0, ww, wh, -tiembla, -tiembla, OW + tiembla * 2, OH + tiembla * 2); g.filter = 'none'; }
+      /* EFECTOS DE GESTOS, pegados a las manos */
+      if(vivosG.length || conGestos){
+        const M = mg.m.map((l) => l.map(([x, y]) => [aX(x), aY(y)]));
+        const tam = (l) => Math.hypot(l[0][0] - l[9][0], l[0][1] - l[9][1]) || OW * .05;
+        let hayFuego = null, escF = OW * .05;
+        for(const mo of vivosG){ const vida = tc - mo.a;
+          if(mo.tipo === 'telarana') telarana(g, M, vida, T);
+          else if(mo.tipo === 'marco') marco(g, M, vida);
+          else if(mo.tipo === 'fuego' && M.length){ const l = M.reduce((a, b) => tam(b) > tam(a) ? b : a); hayFuego = l[9]; escF = tam(l) * 1.6; }
+          else if(mo.tipo === 'circulo' && M.length){ const l = M.reduce((a, b) => tam(b) > tam(a) ? b : a); circulo(g, l[9], tam(l) * 2.3, vida, T); }
+          else if(mo.tipo === 'cara'){ const cq = mg.cara || (cara ? [cara.x, cara.y, cara.w, cara.h] : null);
+            if(cq){ const fx = aX(cq[0]), fy = aY(cq[1]), fw = cq[2] * sw / ww * OW, fh = cq[3] * sh / srcH * dh, m2 = .25;
+              anime(g, fx - fw * m2, fy - fh * m2, fw * (1 + 2 * m2), fh * (1 + 2 * m2), (c) => c.ellipse(fx + fw / 2, fy + fh / 2, fw * (.5 + m2), fh * (.5 + m2), 0, 0, 7));
+              g.save(); g.globalAlpha = Math.min(1, vida * 3); g.strokeStyle = '#ffd6ff'; g.shadowColor = '#ff7cf0'; g.shadowBlur = fw * .2; g.lineWidth = Math.max(2, fw * .03);
+              g.beginPath(); g.ellipse(fx + fw / 2, fy + fh / 2, fw * (.5 + m2), fh * (.5 + m2), 0, 0, 7); g.stroke(); g.restore(); } }
+        }
+        fuego(g, hayFuego, escF, !!hayFuego && grabar, dtR);
+      }
+      if(tinte){ g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = tinte; g.fillRect(0, 0, OW, OH); g.restore(); }
+      if(op.color === 'cine'){ const vg = g.createRadialGradient(OW / 2, OH / 2, OH * .3, OW / 2, OH / 2, OH * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = vg; g.fillRect(0, 0, OW, OH); }
+      if(flash > .02){ g.fillStyle = `rgba(255,255,255,${flash * .7})`; g.fillRect(0, 0, OW, OH); flash *= .82; }
+      const fc = cara ? { x: aX(cara.x), y: aY(cara.y), w: cara.w * sw / ww * OW, h: cara.h * sh / srcH * dh } : null;
       const fe = fc ? { x: fc.x - fc.w * .4, y: fc.y - fc.h * .75, w: fc.w * 1.8, h: fc.h * 2.05 } : { x: OW * .25, y: OH * .2, w: OW * .5, h: OH * .3 };
-      /* subtítulos: abajo; si la cara está abajo, arriba */
       const sub = op.subs ? subs.find((x) => T >= x.a && T < x.b) : null;
       capY += ((fe.y + fe.h > OH * .62 ? OH * .25 : OH * .70) - capY) * .1;
       const rCap = { x: OW * .06, y: capY - FS * 1.3, w: OW * .88, h: FS * 2.6 };
-      /* logo */
       if(op.logo && logoImg?.naturalWidth){ const lw = OW * .28, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth;
-        /* se queda quieto; sólo se mueve si la cara o los subtítulos le caen encima */
         if(!logoQ || choca(logoQ, fe) || choca(logoQ, rCap)) logoQ = lugar(lw, lh, [fe, rCap]);
         g.save(); g.globalAlpha = .9; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = OW * .015; g.drawImage(logoImg, logoQ.x, logoQ.y, lw, lh); g.restore(); }
-      /* cuadritos y emojis */
+      /* TÍTULO gancho: los primeros 3 segundos, arriba y fuera de la cara */
+      const ts = salida(T);
+      if(op.titulo && op.textoTitulo && ts < 3.2){
+        const t = Math.round(OW * .066); g.save(); g.font = `900 ${t}px ${LETRA}`;
+        const txt = op.textoTitulo.toUpperCase().slice(0, 48), w = Math.min(OW * .86, g.measureText(txt).width + t * 1.2), h = t * 1.8;
+        if(!tituloQ || choca(tituloQ, fe)) tituloQ = lugar(w, h, [fe, rCap, logoQ]);
+        const dt = ts, esc = dt < .3 ? .7 + .3 * Math.sin(dt / .3 * Math.PI / 2) : 1, alfa = dt > 2.9 ? (3.2 - dt) / .3 : 1;
+        g.globalAlpha = Math.max(0, alfa); g.translate(tituloQ.x + w / 2, tituloQ.y + h / 2); g.scale(esc, esc); g.rotate(-.025);
+        g.fillStyle = '#FFD60A'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, t * .35); g.fill();
+        g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, t * .05, w - t * .6); g.restore();
+      }
       for(let i = vivos.length - 1; i >= 0; i--){
         const o = vivos[i], dt = T - o.t0; if(dt > 2.8 || dt < 0){ vivos.splice(i, 1); continue; }
         const esc = dt < .25 ? .6 + .4 * Math.sin(dt / .25 * Math.PI / 2) * 1.08 : 1, alfa = dt > 2.5 ? (2.8 - dt) / .3 : 1;
-        if(o.w && choca(o, fe)) Object.assign(o, lugar(o.w, o.h, [fe, rCap, logoQ, ...vivos.filter((x) => x !== o && x.w)]));
+        const otros = [fe, rCap, logoQ, ts < 3.2 && op.titulo ? tituloQ : null, ...vivos.filter((x) => x !== o && x.w)];
+        if(o.w && choca(o, fe)) Object.assign(o, lugar(o.w, o.h, otros));
         g.save(); g.globalAlpha = Math.max(0, alfa);
-        if(o.tipo === 'emoji'){ const t = Math.round(OW * .16); if(!o.w){ o.w = o.h = t * 1.2; Object.assign(o, lugar(o.w, o.h, [fe, rCap, logoQ, ...vivos.filter((x) => x !== o && x.w)])); }
+        if(o.tipo === 'emoji'){ const t = Math.round(OW * .16); if(!o.w){ o.w = o.h = t * 1.2; Object.assign(o, lugar(o.w, o.h, otros)); }
           g.font = `${t}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
           g.translate(o.x + o.w / 2, o.y + o.h / 2); g.scale(esc, esc); g.rotate(Math.sin(dt * 6) * .06); g.fillText(o.val, 0, 0); }
-        else { const t = Math.round(OW * .058); g.font = `800 ${t}px system-ui,-apple-system,"Segoe UI",sans-serif`;
-          if(!o.w){ o.w = Math.min(OW * .62, g.measureText(o.val).width + t * 1.3); o.h = t * 1.9; Object.assign(o, lugar(o.w, o.h, [fe, rCap, logoQ, ...vivos.filter((x) => x !== o && x.w)])); }
+        else { const t = Math.round(OW * .058); g.font = `800 ${t}px ${LETRA}`;
+          if(!o.w){ o.w = Math.min(OW * .62, g.measureText(o.val).width + t * 1.3); o.h = t * 1.9; Object.assign(o, lugar(o.w, o.h, otros)); }
           g.translate(o.x + o.w / 2, o.y + o.h / 2); g.scale(esc, esc);
           g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = t * .5; g.shadowOffsetY = t * .15; g.fillStyle = '#fff';
           g.beginPath(); g.roundRect(-o.w / 2, -o.h / 2, o.w, o.h, t * .45); g.fill(); g.shadowColor = 'transparent';
@@ -239,35 +459,41 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
           g.fillStyle = '#141018'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.val, t * .06, t * .04, o.w - t * .8); }
         g.restore();
       }
-      /* subtítulos: la palabra que va, en amarillo (el tiempo de la frase se reparte entre sus palabras) */
-      if(sub){
-        const pal = sub.texto.split(/\s+/).filter(Boolean), act = Math.min(pal.length - 1, Math.floor((T - sub.a) / Math.max(.01, sub.b - sub.a) * pal.length));
-        g.save(); g.font = `800 ${FS}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.textBaseline = 'middle'; g.lineJoin = 'round';
-        const esp = g.measureText(' ').width, ren = [[]]; let ancho = 0;
-        pal.forEach((t, i) => { const w = g.measureText(t).width; if(ancho + w > OW * .84 && ren.at(-1).length){ ren.push([]); ancho = 0; } ren.at(-1).push({ t, w, i }); ancho += w + esp; });
-        ren.forEach((rr, j) => { const tot = rr.reduce((s2, x) => s2 + x.w, 0) + esp * (rr.length - 1); let x = (OW - tot) / 2; const y = capY + (j - (ren.length - 1) / 2) * FS * 1.2;
-          for(const p of rr){ g.lineWidth = FS * .2; g.strokeStyle = '#000'; g.strokeText(p.t, x, y); g.fillStyle = p.i === act ? '#FFD60A' : '#fff'; g.fillText(p.t, x, y); x += p.w + esp; } });
-        g.restore();
-      }
-      alAvance?.(T, total);
+      if(sub) pintarSub(sub, T);
+      /* BARRA de avance arriba (Instagram tapa la de abajo) */
+      if(op.barra && totalSal > 0){ g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, OW, OH * .006); g.fillStyle = '#B44CFF'; g.fillRect(0, 0, OW * Math.min(1, ts / totalSal), OH * .006); }
+      if(op.depurar){ g.fillStyle = '#000'; g.fillRect(0, OH * .9, OW * .5, OH * .06); g.fillStyle = '#0f0'; g.font = `${OH * .045}px monospace`; g.fillText(T.toFixed(2), 10, OH * .945); }
+      alAvance?.(ts, totalSal);
     }
     requestAnimationFrame(dibuja);
   };
 
-  /* la duración total, para la barra de avance */
   for(const cl of clips) total += cl.dur || 0;
+  totalSal = salida(total);
   dibuja();
   try{
-    for(let i = 0; i < clips.length; i++){
-      if(i){ r.pause(); await carga(clips[i].blob); prevPix = null; }
-      offset = clips.slice(0, i).reduce((s2, x) => s2 + (x.dur || 0), 0);
-      const fin = new Promise((ok) => { v.onended = ok; });
-      if(r.state === 'inactive') r.start(1000); else r.resume();
-      await v.play(); await fin;
+    if(!pedazos.length) throw new Error('El video quedó vacío');
+    await carga(P[0], pedazos[0].i); await ir(P[0], pedazos[0].a);
+    let sig = null;
+    for(let j = 0; j < pedazos.length; j++){
+      const pz = pedazos[j], x = P[j % 2], otro = P[(j + 1) % 2];
+      if(sig) await sig;
+      if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; }
+      v = x; await x.play().catch(() => {});
+      if(r.state === 'inactive'){ r.start(1000); am?.play().catch(() => {}); }
+      /* mientras suena, el otro reproductor se adelanta al siguiente pedazo */
+      const nx = pedazos[j + 1]; sig = nx ? (async () => { await carga(otro, nx.i); otro.pause(); await ir(otro, nx.a); })() : null;
+      await new Promise((ok) => {
+        const fin = pz.b - (nx && nx.i === pz.i ? 0 : .03);
+        const ver = () => { if(x.ended || x.currentTime >= fin) return ok(); setTimeout(ver, Math.max(4, Math.min(60, (fin - x.currentTime) * 1000 - 8))); };
+        x.onended = ok; ver();
+      });
+      x.pause();
     }
   } finally {
-    corriendo = false;
+    corriendo = false; am?.pause();
   }
+  if(r.state === 'inactive'){ r.start(); await new Promise((ok) => setTimeout(ok, 200)); }
   const listo = new Promise((ok) => { r.onstop = ok; }); r.stop(); await listo; try{ ac.close(); }catch{}
   return new Blob(partes, { type: r.mimeType || tipo || 'video/mp4' });
 }
