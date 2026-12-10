@@ -546,11 +546,27 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       x.playbackRate = vel; x.play().catch(no);
     });
     /* 2) cuadro por cuadro (seguro): se pone el video en cada tiempo y se espera a que esté listo */
+    /* pone el video en t y espera a que ESE cuadro ya se vea antes de dibujarlo. Si la app se va a segundo plano
+       (o la pantalla deja de pintarse), el video se congela: entonces se espera y se vuelve a pedir el cuadro,
+       en vez de dibujar el cuadro viejo (antes salían segundos con la imagen congelada) */
+    let sinVer = 0;
+    const visible = () => document.visibilityState === 'visible' ? null : new Promise((ok) => { const h = () => { if(document.visibilityState === 'visible'){ document.removeEventListener('visibilitychange', h); ok(); } }; document.addEventListener('visibilitychange', h); });
+    const irVisto = async (x, t) => {
+      for(let n = 0; ; n++){
+        const w = visible(); if(w) await w;
+        const visto = new Promise((ok) => { x.requestVideoFrameCallback(() => ok(true)); setTimeout(() => ok(false), 1500); });
+        x.currentTime = t;
+        if(await visto){ sinVer = 0; return; }
+        /* sin cuadro nuevo: puede ser el mismo cuadro (paso corto) o que no se pinta; varias seguidas = congelado */
+        if(document.visibilityState === 'visible' && ++sinVer < 4) return;
+        if(n > 120) throw new Error('Deja la app abierta y a la vista mientras se arma el video');
+      }
+    };
     const pasos = async (x, pz, desde) => {
       x.pause();
       const p2 = Math.max(paso, 1 / 60);
       for(let t = desde < pz.a ? pz.a : desde + p2; t < pz.b - .004; t += p2){
-        await ir(x, t); if(fallo) throw fallo;
+        await irVisto(x, t); if(fallo) throw fallo;
         await meter(x, pz, t); const w = esperaCola(); if(w) await w;
       }
     };
