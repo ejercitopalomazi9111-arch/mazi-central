@@ -81,13 +81,14 @@
 .dk-tabs{position:sticky;top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:4;display:flex;gap:4px;flex:none;
  /* (Carlos, 10 dic) sólo de lado: nada de subir y bajar dentro de la barrita */
  overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;transition:background .25s,box-shadow .25s;padding:4px;border-radius:999px;background:rgba(20,10,32,.55);border:1px solid var(--borde);
- -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scroll-snap-type:x proximity}
 .dk-tabs::-webkit-scrollbar{display:none}
 #deck.dk.pegada .dk-tabs{background:rgba(24,12,38,.92);box-shadow:0 10px 24px rgba(0,0,0,.45)}
-.dk-tabs button{all:unset;position:relative;z-index:1;flex:none;padding:0 15px;min-height:36px;display:grid;place-items:center;border-radius:999px;cursor:pointer;scroll-snap-align:center;
+.dk-tabs button{all:unset;position:relative;z-index:2;transform:translateZ(0);flex:none;padding:0 15px;min-height:36px;display:grid;place-items:center;border-radius:999px;cursor:pointer;scroll-snap-align:center;
  font:600 14px 'Inter Mazi',system-ui;color:rgba(232,220,255,.72);transition:color .25s}
 .dk-tabs button.si{color:#fff}
-.dk-pildora{position:absolute;left:0;top:4px;height:36px;border-radius:999px;z-index:0;will-change:transform,width;
+/* (Carlos, 10 dic) en el iPhone la píldora se pintaba encima del texto: el texto va en su propia capa, arriba */
+.dk-pildora{position:absolute;left:0;top:4px;height:36px;border-radius:999px;z-index:0;pointer-events:none;
  background:linear-gradient(135deg,#C77DFF,#8E2BE8 60%,#6A1FC2);box-shadow:0 4px 14px rgba(172,39,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 
 /* ── las páginas ── */
