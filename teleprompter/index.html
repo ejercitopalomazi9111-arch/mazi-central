@@ -13,6 +13,8 @@
    · PRO 2 (10 dic): grabar por tomas (una por cada nota «#») y unirlas; subtítulos y logo quemados en el video (lienzo);
      control remoto con código de 4 números (mando.js; el Deck del Puente trae la página «Apuntador»); lista de reels
      (por grabar → grabado → publicado); espejo; y en modo Voz aprende tu ritmo para el modo Auto.
+   · EDICIÓN (10 dic): se graba limpio y «Editar» (editor.js) arma el video: subtítulos al ritmo de tu voz (editables, .srt),
+     sigue tu cara, sonidos y cuadritos por el guion ([caja: …] [emoji: …] [sonido: …] [zoom]) sin tapar la cara.
    Su regla de micrófono y cámara va en _headers. El texto se guarda en el navegador. */
 :root{--t:52px;--leer:32%}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -106,6 +108,14 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
 #remotoH input{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--borde);border-radius:14px;padding:0 12px;min-height:46px;font:700 20px system-ui;width:120px;letter-spacing:5px;text-align:center}
 @media (max-width:820px){:root{--t:30px}#texto{left:5%;right:5%}}
 @media (max-width:400px){.db{min-width:58px}#rec{width:72px}.tiles{gap:6px}.tile{font-size:11.5px}}
+.pz.mk{background:#B44CFF;color:#fff}
+#edicion .chips{display:flex;flex-wrap:wrap;gap:8px}#edicion .chips button{min-height:38px;border-radius:99px;font-size:14px;padding:0 14px}
+#edicion .chips button.si{background:var(--ac);border-color:var(--ac);color:#fff}
+#armarB{min-height:52px;font-size:16px}#subsL{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:60px;max-height:38vh}
+#subsL div{display:flex;gap:8px;align-items:center}#subsL b{flex:none;width:44px;font:600 12px system-ui,sans-serif;color:var(--suave);text-align:right}
+#subsL input{flex:1;min-width:0;background:#0d0d0f;color:#eee;border:1px solid #333;border-radius:10px;padding:9px 10px;font:15px system-ui,-apple-system,sans-serif}
+#subsL input:focus{border-color:var(--ac);outline:0}
+#edicion .fila button{flex:1}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video>
 <div id="nivel"></div>
@@ -141,15 +151,20 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
     <button class="tile" id="remotoB"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M12 6h.01M10 11h4M10 15h4"/></svg>Remoto</button>
   </div>
 </div>
-<div class="hoja" id="editor"><div class="cab"><h3>Texto</h3><button class="x" id="cerrarEd" aria-label="Cerrar">✕</button></div><small># nota (no se lee) · [pausa] respiro · *así* énfasis</small><textarea id="ta"></textarea><div class="fila"><button id="listo" class="prim">Listo</button><button id="guardarMio">Guardar en Míos</button></div></div>
+<div class="hoja" id="editor"><div class="cab"><h3>Texto</h3><button class="x" id="cerrarEd" aria-label="Cerrar">✕</button></div><small># nota (no se lee) · [pausa] respiro · *así* énfasis · [caja: texto] [emoji: 🔥] [sonido: ding] [zoom]</small><textarea id="ta"></textarea><div class="fila"><button id="listo" class="prim">Listo</button><button id="guardarMio">Guardar en Míos</button></div></div>
 <div class="hoja" id="biblio"><div class="cab"><h3>Guiones</h3><button class="x cerrar" id="cerrarB" aria-label="Cerrar">✕</button></div><div class="fila" id="cats"></div><div id="lista"></div></div>
 <div class="hoja" id="final"><div class="cab"><h3 id="finalT">Tu video</h3><button class="x" id="otra" aria-label="Cerrar">✕</button></div><video id="visto" playsinline controls></video>
-<div class="fila"><button class="ver toma prim" id="sigToma">Siguiente toma</button><button class="ver toma" id="repetir">Repetir</button><button class="ver toma" id="unirB">Unir</button><button class="ver toma" id="todasB">Guardar tomas</button>
+<div class="fila"><button class="ver listo prim" id="editarB">Editar</button><button class="ver toma prim" id="sigToma">Siguiente toma</button><button class="ver toma" id="repetir">Repetir</button><button class="ver toma" id="unirB">Unir</button><button class="ver toma" id="todasB">Guardar tomas</button>
 <button class="ver listo prim" id="guardar">Guardar</button><button class="ver listo" id="bajar">Descargar</button><button class="ver listo" id="copiarD">Copiar descripción</button><button class="ver listo" id="publicadoB">Publicado</button><button class="ver listo" id="sigGuion">Siguiente guion</button><button class="ver listo" id="otraVez">Otra vez</button></div></div>
 <div class="hoja" id="remotoH"><div class="cab"><h3>Remoto</h3><button class="x cerrar" id="cerrarR" aria-label="Cerrar">✕</button></div>
 <small>Contrólalo desde el Deck del Puente u otro teléfono con este código:</small><div class="cod" id="codigoT"></div>
 <button id="remotoSi" class="prim">Activar</button><small id="remotoE" style="text-align:center"></small>
 <h4>Controlar otro</h4><div class="fila"><input id="otroCod" inputmode="numeric" maxlength="4" placeholder="0000"><button id="otroIr">Conectar</button></div></div>
+<div class="hoja" id="edicion"><div class="cab"><h3>Edición</h3><button class="x" id="cerrarE" aria-label="Cerrar">✕</button></div>
+<div class="chips" id="efectos"><button data-e="subs">Subtítulos</button><button data-e="cara">Seguir cara</button><button data-e="sonidos">Sonidos</button><button data-e="cajas">Cuadritos</button><button data-e="logo">Logo</button></div>
+<button id="armarB" class="prim">Armar video</button>
+<h4>Subtítulos</h4><div id="subsL"></div>
+<div class="fila"><button id="srtB">Bajar .srt</button><button id="srtSubir">Subir .srt</button><button id="srtCopiar">Copiar</button></div><input type="file" id="srtF" accept=".srt,text/plain" hidden></div>
 <div class="hoja" id="mandoH"></div>
 <script src="guiones.js"></script>
 <script>
@@ -183,11 +198,13 @@ let modo = leer('modo') || (tactil ? 'nivel' : 'voz'); let ppm = +(leer('ppm') |
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR && modo === 'voz') modo = 'nivel';
 let pausas = new Set(), pausaHecha = -1, espera = 0, descActual = leer('desc') || '', tituloActual = leer('titulo') || '';
 let secciones = [], frases = [], deFrase = [], tomas = [], tomaAhora = -1, finToma = 0;
+/* edición: marcas del guion, línea de tiempo de la grabación (ms → palabra) y las tomas limpias */
+let marcas = [], tl = [], tls = [], crudo = null;
 const opcion = (k, def) => (leer(k) ?? def) === '1';
 
 function pintar(t){
   const caja = $('#texto'); caja.innerHTML = ''; palabras = []; nodos = []; p = pAntes = 0; pos = 0; pausas = new Set(); pausaHecha = -1;
-  secciones = []; tomas = []; tomaAhora = -1;
+  secciones = []; tomas = []; tomaAhora = -1; marcas = []; tls = []; crudo = null;
   const CIERRA = /\*(?=[^*\p{L}\p{N}]*$)/u;
   /* una nota «# …» pegada al final de un renglón (Matzi a veces lo hace) va en su propio renglón; «#hashtag» no se toca */
   t = t.replace(/([^\n#])[ \t]+#[ \t]+([^\n]*)/g, '$1\n# $2');
@@ -197,7 +214,10 @@ function pintar(t){
       secciones.push({ ini: nodos.length, eti: e.textContent }); continue; }
     if(!secciones.length) secciones.push({ ini: 0, eti: '' });
     const par = document.createElement('p'); let enf = false;
-    for(const w of ren.split(/\s+/).filter(Boolean)){
+    for(const w of ren.match(/\[[^\]\n]*\][.,;:]?|\S+/g) || []){
+      const mk = /^\[(caja|emoji|sonido|zoom)\s*:?\s*([^\]]*)\][.,;:]?$/i.exec(w);
+      if(mk){ const tipo = mk[1].toLowerCase(), val = mk[2].trim(); marcas.push({ i: nodos.length, tipo, val });
+        const z = document.createElement('span'); z.className = 'pz mk'; z.textContent = { caja: '▭ ', emoji: '', sonido: '♪ ', zoom: '🔍 zoom' }[tipo] + (tipo === 'zoom' ? '' : val); par.append(z, ' '); continue; }
       if(/^\[pausa\][.,;:]?$/i.test(w)){ const z = document.createElement('span'); z.className = 'pz'; z.textContent = 'pausa'; par.append(z, ' '); pausas.add(nodos.length); continue; }
       let x = w, en = enf;
       if(x.startsWith('*')){ en = enf = true; x = x.slice(1); }
@@ -225,6 +245,7 @@ function marcar(todo){
   for(let i = a; i < b; i++){ const n = nodos[i]; const ya = i < p, ahora = i >= p && i < p + 3;
     if(n.classList.contains('ya') !== ya) n.classList.toggle('ya', ya); if(n.classList.contains('ahora') !== ahora) n.classList.toggle('ahora', ahora); }
   pAntes = p;
+  if(grabadora && tl.length && tl.at(-1)[1] !== p) tl.push([Date.now() - inicioRec, p]);
   const n = nodos[Math.min(p, nodos.length - 1)]; if(!n) return;
   const alto = $('#marco').clientHeight, leerEn = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--leer')) / 100;
   $('#texto').style.transform = `translateY(${alto * leerEn - n.offsetTop - 10}px)`;
@@ -337,45 +358,11 @@ function cuenta(){ return new Promise((ok) => {
   contando = () => fin(false); c.onclick = () => fin(false);
   const t = setInterval(() => { n--; try{ navigator.vibrate?.(15); }catch{} if(n <= 0) fin(true); else c.textContent = n; }, 850);
 }); }
-/* SUBTÍTULOS Y LOGO: si van prendidos, se graba un lienzo con la cámara + el logo + la frase que vas leyendo
-   (sale del guion, así que no tiene faltas); si no, la cámara tal cual. */
-let lienzo = null, componiendo = false;
 const logoImg = new Image(); logoImg.src = 'logo.svg';
-function compuesto(){
-  const v = $('#cam'), w = v.videoWidth || 1080, h = v.videoHeight || 1920;
-  lienzo = document.createElement('canvas'); lienzo.width = w; lienzo.height = h; const g = lienzo.getContext('2d');
-  const subs = opcion('subs', '0'), logo = opcion('logo', '0'), base = Math.min(w, h);
-  componiendo = true;
-  const dibuja = () => {
-    if(!componiendo) return;
-    if(v.readyState >= 2) g.drawImage(v, 0, 0, w, h);
-    if(logo && logoImg.complete && logoImg.naturalWidth){
-      const lw = base * .34, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth;
-      g.save(); g.globalAlpha = .92; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = base * .02; g.drawImage(logoImg, w * .05, h * .12, lw, lh); g.restore();
-    }
-    if(subs && frases.length){
-      const [a, b] = frases[deFrase[Math.min(p, nodos.length - 1)]] || [0, -1], fs = Math.round(base * .075);
-      g.save(); g.font = `800 ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      const pal = []; for(let i = a; i <= b; i++) pal.push({ i, t: nodos[i].textContent.trim() });
-      const esp = g.measureText(' ').width, renglones = [[]]; let ancho = 0;
-      for(const x of pal){ x.w = g.measureText(x.t).width; if(ancho + x.w > w * .84 && renglones.at(-1).length){ renglones.push([]); ancho = 0; } renglones.at(-1).push(x); ancho += x.w + esp; }
-      renglones.forEach((r, k) => {
-        const total = r.reduce((s, x) => s + x.w, 0) + esp * (r.length - 1); let x0 = (w - total) / 2;
-        const y = h * .64 + (k - (renglones.length - 1) / 2) * fs * 1.2;
-        for(const x of r){ g.lineWidth = fs * .2; g.strokeStyle = '#000'; g.strokeText(x.t, x0, y); g.fillStyle = x.i === p ? '#ffd60a' : '#fff'; g.fillText(x.t, x0, y); x0 += x.w + esp; }
-      });
-      g.restore();
-    }
-    requestAnimationFrame(dibuja);
-  };
-  dibuja();
-  const s = lienzo.captureStream(30); camara.getAudioTracks().forEach((t) => s.addTrack(t));
-  return s;
-}
 async function grabar(){
   if(contando){ contando(); return; }
   if(grabadora){ grabadora.stop(); return; }
-  if(document.querySelector('#final.si,#editor.si,#mandoH.si')) return;
+  if(document.querySelector('#final.si,#editor.si,#mandoH.si,#edicion.si')) return;
   cerrarHojas();
   try{ if(!camara) await abrirCamara(); }catch(e){ estado('Dale permiso a la cámara y al micrófono'); return; }
   if(modo === 'voz' && tactil){ modo = 'nivel'; pintarModo(); }
@@ -384,11 +371,11 @@ async function grabar(){
   if(tomaAhora >= 0) ir(secciones[tomaAhora].ini);
   if(leer('cuenta') !== '0'){ if(leyendo) pausar(); if(!await cuenta()){ tomaAhora = -1; marcar(); return; } }
   trozos = []; finToma = 0; const t = tipo();
-  const flujo = (opcion('subs', '0') || opcion('logo', '0')) && HTMLCanvasElement.prototype.captureStream ? compuesto() : camara;
-  grabadora = new MediaRecorder(flujo, t ? { mimeType: t, videoBitsPerSecond: 6e6 } : undefined);
+  /* se graba LIMPIO: subtítulos, logo y efectos se ponen en «Editar» (así se pueden corregir) */
+  grabadora = new MediaRecorder(camara, t ? { mimeType: t, videoBitsPerSecond: 6e6 } : undefined);
   grabadora.ondataavailable = (e) => { if(e.data.size) trozos.push(e.data); };
   grabadora.onstop = terminar;
-  grabadora.start(1000); inicioRec = Date.now();
+  grabadora.start(1000); inicioRec = Date.now(); tl = [[0, p]];
   $('#rec').classList.add('on'); clearInterval(reloj);
   reloj = setInterval(() => { const s = Math.floor((Date.now() - inicioRec) / 1000); $('#recT').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
   if(!leyendo){ if(analizador) analizador = null; empezar(); }
@@ -398,12 +385,12 @@ const seccionDe = (i) => { let k = 0; secciones.forEach((s, j) => { if(s.ini <= 
 const nombre = (ext, extra = '') => { const d = new Date(), z = (n) => String(n).padStart(2, '0');
   return `apuntador-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${extra}.${ext}`; };
 function terminar(){
-  clearInterval(reloj); clearTimeout(finToma); finToma = 0; componiendo = false;
+  clearInterval(reloj); clearTimeout(finToma); finToma = 0;
   $('#rec').classList.remove('on'); $('#recT').textContent = 'Grabar'; pausar();
   const t = grabadora.mimeType || 'video/mp4'; grabadora = null;
   const blob = new Blob(trozos, { type: t });
-  if(tomaAhora >= 0){ tomas[tomaAhora] = blob; verToma(); }
-  else { marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
+  if(tomaAhora >= 0){ tomas[tomaAhora] = blob; tls[tomaAhora] = tl; verToma(); }
+  else { crudo = { clips: [{ blob, tl }], subs: null }; marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
   avisarRemoto();
 }
 function mostrar(blob, titulo){
@@ -413,6 +400,7 @@ function mostrar(blob, titulo){
   $('#final').className = 'hoja si listo';
   $('#guardar').style.display = navigator.canShare?.({ files: [archivo] }) ? '' : 'none';
   $('#copiarD').style.display = descActual ? '' : 'none';
+  $('#editarB').style.display = crudo ? '' : 'none';
   $('#publicadoB').style.display = tituloActual ? '' : 'none';
   $('#sigGuion').style.display = siguientePendiente() ? '' : 'none';
 }
@@ -434,6 +422,7 @@ $('#todasB').onclick = async () => {
 /* UNIR: las tomas, en orden, en un solo video (se reproducen en un lienzo y se graban; tarda lo que duran) */
 $('#unirB').onclick = async () => {
   const ls = tomas.filter(Boolean); if(!ls.length) return;
+  crudo = { clips: tomas.map((b, k) => b && { blob: b, tl: tls[k] || [[0, secciones[k].ini]] }).filter(Boolean), subs: null };
   if(ls.length === 1){ tomaAhora = -1; marcar(); marcarHecho(tituloActual, 'grabado'); return mostrar(ls[0], 'Tu video'); }
   const b = $('#unirB'); b.disabled = true; $('#repetir').disabled = $('#sigToma').disabled = true;
   try{
@@ -468,6 +457,50 @@ $('#publicadoB').onclick = () => { marcarHecho(tituloActual, 'publicado'); estad
 $('#sigGuion').onclick = () => { const g = siguientePendiente(); $('#final').className = 'hoja'; if(g) usar(g); };
 $('#otraVez').onclick = () => { $('#final').className = 'hoja'; ir(0); };
 $('#otra').onclick = () => { $('#final').className = 'hoja'; };
+
+/* ── EDICIÓN AUTOMÁTICA (editor.js): subtítulos al ritmo de tu voz, seguir la cara, sonidos, cuadritos y logo ── */
+const efecto = (k) => opcion('e_' + k, k === 'logo' ? (opcion('logo', '0') ? '1' : '0') : k === 'subs' ? (leer('subs') === '0' ? '0' : '1') : '1');
+let ed = null, armando = false;
+const ms = (x) => `${Math.floor(x / 60)}:${(x % 60).toFixed(1).padStart(4, '0')}`;
+function pintarEfectos(){ for(const b of document.querySelectorAll('#efectos button')) b.classList.toggle('si', efecto(b.dataset.e)); }
+function pintarSubs(){
+  const L = $('#subsL'); L.innerHTML = '';
+  if(!crudo?.subs?.length){ L.innerHTML = '<small>Sin subtítulos.</small>'; return; }
+  crudo.subs.forEach((x, k) => { const r = document.createElement('div'), t = document.createElement('b'), i = document.createElement('input');
+    t.textContent = ms(x.a); i.value = x.texto; i.oninput = () => { crudo.subs[k].texto = i.value; }; r.append(t, i); L.append(r); });
+}
+async function abrirEdicion(){
+  if(!crudo) return;
+  ed = ed || await import('./editor.js');
+  $('#edicion').className = 'hoja si'; pintarEfectos();
+  for(const c of crudo.clips) if(!c.dur) c.dur = await ed.duracion(c.blob);
+  if(!crudo.subs){
+    const pl = ed.planear({ clips: crudo.clips, palabras: nodos.map((n) => n.textContent.trim()), enf: nodos.map((n) => n.classList.contains('en')),
+      frases, secciones: secciones.map((x) => x.ini).filter(Boolean), marcas });
+    crudo.subs = pl.subs; crudo.eventos = pl.eventos;
+  }
+  pintarSubs();
+}
+$('#editarB').onclick = abrirEdicion;
+$('#cerrarE').onclick = () => { if(!armando) $('#edicion').className = 'hoja'; };
+for(const b of document.querySelectorAll('#efectos button')) b.onclick = () => { guardar('e_' + b.dataset.e, efecto(b.dataset.e) ? '0' : '1'); pintarEfectos(); };
+$('#armarB').onclick = async () => {
+  if(armando || !crudo) return; armando = true; const b = $('#armarB'); b.disabled = true; b.textContent = 'Preparando…';
+  try{
+    const op = {}; for(const k of ['subs', 'cara', 'sonidos', 'cajas', 'logo']) op[k] = efecto(k);
+    const blob = await ed.armar({ clips: crudo.clips, subs: crudo.subs.filter((x) => x.texto.trim()), eventos: crudo.eventos || [], op, logoImg, tipo: tipo(),
+      alAvance: (t, tot) => { const n = tot ? Math.min(99, Math.round(t / tot * 100)) : 0; const txt = `Armando… ${n}%`; if(b.textContent !== txt) b.textContent = txt; } });
+    $('#edicion').className = 'hoja'; mostrar(blob, 'Editado');
+  }catch(e){ estado('No se pudo editar: ' + (e.message || e)); setTimeout(() => estado(''), 4000); }
+  armando = false; b.disabled = false; b.textContent = 'Armar video';
+};
+$('#srtB').onclick = async () => { if(!crudo?.subs) return; ed = ed || await import('./editor.js');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.aSRT(crudo.subs)], { type: 'text/plain' })); a.download = nombre('srt'); a.click(); };
+$('#srtCopiar').onclick = async () => { if(!crudo?.subs) return; ed = ed || await import('./editor.js');
+  try{ await navigator.clipboard.writeText(ed.aSRT(crudo.subs)); estado('Subtítulos copiados'); }catch{ estado('No se pudo copiar'); } setTimeout(() => estado(''), 1800); };
+$('#srtSubir').onclick = () => $('#srtF').click();
+$('#srtF').onchange = async (e) => { const f = e.target.files?.[0]; if(!f || !crudo) return; ed = ed || await import('./editor.js');
+  const n = ed.deSRT(await f.text()); if(n.length){ crudo.subs = n; pintarSubs(); estado(`${n.length} subtítulos cargados`); } else estado('Ese archivo no trae subtítulos'); setTimeout(() => estado(''), 2000); e.target.value = ''; };
 
 /* ── los demás botones ── */
 function pintarModo(){

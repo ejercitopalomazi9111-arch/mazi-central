@@ -118,6 +118,7 @@ Formato del apuntador (respétalo):
 - Las líneas que empiezan con "#" son notas de toma (qué se ve o qué hace Carlos); no se leen. Pon una antes de cada parte, por ejemplo "# Gancho (a la cámara)".
 - "[pausa]" donde debe respirar. *palabra* para recalcar (máximo una vez por párrafo).
 - Primera frase = gancho fuerte. Frases cortas. Cierra con una llamada a la acción.
+- Marcas de edición (el apuntador las convierte en efectos; no se leen). Ponlas justo después de la palabra donde deben salir, de 2 a 5 en todo el guion, nunca dos seguidas: [caja: texto corto] para un cuadrito con un dato o precio (máximo 4 palabras), [emoji: 🔥] para un emoji que salta, [sonido: pop|ding|whoosh|boom|click] para un efecto de sonido, [zoom] para acercar la cámara en un momento fuerte.
 Datos del negocio (sólo éstos; si no hacen falta, no los uses):
 Web Esencial $2,000. Web Completa $6,500 con 2 videos de regalo. Sistemas a la medida desde $9,000. 2 videos para redes $1,200. Toda página incluye 3 meses de mantenimiento. WhatsApp 442 883 3786. Lema: "si no existe la herramienta, se construye la herramienta". "Entregamos rápido y nos quedamos". En persona sólo en Querétaro.
 Nunca inventes clientes, testimonios, cifras, descuentos ni precios. Si la categoría es Personal, no vendas nada.

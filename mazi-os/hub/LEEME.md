@@ -20,6 +20,9 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.18 · Guiones listos para editarse solos
+- **Guion con Matzi** ahora marca dónde van los efectos: cuadritos con datos o precios, emojis, sonidos y acercamientos. El apuntador los convierte en edición automática al tocar «Editar» después de grabar.
+
 ## Novedades de la 0.17 · El apuntador en el Deck y guiones con Matzi
 - **Apuntador** (página nueva del Deck): escribe el código del teleprompter (Ajustes › Remoto › Activar) y manéjalo desde el Deck: empezar, pausa, grabar, adelante, atrás y velocidad.
 - **Guion con Matzi**: le dictas la idea con el micrófono del teclado, escoges Personal, Grupo Mazi o Publicidad y te arma el guion con notas de toma, pausas y énfasis, más su descripción. Un toque y queda en el apuntador (y en «Míos»). Sólo usa los precios confirmados y nunca inventa clientes.
