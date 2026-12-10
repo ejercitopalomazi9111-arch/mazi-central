@@ -84,11 +84,47 @@ mod win {
             r.left <= m.left && r.top <= m.top && r.right >= m.right && r.bottom >= m.bottom
         }
     }
+    /// La ruta del programa de la ventana de enfrente, para reconocer juegos en ventana.
+    pub fn programa_al_frente() -> Option<String> {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        use windows_sys::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
+        use windows_sys::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;
+        unsafe {
+            let f = GetForegroundWindow();
+            if f.is_null() { return None; }
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(f, &mut pid);
+            if pid == 0 { return None; }
+            let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if h.is_null() { return None; }
+            let mut buf = [0u16; 520]; let mut n = buf.len() as u32;
+            let ok = QueryFullProcessImageNameW(h, PROCESS_NAME_WIN32, buf.as_mut_ptr(), &mut n) != 0;
+            CloseHandle(h);
+            if ok { Some(String::from_utf16_lossy(&buf[..n as usize])) } else { None }
+        }
+    }
     pub fn boton_abajo() -> bool {
         use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
         unsafe { (GetAsyncKeyState(VK_LBUTTON as i32) as u16 & 0x8000) != 0 || (GetAsyncKeyState(VK_RBUTTON as i32) as u16 & 0x8000) != 0 }
     }
     pub fn cursor() -> (i32, i32) { let mut p = POINT { x: 0, y: 0 }; unsafe { GetCursorPos(&mut p); } (p.x, p.y) }
+}
+
+/// ¿Ese programa es un juego? Por dónde lo instalan las tiendas, o por su nombre (los que Carlos juega).
+pub fn es_juego(ruta: &str) -> bool {
+    let r = ruta.to_lowercase().replace('/', "\\");
+    if r.contains("\\epic games\\launcher\\") { return false; }   /* la tienda de Epic no es juego */
+    const CARPETAS: [&str; 8] = ["\\steamapps\\common\\", "\\epic games\\", "\\riot games\\", "\\xboxgames\\", "\\windowsapps\\microsoft.minecraft",
+                                 "\\ea games\\", "\\ubisoft game launcher\\games\\", "\\gog galaxy\\games\\"];
+    const NOMBRES: [&str; 5] = ["fortniteclient-win64-shipping.exe", "robloxplayerbeta.exe", "vrchat.exe", "minecraft.windows.exe", "gta5.exe"];
+    CARPETAS.iter().any(|c| r.contains(c)) || NOMBRES.iter().any(|n| r == *n || r.ends_with(&format!("\\{n}")))
+}
+
+/// Para el oído de Matzi: con un juego (aunque sea en ventana) o cualquier cosa en pantalla completa, se calla.
+pub fn hay_juego() -> bool {
+    if COMPLETA.load(Ordering::SeqCst) { return true; }
+    #[cfg(windows)] { win::programa_al_frente().map(|p| es_juego(&p)).unwrap_or(false) }
+    #[cfg(not(windows))] { false }
 }
 
 pub fn ahora_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
@@ -169,6 +205,15 @@ mod pruebas {
         let mut r = Reloj::default();
         assert_eq!(paso(&mut r, false, false, true, false, 600, 400), "mostrar", "fija: siempre a la vista");
         assert_eq!(paso(&mut r, true, false, true, false, 600, 400), "nada");
+    }
+    #[test]
+    fn reconoce_juegos() {
+        assert!(es_juego(r"C:\Program Files\Epic Games\Fortnite\FortniteGame\Binaries\Win64\FortniteClient-Win64-Shipping.exe"));
+        assert!(es_juego(r"D:\SteamLibrary\steamapps\common\Terraria\Terraria.exe"), "Steam en otro disco");
+        assert!(es_juego(r"C:\Users\ejerc\AppData\Local\Roblox\Versions\version-1\RobloxPlayerBeta.exe"));
+        assert!(!es_juego(r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"), "el navegador no es juego");
+        assert!(!es_juego(r"C:\Program Files (x86)\Steam\steam.exe"), "la tienda de Steam sola no es juego");
+        assert!(!es_juego(r"C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe"), "ni la de Epic");
     }
     #[test]
     fn clic_fuera() {

@@ -346,8 +346,9 @@ async function conversar(){
 }
 function terminarMatzi(){ ocupado = escuchando = false; $('#mPantalla').disabled = $('#mEquipo').disabled = false; document.body.classList.remove('piensa'); $('#mHablar').classList.remove('oir'); poner('#mHablarT', 'Hablar'); invoke('matzi_libre'); }
 $('#mHablar').onclick = conversar;
-/* el oído de Windows: «listo», «sin» (no hay reconocedor en español), «oido» (dijiste Matzi), «atajo» (Ctrl+Alt+Espacio) */
-function oido(si){ invoke('oido_poner', { si: !!si && !document.body.classList.contains('invitado') && !leer('invitado', false) }).catch((e) => aviso(String(e))); }
+/* el oído de Windows: «listo», «sin» (no hay reconocedor en español), «oido» (dijiste Matzi), «atajo» (Ctrl+Alt+Espacio),
+   «pausa» (hay un juego o pantalla completa: se apaga solo y sólo queda el atajo; vuelve al salir) */
+function oido(si){ invoke('oido_poner', { si: !!si && !document.body.classList.contains('invitado') && !leer('invitado', false), ligero: !!leer('oidoLigero', false) }).catch((e) => aviso(String(e))); }
 escuchar('oido', (e) => {
   const q = e.payload ?? e;
   if(q === 'oido' || q === 'atajo'){ if(!invitado()) conversar(); else invoke('matzi_libre'); }
@@ -497,6 +498,7 @@ const OPC = [
   { n: 'Arrancar con Windows', i: 'arr', dueno: true, on: () => inicioSi, f: async () => { try{ inicioSi = !!(await invoke('inicio_poner', { si: !inicioSi })); }catch(e){ aviso(String(e)); } pintarOpciones(); } },
   { n: 'Volumen de MAZI', i: 'vol', on: () => leer('osdMazi', true), f: () => { const si = !leer('osdMazi', true); guardar('osdMazi', si); invoke('osd', { mazi: si }); pintarOpciones(); } },
   { n: 'Oír «Oye Masi»', i: 'oir', dueno: true, on: () => leer('oido', true), f: () => { const si = !leer('oido', true); guardar('oido', si); oido(si); pintarOpciones(); } },
+  { n: 'Oído ligero', i: 'oir', dueno: true, on: () => !!leer('oidoLigero', false), f: () => { guardar('oidoLigero', !leer('oidoLigero', false)); oido(leer('oido', true)); pintarOpciones(); } },
   { n: 'Voz', i: 'voz', dueno: true, der: () => voz(), f: () => { guardar('voz2', VOCES[(VOCES.indexOf(voz()) + 1) % VOCES.length]); pasarMatzi(); prepararVoz(); pintarOpciones(); frase('listo'); } },
   { n: 'Vidrio', i: 'pan', on: () => leer('vidrio', true), f: () => { guardar('vidrio', !leer('vidrio', true)); ponerVidrio(); pintarOpciones(); } },
   { n: 'Limpiar RAM al 70%', i: 'cpu', on: () => leer('limpiarAuto', true), f: () => { guardar('limpiarAuto', !leer('limpiarAuto', true)); confLimpiar(); pintarOpciones(); } },
