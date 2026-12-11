@@ -12,6 +12,8 @@
 <meta property="og:url" content="https://mazi-central.palomazi9111.workers.dev/web/">
 <meta property="og:image" content="https://mazi-central.palomazi9111.workers.dev/web/img/og.jpg">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="../marca/paloma-2026/logo-transparente.svg" as="fetch" crossorigin>
+<link rel="modulepreload" href="../marca/paloma-2026/vivo.js">
 <link rel="preload" href="fuentes/inter-400-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- REDISEÑO DEL 11 DE DICIEMBRE DE 2026 (Carlos: «hermosa… hazla blanca si quieres»). Se arma con `python3 web/armar.py`:
      esta plantilla + los íconos de Lucide en línea. Precios = empresa/PLAN-COMERCIAL.md (el caro primero, el de en medio
@@ -63,18 +65,22 @@ header .btn span{ white-space:nowrap }
 @media (max-width:359px){ header .btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) } header .btn{ padding:0 13px } }
 .marca-ic{ display:block; width:38px; height:38px; flex:none }
 .marca-ic svg{ width:100%; height:100%; display:block; overflow:visible }
-/* la plumita blanca de la cabeza levita, con un brinquito (Carlos, 11 dic: «anima su plumita») */
-.plumita{ transform-box:fill-box; transform-origin:95% 40%; animation:plumita 3.4s cubic-bezier(.45,0,.3,1) infinite }
-@keyframes plumita{ 0%,100%{ transform:none } 30%{ transform:translate(-42px,-66px) rotate(-15deg) } 42%{ transform:translate(-26px,-40px) rotate(-8deg) }
-  55%{ transform:translate(-36px,-56px) rotate(-12deg) } 80%{ transform:translate(-8px,-10px) rotate(-3deg) } }
-@media (prefers-reduced-motion:reduce){ .plumita{ animation:none } }
-/* la apertura: los cristales se juntan en el logo y la página se abre (una vez por visita, se salta al tocar) */
+/* la plumita blanca de la cabeza es un CRISTAL que flota (Carlos, 11 dic): se separa un poco de la cabeza y se mece
+   cuadro a cuadro con varias ondas lentas que no se repiten igual (JS abajo); con «reducir movimiento», quieta */
+.plumita{ transform-box:fill-box; transform-origin:85% 50%; will-change:transform }
+/* la apertura: en oscuro los cristales se juntan en el logo, el fondo se va aclarando y se abre la página
+   (una vez por visita, se salta al tocar, nunca con «reducir movimiento») */
 #apertura{ display:none }
-.apertura #apertura{ display:grid; position:fixed; inset:0; z-index:100; place-items:center; background:var(--fondo); transition:opacity .6s ease, visibility .6s }
+.apertura #apertura{ display:grid; position:fixed; inset:0; z-index:100; place-items:center; background:#120C08;
+  transition:background-color 1.6s cubic-bezier(.4,0,.2,1), opacity .7s ease, visibility .7s }
 .apertura body{ overflow:hidden }
-#apLogo{ width:min(62vw,340px); transition:transform .7s cubic-bezier(.7,0,.2,1) }
-#apertura.va{ opacity:0; visibility:hidden } #apertura.va #apLogo{ transform:scale(.35) translateY(-40vh) }
-#apertura p{ position:absolute; bottom:40px; left:0; right:0; text-align:center; font-size:13px; color:var(--suave); font-weight:600 }
+#apertura.clara{ background:var(--fondo) }
+#apLogo{ width:min(62vw,340px); transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .8s }
+#apLogo img{ width:100%; height:auto; opacity:.0; animation:aparece .6s .1s forwards }
+@keyframes aparece{ to{ opacity:1 } }
+#apertura.va{ opacity:0; visibility:hidden } #apertura.va #apLogo{ transform:scale(.3) translateY(-46vh) }
+#apertura p{ position:absolute; bottom:40px; left:0; right:0; text-align:center; font-size:13px; color:rgba(246,236,255,.55); font-weight:600; transition:color 1.6s }
+#apertura.clara p{ color:var(--suave) }
 nav.links{ display:none; gap:26px; margin-right:18px }
 nav.links a{ text-decoration:none; font-weight:600; color:var(--cafe) }
 nav.links a:hover{ color:var(--tinta) }
@@ -240,12 +246,12 @@ footer{ padding:72px 0 40px; text-align:center }
 @media (prefers-reduced-motion:reduce){ .js .rv{ opacity:1; transform:none; transition:none } }
 </style>
 <script>document.documentElement.classList.add('js');
-  /* la apertura sale una vez por visita y nunca con «reducir movimiento»; si algo falla, se quita sola a los 4 s */
+  /* la apertura sale una vez por visita y nunca con «reducir movimiento»; si algo falla, se quita sola a los 7 s */
   try { if(!sessionStorage.getItem('mazi-ap') && !matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.classList.add('apertura'); sessionStorage.setItem('mazi-ap', '1');
-    setTimeout(() => document.documentElement.classList.remove('apertura'), 4000); } } catch(e){}</script>
+    setTimeout(() => document.documentElement.classList.remove('apertura'), 7000); } } catch(e){}</script>
 </head>
 <body>
-<div id="apertura" aria-hidden="true"><div id="apLogo"></div><p>Toca para entrar</p></div>
+<div id="apertura" aria-hidden="true"><div id="apLogo"><img src="img/logo-completo.svg" alt="" width="320" height="375"></div><p>Toca para entrar</p></div>
 <header><div class="envase barra">
   <a class="marca" href="#inicio"><span class="marca-ic" id="marcaIc">{{ICONO}}</span>Grupo Mazi</a>
   <nav class="links" aria-label="Secciones"><a href="#trabajo">Trabajo</a><a href="#planes">Planes</a><a href="#como">Cómo</a></nav>
@@ -334,7 +340,7 @@ footer{ padding:72px 0 40px; text-align:center }
 </main>
 
 <footer><div class="envase">
-  <div class="logo-grande" id="logoVivo" role="img" aria-label="Grupo Mazi"><img src="img/logo-completo.svg" alt="" width="320" height="375" loading="lazy"></div>
+  <div class="logo-grande" id="logoVivo" role="img" aria-label="Grupo Mazi"><img src="img/logo-completo.svg" alt="" width="320" height="375"></div>
   <p class="lema">Si no existe la herramienta, se construye la herramienta.</p>
   <div class="contacto">
     <a href="{{WA}}">{{IC_WA}}442 883 3786</a>
@@ -399,14 +405,31 @@ import { crearPaloma } from '../marca/paloma-2026/vivo.js';
 const raiz = document.documentElement;
 if(raiz.classList.contains('apertura')){
   const ap = document.getElementById('apertura');
-  const cerrar = () => { if(ap.classList.contains('va')) return; ap.classList.add('va'); setTimeout(() => raiz.classList.remove('apertura'), 650); };
+  const cerrar = () => { if(ap.classList.contains('va')) return; ap.classList.add('clara', 'va'); setTimeout(() => raiz.classList.remove('apertura'), 750); };
   ap.addEventListener('click', cerrar);
-  try { const p = await crearPaloma(document.getElementById('apLogo'), { puntero: false }); p.abrir(1.4); setTimeout(() => p.abrir(0), 180); setTimeout(cerrar, 2100); }
+  try { const p = await crearPaloma(document.getElementById('apLogo'), { puntero: false });
+    p.abrir(1.5); setTimeout(() => p.abrir(0), 200);          /* en oscuro: los cristales llegan y se juntan */
+    setTimeout(() => ap.classList.add('clara'), 1500);         /* el fondo se va aclarando */
+    setTimeout(cerrar, 3300); }
   catch(e){ cerrar(); }
 }
-const pie = document.getElementById('logoVivo');
-const vivo = () => crearPaloma(pie).catch(() => {});
-if('IntersectionObserver' in window){ const io = new IntersectionObserver((es) => { if(es.some((x) => x.isIntersecting)){ io.disconnect(); vivo(); } }, { rootMargin: '300px' }); io.observe(pie); } else vivo();
+/* el logo grande del pie arranca desde que abre la página (antes esperaba a que llegaras abajo) */
+crearPaloma(document.getElementById('logoVivo')).catch(() => {});
+/* la plumita del ícono: un cristal que flota. Varias ondas lentas con frecuencias que no se empatan (no se ve el ciclo),
+   separada un poco de la cabeza, con su vaivén y un respiro de tamaño. Unidades del dibujo: 630 = el ícono entero */
+const plumas = [...document.querySelectorAll('#marcaIc .plumita')];
+if(plumas.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const t0 = performance.now();
+  const mover = (ms) => { const t = (ms - t0) / 1000, entra = Math.min(1, t / 1.2), e = 1 - Math.pow(1 - entra, 3);
+    const x = (-22 + Math.sin(t * .83) * 9 + Math.sin(t * 2.17 + 1.3) * 3) * e;
+    const y = (-44 + Math.sin(t * 1.07) * 24 + Math.sin(t * 2.71 + .6) * 5) * e;
+    const r = (-5 + Math.sin(t * .61 + .4) * 4 + Math.sin(t * 1.93) * 1.2) * e;
+    const k = 1 + Math.sin(t * 1.07 + 1.57) * .025;
+    const tr = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${k.toFixed(4)})`;
+    for(const p of plumas) p.style.transform = tr;
+    requestAnimationFrame(mover); };
+  requestAnimationFrame(mover);
+}
 </script>
 </body>
 </html>
