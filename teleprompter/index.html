@@ -592,9 +592,20 @@ function subsDeClip(i){ const o = offClip(i), d = crudo.clips[i].dur || 0;
 async function replanearGestos(){ const G = await import('./gestos.js');
   crudo.clips.forEach((c, i) => { if(c.gestos?.pista){ c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 2; } }); pintarGestos(); guardarBorrador();
   if(efecto('gestos')) buscarGestos(); }
+/* PANTALLA PRENDIDA mientras se buscan gestos o se exporta: si el teléfono se apaga solo, el video se congela.
+   Si sales y regresas, se vuelve a pedir. Y si intentas cerrar la página a medias, pregunta primero */
+let ocupados = 0, bloqueoE = null;
+const pedirLuz = async () => { try{ if(!bloqueoE || bloqueoE.released) bloqueoE = await navigator.wakeLock?.request('screen'); }catch{} };
+async function sinDormir(trabajo){
+  ocupados++; pedirLuz();
+  try{ return await trabajo(); }
+  finally{ if(--ocupados === 0){ try{ await bloqueoE?.release(); }catch{} bloqueoE = null; } }
+}
+document.addEventListener('visibilitychange', () => { if(ocupados && document.visibilityState === 'visible') pedirLuz(); });
+addEventListener('beforeunload', (ev) => { if(armando){ ev.preventDefault(); ev.returnValue = ''; } });
 function buscarGestos(){
   if(buscando) return buscando;
-  buscando = (async () => {
+  buscando = sinDormir(async () => {
     try{
       const G = await import('./gestos.js');
       for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(c.gestos) continue;
@@ -606,7 +617,7 @@ function buscarGestos(){
       guardarBorrador(); pintarGestos();
     }catch(err){ aviso('No se pudieron buscar los gestos: ' + (err.message || err), 3500); }
     buscando = null; pintarInfo();
-  })();
+  });
   return buscando;
 }
 const hm = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
@@ -772,12 +783,16 @@ $('#armarB').onclick = async () => {
     const e = await editor(), op = {};
     for(const k of Object.keys(DEF_E).concat('logo')) op[k] = efecto(k);
     Object.assign(op, { estilo: leer('e_estilo') || 'clasico', color: leer('e_color') || 'natural', textoTitulo: $('#tituloE').value.trim(), musica, volMusica: .35 });
-    const blob = await e.armar({ clips: crudo.clips, subs: crudo.subs.filter((x) => x.texto.trim()), eventos: crudo.eventos || [], op, logoImg, tipo: tipo(),
+    const t0 = performance.now();
+    const blob = await sinDormir(() => e.armar({ clips: crudo.clips, subs: crudo.subs.filter((x) => x.texto.trim()), eventos: crudo.eventos || [], op, logoImg, tipo: tipo(),
       alLienzo: (c) => { $('#lienzoE').innerHTML = ''; $('#lienzoE').append(c); $('#lienzoE').className = 'si'; },
-      alAvance: (t, tot) => { const n = tot ? Math.min(99, Math.round(t / tot * 100)) : 0; const txt = `Armando… ${n}%`; if(b.textContent !== txt) b.textContent = txt; } });
+      alAvance: (t, tot) => { const f = tot ? Math.min(.99, t / tot) : 0, txt = `Armando… ${Math.round(f * 100)}%`; if(b.textContent !== txt) b.textContent = txt;
+        /* cuánto falta (se calcula con lo que lleva) */
+        const seg = (performance.now() - t0) / 1000, falta = f > .04 && seg > 4 ? seg * (1 - f) / f : null;
+        const i2 = falta == null ? 'Deja la app abierta mientras se arma' : `Falta como ${corto(falta + 1)} · deja la app abierta`; if($('#infoE').textContent !== i2) $('#infoE').textContent = i2; } }));
     $('#edicion').className = 'hoja'; mostrar(blob, 'Editado');
   }catch(err){ aviso('No se pudo editar: ' + (err.message || err), 4000); }
-  $('#lienzoE').className = ''; $('#lienzoE').innerHTML = '';
+  $('#lienzoE').className = ''; $('#lienzoE').innerHTML = ''; pintarInfo();
   armando = false; b.disabled = false; b.textContent = 'Exportar';
 };
 $('#srtB').onclick = async () => { if(!crudo?.subs) return; const e = await editor();
