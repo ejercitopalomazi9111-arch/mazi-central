@@ -105,6 +105,9 @@ La barbería es **de muestra**: no se dice que es un cliente.
 
 ## Guiones para Carlos (20 a 40 s, para el Apuntador)
 
+Carlos graba y manda el video **crudo** a Sylcred: Sylcred lo edita (quita silencios y retomas, subtítulos, zooms, logo y
+sonido) con `herramientas/video/EDITAR-CARLOS.md` y lo deja en `reels/` con su texto. El de escritorio sólo lo programa.
+
 **Dom 13 · Quiénes somos** (en el lugar de trabajo, de frente)
 ```
 # Gancho
