@@ -40,7 +40,7 @@ Nada se borra sin preguntarme.
 11. TOQUES FINALES: como administrador, powershell -ExecutionPolicy Bypass -File
    "10 Toques finales\Instalar-toques.ps1" (tema "Grupo Mazi", Acerca de con la marca, disco C: con el
    logo e inicio de sesion con el fondo de bloqueo). Luego:
-   - Protector de pantalla: en Lively, Configuracion > Protector de pantalla, el fondo animado, a los 10 min.
+   - Protector de pantalla: NO poner ninguno.
    - Nombre de la compu: PREGUNTAME antes; si digo que si, Rename-Computer -NewName "MAZI-CARLOS" (pide
      reiniciar; dime y yo reinicio).
 12. Al final: captura del escritorio y una tabla con lo que instalaste, cuanta RAM y CPU gasta cada uno y
