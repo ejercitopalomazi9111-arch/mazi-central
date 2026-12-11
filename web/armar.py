@@ -23,15 +23,24 @@ EMP = (plan('Enterprise', 'A cotizar', 'Varias áreas, un sistema', ['Proyectos 
        plan('A la medida', '$90,000', 'Sistemas para tu operación', ['Cotizador o punto de venta', 'Portal de clientes', 'Apps hechas para tu equipo'], desde=True) +
        plan('Empresarial', '$24,900', 'El sitio que trabaja por ti', ['Hasta 10 secciones', 'Posicionamiento en Google', 'Formularios a WhatsApp y correo', 'Casos y video de presentación'], rec=True))
 
-def caso(img, nombre, que, url, etiqueta):
-    return f'''<a class="caso" href="{url}"><div class="tel"><img src="img/tel/{img}.webp" alt="{nombre} en un teléfono" width="260" height="563" loading="lazy" decoding="async"></div>
-  <span class="et">{etiqueta}</span><h3>{nombre}</h3><p>{que}</p><span class="ver">Verla {ic('arrow-right')}</span></a>'''
-
-CASOS = (caso('district', 'District Roll', 'Carta con fotos, la promo del día se aplica sola y el pedido llega a WhatsApp.', '../district-roll/', 'Restaurante') +
-         caso('navaja', 'Navaja Norte', 'Escoges barbero, día y hora desde el teléfono.', '../barberias/navaja/', 'Barbería · muestra') +
-         caso('obsidian', 'Obsidian', 'Reserva en cuatro toques y tienda de productos.', '../barberias/obsidian/', 'Barbería · muestra') +
-         caso('casa', 'Casa Brava', 'Una barbería clásica con agenda de hoy.', '../barberias/casa-brava/', 'Barbería · muestra') +
-         caso('carymo', 'CARYMO', 'Nuestra app para aprender: planes, pizarrón con IA y juegos.', '../carymo/', 'App propia'))
+# EL ESCENARIO DE TRABAJOS (técnica del prompt «Brava»: sección alta con un escenario fijo; al bajar, el teléfono 3D
+# da una vuelta, cambia de pantalla y todo el escenario cambia de color). Todo se crea UNA vez y sólo se prende/apaga.
+CASOS_D = [
+  # img, nombre, etiqueta, texto, url, fondo, tinta, acento, palabra del fondo
+  ('district', 'District Roll', 'Restaurante', 'Carta con fotos, la promo del día se aplica sola y el pedido llega a WhatsApp.', '../district-roll/', '#FFE08A', '#2B1A05', '#C2410C', 'SUSHI'),
+  ('navaja', 'Navaja Norte', 'Barbería · muestra', 'Escoges barbero, día y hora desde el teléfono. Sin llamadas.', '../barberias/navaja/', '#FFD3BC', '#2A140A', '#E2461A', 'NAVAJA'),
+  ('obsidian', 'Obsidian', 'Barbería · muestra', 'Reserva en cuatro toques y tienda de productos en la misma página.', '../barberias/obsidian/', '#1C1814', '#F1E3C8', '#D9B26A', 'RITUAL'),
+  ('casa', 'Casa Brava', 'Barbería · muestra', 'Una barbería clásica con la agenda de hoy.', '../barberias/casa-brava/', '#F3E3D8', '#3A1414', '#8E1C2C', 'CLÁSICA'),
+  ('carymo', 'CARYMO', 'App propia', 'Nuestra app para aprender: planes, pizarrón con IA y juegos.', '../carymo/', '#E4DBFF', '#21143F', '#7C4DFF', 'APRENDE'),
+]
+PANTALLAS = ''.join(f'<img class="pant{" on" if i == 0 else ""}" src="img/tel/{c[0]}.webp" alt="{c[1]} en un teléfono" width="260" height="563" decoding="async">' for i, c in enumerate(CASOS_D))
+TEXTOS = ''.join(f'''<div class="ct{" on" if i == 0 else ""}" data-i="{i}"><p class="ct-et">{c[2]}</p><h3><span class="m"><span>{c[1]}</span></span></h3><p class="ct-tx">{c[3]}</p>
+  <a class="btn sec" href="{c[4]}"><span>Ábrela</span>{ic("arrow-right")}</a></div>''' for i, c in enumerate(CASOS_D))
+MARQ = ''.join(f'<div class="mq{" on" if i == 0 else ""}" aria-hidden="true"><div class="mq-f"><span>{(c[8] + " ") * 8}</span><span>{(c[8] + " ") * 8}</span></div><div class="mq-f r"><span>{(c[8] + " ") * 8}</span><span>{(c[8] + " ") * 8}</span></div></div>' for i, c in enumerate(CASOS_D))
+PUNTOS = ''.join(f'<button class="pt{" on" if i == 0 else ""}" data-i="{i}" aria-label="{c[1]}"><i style="background:{c[5]}"></i><span>{c[1]}</span></button>' for i, c in enumerate(CASOS_D))
+COLORES = json.dumps([[c[5], c[6], c[7]] for c in CASOS_D])
+# respaldo sin JavaScript: la lista de links de siempre
+LISTA = ''.join(f'<li><a href="{c[4]}">{c[1]}</a> · {c[2]}</li>' for c in CASOS_D)
 
 def ben(n, t, d): return f'<div class="ben rv"><span class="bi">{ic(n)}</span><h3>{t}</h3><p>{d}</p></div>'
 BEN = (ben('map-pin', 'Sales en Google', 'Tu perfil de Maps con fotos, horario y reseñas.') +
@@ -44,7 +53,7 @@ PASOS = (paso(1, 'Platicamos', '10 minutos: qué vendes y a quién.') + paso(2, 
          paso(3, 'La armamos', 'La ves en tu celular y pides cambios.') + paso(4, 'Sale publicada', 'Y seguimos contigo con el mantenimiento.'))
 
 H = (R / 'plantilla.html').read_text()
-for k, v in {'{{LOC}}': LOC, '{{EMP}}': EMP, '{{CASOS}}': CASOS, '{{BEN}}': BEN, '{{PASOS}}': PASOS,
+for k, v in {'{{LOC}}': LOC, '{{EMP}}': EMP, '{{PANTALLAS}}': PANTALLAS, '{{TEXTOS}}': TEXTOS, '{{MARQ}}': MARQ, '{{PUNTOS}}': PUNTOS, '{{COLORES}}': COLORES, '{{LISTA}}': LISTA, '{{N}}': str(len(CASOS_D)), '{{BEN}}': BEN, '{{PASOS}}': PASOS,
              '{{WA}}': wa('Hola, vi su página y quiero información.'), '{{WA_DIAG}}': wa('Hola, quiero el diagnóstico gratis de mi negocio en Google.'),
              '{{IC_WA}}': ic('message-circle'), '{{IC_FLECHA}}': ic('arrow-right'), '{{IC_ESCUDO}}': ic('shield-check', 'ic big'),
              '{{IC_LUPA}}': ic('search', 'ic big'), '{{IC_TEL}}': ic('phone'), '{{IC_MAIL}}': ic('mail'), '{{IC_PIN}}': ic('map-pin')}.items():

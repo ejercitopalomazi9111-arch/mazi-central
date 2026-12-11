@@ -100,22 +100,70 @@ header .btn{ min-height:44px; padding:0 16px; font-size:15px; border-radius:13px
 .ben h3{ font-size:20px; letter-spacing:-.02em; margin-bottom:4px }
 .ben p{ color:var(--cafe); font-size:16px }
 
-/* trabajos: tira que se desliza en el teléfono, rejilla en la computadora */
-.casos{ display:grid; grid-auto-flow:column; grid-auto-columns:min(72%,260px); gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 20px 28px;
-  margin:36px -20px 0; scrollbar-width:none; overscroll-behavior-x:contain }
-.casos::-webkit-scrollbar{ display:none }
-.caso{ scroll-snap-align:start; text-decoration:none; display:flex; flex-direction:column; gap:6px; min-width:0 }
-.caso .tel{ margin-bottom:12px; transition:transform .3s cubic-bezier(.3,1.4,.5,1) }
-.caso:hover .tel{ transform:translateY(-6px) rotate(-1deg) }
-.caso .et{ font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--naranja) }
-.caso h3{ font-size:22px; letter-spacing:-.02em }
-.caso p{ color:var(--cafe); font-size:15px; line-height:1.4 }
-.caso .ver{ display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:15px; margin-top:4px }
-.caso .ver .ic{ width:18px; height:18px; transition:transform .2s }
-.caso:hover .ver .ic{ transform:translateX(4px) }
-.pista{ color:var(--suave); font-size:14px; display:flex; align-items:center; gap:6px }
-.pista .ic{ width:16px; height:16px }
-@media (min-width:1000px){ .casos{ grid-auto-flow:row; grid-template-columns:repeat(5,1fr); overflow:visible; margin:40px 0 0; padding:0 } .pista{ display:none } }
+/* TRABAJOS · el escenario (técnica «Brava»): sección de N × 80vh con un escenario fijo. El teléfono 3D (CSS, sin WebGL)
+   da una vuelta en cada cambio, la pantalla cambia a media vuelta, el fondo cambia de color y atrás corre el nombre
+   gigante en contorno. Nada se vuelve a crear: sólo se prende y apaga (regla 13). */
+.esc{ position:relative; height:calc(var(--n) * 80vh + 20vh); --bg:#FFE08A; --ink:#2B1A05; --ac:#C2410C }
+.esc-fijo{ position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; background:var(--bg); color:var(--ink);
+  transition:background-color .8s ease, color .8s ease; display:grid; grid-template-rows:auto 1fr auto; padding:84px 20px 22px }
+.esc-cab{ position:relative; z-index:3; max-width:var(--ancho); width:100%; margin:0 auto }
+.esc-cab .eyebrow{ color:var(--ac); transition:color .8s; margin-bottom:6px }
+.esc-cab h2{ font-size:clamp(30px,5vw,48px); margin:0 }
+.mq{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; padding:14vh 0 10vh; opacity:0; transition:opacity .5s; pointer-events:none; z-index:0 }
+.mq.on{ opacity:1 }
+.mq-f{ display:flex; width:max-content; white-space:nowrap; font-weight:800; font-size:clamp(110px,30vw,320px); line-height:.85; letter-spacing:-.04em;
+  color:transparent; -webkit-text-stroke:2px color-mix(in srgb, var(--ink) 22%, transparent); animation:mqI 46s linear infinite }
+.mq-f.r{ animation:mqD 52s linear infinite }
+.mq-f span{ padding-right:.3em }
+@keyframes mqI{ to{ transform:translateX(-50%) } }
+@keyframes mqD{ from{ transform:translateX(-50%) } to{ transform:translateX(0) } }
+.esc-medio{ position:relative; z-index:2; display:grid; place-items:center; min-height:0; height:100%; padding:14px 0 18px }
+.escena{ perspective:1400px; height:100%; max-height:600px; aspect-ratio:9/19.5; width:auto; max-width:62vw }
+.escena > div,.giro{ height:100%; transform-style:preserve-3d }
+.t3d{ position:relative; height:100%; aspect-ratio:9/19.5; transform-style:preserve-3d; transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)); transition:transform .25s ease-out }
+.t3d .lado{ position:absolute; inset:0; border-radius:15% / 7%; background:#120C08; transform:translateZ(var(--z)) }
+.t3d .cara,.t3d .dorso{ position:absolute; inset:0; border-radius:15% / 7%; backface-visibility:hidden; -webkit-backface-visibility:hidden }
+.t3d .cara{ background:#120C08; padding:4.2%; transform:translateZ(5px); box-shadow:0 0 0 1.5px #3A2A1E }
+.t3d .cara .vidrio{ position:relative; width:100%; height:100%; border-radius:12% / 5.6%; overflow:hidden; background:#2a1f17 }
+.t3d .pant{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .12s }
+.t3d .pant.on{ opacity:1 }
+.t3d .cara .vidrio::after{ content:''; position:absolute; inset:0; background:linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 38%); pointer-events:none }
+.t3d .dorso{ transform:rotateY(180deg) translateZ(5px); background:linear-gradient(160deg,#3A2A1E,#120C08 70%); display:grid; place-items:center; box-shadow:0 0 0 1.5px #3A2A1E }
+.t3d .dorso img{ width:34%; border-radius:22% }
+.sombra{ position:absolute; bottom:-6%; left:15%; right:15%; height:7%; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.28), transparent); filter:blur(4px); z-index:-1 }
+.gira{ animation:gira .9s cubic-bezier(.65,0,.35,1) }
+@keyframes gira{ 0%{ transform:translateY(0) } 50%{ transform:translateY(-14px) scale(1.04) } 100%{ transform:translateY(0) } }
+.vuelta{ animation:vuelta .9s cubic-bezier(.65,0,.35,1) }
+@keyframes vuelta{ from{ rotate:y 0deg } to{ rotate:y 360deg } }
+.flota3{ animation:flota 6s ease-in-out infinite }
+.esc-pie{ position:relative; z-index:3; max-width:var(--ancho); width:100%; margin:0 auto; display:grid; gap:14px }
+.cts{ position:relative; min-height:178px }
+.ct{ position:absolute; inset:0 0 auto 0; visibility:hidden }
+.ct.on{ visibility:visible }
+.ct-et{ font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ac); transition:color .8s, opacity .4s; opacity:0 }
+.ct h3{ font-size:clamp(30px,7vw,52px); letter-spacing:-.035em; line-height:1; margin:4px 0 6px }
+.ct .m{ display:block; overflow:hidden; padding-bottom:.06em }
+.ct .m span{ display:block; transform:translateY(110%); transition:transform .7s cubic-bezier(.2,.8,.2,1) }
+.ct-tx{ font-size:16px; max-width:42ch; opacity:0; transition:opacity .4s; color:color-mix(in srgb, var(--ink) 78%, transparent) }
+.ct .btn{ margin-top:12px; min-height:46px; opacity:0; transition:opacity .4s }
+.ct.on .m span{ transform:none } .ct.on .ct-et,.ct.on .ct-tx,.ct.on .btn{ opacity:1; transition-delay:.15s }
+.ct.sale .m span{ transform:translateY(-110%); transition-duration:.45s }
+.pts{ display:flex; gap:6px; flex-wrap:wrap }
+.pt{ font:inherit; font-size:13px; font-weight:700; border:0; background:color-mix(in srgb, var(--ink) 8%, transparent); color:var(--ink); border-radius:99px;
+  min-height:36px; padding:0 12px 0 8px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; opacity:.6; transition:opacity .2s, background-color .8s }
+.pt i{ width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent) }
+.pt.on{ opacity:1; background:color-mix(in srgb, var(--ink) 14%, transparent) }
+.pt span{ display:none } .pt.on span{ display:inline }
+.barra-p{ height:2px; background:color-mix(in srgb, var(--ink) 15%, transparent); border-radius:2px; overflow:hidden }
+.barra-p i{ display:block; height:100%; width:100%; background:var(--ac); transform-origin:left; transform:scaleX(0) }
+.sinjs{ display:none }
+@media (min-width:900px){
+  .esc-fijo{ grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; column-gap:40px; padding:96px max(20px, calc((100vw - var(--ancho)) / 2 + 20px)) 40px }
+  .esc-cab{ grid-column:1 / -1 } .esc-medio{ grid-column:2; grid-row:2 } .esc-pie{ grid-column:1; grid-row:2; align-content:center }
+  .cts{ min-height:240px } .pt span{ display:inline }
+}
+@media (prefers-reduced-motion:reduce){ .mq-f{ animation:none } .vuelta,.gira{ animation:none } .flota3{ animation:none } }
+@media (max-height:700px) and (max-width:899px){ .cts{ min-height:172px } .ct-tx{ font-size:15px } .ct .btn{ margin-top:8px } }
 
 /* planes */
 .planes-sec{ background:var(--papel); border-radius:40px 40px 0 0 }
@@ -212,13 +260,24 @@ footer{ padding:72px 0 40px; text-align:center }
   <div class="bens">{{BEN}}</div>
 </div></section>
 
-<section id="trabajo"><div class="envase">
-  <p class="eyebrow">Trabajo</p>
-  <h2>Páginas que <em>funcionan</em> en tu celular.</h2>
-  <p class="intro">Ábrelas y pruébalas. Las barberías son de muestra: así quedaría la tuya.</p>
-  <div class="casos">{{CASOS}}</div>
-  <p class="pista">Desliza {{IC_FLECHA}}</p>
-</div></section>
+<section id="trabajo" class="esc" style="--n:{{N}}">
+  <div class="esc-fijo">
+    {{MARQ}}
+    <div class="esc-cab"><p class="eyebrow">Trabajo</p><h2>Páginas que funcionan en tu celular.</h2></div>
+    <div class="esc-medio"><div class="escena"><div class="flota3"><div class="giro"><div class="t3d" id="t3d">
+      <div class="lado" style="--z:4px"></div><div class="lado" style="--z:2px"></div><div class="lado" style="--z:0px"></div><div class="lado" style="--z:-2px"></div><div class="lado" style="--z:-4px"></div>
+      <div class="cara"><div class="vidrio">{{PANTALLAS}}</div></div>
+      <div class="dorso"><img src="img/icono.svg" alt="" width="80" height="80"></div>
+      <div class="sombra"></div>
+    </div></div></div></div></div>
+    <div class="esc-pie">
+      <div class="cts">{{TEXTOS}}</div>
+      <div class="pts" role="group" aria-label="Trabajos">{{PUNTOS}}</div>
+      <div class="barra-p"><i id="barraP"></i></div>
+    </div>
+  </div>
+  <noscript><style>.esc{ height:auto } .esc-fijo{ position:relative; height:auto } .ct{ position:relative; visibility:visible } .ct .m span,.ct-et,.ct-tx,.ct .btn{ transform:none; opacity:1 }</style></noscript>
+</section>
 
 <section class="planes-sec" id="planes"><div class="envase">
   <p class="eyebrow">Planes</p>
@@ -277,6 +336,39 @@ footer{ padding:72px 0 40px; text-align:center }
     const p = document.getElementById(x.getAttribute('aria-controls')); p.hidden = !si; if(si) p.querySelectorAll('.rv').forEach((r) => r.classList.add('in')); });
   tabs.forEach((t, i) => { t.addEventListener('click', () => elegir(t));
     t.addEventListener('keydown', (e) => { if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; elegir(n); n.focus(); } }); });
+  /* el escenario de trabajos */
+  (() => {
+    const esc = document.getElementById('trabajo'), t3d = document.getElementById('t3d'), giro = t3d.parentElement;
+    const C = {{COLORES}}, pants = [...t3d.querySelectorAll('.pant')], cts = [...esc.querySelectorAll('.ct')], pts = [...esc.querySelectorAll('.pt')], barra = document.getElementById('barraP');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pants.forEach((im) => { im.loading = 'eager'; im.decode?.().catch(() => {}); });
+    let actual = 0, cambio = 0;
+    const poner = (i) => {
+      if(i === actual) return; const antes = actual; actual = i;
+      esc.style.setProperty('--bg', C[i][0]); esc.style.setProperty('--ink', C[i][1]); esc.style.setProperty('--ac', C[i][2]);
+      esc.querySelectorAll('.mq').forEach((m, k) => m.classList.toggle('on', k === i));
+      cts[antes].classList.add('sale'); cts[antes].classList.remove('on'); setTimeout(() => cts[antes].classList.remove('sale'), 500);
+      cts[i].classList.add('on'); pts.forEach((p, k) => p.classList.toggle('on', k === i));
+      clearTimeout(cambio);
+      if(quieto){ pants.forEach((p, k) => p.classList.toggle('on', k === i)); return; }
+      giro.classList.remove('vuelta'); void giro.offsetWidth; giro.classList.add('vuelta');
+      cambio = setTimeout(() => pants.forEach((p, k) => p.classList.toggle('on', k === actual)), 450);
+    };
+    let pend = false;
+    const leer = () => { pend = false;
+      const r = esc.getBoundingClientRect(), total = esc.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / total));
+      barra.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      poner(Math.min(C.length - 1, Math.floor(p * C.length * 0.999)));
+      const dentro = (p * C.length) % 1;
+      if(!quieto) t3d.style.setProperty('--ry', ((dentro - .5) * -26).toFixed(2) + 'deg');
+    };
+    addEventListener('scroll', () => { if(!pend){ pend = true; requestAnimationFrame(leer); } }, { passive: true });
+    addEventListener('resize', () => requestAnimationFrame(leer));
+    pts.forEach((b, k) => b.addEventListener('click', () => { const total = esc.offsetHeight - innerHeight;
+      scrollTo({ top: esc.offsetTop + total * (k + .5) / C.length, behavior: quieto ? 'auto' : 'smooth' }); }));
+    if(!quieto) addEventListener('pointermove', (e) => { if(e.pointerType !== 'mouse') return; t3d.style.setProperty('--rx', ((e.clientY / innerHeight - .5) * -10).toFixed(2) + 'deg'); }, { passive: true });
+    leer();
+  })();
   /* aparecer al llegar */
   const rv = document.querySelectorAll('.rv');
   if(!('IntersectionObserver' in window)){ rv.forEach((r) => r.classList.add('in')); return; }
