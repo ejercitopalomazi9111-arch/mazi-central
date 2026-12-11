@@ -22,8 +22,9 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0d0d0f;color:#e8e8e8;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
 /* (Carlos, 10 dic: «tiene un chingo de zoom mientras grabas»): la cámara llenaba TODA la pantalla del teléfono, que es más
-   larga que el video, y se recortaba de lado. Ahora se ve el cuadro 9:16 que de verdad sale en el video, y negro arriba/abajo */
-#cam{position:fixed;inset:0;margin:auto;width:min(100vw,100dvh * 9 / 16);height:min(100dvh,100vw * 16 / 9);object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+   larga que el video, y se recortaba de lado. 11 dic: «aún tiene zoom» (el iPhone da la cámara en otra forma). Ahora se ve
+   TODO lo que capta la cámara, igual que en el editor, sin recortar nada */
+#cam{position:fixed;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);display:none;background:#000}
 html:has(body.camara){background:#000}body.camara{background:#000}
 body.camara #cam{display:block}
 #marco{position:absolute;inset:0;overflow:hidden}
@@ -371,7 +372,7 @@ function paso(ahora, mia = vuelta){
     $('#nivel').style.width = Math.min(100, rms * 900) + '%';
   }
   /* «Auto» con el micrófono abierto (grabando): baja a tu ritmo, pero si te callas 2 s te espera */
-  if(modo === 'nivel') sigue = ahora < hablando;
+  if(modo === 'nivel') sigue = ahora < hablando && pos < topeNube();
   else sigue = ahora > espera && (!analizador || ahora < hablando + 1600);
   if(sigue){ pos += ppm / 60 * dt; const q = Math.floor(pos);
     if(q !== p && q < nodos.length){
@@ -435,13 +436,65 @@ async function grabar(){
   $('#rec').classList.add('on'); clearInterval(reloj);
   reloj = setInterval(() => { const s = Math.floor((Date.now() - inicioRec) / 1000); $('#recT').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
   if(!leyendo){ if(analizador) analizador = null; empezar(); }
+  if(!grabVoz) iniciarNube();
   avisarRemoto();
 }
-const seccionDe = (i) => { let k = 0; secciones.forEach((s, j) => { if(s.ini <= i) k = j; }); return k; };
-const nombre = (ext, extra = '') => { const d = new Date(), z = (n) => String(n).padStart(2, '0');
-  return `apuntador-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${extra}.${ext}`; };
+/* EL APUNTADOR TE SIGUE CON LA NUBE mientras grabas en el teléfono (Carlos, 11 dic: «no se ajustan a mi velocidad, pausas, y si
+   improviso deja el guion como iba»). El iPhone no deja reconocer voz y grabar a la vez, así que cada 2 s los últimos 3 s
+   de audio van a /api/transcribir y se busca en el guion lo que dijiste:
+   · si vas más adelante, el texto salta a donde vas; si vas más lento, el texto te espera;
+   · si improvisas (lo dicho no está en el guion), el texto se detiene unas palabras después y sigue cuando regresas.
+   Si la nube falla 3 veces seguidas, se apaga y el texto baja como antes (mientras hablas). */
+let nubeOn = false, nubeVa = false, nubeFallas = 0, nubeIni = 0, confirmado = -1, tConf = 0, rateN = 2.3, procN = null, fuenteN = null, relojN = 0, anilloN = null, llenoN = 0;
+/* hasta dónde puede bajar el texto: lo último que se oyó + lo que llevas hablando desde entonces (a tu ritmo, máx. 3 s)
+   + unas palabras de colchón. Si improvisas, no llega nada nuevo y el texto se detiene ahí. */
+const topeNube = () => nubeOn ? confirmado + 1 + Math.min(3, (performance.now() - tConf) / 1000) * rateN + 3 : Infinity;
+function iniciarNube(){
+  pararNube(); if(!flujoAudio) return;
+  try{
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    const sr = ctx.sampleRate, paso2 = sr / 16000; anilloN = new Float32Array(16000 * 3); llenoN = 0;
+    fuenteN = ctx.createMediaStreamSource(flujoAudio); procN = ctx.createScriptProcessor(4096, 1, 1);
+    procN.onaudioprocess = (ev) => { const d = ev.inputBuffer.getChannelData(0), n = Math.floor(d.length / paso2), A = anilloN;
+      A.copyWithin(0, n); for(let i = 0; i < n; i++){ let s2 = 0; const a = Math.floor(i * paso2), b = Math.floor((i + 1) * paso2); for(let k = a; k < b; k++) s2 += d[k]; A[A.length - n + i] = s2 / (b - a || 1); }
+      llenoN = Math.min(A.length, llenoN + n); };
+    fuenteN.connect(procN); procN.connect(ctx.destination);
+  }catch{ return; }
+  nubeOn = true; nubeFallas = 0; nubeIni = p; confirmado = p - 1; tConf = performance.now(); rateN = ppm / 60;
+  relojN = setInterval(oirNube, 2000);
+}
+function pararNube(){ clearInterval(relojN); nubeOn = false; try{ fuenteN?.disconnect(); procN?.disconnect(); }catch{} fuenteN = procN = null; }
+async function oirNube(){
+  if(!nubeOn || nubeVa || !grabadora || llenoN < 16000 || performance.now() - hablando > 3000) return;
+  nubeVa = true; const tEnvio = performance.now();
+  try{
+    const j = await nube(wavB64(anilloN.slice(anilloN.length - llenoN), 16000));
+    nubeFallas = 0; if(nubeOn) seguirNube(j.texto || '', tEnvio);
+  }catch(e){ if(++nubeFallas >= 3 && !/espera un minuto/.test(e.message)) pararNube(); }
+  nubeVa = false;
+}
+function seguirNube(texto, tEnvio){
+  const oido = texto.split(/\s+/).map(norm).filter((w) => w.length > 1); if(oido.length < 2) return;
+  const cola = oido.slice(-5), desde = Math.max(0, confirmado - 3), hasta = Math.min(palabras.length, Math.max(p, confirmado) + 45);
+  let mejor = -1, puntos = 0;
+  for(let j = desde; j < hasta; j++){
+    let k = 0; for(let q = 0; q < cola.length; q++){ const idx = j - (cola.length - 1 - q); if(idx >= 0 && palabras[idx] === cola[q]) k++; }
+    /* cuenta si coinciden 3 de las últimas 5, o 2 y la última (una sola palabra repetida, como «gorra», no basta) */
+    if(!(k >= 3 || (k >= 2 && palabras[j] === cola.at(-1)))) continue;
+    if(k > puntos || (k === puntos && Math.abs(j - p) < Math.abs(mejor - p))){ puntos = k; mejor = j; }
+  }
+  if(mejor < 0) return;   /* no está en el guion: improvisas → el tope detiene el texto */
+  /* tu ritmo real, de lo que se oyó entre una vez y otra */
+  const dt = (tEnvio - tConf) / 1000;
+  if(mejor > confirmado && dt > 1.2){ const r = (mejor - confirmado) / dt; if(r > .8 && r < 5.5){ rateN = rateN * .6 + r * .4; ppm = Math.max(80, Math.min(240, Math.round(rateN * 12) * 5)); } }
+  confirmado = Math.max(confirmado, mejor); tConf = tEnvio;
+  /* la nube tarda: mientras contestaba, seguiste hablando */
+  const ahora2 = Math.min(nodos.length - 1, confirmado + 1 + Math.round(Math.min(3, (performance.now() - tEnvio) / 1000) * rateN));
+  if(p < ahora2) ir(ahora2);
+  else if(p > ahora2 + 6) ir(ahora2 + 2);
+}
 function terminar(){
-  clearInterval(reloj); clearTimeout(finToma); finToma = 0;
+  pararNube(); clearInterval(reloj); clearTimeout(finToma); finToma = 0;
   $('#rec').classList.remove('on'); $('#recT').textContent = 'Grabar'; pausar();
   const t = grabadora.mimeType || 'video/mp4'; grabadora = null;
   const blob = new Blob(trozos, { type: t });

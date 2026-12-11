@@ -36,7 +36,7 @@
   "ai": { "binding": "AI" },
   // Candado de /api/transcribir: pedidos por minuto por aparato y en total (aproximado, por ubicación de Cloudflare).
   "ratelimits": [
-    { "name": "LIMITE", "namespace_id": "7101", "simple": { "limit": 20, "period": 60 } },
-    { "name": "LIMITE_TODO", "namespace_id": "7102", "simple": { "limit": 60, "period": 60 } }
+    { "name": "LIMITE", "namespace_id": "7101", "simple": { "limit": 45, "period": 60 } },
+    { "name": "LIMITE_TODO", "namespace_id": "7102", "simple": { "limit": 150, "period": 60 } }
   ]
 }

@@ -49,7 +49,7 @@ export async function video(pedido, env){
    graba. Aquí llega un pedazo de audio (WAV en base64, ~18 s) y Whisper de Cloudflare (binding AI, sin llaves) devuelve
    el texto y el tiempo de cada palabra. Cuesta ~$0.0005 por minuto de audio (lo gratis de Workers AI alcanza para horas).
    CANDADO para que nadie más gaste la cuota: sólo páginas de esta misma dirección, pedazos de hasta ~45 s, y un tope de
-   pedidos por minuto (por aparato y en total). */
+   pedidos por minuto (por aparato y en total; al grabar, el apuntador pide uno cada 2.5 s). */
 const MODELO = '@cf/openai/whisper-large-v3-turbo';
 export async function transcribir(pedido, env, url){
   if(pedido.method !== 'POST') return error(405, 'Usa POST.');
