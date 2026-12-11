@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grupo Mazi · Páginas web en Querétaro</title>
+<meta name="description" content="Tu negocio en Google y recibiendo clientes por WhatsApp. Páginas web, apps y video en Querétaro, desde $2,000 con 3 meses de mantenimiento.">
+<meta name="theme-color" content="#FBF7F1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grupo Mazi · Tu negocio en Google y en WhatsApp">
+<meta property="og:description" content="Páginas web, apps y video en Querétaro. Planes desde $2,000.">
+<meta property="og:url" content="https://mazi-central.palomazi9111.workers.dev/web/">
+<meta property="og:image" content="https://mazi-central.palomazi9111.workers.dev/empresa/marketing/posts/planes-1-portada.png">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/inter-400-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- REDISEÑO DEL 11 DE DICIEMBRE DE 2026 (Carlos: «hermosa… hazla blanca si quieres»). Se arma con `python3 web/armar.py`:
+     esta plantilla + los íconos de Lucide en línea. Precios = empresa/PLAN-COMERCIAL.md (el caro primero, el de en medio
+     recomendado). Smiley's ya no sale (cerró); las barberías se dicen «de muestra». La versión morada anterior vive en git. -->
+<style>
+@font-face{ font-family:'Inter Tight'; src:url(fuentes/inter-400-800-normal.woff2) format('woff2'); font-weight:400 800; font-display:swap }
+:root{
+  --fondo:#FBF7F1; --papel:#fff; --crema:#F4EADB; --borde:#EADBC4; --tinta:#2E1E12; --cafe:#6E4426; --suave:#8A6A52;
+  --naranja:#E2661A; --nar-claro:#FFB27A; --wa:#1FA855;
+  --r:22px; --sombra:0 1px 2px rgba(46,30,18,.06), 0 12px 32px rgba(46,30,18,.08);
+  --ancho:1160px;
+}
+*{ box-sizing:border-box; margin:0 }
+[hidden]{ display:none !important }
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100% }
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto } }
+body{ background:var(--fondo); color:var(--tinta); font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif; font-size:17px; line-height:1.5;
+  overflow-wrap:anywhere; -webkit-font-smoothing:antialiased }
+img{ max-width:100%; display:block }
+a{ color:inherit }
+.ic{ width:22px; height:22px; flex:none }
+.ic.big{ width:34px; height:34px }
+.envase{ width:100%; max-width:var(--ancho); margin:0 auto; padding:0 20px }
+section{ padding:88px 0 }
+.eyebrow{ font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--naranja); margin-bottom:12px }
+h1,h2{ font-weight:800; letter-spacing:-.035em; line-height:1.02 }
+h2{ font-size:clamp(34px,6vw,56px); margin-bottom:16px }
+h2 em,h1 em{ font-style:normal; color:var(--naranja) }
+.intro{ font-size:19px; color:var(--cafe); max-width:58ch }
+
+/* botones de la casa: degradado, brillo arriba, canto de color abajo y se hunden al tocar */
+.btn{ --c1:#fff; --c2:#F7EFE4; --canto:#E1CFB6; --txt:var(--tinta);
+  display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:0 24px; border-radius:16px; border:0;
+  font:inherit; font-weight:800; font-size:17px; text-decoration:none; color:var(--txt); cursor:pointer; -webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,var(--c1),var(--c2)); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 5px 0 var(--canto), 0 10px 22px rgba(46,30,18,.12);
+  transition:transform .12s cubic-bezier(.3,1.6,.5,1), box-shadow .12s; position:relative; top:0 }
+.btn:active{ transform:translateY(5px); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 var(--canto), 0 4px 10px rgba(46,30,18,.12) }
+.btn.pri{ --c1:#EC7426; --c2:#C4520E; --canto:#8E3A08; --txt:#fff }
+.btn.wa{ --c1:#2BC064; --c2:#18934A; --canto:#0F6A34; --txt:#fff }
+.btn.sec{ --c1:#fff; --c2:#FBF4EA }
+.btn:focus-visible,.tab:focus-visible,.caso:focus-visible{ outline:3px solid var(--naranja); outline-offset:3px }
+
+/* cabecera */
+header{ position:sticky; top:0; z-index:10; background:rgba(251,247,241,.88); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+  border-bottom:1px solid rgba(234,219,196,.7) }
+.barra{ display:flex; align-items:center; gap:12px; height:66px }
+.marca{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:-.02em; text-decoration:none; margin-right:auto; white-space:nowrap }
+header .btn span{ white-space:nowrap }
+@media (max-width:359px){ header .btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) } header .btn{ padding:0 13px } }
+.marca img{ width:38px; height:38px; border-radius:10px }
+nav.links{ display:none; gap:26px; margin-right:18px }
+nav.links a{ text-decoration:none; font-weight:600; color:var(--cafe) }
+nav.links a:hover{ color:var(--tinta) }
+header .btn{ min-height:44px; padding:0 16px; font-size:15px; border-radius:13px }
+@media (min-width:860px){ nav.links{ display:flex } }
+
+/* portada */
+.portada{ padding:48px 0 72px; overflow:hidden }
+.portada .envase{ display:grid; gap:40px; align-items:center }
+.portada h1{ font-size:clamp(44px,10.5vw,84px); margin-bottom:20px }
+.portada .intro{ font-size:20px; margin-bottom:28px }
+.acciones{ display:flex; flex-wrap:wrap; gap:14px }
+.datos{ display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px; color:var(--cafe); font-weight:600; font-size:15px }
+.datos span{ display:inline-flex; align-items:center; gap:8px }
+.datos .ic{ width:18px; height:18px; color:var(--naranja) }
+.abanico{ position:relative; height:430px; max-width:520px; width:100%; margin:0 auto }
+.abanico .tel{ position:absolute; top:30px; left:50%; width:180px; margin-left:-90px; border-radius:32px; padding:7px }
+.abanico .tel img{ border-radius:26px }
+.abanico .t1{ transform:translateX(-100px) rotate(-9deg); z-index:1 }
+.abanico .t3{ transform:translateX(100px) rotate(9deg); z-index:1 }
+.abanico .t2{ z-index:2; top:6px }
+@media (min-width:900px){ .portada{ padding:72px 0 96px } .portada .envase{ grid-template-columns:1fr 1fr } .portada h1{ font-size:clamp(52px,5.6vw,76px) } .abanico{ height:600px } .abanico .tel{ width:250px; margin-left:-125px; border-radius:38px; padding:9px } .abanico .tel img{ border-radius:30px } .abanico .t1{ transform:translateX(-150px) rotate(-9deg) } .abanico .t3{ transform:translateX(150px) rotate(9deg) } }
+.flota{ animation:flota 6s ease-in-out infinite }
+.t1 .flota{ animation-delay:-2s } .t3 .flota{ animation-delay:-4s }
+@keyframes flota{ 50%{ transform:translateY(-12px) } }
+@media (prefers-reduced-motion:reduce){ .flota{ animation:none } }
+
+/* un teléfono */
+.tel{ border-radius:38px; padding:9px; background:#1A120C; box-shadow:0 0 0 1.5px #3A2A1E, 0 30px 60px -12px rgba(46,30,18,.35) }
+.tel img{ border-radius:30px; width:100%; height:auto; aspect-ratio:390/844; object-fit:cover; background:#2a1f17 }
+
+/* beneficios */
+.bens{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); margin-top:40px }
+.ben{ background:var(--papel); border-radius:var(--r); padding:26px; box-shadow:var(--sombra) }
+.ben .bi{ display:grid; place-items:center; width:52px; height:52px; border-radius:15px; background:var(--crema); color:var(--naranja); margin-bottom:16px }
+.ben h3{ font-size:20px; letter-spacing:-.02em; margin-bottom:4px }
+.ben p{ color:var(--cafe); font-size:16px }
+
+/* trabajos: tira que se desliza en el teléfono, rejilla en la computadora */
+.casos{ display:grid; grid-auto-flow:column; grid-auto-columns:min(72%,260px); gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 20px 28px;
+  margin:36px -20px 0; scrollbar-width:none; overscroll-behavior-x:contain }
+.casos::-webkit-scrollbar{ display:none }
+.caso{ scroll-snap-align:start; text-decoration:none; display:flex; flex-direction:column; gap:6px; min-width:0 }
+.caso .tel{ margin-bottom:12px; transition:transform .3s cubic-bezier(.3,1.4,.5,1) }
+.caso:hover .tel{ transform:translateY(-6px) rotate(-1deg) }
+.caso .et{ font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--naranja) }
+.caso h3{ font-size:22px; letter-spacing:-.02em }
+.caso p{ color:var(--cafe); font-size:15px; line-height:1.4 }
+.caso .ver{ display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:15px; margin-top:4px }
+.caso .ver .ic{ width:18px; height:18px; transition:transform .2s }
+.caso:hover .ver .ic{ transform:translateX(4px) }
+.pista{ color:var(--suave); font-size:14px; display:flex; align-items:center; gap:6px }
+.pista .ic{ width:16px; height:16px }
+@media (min-width:1000px){ .casos{ grid-auto-flow:row; grid-template-columns:repeat(5,1fr); overflow:visible; margin:40px 0 0; padding:0 } .pista{ display:none } }
+
+/* planes */
+.planes-sec{ background:var(--papel); border-radius:40px 40px 0 0 }
+.tabs{ display:inline-flex; background:var(--crema); border-radius:16px; padding:5px; gap:4px; margin:28px 0 36px }
+.tab{ font:inherit; font-weight:800; font-size:16px; border:0; background:transparent; color:var(--cafe); padding:0 22px; min-height:46px; border-radius:12px; cursor:pointer }
+.tab[aria-selected="true"]{ background:var(--papel); color:var(--tinta); box-shadow:0 2px 8px rgba(46,30,18,.12) }
+.planes{ display:grid; gap:22px }
+@media (min-width:900px){ .planes{ grid-template-columns:repeat(3,1fr); align-items:stretch } }
+.plan{ position:relative; border-radius:26px; padding:30px 26px; background:var(--fondo); box-shadow:0 0 0 1.5px var(--borde); display:flex; flex-direction:column }
+.plan h3{ font-size:26px; letter-spacing:-.025em }
+.plan .para{ color:var(--suave); font-weight:600; font-size:15px; margin-bottom:14px }
+.plan .precio{ font-size:46px; font-weight:800; letter-spacing:-.04em; line-height:1; margin-bottom:22px }
+.plan .precio small{ font-size:18px; font-weight:700; letter-spacing:0; color:var(--suave) }
+.plan ul{ list-style:none; padding:0; display:grid; gap:10px; margin-bottom:26px; flex:1 }
+.plan li{ display:flex; gap:10px; align-items:flex-start; font-size:16px }
+.plan .ck{ width:20px; height:20px; color:var(--naranja); flex:none; margin-top:2px; stroke-width:2.6 }
+.plan .btn{ width:100% }
+.plan.rec{ background:var(--tinta); color:#FBF3E8; box-shadow:0 0 0 3px var(--naranja), 0 24px 50px -10px rgba(226,102,26,.35) }
+.plan.rec .para{ color:#D9C2A8 } .plan.rec .precio{ color:var(--nar-claro) } .plan.rec .ck{ color:var(--nar-claro) }
+.tag{ position:absolute; top:-14px; right:22px; background:var(--naranja); color:#fff; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:6px 14px; border-radius:99px }
+@media (min-width:900px){ .plan.rec{ transform:translateY(-12px) } }
+.nota{ margin-top:30px; color:var(--cafe); font-size:16px; display:grid; gap:6px }
+.nota b{ color:var(--tinta) }
+
+/* cómo trabajamos */
+.pasos{ list-style:none; padding:0; display:grid; gap:14px; margin-top:36px; counter-reset:p }
+@media (min-width:900px){ .pasos{ grid-template-columns:repeat(4,1fr) } }
+.pasos li{ display:flex; gap:16px; background:var(--papel); border-radius:var(--r); padding:24px; box-shadow:var(--sombra) }
+@media (min-width:900px){ .pasos li{ flex-direction:column } }
+.pasos .n{ display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50%; background:var(--naranja); color:#fff; font-weight:800; font-size:18px }
+.pasos h3{ font-size:20px; letter-spacing:-.02em; margin-bottom:2px }
+.pasos p{ color:var(--cafe); font-size:16px }
+
+/* garantía */
+.garantia{ display:grid; gap:18px; margin-top:8px }
+@media (min-width:800px){ .garantia{ grid-template-columns:1fr 1fr } }
+.g{ display:flex; gap:18px; background:var(--papel); border-radius:var(--r); padding:26px; box-shadow:var(--sombra) }
+.g .ic{ color:var(--naranja) }
+.g h3{ font-size:20px; margin-bottom:4px; letter-spacing:-.02em }
+.g p{ color:var(--cafe) }
+
+/* diagnóstico */
+.diag{ background:var(--tinta); color:#FBF3E8; border-radius:34px; padding:48px 28px; display:grid; gap:22px; text-align:left; position:relative; overflow:hidden }
+.diag h2{ color:#fff; margin:0 }
+.diag p{ color:#D9C2A8; font-size:19px; max-width:52ch }
+.diag .ic.big{ color:var(--nar-claro) }
+@media (min-width:900px){ .diag{ padding:64px; grid-template-columns:auto 1fr auto; align-items:center } }
+
+/* pie */
+footer{ padding:72px 0 40px; text-align:center }
+.logo-grande{ width:min(320px,70vw); margin:0 auto 18px }
+.lema{ font-size:clamp(24px,4.4vw,36px); font-weight:800; letter-spacing:-.03em; max-width:22ch; margin:0 auto 26px; line-height:1.1 }
+.contacto{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; color:var(--cafe); font-weight:600 }
+.contacto a{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px }
+.contacto .ic{ color:var(--naranja); width:20px; height:20px }
+.pie-fino{ margin-top:30px; font-size:13px; color:var(--suave) }
+
+/* aparece al llegar (sólo si hay JS; sin JS todo se ve) */
+.js .rv{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1) }
+.js .rv.in{ opacity:1; transform:none }
+@media (prefers-reduced-motion:reduce){ .js .rv{ opacity:1; transform:none; transition:none } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header><div class="envase barra">
+  <a class="marca" href="#inicio"><img src="img/icono.svg" alt="" width="38" height="38">Grupo Mazi</a>
+  <nav class="links" aria-label="Secciones"><a href="#trabajo">Trabajo</a><a href="#planes">Planes</a><a href="#como">Cómo</a></nav>
+  <a class="btn wa" href="{{WA}}">{{IC_WA}}<span>WhatsApp</span></a>
+</div></header>
+
+<main id="inicio">
+<section class="portada"><div class="envase">
+  <div>
+    <p class="eyebrow">Páginas web · Querétaro</p>
+    <h1>Tu negocio en Google y recibiendo clientes por <em>WhatsApp.</em></h1>
+    <p class="intro">Hacemos tu página, tu perfil de Google Maps y tus videos. Entregamos rápido y nos quedamos contigo.</p>
+    <div class="acciones">
+      <a class="btn pri" href="{{WA}}">{{IC_WA}}<span>Escríbenos</span></a>
+      <a class="btn sec" href="#planes"><span>Ver planes</span>{{IC_FLECHA}}</a>
+    </div>
+    <p class="datos"><span>{{IC_PIN}}Querétaro</span><span>Desde $2,000</span><span>3 meses de mantenimiento</span></p>
+  </div>
+  <div class="abanico" aria-hidden="true">
+    <div class="tel t1"><div class="flota"><img src="img/tel/navaja.webp" alt="" width="260" height="563"></div></div>
+    <div class="tel t2"><div class="flota"><img src="img/tel/district.webp" alt="" width="260" height="563" fetchpriority="high"></div></div>
+    <div class="tel t3"><div class="flota"><img src="img/tel/casa.webp" alt="" width="260" height="563"></div></div>
+  </div>
+</div></section>
+
+<section style="padding-top:24px"><div class="envase">
+  <p class="eyebrow">Lo que ganas</p>
+  <h2>Que te <em>encuentren</em> y te escriban.</h2>
+  <div class="bens">{{BEN}}</div>
+</div></section>
+
+<section id="trabajo"><div class="envase">
+  <p class="eyebrow">Trabajo</p>
+  <h2>Páginas que <em>funcionan</em> en tu celular.</h2>
+  <p class="intro">Ábrelas y pruébalas. Las barberías son de muestra: así quedaría la tuya.</p>
+  <div class="casos">{{CASOS}}</div>
+  <p class="pista">Desliza {{IC_FLECHA}}</p>
+</div></section>
+
+<section class="planes-sec" id="planes"><div class="envase">
+  <p class="eyebrow">Planes</p>
+  <h2>Precios <em>claros</em>, sin sorpresas.</h2>
+  <div class="tabs" role="tablist" aria-label="Tipo de cliente">
+    <button class="tab" role="tab" id="tab-loc" aria-controls="p-loc" aria-selected="true">Negocios</button>
+    <button class="tab" role="tab" id="tab-emp" aria-controls="p-emp" aria-selected="false" tabindex="-1">Empresas</button>
+  </div>
+  <div class="planes" id="p-loc" role="tabpanel" aria-labelledby="tab-loc">{{LOC}}</div>
+  <div class="planes" id="p-emp" role="tabpanel" aria-labelledby="tab-emp" hidden>{{EMP}}</div>
+  <div class="nota">
+    <p><b>Todos incluyen 3 meses de mantenimiento.</b> Después, si quieres: Esencial $450, Plus $650 o Empresa $2,500 al mes.</p>
+    <p>50 % para empezar y 50 % al entregar. Precios en pesos; con factura se agrega el IVA.</p>
+  </div>
+</div></section>
+
+<section id="como" style="background:var(--papel);padding-top:24px"><div class="envase">
+  <p class="eyebrow">Cómo trabajamos</p>
+  <h2>De la plática a <em>publicada</em>.</h2>
+  <ol class="pasos">{{PASOS}}</ol>
+</div></section>
+
+<section style="background:var(--papel);padding-top:0"><div class="envase">
+  <div class="garantia">
+    <div class="g rv">{{IC_ESCUDO}}<div><h3>Garantía</h3><p>2 rondas de cambios. Y si la portada no te gusta, la rehacemos.</p></div></div>
+    <div class="g rv">{{IC_TEL}}<div><h3>Te contestamos rápido</h3><p>Por WhatsApp, el mismo día. Sin robots que te den vueltas.</p></div></div>
+  </div>
+</div></section>
+
+<section style="background:var(--papel);padding-top:0"><div class="envase">
+  <div class="diag rv">
+    {{IC_LUPA}}
+    <div><h2>¿Tu negocio sale en Google?</h2><p>Te decimos gratis qué le falta a tu perfil para que te encuentren.</p></div>
+    <a class="btn pri" href="{{WA_DIAG}}">{{IC_WA}}<span>Diagnóstico gratis</span></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="envase">
+  <img class="logo-grande" src="img/logo-completo.svg" alt="Grupo Mazi" width="320" height="375" loading="lazy">
+  <p class="lema">Si no existe la herramienta, se construye la herramienta.</p>
+  <div class="contacto">
+    <a href="{{WA}}">{{IC_WA}}442 883 3786</a>
+    <a href="mailto:grupomazi.oficial@gmail.com">{{IC_MAIL}}grupomazi.oficial@gmail.com</a>
+    <span style="display:inline-flex;align-items:center;gap:8px;min-height:44px">{{IC_PIN}}Querétaro, Qro.</span>
+  </div>
+  <p class="pie-fino">© <span id="anio">2026</span> Grupo Mazi</p>
+</div></footer>
+
+<script>
+(() => {
+  document.getElementById('anio').textContent = new Date().getFullYear();
+  /* pestañas de planes: se prende y se apaga, nada se vuelve a crear */
+  const tabs = [...document.querySelectorAll('.tab')];
+  const elegir = (t) => tabs.forEach((x) => { const si = x === t; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1;
+    const p = document.getElementById(x.getAttribute('aria-controls')); p.hidden = !si; if(si) p.querySelectorAll('.rv').forEach((r) => r.classList.add('in')); });
+  tabs.forEach((t, i) => { t.addEventListener('click', () => elegir(t));
+    t.addEventListener('keydown', (e) => { if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; elegir(n); n.focus(); } }); });
+  /* aparecer al llegar */
+  const rv = document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){ rv.forEach((r) => r.classList.add('in')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  rv.forEach((r, i) => { r.style.transitionDelay = (i % 5) * 60 + 'ms'; io.observe(r); });
+})();
+</script>
+</body>
+</html>

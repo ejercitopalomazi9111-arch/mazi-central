@@ -24,7 +24,7 @@ Páginas web, apps y video · Querétaro
 WhatsApp 442 883 3786
 ```
 **Nombre visible:** `Grupo Mazi · Páginas web Querétaro` (ayuda a salir en la búsqueda).
-**Link:** https://mazi-central.palomazi9111.workers.dev (hasta que haya dominio).
+**Link:** https://mazi-central.palomazi9111.workers.dev/web/ (hasta que haya dominio; la raíz es el tablero de Carlos, no se comparte).
 **Destacadas:** Planes · Trabajos · Contacto. Las portadas van con la cabeza del logo, sin emojis.
 
 **Facebook / LinkedIn (descripción larga):**
