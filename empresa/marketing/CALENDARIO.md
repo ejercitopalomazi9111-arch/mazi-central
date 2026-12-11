@@ -35,7 +35,7 @@ Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el Whats
 
 | Día | Tema | Qué sale | Estado |
 |---|---|---|---|
-| Vie 11 | Oferta | Post con los planes Locales, en este orden: Pro $12,000, **Negocio $6,500 (recomendado)**, Arranque $2,000. Texto en `PERFILES.md` | **falta**: la imagen (Sylcred) y que Carlos apruebe los precios |
+| Vie 11 | Oferta | Post con los planes Locales, en este orden: Pro $12,000, **Negocio $6,500 (recomendado)**, Arranque $2,000. Texto en `PERFILES.md` | imagen **lista**: carrusel `posts/planes-1-portada.png` + `posts/planes-2-negocios.png` · falta que Carlos apruebe |
 | Sáb 12 | Historias | Encuesta: «¿Tu negocio sale en Google Maps? Sí / No». Repost del video 06 | **falta**: iniciar sesión |
 | Dom 13 | Carlos a cámara | «Quiénes somos» (guion abajo) | **falta**: que Carlos grabe |
 
@@ -56,7 +56,7 @@ Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el Whats
 |---|---|---|---|
 | Lun 21 | Proyecto real | Reel 1 · District Roll (abajo) | **listo** · falta que Carlos diga sí a enseñar District Roll |
 | Mié 23 | Lo que pierde | 05 · Mi sobrino sabe de computadoras | listo |
-| Vie 25 | Oferta (Navidad) | Planes Empresas, en este orden: A la medida desde $90,000, **Empresarial $24,900 (recomendado)** (también para LinkedIn) | **falta**: imagen + aprobación |
+| Vie 25 | Oferta (Navidad) | Planes Empresas, en este orden: A la medida desde $90,000, **Empresarial $24,900 (recomendado)** (también para LinkedIn) | imagen **lista**: `posts/planes-3-empresas.png` · falta aprobación |
 | Dom 27 | Carlos a cámara | Detrás de cámaras: cómo hacemos una página en 7 días | **falta**: que Carlos grabe |
 | Respaldo | — | 07 · La plantilla, si algo falla | listo |
 
