@@ -1,0 +1,106 @@
+# Calendario de contenido · Grupo Mazi
+
+Lo llevan el Claude de escritorio (marketing) y Sylcred. Sylcred apunta los videos listos (dónde bajarlos y su texto); el
+de escritorio apunta qué programó y en qué red.
+
+**Regla de oro:** nunca una semana con menos de 4 publicaciones.
+**Temas fijos:**
+- Lunes: proyecto real.
+- Miércoles: lo que pierde un negocio.
+- Viernes: la oferta, con el plan caro primero.
+- Domingo: Carlos a cámara.
+**Lo que dice precios, promesas o resultados lo aprueba Carlos antes de salir** (`PLAN-COMERCIAL.md`, sección 6).
+
+Estados: **listo** (hay video y texto) · **falta** (hay que hacerlo) · **programado** (ya está en el programador, con red) ·
+**publicado**.
+
+## Lo que ya hay para usar
+
+Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el WhatsApp al cierre) y sus textos en
+`marca/anuncios/PUBLICAR.md`. Revisados el 11 dic: **ninguno nombra a ICAMP**.
+
+| Video | ¿Se puede? | Por qué |
+|---|---|---|
+| 05 · Mi sobrino | sí | gracioso, sin precios |
+| 06 · 5 señales | sí | tema «lo que pierde un negocio» |
+| 07 · La plantilla | sí | sin precios |
+| 12 · Al ritmo, 13 · En movimiento, 15 · Un solo equipo | sí | de marca, sin precios |
+| 11 · Corporativo, 14 · A la medida | sí | mejor para LinkedIn y empresas |
+| 01, 02, 03, 08 | **preguntar a Carlos** | salen Smiley's y District Roll. Smiley's cerró: sólo puede enseñarse como diseño, y el texto del 03 dice «trabajo real, funcionando» |
+| 10 · La historia de Mary | **preguntar a Carlos** | es un caso inventado para explicar; que no parezca cliente real |
+| 17 y 22 · Barberías | **NO** | traen precios viejos ($2,900, $3,500, $7,900, $9,000, $13,500) |
+| `barberias/video/*-v.mp4` | sí, como «diseño de muestra» | demos de barbería sin precios; no decir que son clientes |
+
+## Semana del 11 al 13 de diciembre (arranque)
+
+| Día | Tema | Qué sale | Estado |
+|---|---|---|---|
+| Vie 11 | Oferta | Post con los planes Locales, en este orden: Pro $12,000, **Negocio $6,500 (recomendado)**, Arranque $2,000. Texto en `PERFILES.md` | **falta**: la imagen (Sylcred) y que Carlos apruebe los precios |
+| Sáb 12 | Historias | Encuesta: «¿Tu negocio sale en Google Maps? Sí / No». Repost del video 06 | **falta**: iniciar sesión |
+| Dom 13 | Carlos a cámara | «Quiénes somos» (guion abajo) | **falta**: que Carlos grabe |
+
+## Semana 1 · 14 al 20 de diciembre
+
+| Día | Tema | Qué sale | Estado |
+|---|---|---|---|
+| Lun 14 | Proyecto real | Barbería «Navaja» funcionando en el teléfono (`barberias/video/navaja-v.mp4`), como diseño de muestra | listo · falta el texto final |
+| Mié 16 | Lo que pierde | 06 · 5 señales de que tu negocio ya necesita página | listo |
+| Vie 18 | Oferta | Reel de planes: «Tu negocio en Google y recibiendo clientes por WhatsApp, desde $2,000» | **falta**: reel de Sylcred + aprobación de Carlos |
+| Dom 20 | Carlos a cámara | Tip: «3 cosas que tu perfil de Google necesita» (guion abajo) | **falta**: que Carlos grabe |
+| Diario | Historias | Encuestas, detrás de cámaras, reposts | **falta**: iniciar sesión |
+| Una vez | Perfil de Google | Primer post: servicios y planes | **falta**: crear el perfil |
+
+## Semana 2 · 21 al 27 de diciembre
+
+| Día | Tema | Qué sale | Estado |
+|---|---|---|---|
+| Lun 21 | Proyecto real | District Roll o CARYMO en el teléfono | **falta**: reel de Sylcred (District Roll, con permiso) |
+| Mié 23 | Lo que pierde | 05 · Mi sobrino sabe de computadoras | listo |
+| Vie 25 | Oferta (Navidad) | Planes Empresas, en este orden: A la medida desde $90,000, **Empresarial $24,900 (recomendado)** (también para LinkedIn) | **falta**: imagen + aprobación |
+| Dom 27 | Carlos a cámara | Detrás de cámaras: cómo hacemos una página en 7 días | **falta**: que Carlos grabe |
+| Respaldo | — | 07 · La plantilla, si algo falla | listo |
+
+## Guiones para Carlos (20 a 40 s, para el Apuntador)
+
+**Dom 13 · Quiénes somos** (en el lugar de trabajo, de frente)
+```
+# Gancho
+¿Tu negocio no sale en Google? Entonces para mucha gente no existe.
+# Quiénes somos
+Soy Carlos, de Grupo Mazi, en Querétaro.
+Hacemos que tu negocio salga en Google y que los clientes te escriban por WhatsApp.
+# Cierre
+Si no existe la herramienta, la construimos.
+Escríbenos al WhatsApp que ves en pantalla.
+```
+
+**Dom 20 · 3 cosas que tu perfil de Google necesita**
+```
+# Gancho
+Tres cosas que tu negocio necesita en Google Maps, hoy.
+# Tip
+Uno: fotos reales de tu local y tus productos.
+Dos: tu horario correcto. Si llegan y está cerrado, no regresan.
+Tres: reseñas. Pídeselas a tus clientes contentos.
+# Cierre
+¿No sabes cómo? Escríbenos y te ayudamos.
+```
+
+**Dom 27 · Detrás de cámaras**
+```
+# Gancho
+Así hacemos la página de un negocio en una semana.
+# Pasos
+Día uno: platicamos contigo y tomamos fotos.
+Días dos a cinco: la diseñamos y la armamos.
+Día seis: la revisas y pides cambios.
+Día siete: sale publicada, con tu WhatsApp y tu mapa.
+# Cierre
+¿Quieres la tuya? Escríbenos.
+```
+
+## Lo programado
+
+| Fecha | Red | Qué | Estado |
+|---|---|---|---|
+| — | — | Nada aún: falta iniciar sesión en las cuentas | — |
