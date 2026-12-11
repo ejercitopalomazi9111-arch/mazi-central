@@ -315,6 +315,9 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
   let cara = null, ultCara = -1, camX = sw / 2, camY = sh / 2, zoom = usaCara ? 1.06 : 1, golpe = 0, habla = 0, nivel = 0, flash = 0;
   let prevPix = null, movProm = 4, ultMov = -9, ultSon = -9, k = 0, offset = 0, total = 0, capY = OH * .70, sonando = false;
   const vivos = []; let logoQ = null, tituloQ = null;
+  /* ZOOM ALTERNO EN CORTES: donde se quitó un silencio, el encuadre cambia de cerca a normal (como los editores pro),
+     así el brinco se ve a propósito. SUBTÍTULO que entra con rebote. CAJA de las manos para que el texto no las tape */
+  let zCorte = 1, subAct = null, subT0 = 0, capMeta = OH * .70, capDesde = -9;
   const FS = Math.round(OW * .072);
 
   const choca = (a, b) => a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -349,7 +352,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
         const es = p.i === act;
         if(est === 'simple'){ g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = fs * .3; g.fillStyle = '#fff'; g.fillText(p.t, x, y); g.shadowColor = 'transparent'; }
         else if(est === 'caja'){ if(es){ g.fillStyle = '#B44CFF'; g.beginPath(); g.roundRect(x - fs * .12, y - fs * .56, p.w + fs * .24, fs * 1.12, fs * .2); g.fill(); } g.fillStyle = '#fff'; g.fillText(p.t, x, y); }
-        else { const e2 = es && est === 'karaoke' ? 1.14 : 1; g.save(); g.translate(x + p.w / 2, y); g.scale(e2, e2);
+        else { const e2 = es && est === 'karaoke' ? 1 + Math.min(.14, esp * .8 / p.w) : 1;   /* una palabra larga crece menos: no se pega a la de junto */ g.save(); g.translate(x + p.w / 2, y); g.scale(e2, e2);
           g.lineWidth = fs * .2; g.strokeStyle = '#000'; g.strokeText(p.t, -p.w / 2, 0); g.fillStyle = es ? (est === 'karaoke' ? '#7CFF6B' : '#FFD60A') : '#fff'; g.fillText(p.t, -p.w / 2, 0); g.restore(); }
         x += p.w + esp;
       }
@@ -393,7 +396,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       const mg0 = vivosG.length ? manosEn(gsC.pista, tc) : { m: [], cara: null };
       /* SEGUIMIENTO: las manos se suavizan y, si el modelo pierde una un momento, se queda donde iba (hasta 0.5 s):
          así el marco anime, la telaraña o el fuego no brincan ni se apagan a medio gesto */
-      const mg = { m: seguir(mg0.m, T), cara: mg0.cara };
+      const mg = { m: seguir(mg0.m, T), cara: mg0.cara }; let cajaM = null;
       const ahoraR = lento ? T * 1000 : performance.now(), dtR = Math.max(0, Math.min(.1, (ahoraR - ultR) / 1000)); ultR = ahoraR;
       for(const mo of activosG){ const key = ci + '_' + mo.j; if(yaSono.has(key) || !grabar) continue; yaSono.add(key);
         const d = mo.b - mo.a;
@@ -407,7 +410,7 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
         else if(mo.tipo === 'paz'){ suena('ef', 'brillo', 1, .24); recien.push(mo); }
         else suena('ef', 'magia', 1, .22);
       }
-      const z = usaCara ? Math.max(1, zoom + habla + golpe) : 1 + golpe * .6;
+      const z = (usaCara ? Math.max(1, zoom + habla + golpe) : 1 + golpe * .6) * zCorte;
       let ww = bw / z, wh = bh / z;
       /* VERTICAL QUE SE ABRE: si las manos no caben en el cuadro 9:16, el encuadre se abre para que se vea el gesto
          completo (arriba y abajo queda el mismo video, borroso) y luego se vuelve a cerrar */
@@ -443,6 +446,8 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       if(vivosG.length || conGestos){
         const M = mg.m.map((l) => l.map(([x, y]) => [aX(x), aY(y)]));
         const tam = (l) => Math.hypot(l[0][0] - l[9][0], l[0][1] - l[9][1]) || OW * .05;
+        if(M.length && vivosG.some((mo) => ['marco', 'telarana', 'fuego', 'circulo', 'like', 'paz'].includes(mo.tipo))){ const xs = M.flat().map((p) => p[0]), ys = M.flat().map((p) => p[1]), m2 = OW * .08;
+          cajaM = { x: Math.min(...xs) - m2, y: Math.min(...ys) - m2, w: Math.max(...xs) - Math.min(...xs) + m2 * 2, h: Math.max(...ys) - Math.min(...ys) + m2 * 2 }; }
         let hayFuego = null, escF = OW * .05;
         for(const mo of vivosG){ const vida = tc - mo.a; g.save(); g.globalAlpha = Math.max(0, mo.alfa);
           if(mo.tipo === 'telarana') telarana(g, M, vida, T);
@@ -474,7 +479,14 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       const fc = cara ? { x: aX(cara.x), y: aY(cara.y), w: cara.w * sw / ww * OW, h: cara.h * sh / srcH * dh } : null;
       const fe = fc ? { x: fc.x - fc.w * .4, y: fc.y - fc.h * .75, w: fc.w * 1.8, h: fc.h * 2.05 } : { x: OW * .25, y: OH * .2, w: OW * .5, h: OH * .3 };
       const sub = op.subs ? subs.find((x) => T >= x.a && T < x.b) : null;
-      capY += ((fe.y + fe.h > OH * .62 ? OH * .25 : OH * .70) - capY) * .1;
+      /* el lugar de los subtítulos: abajo (como siempre), un poco más abajo o arriba, donde no tapen la boca ni las manos.
+         Se queda en su lugar al menos 1 s (antes, con la cara cerca de la cámara, brincaban de arriba a abajo) */
+      const bocaQ = fc ? { x: fc.x, y: fc.y, w: fc.w, h: fc.h * 1.12 } : null;
+      const tapa = (y) => { const q = { x: OW * .06, y: y - FS * 1.3, w: OW * .88, h: FS * 2.6 }; return choca(q, bocaQ) || choca(q, cajaM); };
+      if(T - capDesde > 1 || choca({ x: 0, y: capMeta - FS * 1.3, w: OW, h: FS * 2.6 }, cajaM)){
+        const n = tapa(capMeta) || capMeta !== OH * .70 ? [OH * .70, OH * .79, OH * .22].find((y) => !tapa(y)) ?? capMeta : capMeta;
+        if(n !== capMeta){ capMeta = n; capDesde = T; } }
+      capY += (capMeta - capY) * .12;
       const rCap = { x: OW * .06, y: capY - FS * 1.3, w: OW * .88, h: FS * 2.6 };
       if(op.logo && logoImg?.naturalWidth){ const lw = OW * .28, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth;
         if(!logoQ || choca(logoQ, fe) || choca(logoQ, rCap)) logoQ = lugar(lw, lh, [fe, rCap]);
@@ -508,7 +520,9 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
           g.fillStyle = '#141018'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.val, t * .06, t * .04, o.w - t * .8); }
         g.restore();
       }
-      if(sub) pintarSub(sub, T);
+      if(sub !== subAct){ subAct = sub; subT0 = T; }
+      if(sub){ const ed = T - subT0, e = ed < .14 ? 1 - Math.pow(1 - ed / .14, 3) : 1, esc = .86 + .14 * e + (ed < .14 ? Math.sin(e * Math.PI) * .04 : 0);
+        g.save(); g.globalAlpha = Math.min(1, .35 + e); g.translate(OW / 2, capY); g.scale(esc, esc); g.translate(-OW / 2, -capY); pintarSub(sub, T); g.restore(); }
       /* BARRA de avance arriba (Instagram tapa la de abajo) */
       if(op.barra && totalSal > 0){ g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, OW, OH * .006); g.fillStyle = '#B44CFF'; g.fillRect(0, 0, OW * Math.min(1, ts / totalSal), OH * .006); }
       if(op.depurar){ g.fillStyle = '#000'; g.fillRect(0, OH * .9, OW * .5, OH * .06); g.fillStyle = '#0f0'; g.font = `${OH * .045}px monospace`; g.fillText(T.toFixed(2), 10, OH * .945); }
@@ -528,7 +542,8 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
     for(let j = 0; j < pedazos.length; j++){
       const pz = pedazos[j], x = P[j % 2], otro = P[(j + 1) % 2];
       if(sig) await sig;
-      if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; }
+      if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; zCorte = 1; }
+        else if(j) zCorte = zCorte > 1 ? 1 : 1.1;
       v = x; await x.play().catch(() => {});
       if(r.state === 'inactive'){ r.start(1000); am?.play().catch(() => {}); }
       /* mientras suena, el otro reproductor se adelanta al siguiente pedazo */
@@ -615,7 +630,8 @@ export async function armar({ clips, subs = [], eventos = [], op = {}, logoImg =
       for(let j = 0; j < pedazos.length; j++){
         const pz = pedazos[j], x = P[j % 2], otro = P[(j + 1) % 2];
         if(sig) await sig;
-        if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; }
+        if(j && pedazos[j - 1].i !== pz.i){ flash = 1; prevPix = null; zCorte = 1; }
+        else if(j) zCorte = zCorte > 1 ? 1 : 1.1;
         v = x;
         const nx = pedazos[j + 1]; sig = nx ? (async () => { await carga(otro, nx.i); otro.pause(); await ir(otro, nx.a); })() : null;
         let hasta = pz.a - 1;
