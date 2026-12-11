@@ -21,7 +21,10 @@
 :root{--t:52px;--leer:32%}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0d0d0f;color:#e8e8e8;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+/* (Carlos, 10 dic: «tiene un chingo de zoom mientras grabas»): la cámara llenaba TODA la pantalla del teléfono, que es más
+   larga que el video, y se recortaba de lado. Ahora se ve el cuadro 9:16 que de verdad sale en el video, y negro arriba/abajo */
+#cam{position:fixed;inset:0;margin:auto;width:min(100vw,100dvh * 9 / 16);height:min(100dvh,100vw * 16 / 9);object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+html:has(body.camara){background:#000}body.camara{background:#000}
 body.camara #cam{display:block}
 #marco{position:absolute;inset:0;overflow:hidden}
 body.camara #marco{bottom:auto;height:46%;background:linear-gradient(#000000e0 70%,#00000000)}
@@ -43,7 +46,7 @@ button:active{transform:translateY(1px)}
 #resta:empty{display:none}
 #cuenta{position:fixed;inset:0;display:none;place-items:center;z-index:8;font:800 34vmin system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 0 40px #000;background:rgba(0,0,0,.3)}
 #cuenta.si{display:grid}
-#guias{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}body.guias #guias{display:block}
+#guias{position:fixed;inset:0;margin:auto;width:min(100vw,100dvh * 9 / 16);height:min(100dvh,100vw * 16 / 9);pointer-events:none;z-index:3;display:none}body.guias #guias{display:block}
 #guias .ter{position:absolute;background:rgba(255,255,255,.25)}
 #guias .zona{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,90,90,.09) 0 10px,transparent 10px 20px);outline:1px dashed rgba(255,130,130,.55)}
 body.trasera #cam{transform:none}
@@ -252,7 +255,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR &&
 let pausas = new Set(), pausaHecha = -1, espera = 0, descActual = leer('desc') || '', tituloActual = leer('titulo') || '';
 let secciones = [], frases = [], deFrase = [], tomas = [], tomaAhora = -1, finToma = 0;
 /* edición: marcas del guion, línea de tiempo de la grabación (ms → palabra) y las tomas limpias */
-let marcas = [], tl = [], tls = [], crudo = null;
+let marcas = [], tl = [], tls = [], crudo = null, grabVoz = false;
 const opcion = (k, def) => (leer(k) ?? def) === '1';
 
 function pintar(t){
@@ -428,7 +431,7 @@ async function grabar(){
   grabadora = new MediaRecorder(camara, t ? { mimeType: t, videoBitsPerSecond: 6e6 } : undefined);
   grabadora.ondataavailable = (e) => { if(e.data.size) trozos.push(e.data); };
   grabadora.onstop = terminar;
-  grabadora.start(1000); inicioRec = Date.now(); tl = [[0, p]];
+  grabadora.start(1000); inicioRec = Date.now(); tl = [[0, p]]; grabVoz = modo === 'voz';
   $('#rec').classList.add('on'); clearInterval(reloj);
   reloj = setInterval(() => { const s = Math.floor((Date.now() - inicioRec) / 1000); $('#recT').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
   if(!leyendo){ if(analizador) analizador = null; empezar(); }
@@ -443,7 +446,7 @@ function terminar(){
   const t = grabadora.mimeType || 'video/mp4'; grabadora = null;
   const blob = new Blob(trozos, { type: t });
   if(tomaAhora >= 0){ tomas[tomaAhora] = blob; tls[tomaAhora] = tl; verToma(); }
-  else { crudo = { clips: [{ blob, tl }], subs: null }; guardarBorrador(); marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
+  else { crudo = { clips: [{ blob, tl, voz: grabVoz }], subs: null }; guardarBorrador(); marcarHecho(tituloActual, 'grabado'); mostrar(blob, 'Tu video'); }
   avisarRemoto();
 }
 function mostrar(blob, titulo){
@@ -475,7 +478,7 @@ $('#todasB').onclick = async () => {
 /* UNIR: las tomas, en orden, en un solo video (se reproducen en un lienzo y se graban; tarda lo que duran) */
 $('#unirB').onclick = async () => {
   const ls = tomas.filter(Boolean); if(!ls.length) return;
-  crudo = { clips: tomas.map((b, k) => b && { blob: b, tl: tls[k] || [[0, secciones[k].ini]] }).filter(Boolean), subs: null }; guardarBorrador();
+  crudo = { clips: tomas.map((b, k) => b && { blob: b, tl: tls[k] || [[0, secciones[k].ini]], voz: grabVoz }).filter(Boolean), subs: null }; guardarBorrador();
   if(ls.length === 1){ tomaAhora = -1; marcar(); marcarHecho(tituloActual, 'grabado'); return mostrar(ls[0], 'Tu video'); }
   const b = $('#unirB'); b.disabled = true; $('#repetir').disabled = $('#sigToma').disabled = true;
   try{
@@ -538,7 +541,7 @@ let tBorr = 0;
 function guardarBorrador(){
   clearTimeout(tBorr);
   tBorr = setTimeout(async () => { if(!crudo) return;
-    try{ const d = await bd(); d.transaction('b', 'readwrite').objectStore('b').put({ clips: crudo.clips.map((c) => ({ blob: c.blob, tl: c.tl, dur: c.dur, subido: c.subido, gestos: c.gestos, transcrito: c.transcrito })),
+    try{ const d = await bd(); d.transaction('b', 'readwrite').objectStore('b').put({ clips: crudo.clips.map((c) => ({ blob: c.blob, tl: c.tl, voz: c.voz, ajustado: c.ajustado, dur: c.dur, subido: c.subido, gestos: c.gestos, transcrito: c.transcrito })),
       subs: crudo.subs, eventos: crudo.eventos, titulo: $('#tituloE').value || tituloActual, fecha: Date.now() }, 'ultimo'); }catch{} }, 400);
 }
 const leerBorrador = async () => { try{ const d = await bd(); return await new Promise((ok) => { const q = d.transaction('b').objectStore('b').get('ultimo'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); }catch{ return null; } };
@@ -567,6 +570,11 @@ async function abrirEdicion(){
     if(!c.dur) c.dur = await e.duracion(c.blob);
     /* video subido: las palabras del guion se reparten donde hablas */
     if(c.subido && !c.tl?.length && nodos.length && c.habla?.length) c.tl = e.alinear(nodos.map((n) => n.textContent.trim()), c.habla);
+    /* grabado en el teléfono («Al hablar» o «Auto»): el apuntador baja a velocidad fija y no sabe cuándo dijiste cada palabra
+       (Carlos, 10 dic: «los subtítulos van desfasados, no se ajustan a mi velocidad, pausas»). Las palabras que leíste se
+       reacomodan en los ratos en que DE VERDAD hablas, según lo largo de cada una: siguen tus pausas y tu ritmo */
+    else if(!c.subido && !c.voz && !c.ajustado && c.tl?.length > 1 && c.habla?.length && nodos.length){
+      c.tl = e.reajustar(c.tl, c.habla, nodos.map((n) => n.textContent.trim())); c.ajustado = true; }
   }
   if(!crudo.subs){
     if(crudo.clips.some((c) => c.tl?.length) && nodos.length){
@@ -577,7 +585,7 @@ async function abrirEdicion(){
     guardarBorrador();
   }
   /* los gestos buscados con la versión de antes se vuelven a planear (ahora también hay movimientos y poses nuevas) */
-  crudo.clips.forEach((c, i) => { if(c.gestos?.pista && c.gestos.v !== 2){ c.gestos.momentos = GM.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 2; } });
+  crudo.clips.forEach((c, i) => { if(c.gestos?.pista && c.gestos.v !== 3){ c.gestos.momentos = GM.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 3; } });
   pintarSubs(); pintarInfo(); pintarGestos(); seekE(0);
   /* video subido: si el HUB está abierto en esta PC, Matzi lo transcribe solo (es mejor que repartir el guion) */
   if(crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
@@ -590,7 +598,7 @@ const offClip = (i) => crudo.clips.slice(0, i).reduce((s2, c) => s2 + (c.dur || 
 function subsDeClip(i){ const o = offClip(i), d = crudo.clips[i].dur || 0;
   return (crudo.subs || []).filter((x) => x.b > o && x.a < o + d).map((x) => ({ ...x, a: x.a - o, b: x.b - o })); }
 async function replanearGestos(){ const G = await import('./gestos.js');
-  crudo.clips.forEach((c, i) => { if(c.gestos?.pista){ c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 2; } }); pintarGestos(); guardarBorrador();
+  crudo.clips.forEach((c, i) => { if(c.gestos?.pista){ c.gestos.momentos = G.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 3; } }); pintarGestos(); guardarBorrador();
   if(efecto('gestos')) buscarGestos(); }
 /* PANTALLA PRENDIDA mientras se buscan gestos o se exporta: si el teléfono se apaga solo, el video se congela.
    Si sales y regresas, se vuelve a pedir. Y si intentas cerrar la página a medias, pregunta primero */
@@ -610,7 +618,7 @@ function buscarGestos(){
       const G = await import('./gestos.js');
       for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(c.gestos) continue;
         const a = await G.analizarGestos(c.blob, { alAvance: (p) => { $('#infoE').textContent = `Buscando gestos${crudo.clips.length > 1 ? ` (toma ${i + 1})` : ''}… ${Math.round(p * 100)}%`; } });
-        c.gestos = { pista: a.pista, asp: a.asp, momentos: G.planearGestos(a, subsDeClip(i)), v: 2 }; }
+        c.gestos = { pista: a.pista, asp: a.asp, momentos: G.planearGestos(a, subsDeClip(i)), v: 3 }; }
       /* afinar: más cuadros donde hay efecto de manos (para que lo sigan de cerca) */
       for(let i = 0; i < crudo.clips.length; i++){ const c = crudo.clips[i]; if(!c.gestos?.pista) continue;
         await G.afinarGestos(c.blob, c.gestos, { alAvance: (p) => { $('#infoE').textContent = `Afinando manos… ${Math.round(p * 100)}%`; } }); }
