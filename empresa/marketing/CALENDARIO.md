@@ -148,5 +148,6 @@ Día siete: sale publicada, con tu WhatsApp y tu mapa.
 |---|---|---|---|
 | Lun 14 dic, 19:00 | Facebook (reel) | Barbería «Navaja», diseño de muestra | programado |
 | Mié 16 dic, 19:00 | Facebook (reel) | 06 · 5 señales | programado |
+| Vie 18 dic, 19:00 | Facebook (reel) | District Roll con planes | programado |
 
 Instagram: falta enlazarlo a la página de Facebook (Carlos termina el inicio de sesión en la ventana que abre Meta).
