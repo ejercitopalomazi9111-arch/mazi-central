@@ -587,8 +587,8 @@ async function abrirEdicion(){
   /* los gestos buscados con la versión de antes se vuelven a planear (ahora también hay movimientos y poses nuevas) */
   crudo.clips.forEach((c, i) => { if(c.gestos?.pista && c.gestos.v !== 3){ c.gestos.momentos = GM.planearGestos(c.gestos, subsDeClip(i)); c.gestos.v = 3; } });
   pintarSubs(); pintarInfo(); pintarGestos(); seekE(0);
-  /* video subido: si el HUB está abierto en esta PC, Matzi lo transcribe solo (es mejor que repartir el guion) */
-  if(crudo.clips.some((c) => c.subido && !c.transcrito)) transcribir(true);
+  /* video subido o grabado en el teléfono: se transcribe solo (lo que de verdad dijiste, con el tiempo de cada palabra) */
+  if(crudo.clips.some((c) => (c.subido || c.voz === false) && !c.transcrito)) transcribir(true);
   if(efecto('gestos')) buscarGestos();
 }
 $('#editarB').onclick = abrirEdicion;
@@ -653,17 +653,33 @@ $('#capcutB').onclick = async () => { if(!crudo) return; const G = await import(
   baja(G.paraCapCut(mom, crudo.subs || []), nombre('txt', '-capcut'));
   if(crudo.subs?.length) setTimeout(() => baja(e.aSRT(crudo.subs), nombre('srt')), 400); };
 /* ── TRANSCRIBIR con Matzi (el HUB en la PC): el audio va en pedazos de ~18 s, cortados donde no hablas ── */
+/* TRANSCRIBIR EN LA NUBE (Carlos, 10 dic: «si cambio algo del guion al improvisar no lo pone»): el audio va en pedazos a
+   /api/transcribir (la puerta de la Central → Whisper de Cloudflare, sin llaves en el código), que devuelve cada palabra con
+   su tiempo exacto. Sirve desde el teléfono. Si la nube no contesta, se usa Matzi en la PC como antes. */
+async function nube(b64){
+  const r = await fetch('/api/transcribir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64 }) });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok || !j.bien) throw new Error(j.error || (r.status === 429 ? 'Muchas transcripciones seguidas; espera un minuto.' : 'La nube no pudo transcribir.'));
+  return j;
+}
 async function transcribir(auto){
   if(!crudo || armando) return; const b = $('#transB'); if(b.disabled) return;
-  const { ayudante } = await import('/puente/comun.js'), e = await editor();
-  b.disabled = true; b.textContent = 'Conectando…';
-  const esperas = new Map(); let listo = null; const hay = new Promise((ok) => { listo = ok; });
-  const ay = ayudante({ alEstado: (x, ver) => { if(x === 'listo') listo(ver || '0'); }, alMensaje: (m) => { if(m.t === 'transcribir' && esperas.has(m.id)){ esperas.get(m.id)(m); esperas.delete(m.id); } } });
-  try{
+  const e = await editor();
+  b.disabled = true; b.textContent = 'Transcribiendo…';
+  let ay = null, modoT = 'nube';
+  const esperas = new Map();
+  /* Matzi (el HUB en la PC): sólo si la nube falla */
+  const conHub = async () => {
+    const { ayudante } = await import('/puente/comun.js'); let listo = null; const hay = new Promise((ok) => { listo = ok; });
+    ay = ayudante({ alEstado: (x, ver) => { if(x === 'listo') listo(ver || '0'); }, alMensaje: (m) => { if(m.t === 'transcribir' && esperas.has(m.id)){ esperas.get(m.id)(m); esperas.delete(m.id); } } });
     const ver = await Promise.race([hay, new Promise((ok) => setTimeout(() => ok(null), 4000))]);
-    if(!ver) throw new Error('Abre MAZI HUB en esta PC (desde el teléfono no se puede transcribir).');
+    if(!ver) throw new Error('No se pudo transcribir: sin internet y sin MAZI HUB abierto en la PC.');
     const [ma, mi] = String(ver).split('.').map(Number); if(ma === 0 && mi < 19) throw new Error('Actualiza MAZI HUB (necesita la 0.19).');
-    const trozos = [], habla = []; let n = 0;
+  };
+  const hub = (b64) => new Promise((ok) => { const id = Math.random().toString(36).slice(2); esperas.set(id, ok); setTimeout(() => { if(esperas.delete(id)) ok({ error: 'Matzi tardó mucho' }); }, 90000);
+    if(!ay.mandar({ t: 'transcribir', id, audio: b64 })) ok({ error: 'Se perdió la conexión con el HUB' }); });
+  try{
+    const trozos = [], habla = [], todas = []; let n = 0;
     for(let i = 0; i < crudo.clips.length; i++){
       const c = crudo.clips[i], o = offClip(i);
       if(!c.habla){ const a = await e.analizarAudio(c.blob); c.habla = a.habla; c.cortes = c.cortes || a.cortes; }
@@ -677,19 +693,22 @@ async function transcribir(auto){
       bordes.push(au.duration);
       for(let k = 0; k < bordes.length - 1; k++){
         const a = bordes[k], z = bordes[k + 1]; b.textContent = `Transcribiendo… ${++n}`;
-        const m = await new Promise((ok) => { const id = Math.random().toString(36).slice(2); esperas.set(id, ok); setTimeout(() => { if(esperas.delete(id)) ok({ error: 'Matzi tardó mucho' }); }, 90000);
-          if(!ay.mandar({ t: 'transcribir', id, audio: wavB64(pcm.subarray(Math.floor(a * sr), Math.floor(z * sr)), sr) })) ok({ error: 'Se perdió la conexión con el HUB' }); });
-        if(m.error) throw new Error(m.error);
+        const b64 = wavB64(pcm.subarray(Math.floor(a * sr), Math.floor(z * sr)), sr);
+        if(modoT === 'nube'){
+          try{ const j = await nube(b64); for(const w of j.palabras || []) todas.push({ w: w.w, a: o + a + w.a, b: o + a + w.b }); continue; }
+          catch(err){ if(n > 1 || /espera un minuto/.test(err.message)) throw err; modoT = 'hub'; await conHub(); }
+        }
+        const m = await hub(b64); if(m.error) throw new Error(m.error);
         trozos.push({ a: o + a, b: o + z, texto: m.texto || '' });
       }
       for(const [x, y] of c.habla || []) habla.push([o + x, o + y]);
-      c.transcrito = true;
     }
-    const r = e.subsDeTexto(trozos, habla);
+    const r = modoT === 'nube' ? { subs: e.subsDePalabras(todas) } : e.subsDeTexto(trozos, habla);
     if(!r.subs.length) throw new Error('No se oyó a nadie hablar.');
-    crudo.subs = r.subs; pintarSubs(); await replanearGestos(); guardarBorrador(); aviso(`Listo: ${r.subs.length} subtítulos`, 2200);
-  }catch(err){ if(!auto) aviso(err.message || String(err), 4200); }
-  ay.cerrar(); b.disabled = false; b.textContent = 'Transcribir';
+    crudo.clips.forEach((c) => c.transcrito = true);
+    crudo.subs = r.subs; pintarSubs(); await replanearGestos(); guardarBorrador(); aviso(`Listo: ${r.subs.length} subtítulos con lo que dijiste`, 2200);
+  }catch(err){ aviso(auto ? 'No se pudo transcribir; quedan los subtítulos del guion.' : (err.message || String(err)), 4200); }
+  ay?.cerrar(); b.disabled = false; b.textContent = 'Transcribir';
 }
 $('#transB').onclick = () => transcribir(false);
 function wavB64(a, sr){
