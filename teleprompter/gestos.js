@@ -19,7 +19,7 @@
    y MOVIMIENTOS (Carlos, 10 dic: «mejor detección de movimiento y seguimiento»), de la velocidad de manos y cara:
      golpe    — una mano que se mueve muy rápido: líneas de velocidad + zoom + «swish»
      aplauso  — las dos manos que se juntan de golpe: onda expansiva + flash + impacto
-     giro     — la cara desaparece y vuelve en menos de un segundo (o se mueve de lado muy rápido): giro + «swish»
+     giro     — la cara desaparece (0.4 a 1.5 s, sin manos encima) y vuelve: giro + «swish»
    Si el audio está transcrito, lo que DICES manda: «fuego», «círculo», «anime», «telaraña», «música», «cua»,
    «funk» cerca del gesto escogen el efecto (planearGestos). La lista queda editable y se exporta para CapCut. */
 import { leer as leerMano } from '../vr/gestos.js';
@@ -155,12 +155,16 @@ function movimientos(pista, asp){
       const dx = (lb[9][0] - la[9][0]) * asp, dy = lb[9][1] - la[9][1], vel = Math.hypot(dx, dy) / dt;
       if(vel > 2.4 && Math.hypot(dx, dy) < .6) pon('golpe', A.t, [lb[9][0], lb[9][1]], { dir: [+(dx / Math.hypot(dx, dy)).toFixed(2), +(dy / Math.hypot(dx, dy)).toFixed(2)] });
     }
-    /* giro: la cara se va y vuelve en menos de 1 s (dando la vuelta), o se mueve de lado muy rápido */
+    /* giro: la cara se va y vuelve (dando la vuelta). (Carlos, 10 dic: «detecta giros sin que los haya»): antes bastaba
+       con que la cara se perdiera UN cuadro (pasa con la luz o al moverte) o se moviera de lado rápido. Ahora tiene que
+       desaparecer al menos 0.4 s y volver antes de 1.5 s, sin manos tapándola, y regresar más o menos al mismo lugar */
     if(A.cara && !B.cara){
-      let j = k; while(j < pista.length && !pista[j].cara && pista[j].t - A.t < 1.1) j++;
-      if(j < pista.length && pista[j].cara && pista[j].t - A.t < 1.1 && j > k) pon('giro', A.t, [A.cara[0] + A.cara[2] / 2, A.cara[1] + A.cara[3] / 2]);
-    } else if(A.cara && B.cara && Math.abs((B.cara[0] + B.cara[2] / 2) - (A.cara[0] + A.cara[2] / 2)) * asp / dt > 1.6)
-      pon('giro', A.t, [B.cara[0] + B.cara[2] / 2, B.cara[1] + B.cara[3] / 2]);
+      let j = k; while(j < pista.length && !pista[j].cara && pista[j].t - A.t < 1.5) j++;
+      const C = pista[j], fuera = pista.slice(k, j), cx = (q) => q.cara[0] + q.cara[2] / 2;
+      const manos = fuera.some((q) => q.m.length) || A.m.some((m) => Math.abs(m[9][0] - cx(A)) * asp < .25);
+      if(C?.cara && C.t - A.t < 1.5 && C.t - A.t >= .4 && fuera.length >= 2 && !manos && Math.abs(cx(C) - cx(A)) * asp < .3)
+        pon('giro', A.t, [cx(A), A.cara[1] + A.cara[3] / 2]);
+    }
   }
   return out;
 }

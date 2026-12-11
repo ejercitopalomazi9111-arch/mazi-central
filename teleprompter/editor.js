@@ -107,12 +107,18 @@ export function planear({ clips, palabras, enf = [], frases, secciones = [], mar
     const tl = c.tl && c.tl.length ? c.tl : [[0, 0]], fin = c.dur || (tl.at(-1)[0] / 1000 + 1);
     const cuando = (i) => { for(const [ms, p] of tl) if(p >= i) return ms / 1000; return null; };
     const p0 = tl[0][1], pMax = Math.max(...tl.map((x) => x[1]));
-    for(const [a, b] of frases){
+    /* una frase con una pausa en medio se parte en dos (si no, el subtítulo se queda mientras te callas) */
+    const partes = [];
+    for(const [a, b] of frases){ let ini = a;
+      for(let i = a; i < b; i++){ const x = cuando(i), y = cuando(i + 1); if(x != null && y != null && y - x > .9 && i >= p0){ partes.push([ini, i]); ini = i + 1; } }
+      partes.push([ini, b]); }
+    for(const [a, b] of partes){
       if(b < p0 || a > pMax) continue;
-      let ta = a <= p0 ? 0 : cuando(a); if(ta == null) continue;
+      let ta = a <= p0 ? tl[0][0] / 1000 : cuando(a); if(ta == null) continue;
       let tb = cuando(b + 1); const n = b - a + 1;
       if(tb == null || tb > fin) tb = Math.min(fin, ta + n * .5 + .8);
       tb = Math.min(tb, ta + n * .65 + 1.4);
+      { const ub = cuando(b); if(ub != null && ub >= ta) tb = Math.min(tb, ub + .8); }   /* se va poco después de su última palabra */
       if(tb - ta < .25) tb = ta + .25;
       subs.push({ a: +(off + ta).toFixed(2), b: +(off + Math.min(tb, fin)).toFixed(2), texto: palabras.slice(a, b + 1).join(' ').replace(/\s+/g, ' ').trim() });
     }
@@ -186,6 +192,13 @@ export function alinear(palabras, habla){
   const enTiempo = (x) => { let r = x * largo; for(const [a, b] of habla){ if(r <= b - a) return a + r; r -= b - a; } return habla.at(-1)[1]; };
   palabras.forEach((_, i) => { tl.push([Math.round(enTiempo(acum / tot) * 1000), i]); acum += peso[i]; });
   return tl;
+}
+/* Toma GRABADA sin seguir palabras (en el teléfono): de la línea del apuntador sólo se toma QUÉ palabras leíste
+   (de la primera a la última) y se reparten donde de verdad hablas. Da otra línea [[ms, palabra]]. */
+export function reajustar(tl, habla, palabras){
+  const p0 = tl[0][1], pF = Math.min(palabras.length - 1, Math.max(...tl.map((x) => x[1])));
+  if(pF <= p0 || !habla.length) return tl;
+  return alinear(palabras.slice(p0, pF + 1), habla).map(([ms, i]) => [ms, i + p0]);
 }
 /* TRANSCRIPCIÓN → SUBTÍTULOS. trozos = [{ a, b, texto }] (lo que se dijo en cada pedazo del audio, de Matzi);
    cada palabra se acomoda dentro de los ratos en que de verdad hablas, y se arman frases de hasta 4 palabras
