@@ -1,0 +1,13 @@
+{
+ "titulo": "Reel 1 · District Roll: un proyecto real funcionando (plan comercial, dic 2026)",
+ "voces": { "Narrador": "google:Charon" },
+ "lineas": [
+  { "id": "01", "voz": "Narrador", "en": 0.3,  "txt": "¿Tu menú sigue en un PDF?" },
+  { "id": "02", "voz": "Narrador", "en": 2.7,  "txt": "Mira cómo se pide en una página que hicimos nosotros." },
+  { "id": "03", "voz": "Narrador", "en": 6.6,  "txt": "Menú con fotos, y la promo del día se aplica sola." },
+  { "id": "04", "voz": "Narrador", "en": 10.0, "txt": "El pedido llega directo a WhatsApp." },
+  { "id": "05", "voz": "Narrador", "en": 12.9, "txt": "Tu negocio en Google, recibiendo pedidos por WhatsApp." },
+  { "id": "06", "voz": "Narrador", "en": 16.4, "txt": "Desde dos mil pesos. Escríbenos." },
+  { "id": "07", "voz": "Narrador", "en": 19.6, "txt": "Grupo Mazi." }
+ ]
+}
