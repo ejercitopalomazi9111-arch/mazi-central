@@ -695,7 +695,7 @@ async function decodificar(blob){ try{ return await new OfflineAudioContext(1, 1
 async function configVideo(w, h){
   if(!('VideoEncoder' in window) || !('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return null;
   for(const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a']){
-    const cfg = { codec, width: w, height: h, bitrate: w > 700 ? 9e6 : 5e6, framerate: 30, avc: { format: 'avc' } };
+    const cfg = { codec, width: w, height: h, bitrate: w > 700 ? 6e6 : 4e6, framerate: 30, avc: { format: 'avc' } };
     try{ if((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; }catch{}
   }
   return null;
