@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · CARYMO",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Esta app la construyó un chavo de diecisiete años.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Se llama CARYMO: te arma un plan de estudio, te explica en un pizarrón con IA y tiene juegos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero le falta mucho: las mascotas y sus animaciones necesitan manos de artista.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos ilustradores, animadores y diseñadores de sonido que quieran crecer con nosotros, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si tienes una escuela y la quieres, o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Manda QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Mazi VR · MONARCH",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años hizo realidad virtual que corre en el navegador.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Mazi VR se usa con las manos. Y MONARCH es una mariposa que te enseña nueve materias.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero los modelos 3D y los escenarios todavía se ven muy básicos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos modeladores, animadores 3D y artistas de escenarios, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si eres escuela, museo o quieres invertir, te queremos escuchar.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escríbenos QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · VITALIA 360",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Esta app de salud la diseñó un equipo de chavos, con un programador de diecisiete años.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "VITALIA te ayuda con el agua, revisa tus platillos con IA y te lleva al hospital más cercano.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero le falta mucho: ilustraciones, un diseño que dé confianza y que la revisen médicos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos ilustradores, diseñadores y profesionales de la salud que quieran sumarse, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si tienes una clínica o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Manda QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

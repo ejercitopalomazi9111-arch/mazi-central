@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Páginas para negocios",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Estas páginas las hace un equipo que empezó un chavo de quince años.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "El cliente reserva o pide desde el celular, y te llega directo a WhatsApp.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero cada negocio necesita fotos y videos reales, y ahí nos faltan manos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos fotógrafos, videógrafos y vendedores en Querétaro, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Y si tienes un negocio, tu página empieza en dos mil pesos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escríbenos QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}
