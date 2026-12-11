@@ -45,10 +45,36 @@ export async function video(pedido, env){
   return new Response(pedido.method === 'HEAD' ? null : buf.slice(a, b + 1), { status: 206, headers: h });
 }
 
+/* TRANSCRIBIR (10 dic 2026, para el Apuntador): Carlos graba en el teléfono y el iPhone no deja reconocer voz mientras
+   graba. Aquí llega un pedazo de audio (WAV en base64, ~18 s) y Whisper de Cloudflare (binding AI, sin llaves) devuelve
+   el texto y el tiempo de cada palabra. Cuesta ~$0.0005 por minuto de audio (lo gratis de Workers AI alcanza para horas).
+   CANDADO para que nadie más gaste la cuota: sólo páginas de esta misma dirección, pedazos de hasta ~45 s, y un tope de
+   pedidos por minuto (por aparato y en total). */
+const MODELO = '@cf/openai/whisper-large-v3-turbo';
+export async function transcribir(pedido, env, url){
+  if(pedido.method !== 'POST') return error(405, 'Usa POST.');
+  if(pedido.headers.get('Origin') !== url.origin) return error(403, 'Desde ahí no.');
+  if(!env.AI) return error(503, 'La Central no tiene Workers AI conectado.');
+  const ip = pedido.headers.get('CF-Connecting-IP') || 'x';
+  for(const [lim, k] of [[env.LIMITE, 'ip:' + ip], [env.LIMITE_TODO, 'todo']]){
+    if(lim && !(await lim.limit({ key: k })).success) return error(429, 'Muchas transcripciones seguidas; espera un minuto.');
+  }
+  if(+(pedido.headers.get('Content-Length') || 0) > 2e6) return error(413, 'Pedazo muy grande.');
+  let audio;
+  try{ ({ audio } = await pedido.json()); }catch{ return error(400, 'No llegó el audio.'); }
+  if(typeof audio !== 'string' || audio.length < 100 || audio.length > 2e6) return error(400, 'Audio inválido.');
+  try{
+    const r = await env.AI.run(MODELO, { audio, task: 'transcribe', language: 'es', vad_filter: true });
+    const palabras = (r.segments || []).flatMap((sg) => sg.words || []).map((w) => ({ w: String(w.word).trim(), a: +w.start, b: +w.end })).filter((w) => w.w);
+    return Response.json({ bien: true, texto: r.text || '', palabras }, { headers: { 'Cache-Control': 'no-store' } });
+  }catch(e){ return error(502, 'La nube no pudo transcribir: ' + (e.message || e)); }
+}
+
 export default {
   async fetch(pedido, env){
     const url = new URL(pedido.url);
     if(/\.(mp4|webm|mov)$/i.test(url.pathname) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return video(pedido, env);
+    if(url.pathname === '/api/transcribir') return transcribir(pedido, env, url);
     if(url.pathname.startsWith('/api/sala/')){
       if(!env.SALA) return error(503, 'La puerta de la Central no tiene enlace con La Sala.');
       /* Lo que llega de una página de ESTA misma dirección es de casa: se le

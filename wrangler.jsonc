@@ -31,5 +31,12 @@
     "not_found_handling": "none",
     "run_worker_first": ["/vitalia/video/*", "/habilidades/video/*", "/anuncio-monarch/MONARCH-es.mp4", "/anuncio-monarch/MONARCH-en.mp4"]
   },
-  "services": [{ "binding": "SALA", "service": "sala" }]
+  "services": [{ "binding": "SALA", "service": "sala" }],
+  // Whisper para el Apuntador (puerta.js → /api/transcribir). Workers AI va con la cuenta: no hay llaves en el código.
+  "ai": { "binding": "AI" },
+  // Candado de /api/transcribir: pedidos por minuto por aparato y en total (aproximado, por ubicación de Cloudflare).
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "7101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "LIMITE_TODO", "namespace_id": "7102", "simple": { "limit": 60, "period": 60 } }
+  ]
 }

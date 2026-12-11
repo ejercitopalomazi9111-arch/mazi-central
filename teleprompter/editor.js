@@ -219,6 +219,18 @@ export function subsDeTexto(trozos, habla){
   }
   return { subs, palabras: todas };
 }
+/* PALABRAS CON TIEMPO (de la nube: [{ w, a, b }]) → subtítulos de hasta 4 palabras; se corta en la puntuación o en una
+   pausa, y cada subtítulo se va poco después de su última palabra (no se queda mientras te callas) */
+export function subsDePalabras(pal){
+  pal = pal.filter((x) => x.w && x.b >= x.a).sort((x, y) => x.a - y.a); const subs = [];
+  for(let i = 0; i < pal.length;){
+    let j = i; while(j + 1 < pal.length && j - i < 3 && !/[.?!…,;:]$/.test(pal[j].w) && pal[j + 1].a - pal[j].b < .5) j++;
+    const a = pal[i].a, sig = pal[j + 1]?.a, b = Math.min(sig ?? Infinity, pal[j].b + .35);
+    subs.push({ a: +a.toFixed(2), b: +Math.max(a + .3, b).toFixed(2), texto: pal.slice(i, j + 1).map((x) => x.w).join(' ') });
+    i = j + 1;
+  }
+  return subs;
+}
 /* PORTADA: el cuadro del video que se está viendo + el título grande, en 1080 × 1920 (PNG) */
 export async function portada(video, titulo){
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
