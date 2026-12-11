@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Fadori",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años se cansó de las filas en la cooperativa de su escuela.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Hizo Fadori: pides desde el celular, te dan turno y la pantalla te avisa cuando está listo.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero le faltan fotos de la comida y una marca que se antoje.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos fotógrafos y diseñadores de marca que quieran crecer con nosotros, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si tienes una escuela o una cafetería y lo quieres, o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Manda QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

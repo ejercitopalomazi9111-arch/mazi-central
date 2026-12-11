@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Grupo Mazi",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Grupo Mazi lo empezó un chavo de quince años. Hoy tiene diecisiete.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Ya hicimos páginas, apps, realidad virtual y videos, todo hecho en casa.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero el arte todavía no está al nivel del código. Nos falta mucho.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos modeladores, animadores, ilustradores y editores que quieran crecer con nosotros, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Y si quieres comprar uno de nuestros proyectos o invertir, también te buscamos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escríbenos QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

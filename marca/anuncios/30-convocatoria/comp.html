@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Convocatoria · Grupo Mazi</title>
+<!-- SERIE «CONVOCATORIA» (11 dic 2026, Carlos: «un llamado a la acción MASIVO… modeladores, animadores… compradores e
+     inversores… un chaval de 17 que lo inició con 15»). Una composición para todos los proyectos: ?p=<id> lee
+     proyectos.json y <id>/guion.json. Reglas que sigue: herramientas/video/NORMAS-VIRALES.md (gancho en 1.5 s con la
+     persona, enseñar lo que ya funciona, admitir lo que falta, pedir un rol concreto, una sola acción: «QUIERO»).
+     Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0 → el crédito va en el texto. -->
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<style>
+  html,body{ margin:0; background:#111 }
+  #v{ position:relative; width:1080px; height:1920px; overflow:hidden; color:var(--ink); background:var(--bg);
+    font-family:'Inter Tight',system-ui,sans-serif }
+  @font-face{ font-family:'Inter Tight'; src:url(../../../web/fuentes/inter-400-800-normal.woff2) format('woff2'); font-weight:400 800 }
+  .luz{ position:absolute; border-radius:50%; filter:blur(110px); opacity:.55 }
+  #l1{ width:800px; height:800px; background:var(--ac); left:-380px; top:1100px; opacity:.22 }
+  #l2{ width:700px; height:700px; background:#fff; right:-260px; top:120px; opacity:.6 }
+  .t{ position:absolute; left:70px; right:70px; text-align:center; font-weight:800; letter-spacing:-.045em; line-height:1; visibility:hidden }
+  .t .p{ display:inline-block; opacity:0 } .t em{ font-style:normal; color:var(--ac) }
+  #gancho{ top:200px; font-size:104px }
+  #nom{ top:170px; font-size:92px } #que{ top:290px; font-size:44px; font-weight:600; letter-spacing:-.02em; line-height:1.15 }
+  #falT{ top:230px; font-size:120px } #busT{ top:230px; font-size:130px } #invT{ top:260px; font-size:96px }
+  #tel{ position:absolute; left:50%; top:600px; width:540px; height:1168px; margin-left:-270px; border-radius:72px; background:#14100C;
+    box-shadow:0 0 0 3px rgba(0,0,0,.25), 0 60px 120px rgba(0,0,0,.28); transform-origin:50% 60%; visibility:hidden; z-index:2 }
+  #pant{ position:absolute; inset:15px; border-radius:58px; overflow:hidden; background:#222 }
+  #pant img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; opacity:0 }
+  #sello{ position:absolute; width:300px; height:300px; left:700px; top:520px; z-index:4; visibility:hidden }
+  #sello .dentro{ position:absolute; inset:58px; border-radius:50%; background:var(--ac); color:#fff; display:grid; place-items:center;
+    font-weight:800; font-size:88px; letter-spacing:-.04em; box-shadow:0 18px 40px rgba(0,0,0,.25) }
+  #sello svg{ position:absolute; inset:0; width:100%; height:100% }
+  .chips{ position:absolute; left:70px; right:70px; display:flex; flex-wrap:wrap; justify-content:center; gap:22px }
+  #falC{ top:470px } #busC{ top:520px }
+  .chip{ font-weight:800; font-size:50px; letter-spacing:-.02em; padding:22px 36px; border-radius:999px; visibility:hidden; white-space:nowrap }
+  #falC .chip{ border:5px dashed var(--ink); color:var(--ink); background:rgba(255,255,255,.35) }
+  #busC .chip{ background:var(--ink); color:var(--bg); box-shadow:0 16px 36px rgba(0,0,0,.2) }
+  #busC .chip b{ color:var(--ac); margin-right:10px }
+  #invC{ top:560px; gap:30px }
+  .card{ width:420px; padding:44px 30px; border-radius:48px; background:#fff; color:#1a1410; text-align:center; font-weight:800; font-size:58px; letter-spacing:-.03em;
+    box-shadow:0 24px 60px rgba(0,0,0,.16); visibility:hidden; white-space:normal }
+  .card small{ display:block; font-size:30px; font-weight:600; color:#6f6157; letter-spacing:0; margin-top:10px }
+  #com{ position:absolute; left:70px; right:70px; top:1180px; text-align:center; font-size:44px; font-weight:700; letter-spacing:-.02em; line-height:1.25; visibility:hidden }
+  #sub{ position:absolute; left:50%; bottom:150px; max-width:900px; padding:18px 30px; border-radius:26px; background:rgba(20,14,10,.86); color:#fff;
+    font-weight:800; font-size:50px; letter-spacing:-.02em; line-height:1.15; text-align:center; transform:translateX(-50%); z-index:8; opacity:0 }
+  #sub em{ font-style:normal; color:#FFB27A }
+  #gm{ position:absolute; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; visibility:hidden }
+  #gmLogo{ width:560px } #gmQ{ font-weight:800; font-size:150px; letter-spacing:-.05em; line-height:.9; text-align:center }
+  #gmQ em{ font-style:normal; color:var(--ac) }
+  #gmWa{ font-weight:800; font-size:50px; color:#fff; background:#1FA855; padding:24px 48px; border-radius:999px }
+  #gmH{ font-weight:600; font-size:34px; opacity:.75 }
+</style></head>
+<body><div id="v">
+  <div class="luz" id="l1"></div><div class="luz" id="l2"></div>
+  <div class="t" id="gancho"></div>
+  <div class="t" id="nom"></div><div class="t" id="que"></div>
+  <div class="t" id="falT">Le falta <em>mucho</em></div><div class="chips" id="falC"></div>
+  <div class="t" id="busT"><em>Buscamos</em></div><div class="chips" id="busC"></div>
+  <div class="t" id="invT"></div><div class="chips" id="invC"></div>
+  <div id="com"></div>
+  <div id="tel"><div id="pant"></div></div>
+  <div id="sello"><svg viewBox="0 0 300 300"><defs><path id="circ" d="M150,150 m-125,0 a125,125 0 1,1 250,0 a125,125 0 1,1 -250,0"/></defs>
+    <text font-family="Inter Tight" font-weight="800" font-size="27" letter-spacing="3" fill="currentColor"><textPath href="#circ">HECHO POR UN CHAVO DE 17 AÑOS · DESDE LOS 15 ·</textPath></text></svg>
+    <div class="dentro">17</div></div>
+  <div id="sub"></div>
+  <div id="gm"><div id="gmLogo"></div><div id="gmQ">Escribe <em>QUIERO</em></div><div id="gmWa">WhatsApp 442 883 3786</div><div id="gmH">Comisión · compra · inversión</div></div>
+</div>
+<script type="module">
+import { guion, sonidosVoz, subtitulos } from '../motor.js';
+import { crearPaloma } from '../../paloma-2026/vivo.js';
+const $ = (s) => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), tramo = (t, a, b) => cl((t - a) / (b - a));
+const sale = (u) => 1 - Math.pow(1 - u, 3), entra = (u) => u * u * u;
+const rebote = (u) => { if(u <= 0) return 0; if(u >= 1) return 1; const c = 1.55; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ver = (el, o, tr) => { el.style.opacity = o; el.style.visibility = o > .002 ? 'visible' : 'hidden'; if(tr != null) el.style.transform = tr; };
+const palabras = (html) => html.replace(/\*(.+?)\*/g, '<em>$1</em>').split(/(<em>.*?<\/em>)/).filter(Boolean)
+  .flatMap((s) => s.startsWith('<em>') ? [`<span class="p">${s}</span>`] : s.split(' ').filter(Boolean).map((w) => `<span class="p">${w}</span>`)).join(' ');
+
+const ID = new URLSearchParams(location.search).get('p') || 'grupo-mazi';
+let P, G, PALOMA, T = {}, imgs = [], chipsF = [], chipsB = [], cards = [], sub;
+window.listo = (async () => {
+  P = (await (await fetch('proyectos.json')).json()).find((x) => x.id === ID);
+  const v = $('#v'); v.style.setProperty('--bg', P.bg); v.style.setProperty('--ink', P.ink); v.style.setProperty('--ac', P.ac);
+  G = await guion('./' + ID);
+  $('#gancho').innerHTML = palabras(P.gancho);
+  $('#nom').innerHTML = palabras(P.nombre); $('#que').textContent = P.que;
+  $('#falC').innerHTML = P.falta.map((f) => `<div class="chip">${f}</div>`).join('');
+  $('#busC').innerHTML = P.busca.map((f) => `<div class="chip"><b>+</b>${f}</div>`).join('');
+  const inv = P.id === 'paginas' ? [['Tu página', 'desde $2,000'], ['Reservas', 'por WhatsApp']] : [['¿Lo quieres?', 'compra o licencia'], ['¿Inviertes?', 'platiquemos']];
+  $('#invT').innerHTML = P.id === 'paginas' ? '¿Tienes un <em>negocio</em>?' : '¿Te <em>interesa</em>?';
+  $('#invC').innerHTML = inv.map(([a, b]) => `<div class="card">${a}<small>${b}</small></div>`).join('');
+  $('#com').textContent = 'Grupo Mazi · empezó a los 15 · hoy tiene 17';
+  $('#pant').innerHTML = P.imgs.map((s) => `<img src="${s.startsWith('img/') ? s : 'img/' + s}.webp">`).join('');
+  imgs = [...$('#pant').querySelectorAll('img')]; chipsF = [...$('#falC').children]; chipsB = [...$('#busC').children]; cards = [...$('#invC').children];
+  ['gancho', 'nom', 'que', 'falT', 'busT', 'invT'].forEach((k) => T[k] = [...$('#' + k).querySelectorAll('.p')]);
+  sub = subtitulos($('#sub'), G);
+  await document.fonts.ready;
+  await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  PALOMA = await crearPaloma($('#gmLogo'), { reloj: 'manual', puntero: false }); PALOMA.abrir(1);
+  const L = G.lineas; window.FIN = L[5].t0 + Math.max(L[5].dur, 1.6) + 1.4;
+  window.VIDEO.dur = window.FIN;
+})();
+
+/* entra palabra por palabra con rebote y sale hacia arriba */
+const titulo = (el, ps, a, b, t) => { if(t < a - .05 || t > b + .35){ el.style.visibility = 'hidden'; return; } el.style.visibility = 'visible'; el.style.opacity = 1;
+  ps.forEach((p, i) => { const e = rebote(tramo(t, a + i * .06, a + i * .06 + .45)), s = entra(tramo(t, b, b + .3));
+    p.style.opacity = Math.min(cl(e * 1.4), 1 - s); p.style.transform = `translateY(${(1 - e) * 80 - s * 60}px)`; }); };
+
+window.pintar = (t) => {
+  const L = G.lineas, a = (k) => L[k].t0, z = (k) => L[k].t1;
+  $('#l1').style.transform = `translate(${Math.sin(t * .4) * 90}px, ${Math.cos(t * .33) * 60}px)`;
+  $('#l2').style.transform = `translate(${Math.cos(t * .3) * 70}px, ${Math.sin(t * .37) * 50}px)`;
+  /* 1 · gancho: la frase y el sello del 17 */
+  titulo($('#gancho'), T.gancho, .15, a(1) - .35, t);
+  const se = rebote(tramo(t, .5, 1.1)), ss = entra(tramo(t, a(2) - .3, a(2)));
+  ver($('#sello'), cl(se * 1.3) * (1 - ss), `translate(0, ${(1 - se) * 120}px) scale(${.6 + .4 * se}) rotate(${t * 40}deg)`);
+  $('#sello .dentro').style.transform = `rotate(${-t * 40}deg)`;
+  /* 2 · qué es */
+  titulo($('#nom'), T.nom, a(1), z(1) - .2, t); titulo($('#que'), T.que, a(1) + .25, z(1) - .2, t);
+  /* el teléfono: sube en el gancho, pasa sus pantallas en el 2, baja en el 3 y se va */
+  const sube = rebote(tramo(t, .35, 1.25)), baja = entra(tramo(t, z(2) - .2, z(2) + .5));
+  const y = (1 - sube) * 1500 + Math.sin(t * 1.3) * 10 + tramo(t, a(2), a(2) + .6) * 380 * sale(tramo(t, a(2), a(2) + .6)) + baja * 1400;
+  const esc = 1 - .18 * sale(tramo(t, a(2), a(2) + .6));
+  ver($('#tel'), t > z(2) + .55 ? 0 : 1, `translateY(${y}px) perspective(2200px) rotateX(${(1 - sube) * 20}deg) rotate(${(1 - sube) * 12 + Math.sin(t * .8) * 1.4}deg) scale(${esc})`);
+  const n = imgs.length, d = Math.max(.9, (z(1) - a(1) + .6) / n);
+  imgs.forEach((im, i) => { const ini = a(1) - .3 + i * d, o = i === 0 ? 1 - tramo(t, ini + d, ini + d + .25) : tramo(t, ini, ini + .25) * (i === n - 1 ? 1 : 1 - tramo(t, ini + d, ini + d + .25));
+    im.style.opacity = t < a(1) ? (i === 0 ? 1 : 0) : o; im.style.transform = `scale(${1.04 + .04 * tramo(t, ini, ini + d)})`; });
+  /* 3 · lo que falta */
+  titulo($('#falT'), T.falT, a(2), z(2) - .2, t);
+  chipsF.forEach((c, i) => { const e = rebote(tramo(t, a(2) + .5 + i * .28, a(2) + .95 + i * .28)), s = entra(tramo(t, z(2) + .1, z(2) + .4));
+    ver(c, cl(e * 1.3) * (1 - s), `translateY(${(1 - e) * 60}px) rotate(${(i % 2 ? 2 : -2) * (1 - e) + Math.sin(t * 2 + i) * 1.2}deg)`); });
+  /* 4 · buscamos */
+  titulo($('#busT'), T.busT, a(3), z(3) - .2, t);
+  chipsB.forEach((c, i) => { const e = rebote(tramo(t, a(3) + .35 + i * .22, a(3) + .8 + i * .22)), s = entra(tramo(t, z(3) + .1, z(3) + .4));
+    ver(c, cl(e * 1.3) * (1 - s), `translateX(${(1 - e) * (i % 2 ? 400 : -400)}px) scale(${1 + Math.sin(t * 3 + i) * .015})`); });
+  /* 5 · comprar / invertir, con la historia abajo */
+  titulo($('#invT'), T.invT, a(4), z(4) - .2, t);
+  cards.forEach((c, i) => { const e = rebote(tramo(t, a(4) + .3 + i * .25, a(4) + .8 + i * .25)), s = entra(tramo(t, z(4) + .1, z(4) + .4));
+    ver(c, cl(e * 1.3) * (1 - s), `translateY(${(1 - e) * 120}px) rotate(${(i ? 3 : -3) * (1 - e)}deg)`); });
+  const ce = sale(tramo(t, a(4) + .8, a(4) + 1.3)); ver($('#com'), ce * (1 - entra(tramo(t, z(4) + .1, z(4) + .4))), `translateY(${(1 - ce) * 30}px)`);
+  /* subtítulos (todo se entiende sin sonido) */
+  if(t < a(5) - .1) sub(t); else $('#sub').style.opacity = 0;
+  /* 6 · cierre: logo vivo, QUIERO y el WhatsApp */
+  const vg = tramo(t, a(5) - .25, a(5) + .2); ver($('#gm'), vg, null);
+  if(PALOMA && t > a(5) - .3){ if(t > a(5)) PALOMA.abrir(0); PALOMA.paso(t);
+    const q = rebote(tramo(t, a(5) + .4, a(5) + .95)); ver($('#gmQ'), cl(q * 1.3), `scale(${.7 + .3 * q})`);
+    const w = rebote(tramo(t, a(5) + .8, a(5) + 1.3)); ver($('#gmWa'), cl(w * 1.3), `scale(${.8 + .2 * w})`);
+    ver($('#gmH'), sale(tramo(t, a(5) + 1.1, a(5) + 1.5)), null); }
+};
+
+const fx = (n) => `../../../herramientas/video/efectos/${n}.wav`;
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: 30,
+  musica: { archivo: '../../../juegos/vs-tiles/musica/movement-proposition.mp3', desde: 0, vol: .32, entrada: .2, fin: 1.6 },
+  get sonidos(){ const L = G.lineas, a = (k) => L[k].t0;
+    return [...sonidosVoz(G, 1.0).map(([f, ...r]) => [ID + '/' + f, ...r]),
+      [fx('whoosh'), .35, .35], [fx('golpe'), .6, .35],
+      [fx('whoosh'), a(2), .25], ...chipsF.map((_, i) => [fx('toque'), a(2) + .5 + i * .28, .3]),
+      ...chipsB.map((_, i) => [fx('toque'), a(3) + .35 + i * .22, .32]),
+      [fx('toque'), a(4) + .3, .3], [fx('toque'), a(4) + .55, .3],
+      [fx('whoosh'), a(5) - .25, .35], [fx('golpe'), a(5) + .45, .45], [fx('ding'), a(5) + .85, .25]]; } };
+</script></body></html>

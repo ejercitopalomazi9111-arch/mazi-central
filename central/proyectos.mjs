@@ -92,6 +92,7 @@ export const P = {
   'm-41ea842b/basica/':       { n: "Smiley's · Esencial", q: 'Página básica', s: 'clientes', img: 'm-41ea842b/img/logo.svg' },
   'district-roll/':           { n: 'District Roll', q: 'Sushi: carta y pedidos', s: 'clientes', img: 'district-roll/img/icono-192.png' },
   'barberias/':               { n: 'Filo', q: 'Las 4 páginas de barbería', s: 'clientes', ico: 'scissors', h: 18 },
+  'yoga/':                    { n: 'Sereno', q: 'Demo de estudio de yoga: la forma que respira', s: 'clientes', ico: 'wind', h: 260 },
   'toydarians/':              { n: 'Toydarians', q: 'Tienda de figuras', s: 'clientes', img: 'toydarians/marca/logo.webp', fondo: '#22160D' },
   'vendedores/videos/18-geraldmed-tu-evento.mp4': { n: 'GERALDMED', q: 'Paramédicos: 4 videos', s: 'clientes', ico: 'ambulance', h: 0 },
   'https://bigtigermx.github.io/Fernanda-Berm-dez/': { n: 'Fernanda Ramos', q: 'Su página y su CV', s: 'clientes', ico: 'leaf', h: 150 },

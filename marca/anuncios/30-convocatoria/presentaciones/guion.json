@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Presentaciones",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años hizo una herramienta para no sufrir con PowerPoint.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Cambias fondos, letras e imágenes de cien láminas de un jalón, desde el celular.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero le faltan plantillas y diseños de verdad profesionales.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos diseñadores gráficos que quieran hacer plantillas con nosotros, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si tienes una escuela u oficina que la quiera, o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Manda QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

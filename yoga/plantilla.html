@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sereno · Yoga y respiración en Querétaro</title>
+<meta name="description" content="Página de muestra de Grupo Mazi: estudio de yoga con una forma que respira contigo, horarios y reserva por WhatsApp.">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23B9A6FF'/%3E%3Ccircle cx='40' cy='26' r='10' fill='%23FFB8A3'/%3E%3C/svg%3E">
+<link rel="preload" href="../web/fuentes/inter-400-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- DEMO DE GIRO · YOGA (11 dic 2026). Técnica del prompt «Pausa» que pasó Carlos, adaptada: una forma 3D que RESPIRA
+     (4 s inhala, 2 s sostén, 4 s exhala) con un shader de ruido, la palabra que guía y un anillo que marca el ciclo; al
+     bajar, la forma se va a la esquina y sigue respirando. Three r185 vendorizado (dos archivos). Sin WebGL o con
+     «reducir movimiento», la forma es un degradado de CSS. Se arma con `python3 yoga/armar.py`. Negocio ficticio. -->
+<script type="importmap">{ "imports": { "three": "../marca/anuncios/vendor/three.module.min.js" } }</script>
+<style>
+@font-face{ font-family:'Inter Tight'; src:url(../web/fuentes/inter-400-800-normal.woff2) format('woff2'); font-weight:400 800; font-display:swap }
+:root{ --fondo:#F6F1EA; --tinta:#2B2440; --suave:#6F6787; --coral:#FF8A6B; --coral-o:#E2603F; --sup:rgba(255,255,255,.6); --borde:rgba(43,36,64,.08);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif }
+*{ box-sizing:border-box; margin:0 }
+[hidden]{ display:none !important }
+html{ -webkit-text-size-adjust:100% }
+body{ background:var(--fondo); color:var(--tinta); font-family:'Inter Tight',system-ui,-apple-system,sans-serif; font-size:17px; line-height:1.55; overflow-x:clip; overflow-wrap:anywhere }
+img{ max-width:100%; display:block }
+.ic{ width:20px; height:20px; flex:none }
+.demo{ position:relative; z-index:12; background:var(--tinta); color:#F6F1EA; font-size:12.5px; font-weight:600; text-align:center; padding:7px 12px; letter-spacing:.02em }
+/* manchas de color al fondo */
+.manchas{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden }
+.manchas i{ position:absolute; border-radius:50%; filter:blur(80px); opacity:.7; animation:deriva 20s ease-in-out infinite alternate }
+.manchas i:nth-child(1){ width:60vmax; height:60vmax; background:#FFD3BF; left:-20vmax; top:-15vmax }
+.manchas i:nth-child(2){ width:65vmax; height:65vmax; background:#D9CFFF; right:-25vmax; bottom:-20vmax; animation-delay:-7s }
+.manchas i:nth-child(3){ width:45vmax; height:45vmax; background:#CDEBDF; left:-10vmax; top:40vh; animation-delay:-13s }
+@keyframes deriva{ to{ transform:translate(6vw, -4vh) scale(1.08) } }
+#lienzo{ position:fixed; inset:0; z-index:1; pointer-events:none; width:100%; height:100% }
+.forma-css{ position:fixed; z-index:1; left:50%; top:46%; width:min(72vw,420px); aspect-ratio:1; translate:-50% -50%; border-radius:46% 54% 50% 50% / 52% 46% 54% 48%;
+  background:radial-gradient(circle at 35% 30%, #fff 0, #FFB8A3 22%, #B9A6FF 60%, #9FDCC8 100%); box-shadow:inset -30px -40px 80px rgba(43,36,64,.12);
+  animation:respiraCss 10s ease-in-out infinite; pointer-events:none }
+@keyframes respiraCss{ 0%{ scale:.82 } 40%{ scale:1.08 } 60%{ scale:1.08 } 100%{ scale:.82 } }
+main,header,footer{ position:relative; z-index:3 }
+.env{ width:100%; max-width:1160px; margin:0 auto; padding:0 20px }
+/* cabecera */
+header{ position:sticky; top:0; z-index:10 }
+.barra{ display:flex; align-items:center; gap:12px; height:64px }
+.logo{ font-family:var(--serif); font-size:30px; font-weight:700; letter-spacing:-.02em; text-decoration:none; color:var(--tinta); margin-right:auto }
+.logo b{ color:var(--coral) }
+nav.links{ display:none; gap:28px; margin-right:16px } nav.links a{ text-decoration:none; color:var(--tinta); font-weight:500; opacity:.65 } nav.links a:hover{ opacity:1 }
+@media (min-width:900px){ nav.links{ display:flex } }
+header.con-fondo{ background:rgba(246,241,234,.75); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
+/* botones */
+.btn{ --c1:#3A3157; --c2:#241D38; --canto:#140F22; --txt:#F6F1EA;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:50px; padding:0 24px; border-radius:999px; border:0; font:inherit; font-weight:700; font-size:16px;
+  color:var(--txt); text-decoration:none; cursor:pointer; background:linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 5px 0 var(--canto), 0 12px 26px rgba(43,36,64,.18); transition:transform .12s cubic-bezier(.3,1.6,.5,1), box-shadow .12s; -webkit-tap-highlight-color:transparent }
+.btn:active{ transform:translateY(5px); box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 0 var(--canto), 0 4px 10px rgba(43,36,64,.15) }
+.btn.coral{ --c1:#FF9C80; --c2:#F0714F; --canto:#B9472B; --txt:#2B1610 }
+.btn.vidrio{ --c1:rgba(255,255,255,.85); --c2:rgba(255,255,255,.6); --canto:rgba(43,36,64,.14); --txt:var(--tinta) }
+header .btn{ min-height:42px; padding:0 16px; font-size:14px }
+.btn:focus-visible,.clase:focus-visible{ outline:3px solid var(--coral); outline-offset:3px }
+/* portada */
+.portada{ position:relative; min-height:calc(100svh - 64px - 31px); display:grid; grid-template-rows:auto 1fr auto; padding:12px 0 28px }
+.ahora{ justify-self:end; display:inline-flex; align-items:center; gap:10px; background:var(--sup); border:1px solid var(--borde); border-radius:999px; padding:8px 14px;
+  font-size:13px; font-weight:600; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px) }
+.ahora i{ width:8px; height:8px; border-radius:50%; background:#3DBE8B; box-shadow:0 0 0 0 rgba(61,190,139,.5); animation:late 2s infinite }
+@keyframes late{ 70%{ box-shadow:0 0 0 10px rgba(61,190,139,0) } 100%{ box-shadow:0 0 0 0 rgba(61,190,139,0) } }
+.centro{ display:grid; place-items:center; position:relative; min-height:280px }
+.anillo{ position:absolute; width:min(78vw,500px); aspect-ratio:1 }
+.anillo circle{ fill:none; stroke-width:1.5 }
+.guia{ position:relative; text-align:center; transition:opacity .4s }
+.palabra{ font-family:var(--serif); font-style:italic; font-size:clamp(40px,10vw,60px); line-height:1; display:block; height:1.1em; position:relative }
+.palabra span{ position:absolute; left:50%; translate:-50% 0; white-space:nowrap; transition:opacity .5s, transform .5s }
+.cuenta{ font-weight:600; font-size:14px; color:var(--suave); margin-top:8px; font-variant-numeric:tabular-nums }
+.pie-portada{ display:grid; gap:22px }
+.portada h1{ font-family:var(--serif); font-weight:400; font-size:clamp(48px,11vw,96px); line-height:.95; letter-spacing:-.025em }
+.portada h1 em{ color:var(--coral-o) }
+.portada .m{ display:block; overflow:hidden } .portada .m > span{ display:block }
+.portada p{ color:var(--suave); max-width:36ch }
+.acc{ display:flex; flex-wrap:wrap; gap:12px }
+@media (min-width:900px){ .pie-portada{ grid-template-columns:1.5fr 1fr; align-items:end } }
+/* secciones */
+section{ padding:96px 0 }
+.eti{ font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--suave); margin-bottom:12px }
+h2{ font-family:var(--serif); font-weight:400; font-size:clamp(40px,8vw,72px); line-height:1; letter-spacing:-.02em; margin-bottom:28px }
+h2 em{ color:var(--coral-o) }
+.tarjeta{ background:var(--sup); border:1px solid var(--borde); border-radius:32px; padding:28px 20px; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px) }
+@media (min-width:900px){ .tarjeta{ padding:48px } }
+/* horarios */
+.semana{ display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media (min-width:900px){ .semana{ grid-template-columns:repeat(6,minmax(0,1fr)) } }
+.dia h3{ font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; color:var(--suave) }
+.dia.hoy h3{ color:var(--coral-o) }
+.clases{ display:grid; gap:10px }
+.clase{ text-align:left; font:inherit; color:var(--tinta); border:0; border-radius:16px; padding:14px; cursor:pointer; display:grid; gap:2px; min-height:44px;
+  transition:transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .25s }
+.clase:hover{ transform:translateY(-3px); box-shadow:0 10px 24px rgba(43,36,64,.1) }
+.clase b{ font-size:15px; font-variant-numeric:tabular-nums } .clase span{ font-size:13px; color:var(--suave) }
+.t-hatha{ background:#FFE3D6 } .t-flow{ background:#E6DFFF } .t-calma{ background:#DCF1E8 } .t-abierta{ background:#FFF1C2 }
+.leyenda{ display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:22px; font-size:13px; color:var(--suave) }
+.leyenda i{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px }
+/* banda */
+.banda{ background:var(--tinta); color:#F6F1EA; padding:34px 0; overflow:hidden; text-align:center }
+.cinta{ display:flex; width:max-content; animation:cinta 28s linear infinite; font-family:var(--serif); font-style:italic; font-size:clamp(34px,7vw,64px); white-space:nowrap; margin-bottom:22px }
+.cinta span{ padding-right:.5em }
+@keyframes cinta{ to{ transform:translateX(-50%) } }
+/* opiniones */
+.ops{ display:grid; gap:16px } @media (min-width:900px){ .ops{ grid-template-columns:repeat(3,1fr) } }
+.op{ background:var(--sup); border:1px solid var(--borde); border-radius:24px; padding:28px; transition:transform .3s }
+.op:hover{ transform:translateY(-4px) rotate(-1deg) }
+.op p{ font-family:var(--serif); font-size:24px; line-height:1.25; margin-bottom:14px }
+.op small{ color:var(--suave); font-weight:600 }
+.nota-demo{ font-size:13px; color:var(--suave); margin-top:14px }
+/* cierre */
+.cierre{ text-align:center } .cierre h2{ max-width:16ch; margin:0 auto 28px }
+footer{ padding:40px 0 60px; color:var(--suave); font-size:14px; text-align:center }
+footer a{ color:var(--tinta); font-weight:700 }
+/* hoja de reserva */
+dialog.hoja{ border:0; padding:0; width:min(100%,520px); max-height:min(88svh,640px); border-radius:28px 28px 0 0; margin:auto auto 0; background:#FBF8F3; color:var(--tinta);
+  box-shadow:0 -20px 60px rgba(43,36,64,.25); display:flex; flex-direction:column; overflow:hidden }
+dialog.hoja:not([open]){ display:none }
+dialog.hoja::backdrop{ background:rgba(43,36,64,.35); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px) }
+@media (min-width:700px){ dialog.hoja{ margin:auto; border-radius:28px } }
+.hoja-cab{ flex:none; padding:22px 22px 0; display:flex; align-items:flex-start; gap:12px }
+.hoja-cab h3{ font-family:var(--serif); font-weight:400; font-size:32px; line-height:1.05; margin-right:auto }
+.cerrar{ flex:none; width:44px; height:44px; border-radius:50%; border:0; background:rgba(43,36,64,.07); display:grid; place-items:center; cursor:pointer; color:var(--tinta) }
+.hoja-cuerpo{ flex:1; min-height:0; overflow:auto; padding:14px 22px }
+.dato{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--borde) }
+.dato .ic{ color:var(--coral-o) }
+.campo{ display:grid; gap:6px; margin-top:16px } .campo label{ font-size:14px; font-weight:600 }
+.campo input{ font:inherit; font-size:16px; padding:12px 14px; border-radius:14px; border:1.5px solid rgba(43,36,64,.15); background:#fff; color:var(--tinta) }
+.hoja-pie{ flex:none; padding:14px 22px 22px }
+.hoja-pie .btn{ width:100% }
+/* entradas */
+.js .rv{ opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1) }
+.js .rv.in{ opacity:1; transform:none }
+.js .portada .m > span{ transform:translateY(110%); transition:transform 1.2s cubic-bezier(.16,1,.3,1) }
+.js .listo .portada .m > span{ transform:none }
+.js .listo .portada .m:nth-child(2) > span{ transition-delay:.12s }
+@media (prefers-reduced-motion:reduce){ .manchas i,.cinta,.ahora i{ animation:none } .js .rv,.js .portada .m > span{ opacity:1; transform:none; transition:none } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="demo">Página de muestra de Grupo Mazi · negocio ficticio</div>
+<div class="manchas" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div class="forma-css" id="formaCss" aria-hidden="true" hidden></div>
+
+<header id="cab"><div class="env barra">
+  <a class="logo" href="#">sereno<b>.</b></a>
+  <nav class="links" aria-label="Secciones"><a href="#horarios">Horarios</a><a href="#retiro">Retiro</a><a href="#opiniones">Opiniones</a></nav>
+  <a class="btn coral" href="#horarios">Primera clase gratis</a>
+</div></header>
+
+<main id="todo">
+<section class="portada" style="padding-top:12px"><div class="env" style="display:contents">
+  <div class="env" style="display:flex;justify-content:flex-end"><p class="ahora" id="ahora"><i></i><span>Hoy en el estudio</span></p></div>
+  <div class="centro">
+    <svg class="anillo" id="anillo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" stroke="rgba(43,36,64,.18)"/>
+      <circle id="arco" cx="50" cy="50" r="48" stroke="#FF8A6B" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 50 50)"/></svg>
+    <div class="guia" id="guia" aria-live="polite"><span class="palabra" id="palabra"><span>Inhala</span><span style="opacity:0">Sostén</span><span style="opacity:0">Exhala</span></span><div class="cuenta" id="cuenta">4</div></div>
+  </div>
+  <div class="env pie-portada">
+    <h1><span class="m"><span>Respirar también</span></span><span class="m"><span><em>se entrena.</em></span></span></h1>
+    <div><p>Yoga, respiración y movimiento en grupos de ocho personas, en Querétaro. Tu primera clase es gratis.</p>
+      <div class="acc" style="margin-top:18px"><a class="btn" href="#horarios">Reserva tu clase</a><a class="btn vidrio" href="#horarios">Ver horarios</a></div></div>
+  </div>
+</div></section>
+
+<section id="horarios"><div class="env"><div class="tarjeta rv">
+  <p class="eti">Horarios de esta semana</p>
+  <h2>Elige tu <em>momento.</em></h2>
+  <div class="semana" id="semana"></div>
+  <div class="leyenda"><span><i class="t-hatha"></i>Hatha y Yin</span><span><i class="t-flow"></i>Vinyasa y Power</span><span><i class="t-calma"></i>Respiración y calma</span><span><i class="t-abierta"></i>Clase abierta</span></div>
+</div></div></section>
+
+<div class="banda" id="retiro">
+  <div class="cinta" aria-hidden="true"><span>Retiro en la Sierra Gorda · 3 días · 12 lugares ·</span><span>Retiro en la Sierra Gorda · 3 días · 12 lugares ·</span></div>
+  <a class="btn coral" href="{{WA_RETIRO}}">{{IC_WA}}<span>Quiero saber más</span></a>
+</div>
+
+<section id="opiniones"><div class="env">
+  <p class="eti">Lo que dicen</p>
+  <div class="ops">
+    <div class="op rv"><p>«Vine por la espalda y me quedé por la gente.»</p><small>Mariana, 34</small></div>
+    <div class="op rv"><p>«Es la única hora de la semana en la que no veo el celular.»</p><small>Julián, 41</small></div>
+    <div class="op rv"><p>«Aprendí a respirar antes de una junta. Parece poco y me cambió el día.»</p><small>Sofía, 28</small></div>
+  </div>
+  <p class="nota-demo">Opiniones de muestra: así se verían las de tus alumnos.</p>
+</div></section>
+
+<section class="cierre"><div class="env">
+  <h2>Tu primera clase <em>va por nuestra cuenta.</em></h2>
+  <a class="btn" href="#horarios">Reserva tu clase</a>
+</div></section>
+</main>
+
+<footer><div class="env">Página de muestra hecha por <b>Grupo Mazi</b>. Negocio, horarios y opiniones ficticios.<br>
+  <a href="{{WA_MAZI}}">¿Quieres una así para tu estudio? Escríbenos</a></div></footer>
+
+<dialog class="hoja" id="hoja" aria-labelledby="hojaT">
+  <div class="hoja-cab"><h3 id="hojaT">Clase</h3><button class="cerrar" id="cerrar" aria-label="Cerrar">{{IC_X}}</button></div>
+  <div class="hoja-cuerpo">
+    <div class="dato">{{IC_RELOJ}}<span id="hojaCuando"></span></div>
+    <div class="dato">{{IC_PERSONA}}<span id="hojaProfe"></span></div>
+    <div class="dato">{{IC_PIN}}<span>Querétaro centro (ficticio)</span></div>
+    <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" autocomplete="given-name" placeholder="Cómo te llamas"></div>
+  </div>
+  <div class="hoja-pie"><a class="btn coral" id="apartar" href="#">{{IC_WA}}<span>Apartar por WhatsApp</span></a></div>
+</dialog>
+
+<script>
+/* horarios, reserva y entradas: sin librerías. Lo que está en pantalla se crea una vez (regla 13). */
+(() => {
+  const WA = '524428833786';
+  const SEM = [
+    ['Lun', [['07:30', 'Hatha', 'Caro', 'hatha'], ['18:30', 'Vinyasa suave', 'Tomás', 'flow'], ['20:00', 'Respiración', 'Lu', 'calma']]],
+    ['Mar', [['08:00', 'Yin', 'Lu', 'hatha'], ['19:00', 'Power', 'Tomás', 'flow']]],
+    ['Mié', [['07:30', 'Hatha', 'Caro', 'hatha'], ['18:30', 'Vinyasa suave', 'Tomás', 'flow'], ['20:00', 'Meditación', 'Lu', 'calma']]],
+    ['Jue', [['08:00', 'Yin', 'Lu', 'hatha'], ['19:00', 'Power', 'Tomás', 'flow']]],
+    ['Vie', [['07:30', 'Hatha', 'Caro', 'hatha'], ['18:00', 'Restaurativa', 'Caro', 'calma']]],
+    ['Sáb', [['10:00', 'Clase abierta', 'Todo el equipo', 'abierta']]]];
+  const hoyI = (new Date().getDay() + 6) % 7;
+  const sem = document.getElementById('semana');
+  SEM.forEach(([d, cl], i) => { const col = document.createElement('div'); col.className = 'dia' + (i === hoyI ? ' hoy' : '');
+    col.innerHTML = `<h3>${d}${i === hoyI ? ' · hoy' : ''}</h3><div class="clases">${cl.map(([h, n, p, t]) => `<button class="clase t-${t} rv" data-d="${d}" data-h="${h}" data-n="${n}" data-p="${p}"><b>${h}</b>${n}<span>${p}</span></button>`).join('')}</div>`;
+    sem.appendChild(col); });
+  /* «hoy en el estudio»: la siguiente clase de hoy, o la primera de mañana */
+  const ahora = new Date(), min = ahora.getHours() * 60 + ahora.getMinutes();
+  const hoy = (SEM[hoyI] || ['', []])[1].find(([h]) => { const [a, b] = h.split(':').map(Number); return a * 60 + b >= min; });
+  const sig = hoy ? `Hoy: ${hoy[1]} · ${hoy[0]}` : (() => { const m = SEM[(hoyI + 1) % 7]; return m ? `Mañana: ${m[1][0][1]} · ${m[1][0][0]}` : 'Lunes: Hatha · 07:30'; })();
+  document.querySelector('#ahora span').textContent = sig;
+  /* hoja de reserva */
+  const hoja = document.getElementById('hoja'), nombre = document.getElementById('nombre'), ap = document.getElementById('apartar'); let sel = null;
+  const liga = () => { const t = `Hola, quiero apartar ${sel.n} del ${sel.d} a las ${sel.h} con ${sel.p}.` + (nombre.value.trim() ? ` Soy ${nombre.value.trim()}.` : '') + '\n\n(Desde la demo de yoga de Grupo Mazi)';
+    ap.href = `https://wa.me/${WA}?text=${encodeURIComponent(t)}`; };
+  sem.addEventListener('click', (e) => { const b = e.target.closest('button.clase'); if(!b) return; sel = b.dataset;
+    document.getElementById('hojaT').textContent = sel.n; document.getElementById('hojaCuando').textContent = `${sel.d} · ${sel.h} · 60 min`;
+    document.getElementById('hojaProfe').textContent = 'Con ' + sel.p; liga(); hoja.showModal(); });
+  nombre.addEventListener('input', liga);
+  document.getElementById('cerrar').addEventListener('click', () => hoja.close());
+  hoja.addEventListener('click', (e) => { if(e.target === hoja) hoja.close(); });
+  /* cabecera con fondo al bajar */
+  const cab = document.getElementById('cab');
+  addEventListener('scroll', () => cab.classList.toggle('con-fondo', scrollY > 40), { passive: true });
+  /* entradas */
+  requestAnimationFrame(() => document.getElementById('todo').classList.add('listo'));
+  const rv = document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window){ const io = new IntersectionObserver((es) => es.forEach((x) => { if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    rv.forEach((r, i) => { r.style.transitionDelay = (i % 6) * 50 + 'ms'; io.observe(r); }); } else rv.forEach((r) => r.classList.add('in'));
+})();
+</script>
+
+<script type="module">
+/* LA FORMA QUE RESPIRA: icosaedro con ruido simplex (Ashima / Gustavson) y color pastel con borde de luz */
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lienzo = document.getElementById('lienzo'), css = document.getElementById('formaCss');
+const palabras = [...document.querySelectorAll('#palabra span')], cuenta = document.getElementById('cuenta'), arco = document.getElementById('arco');
+const guia = document.getElementById('guia'), anillo = document.getElementById('anillo');
+const FASES = [['Inhala', 4], ['Sostén', 2], ['Exhala', 4]];
+let faseAnt = -1, segAnt = -1;
+/* el ciclo de 10 s: la palabra, la cuenta y el anillo (corre aunque no haya WebGL) */
+function ciclo(t){
+  const c = t % 10, f = c < 4 ? 0 : c < 6 ? 1 : 2, ini = f === 0 ? 0 : f === 1 ? 4 : 6, seg = Math.ceil(FASES[f][1] - (c - ini));
+  if(f !== faseAnt){ palabras.forEach((p, i) => { p.style.opacity = i === f ? 1 : 0; p.style.transform = i === f ? 'translateY(0)' : (i === (f + 2) % 3 ? 'translateY(8px)' : 'translateY(-8px)'); }); faseAnt = f; }
+  if(seg !== segAnt){ cuenta.textContent = seg; segAnt = seg; }
+  arco.setAttribute('stroke-dashoffset', (301.6 * (1 - c / 10)).toFixed(1));
+  const s = (u) => .5 - .5 * Math.cos(Math.PI * u);
+  return f === 0 ? .82 + .3 * s(c / 4) : f === 1 ? 1.12 : 1.12 - .3 * s((c - 6) / 4);
+}
+/* qué tanto bajó la página hacia los horarios: la forma se va a la esquina y la guía se apaga */
+const progreso = () => { const h = document.getElementById('horarios'); const r = h.getBoundingClientRect(); return Math.min(1, Math.max(0, 1 - (r.top - innerHeight * .25) / (innerHeight * .75))); };
+let gl = null;
+if(!quieto){ try { gl = await iniciar(); } catch(e){ gl = null; } }
+if(!gl){ css.hidden = false; lienzo.hidden = true; }
+const t0 = performance.now();
+(function paso(){
+  const t = (performance.now() - t0) / 1000, b = ciclo(quieto ? 0 : t), p = progreso();
+  guia.style.opacity = anillo.style.opacity = (1 - p).toFixed(3);
+  if(gl) gl.cuadro(t, b, p); else { css.style.transform = `translate(${p * 32}vw, ${-p * 34}vh) scale(${1 - p * .58})`; }
+  if(!document.hidden) requestAnimationFrame(paso); else document.addEventListener('visibilitychange', () => requestAnimationFrame(paso), { once: true });
+})();
+
+async function iniciar(){
+  const THREE = await import('three');
+  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 50); cam.position.z = 5;
+  const U = { uTime: { value: 0 }, uBreath: { value: 0 }, uAmp: { value: .16 }, uFreq: { value: 1.4 }, uMouse: { value: new THREE.Vector2() }, uPulse: { value: 0 } };
+  const ruido = `vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+  vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+  float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;
+  vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+  const mat = new THREE.ShaderMaterial({ uniforms: U,
+    vertexShader: ruido + `uniform float uTime,uBreath,uAmp,uFreq,uPulse;uniform vec2 uMouse;varying vec3 vPos;varying float vN;
+      void main(){ float n=snoise(position*uFreq+vec3(uTime*.25)); vec3 p=position*uBreath+normal*n*(uAmp+uPulse); p.xy+=uMouse*.25;
+        vN=n; vec4 w=modelMatrix*vec4(p,1.); vPos=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `varying vec3 vPos;varying float vN;
+      void main(){ vec3 n=normalize(cross(dFdx(vPos),dFdy(vPos))); vec3 v=normalize(cameraPosition-vPos);
+        vec3 c=mix(mix(vec3(1.,.722,.639),vec3(.725,.651,1.),smoothstep(-.6,.8,n.y+vN*.6)),vec3(.624,.863,.784),smoothstep(.2,.9,n.x*.5+.5)*.55);
+        float dif=max(dot(n,normalize(vec3(.4,.8,.6))),0.)*.25+.75; float fr=pow(1.-abs(dot(n,v)),2.5)*.55;
+        gl_FragColor=vec4(c*dif+fr,1.); }` });
+  const forma = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 48), mat); escena.add(forma);
+  const raton = new THREE.Vector2(), objetivo = new THREE.Vector2(); let vel = 0, entrada = 0, pulso = 0;
+  addEventListener('pointermove', (e) => { const x = e.clientX / innerWidth * 2 - 1, y = -(e.clientY / innerHeight * 2 - 1);
+    vel = Math.min(.12, vel + Math.hypot(x - objetivo.x, y - objetivo.y) * .3); objetivo.set(x, y); }, { passive: true });
+  document.querySelector('.portada').addEventListener('click', (e) => { if(e.target.closest('a,button')) return; pulso = 1; });
+  const medir = () => { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(medir, 150); }); medir();
+  const angosto = () => innerWidth < 900;
+  let ant = 0;
+  return { cuadro(t, b, p){
+    const dt = Math.min(.05, t - ant); ant = t; entrada = Math.min(1, entrada + dt / 1.8);
+    const el = (u) => u >= 1 ? 1 : Math.pow(2, -10 * u) * Math.sin((u * 10 - .75) * (2 * Math.PI) / 3) + 1;
+    raton.lerp(objetivo, .05); U.uMouse.value.copy(raton); vel *= .95; U.uAmp.value = .16 + vel; pulso *= .94; U.uPulse.value = pulso * .35 * Math.sin(t * 9) * .5 + pulso * .2;
+    U.uTime.value = t; U.uBreath.value = b * el(entrada) * (angosto() ? .56 : .74);
+    forma.rotation.y += dt * .08; forma.rotation.x += dt * .03;
+    const s = 1 - p * .58; forma.scale.setScalar(s);
+    forma.position.set(p * (angosto() ? 1.05 : 2.1), (angosto() ? .28 : .2) * (1 - p) + p * (angosto() ? 1.9 : 1.15), 0);
+    r.render(escena, cam); } };
+}
+</script>
+</body>
+</html>
