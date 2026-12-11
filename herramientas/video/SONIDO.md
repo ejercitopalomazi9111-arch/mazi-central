@@ -63,3 +63,24 @@ logro, moneda, combo, hielo, voltear, subir), cada uno de 1 a 17 KB.
   pop al terminar cada elemento, bajito para que la voz vaya al frente).
 - Mismo criterio que en video: cada sonido con su función, los clics discretos, nada tapa la voz, y
   cada app trae su interruptor para apagarlos.
+
+## Flujo de diseño de sonido para reels (prompt que pasó Carlos, 11 dic 2026)
+
+Openverse para buscar grabaciones con licencia, **Earshot** (`github.com/Leonxlnx/earshot`) para comparar, medir y
+generar un efecto puntual, y Real SFX de Clipwing para acomodarlos. Lo que tomamos:
+
+1. **Hoja de cues primero**: ID, tiempo en ms, acción que se ve, familia (pop = aparece, clic = interacción, whoosh =
+   se desplaza, impacto suave = llega con peso) y prioridad. Lo decorativo que ya se entiende no lleva sonido, y dos
+   acciones pegadas que competirían con la voz van en uno solo. Es lo que ya hacen `VIDEO.sonidos` en cada anuncio.
+2. **Sincronía**: el ATAQUE audible del pop/clic cae en el cuadro del evento (medir el silencio inicial del archivo antes
+   de moverlo); en un whoosh, la subida acompaña el movimiento y el pico cae en la llegada.
+3. **Licencias**: CC0 primero; CC BY sólo con el crédito en el texto de la publicación; nada «no comercial» en anuncios.
+   Se apunta título, autor, URL y licencia de cada uno. Desde este contenedor Openverse pide cuenta (401) y Freesound/Kenney
+   dan 403: por eso nuestros efectos se generan con receta (`sala/sonidos/hacer.py`), que también vale según el flujo.
+4. **Mezcla**: voz al frente; si un efecto tapa una palabra se baja ESE efecto, no se sube toda la voz. Final a **−14 LUFS
+   integrados** y pico real ≤ −1 dBTP. `armar.mjs` ya lo hace (`loudnorm=I=-14:TP=-1.5`): los reels 1 y 2 midieron −14.2.
+5. **Entrega completa** cuando el cliente lo pida: MP4, WAV de efectos solos desde 00:00 con la duración exacta, la hoja de
+   cues (CSV/JSON) y el archivo de créditos.
+
+Pendiente: probar Earshot (`earshot sfx list` / `earshot sfx check`) para revisar efectos generados; anotado en
+`herramientas/PENDIENTES.md`.

@@ -137,3 +137,10 @@ que lo pida"**. El sitio lo pidió: Carlos pidió que la tipografía se pudiera 
   trazos que se cruzan giran al revés, el cruce sale hueco), los anillos que NO se deben
   normalizar por separado o pierden su hueco, aplanar las Béziers de los discos, y adelgazar con
   Ramer-Douglas-Peucker para que el archivo no pese absurdo.
+
+## Recursos que pasó Carlos para probar (11 dic 2026)
+
+- **Tweakit** (`https://tweakit.ai/en/`): «Website assets and images», imágenes y recursos para páginas, con conexión
+  por MCP. El link que mandó traía su **token de MCP** pegado: es una llave y no se escribe aquí (repo público). Si se va a
+  conectar, el token va en los conectores o en las variables del entorno.
+- **Earshot** (`github.com/Leonxlnx/earshot`): medir, comparar y generar efectos de sonido. Ver `herramientas/video/SONIDO.md`.
