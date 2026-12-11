@@ -103,6 +103,131 @@ El crédito de la música va siempre (licencia). Se presenta como «una página 
 
 La barbería es **de muestra**: no se dice que es un cliente.
 
+## Serie «Convocatoria» (extra, aprobada por Carlos el 11 dic)
+
+Un reel por proyecto: lo que ya hace, lo que le falta en lo artístico, a quién buscamos (por comisión) y si alguien lo
+quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: una diaria. Reglas en
+`herramientas/video/NORMAS-VIRALES.md`.
+
+| Día | Proyecto | Archivo | Buscamos |
+|---|---|---|---|
+| Sáb 12 | Grupo Mazi | `reels/convocatoria/grupo-mazi.mp4` | Modeladores 3D, Animadores, Ilustradores, Editores de video, Vendedores |
+| Dom 13 | CARYMO | `reels/convocatoria/carymo.mp4` | Ilustradores, Animadores 2D, Diseño de sonido |
+| Lun 14 | Mazi VR · MONARCH | `reels/convocatoria/monarch.mp4` | Modeladores 3D, Animadores 3D, Artistas de escenarios |
+| Mar 15 | VITALIA 360 | `reels/convocatoria/vitalia.mp4` | Ilustradores, Diseñadores UX, Profesionales de la salud |
+| Mié 16 | Fadori | `reels/convocatoria/fadori.mp4` | Fotógrafos, Diseñadores de marca |
+| Jue 17 | Presentaciones | `reels/convocatoria/presentaciones.mp4` | Diseñadores gráficos, Diseñadores de plantillas |
+| Vie 18 | Estudio de podcast | `reels/convocatoria/podcast.mp4` | Músicos, Locutores, Editores de video |
+| Sáb 19 | Ligas Mazi | `reels/convocatoria/ligas.mp4` | Diseñadores, Fotógrafos deportivos |
+| Dom 20 | Páginas para negocios | `reels/convocatoria/paginas.mp4` | Fotógrafos, Videógrafos, Vendedores |
+
+**A quien escriba QUIERO** (respuesta del de escritorio, sin prometer nada):
+- Artista o editor: «¡Gracias! Cuéntanos qué haces y mándanos 2 o 3 trabajos tuyos. Pagamos por comisión por proyecto; Carlos te escribe.»
+- Comprador o escuela: «¡Qué bueno! ¿Para qué negocio o escuela es? Carlos te contacta hoy.»
+- Inversión: «Gracias por el interés. Carlos te escribe para platicarlo; como es menor de edad, los acuerdos se firman con su tutor.» **Nunca prometer ganancias ni hablar de acciones.**
+- Todo «QUIERO» se le avisa a Carlos el mismo día.
+
+### Textos de la serie
+
+**Grupo Mazi**
+> Grupo Mazi lo empezó un chavo de quince años. Hoy tiene diecisiete. Ya hicimos páginas, apps, realidad virtual y videos, todo hecho en casa.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: modeladores 3d, animadores, ilustradores, editores de video, vendedores. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Grupomazi #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**CARYMO**
+> Esta app la construyó un chavo de diecisiete años. Se llama CARYMO: te arma un plan de estudio, te explica en un pizarrón con IA y tiene juegos.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: ilustradores, animadores 2d, diseño de sonido. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Carymo #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Mazi VR · MONARCH**
+> Un chavo de diecisiete años hizo realidad virtual que corre en el navegador. Mazi VR se usa con las manos. Y MONARCH es una mariposa que te enseña nueve materias.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: modeladores 3d, animadores 3d, artistas de escenarios. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Monarch #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**VITALIA 360**
+> Esta app de salud la diseñó un equipo de chavos, con un programador de diecisiete años. VITALIA te ayuda con el agua, revisa tus platillos con IA y te lleva al hospital más cercano.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: ilustradores, diseñadores ux, profesionales de la salud. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Vitalia #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Fadori**
+> Un chavo de diecisiete años se cansó de las filas en la cooperativa de su escuela. Hizo Fadori: pides desde el celular, te dan turno y la pantalla te avisa cuando está listo.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: fotógrafos, diseñadores de marca. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Fadori #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Presentaciones**
+> Un chavo de diecisiete años hizo una herramienta para no sufrir con PowerPoint. Cambias fondos, letras e imágenes de cien láminas de un jalón, desde el celular.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: diseñadores gráficos, diseñadores de plantillas. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Presentaciones #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Estudio de podcast**
+> Un chavo de diecisiete años metió un estudio de podcast en un celular. Grabas tu episodio, quita los silencios solo y te saca el video listo para subir.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: músicos, locutores, editores de video. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Podcast #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Ligas Mazi**
+> Un chavo de diecisiete años hizo una plataforma para ligas de basquet. Equipos, partidos, pagos y estadísticas, todo en el celular.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: diseñadores, fotógrafos deportivos. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Ligas #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+**Páginas para negocios**
+> Estas páginas las hace un equipo que empezó un chavo de quince años. El cliente reserva o pide desde el celular, y te llega directo a WhatsApp.
+>
+> Todavía le falta mucho en lo artístico. Buscamos: fotógrafos, videógrafos, vendedores. Se paga por comisión.
+>
+> ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
+>
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Paginas #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
+
 ## Guiones para Carlos (20 a 40 s, para el Apuntador)
 
 Carlos graba y manda el video **crudo** a Sylcred: Sylcred lo edita (quita silencios y retomas, subtítulos, zooms, logo y
