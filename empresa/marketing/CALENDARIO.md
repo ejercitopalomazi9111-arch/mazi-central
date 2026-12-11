@@ -54,11 +54,33 @@ Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el Whats
 
 | Día | Tema | Qué sale | Estado |
 |---|---|---|---|
-| Lun 21 | Proyecto real | District Roll o CARYMO en el teléfono | **falta**: reel de Sylcred (District Roll, con permiso) |
+| Lun 21 | Proyecto real | Reel 1 · District Roll (abajo) | **listo** · falta que Carlos diga sí a enseñar District Roll |
 | Mié 23 | Lo que pierde | 05 · Mi sobrino sabe de computadoras | listo |
 | Vie 25 | Oferta (Navidad) | Planes Empresas, en este orden: A la medida desde $90,000, **Empresarial $24,900 (recomendado)** (también para LinkedIn) | **falta**: imagen + aprobación |
 | Dom 27 | Carlos a cámara | Detrás de cámaras: cómo hacemos una página en 7 días | **falta**: que Carlos grabe |
 | Respaldo | — | 07 · La plantilla, si algo falla | listo |
+
+## Reels de Sylcred
+
+| # | Archivo | Dura | Estado |
+|---|---|---|---|
+| 1 | `empresa/marketing/reels/reel-01-district-roll.mp4` (1080 × 1920) | 22 s | listo · pendiente el sí de Carlos por District Roll |
+
+**Reel 1 · texto de la publicación**
+
+> ¿Tu menú sigue en un PDF?
+>
+> Así se pide en una página hecha por Grupo Mazi: menú con fotos, la promo del día se aplica sola y el pedido llega directo a WhatsApp.
+>
+> Tu negocio en Google y recibiendo pedidos por WhatsApp. Planes desde $2,000 (Negocio, el recomendado: $6,500).
+>
+> Escríbenos al WhatsApp 442 883 3786.
+>
+> #Querétaro #PáginasWeb #RestaurantesQro #NegociosLocales #WhatsApp #GrupoMazi
+>
+> Música: «Movement Proposition», Kevin MacLeod (incompetech.com), licencia CC BY 4.0.
+
+El crédito de la música va siempre (licencia). Se presenta como «una página que hicimos», nunca como cliente.
 
 ## Guiones para Carlos (20 a 40 s, para el Apuntador)
 
