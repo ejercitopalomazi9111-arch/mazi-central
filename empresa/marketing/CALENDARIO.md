@@ -47,8 +47,8 @@ Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el Whats
 
 | Día | Tema | Qué sale | Estado |
 |---|---|---|---|
-| Lun 14 | Proyecto real | Barbería «Navaja» funcionando en el teléfono (`barberias/video/navaja-v.mp4`), como diseño de muestra | listo · falta el texto final |
-| Mié 16 | Lo que pierde | 06 · 5 señales de que tu negocio ya necesita página | listo |
+| Lun 14 | Proyecto real | Barbería «Navaja» funcionando en el teléfono (`barberias/video/navaja-v.mp4`), como diseño de muestra | **programado** en Facebook, 19:00 · falta Instagram |
+| Mié 16 | Lo que pierde | 06 · 5 señales de que tu negocio ya necesita página | **programado** en Facebook, 19:00 · falta Instagram |
 | Vie 18 | Oferta | Reel de planes: «Tu negocio en Google y recibiendo clientes por WhatsApp, desde $2,000» | **listo y aprobado**: `reels/reel-02-planes.mp4` (texto abajo) |
 | Dom 20 | Carlos a cámara | Tip: «3 cosas que tu perfil de Google necesita» (guion abajo) | **falta**: que Carlos grabe |
 | Diario | Historias | Encuestas, detrás de cámaras, reposts | **falta**: iniciar sesión |
@@ -146,4 +146,7 @@ Día siete: sale publicada, con tu WhatsApp y tu mapa.
 
 | Fecha | Red | Qué | Estado |
 |---|---|---|---|
-| — | — | Nada aún: falta iniciar sesión en las cuentas | — |
+| Lun 14 dic, 19:00 | Facebook (reel) | Barbería «Navaja», diseño de muestra | programado |
+| Mié 16 dic, 19:00 | Facebook (reel) | 06 · 5 señales | programado |
+
+Instagram: falta enlazarlo a la página de Facebook (Carlos termina el inicio de sesión en la ventana que abre Meta).
