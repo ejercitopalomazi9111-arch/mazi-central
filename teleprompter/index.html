@@ -130,7 +130,11 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
 #prevE{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
 #lienzoE{position:absolute;inset:0;display:none;place-items:center;background:#000}#lienzoE.si{display:grid}#lienzoE canvas{max-width:100%;max-height:100%}
 #subPrev{position:absolute;left:6%;right:6%;bottom:12%;text-align:center;font:900 clamp(16px,4.4vw,26px)/1.2 system-ui,sans-serif;color:#fff;text-transform:uppercase;-webkit-text-stroke:5px #000;paint-order:stroke fill;pointer-events:none}
-#subPrev b{color:#7CFF6B}#efPrev{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#subPrev b{color:#7CFF6B}#subPrev.rebota{animation:rebote .16s ease-out}@keyframes rebote{from{transform:scale(.86);opacity:.35}}
+#subPrev.e-clasico{text-transform:none}#subPrev.e-clasico b{color:#FFD60A}
+#subPrev.e-simple{text-transform:none;-webkit-text-stroke:0;font-weight:650;text-shadow:0 1px 6px rgba(0,0,0,.85)}#subPrev.e-simple b{color:#fff}
+#subPrev.e-caja{text-transform:none;-webkit-text-stroke:0;font-weight:800}#subPrev.e-caja>span{background:rgba(10,8,14,.78);border-radius:8px;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#subPrev.e-caja b{color:#fff;background:#B44CFF;border-radius:5px;padding:0 3px}
+#prevE{transition:filter .2s}#efPrev{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 #efPrev span{font:700 13px system-ui,sans-serif;color:#fff;background:rgba(180,76,255,.85);border-radius:99px;padding:4px 10px;animation:subir .2s ease-out}
 #ctlE{display:flex;align-items:center;gap:10px;flex:none}#playE{width:42px;min-height:38px;padding:0;border-radius:50%;font-size:16px}#tiempoE{font:600 13px ui-monospace,monospace;color:#ddd}#infoE{flex:1;text-align:right}
 #lineaE{flex:none;height:132px;overflow-x:auto;overflow-y:hidden;background:#141218;border-radius:12px;position:relative;scrollbar-width:thin;touch-action:pan-x}
@@ -524,6 +528,9 @@ function pintarEfectos(){
   $('#tituloE').hidden = !efecto('titulo');
   $('#musicaB').textContent = musica ? '♪ ' + (musica.name || 'Canción').replace(/\.[^.]+$/, '').slice(0, 26) : 'Elegir canción';
   $('#musicaX').hidden = !musica;
+  /* la vista previa ya trae el color elegido */
+  editor().then((e) => { pv.style.filter = e.COLORES?.[leer('e_color') || 'natural'] || ''; }).catch(() => {});
+  if(crudo) dibujarPrev();
 }
 /* borrador: lo último grabado o subido, en IndexedDB */
 const bd = () => new Promise((ok, no) => { const q = indexedDB.open('apuntador', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
@@ -717,6 +724,11 @@ async function seekE(t){
 }
 const tPrev = () => prevI < 0 ? 0 : offClip(prevI) + (pv.currentTime || 0);
 const corto = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+let subPrevA = null;
+/* en qué pedazo (sin silencios) va el video: igual que al exportar */
+function pedazoEn(c, t){ let tt = 0, n = -1;
+  for(const [a, b] of (c.cortes || []).slice().sort((x, y) => x[0] - y[0])){ if(a > tt + .05){ n++; if(t < a) return n; } tt = Math.max(tt, b); }
+  return n + 1; }
 function dibujarPrev(){
   if(!crudo) return; const t = tPrev(), cab = $('#cabezaE');
   $('#tiempoE').textContent = `${corto(t)} / ${corto(totalE())}`;
@@ -724,7 +736,14 @@ function dibujarPrev(){
   /* el subtítulo con la palabra que va marcada, y los efectos que están vivos */
   const s = efecto('subs') ? (crudo.subs || []).find((x) => t >= x.a && t < x.b) : null, sp = $('#subPrev');
   if(s){ const pal = s.texto.split(/\s+/).filter(Boolean), act = Math.min(pal.length - 1, Math.floor((t - s.a) / Math.max(.01, s.b - s.a) * pal.length));
-    const h = pal.map((w, j) => { const x = w.replace(/[<&>]/g, ''); return j === act ? `<b>${x}</b>` : x; }).join(' '); if(sp.innerHTML !== h) sp.innerHTML = h; } else if(sp.innerHTML) sp.innerHTML = '';
+    const h = '<span>' + pal.map((w, j) => { const x = w.replace(/[<&>]/g, ''); return j === act ? `<b>${x}</b>` : x; }).join(' ') + '</span>';
+    if(sp.innerHTML !== h) sp.innerHTML = h;
+    /* la frase nueva entra con rebote (como en el video final) */
+    if(s !== subPrevA){ subPrevA = s; sp.classList.remove('rebota'); void sp.offsetWidth; sp.classList.add('rebota'); } } else if(sp.innerHTML){ sp.innerHTML = ''; subPrevA = null; }
+  const est = 'e-' + (leer('e_estilo') || 'clasico'); if(!sp.classList.contains(est)) sp.className = est;
+  /* zoom alterno en cada corte de silencio (como en el video final) */
+  const zc = efecto('silencios') && prevI >= 0 && pedazoEn(crudo.clips[prevI], pv.currentTime || 0) % 2 ? 'scale(1.1)' : '';
+  if(pv.style.transform !== zc) pv.style.transform = zc;
   const vivosP = efecto('gestos') ? crudo.clips.flatMap((c, i) => (c.gestos?.momentos || []).filter((m) => t >= offClip(i) + m.a && t < offClip(i) + m.b)) : [];
   const h2 = vivosP.map((m) => `<span>${EMO[m.tipo] || '✨'} ${GM?.TIPOS?.[m.tipo] || m.tipo}</span>`).join(''); if($('#efPrev').innerHTML !== h2) $('#efPrev').innerHTML = h2;
 }
