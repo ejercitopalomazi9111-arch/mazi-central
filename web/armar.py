@@ -52,10 +52,14 @@ def paso(n, t, d): return f'<li class="rv"><span class="n">{n}</span><div><h3>{t
 PASOS = (paso(1, 'Platicamos', '10 minutos: qué vendes y a quién.') + paso(2, 'Propuesta', 'Qué incluye, cuánto cuesta y cuándo queda. Sin letras chiquitas.') +
          paso(3, 'La armamos', 'La ves en tu celular y pides cambios.') + paso(4, 'Sale publicada', 'Y seguimos contigo con el mantenimiento.'))
 
+import re
+ICO = (R.parent / 'marca/paloma-2026/logo-icono.svg').read_text()
+ICO = re.sub(r'id="([^"]+)"', r'id="ic-\1"', ICO).replace('url(#', 'url(#ic-')
+ICO = ICO.replace('fill="#F6ECFF"/>', 'fill="#F6ECFF" class="plumita"/>').replace('<svg ', '<svg aria-hidden="true" ', 1)
 H = (R / 'plantilla.html').read_text()
 for k, v in {'{{LOC}}': LOC, '{{EMP}}': EMP, '{{PANTALLAS}}': PANTALLAS, '{{TEXTOS}}': TEXTOS, '{{MARQ}}': MARQ, '{{PUNTOS}}': PUNTOS, '{{COLORES}}': COLORES, '{{LISTA}}': LISTA, '{{N}}': str(len(CASOS_D)), '{{BEN}}': BEN, '{{PASOS}}': PASOS,
              '{{WA}}': wa('Hola, vi su página y quiero información.'), '{{WA_DIAG}}': wa('Hola, quiero el diagnóstico gratis de mi negocio en Google.'),
-             '{{IC_WA}}': ic('message-circle'), '{{IC_FLECHA}}': ic('arrow-right'), '{{IC_ESCUDO}}': ic('shield-check', 'ic big'),
+             '{{ICONO}}': ICO, '{{IC_WA}}': ic('message-circle'), '{{IC_FLECHA}}': ic('arrow-right'), '{{IC_ESCUDO}}': ic('shield-check', 'ic big'),
              '{{IC_LUPA}}': ic('search', 'ic big'), '{{IC_TEL}}': ic('phone'), '{{IC_MAIL}}': ic('mail'), '{{IC_PIN}}': ic('map-pin')}.items():
     H = H.replace(k, v)
 assert '{{' not in H

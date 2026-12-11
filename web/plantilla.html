@@ -61,7 +61,20 @@ header{ position:sticky; top:0; z-index:10; background:rgba(251,247,241,.88); -w
 .marca{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:-.02em; text-decoration:none; margin-right:auto; white-space:nowrap }
 header .btn span{ white-space:nowrap }
 @media (max-width:359px){ header .btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) } header .btn{ padding:0 13px } }
-.marca img{ width:38px; height:38px; border-radius:10px }
+.marca-ic{ display:block; width:38px; height:38px; flex:none }
+.marca-ic svg{ width:100%; height:100%; display:block; overflow:visible }
+/* la plumita blanca de la cabeza levita, con un brinquito (Carlos, 11 dic: «anima su plumita») */
+.plumita{ transform-box:fill-box; transform-origin:95% 40%; animation:plumita 3.4s cubic-bezier(.45,0,.3,1) infinite }
+@keyframes plumita{ 0%,100%{ transform:none } 30%{ transform:translate(-42px,-66px) rotate(-15deg) } 42%{ transform:translate(-26px,-40px) rotate(-8deg) }
+  55%{ transform:translate(-36px,-56px) rotate(-12deg) } 80%{ transform:translate(-8px,-10px) rotate(-3deg) } }
+@media (prefers-reduced-motion:reduce){ .plumita{ animation:none } }
+/* la apertura: los cristales se juntan en el logo y la página se abre (una vez por visita, se salta al tocar) */
+#apertura{ display:none }
+.apertura #apertura{ display:grid; position:fixed; inset:0; z-index:100; place-items:center; background:var(--fondo); transition:opacity .6s ease, visibility .6s }
+.apertura body{ overflow:hidden }
+#apLogo{ width:min(62vw,340px); transition:transform .7s cubic-bezier(.7,0,.2,1) }
+#apertura.va{ opacity:0; visibility:hidden } #apertura.va #apLogo{ transform:scale(.35) translateY(-40vh) }
+#apertura p{ position:absolute; bottom:40px; left:0; right:0; text-align:center; font-size:13px; color:var(--suave); font-weight:600 }
 nav.links{ display:none; gap:26px; margin-right:18px }
 nav.links a{ text-decoration:none; font-weight:600; color:var(--cafe) }
 nav.links a:hover{ color:var(--tinta) }
@@ -226,11 +239,15 @@ footer{ padding:72px 0 40px; text-align:center }
 .js .rv.in{ opacity:1; transform:none }
 @media (prefers-reduced-motion:reduce){ .js .rv{ opacity:1; transform:none; transition:none } }
 </style>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+  /* la apertura sale una vez por visita y nunca con «reducir movimiento»; si algo falla, se quita sola a los 4 s */
+  try { if(!sessionStorage.getItem('mazi-ap') && !matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.classList.add('apertura'); sessionStorage.setItem('mazi-ap', '1');
+    setTimeout(() => document.documentElement.classList.remove('apertura'), 4000); } } catch(e){}</script>
 </head>
 <body>
+<div id="apertura" aria-hidden="true"><div id="apLogo"></div><p>Toca para entrar</p></div>
 <header><div class="envase barra">
-  <a class="marca" href="#inicio"><img src="img/icono.svg" alt="" width="38" height="38">Grupo Mazi</a>
+  <a class="marca" href="#inicio"><span class="marca-ic" id="marcaIc">{{ICONO}}</span>Grupo Mazi</a>
   <nav class="links" aria-label="Secciones"><a href="#trabajo">Trabajo</a><a href="#planes">Planes</a><a href="#como">Cómo</a></nav>
   <a class="btn wa" href="{{WA}}">{{IC_WA}}<span>WhatsApp</span></a>
 </div></header>
@@ -317,7 +334,7 @@ footer{ padding:72px 0 40px; text-align:center }
 </main>
 
 <footer><div class="envase">
-  <img class="logo-grande" src="img/logo-completo.svg" alt="Grupo Mazi" width="320" height="375" loading="lazy">
+  <div class="logo-grande" id="logoVivo" role="img" aria-label="Grupo Mazi"><img src="img/logo-completo.svg" alt="" width="320" height="375" loading="lazy"></div>
   <p class="lema">Si no existe la herramienta, se construye la herramienta.</p>
   <div class="contacto">
     <a href="{{WA}}">{{IC_WA}}442 883 3786</a>
@@ -375,6 +392,21 @@ footer{ padding:72px 0 40px; text-align:center }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   rv.forEach((r, i) => { r.style.transitionDelay = (i % 5) * 60 + 'ms'; io.observe(r); });
 })();
+</script>
+<script type="module">
+/* el logo vivo de la casa (marca/paloma-2026/vivo.js): en la apertura y en el pie, con sus plumas que levitan */
+import { crearPaloma } from '../marca/paloma-2026/vivo.js';
+const raiz = document.documentElement;
+if(raiz.classList.contains('apertura')){
+  const ap = document.getElementById('apertura');
+  const cerrar = () => { if(ap.classList.contains('va')) return; ap.classList.add('va'); setTimeout(() => raiz.classList.remove('apertura'), 650); };
+  ap.addEventListener('click', cerrar);
+  try { const p = await crearPaloma(document.getElementById('apLogo'), { puntero: false }); p.abrir(1.4); setTimeout(() => p.abrir(0), 180); setTimeout(cerrar, 2100); }
+  catch(e){ cerrar(); }
+}
+const pie = document.getElementById('logoVivo');
+const vivo = () => crearPaloma(pie).catch(() => {});
+if('IntersectionObserver' in window){ const io = new IntersectionObserver((es) => { if(es.some((x) => x.isIntersecting)){ io.disconnect(); vivo(); } }, { rootMargin: '300px' }); io.observe(pie); } else vivo();
 </script>
 </body>
 </html>
