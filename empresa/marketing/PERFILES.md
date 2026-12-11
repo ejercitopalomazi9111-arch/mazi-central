@@ -7,8 +7,8 @@ Precios: sólo los de `PLAN-COMERCIAL.md`. Lo que dice precios lo aprueba Carlos
 
 | Red | ¿Existe? | Qué tiene | Qué falta |
 |---|---|---|---|
-| Instagram | **sí**: @grupomazi.oficial | 3 publicaciones del 26 oct, 16 seguidos, destacada «Cotizaciones»; la bio no dice el resultado ni el WhatsApp | Iniciar sesión, bio nueva, link, destacadas Planes, Trabajos y Contacto |
-| Facebook | no se ve por fuera | — | Carlos confirma si hay página; si no, se crea desde Meta Business Suite |
+| Instagram | **sí**: @grupomazi.oficial | **Bio nueva puesta el 11 dic.** El link actual es el de WhatsApp (wa.me), se queda | Destacadas Planes, Trabajos y Contacto; enlazarla a la página de Facebook |
+| Facebook | **sí**: página GrupoMazi.Oficial (0 seguidores) | **11 dic: saludo automático y 3 preguntas frecuentes activos en Messenger** (sin precios hasta que Carlos apruebe) | Enlazar Instagram; descripción larga |
 | TikTok | **no** (@grupomazi.oficial no existe) | — | Crearla |
 | YouTube | **no** hay canal | — | Crearlo con la cuenta de Google de la empresa |
 | LinkedIn | **no** hay página de empresa | — | Crearla desde el perfil de Carlos |
