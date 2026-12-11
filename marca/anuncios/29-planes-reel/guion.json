@@ -1,0 +1,56 @@
+{
+ "titulo": "Reel 2 · Planes: una reserva de verdad en una página de muestra y los tres planes (plan comercial, dic 2026)",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "en": 0.3,
+   "txt": "¿Cuántos clientes se te van porque no te encuentran?"
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "en": 3.4,
+   "txt": "Mira cómo reserva un cliente en una página de muestra que hicimos."
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "en": 7.2,
+   "txt": "Escoge el servicio, con quién y a qué hora."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "en": 10.8,
+   "txt": "Y la cita te llega por WhatsApp."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "en": 13.8,
+   "txt": "Tenemos tres planes."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "en": 15.6,
+   "txt": "El que más recomendamos: Negocio, seis mil quinientos."
+  },
+  {
+   "id": "07",
+   "voz": "Narrador",
+   "en": 19.8,
+   "txt": "Y para empezar, desde dos mil pesos."
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "en": 22.6,
+   "txt": "Grupo Mazi. Escríbenos."
+  }
+ ]
+}
