@@ -144,3 +144,31 @@ que lo pida"**. El sitio lo pidió: Carlos pidió que la tipografía se pudiera 
   por MCP. El link que mandó traía su **token de MCP** pegado: es una llave y no se escribe aquí (repo público). Si se va a
   conectar, el token va en los conectores o en las variables del entorno.
 - **Earshot** (`github.com/Leonxlnx/earshot`): medir, comparar y generar efectos de sonido. Ver `herramientas/video/SONIDO.md`.
+
+## ✅ APROBADO · Muro de teléfonos (Carlos, Sylcred y el huevo derecho de Carlos, 12 dic 2026) — SE HACE
+
+**Lo que se vio** (`herramientas/video/referencias/muro-de-telefonos.jpg`): un monitor vertical con un programa que
+muestra una cuadrícula de teléfonos virtuales en vivo (de 20 grandes a ~2,000 chiquitos), con zoom, «Bloquear todos»,
+«Publicar reel» a todos a la vez y contadores de vistas. Se controla con mouse, un Stream Deck y gestos de la mano.
+
+**Lo que construimos nosotros** (con el Puente de la PC de Carlos y Mazi VR, que ya leen manos):
+1. **Los teléfonos**: N teléfonos virtuales a la vez.
+   - Rápido y gratis: contextos de Playwright con perfil de iPhone/Android (lo que ya usan nuestras pruebas), cada uno
+     con su app abierta, y su pantalla en vivo por `screencast` (CDP).
+   - Android de verdad: contenedores `redroid` (Android en Docker) o el emulador de Android Studio en la PC, controlados
+     por `adb` y `scrcpy`. La laptop de Carlos (i5-7200U, 12 GB) aguanta pocos; para cientos hace falta un servidor.
+2. **El muro**: una página nuestra que pinta todas las pantallas en una cuadrícula (un lienzo por teléfono, sin
+   recrear nada: regla 13), con zoom suave de 4 a 2,000, filtro por app y contador.
+3. **Control de todos a la vez**: el mismo toque, texto o recorrido repetido en todos (para pruebas de carga y QA:
+   ver cómo se ve CARYMO en 50 tamaños de pantalla al mismo tiempo).
+4. **Gestos**: la mano abierta aleja, el pellizco acerca (MediaPipe, como Mazi VR); botones en el Stream Deck/Puente.
+5. **La toma para reels**: grabar el muro con nuestras apps y hacer el «zoom out» hasta que sean miles.
+
+**Para qué SÍ**: pruebas (QA en muchos teléfonos), demos a clientes, la toma de video, y publicar en NUESTRAS cuentas
+reales (Instagram, Facebook, TikTok, YouTube) de un toque, con sus herramientas oficiales.
+**Lo que NO se replica, y por qué** (dicho en un renglón): el «Publicar reel» del video manda el mismo contenido desde
+cientos de cuentas falsas. Las redes lo detectan como interacción falsa y borran todas las cuentas de la red,
+**incluida la real de Grupo Mazi**; además infla números que luego no venden. No vale el riesgo para la marca.
+
+**Orden**: (1) muro con 12 teléfonos Playwright y nuestras apps → (2) control a todos y zoom → (3) gestos y Puente →
+(4) Android real en la PC → (5) la toma para el reel. Se arranca después de la tanda de reels de diciembre.
