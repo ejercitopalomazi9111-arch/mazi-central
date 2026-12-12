@@ -666,7 +666,7 @@ function cuadro(){
     cuarto.palanca(A.joyRaton ? 0 : dz(p?.axes[0]), A.joyRaton ? 0 : dz(p?.axes[1]));
     cuarto.pintar({ sep: A.sep, zoom: A.zoom, conLente: A.lente, unOjo: A.unOjo });
   }
-  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente, unOjo: A.unOjo, sbs: A.completo });
+  else if(!pa) lente.pintar(A.completo ? lenteVR() : { sep: A.sep, zoom: A.zoom, lente: A.lente, unOjo: A.unOjo });
   if(!A.completo) mando();
   requestAnimationFrame(cuadro);
 }
@@ -856,6 +856,15 @@ function mando(){
 /* ── VRCHAT VR (12 dic): la cabeza, las manos y el control van al driver de SteamVR de la PC (mazi-os/steamvr) ──
    La cabeza es la orientación absoluta del teléfono; las manos salen de la cámara de atrás (posición, giro y dedos) y
    el control de PlayStation maneja las palancas y botones de los dos controles de Index. Share (o doble toque) = al frente. */
+/* los lentes, igual que Mazi VR (Carlos, 12 dic: «pon la misma configuración que Mazi VR»): sus valores de fábrica (ojos a
+   62 mm en una pantalla de 140 mm, k1 .22, k2 .06) o los que tenga guardados Mazi VR en este teléfono; «Separación» y
+   «Tamaño» del Puente siguen ajustando encima */
+function lenteVR(){
+  let aj = { sep: 62, ancho: 140, k1: .22, k2: .06, escala: 1 };
+  try{ aj = { ...aj, ...JSON.parse(localStorage.getItem('mazivr.ajustes') || '{}') }; }catch{}
+  const off = Math.max(-.3, Math.min(.3, .5 - aj.sep / 2 / (aj.ancho / 2)));
+  return { sep: off + (+A.sep || 0), lente: A.lente !== false, unOjo: A.unOjo, sbs: true, llenar: true, k1: +aj.k1, k2: +aj.k2, escala: (+aj.escala || 1) * (+A.zoom || 1) };
+}
 const ori = { alpha: 0, beta: 90, gamma: 0, hay: false };
 addEventListener('deviceorientation', (e) => { if(e.alpha == null) return; ori.alpha = e.alpha; ori.beta = e.beta; ori.gamma = e.gamma; ori.hay = true; });
 const angPantalla = () => screen.orientation?.angle ?? window.orientation ?? 90;

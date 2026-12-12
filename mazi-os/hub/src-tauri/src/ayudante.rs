@@ -159,7 +159,9 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
                 "vrchat" => abrir("steam://run/438100//--no-vr/"),
                 /* VR de verdad (12 dic): SteamVR con el driver del Puente, y VRChat ya en VR */
                 "steamvr" => abrir("steam://run/250820"),
-                "vrchat_vr" => abrir("steam://run/438100"),
+                /* 12 dic: VRChat en VR tronaba en d3d11.dll con la Intel HD 620 al empezar a dibujar el mundo; Direct3D en un
+                   solo hilo es lo que menos le exige al driver de Intel */
+                "vrchat_vr" => abrir("steam://run/438100//-force-d3d11-singlethreaded/"),
                 _ => {}
             }
             None
