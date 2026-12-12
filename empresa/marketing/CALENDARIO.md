@@ -111,6 +111,8 @@ Un reel por proyecto: lo que ya hace, lo que le falta en lo artístico, a quién
 quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: una diaria. Reglas en
 `herramientas/video/NORMAS-VIRALES.md`.
 
+**Estado:** los 9 quedaron programados el 12 dic a las 13:00 en Facebook e Instagram, con el texto de abajo.
+
 | Día | Proyecto | Archivo | Buscamos |
 |---|---|---|---|
 | Sáb 12 | Grupo Mazi | `reels/convocatoria/grupo-mazi.mp4` | Modeladores 3D, Animadores, Ilustradores, Editores de video, Vendedores |
@@ -281,5 +283,6 @@ Día siete: sale publicada, con tu WhatsApp y tu mapa.
 | Vie 18 dic, 19:00 | Facebook (reel) | District Roll con planes | programado |
 | Lun 14, Mié 16, Vie 18 dic, 19:00 | Instagram (reel) | Los mismos tres | programado |
 | Lun 21 dic, 19:00 | Facebook e Instagram (reel) | Planes con barbería de muestra | programado |
+| Sáb 12 al Dom 20 dic, 13:00 | Facebook e Instagram (reel) | Serie Convocatoria, uno diario: Grupo Mazi, CARYMO, Mazi VR, VITALIA, Fadori, Presentaciones, Podcast, Ligas, Páginas | programado (12 dic) |
 
 Instagram quedó enlazado a la página GrupoMazi.Oficial el 11 dic.
