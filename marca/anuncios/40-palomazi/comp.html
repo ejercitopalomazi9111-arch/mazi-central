@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>PaloMAZI · showcase del avatar</title>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<!-- SHOWCASE DEL AVATAR DE VRCHAT DE CARLOS (12 dic 2026: «anímalo y haz un breve video de presentación para el avatar
+     poniendo efectos, transiciones, etc., como un showcase»). 21 s, 9:16. El modelo y su animación salen de animar.py
+     (Blender) a modelo/palomazi-anim.glb, que NO va al repo público (es el avatar de Carlos; vive en palomazi).
+     Música: «Ascend», Free Rhythm Game Music Pack de tricksntraps (CC0). -->
+<style>
+  html,body{ margin:0; background:#000 }
+  #v{ position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Inter Tight',system-ui,sans-serif; color:#F4EEF2;
+    background:radial-gradient(120% 70% at 50% 62%, #2A1240 0%, #12081C 55%, #06030A 100%) }
+  @font-face{ font-family:'Inter Tight'; src:url(../../../web/fuentes/inter-400-800-normal.woff2) format('woff2'); font-weight:400 800 }
+  canvas{ position:absolute; inset:0; width:1080px; height:1920px }
+  .capa{ position:absolute; inset:0; pointer-events:none }
+  #barras::before, #barras::after{ content:''; position:absolute; left:0; right:0; height:var(--b,0px); background:#000 }
+  #barras::before{ top:0 } #barras::after{ bottom:0 }
+  #flash{ background:#fff; opacity:0 }
+  #vin{ background:radial-gradient(90% 60% at 50% 50%, transparent 55%, rgba(0,0,0,.75) 100%) }
+  .t{ position:absolute; left:0; right:0; text-align:center; visibility:hidden; white-space:nowrap }
+  .t .l{ display:inline-block; opacity:0 }
+  #nom{ top:210px; font-weight:800; font-size:168px; letter-spacing:.06em; color:#F4EEF2; text-shadow:0 0 40px rgba(180,75,255,.9), 0 0 4px #fff }
+  #nom .oro{ color:#E8C36A; text-shadow:0 0 40px rgba(232,195,106,.8) }
+  #rango{ top:410px; font-weight:600; font-size:46px; letter-spacing:.42em; color:#E8C36A }
+  .chip{ position:absolute; left:50%; padding:20px 38px; border-radius:16px; font-weight:800; font-size:52px; letter-spacing:.02em; white-space:nowrap;
+    background:rgba(16,8,26,.72); border:2px solid rgba(232,195,106,.75); box-shadow:0 0 40px rgba(180,75,255,.45); visibility:hidden; transform:translateX(-50%) }
+  .chip small{ display:block; font-weight:600; font-size:30px; letter-spacing:.18em; color:#E8C36A; margin-bottom:6px }
+  #linea{ position:absolute; left:140px; right:140px; height:3px; top:398px; background:linear-gradient(90deg,transparent,#E8C36A,transparent); transform:scaleX(0) }
+  #lema{ bottom:300px; font-weight:800; font-size:58px; letter-spacing:.08em; text-shadow:0 4px 24px #000, 0 0 2px #000 }
+  #firma{ bottom:200px; font-weight:600; font-size:32px; letter-spacing:.3em; color:#B9AFC4 }
+  #num{ position:absolute; top:120px; left:80px; font-weight:800; font-size:30px; letter-spacing:.3em; color:#E8C36A; opacity:.85; visibility:hidden }
+</style></head>
+<body><div id="v">
+  <canvas id="gl"></canvas>
+  <div class="capa" id="vin"></div>
+  <div class="capa" id="barras"></div>
+  <div id="num"></div>
+  <div class="t" id="nom"></div>
+  <div id="linea"></div>
+  <div class="t" id="rango">COMANDANTE SUPREMO</div>
+  <div class="chip" id="c1"><small>AVATAR</small>Listo para VRChat</div>
+  <div class="chip" id="c2"><small>RIG</small>Camina contigo</div>
+  <div class="chip" id="c3"><small>BRAZOS</small>Libres de la capa</div>
+  <div class="chip" id="c4"><small>BASTÓN</small>Cubos que orbitan</div>
+  <div class="chip" id="c5"><small>MODELO</small>60,000 triángulos</div>
+  <div class="t" id="lema">ORDEN · DISCIPLINA · VICTORIA</div>
+  <div class="t" id="firma">EJÉRCITO PALOMAZI</div>
+  <div class="capa" id="flash"></div>
+</div>
+<script type="module">
+import { THREE, HDR, W, H, cl, tramo, suave, sale, entra, resorte } from '../motor.js';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+import { EffectComposer } from '../vendor/postprocessing/EffectComposer.js';
+import { RenderPass } from '../vendor/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '../vendor/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '../vendor/postprocessing/OutputPass.js';
+const $ = (s) => document.querySelector(s);
+const ver = (el, o, tr) => { el.style.opacity = o; el.style.visibility = o > .002 ? 'visible' : 'hidden'; if(tr != null) el.style.transform = tr; };
+const ORO = '#E8C36A', MOR = '#B44BFF';
+
+/* las partes del clip (las mismas de animar.py) */
+const P = { intro: [0, 3.2], giro: [3.2, 6.6], camina: [6.6, 9.7], saluda: [9.7, 12.6], poder: [12.6, 16.1], mira: [16.1, 18.6], fin: [18.6, 21] };
+const CORTES = [3.2, 6.6, 9.7, 12.6, 16.1, 18.6];
+
+let r, comp, bloom, s, cam, mixer, modelo, mano, puntoBaston, cubos = [], luzBaston, piso, anillo, rejilla, texRejilla, chispas;
+window.listo = (async () => {
+  $('#nom').innerHTML = [...'PALO'].map(c => `<span class="l">${c}</span>`).join('') + [...'MAZI'].map(c => `<span class="l oro">${c}</span>`).join('');
+  r = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H, false); r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  s = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(r); if(HDR){ s.environment = pm.fromEquirectangular(HDR).texture; s.environmentIntensity = .45; }
+  cam = new THREE.PerspectiveCamera(32, W / H, .05, 100);
+  /* LA LUZ: llave cálida (saca el dorado de los bordes), dos contraluces morados y uno de relleno frío */
+  s.add(new THREE.HemisphereLight('#D8C8F0', '#1A0A24', .25));
+  const llave = new THREE.SpotLight('#FFE3B0', 60, 12, .55, .6, 1.6); llave.position.set(-2.2, 3.6, 3.4); llave.target.position.set(0, 1, 0);
+  llave.castShadow = true; llave.shadow.mapSize.set(2048, 2048); llave.shadow.bias = -.0003; s.add(llave, llave.target);
+  const c1 = new THREE.DirectionalLight(MOR, 2.6); c1.position.set(3, 2.5, -3); s.add(c1);
+  const c2 = new THREE.DirectionalLight('#7E4BFF', 1.6); c2.position.set(-3, 2, -2.5); s.add(c2);
+  const relleno = new THREE.DirectionalLight('#9FB4FF', .5); relleno.position.set(2, 1, 3); s.add(relleno);
+  s.userData.llave = llave;
+  /* EL PISO: disco oscuro con su anillo que brilla y una rejilla que corre cuando camina */
+  const lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = 512; const g = lienzo.getContext('2d');
+  g.strokeStyle = 'rgba(180,75,255,.55)'; g.lineWidth = 3; for(let k = 0; k <= 512; k += 64){ g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(512, k); g.stroke(); }
+  texRejilla = new THREE.CanvasTexture(lienzo); texRejilla.wrapS = texRejilla.wrapT = THREE.RepeatWrapping; texRejilla.repeat.set(8, 8);
+  const mascara = document.createElement('canvas'); mascara.width = mascara.height = 256; const gm = mascara.getContext('2d');
+  const gr = gm.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#fff'); gr.addColorStop(.6, '#888'); gr.addColorStop(1, '#000'); gm.fillStyle = gr; gm.fillRect(0, 0, 256, 256);
+  rejilla = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshBasicMaterial({ map: texRejilla, alphaMap: new THREE.CanvasTexture(mascara), transparent: true, depthWrite: false, opacity: .5 }));
+  rejilla.rotation.x = -Math.PI / 2; rejilla.position.y = .002; s.add(rejilla);
+  piso = new THREE.Mesh(new THREE.CircleGeometry(1.25, 64), new THREE.MeshStandardMaterial({ color: '#050308', roughness: .85, metalness: 0, envMapIntensity: .05 }));
+  piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; s.add(piso);
+  anillo = new THREE.Mesh(new THREE.RingGeometry(1.22, 1.3, 96), new THREE.MeshBasicMaterial({ color: '#C77DFF', toneMapped: false, transparent: true }));
+  anillo.rotation.x = -Math.PI / 2; anillo.position.y = .004; s.add(anillo);
+  /* chispas que suben despacio (polvo de luz) */
+  const n = 260, pos = new Float32Array(n * 3); for(let k = 0; k < n; k++){ const a = Math.random() * 6.28, d = .6 + Math.random() * 2.6; pos.set([Math.cos(a) * d, Math.random() * 3, Math.sin(a) * d], k * 3); }
+  const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  chispas = new THREE.Points(gp, new THREE.PointsMaterial({ color: '#D9A8FF', size: .018, transparent: true, opacity: .8, toneMapped: false, depthWrite: false })); chispas.userData.base = pos.slice(); s.add(chispas);
+  /* EL AVATAR con su animación */
+  const glb = await new GLTFLoader().loadAsync('modelo/palomazi-anim.glb');
+  modelo = glb.scene; s.add(modelo);
+  modelo.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.material.envMapIntensity = .6; }
+    if(o.isBone && o.name === 'LeftHand') mano = o; });
+  mixer = new THREE.AnimationMixer(modelo); const acc = mixer.clipAction(glb.animations[0]); acc.play(); mixer.setTime(0);
+  /* la punta del bastón en la mano (medida en reposo: 1.75 m de alto, al frente de la mano izquierda) */
+  modelo.updateMatrixWorld(true);
+  const enMundo = new THREE.Vector3(0.30, 1.72, 0.33);
+  puntoBaston = mano.worldToLocal(enMundo.clone());
+  const matCubo = new THREE.MeshStandardMaterial({ color: '#7A2BD6', emissive: '#9B3BFF', emissiveIntensity: 1.4, roughness: .3, metalness: .2 });
+  for(let k = 0; k < 7; k++){ const c = new THREE.Mesh(new THREE.BoxGeometry(.045, .045, .045), matCubo); c.userData = { fase: k / 7 * 6.28, r: .13 + (k % 3) * .03, h: (k % 2 ? .05 : -.04) }; s.add(c); cubos.push(c); }
+  luzBaston = new THREE.PointLight('#B44BFF', 1.5, 2.2); s.add(luzBaston);
+  /* EL BRILLO: sólo lo que de verdad emite pasa del umbral (CLAUDE.md: el bloom brilla todo lo que pase de .9) */
+  comp = new EffectComposer(r); comp.setPixelRatio(1); comp.setSize(W, H);
+  comp.addPass(new RenderPass(s, cam));
+  bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .55, .45, .92); comp.addPass(bloom);
+  comp.addPass(new OutputPass());
+  await document.fonts.ready;
+})();
+
+/* LA CÁMARA: un plano por parte, con un temblor de mano chiquito. Devuelve [posición, a dónde ve, lente] */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function camara(t){
+  const tiembla = V(Math.sin(t * 1.3) * .012, Math.sin(t * 1.7 + 1) * .01, 0);
+  if(t < P.intro[1]){ const u = suave(tramo(t, 0, 3.2)); return [V(0, .55 + .5 * u, 6.2 - 1.4 * u).add(tiembla), V(0, 1.05 + .1 * u, 0), 32]; }
+  if(t < P.giro[1]){ const u = tramo(t, 3.2, 6.6), a = -.6 + u * Math.PI * 2 * .92, d = 4.1; return [V(Math.sin(a) * d, .7 + .25 * Math.sin(u * 3.14), Math.cos(a) * d), V(0, 1.0, 0), 30]; }
+  if(t < P.camina[1]){ const u = tramo(t, 6.6, 9.7); return [V(.25 - .5 * u, .35, 3.2 - .3 * u).add(tiembla), V(0, .85, 0), 34]; }
+  if(t < P.saluda[1]){ const u = suave(tramo(t, 9.7, 12.6)); return [V(-1.6 + .5 * u, 1.45, 2.8 - .3 * u).add(tiembla), V(-.15, 1.35, 0), 30]; }
+  if(t < P.poder[1]){ const u = tramo(t, 12.6, 16.1), e = sale(tramo(t, 12.6, 13.4)); return [V(.9 - .6 * u, .25 + .1 * e, 2.6 + .5 * (1 - e)).add(tiembla.multiplyScalar(1 + 4 * Math.max(0, 1 - Math.abs(t - 13.15) * 3))), V(.1, 1.45, 0), 36]; }
+  if(t < P.mira[1]){ const u = suave(tramo(t, 16.1, 18.6)); return [V(-.75 - .35 * u, 1.7, 1.55 - .2 * u).add(tiembla), V(-.02, 1.6, 0), 30]; }
+  const u = sale(tramo(t, 18.6, 21)); return [V(0, 1.0, 6.6 - .6 * u).add(tiembla), V(0, 1.22, 0), 32];
+}
+
+window.pintar = async (t) => {
+  mixer.setTime(t); modelo.updateMatrixWorld(true);
+  const [pc, mira, lente] = camara(t); cam.position.copy(pc); cam.fov = lente; cam.updateProjectionMatrix(); cam.lookAt(mira);
+  /* LAS TRANSICIONES: golpe de zoom y destello en cada corte */
+  const corte = CORTES.reduce((m, c) => Math.min(m, Math.abs(t - c)), 9);
+  ver($('#flash'), corte < .1 ? (1 - corte / .1) * .7 : 0);
+  cam.fov *= corte < .3 ? 1 + .18 * (1 - corte / .3) : 1; cam.updateProjectionMatrix();
+  /* el piso: la rejilla corre al caminar, el anillo late, la llave entra en la intro */
+  const camina = tramo(t, 6.4, 6.9) * (1 - tramo(t, 9.5, 9.9));
+  texRejilla.offset.y = -t * .9 * camina - (t > 9.7 ? 2.79 : 0);
+  anillo.material.opacity = .55 + .35 * Math.sin(t * 3) + (t > 13 && t < 13.6 ? 1 : 0);
+  anillo.scale.setScalar(1 + (t > 13.05 ? sale(tramo(t, 13.05, 13.7)) * .35 * (1 - tramo(t, 13.7, 14.4)) : 0));
+  s.userData.llave.intensity = 60 * sale(tramo(t, .2, 1.6));
+  const cp = chispas.geometry.attributes.position, b = chispas.userData.base;
+  for(let k = 0; k < cp.count; k++){ cp.setY(k, (b[k * 3 + 1] + t * (.12 + (k % 5) * .03)) % 3); } cp.needsUpdate = true;
+  /* los cubos orbitan la punta del bastón; en el «poder» se abren y brillan más */
+  const punta = mano.localToWorld(puntoBaston.clone());
+  const abre = 1 + 1.3 * sale(tramo(t, 12.9, 13.4)) * (1 - tramo(t, 15.6, 16.1));
+  cubos.forEach((c, k) => { const a = c.userData.fase + t * 2.4; c.position.set(punta.x + Math.cos(a) * c.userData.r * abre, punta.y + c.userData.h * abre + Math.sin(t * 2 + k) * .02, punta.z + Math.sin(a) * c.userData.r * abre); c.rotation.set(t * 1.5 + k, t * 2 + k, 0); });
+  luzBaston.position.copy(punta); luzBaston.intensity = 1.5 + 6 * (t > 13 && t < 16 ? .6 + .4 * Math.sin(t * 9) : 0);
+  bloom.strength = .5 + (t > 13.05 && t < 14 ? 1.1 * (1 - tramo(t, 13.05, 14)) : 0);
+  comp.render();
+
+  /* LOS TEXTOS */
+  const L = [...$('#nom').querySelectorAll('.l')];
+  const nomVis = t < 3.25 || t > 18.9;
+  ver($('#nom'), nomVis ? 1 : 0, 'translateY(0px)');
+  L.forEach((el, k) => { const a = t < 4 ? 1.0 + k * .07 : 19.1 + k * .06, e = resorte(tramo(t, a, a + .55)), sal = t < 4 ? entra(tramo(t, 2.85, 3.15)) : 0;
+    el.style.opacity = cl(e * 1.4) * (1 - sal); el.style.transform = `translateY(${(1 - e) * -160 - sal * 80}px) scale(${1.6 - .6 * e})`; });
+  const lr = t < 4 ? sale(tramo(t, 1.7, 2.3)) * (1 - entra(tramo(t, 2.85, 3.15))) : sale(tramo(t, 19.7, 20.2));
+  ver($('#rango'), lr, `scale(${.9 + .1 * lr})`); $('#rango').style.letterSpacing = `${.6 - .18 * lr}em`;
+  $('#linea').style.transform = `scaleX(${lr})`;
+  /* una etiqueta por parte, entra con resorte y se va hacia arriba */
+  [['#c1', 3.5, 6.3, 1480], ['#c2', 6.9, 9.4, 1480], ['#c3', 10.0, 12.3, 1500], ['#c4', 13.3, 15.8, 1500], ['#c5', 16.4, 18.4, 1500]].forEach(([id, a, z, top]) => {
+    const e = resorte(tramo(t, a, a + .5)), s2 = entra(tramo(t, z - .25, z)); const el = $(id); el.style.top = top + 'px';
+    ver(el, cl(e * 1.3) * (1 - s2), `translateX(-50%) translateY(${(1 - e) * 80 - s2 * 60}px) scale(${.8 + .2 * e})`); });
+  const num = $('#num'), parte = CORTES.filter(c => t >= c).length; num.textContent = parte >= 1 && parte <= 5 ? `0${parte} / 05` : '';
+  ver(num, parte >= 1 && parte <= 5 ? .85 : 0);
+  ver($('#lema'), sale(tramo(t, 20.0, 20.5)), `translateY(${(1 - sale(tramo(t, 20.0, 20.5))) * 30}px)`);
+  ver($('#firma'), sale(tramo(t, 20.3, 20.8)));
+  /* barras de cine en la intro y el cierre */
+  const bar = 150 * (1 - sale(tramo(t, 2.6, 3.4))) + 150 * sale(tramo(t, 18.6, 19.4));
+  $('#barras').style.setProperty('--b', bar + 'px');
+};
+
+const fx = (n) => `../../../herramientas/video/efectos/${n}.wav`;
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: 21.6,
+  musica: { archivo: '../../../juegos/vs-tiles/musica/ascend.mp3', desde: 0, vol: .7, entrada: .3, fin: 1.4 },
+  sonidos: [[fx('subida'), .1, .5], [fx('golpe'), 1.05, .5], [fx('golpe'), 1.3, .35], [fx('whoosh'), 1.8, .35],
+    ...CORTES.map((c) => [fx('whoosh'), c - .12, .4]),
+    [fx('toque'), 3.5, .35], [fx('toque'), 6.9, .35], [fx('toque'), 10.0, .35], [fx('subida'), 12.6, .45], [fx('golpe'), 13.05, .7], [fx('toque'), 13.3, .35], [fx('toque'), 16.4, .35],
+    [fx('golpe'), 19.1, .5], [fx('ding'), 20.0, .35]] };
+</script></body></html>
