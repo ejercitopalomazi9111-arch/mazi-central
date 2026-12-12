@@ -24,29 +24,29 @@ def suma(*ds):
       for j in range(3): a[j] += v[j]
   return r
 def reposo(t):
-  resp = S(t, 4)                       # respira: 10 veces en el bucle
-  peso = S(t, 8)                       # pasa el peso de una pierna a otra: 5 veces
-  mira = S(t, 40 / 3)                  # voltea a ver: 3 veces
+  resp = S(t, 5)                       # respira: 8 veces en el bucle (más tranquilo)
+  peso = S(t, 10)                      # pasa el peso de una pierna a otra: 4 veces
+  mira = S(t, 20)                      # voltea a ver: 2 veces
   return {
-    'Hips': (0, 2.5 * S(t, 8, .7), 2.2 * peso),
-    'Spine': (1.0 * resp, -1.2 * S(t, 8, .7), -1.4 * peso),
-    'Chest': (1.4 * resp, -.8 * S(t, 8, .9), -.9 * peso),
+    'Hips': (0, 2.5 * S(t, 10, .7), 2.2 * peso),
+    'Spine': (1.0 * resp, -1.2 * S(t, 10, .7), -1.4 * peso),
+    'Chest': (1.4 * resp, -.8 * S(t, 10, .9), -.9 * peso),
     'Neck': (-.8 * resp, 0, .5 * peso),
-    'Head': (-1.5 + 2.2 * S(t, 20, 1.3) + .8 * S(t, 40 / 7, .4), .6 * S(t, 40 / 9, 2), 9 * mira + .6 * peso + 2.5 * S(t, 40 / 11, 1.7)),
+    'Head': (-1.5 + 2.2 * S(t, 20, 1.3) + .8 * S(t, 8, .4), .6 * S(t, 10, 2), 9 * mira + .6 * peso + 2.5 * S(t, 40 / 3, 1.7)),
     'LeftShoulder': (0, 0, -1.3 * resp), 'RightShoulder': (0, 0, 1.3 * resp),
-    'RightUpperArm': (1.8 * S(t, 4, .6) + 1.2 * peso, 0, 3 + 1.5 * resp), 'RightLowerArm': (-6 - 2 * S(t, 4, 1.1), 0, 0), 'RightHand': (2 * S(t, 8, 2) + 1.5 * S(t, 40 / 17, .9), 0, 1.2 * S(t, 40 / 6, .2)),
-    'LeftUpperArm': (1.4 * S(t, 4, .8) + .9 * S(t, 40 / 13, .3), 0, .8 * S(t, 40 / 7, 1.1)), 'LeftLowerArm': (-.8 * S(t, 4, 1.2), 0, 0),
+    'RightUpperArm': (1.8 * S(t, 5, .6) + 1.2 * peso, 0, 3 + 1.5 * resp), 'RightLowerArm': (-6 - 2 * S(t, 5, 1.1), 0, 0), 'RightHand': (2 * S(t, 10, 2) + 1.5 * S(t, 8, .9), 0, 1.2 * S(t, 40 / 3, .2)),
+    'LeftUpperArm': (1.4 * S(t, 5, .8) + .9 * S(t, 10, .3), 0, .8 * S(t, 8, 1.1)), 'LeftLowerArm': (-.8 * S(t, 5, 1.2), 0, 0),
     'LeftUpperLeg': (-1.5 - 1.5 * peso, 0, .8 * peso), 'RightUpperLeg': (-1.5 + 1.5 * peso, 0, .8 * peso),
     'LeftLowerLeg': (3 + 3 * peso, 0, 0), 'RightLowerLeg': (3 - 3 * peso, 0, 0),
     'LeftFoot': (-1.5 - 1.5 * peso, 0, 0), 'RightFoot': (-1.5 + 1.5 * peso, 0, 0),
   }
 def apunta(t, a, b, k=1.0, gira=0.0):
-  """t0 = a: se prepara (0.3 s), sube (0.7 s), sostiene y regresa en 0.9 s antes de b.
+  """t0 = a: se prepara (0.5 s), sube despacio (1.4 s), sostiene y baja en 1.6 s antes de b (Carlos: «más tranquilo»).
   k y gira hacen que cada apuntado salga distinto (Carlos: «la imperfección da la perfección»)."""
   if t < a - .05 or t > b + .05: return {}, 0
-  prep = suave(cl((t - a) / .3)) * (1 - cl((t - a - .3) / .25))            # se hace un poquito para atrás antes
-  e = resorte(cl((t - a - .3) / .7)) * (1 - suave(cl((t - (b - .9)) / .9)))
-  tiembla = .7 * S(t, .8) * e + .4 * S(t, 40 / 67) * e                     # el pulso no es perfecto
+  prep = suave(cl((t - a) / .5)) * (1 - cl((t - a - .5) / .45))            # se hace un poquito para atrás antes
+  e = suave(cl((t - a - .45) / 1.4)) * (1 - suave(cl((t - (b - 1.6)) / 1.6)))
+  tiembla = .5 * S(t, 40 / 25) * e + .3 * S(t, 40 / 37) * e                     # el pulso no es perfecto
   d = {
     # pose medida con renders (c4): el cristal al frente a la altura de la cara, el palo por fuera del cuerpo
     'LeftUpperArm': (12 * prep - 72 * k * e + tiembla, 0, gira * e), 'LeftLowerArm': (-15 * e, 0, 0), 'LeftHand': (-145 * e - 2 * tiembla, 0, 0),
@@ -58,7 +58,7 @@ def apunta(t, a, b, k=1.0, gira=0.0):
     'LeftFoot': (-3 * e, 0, 0),
   }
   return d, e
-EVENTOS = [(9.5, 14.5, 1.0, 0.0), (27.3, 31.6, 1.12, -6.0)]
+EVENTOS = [(9.0, 15.0, 1.0, 0.0), (26.8, 32.4, 1.12, -6.0)]
 sc = bpy.context.scene; sc.render.fps = FPS; sc.frame_start = 0; sc.frame_end = int(T * FPS) - 1
 ao.animation_data_create(); act = bpy.data.actions.new('Fondo'); ao.animation_data.action = act
 fuerza = []

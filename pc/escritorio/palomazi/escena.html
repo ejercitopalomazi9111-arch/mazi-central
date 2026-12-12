@@ -15,10 +15,13 @@ canvas{position:absolute;left:0;top:0}
 #tem{left:920px;top:300px;filter:brightness(.92) saturate(1.05) drop-shadow(-1.5px 1px 1.2px rgba(226,188,255,.75)) drop-shadow(1.5px 1.5px 1.2px rgba(159,242,255,.45))}
 #pal{left:1300px;top:0;filter:drop-shadow(-1.5px 1px 1.4px rgba(226,188,255,.55)) drop-shadow(1.5px 1.5px 1.4px rgba(159,242,255,.3))}
 #brillo{mix-blend-mode:screen}
+#lema{position:absolute;left:357px;top:928px}
 </style></head><body>
 <div id="fondo"></div>
 <canvas id="cielo" width="1920" height="1080"></canvas>
 <div id="luz"></div>
+<canvas id="lejos" width="1920" height="1080"></canvas>
+<img id="lema" src="lema.png">
 <div id="logo"></div>
 <canvas id="piso" width="1920" height="1080"></canvas>
 <canvas id="tem" width="1000" height="720"></canvas>
@@ -29,7 +32,8 @@ canvas{position:absolute;left:0;top:0}
 import * as THREE from 'three';
 import { GLTFLoader } from '/marca/anuncios/vendor/loaders/GLTFLoader.js';
 import { HDRLoader } from '/marca/anuncios/vendor/loaders/HDRLoader.js';
-import { crearPaloma } from './vivo-bucle.js';
+import { crearPaloma } from './vivo-calmo.js';
+import { crearLejos } from './lejos.js';
 const T=40, TAU=Math.PI*2, w0=TAU/T, FPS=30, N=T*FPS;
 const Q=new URLSearchParams(location.search), DIR=Q.get('dir')||'vida';
 let sem=11; const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
@@ -95,10 +99,10 @@ const matCubo=new THREE.MeshStandardMaterial({color:'#7A2BD6',emissive:'#9B3BFF'
 const cubos=[]; for(let k=0;k<7;k++){ const c=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,.045),matCubo); c.userData={fase:k/7*TAU,r:.115+(k%3)*.025,h:(k%2?.05:-.04)+.07}; c.castShadow=true; s.add(c); cubos.push(c); }
 const luzB=new THREE.PointLight('#B44BFF',1.0,1.3); s.add(luzB);
 /* cuánto apunta en cada cuadro (lo escribe animar.py) y la fase de los cubos integrada, para que el bucle cierre exacto:
-   16 vueltas de base por bucle + 6 vueltas extra repartidas en lo que dura apuntar */
+   10 vueltas de base por bucle + 4 vueltas extra (más tranquilo) repartidas en lo que dura apuntar */
 const AP=(await (await fetch('modelo/apunta.json')).json()).apunta;
 const acum=[0]; for(let i=0;i<N;i++) acum.push(acum[i]+AP[i]); const TOT=acum[N];
-const VB=16, VE=6;
+const VB=10, VE=4;
 function fase(t){ const x=((t%T)+T)%T*FPS, i=Math.floor(x), f=x-i; const F=acum[i]+(acum[Math.min(N,i+1)]-acum[i])*f; return TAU*(VB*x/N+VE*F/TOT); }
 function fuerza(t){ const x=((t%T)+T)%T*FPS, i=Math.floor(x)%N, j=(i+1)%N, f=x-Math.floor(x); return AP[i]+(AP[j]-AP[i])*f; }
 const bctx=document.getElementById('brillo').getContext('2d');
@@ -108,14 +112,14 @@ function pinPal(t){
   const e=fuerza(t), fa=fase(t);
   const punta=mano.localToWorld(puntoBaston.clone());
   const abre=1+.35*e;
-  cubos.forEach((c,k)=>{ const a=c.userData.fase+fa; const bam=Math.sin(w0*10*t+k*1.3)*.015;
+  cubos.forEach((c,k)=>{ const a=c.userData.fase+fa; const bam=Math.sin(w0*5*t+k*1.3)*.015;
     c.position.set(punta.x+Math.cos(a)*c.userData.r*abre, punta.y+c.userData.h*abre+bam, punta.z+Math.sin(a)*c.userData.r*abre);
     c.rotation.set(fa*.7+k, fa*.9+k, 0); });
   matCubo.emissiveIntensity=1.2+4*e; matCubo.emissive.set(e>.02?'#B45CFF':'#9B3BFF');
   luzB.position.copy(punta); luzB.intensity=1.0+2.2*e+.25*Math.sin(w0*8*t);
   r.render(s,cam);
   /* el brillo de cada cubo, dibujado encima (el lienzo 3D es transparente y el bloom de three no respeta eso) */
-  bctx.clearRect(0,0,1920,1080); bctx.globalCompositeOperation='lighter';
+  bctx.globalCompositeOperation='lighter';
   const gl=(x,y,rad,al,col)=>{ const g=bctx.createRadialGradient(x,y,0,x,y,rad); g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(1,`rgba(${col},0)`); bctx.fillStyle=g; bctx.fillRect(x-rad,y-rad,rad*2,rad*2); };
   v.copy(punta).project(cam); const px=PL+(v.x+1)/2*PW, py=(1-v.y)/2*PH;
   gl(px,py,70+90*e,.10+.32*e,'180,92,255');
@@ -131,8 +135,10 @@ const pies=await (await fetch('pies.json')).json();
 const tx=document.getElementById('tem').getContext('2d'), sb=document.getElementById('piso').getContext('2d');
 function charco(cx,cy,rad,col){ const g=sb.createRadialGradient(cx,cy,0,cx,cy,rad); g.addColorStop(0,col); g.addColorStop(1,'rgba(0,0,0,0)');
   sb.save(); sb.translate(cx,cy); sb.scale(1,.16); sb.translate(-cx,-cy); sb.fillStyle=g; sb.fillRect(cx-rad,cy-rad,rad*2,rad*2); sb.restore(); }
+const lejos=await crearLejos(document.getElementById('lejos'),{horizonte:735});
 window.pintar=(t)=>{
   cielo(t); p.paso(t);
+  bctx.clearRect(0,0,1920,1080); bctx.globalCompositeOperation='lighter'; lejos.pintar(t,bctx);
   const fi=Math.round(((t%T)+T)%T*30)%1200;
   tx.clearRect(0,0,1000,720); tx.drawImage(frames[fi],0,0);
   sb.clearRect(0,0,1920,1080);

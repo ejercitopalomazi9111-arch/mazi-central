@@ -54,11 +54,51 @@ function comer(t){const k=Math.pow(.5+.5*Math.sin(t*Math.PI*2*.55-Math.PI/2),1.4
   return parada(t,{upper_armL_21:[0,0,-30],lower_armL_20:[0,-20,-80],
    upper_armR_40:[12*k,0,25+38*k],lower_armR_39:[0,0,60+85*k],head_2:[-6*k+4*S_(t*11)*(1-k),0,0],chest_42:[3*S_(t*1.6),0,0]});}
 window.comer=(t)=>{const m=comer(t);for(const k in H_)H_[k].quaternion.copy(m[k]);flakes.scale.setScalar(+(P.get('fs')||.0042));o.updateMatrixWorld(true);};
+/* CALMA (Carlos, 12 dic: «quítale tanta animación, déjala simplemente recargada y respirando, que parpadee»):
+   sólo respira (cada 5 s), mece apenas la cabeza y el peso, y parpadea. Todo cabe exacto en 40 s */
+const CALMA=P.get('calma')==='1';
+function calmada(t){const r=S_(t*8*W40), r2=S_(t*8*W40-.6);
+  return desde(lean,{chest_42:[1.8*r,0,0],spine_43:[.6*r2,0,.8*S_(t*2*W40+.4)],neck_3:[-.6*r,0,0],
+   head_2:[1.2*S_(t*3*W40+1)-.5*r,3.5*S_(t*2*W40+.8),2.2*S_(t*2*W40)],
+   shoulderL_22:[0,0,.8*r],shoulderR_41:[0,0,-.8*r],
+   upper_legR_51:[-2+1.2*S_(t*2*W40-.5),0,0],lower_legR_50:[18+3*S_(t*2*W40),0,0],footR_49:[-4,0,0],lower_legL_46:[1.5*(.5+.5*S_(t*2*W40+2)),0,0]});}
+/* parpadeo: la cara es textura; los ojos son los dos huecos negros. Al parpadear se pinta el párpado (color de la piel)
+   desde arriba y una rayita de pestaña en la orilla */
+const PARP=[3.1,9.4,15.2,15.62,22.8,29.0,34.7,38.9];
+let caraTex=null, caraCv=null, caraImg=null, parpUlt=-1;
+function prepararCara(){ o.traverse(x=>{ if(x.isMesh&&x.material&&x.material.map&&x.material.name==='undertale_temmie_FACE'&&!caraTex){
+  caraImg=x.material.map.image; caraCv=document.createElement('canvas'); caraCv.width=caraImg.width; caraCv.height=caraImg.height;
+  caraTex=new THREE.CanvasTexture(caraCv); caraTex.flipY=x.material.map.flipY; caraTex.colorSpace=x.material.map.colorSpace; caraTex.wrapS=x.material.map.wrapS; caraTex.wrapT=x.material.map.wrapT;
+  x.material.map=caraTex; x.material.needsUpdate=true;
+  /* los ojos (iris negro y brillos) son piezas sueltas de la misma malla: se aplastan hacia abajo al parpadear */
+  const g=x.geometry, P_=g.attributes.position, UV=g.attributes.uv; ojosV=[];
+  for(let i=0;i<P_.count;i++){ const u=UV.getX(i), v=UV.getY(i);
+    if((u<.002&&v>.998)||(u>.545&&u<.684&&v>.238&&v<.334)) ojosV.push(i); }
+  for(const lado of [1,-1]){ const ids=ojosV.filter(i=>Math.sign(P_.getX(i))===lado); let y0=1e9,y1=-1e9; for(const i of ids){y0=Math.min(y0,P_.getY(i));y1=Math.max(y1,P_.getY(i));}
+    ojosL.push({ids,ys:ids.map(i=>P_.getY(i)),yc:y0+.3*(y1-y0)}); }
+  caraGeo=g; } }); }
+let ojosV=[], ojosL=[], caraGeo=null;
+function cerrarOjos(q){ if(!caraGeo) return; const P_=caraGeo.attributes.position;
+  for(const o of ojosL) o.ids.forEach((i,k)=>P_.setY(i,o.yc+(o.ys[k]-o.yc)*(1-q*.97)));
+  P_.needsUpdate=true; }
+const OJOS=[[328,610,446,722],[525,610,644,722]];
+function parpadeo(t){ if(!caraTex) prepararCara(); if(!caraTex) return;
+  let f=0; for(const p of PARP){ const d=(t-p)/.2; if(d>=0&&d<=1) f=Math.max(f,Math.sin(Math.PI*d)); }
+  f=Math.min(1,f*1.25); const q=Math.round(f*6)/6; if(q===parpUlt) return; parpUlt=q;
+  const g=caraCv.getContext('2d'); g.drawImage(caraImg,0,0); const sx=caraCv.width/1024, sy=caraCv.height/1024;
+  if(q>0) for(const [x0,y0,x1,y1] of OJOS){ const h=(y1-y0)*q, X0=x0*sx, Y0=y0*sy, W=(x1-x0)*sx;
+    g.fillStyle='#ffffff'; g.fillRect(X0-2,Y0-2,W+4,h*sy+2);
+    g.strokeStyle='#141414'; g.lineWidth=11*sx; g.lineCap='round'; g.beginPath();
+    const yl=Y0+h*sy; g.moveTo(X0+4*sx,yl-(q>.9?6:0)*sy); g.quadraticCurveTo(X0+W/2,yl+(q>.9?10:3)*sy,X0+W-4*sx,yl-(q>.9?6:0)*sy); g.stroke(); }
+  cerrarOjos(q); caraTex.needsUpdate=true; }
+window.parpadeo=parpadeo;
 function mezcla(a,b,u){const m={};for(const k in H_)m[k]=a[k].clone().slerp(b[k],u);return m;}
 const ang0=+(P.get('ang')||62);
 // ── el guion (40 s, en bucle)
 const T=40;
 window.estado=(tt)=>{const t=((tt%T)+T)%T; let pose, x=0, z=0, yaw=0, fl=0;
+  if(CALMA){ pose=calmada(t); for(const k in H_)H_[k].quaternion.copy(pose[k]); H_.hips_52.position.copy(hipsPos0); H_.hips_52.position.y+=.002*S_(t*8*W40);
+    o.position.set(0,0,0); o.rotation.y=0; flakes.scale.setScalar(0); parpadeo(t); o.updateMatrixWorld(true); return t; }
   const ida=.75, frente=ang0;  // dónde camina (en -z, alejándose de la caja) y hacia dónde voltea para comer
   if(t<16) pose=recargada(t);
   else if(t<17.4){pose=mezcla(recargada(t),parada(t),su(tr(t,16,17.4)));}
