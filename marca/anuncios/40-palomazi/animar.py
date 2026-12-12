@@ -22,9 +22,11 @@ def camina(t):
           'RightUpperArm': (-20 * s, 0, 4), 'RightLowerArm': (-8 - 6 * s, 0, 0), 'LeftUpperArm': (7 * s, 0, 0),
           'Spine': (2, 0, 5 * s), 'Chest': (0, 0, -3 * s), 'Head': (0, 0, -2 * s)}
 def saluda(t):
-  e = min(1, t / .45)
-  return {'RightUpperArm': (-15 * e, 0, 112 * e), 'RightLowerArm': (0, 0, (55 + 22 * sn(t, .55)) * e), 'RightHand': (0, 0, 10 * sn(t, .55, 1) * e),
-          'Head': (-4, 0, -14 * e), 'Chest': (0, 0, -6 * e), **{k: v for k, v in respira(t).items() if k in ('Spine',)}}
+  # ¡ADELANTE!: señala al frente con el brazo estirado (saludar con la mano emplumada se leía como una tabla)
+  e = min(1, t / .5); e = e * e * (3 - 2 * e); empuje = 4 * math.sin(min(1, max(0, (t - .5) / .35)) * math.pi)
+  return {'RightUpperArm': (-82 * e - empuje, 0, 8 * e), 'RightLowerArm': (-8 * e, 0, 0), 'RightHand': (10 * e, 0, 0),
+          'Chest': (2 * e, 0, -8 * e), 'Spine': (2 * e, 0, -4 * e), 'Head': (4 * e, 0, -10 * e), 'Neck': (2 * e, 0, -4 * e),
+          'RightUpperLeg': (-10 * e, 0, 0), 'RightLowerLeg': (8 * e, 0, 0)}
 def poder(t):
   e = min(1, t / .6); e = e * e * (3 - 2 * e)
   return {'LeftUpperArm': (-130 * e, 0, 0), 'LeftLowerArm': (0, 0, 0), 'LeftHand': (-130 * e, 0, 0),
@@ -35,7 +37,7 @@ def mira(t):
   g = 38 * math.sin(2 * math.pi * t / 2.6)
   return {**respira(t), 'Head': (-6, 0, g), 'Neck': (0, 0, g * .3), 'Chest': (0, 0, g * .12)}
 def pose_final(t):
-  return {**respira(t), 'RightUpperArm': (-35, 0, 18), 'RightLowerArm': (0, 0, 70), 'Head': (-8, 0, 10)}
+  return {**respira(t), 'Head': (-8, 0, 8), 'Chest': (-2, 0, 0)}     # de pie, firme: el brazo derecho cae natural (el de antes quedaba torcido)
 PARTES = [(0.0, 6.6, respira), (6.6, 9.7, camina), (9.7, 12.6, saluda), (12.6, 16.1, poder), (16.1, 18.6, mira), (18.6, 21.0, pose_final)]
 F = .35
 def pose(t):
