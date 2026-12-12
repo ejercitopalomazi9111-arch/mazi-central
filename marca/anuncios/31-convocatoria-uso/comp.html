@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Convocatoria con la app en uso · Grupo Mazi</title>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<!-- SERIE «CONVOCATORIA», VERSIÓN 2 (Carlos, 12 dic 2026: «les falta personalidad, todos son una misma plantilla… tienes que
+     mostrar la aplicación… créate un perfil, ábrelo, haz una lección en tiempo real, simula las manos»).
+     La app va GRABADA USÁNDOSE (fadori-campana/grabar, carymo/anuncio/grabar.mjs, vitalia2/grabar-reel.mjs,
+     vr/persona/grabar-reel.mjs): cuadro por cuadro a 60 por segundo, con cortes de golpe entre tomas.
+     Cada reel trae su estilo (fondo y movimiento) y su forma de meter los títulos (reels.json), y reusa la voz de la
+     primera serie (30-convocatoria/<id>/voz) salvo Mazi VR, que ya no habla de MONARCH.
+     ?p=<id>. Reglas: herramientas/video/NORMAS-VIRALES.md y REFERENCIAS.md (cortes cada 1–2 s, palabras que entran y se
+     van, la pantalla que gira y hace zoom, destello en el corte). Música: «Movement Proposition», Kevin MacLeod, CC BY 4.0. -->
+<style>
+  html,body{ margin:0; background:#111 }
+  #v{ position:relative; width:1080px; height:1920px; overflow:hidden; color:var(--ink); background:var(--bg); font-family:'Inter Tight',system-ui,sans-serif }
+  @font-face{ font-family:'Inter Tight'; src:url(../../../web/fuentes/inter-400-800-normal.woff2) format('woff2'); font-weight:400 800 }
+  /* fondos por estilo */
+  .luz{ position:absolute; border-radius:50%; filter:blur(120px) }
+  #l1{ width:820px; height:820px; background:var(--ac); left:-380px; top:1080px; opacity:.24 }
+  #l2{ width:720px; height:720px; background:#fff; right:-260px; top:80px; opacity:.55 }
+  .oscuro #l2, .noche #l2{ background:var(--ac); opacity:.22 }
+  #reja{ position:absolute; left:-50%; right:-50%; bottom:-10%; height:70%; display:none; transform-origin:50% 100%; transform:perspective(700px) rotateX(62deg);
+    background-image:linear-gradient(var(--ac) 2px, transparent 2px), linear-gradient(90deg, var(--ac) 2px, transparent 2px); background-size:120px 120px; opacity:.28;
+    -webkit-mask-image:linear-gradient(to top, #000 30%, transparent) }
+  .oscuro #reja, .noche #reja{ display:block }
+  #puntos{ position:absolute; inset:0; display:none; background-image:radial-gradient(var(--ac) 2.5px, transparent 3px); background-size:56px 56px; opacity:.18 }
+  .menta #puntos, .claro #puntos{ display:block }
+  /* títulos */
+  .t{ position:absolute; left:64px; right:64px; text-align:center; font-weight:800; letter-spacing:-.045em; line-height:1; visibility:hidden }
+  .t .p{ display:inline-block; position:relative; opacity:0 } .t em{ font-style:normal; color:var(--ac) }
+  .oscuro .t em, .noche .t em{ text-shadow:0 0 30px var(--ac) }
+  .t .marca{ position:absolute; left:-8px; right:-8px; bottom:4%; height:42%; background:var(--ac); opacity:.28; transform-origin:0 50%; transform:scaleX(0); z-index:-1; border-radius:8px }
+  #gancho{ top:150px; font-size:106px } #nom{ top:120px; font-size:100px } #que{ top:240px; font-size:44px; font-weight:600; letter-spacing:-.02em; line-height:1.15 }
+  #falT{ top:170px; font-size:118px } #busT{ top:170px; font-size:128px } #invT{ top:190px; font-size:96px }
+  /* la pantalla: teléfono o visor */
+  #disp{ position:absolute; left:50%; z-index:2; visibility:hidden; background:#14100C; box-shadow:0 0 0 3px rgba(0,0,0,.25), 0 60px 120px rgba(0,0,0,.32) }
+  .tel #disp{ width:560px; height:1212px; top:520px; margin-left:-280px; border-radius:74px; transform-origin:50% 100% }
+  .visor #disp{ width:960px; height:900px; top:500px; margin-left:-480px; border-radius:60px; transform-origin:50% 50% }
+  /* el visor enseña un solo ojo, grande: la grabación trae los dos lado a lado */
+  .visor #pant img{ width:200%; object-position:left center }
+  .oscuro #disp, .noche #disp{ box-shadow:0 0 0 3px var(--ac), 0 0 90px color-mix(in srgb, var(--ac) 45%, transparent), 0 60px 120px rgba(0,0,0,.5) }
+  #pant{ position:absolute; inset:14px; border-radius:60px; overflow:hidden; background:#000 }
+  .visor #pant{ border-radius:46px }
+  #pant img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; transform-origin:50% 40% }
+  #flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none }
+  #sello{ position:absolute; width:290px; height:290px; left:-10px; top:1330px; z-index:4; visibility:hidden }
+  .visor #sello{ left:800px; top:1240px }
+  #sello .dentro{ position:absolute; inset:56px; border-radius:50%; background:var(--ac); color:#fff; display:grid; place-items:center; font-weight:800; font-size:86px; letter-spacing:-.04em; box-shadow:0 18px 40px rgba(0,0,0,.25) }
+  #sello svg{ position:absolute; inset:0; width:100%; height:100%; color:var(--ink) }
+  .chips{ position:absolute; left:64px; right:64px; display:flex; flex-wrap:wrap; justify-content:center; gap:22px }
+  #falC{ top:380px } #busC{ top:400px } #invC{ top:420px; gap:28px }
+  .chip{ font-weight:800; font-size:50px; letter-spacing:-.02em; padding:22px 36px; border-radius:999px; visibility:hidden; white-space:nowrap }
+  #falC .chip{ border:5px dashed var(--ink); color:var(--ink); background:color-mix(in srgb, var(--bg) 70%, #fff) }
+  #busC .chip{ background:var(--ink); color:var(--bg); box-shadow:0 16px 36px rgba(0,0,0,.2) } #busC .chip b{ color:var(--ac); margin-right:10px }
+  .oscuro #busC .chip, .noche #busC .chip{ background:var(--ac); color:#fff } .oscuro #busC .chip b, .noche #busC .chip b{ color:#fff }
+  .card{ width:420px; padding:42px 28px; border-radius:48px; background:#fff; color:#1a1410; text-align:center; font-weight:800; font-size:56px; letter-spacing:-.03em; box-shadow:0 24px 60px rgba(0,0,0,.16); visibility:hidden }
+  .card small{ display:block; font-size:30px; font-weight:600; color:#6f6157; letter-spacing:0; margin-top:10px }
+  #etq{ position:absolute; left:50%; z-index:5; padding:14px 26px; border-radius:999px; background:var(--ac); color:#fff; font-weight:800; font-size:36px; white-space:nowrap; visibility:hidden; transform:translateX(-50%) }
+  #sub{ position:absolute; left:50%; bottom:120px; max-width:900px; padding:18px 30px; border-radius:26px; background:rgba(20,14,10,.88); color:#fff;
+    font-weight:800; font-size:48px; letter-spacing:-.02em; line-height:1.15; text-align:center; transform:translateX(-50%); z-index:8; opacity:0 }
+  #sub em{ font-style:normal; color:#FFB27A }
+  #gm{ position:absolute; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; visibility:hidden }
+  #gmLogo{ width:560px } #gmQ{ font-weight:800; font-size:150px; letter-spacing:-.05em; line-height:.9; text-align:center } #gmQ em{ font-style:normal; color:var(--ac) }
+  #gmWa{ font-weight:800; font-size:50px; color:#fff; background:#1FA855; padding:24px 48px; border-radius:999px } #gmH{ font-weight:600; font-size:34px; opacity:.75 }
+</style></head>
+<body><div id="v">
+  <div class="luz" id="l1"></div><div class="luz" id="l2"></div><div id="puntos"></div><div id="reja"></div>
+  <div class="t" id="gancho"></div><div class="t" id="nom"></div><div class="t" id="que"></div>
+  <div class="t" id="falT">Le falta <em>mucho</em></div><div class="chips" id="falC"></div>
+  <div class="t" id="busT"><em>Buscamos</em></div><div class="chips" id="busC"></div>
+  <div class="t" id="invT"></div><div class="chips" id="invC"></div>
+  <div id="disp"><div id="pant"><img id="cuadro" alt=""><div id="flash"></div></div></div>
+  <div id="etq"></div>
+  <div id="sello"><svg viewBox="0 0 300 300"><defs><path id="circ" d="M150,150 m-125,0 a125,125 0 1,1 250,0 a125,125 0 1,1 -250,0"/></defs>
+    <text font-family="Inter Tight" font-weight="800" font-size="27" letter-spacing="3" fill="currentColor"><textPath href="#circ">HECHO POR UN CHAVO DE 17 AÑOS · DESDE LOS 15 ·</textPath></text></svg>
+    <div class="dentro">17</div></div>
+  <div id="sub"></div>
+  <div id="gm"><div id="gmLogo"></div><div id="gmQ">Escribe <em>QUIERO</em></div><div id="gmWa">WhatsApp 442 883 3786</div><div id="gmH">Comisión · compra · inversión</div></div>
+</div>
+<script type="module">
+import { guion, sonidosVoz, subtitulos } from '../motor.js';
+import { crearPaloma } from '../../paloma-2026/vivo.js';
+const $ = (s) => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), tramo = (t, a, b) => cl((t - a) / (b - a));
+const sale = (u) => 1 - Math.pow(1 - u, 3), entra = (u) => u * u * u;
+const rebote = (u) => { if(u <= 0) return 0; if(u >= 1) return 1; const c = 1.55; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ver = (el, o, tr) => { el.style.opacity = o; el.style.visibility = o > .002 ? 'visible' : 'hidden'; if(tr != null) el.style.transform = tr; };
+const palabras = (html) => html.replace(/\*(.+?)\*/g, '<em>$1</em>').split(/(<em>.*?<\/em>)/).filter(Boolean)
+  .flatMap((s) => s.startsWith('<em>') ? [`<span class="p">${s}<i class="marca"></i></span>`] : s.split(' ').filter(Boolean).map((w) => `<span class="p">${w}<i class="marca"></i></span>`)).join(' ');
+const pad = (n) => String(n).padStart(5, '0');
+
+const ID = new URLSearchParams(location.search).get('p') || 'fadori';
+let R, P, G, PALOMA, T = {}, chipsF = [], chipsB = [], cards = [], sub, CL = [], ultimoSrc = '';
+window.listo = (async () => {
+  R = (await (await fetch('reels.json')).json()).find((x) => x.id === ID);
+  const base = (await (await fetch('../30-convocatoria/proyectos.json')).json()).find((x) => x.id === (R.base || R.id)) || {};
+  P = { ...base, ...R };
+  const v = $('#v'); v.classList.add(R.estilo, R.formato); for(const k of ['bg', 'ink', 'ac']) v.style.setProperty('--' + k, P[k]);
+  G = await guion(R.guion);
+  $('#gancho').innerHTML = palabras(P.gancho); $('#nom').innerHTML = palabras(P.nombre); $('#que').innerHTML = palabras(P.que);
+  $('#falC').innerHTML = P.falta.map((f) => `<div class="chip">${f}</div>`).join('');
+  $('#busC').innerHTML = P.busca.map((f) => `<div class="chip"><b>+</b>${f}</div>`).join('');
+  $('#invT').innerHTML = palabras('¿Te *interesa*?');
+  $('#invC').innerHTML = [['¿Lo quieres?', 'compra o licencia'], ['¿Inviertes?', 'platiquemos']].map(([a, b]) => `<div class="card">${a}<small>${b}</small></div>`).join('');
+  ['gancho', 'nom', 'que', 'falT', 'busT', 'invT'].forEach((k) => T[k] = [...$('#' + k).querySelectorAll('.p')]);
+  /* la lista de tomas, una tras otra, con su velocidad */
+  let ini = 0;
+  for(const c of R.clips){ const n = c.n, b = Math.min(c.b, (n - 1) / 60); if(b <= c.a) continue;
+    const dur = (b - c.a) / c.vel; CL.push({ ...c, b, t0: ini, t1: ini + dur }); ini += dur; }
+  /* que la app siga moviéndose hasta el cierre: si las tomas no alcanzan, se frenan parejo */
+  const meta = G.lineas[5].t0, k = ini < meta ? ini / meta : 1;
+  for(const c of CL){ c.t0 /= k; c.t1 /= k; c.vel *= k; }
+  sub = subtitulos($('#sub'), G);
+  await document.fonts.ready;
+  PALOMA = await crearPaloma($('#gmLogo'), { reloj: 'manual', puntero: false }); PALOMA.abrir(1);
+  const L = G.lineas; window.FIN = L[5].t0 + Math.max(L[5].dur, 1.6) + 1.4; window.VIDEO.dur = window.FIN;
+})();
+
+/* TRES MANERAS DE METER UN TÍTULO, una por estilo */
+const titulo = (el, ps, a, b, t) => {
+  if(t < a - .05 || t > b + .35){ el.style.visibility = 'hidden'; return; } el.style.visibility = 'visible'; el.style.opacity = 1;
+  ps.forEach((p, i) => { const s = entra(tramo(t, b, b + .3)), m = p.querySelector('.marca');
+    if(R.titulos === 'tragamonedas'){
+      /* cada palabra cae girando como rodillo y frena de golpe */
+      const u = tramo(t, a + i * .07, a + i * .07 + .55), e = rebote(u), giros = (1 - sale(u)) * 3;
+      p.style.opacity = Math.min(cl(u * 4), 1 - s); p.style.transform = `translateY(${(1 - e) * -140 - s * 60}px) rotateX(${giros * 360 * (1 - e) % 360}deg)`;
+      p.style.filter = u < 1 ? `blur(${(1 - e) * 6}px)` : 'none';
+    } else if(R.titulos === 'barrido'){
+      /* el marcatextos pasa y deja la palabra */
+      const u = tramo(t, a + i * .09, a + i * .09 + .35), e = sale(u);
+      m.style.transform = `scaleX(${e})`; p.style.opacity = Math.min(cl(u * 2.2), 1 - s); p.style.clipPath = `inset(0 ${(1 - e) * 100}% 0 0)`; p.style.transform = `translateY(${-s * 60}px)`;
+    } else {
+      const e = rebote(tramo(t, a + i * .06, a + i * .06 + .45));
+      p.style.opacity = Math.min(cl(e * 1.4), 1 - s); p.style.transform = `translateY(${(1 - e) * 80 - s * 60}px) scale(${.85 + .15 * e})`;
+    }
+  });
+};
+
+/* la app grabada: la toma que va en el segundo t (la última se queda quieta en su último cuadro) */
+async function app(t){
+  if(!CL.length) return;
+  const c = CL.find((x) => t < x.t1) || CL[CL.length - 1], k = Math.round((c.a + Math.min(t - c.t0, c.t1 - c.t0) * c.vel) * 60);
+  const src = `${c.rec}/${pad(Math.max(0, k))}.jpg`;
+  if(src !== ultimoSrc){ ultimoSrc = src; const im = $('#cuadro'); im.src = src; await im.decode().catch(() => {}); }
+  /* EL CORTE: destello y un golpe de zoom en cada cambio de toma (REFERENCIAS.md: cortes que se sienten) */
+  const corte = CL.slice(1).reduce((m, x) => Math.min(m, Math.abs(t - x.t0)), 9);
+  $('#flash').style.opacity = corte < .12 ? (1 - corte / .12) * .85 : 0;
+  const golpe = corte < .35 ? 1 + .07 * (1 - corte / .35) : 1;
+  $('#cuadro').style.transform = `scale(${golpe})`;
+  return c;
+}
+
+window.pintar = async (t) => {
+  const L = G.lineas, a = (k) => L[k].t0, z = (k) => L[k].t1, est = R.estilo;
+  $('#l1').style.transform = `translate(${Math.sin(t * .4) * 90}px, ${Math.cos(t * .33) * 60}px)`;
+  $('#l2').style.transform = `translate(${Math.cos(t * .3) * 70}px, ${Math.sin(t * .37) * 50}px)`;
+  $('#reja').style.backgroundPosition = `0 ${(t * 160) % 120}px`;
+  $('#puntos').style.backgroundPosition = `${t * 12}px ${t * 20}px`;
+  /* 1 · gancho y sello del 17 */
+  titulo($('#gancho'), T.gancho, .12, a(1) - .3, t);
+  const se = rebote(tramo(t, .5, 1.1)), ss = entra(tramo(t, a(1) - .3, a(1)));
+  ver($('#sello'), cl(se * 1.3) * (1 - ss), `translate(0, ${(1 - se) * 120}px) scale(${.6 + .4 * se}) rotate(${t * 40}deg)`);
+  $('#sello .dentro').style.transform = `rotate(${-t * 40}deg)`;
+  /* 2 · qué es */
+  titulo($('#nom'), T.nom, a(1), z(1) - .2, t); titulo($('#que'), T.que, a(1) + .25, z(1) - .2, t);
+  /* la pantalla: entra girando, se luce grande en el 1 y el 2, se va a una esquina del 3 al 5 y sale antes del cierre */
+  const sube = rebote(tramo(t, .2, 1.05)), chico = sale(tramo(t, a(2) - .1, a(2) + .55)), fuera = entra(tramo(t, a(5) - .55, a(5) - .1));
+  const vis = est === 'noche' || est === 'oscuro' ? Math.sin(t * .9) * 4 : Math.sin(t * .8) * 1.6;
+  let tr;
+  if(R.formato === 'visor'){
+    tr = `translateY(${(1 - sube) * 1400 + chico * 520 + fuera * 1200}px) perspective(2200px) rotateY(${(1 - sube) * -35 + vis}deg) rotateX(${(1 - sube) * 20}deg) scale(${1 - .45 * chico})`;
+  } else {
+    tr = `translate(${chico * 190}px, ${(1 - sube) * 1500 + chico * 120 + fuera * 1400}px) perspective(2200px) rotateY(${(1 - sube) * 28 + chico * -10 + vis}deg) rotate(${(1 - sube) * 10 + chico * 4}deg) scale(${1 - .42 * chico})`;
+  }
+  ver($('#disp'), t > a(5) ? 0 : 1, tr);
+  const c = t < a(5) ? await app(t) : null;
+  /* la etiqueta de qué se está haciendo, pegada arriba de la pantalla mientras está grande */
+  const et = $('#etq'), quiere = c && t > a(1) - .2 && t < a(2) - .1 ? c.nota : '';
+  if(et.dataset.n !== quiere){ et.dataset.n = quiere; et.textContent = quiere; et.dataset.t = t; }
+  const eu = quiere ? rebote(tramo(t, +et.dataset.t, +et.dataset.t + .4)) : 0;
+  et.style.top = (R.formato === 'visor' ? 420 : 440) + 'px';
+  ver(et, quiere ? cl(eu * 1.3) : 0, `translateX(-50%) scale(${.7 + .3 * eu})`);
+  /* 3 · lo que falta */
+  titulo($('#falT'), T.falT, a(2), z(2) - .2, t);
+  chipsF.length || (chipsF = [...$('#falC').children], chipsB = [...$('#busC').children], cards = [...$('#invC').children]);
+  chipsF.forEach((ch, i) => { const e = rebote(tramo(t, a(2) + .45 + i * .26, a(2) + .9 + i * .26)), s = entra(tramo(t, z(2) + .1, z(2) + .4));
+    ver(ch, cl(e * 1.3) * (1 - s), `translateY(${(1 - e) * 60}px) rotate(${(i % 2 ? 2 : -2) * (1 - e) + Math.sin(t * 2 + i) * 1.2}deg)`); });
+  /* 4 · buscamos */
+  titulo($('#busT'), T.busT, a(3), z(3) - .2, t);
+  chipsB.forEach((ch, i) => { const e = rebote(tramo(t, a(3) + .35 + i * .22, a(3) + .8 + i * .22)), s = entra(tramo(t, z(3) + .1, z(3) + .4));
+    ver(ch, cl(e * 1.3) * (1 - s), `translateX(${(1 - e) * (i % 2 ? 420 : -420)}px) scale(${1 + Math.sin(t * 3 + i) * .015})`); });
+  /* 5 · comprar o invertir */
+  titulo($('#invT'), T.invT, a(4), z(4) - .2, t);
+  cards.forEach((ca, i) => { const e = rebote(tramo(t, a(4) + .3 + i * .25, a(4) + .8 + i * .25)), s = entra(tramo(t, Math.min(z(4) + .1, a(5) - .6), Math.min(z(4) + .4, a(5) - .3)));
+    ver(ca, cl(e * 1.3) * (1 - s), `translateY(${(1 - e) * 120}px) rotate(${(i ? 3 : -3) * (1 - e)}deg)`); });
+  if(t < a(5) - .1) sub(t); else $('#sub').style.opacity = 0;
+  /* 6 · cierre: logo vivo, QUIERO y el WhatsApp */
+  const vg = tramo(t, a(5) - .25, a(5) + .2); ver($('#gm'), vg, null);
+  if(PALOMA && t > a(5) - .3){ if(t > a(5)) PALOMA.abrir(0); PALOMA.paso(t);
+    const q = rebote(tramo(t, a(5) + .4, a(5) + .95)); ver($('#gmQ'), cl(q * 1.3), `scale(${.7 + .3 * q})`);
+    const w = rebote(tramo(t, a(5) + .8, a(5) + 1.3)); ver($('#gmWa'), cl(w * 1.3), `scale(${.8 + .2 * w})`);
+    ver($('#gmH'), sale(tramo(t, a(5) + 1.1, a(5) + 1.5)), null); }
+};
+
+const fx = (n) => `../../../herramientas/video/efectos/${n}.wav`;
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: 30,
+  musica: { archivo: '../../../juegos/vs-tiles/musica/movement-proposition.mp3', desde: 0, vol: .3, entrada: .2, fin: 1.6 },
+  get sonidos(){ const L = G.lineas, a = (k) => L[k].t0;
+    return [...sonidosVoz(G, 1.0).map(([f, ...r]) => [R.guion + '/' + f, ...r]),
+      [fx('whoosh'), .25, .35], [fx('golpe'), .55, .35],
+      ...CL.slice(1).filter((x) => x.t0 < a(5)).map((x) => [fx('whoosh'), x.t0 - .05, .28]),
+      [fx('whoosh'), a(2), .25], ...chipsF.map((_, i) => [fx('toque'), a(2) + .45 + i * .26, .3]),
+      ...chipsB.map((_, i) => [fx('toque'), a(3) + .35 + i * .22, .32]),
+      [fx('toque'), a(4) + .3, .3], [fx('toque'), a(4) + .55, .3],
+      [fx('whoosh'), a(5) - .25, .35], [fx('golpe'), a(5) + .45, .45], [fx('ding'), a(5) + .85, .25]]; } };
+</script></body></html>

@@ -19,7 +19,7 @@ const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--us
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-MX', timezoneId: 'America/Mexico_City', acceptDownloads: true });
 await ctx.grantPermissions(['microphone', 'geolocation'], { origin: ORIGEN });
 await ctx.setGeolocation({ latitude: 20.5888, longitude: -100.3899 });
-await ctx.addInitScript(() => { try{ sessionStorage.setItem('vitalia-abrio', '1'); }catch{} });
+await ctx.addInitScript(() => { try{ sessionStorage.setItem('vitalia-abrio', '1'); localStorage.setItem('carymo.token', 'tok-prueba'); localStorage.setItem('carymo.usuario', 'rosa_v'); }catch{} });   /* la cuenta Mazi, fuera de cámara: sin ella la foto del plato pide crearla */
 /* lo de fuera, contestado aquí */
 const pedidosIA = [];
 await ctx.route('**/sala.palomazi9111.workers.dev/**', async (r) => {

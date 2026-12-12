@@ -11,6 +11,8 @@ const K = Number(process.env.LENTO || 4), BASE = process.env.BASE || 'http://loc
 const SAL = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../marca/video/rec/vr-manos');
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--force-device-scale-factor=2'] });
 const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2 });
+/* sin pantalla completa: el Chromium sin pantalla la hace de 800×600 y la grabación salía recortada, sin las manos (12 dic) */
+await ctx.addInitScript(() => { Element.prototype.requestFullscreen = function(){ return Promise.resolve(); }; try{ screen.orientation.lock = () => Promise.resolve(); }catch{} });
 await ctx.addInitScript(() => { navigator.getGamepads = () => []; try{ localStorage.setItem('mazivr.ajustes', JSON.stringify({ fondo: 1, manos: true, arcore: false })); }catch{} });
 await ctx.addInitScript({ path: new URL('./manos-falsas.js', import.meta.url).pathname });
 const p = await ctx.newPage(); const errores = []; p.on('pageerror', (e) => errores.push(e.message));
