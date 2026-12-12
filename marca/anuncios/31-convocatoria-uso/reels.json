@@ -1,0 +1,118 @@
+[
+ {
+  "id": "fadori",
+  "guion": "../30-convocatoria/fadori",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "bg": "#F7F0E4",
+  "ink": "#2E1E12",
+  "ac": "#E2661A",
+  "clips": [
+   {
+    "rec": "../../video/rec/fadori-a",
+    "a": 0.3,
+    "b": 14.5,
+    "vel": 1.9,
+    "nota": "Tu perfil",
+    "n": 934
+   },
+   {
+    "rec": "../../video/rec/fadori-b",
+    "a": 0.2,
+    "b": 12.5,
+    "vel": 1.5,
+    "nota": "Pides y listo",
+    "n": 1880
+   }
+  ]
+ },
+ {
+  "id": "carymo",
+  "guion": "../30-convocatoria/carymo",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "bg": "#160D2A",
+  "ink": "#F2EAFF",
+  "ac": "#B44BFF",
+  "clips": [
+   {
+    "rec": "../../../carymo/anuncio/rec/leccion",
+    "a": 1.0,
+    "b": 27.5,
+    "vel": 2.1,
+    "nota": "Una lección",
+    "n": 1707
+   },
+   {
+    "rec": "../../../carymo/anuncio/rec/cuarto",
+    "a": 0.5,
+    "b": 12,
+    "vel": 2.0,
+    "nota": "Tu mascota",
+    "n": 1595
+   },
+   {
+    "rec": "../../../carymo/anuncio/rec/ligas",
+    "a": 0.2,
+    "b": 5.4,
+    "vel": 1.3,
+    "nota": "Ligas",
+    "n": 332
+   }
+  ]
+ },
+ {
+  "id": "vitalia",
+  "guion": "../30-convocatoria/vitalia",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "bg": "#E3F5EE",
+  "ink": "#0E2C24",
+  "ac": "#139A74",
+  "clips": [
+   {
+    "rec": "../../video/rec/vitalia",
+    "a": 0.5,
+    "b": 60,
+    "vel": 2.6,
+    "nota": "Tu salud",
+    "n": 3711
+   }
+  ]
+ },
+ {
+  "id": "mazi-vr",
+  "guion": "mazi-vr",
+  "base": "monarch",
+  "nombre": "Mazi VR",
+  "gancho": "Realidad virtual *con tus manos*",
+  "que": "En el navegador, sin comprar un visor caro",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "visor",
+  "bg": "#0B0614",
+  "ink": "#F2EAFF",
+  "ac": "#C77DFF",
+  "clips": [
+   {
+    "rec": "../../video/rec/vr-manos",
+    "a": 0.3,
+    "b": 3.4,
+    "vel": 2.0,
+    "nota": "El menú",
+    "n": 2738
+   },
+   {
+    "rec": "../../video/rec/vr-manos",
+    "a": 12.4,
+    "b": 31,
+    "vel": 1.05,
+    "nota": "Agarra y avienta",
+    "n": 2738
+   }
+  ]
+ }
+]

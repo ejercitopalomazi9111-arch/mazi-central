@@ -105,6 +105,8 @@ La barbería es **de muestra**: no se dice que es un cliente.
 
 ## Serie «Convocatoria» (extra, aprobada por Carlos el 11 dic)
 
+**v2 (12 dic):** Fadori, CARYMO, VITALIA y Mazi VR se rehicieron con la app usándose de verdad, cada uno con su estilo (`marca/anuncios/31-convocatoria-uso/`). Mazi VR ya no habla de MONARCH.
+
 Un reel por proyecto: lo que ya hace, lo que le falta en lo artístico, a quién buscamos (por comisión) y si alguien lo
 quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: una diaria. Reglas en
 `herramientas/video/NORMAS-VIRALES.md`.
@@ -113,7 +115,7 @@ quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: u
 |---|---|---|---|
 | Sáb 12 | Grupo Mazi | `reels/convocatoria/grupo-mazi.mp4` | Modeladores 3D, Animadores, Ilustradores, Editores de video, Vendedores |
 | Dom 13 | CARYMO | `reels/convocatoria/carymo.mp4` | Ilustradores, Animadores 2D, Diseño de sonido |
-| Lun 14 | Mazi VR · MONARCH | `reels/convocatoria/monarch.mp4` | Modeladores 3D, Animadores 3D, Artistas de escenarios |
+| Lun 14 | Mazi VR | `reels/convocatoria/mazi-vr.mp4` | Modeladores 3D, Animadores 3D, Artistas de escenarios |
 | Mar 15 | VITALIA 360 | `reels/convocatoria/vitalia.mp4` | Ilustradores, Diseñadores UX, Profesionales de la salud |
 | Mié 16 | Fadori | `reels/convocatoria/fadori.mp4` | Fotógrafos, Diseñadores de marca |
 | Jue 17 | Presentaciones | `reels/convocatoria/presentaciones.mp4` | Diseñadores gráficos, Diseñadores de plantillas |
@@ -151,14 +153,14 @@ quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: u
 >
 > Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
 
-**Mazi VR · MONARCH**
-> Un chavo de diecisiete años hizo realidad virtual que corre en el navegador. Mazi VR se usa con las manos. Y MONARCH es una mariposa que te enseña nueve materias.
+**Mazi VR**
+> Un chavo de diecisiete años hizo realidad virtual que corre en el navegador. Mazi VR se maneja con tus manos: agarras cosas, las avientas y las cachas.
 >
 > Todavía le falta mucho en lo artístico. Buscamos: modeladores 3d, animadores 3d, artistas de escenarios. Se paga por comisión.
 >
 > ¿Lo quieres para tu negocio o escuela, o quieres invertir? Escribe **QUIERO** por mensaje o al WhatsApp 442 883 3786.
 >
-> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #Monarch #GrupoMazi
+> #Querétaro #Emprendimiento #EmprendedorJoven #BuscamosTalento #MaziVR #GrupoMazi
 >
 > Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
 

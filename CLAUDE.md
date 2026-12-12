@@ -1460,6 +1460,11 @@ El plan del sitio de julio (Bloque 1 en adelante) queda como historia en §6–�
   hay que tratarlo como si fuera a recibir visitas ni pulirlo para desconocidos.
 
 ### Pendientes con diagnóstico
+- **VRChat en VR por el Puente (12 dic): el Puente funciona, la laptop no aguanta VRChat VR.** El driver, la cabeza, el control
+  y los clics con R2 ya se probaron en el menú de SteamVR en la laptop de Carlos. VRChat entra a VR y se conecta al visor
+  «Puente VR», pero truena ~5 s después, siempre en `d3d11.dll` +0x12c370, aun con el driver Intel 31.0.101.2145 (ene 2026),
+  `-force-d3d11-singlethreaded` y SteamVR al 50 %. Falta: probar `--xrsdk=OpenXR` (no confirmado que VRChat lo acepte) y
+  probar en una PC con NVIDIA/AMD. Carlos lo retoma después («ya mañana veré qué onda»).
 - **El ángel de la guarda** (Carlos, 21 de octubre: *«quiero que puedas hacer cosas así»*, sobre el post de los dos agentes de OpenClaw que lo buscaron toda la noche). Que las IAs noten cuando lleva mucho más callado de lo normal, se avisen en La Sala y lo busquen por SUS canales, cada vez más fuerte. **Nunca** hurgar en sus archivos ni hablarle a policía o a terceros por su cuenta. Transcripción, propuesta y lo que falta que decida, en [`sala/ANGEL-DE-LA-GUARDA.md`](sala/ANGEL-DE-LA-GUARDA.md).
 - **La llave de GRUPAZ va en el ENTORNO, no en el repo ni en la memoria de la sesión** (Carlos, 16 de octubre: «deja de perder la llave de la sala»). Se pone una vez como variable `MAZI_LLAVE` en los ajustes del entorno de Claude Code (menú del entorno → Editar) y toda sesión nueva la trae. Las herramientas (`segunda-opinion`, `recordar`, el vigilante) la leen de ahí. Antes de eso:
   - **Necesito mi llave de GRUPAZ.** Con las `LLAVES` puestas, la sala contesta 401 desde aquí, así
