@@ -143,6 +143,23 @@ export function delMando(p){
   return { i, d, activo, recentrar: ap(8) };
 }
 
+/* la matriz de giro (columnas, como la pide WebGL) de un cuaternión */
+export function matDeQ([x, y, z, w]){
+  return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
+    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w),
+    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]);
+}
+/* para la reproyección: de los ejes de tu cabeza AHORA a los de la cabeza con que la PC dibujó el cuadro */
+export const giroDesde = (qCuadro, qAhora) => matDeQ(qMul(qConj(qCuadro), qAhora));
+/* lo que va pasando con la cabeza, para saber cómo estaba hace `ms` */
+export function historial(max = 90){
+  const h = [];
+  return {
+    poner(t, q){ h.push([t, q]); if(h.length > max) h.shift(); },
+    en(t){ if(!h.length) return null; for(let i = h.length - 1; i >= 0; i--) if(h[i][0] <= t) return h[i][1]; return h[0][1]; },
+  };
+}
+
 /* ── el mensaje para la PC ── */
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 export function mensaje(q, o, manos){
