@@ -108,6 +108,16 @@ export function reposo(derecha, q, altura){
   return [muneca, suma(muneca, suma(por(f, .085), por(a, .025))), suma(muneca, por(f, .09)), suma(muneca, suma(por(f, .075), por(a, -.035)))];
 }
 
+/* ── LA MANO COMO APUNTADOR (Carlos, 12 dic: «haz que se pueda controlar al 100 % al menos la mano derecha con el control»):
+   la mano va frente a ti, a un lado y un poco abajo, apuntando hacia donde ves; el láser de VRChat sale de ella, así que
+   apuntas con la cabeza y aprietas con R2. `inclina` (grados) la baja o la sube por si el láser no cae justo al centro. */
+export function apuntador(derecha, q, altura, inclina = 0){
+  const o = ojos(q, altura), r = qMul(q, qEje([1, 0, 0], inclina * RAD));
+  const muneca = suma(o, rot(q, [derecha ? .16 : -.16, -.22, -.3]));
+  const f = rot(r, [0, 0, -1]), a = rot(r, [0, 1, 0]);
+  return [muneca, suma(muneca, suma(por(f, .085), por(a, .025))), suma(muneca, por(f, .09)), suma(muneca, suma(por(f, .075), por(a, -.035)))];
+}
+
 /* ── suavizado «un euro» (Casiez 2012): quieto = sin temblor, rápido = sin retraso ── */
 export function unEuro(minCorte = 1.2, beta = 1.5, dCorte = 1){
   let x = null, dx = 0, t0 = 0;
@@ -129,18 +139,19 @@ export const BIT = { A: 1, A_T: 2, B: 4, B_T: 8, SIS: 16, PAL: 32, PAL_T: 64, GA
 export function delMando(p){
   const vacia = () => ({ g: 0, a: 0, s: [0, 0], b: 0 });
   const i = vacia(), d = vacia();
-  if(!p) return { i, d, activo: false, recentrar: false };
+  if(!p) return { i, d, activo: false, recentrar: false, cruz: [false, false, false, false] };
   const B = (n) => p.buttons[n] ? (p.buttons[n].value ?? (p.buttons[n].pressed ? 1 : 0)) : 0, ap = (n) => B(n) > .5;
   const zm = (x) => { x = +x || 0; const a = Math.abs(x); return a < .12 ? 0 : Math.sign(x) * (a - .12) / .88; };
   i.s = [zm(p.axes[0]), -zm(p.axes[1])]; d.s = [zm(p.axes[2]), -zm(p.axes[3])];
   if(ap(0)) d.b |= BIT.A | BIT.A_T; if(ap(1)) d.b |= BIT.B | BIT.B_T;
-  if(ap(2)) i.b |= BIT.A | BIT.A_T; if(ap(3) || ap(9)) i.b |= BIT.B | BIT.B_T;
+  /* △ = B izquierda (el menú de VRChat). Options ya no: apretarlo sin querer cerraba el menú (Carlos, 12 dic) */
+  if(ap(2)) i.b |= BIT.A | BIT.A_T; if(ap(3)) i.b |= BIT.B | BIT.B_T;
   if(ap(10)) i.b |= BIT.PAL; if(ap(11)) d.b |= BIT.PAL;
   if(ap(16)) d.b |= BIT.SIS;
   i.a = ap(4) ? 1 : 0; d.a = ap(5) ? 1 : 0;
   i.g = B(6); d.g = B(7);
   const activo = p.buttons.some((b, n) => n !== 8 && (b?.pressed || (b?.value || 0) > .2)) || p.axes.some((x) => Math.abs(x || 0) > .2);
-  return { i, d, activo, recentrar: ap(8) };
+  return { i, d, activo, recentrar: ap(8), cruz: [ap(12), ap(13), ap(14), ap(15)] };
 }
 
 /* la matriz de giro (columnas, como la pide WebGL) de un cuaternión */
