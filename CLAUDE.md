@@ -336,6 +336,7 @@ que nos distingue.
   `logo-plano.svg` (sin brillo).
 - *(historia)* **La voz de la casa era Chris** (ElevenLabs `iP95p4xoKVk53GoZ742B`, la del anuncio 07 «La
   plantilla»): «esa se guarda como predeterminada», y el 4 de noviembre: **«úsala siempre»**. Piper es sólo puente: lo que salga con Piper por falta de saldo se rehace con Chris en cuanto haya, y se le avisa a Carlos. **Ojo:** el plan gratis de ElevenLabs no permite uso comercial; los anuncios piden el Starter (USD 6 al mes, 30 mil caracteres, con licencia comercial; precio visto el 4 nov).
+- **Modelos 3D con IA (Carlos, 12 dic: «úsala de ahora en más»)**: se generan desde una imagen en **3D Valley** (gratis en su página, TRELLIS.2 → GLB) y aquí se dejan listos con Blender (`pip install bpy==4.2.0`; render con Cycles, EEVEE pide libEGL que no hay). Las API de Tripo, 3D Valley, 3D AI Studio y Replicate están en **0 créditos** (lo gratis es sólo en sus páginas) y el TRELLIS gratis de Hugging Face no deja desde este servidor. Las llaves no van en el repo. El avatar de VRChat PaloMAZI y su receta viven en `palomazi/vrchat/palomazi/`.
 - **Los modelos 3D NO los hago yo**: «te quedan muy chafas». Se usan gratuitos de internet (Poly
   Haven, Kenney, Quaternius, Sketchfab CC) con crédito, y **texturas e iluminación profesionales**
   (HDRI de verdad, PBR, sombras). El logo sí se compone (regla 1).
