@@ -919,7 +919,9 @@ setInterval(() => {
   const manos = ['i', 'd'].map((s) => {
     const h = H[s], c = md[s];
     /* con el control: la derecha es el apuntador y la izquierda descansa (la cámara no las mueve) */
-    if(A.manoControl) return { p: s === 'd' ? apuntador(true, qh, A.altura, A.inclina) : reposo(false, qh, A.altura), d: [.2, .2, .2, .2, .2], g: c.g, a: c.a, s: c.s, b: c.b };
+    /* la izquierda también va enfrente (12 dic): el menú de VRChat sale pegado a ella y en reposo, abajo a un lado, se abría
+       fuera de la vista y parecía que no abría */
+    if(A.manoControl) return { p: apuntador(s === 'd', qh, A.altura, A.inclina), d: [.2, .2, .2, .2, .2], g: c.g, a: c.a, s: c.s, b: c.b };
     const viva = t - h.visto < 400 && h.pts;
     return { p: viva ? h.pts : reposo(s === 'd', qh, A.altura), d: viva ? h.d : [.15, .15, .15, .15, .15], g: c.g, a: c.a, s: c.s, b: c.b };
   });

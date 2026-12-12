@@ -109,7 +109,8 @@ export function reposo(derecha, q, altura){
 }
 
 /* ── LA MANO COMO APUNTADOR (Carlos, 12 dic: «haz que se pueda controlar al 100 % al menos la mano derecha con el control»):
-   la mano va frente a ti, a un lado y un poco abajo, apuntando hacia donde ves; el láser de VRChat sale de ella, así que
+   la mano va frente a ti, a un lado y un poco abajo, apuntando hacia donde ves (las dos, para que el menú que sale en la
+   izquierda quede a la vista); el láser de VRChat sale de ella, así que
    apuntas con la cabeza y aprietas con R2. `inclina` (grados) la baja o la sube por si el láser no cae justo al centro. */
 export function apuntador(derecha, q, altura, inclina = 0){
   const o = ojos(q, altura), r = qMul(q, qEje([1, 0, 0], inclina * RAD));
