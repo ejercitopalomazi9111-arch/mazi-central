@@ -12,7 +12,7 @@ Precios: sólo los de `PLAN-COMERCIAL.md`. Lo que dice precios lo aprueba Carlos
 | TikTok | **no** (@grupomazi.oficial no existe) | — | Crearla |
 | YouTube | **no** hay canal | — | Crearlo con la cuenta de Google de la empresa |
 | LinkedIn | **no** hay página de empresa | — | Crearla desde el perfil de Carlos |
-| Google Maps (Perfil de Negocio) | **no** aparece | — | Crearlo y que Carlos lo verifique |
+| Google Maps (Perfil de Negocio) | **creado el 12 dic**, falta verificar (aún no es público) | Nombre, categorías, zona Querétaro, teléfono, sitio /web/, chat de WhatsApp, descripción y servicios con precio | Carlos lo verifica (dirección privada y código o video); fotos y logo |
 | WhatsApp Business | sí (442 883 3786) | — | Saludo, ausencia y respuestas rápidas (abajo) |
 
 ## Bio
@@ -72,7 +72,13 @@ Déjanos el nombre de tu negocio y qué necesitas.
   y 2 rondas de cambios. Si aun así no te gusta, rehacemos la portada una vez.
   ```
 
-## Perfil de Negocio de Google (para crear)
+## Perfil de Negocio de Google (creado el 12 dic, falta verificar)
+
+Quedó en la cuenta de Google personal de Carlos. Categoría principal **Diseñador web**; secundarias **Compañía de software** y
+**Agencia de marketing** (Google no tiene las de abajo). Servicios puestos con precio de la tabla. Pendiente: verificación,
+fotos, logo, y agregar grupomazi.oficial como administrador.
+
+Plan original:
 
 - **Nombre:** Grupo Mazi
 - **Categoría principal:** Diseñador de sitios web. **Secundarias:** Desarrollador de software, Agencia de marketing.
