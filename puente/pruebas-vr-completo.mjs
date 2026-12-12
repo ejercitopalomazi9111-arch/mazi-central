@@ -1,6 +1,6 @@
 /* Pruebas de las cuentas del VR completo (puente/vr-completo.js): cabeza, mano en el espacio, dedos, reposo y control.
    node puente/pruebas-vr-completo.mjs */
-import { matDeQ, giroDesde, historial, qEje, cabezaDe, rumbo, quitarRumbo, ojos, rot, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, BIT, largo, resta, unit, pto } from './vr-completo.js';
+import { apuntador, matDeQ, giroDesde, historial, qEje, cabezaDe, rumbo, quitarRumbo, ojos, rot, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, BIT, largo, resta, unit, pto } from './vr-completo.js';
 
 let bien = 0, mal = 0;
 const ok = (c, que) => { if(c) bien++; else { mal++; console.log('  ✗', que); } };
@@ -123,6 +123,18 @@ function dedoRecto(){
   ok(f[0] < -.15, 'girar a la izquierda = el centro de ahora estaba a la izquierda del cuadro');
   const h = historial(20); for(let t = 0; t <= 100; t += 10) h.poner(t, [0, 0, 0, t]);
   ok(h.en(55)[3] === 50 && h.en(1000)[3] === 100 && h.en(-5)[3] === 0, 'el historial da la cabeza de hace un momento');
+}
+/* ── la mano como apuntador ── */
+{
+  const q = cabezaDe({ alpha: 35, beta: 100, gamma: 0 }, 0), P = apuntador(true, q, 1.6, 0);
+  const f = unit(resta(P[2], P[0])), ve = rot(q, [0, 0, -1]);
+  ok(pto(f, ve) > .999, 'la mano apunta hacia donde ves');
+  ok(pto(resta(P[0], ojos(q, 1.6)), rot(q, [1, 0, 0])) > .1, 'y va a tu derecha');
+  const arriba = unit(resta(apuntador(true, q, 1.6, 20)[2], apuntador(true, q, 1.6, 20)[0]));
+  ok(pto(arriba, rot(q, [0, 1, 0])) > .3, '↑ sube el láser');
+  const bot = (lista) => Array.from({ length: 17 }, (_, n) => ({ pressed: lista.includes(n), value: lista.includes(n) ? 1 : 0 }));
+  ok(!(delMando({ axes: [0, 0, 0, 0], buttons: bot([9]) }).i.b & BIT.B), 'Options ya no cierra el menú');
+  ok(delMando({ axes: [0, 0, 0, 0], buttons: bot([14]) }).cruz[2], 'la cruceta se lee');
 }
 console.log(`${bien} de ${bien + mal} bien`);
 process.exit(mal ? 1 : 0);

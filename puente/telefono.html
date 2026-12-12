@@ -204,11 +204,11 @@ import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
 import { crearSeguidor } from './manos-vr.js';
-import { cabezaDe, rumbo, quitarRumbo, ojos, rot, suma, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, giroDesde, historial } from './vr-completo.js';
+import { apuntador, cabezaDe, rumbo, quitarRumbo, ojos, rot, suma, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, giroDesde, historial } from './vr-completo.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
   modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false), unOjo: leer('unOjo', false), joyRaton: leer('joyRaton', true),
-  completo: leer('completo', false), altura: leer('altura', 1.6), campo: leer('campo', 67), giroCam: leer('giroCam', 0), retraso: leer('retraso', 150) };
+  completo: leer('completo', false), altura: leer('altura', 1.6), campo: leer('campo', 67), giroCam: leer('giroCam', 0), retraso: leer('retraso', 150), manoControl: leer('manoControl', true), inclina: leer('inclina', 0) };
 $('#retraso').value = A.retraso; $('#altura').value = A.altura; $('#campo').value = A.campo; $('#giroCam').value = String(A.giroCam);
 for(const k of ['altura', 'campo', 'giroCam', 'retraso']) $('#' + k).onchange = (e) => { A[k] = +e.target.value; guardar(k, A[k]); };
 $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
@@ -896,7 +896,7 @@ function manosCompleto(r, cam, t){
   /* sin letrero abajo (Carlos, 12 dic: «quita esa línea que dice manos»): en el visor estorba */
   if($('#manos').textContent) $('#manos').textContent = '';
 }
-let ultimoMando = 0, recAntes = false, ultimoToqueVR = 0;
+let ultimoMando = 0, recAntes = false, ultimoToqueVR = 0, cruzAntes = [false, false, false, false];
 const lim01 = (x) => Math.max(0, Math.min(1, x));
 setInterval(() => {
   if(!abierto || !A.completo) return;
@@ -909,8 +909,18 @@ setInterval(() => {
   recAntes = md.recentrar;
   /* los botones, SÓLO con el control (Carlos, 12 dic: «los botones en la VR sólo deben accionarse con el control»): las manos
      mueven las del avatar y sus dedos, pero no agarran ni aprietan nada */
+  /* LA CRUCETA: ← cambia entre «mano derecha con el control» (apuntas con la cabeza) y las manos de la cámara;
+     ↑ ↓ suben o bajan el láser 5° */
+  const cz = md.cruz;
+  if(cz[2] && !cruzAntes[2]){ A.manoControl = !A.manoControl; guardar('manoControl', A.manoControl); avisar(A.manoControl ? 'Mano derecha: control (apunta con la cabeza, R2 aprieta)' : 'Manos: cámara', 2500); try{ navigator.vibrate?.(20); }catch{} }
+  if(cz[0] && !cruzAntes[0]){ A.inclina = Math.min(45, A.inclina + 5); guardar('inclina', A.inclina); avisar('Láser ' + A.inclina + '°', 1000); }
+  if(cz[1] && !cruzAntes[1]){ A.inclina = Math.max(-45, A.inclina - 5); guardar('inclina', A.inclina); avisar('Láser ' + A.inclina + '°', 1000); }
+  cruzAntes = cz;
   const manos = ['i', 'd'].map((s) => {
-    const h = H[s], viva = t - h.visto < 400 && h.pts, c = md[s];
+    const h = H[s], c = md[s];
+    /* con el control: la derecha es el apuntador y la izquierda descansa (la cámara no las mueve) */
+    if(A.manoControl) return { p: s === 'd' ? apuntador(true, qh, A.altura, A.inclina) : reposo(false, qh, A.altura), d: [.2, .2, .2, .2, .2], g: c.g, a: c.a, s: c.s, b: c.b };
+    const viva = t - h.visto < 400 && h.pts;
     return { p: viva ? h.pts : reposo(s === 'd', qh, A.altura), d: viva ? h.d : [.15, .15, .15, .15, .15], g: c.g, a: c.a, s: c.s, b: c.b };
   });
   mandar(mensaje(qh, o, manos));
