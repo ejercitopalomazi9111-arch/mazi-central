@@ -6,7 +6,9 @@ import { createRequire } from 'module'; import path from 'path'; import fs from 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { grabar, dedo, tocar, deslizar, mover, lento } from '../fadori-campana/grabar/comun.mjs';
+import { grabar, dedo, tocar as tocar0, deslizar, mover, lento } from '../fadori-campana/grabar/comun.mjs';
+/* la barra de abajo es fija: lo que queda debajo de ella se tocaba a través de la barra (caía en «Perfil»). Primero se centra, suave */
+const tocar = async (pg, sel, K) => { await pg.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'smooth' })).catch(() => {}); await pg.waitForTimeout(500 * K); return tocar0(pg, sel, K); };
 const K = Number(process.env.LENTO || 5);
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const PUERTO = 8700 + Math.floor(Math.random() * 90);
