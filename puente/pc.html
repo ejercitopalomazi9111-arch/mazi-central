@@ -475,7 +475,7 @@ setInterval(() => { if(ultimoTel && performance.now() - ultimoTel > 600){ ultimo
 
 async function compartir(cual = 'monitor'){
   try{
-    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 }, displaySurface: cual }, audio: true, selfBrowserSurface: 'exclude' });
+    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: cual === 'window' ? 1366 : 1280 }, height: { max: 720 }, displaySurface: cual }, audio: true, selfBrowserSurface: 'exclude' });
     const v = flujo.getVideoTracks()[0]; if(v) v.contentHint = 'motion';
     superficie = v?.getSettings?.().displaySurface || ''; avisarTel();
     $('#vista').srcObject = flujo;
