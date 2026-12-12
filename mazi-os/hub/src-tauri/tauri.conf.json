@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "MAZI HUB",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "identifier": "mx.grupomazi.hub",
   "build": { "frontendDist": "../ui" },
   "app": {
@@ -31,6 +31,7 @@
     "publisher": "Grupo Mazi",
     "shortDescription": "La barra de Grupo Mazi",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": { "../../steamvr/mazi/": "steamvr/mazi/" },
     "windows": { "nsis": { "installMode": "currentUser", "languages": ["Spanish"] } }
   }
 }

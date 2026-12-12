@@ -1,0 +1,14 @@
+{
+	"driver_mazi": {
+		"enable": true,
+		"window_x": 0,
+		"window_y": 0,
+		"window_width": 1280,
+		"window_height": 720,
+		"render_width": 640,
+		"render_height": 720,
+		"tan_vertical": 1.0,
+		"frecuencia": 60,
+		"puerto": 47779
+	}
+}

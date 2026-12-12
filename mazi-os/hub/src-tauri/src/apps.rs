@@ -55,7 +55,7 @@ fn navegador_de_la_orden() {
 
 /// Lee un texto del registro con `reg query` (sin ventana de consola). `valor` None = el predeterminado.
 #[cfg(windows)]
-fn reg(clave: &str, valor: Option<&str>) -> Option<String> {
+pub(crate) fn reg(clave: &str, valor: Option<&str>) -> Option<String> {
     use std::os::windows::process::CommandExt;
     let mut c = std::process::Command::new("reg");
     c.args(["query", clave]);
