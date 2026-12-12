@@ -12,7 +12,7 @@ Precios: sólo los de `PLAN-COMERCIAL.md`. Lo que dice precios lo aprueba Carlos
 | TikTok | **no** (@grupomazi.oficial no existe) | — | Crearla |
 | YouTube | **no** hay canal | — | Crearlo con la cuenta de Google de la empresa |
 | LinkedIn | **no** hay página de empresa | — | Crearla desde el perfil de Carlos |
-| Google Maps (Perfil de Negocio) | **creado el 12 dic**, falta verificar (aún no es público) | Nombre, categorías, zona Querétaro, teléfono, sitio /web/, chat de WhatsApp, descripción y servicios con precio | Carlos lo verifica (dirección privada y código o video); fotos y logo |
+| Google Maps (Perfil de Negocio) | **creado el 12 dic**, falta verificar (aún no es público) | Nombre, categorías, zona Querétaro, teléfono, sitio /web/, chat de WhatsApp, descripción y servicios con precio | Carlos lo verifica (dirección privada y código o video); horario cuando Carlos lo defina |
 | WhatsApp Business | sí (442 883 3786) | — | Saludo, ausencia y respuestas rápidas (abajo) |
 
 ## Bio
@@ -75,8 +75,13 @@ Déjanos el nombre de tu negocio y qué necesitas.
 ## Perfil de Negocio de Google (creado el 12 dic, falta verificar)
 
 Quedó en la cuenta de Google personal de Carlos. Categoría principal **Diseñador web**; secundarias **Compañía de software** y
-**Agencia de marketing** (Google no tiene las de abajo). Servicios puestos con precio de la tabla. Pendiente: verificación,
-fotos, logo, y agregar grupomazi.oficial como administrador.
+**Agencia de marketing** (Google no tiene las de abajo). Servicios puestos con precio de la tabla.
+
+**12 dic, fotos subidas** (en revisión de Google; no se ven hasta verificar): logo y portada
+(`google/logo.png`, `google/portada.png`), los planes de negocios y de empresas (`posts/planes-2` y `-3`) y el reel de
+páginas (`reels/convocatoria/paginas.mp4`).
+
+Pendiente: verificación (Carlos), horario (no hay uno definido) y agregar grupomazi.oficial como administrador.
 
 Plan original:
 
