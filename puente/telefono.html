@@ -203,6 +203,7 @@ import { crearApuntadorTel } from './apuntador-tel.js';
 import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
+import { crearSeguidor } from './manos-vr.js';
 import { cabezaDe, rumbo, quitarRumbo, ojos, rot, suma, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, giroDesde, historial } from './vr-completo.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
@@ -876,24 +877,22 @@ const angPantalla = () => screen.orientation?.angle ?? window.orientation ?? 90;
 let rumboCero = 0;
 const cabezaVR = () => quitarRumbo(cabezaDe(ori, angPantalla()), rumboCero);
 function recentrarVR(aviso = true){ rumboCero = rumbo(cabezaDe(ori, angPantalla())); if(aviso){ avisar('Al frente', 1200); try{ navigator.vibrate?.(15); }catch{} } }
-const nuevaMano = () => ({ pts: null, d: [0, 0, 0, 0, 0], visto: 0, f: Array.from({ length: 12 }, () => unEuro(1.2, 1.5)) });
-const H = { i: nuevaMano(), d: nuevaMano() };
+/* las manos con el rastreo de Mazi VR (puente/manos-vr.js); aquí sólo se llevan de la cámara al mundo con tu cabeza */
+const H = { i: { pts: null, d: [0, 0, 0, 0, 0], visto: 0 }, d: { pts: null, d: [0, 0, 0, 0, 0], visto: 0 } };
+const seguidor = crearSeguidor();
 function manosCompleto(r, cam, t){
-  const lados = r.handedness || r.handednesses || [];
   const qh = cabezaVR(), o = ojos(qh, A.altura);
   const g = +A.giroCam || 0, w0 = cam.videoWidth, h0 = cam.videoHeight;
   const cm = camara(g % 180 ? h0 : w0, g % 180 ? w0 : h0, +A.campo || 67);
-  (r.landmarks || []).forEach((l, k) => {
-    const s = lado(lados[k]?.[0]?.categoryName, true), wl = r.worldLandmarks?.[k]; if(!wl) return;
-    const f = girarFoto(l, wl, g), enCam = manoEnCamara(f.l, f.w, cm); if(!enCam) return;
+  const vistas = seguidor.paso(r, { tx: cm.tx, ty: cm.ty, ahora: t, giro: g });
+  for(const s of ['i', 'd']){
+    const v = vistas[s]; if(!v) continue;
     const m = H[s];
-    if(t - m.visto > 400) m.f = Array.from({ length: 12 }, () => unEuro(1.2, 1.5));   /* volvió a aparecer: sin arrastrar de donde estaba */
     /* la cámara va unos 5 cm delante de los ojos */
-    const crudo = CUATRO.map((i) => suma(o, rot(qh, suma(enCam[i], [0, 0, -.05]))));
-    m.pts = crudo.map((p, i) => p.map((x, j) => m.f[i * 3 + j](x, t)));
-    const d = dedosDe(f.w); m.d = m.d.map((x, i) => x * .4 + d[i] * .6);
+    m.pts = v.cam.map((p) => suma(o, rot(qh, suma(p, [0, 0, -.05]))));
+    if(v.W){ const d = dedosDe(v.W); m.d = m.d.map((x, i) => x * .4 + d[i] * .6); }
     m.visto = t;
-  });
+  }
   /* sin letrero abajo (Carlos, 12 dic: «quita esa línea que dice manos»): en el visor estorba */
   if($('#manos').textContent) $('#manos').textContent = '';
 }
@@ -908,16 +907,11 @@ setInterval(() => {
   if(md.activo) ultimoMando = t;
   if(md.recentrar && !recAntes) recentrarVR();
   recAntes = md.recentrar;
-  /* con el control en las manos los dedos están cerrados: ahí agarrar y el gatillo son sólo L1/R1 y L2/R2 */
-  const conMando = t - ultimoMando < 1500;
+  /* los botones, SÓLO con el control (Carlos, 12 dic: «los botones en la VR sólo deben accionarse con el control»): las manos
+     mueven las del avatar y sus dedos, pero no agarran ni aprietan nada */
   const manos = ['i', 'd'].map((s) => {
     const h = H[s], viva = t - h.visto < 400 && h.pts, c = md[s];
-    const d = viva ? h.d : [.15, .15, .15, .15, .15];
-    const puño = (d[2] + d[3] + d[4]) / 3;
-    return { p: viva ? h.pts : reposo(s === 'd', qh, A.altura), d,
-      g: Math.max(c.g, viva && !conMando ? lim01((d[1] - .55) / .35) : 0),
-      a: Math.max(c.a, viva && !conMando ? lim01((puño - .55) / .3) : 0),
-      s: c.s, b: c.b };
+    return { p: viva ? h.pts : reposo(s === 'd', qh, A.altura), d: viva ? h.d : [.15, .15, .15, .15, .15], g: c.g, a: c.a, s: c.s, b: c.b };
   });
   mandar(mensaje(qh, o, manos));
 }, 16);
