@@ -20,6 +20,10 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.20 · VRChat en VR de verdad
+- Trae el **driver de SteamVR del Puente**: tu cabeza mueve el visor, tus manos (la cámara de atrás del teléfono) mueven las
+  manos del avatar con todo y dedos, y el control de PlayStation camina, gira, salta y agarra. Pasos abajo, en «VRChat en VR».
+
 ## Novedades de la 0.19 · Matzi transcribe tus videos
 - **Transcribir** (Apuntador › Editar › Subtítulos): con el HUB abierto en la PC, Matzi escucha el video que subiste y escribe lo que dices, palabra por palabra; salen los subtítulos al ritmo de tu voz y lo que dices también escoge efectos («fuego», «círculo mágico», «telaraña»…).
 
@@ -128,8 +132,20 @@ Centro → **Macros** (o Buscar «macros»). Una ventana para armar, grabar y co
    - La cámara de atrás lee tus manos: puño, abierta, apuntar, victoria, rock, pistola, pulgar arriba.
    - Un control Bluetooth también sirve: palanca izquierda camina, A salta.
 
-**Límite real:** VRChat pide una GTX 970 y la laptop trae Intel HD 620. En escritorio corre (lento, con gráficos al mínimo);
-en VR de verdad (SteamVR, una imagen por ojo) no. Por eso el Puente usa el modo escritorio y la misma imagen en los dos ojos.
+## VRChat en VR de verdad (0.20)
+
+1. En Steam instala **SteamVR** (gratis). Con SteamVR cerrado, en la página del Puente de la PC: **Instalar driver** (una vez).
+2. **Abrir SteamVR**: sale el visor «Puente VR», dos controles y una ventana negra con la vista del visor. Dale un clic
+   a esa ventana (necesita el foco).
+3. **Compartir el visor** y elige esa ventana. Luego **VRChat en VR**.
+4. En el iPhone: **VRChat VR** → Entrar → mete el teléfono al visor. La cámara de atrás tiene que ver tus manos.
+   - Palanca izquierda camina, la derecha gira, ✕ salta, △ menú, L1/R1 agarran, L2/R2 gatillos, Share = «al frente».
+   - Sin el control en las manos, cerrar el puño agarra y doblar el índice es el gatillo.
+   - Si las manos salen corridas: Ajustes › tu altura, campo de la cámara y girar la cámara.
+
+**Límite real:** VRChat pide una GTX 970 y la laptop trae Intel HD 620. En VR de verdad SteamVR dibuja dos veces (un ojo
+cada vez): el driver ya pide poca resolución (640×720 por ojo) y SteamVR queda sin cuarto de inicio ni suavizado, pero
+va a ir lento; mundos chicos y gráficos al mínimo. El modo escritorio de siempre sigue ahí.
 
 ## Pruebas
 

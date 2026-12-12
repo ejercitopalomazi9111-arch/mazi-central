@@ -27,6 +27,7 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 .permiso{display:flex;gap:12px;align-items:center;background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;margin:0 0 16px;cursor:pointer}
 .permiso input{width:24px;height:24px;accent-color:var(--naranja)}.permiso small{display:block;color:var(--suave)}
 .deck{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;margin-top:16px}
+.svr .fila{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.svr .fila button{min-height:42px;padding:0 14px;box-shadow:none}.svr ol{margin:0 0 10px;padding-left:20px;color:var(--suave);font-size:14px}.svr #svrEstado{font-size:14px;margin:0}
 .deck h2{font-size:17px;margin:0 0 4px}.deck p{margin:0 0 10px;color:var(--suave);font-size:14px}
 .bt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,.9fr) 44px 44px;gap:8px;margin-bottom:8px}
 .bt input[type=color]{padding:3px;cursor:pointer}
@@ -61,6 +62,13 @@ video{width:100%;border-radius:14px;background:#000;border:1px solid var(--linea
 </div>
 <video id="vista" muted playsinline autoplay></video>
 <div class="ultimo" id="ultimo"></div>
+<section class="deck svr"><h2>VRChat en VR</h2><p>Tu cabeza, tus manos (con la cámara del teléfono) y el control de PlayStation. Con SteamVR y el driver del Puente.</p>
+ <ol><li>Instala SteamVR en Steam (gratis) y luego «Instalar driver» aquí (una vez, con SteamVR cerrado).</li>
+ <li>«Abrir SteamVR»: sale una ventana negra con la vista del visor. Dale un clic.</li>
+ <li>«Compartir el visor» y elige esa ventana («Headset Window»).</li>
+ <li>«VRChat en VR». En el teléfono: «VRChat VR» y al visor.</li></ol>
+ <div class="fila"><button id="svrInstalar">Instalar driver</button><button class="gris" id="svrAbrir">Abrir SteamVR</button><button class="gris" id="svrCompartir">Compartir el visor</button><button class="gris" id="svrVrchat">VRChat en VR</button></div>
+ <p id="svrEstado"></p></section>
 <section class="deck"><h2>Deck del teléfono</h2><p>Botones que salen en el teléfono (modo Deck), por tablero. Cada uno hace una cosa en esta PC.</p>
  <div class="perfiles" id="perfiles"></div>
  <div id="filas"></div><button class="gris mas" id="agregar">Agregar botón</button>
@@ -109,6 +117,7 @@ const hub = ayudante({
     if(m.t === 'matzi') aTelGrande(m);
     if(m.t === 'guion') aTelGrande(m);
     if(m.t === 'limpieza' || m.t === 'energia') aTel(m);
+    if(m.t === 'steamvr') pintarSvr(m);
     /* diagnóstico: el Doctor y la bitácora pueden ser largos (van en trozos) */
     if(typeof m.t === 'string' && m.t.startsWith('diag_')) aTelGrande(m);
     /* archivos y reels (10 dic): las respuestas del ayudante, tal cual, al teléfono (los trozos de archivo van en pedazos) */
@@ -410,6 +419,8 @@ function recibir(m){
   window.__puente.mensajes.push(m); if(window.__puente.mensajes.length > 200) window.__puente.mensajes.shift();
   /* el modo Tocar y el Deck: sólo con el permiso marcado en esta PC */
   if(telRecibir(m)) return;
+  /* VRChat VR: cabeza, manos y control para el driver de SteamVR (como los ejes de VRChat, sin permiso aparte) */
+  if(m.t === 'svr'){ if(Array.isArray(m.c) && m.c.length === 7) hub.mandar({ t: 'svr', c: m.c, m: Array.isArray(m.m) ? m.m.slice(0, 2) : [] }); return; }
   if(['raton', 'deck', 'tecla', 'texto', 'energia', 'limpiar', 'volumen', 'macro', 'multimedia', 'matzi', 'matzi_si', 'matzi_no', 'archivos', 'archivo_leer', 'archivo_escribir', 'reel_ultimo', 'reel_listo', 'obs_clip', 'guion'].includes(m.t) || /^diag_/.test(m.t || '')){
     if(!permitido()){ aTel({ t: 'permiso', si: false, pantalla: superficie === 'monitor' || superficie === '', hub: hubVer }); return; }
     /* DIAGNÓSTICO: sólo lo que el ayudante entiende, con los datos limpios */
@@ -462,9 +473,9 @@ setInterval(() => { if(ultimoTel && performance.now() - ultimoTel > 600){ ultimo
   for(const n of ['LookHorizontal', 'LookVertical', 'Vertical', 'Horizontal']) hub.mandar({ t: 'eje', n, v: 0 });
   hub.mandar({ t: 'boton', n: 'MoveForward', v: 0 }); } }, 200);
 
-async function compartir(){
+async function compartir(cual = 'monitor'){
   try{
-    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 }, displaySurface: 'monitor' }, audio: true, selfBrowserSurface: 'exclude' });
+    flujo = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1280 }, height: { max: 720 }, displaySurface: cual }, audio: true, selfBrowserSurface: 'exclude' });
     const v = flujo.getVideoTracks()[0]; if(v) v.contentHint = 'motion';
     superficie = v?.getSettings?.().displaySurface || ''; avisarTel();
     $('#vista').srcObject = flujo;
@@ -473,9 +484,23 @@ async function compartir(){
     rel.mandar({ t: 'listo' });
   }catch(e){ chip('#cImg', false, AUTO ? 'Toca «Compartir pantalla»' : 'Cancelado'); }
 }
-$('#compartir').onclick = compartir;
+$('#compartir').onclick = () => compartir();
 /* abierta por el arranque de Windows (Kit › «Puente al encender»): comparte sola, sin que nadie toque nada */
 if(AUTO) setTimeout(compartir, 800);
 $('#abrir').onclick = () => { if(!hub.mandar({ t: 'abrir', que: 'vrchat' })) $('#ultimo').textContent = 'Abre MAZI HUB para abrir VRChat desde aquí.'; };
+/* VRChat VR (12 dic): el driver de SteamVR viene dentro de MAZI HUB 0.20 */
+function pintarSvr(m){
+  const e = $('#svrEstado');
+  if(m.error){ e.textContent = m.error; return; }
+  if(m.texto){ e.textContent = m.texto; hub.mandar({ t: 'steamvr_estado' }); return; }
+  e.textContent = !m.steamvr ? 'Falta SteamVR (búscalo en Steam, es gratis).' : m.driver ? 'Listo: SteamVR y el driver del Puente.' : 'Falta instalar el driver.';
+}
+const sinHub = () => { $('#svrEstado').textContent = 'Abre MAZI HUB (0.20 o más nueva).'; };
+$('#svrInstalar').onclick = () => { $('#svrEstado').textContent = 'Instalando…'; if(!hub.mandar({ t: 'steamvr_instalar' })) sinHub(); };
+$('#svrAbrir').onclick = () => { if(!hub.mandar({ t: 'abrir', que: 'steamvr' })) sinHub(); };
+$('#svrVrchat').onclick = () => { if(!hub.mandar({ t: 'abrir', que: 'vrchat_vr' })) sinHub(); };
+$('#svrCompartir').onclick = () => compartir('window');
+const hubNuevo = () => { const [a, b] = (hubVer || '0.0').split('.').map(Number); return a > 0 || b >= 20; };
+setInterval(() => { if(!hub.listo || $('#svrEstado').textContent) return; if(hubNuevo()) hub.mandar({ t: 'steamvr_estado' }); else $('#svrEstado').textContent = 'Actualiza MAZI HUB a la 0.20 (trae el driver de VR).'; }, 3000);
 $('#nuevo').onclick = () => { guardar('codigo', ''); location.reload(); };
 </script></body></html>

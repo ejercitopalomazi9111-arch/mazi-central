@@ -154,7 +154,28 @@ pub fn procesar(texto: &str, sock: &UdpSocket, abrir: &dyn Fn(&str), tx: &std::s
             if !(1..=8).contains(&n) || (mano != "i" && mano != "d") { return None; }
             crate::teclas::gesto_vrchat(mano == "i", n as u8); None
         }
-        "abrir" => { if v.get("que")?.as_str()? == "vrchat" { abrir("steam://run/438100//--no-vr/"); } None }
+        "abrir" => {
+            match v.get("que")?.as_str()? {
+                "vrchat" => abrir("steam://run/438100//--no-vr/"),
+                /* VR de verdad (12 dic): SteamVR con el driver del Puente, y VRChat ya en VR */
+                "steamvr" => abrir("steam://run/250820"),
+                "vrchat_vr" => abrir("steam://run/438100"),
+                _ => {}
+            }
+            None
+        }
+        /* la cabeza, las manos y el control para el driver de SteamVR (ver steamvr.rs); sin respuesta: van 60 por segundo */
+        "svr" => {
+            static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+            if let Some(b) = crate::steamvr::empacar(&v, N.fetch_add(1, Ordering::Relaxed)) { let _ = sock.send_to(&b, crate::steamvr::DESTINO); }
+            None
+        }
+        "steamvr_instalar" => {
+            use tauri::Manager;
+            let r = crate::steamvr::instalar(APP.get().and_then(|a| a.path().resource_dir().ok()));
+            Some(match r { Ok(m) => serde_json::json!({ "t": "steamvr", "listo": true, "texto": m }), Err(e) => serde_json::json!({ "t": "steamvr", "error": e }) }.to_string())
+        }
+        "steamvr_estado" => Some(crate::steamvr::estado().to_string()),
         "raton" => { mouse(&v); None }
         "tecla" => { teclas(v.get("combo")?.as_str()?); None }
         "texto" => {

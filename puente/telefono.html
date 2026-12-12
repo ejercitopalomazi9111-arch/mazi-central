@@ -135,6 +135,7 @@ body:not(.viendo) #vid{opacity:0}
   <button data-op="tocar" role="radio" data-ic="dedo" data-c="#3D7BFF"><b>Manejarla</b><small>Tu dedo es el mouse</small></button>
   <button data-op="deck" role="radio" data-ic="botonera" data-c="#22B8D6"><b>Stream Deck</b><small>Tus botones y la PC al día</small></button>
   <button data-op="vr" role="radio" data-ic="visor" data-c="#FF4F8B"><b>Lentes VR</b><small>Con control y teclado</small></button>
+  <button data-op="completo" role="radio" data-ic="visor" data-c="#E2661A"><b>VRChat VR</b><small>Tu cabeza, tus manos y el control</small></button>
   <button data-op="vrsolo" role="radio" data-ic="mando" data-c="#6E5BFF"><b>VR sin lentes</b><small>Una vista grande y tu control</small></button>
   <button data-op="telefono" role="radio" data-ic="telcam" data-c="#2EBF7A"><b>Tu teléfono en la PC</b><small>La PC ve tu cámara y lo hace sonar</small></button>
   <button data-op="matzi" role="radio" data-ic="matzi" data-c="#F2A93B"><b>Matzi</b><small>Pídele algo a tu PC</small></button>
@@ -155,6 +156,9 @@ body:not(.viendo) #vid{opacity:0}
  <div class="fila"><span>Manos</span><input type="checkbox" id="conManos"></div>
  <div class="fila"><span>VR para VRChat (sin cuarto 3D)</span><input type="checkbox" id="vrchat"></div>
  <div class="fila"><span>Invertir arriba/abajo</span><input type="checkbox" id="inv"></div>
+ <div class="fila"><span>VRChat VR · tu altura (m)</span><input type="range" id="altura" min="1.2" max="2" step="0.01"></div>
+ <div class="fila"><span>VRChat VR · campo de la cámara</span><input type="range" id="campo" min="50" max="85" step="1"></div>
+ <div class="fila"><span>VRChat VR · girar la cámara</span><select id="giroCam"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
  </details>
  <button id="entrar">Entrar</button>
  <div id="estado"></div>
@@ -198,16 +202,20 @@ import { crearApuntadorTel } from './apuntador-tel.js';
 import { svgIcono, tonos } from './iconos.js';
 import { crearTelEnPC } from './tel-en-pc.js';
 import { crearTecladoVR } from './teclado-vr.js';
+import { cabezaDe, rumbo, quitarRumbo, ojos, rot, suma, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO } from './vr-completo.js';
 const $ = (s) => document.querySelector(s);
 const A = { sens: leer('sens', 1.2), sep: leer('sep', 0), zoom: leer('zoom', 1), lente: leer('lente', true), manos: leer('manos', false), inv: leer('inv', false),
-  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false), unOjo: leer('unOjo', false), joyRaton: leer('joyRaton', true) };
+  modo: leer('modo', 'normal'), cabeza: leer('cabeza', false), vrchat: leer('vrchat', false), unOjo: leer('unOjo', false), joyRaton: leer('joyRaton', true),
+  completo: leer('completo', false), altura: leer('altura', 1.6), campo: leer('campo', 67), giroCam: leer('giroCam', 0) };
+$('#altura').value = A.altura; $('#campo').value = A.campo; $('#giroCam').value = String(A.giroCam);
+for(const k of ['altura', 'campo', 'giroCam']) $('#' + k).onchange = (e) => { A[k] = +e.target.value; guardar(k, A[k]); };
 $('#sens').value = A.sens; $('#sep').value = A.sep; $('#zoom').value = A.zoom; $('#lente').checked = A.lente; $('#conManos').checked = A.manos; $('#inv').checked = A.inv;
 $('#cabeza').checked = A.cabeza; $('#vrchat').checked = A.vrchat; $('#unOjo').checked = A.unOjo; $('#joyRaton').checked = A.joyRaton;
 /* el modo lo eliges TÚ en la barra de arriba (Carlos, 8 dic: «que yo pueda seleccionar si en VR o normal»);
    todo lo que no es VR se ve como pantalla, derecho o acostado */
 const enPantalla = () => A.modo !== 'vr';
 /* el cuarto 3D: «VR» lo usa salvo que se pida el VR de antes para VRChat (la cabeza mueve VRChat) */
-const enCuarto = () => A.modo === 'vr' && !A.vrchat;
+const enCuarto = () => A.modo === 'vr' && !A.vrchat && !A.completo;
 let cuarto = null, cargandoCuarto = null, manosVivas = false;
 function prepararCuarto(){
   if(cuarto || cargandoCuarto) return cargandoCuarto;
@@ -255,7 +263,7 @@ pintarPareja();
 $('#miPC').onclick = () => { entrar(pareja); pedirAvisos(); };
 /* el menú principal: qué quieres ver (se recuerda); «Tu teléfono en la PC» y «Matzi» entran al Deck y abren lo suyo */
 /* vrsolo (Carlos, 10 dic): el modo VR con el control, pero una sola vista grande, para usarlo sin el visor puesto */
-const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', vrsolo: 'vr', telefono: 'deck', matzi: 'deck' };
+const OPCIONES = { normal: 'normal', tocar: 'tocar', deck: 'deck', vr: 'vr', vrsolo: 'vr', completo: 'vr', telefono: 'deck', matzi: 'deck' };
 let opcion = leer('opcion', OPCIONES[A.modo] ? A.modo : 'normal'); if(!OPCIONES[opcion]) opcion = 'normal';
 document.querySelectorAll('#opciones [data-op]').forEach((b, k) => {
   const t = tonos(b.dataset.c), ic = document.createElement('span'); ic.className = 'ic'; ic.innerHTML = svgIcono(b.dataset.ic);
@@ -267,7 +275,10 @@ function elegirOpcion(o, tocado){
   document.querySelectorAll('#opciones [data-op]').forEach((b) => { b.classList.toggle('si', b.dataset.op === o); b.setAttribute('aria-checked', b.dataset.op === o); });
   const nom = document.querySelector(`#opciones [data-op="${o}"] b`)?.textContent || '';
   $('#entrar').textContent = 'Entrar · ' + nom; $('#miPC').textContent = 'Mi PC · ' + nom;
-  if(o === 'vr' || o === 'vrsolo'){ A.unOjo = o === 'vrsolo'; guardar('unOjo', A.unOjo); $('#unOjo').checked = A.unOjo; }
+  if(o === 'vr' || o === 'vrsolo' || o === 'completo'){ A.unOjo = o === 'vrsolo'; guardar('unOjo', A.unOjo); $('#unOjo').checked = A.unOjo; }
+  /* VRChat VR (12 dic): SteamVR con el driver del Puente; la imagen ya llega en dos ojos y no hay cuarto 3D */
+  A.completo = o === 'completo'; guardar('completo', A.completo);
+  if(A.completo){ A.vrchat = true; guardar('vrchat', true); $('#vrchat').checked = true; }
   if(o === 'vr' && tocado) $('#ajustes').open = true;
   if(tocado) try{ navigator.vibrate?.(8); }catch{}
 }
@@ -288,7 +299,8 @@ async function entrar(codigo){
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); }catch{}
   try{ await navigator.wakeLock?.request('screen'); }catch{}
   abrirVisor();
-  if(A.manos && !manosVivas){ manosVivas = true; iniciarManos().catch((e) => { manosVivas = false; $('#manos').textContent = 'Manos: ' + (e.message || e); }); }
+  if(A.completo) recentrarVR(false);
+  if((A.manos || A.completo) && !manosVivas){ manosVivas = true; iniciarManos().catch((e) => { manosVivas = false; $('#manos').textContent = 'Manos: ' + (e.message || e); }); }
   iceActual = await servidoresIce();
   conectar(codigo);
 }
@@ -654,8 +666,8 @@ function cuadro(){
     cuarto.palanca(A.joyRaton ? 0 : dz(p?.axes[0]), A.joyRaton ? 0 : dz(p?.axes[1]));
     cuarto.pintar({ sep: A.sep, zoom: A.zoom, conLente: A.lente, unOjo: A.unOjo });
   }
-  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente, unOjo: A.unOjo });
-  mando();
+  else if(!pa) lente.pintar({ sep: A.sep, zoom: A.zoom, lente: A.lente, unOjo: A.unOjo, sbs: A.completo });
+  if(!A.completo) mando();
   requestAnimationFrame(cuadro);
 }
 
@@ -676,7 +688,7 @@ let ultimoEje = 0, enviadoCero = true;
 setInterval(() => {
   if(!abierto) return;
   /* en modo pantalla la cabeza sólo cuenta si se prendió «Mirar con el giroscopio»; el dedo siempre */
-  if(enCuarto()) return;   /* en el cuarto la cabeza mira el cuarto, no VRChat */
+  if(enCuarto() || A.completo) return;   /* en el cuarto la cabeza mira el cuarto; en VR completo la cabeza va por SteamVR */
   const g = !enPantalla() || A.cabeza, gh = g ? giro.h : 0, gv = g ? giro.v : 0;
   const h = Math.max(-1, Math.min(1, -eje(gh) + padMira.h + dedo.h)), v = Math.max(-1, Math.min(1, (eje(gv) + padMira.v + dedo.v) * (A.inv ? -1 : 1)));
   if(h === 0 && v === 0){ if(enviadoCero) return; enviadoCero = true; } else enviadoCero = false;
@@ -737,7 +749,7 @@ visor.addEventListener('touchstart', (e) => {
     setTimeout(() => { if(toqueC && toqueC.t0 === t0){ toqueC.camina = true; cuarto.caminar(true); } }, 300);
     return;
   }
-  if(e.touches.length >= 2){ caminar(false); mostrarBarra(); return; }
+  if(e.touches.length >= 2){ caminar(false); if(A.completo) recentrarVR(); mostrarBarra(); return; }
   const t = performance.now(), x = e.touches[0].clientX, y = e.touches[0].clientY;
   if(t - ultimoToque < 300){ mandar({ t: 'boton', n: 'Jump', v: 1 }); setTimeout(() => mandar({ t: 'boton', n: 'Jump', v: 0 }), 120); }
   ultimoToque = t;
@@ -841,6 +853,60 @@ function mando(){
   $('#manos').dataset.control = p.id ? 'control' : '';
 }
 
+/* ── VRCHAT VR (12 dic): la cabeza, las manos y el control van al driver de SteamVR de la PC (mazi-os/steamvr) ──
+   La cabeza es la orientación absoluta del teléfono; las manos salen de la cámara de atrás (posición, giro y dedos) y
+   el control de PlayStation maneja las palancas y botones de los dos controles de Index. Share (o doble toque) = al frente. */
+const ori = { alpha: 0, beta: 90, gamma: 0, hay: false };
+addEventListener('deviceorientation', (e) => { if(e.alpha == null) return; ori.alpha = e.alpha; ori.beta = e.beta; ori.gamma = e.gamma; ori.hay = true; });
+const angPantalla = () => screen.orientation?.angle ?? window.orientation ?? 90;
+let rumboCero = 0;
+const cabezaVR = () => quitarRumbo(cabezaDe(ori, angPantalla()), rumboCero);
+function recentrarVR(aviso = true){ rumboCero = rumbo(cabezaDe(ori, angPantalla())); if(aviso){ avisar('Al frente', 1200); try{ navigator.vibrate?.(15); }catch{} } }
+const nuevaMano = () => ({ pts: null, d: [0, 0, 0, 0, 0], visto: 0, f: Array.from({ length: 12 }, () => unEuro(1.2, 1.5)) });
+const H = { i: nuevaMano(), d: nuevaMano() };
+function manosCompleto(r, cam, t){
+  const lados = r.handedness || r.handednesses || [];
+  const qh = cabezaVR(), o = ojos(qh, A.altura);
+  const g = +A.giroCam || 0, w0 = cam.videoWidth, h0 = cam.videoHeight;
+  const cm = camara(g % 180 ? h0 : w0, g % 180 ? w0 : h0, +A.campo || 67);
+  (r.landmarks || []).forEach((l, k) => {
+    const s = lado(lados[k]?.[0]?.categoryName, true), wl = r.worldLandmarks?.[k]; if(!wl) return;
+    const f = girarFoto(l, wl, g), enCam = manoEnCamara(f.l, f.w, cm); if(!enCam) return;
+    const m = H[s];
+    if(t - m.visto > 400) m.f = Array.from({ length: 12 }, () => unEuro(1.2, 1.5));   /* volvió a aparecer: sin arrastrar de donde estaba */
+    /* la cámara va unos 5 cm delante de los ojos */
+    const crudo = CUATRO.map((i) => suma(o, rot(qh, suma(enCam[i], [0, 0, -.05]))));
+    m.pts = crudo.map((p, i) => p.map((x, j) => m.f[i * 3 + j](x, t)));
+    const d = dedosDe(f.w); m.d = m.d.map((x, i) => x * .4 + d[i] * .6);
+    m.visto = t;
+  });
+  const vistas = ['i', 'd'].filter((s) => t - H[s].visto < 400).map((s) => s === 'i' ? 'izq' : 'der');
+  $('#manos').textContent = vistas.length ? 'manos: ' + vistas.join(' y ') : 'manos: no las veo';
+}
+let ultimoMando = 0, recAntes = false, ultimoToqueVR = 0;
+const lim01 = (x) => Math.max(0, Math.min(1, x));
+setInterval(() => {
+  if(!abierto || !A.completo) return;
+  const t = performance.now(), qh = cabezaVR(), o = ojos(qh, A.altura);
+  const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected && g.axes.length >= 4) || null;
+  const md = delMando(p);
+  if(md.activo) ultimoMando = t;
+  if(md.recentrar && !recAntes) recentrarVR();
+  recAntes = md.recentrar;
+  /* con el control en las manos los dedos están cerrados: ahí agarrar y el gatillo son sólo L1/R1 y L2/R2 */
+  const conMando = t - ultimoMando < 1500;
+  const manos = ['i', 'd'].map((s) => {
+    const h = H[s], viva = t - h.visto < 400 && h.pts, c = md[s];
+    const d = viva ? h.d : [.15, .15, .15, .15, .15];
+    const puño = (d[2] + d[3] + d[4]) / 3;
+    return { p: viva ? h.pts : reposo(s === 'd', qh, A.altura), d,
+      g: Math.max(c.g, viva && !conMando ? lim01((d[1] - .55) / .35) : 0),
+      a: Math.max(c.a, viva && !conMando ? lim01((puño - .55) / .3) : 0),
+      s: c.s, b: c.b };
+  });
+  mandar(mensaje(qh, o, manos));
+}, 16);
+
 /* ── las manos: la cámara de atrás las ve por el hoyo del visor; cada una manda su gesto de VRChat ── */
 async function iniciarManos(){
   /* primero la cámara: si no hay o le dicen que no, ni se carga MediaPipe (pesa y se come el procesador) */
@@ -860,10 +926,11 @@ async function iniciarManos(){
   (function paso(){
     if(!abierto){ setTimeout(paso, 300); return; }
     const t = performance.now();
-    if(t - ult >= 66 && cam.readyState >= 2){
+    if(t - ult >= (A.completo ? 33 : 66) && cam.readyState >= 2){
       ult = t;
       const r = lm.detectForVideo(cam, t);
       if(enCuarto() && cuarto){ cuarto.conManos(r, t); $('#manos').textContent = ''; requestAnimationFrame(paso); return; }
+      if(A.completo){ manosCompleto(r, cam, t); requestAnimationFrame(paso); return; }
       const lados = r.handedness || r.handednesses || [];
       (r.landmarks || []).forEach((l, k) => {
         const m = lado(lados[k]?.[0]?.categoryName, true);
