@@ -1,6 +1,6 @@
 /* Pruebas de las cuentas del VR completo (puente/vr-completo.js): cabeza, mano en el espacio, dedos, reposo y control.
    node puente/pruebas-vr-completo.mjs */
-import { cabezaDe, rumbo, quitarRumbo, ojos, rot, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, BIT, largo, resta, unit, pto } from './vr-completo.js';
+import { matDeQ, giroDesde, historial, qEje, cabezaDe, rumbo, quitarRumbo, ojos, rot, camara, manoEnCamara, girarFoto, dedosDe, reposo, delMando, mensaje, unEuro, CUATRO, BIT, largo, resta, unit, pto } from './vr-completo.js';
 
 let bien = 0, mal = 0;
 const ok = (c, que) => { if(c) bien++; else { mal++; console.log('  ✗', que); } };
@@ -109,6 +109,20 @@ function dedoRecto(){
   const g = unEuro(); g(0, 0); let z = 0; for(let t = 16; t < 300; t += 16) z = g(1, t);
   ok(z > .9, 'y sigue un movimiento de verdad sin quedarse atrás');
   ok(CUATRO.join() === '0,5,9,17', 'los cuatro puntos son muñeca y nudillos');
+}
+/* ── la reproyección ── */
+{
+  const q = cabezaDe({ alpha: 25, beta: 80, gamma: 10 }, 90), m = matDeQ(q), v = [.3, -.4, .8];
+  const mv = [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+  ok(cercaV(mv, rot(q, v), 1e-5), 'la matriz gira igual que el cuaternión (por columnas, como WebGL)');
+  const g = giroDesde(q, q);
+  ok(cerca(g[0], 1, 1e-5) && cerca(g[4], 1, 1e-5) && cerca(g[8], 1, 1e-5), 'sin moverse, la reproyección no gira nada');
+  /* giraste 10° a la izquierda desde que la PC dibujó: lo que ves al frente estaba 10° a la izquierda en su cuadro */
+  const antes = [0, 0, 0, 1], ahora = qEje([0, 1, 0], 10 * Math.PI / 180), gd = giroDesde(antes, ahora);
+  const f = [gd[0] * 0 + gd[3] * 0 + gd[6] * -1, 0, gd[2] * 0 + gd[5] * 0 + gd[8] * -1];
+  ok(f[0] < -.15, 'girar a la izquierda = el centro de ahora estaba a la izquierda del cuadro');
+  const h = historial(20); for(let t = 0; t <= 100; t += 10) h.poner(t, [0, 0, 0, t]);
+  ok(h.en(55)[3] === 50 && h.en(1000)[3] === 100 && h.en(-5)[3] === 0, 'el historial da la cabeza de hace un momento');
 }
 console.log(`${bien} de ${bien + mal} bien`);
 process.exit(mal ? 1 : 0);

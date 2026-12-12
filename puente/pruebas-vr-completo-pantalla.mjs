@@ -62,6 +62,23 @@ const rec = await pg.evaluate(() => { const c = window.__puente.enviados.filter(
 const [qx, qy, qz, qw] = rec.slice(3);
 const fx = -2 * (qx * qz + qw * qy);
 ok(Math.abs(fx) < .05, 'Share pone al frente lo que ves');
+/* la reproyección: con la cabeza girada 20° a la izquierda desde que la PC dibujó, el centro del ojo muestra lo que en el cuadro
+   estaba a la izquierda (verde) y girada a la derecha, lo de la derecha (rojo) */
+const repro = await pg.evaluate(async () => {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d');
+  const pinta = () => { x.fillStyle = '#f00'; x.fillRect(0, 0, 1280, 720); x.fillStyle = '#0f0'; x.fillRect(0, 0, 320, 720); x.fillRect(640, 0, 320, 720); };
+  pinta(); setInterval(pinta, 100);
+  const v = document.getElementById('vid'); v.srcObject = c.captureStream(30); await v.play().catch(() => {});
+  await new Promise((r) => setTimeout(r, 400));
+  const lz = document.getElementById('lienzo'), gl = lz.getContext('webgl');
+  const leer = (th) => { const cs = Math.cos(th), sn = Math.sin(th);
+    window.__puente.lente.pintar({ lente: false, sbs: true, llenar: true, escala: 1, giro: new Float32Array([cs, 0, -sn, 0, 1, 0, sn, 0, cs]) });
+    const b = new Uint8Array(4); gl.readPixels(Math.round(lz.width / 4), Math.round(lz.height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [...b]; };
+  return { izq: leer(20 * Math.PI / 180), der: leer(-20 * Math.PI / 180) };
+});
+ok(repro.izq[1] > 150 && repro.izq[0] < 80, 'cabeza girada a la izquierda: se ve lo de la izquierda del cuadro (' + repro.izq + ')');
+ok(repro.der[0] > 150 && repro.der[1] < 80, 'cabeza girada a la derecha: se ve lo de la derecha (' + repro.der + ')');
+ok(await pg.evaluate(() => document.getElementById('manos').textContent === ''), 'sin el letrero de «manos» abajo');
 ok(errores.length === 0, 'sin errores en consola: ' + errores.slice(0, 3).join(' | '));
 await pg.screenshot({ path: process.env.FOTO || '/tmp/vr-completo.png' });
 await nav.close();
