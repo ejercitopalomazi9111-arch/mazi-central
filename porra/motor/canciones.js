@@ -3,6 +3,9 @@
    · «Mi música»: las canciones que TÚ agregas (tu funk de siempre). Se guardan en esta computadora (IndexedDB) y a
      cada una se le saca el ritmo una vez: el tempo y dónde cae cada golpe, para que los cortes caigan en el «pum».
      Ojo: en un stream público, una canción con derechos puede traer reclamos; para eso está el otro modo.
+   · De fábrica viene «la música de la casa» (Carlos, 16 dic: «mete de default una lista para no tener que cargarla yo»):
+     28 canciones reales (phonk, trap, EDM, synth) con licencia Creative Commons que deja usarlas dando crédito, un
+     minuto cada una y con el ritmo ya sacado (musica/lista.json). El crédito sale abajo en cada clip.
    Cada clip toma un pedazo distinto de una canción al azar, empezando en un compás. */
 import { azar, uno } from './memes.js';
 
@@ -46,15 +49,34 @@ export function sacarRitmo(buf) {
   return { bpm: Math.round(bpm * 10) / 10, periodo, primero: fase / fps };
 }
 
-/** Plan de clip con una canción al azar de la biblioteca: un pedazo de `duracion` que empieza en un compás. */
-export async function planCancion(duracion = 9) {
-  const lista = await listarCanciones(); if (!lista.length) return null;
+/** La música de la casa: la lista viene con el ritmo ya medido; el audio se baja al usarse. */
+const BASE_CASA = new URL('../musica/', import.meta.url);
+let casa = null;
+export async function musicaCasa() {
+  if (!casa) casa = fetch(new URL('lista.json', BASE_CASA)).then((r) => r.ok ? r.json() : []).then((l) => l.map((c) => ({ ...c, casa: true, nombre: c.titulo, url: new URL(c.archivo, BASE_CASA).href }))).catch(() => { casa = null; return []; });
+  return casa;
+}
+const decodificadas = new Map();
+async function audioDe(c) {
+  if (decodificadas.has(c.id)) return decodificadas.get(c.id);
+  const datos = c.blob ? await c.blob.arrayBuffer() : await (await fetch(c.url)).arrayBuffer();
+  const buf = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(datos);
+  decodificadas.set(c.id, buf); while (decodificadas.size > 4) decodificadas.delete(decodificadas.keys().next().value);
+  return buf;
+}
+
+/** Plan de clip con una canción al azar (las tuyas y las de la casa): un pedazo de `duracion` que empieza en un compás.
+ *  `{ casa:false }` deja sólo las tuyas. Las tuyas salen más seguido: las agregaste por algo. */
+export async function planCancion(duracion = 9, { casa: conCasa = true } = {}) {
+  const mias = await listarCanciones().catch(() => []), deCasa = conCasa ? await musicaCasa() : [];
+  const lista = mias.length && (!deCasa.length || azar() < .6) ? mias : deCasa; if (!lista.length) return null;
   const c = uno(lista), negra = c.periodo, compas = negra * 4;
   const compases = Math.ceil(duracion / compas), largo = compases * compas;
   const total = Math.floor((c.dur - c.primero - largo - 2) / compas); if (total < 1) return null;
   /* del 15 % al 85 % de la canción (el intro y el final casi nunca tienen el golpe) */
-  const k = Math.floor(total * (.15 + azar() * .7)), desdeS = c.primero + k * compas;
-  const ac = new OfflineAudioContext(2, 1, 44100), buffer = await ac.decodeAudioData(await c.blob.arrayBuffer());
+  /* las de la casa ya son la parte fuerte: cualquier compás sirve; de las tuyas, del 15 % al 85 % */
+  const k = c.casa ? Math.floor(total * azar() + .5) : Math.floor(total * (.15 + azar() * .7)), desdeS = c.primero + Math.min(k, total) * compas;
+  const buffer = await audioDe(c);
   const beats = []; for (let i = 0; i < compases * 4; i++) beats.push(i * negra);
-  return { nombre: 'cancion', titulo: c.nombre, bpm: c.bpm, negra, paso: negra / 4, compas, compases, beats, golpes: beats.slice(), duracion: largo, cancion: { buffer, desde: desdeS } };
+  return { nombre: 'cancion', titulo: c.nombre, bpm: c.bpm, negra, paso: negra / 4, compas, compases, beats, golpes: beats.slice(), duracion: largo, cancion: { buffer, desde: desdeS }, credito: c.casa ? `Música: ${c.titulo} · ${c.artista} (${c.licencia})` : '' };
 }

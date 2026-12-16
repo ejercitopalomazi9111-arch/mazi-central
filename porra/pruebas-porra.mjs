@@ -14,8 +14,19 @@ await p.reload(); await p.screenshot({ path: `${OUT}/0-inicio.png` });
 await p.click('#empezar'); await p.waitForTimeout(6000);
 ok(await p.locator('.p-vivo').isVisible(), 'el live sale');
 ok((await p.evaluate(() => window.porra.rollos.cam?.cuadros.length)) > 30, 'el rollo de la cámara se llena');
+/* la música de la casa viene de fábrica: sin cargar nada, los clips usan una canción real y dan su crédito */
+{ const libre = () => p.waitForFunction(() => !window.porra.escena.ocupado && !window.porra.armando, null, { timeout: 40000 }).catch(() => {});
+  await libre();
+  const rp = p.evaluate(async () => { const d = window.porra; d.ultimoClip = 0; const ok = await d.hacer({ tipo: 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: 'edit5' }); return [ok, d.ultimo?.plan?.nombre, d.ultimo?.plan?.credito, d.ultimo?.plan?.bpm]; });
+  await p.waitForSelector('.p-carta', { timeout: 30000 }).catch(() => {}); const dur = await p.evaluate(() => window.porra.ultimo?.duracion || 9);
+  await p.waitForTimeout((dur - .6) * 1000); await p.screenshot({ path: `${OUT}/credito.png` });
+  const r = await rp;
+  ok(r[0] && r[1] === 'cancion' && /^Música: .+ · .+ \(CC BY/.test(r[2]), 'de fábrica suena una canción de la casa: ' + r.slice(2).join(' · '));
+  const casa = await p.evaluate(async () => { const l = await (await import('./motor/canciones.js')).musicaCasa(); const r = await Promise.all(l.map((c) => fetch(c.url, { method: 'HEAD' }).then((x) => x.ok))); return [l.length, r.filter(Boolean).length]; });
+  ok(casa[0] >= 25 && casa[0] === casa[1], 'las canciones de la casa están todas: ' + casa.join('/')); }
 await p.waitForTimeout(2500);
 for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'volteos', 'cualquiera', 'replay', 'drama', 'glitch', 'silla']) {
+  await p.waitForFunction(() => !window.porra.escena.ocupado && !window.porra.armando, null, { timeout: 40000 }).catch(() => {});
   const r = p.evaluate((pl) => { const d = window.porra; d.ultimoClip = 0; return d.hacer({ tipo: pl === 'volteos' ? 'volteos' : 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: pl }); }, pl);
   /* fuerza la plantilla con una «IA» de mentira */
   await p.waitForTimeout(100);
@@ -41,12 +52,15 @@ ok(!errores.length, 'cero errores de consola' + (errores.length ? ': ' + errores
   for (let i = 0; i < n; i++) { const t = i / sr, k = (t % negra), v = Math.sin(2 * Math.PI * (60 + 90 * Math.exp(-k * 30)) * k) * Math.exp(-k * 9) * .8 + Math.sin(t * 2 * Math.PI * 220) * .05; buf.writeInt16LE(Math.max(-32767, Math.min(32767, v * 32767 | 0)), 44 + i * 2); }
   fs.writeFileSync(`${OUT}/cancion-128.wav`, buf);
   await p.click('#cerrarClips'); await p.click('#bApagar'); await p.waitForTimeout(500);
-  await p.setInputFiles('#archivosMusica', `${OUT}/cancion-128.wav`); await p.waitForFunction(() => /^\d+ canci/.test(document.querySelector('#musicaNota').textContent), null, { timeout: 30000 });
+  await p.setInputFiles('#archivosMusica', `${OUT}/cancion-128.wav`); await p.waitForFunction(() => /tuya/.test(document.querySelector('#musicaNota').textContent), null, { timeout: 30000 });
   const bpm = await p.evaluate(async () => (await (await import('./motor/canciones.js')).listarCanciones())[0]?.bpm);
   ok(Math.abs(bpm - 128) < 3, 'le saca el ritmo a la canción: ' + bpm);
-  await p.click('[data-aj=licencia] [data-v=mia]'); await p.click('#empezar'); await p.waitForTimeout(4000);
+  ok(/de la casa · 1 tuya/.test(await p.textContent('#musicaNota')), 'la nota cuenta las de la casa y la tuya');
+  const tuya = await p.evaluate(async () => (await (await import('./motor/canciones.js')).planCancion(9.5, { casa: false }))?.titulo);
+  ok(tuya === 'cancion-128', 'tu canción también entra al sorteo: ' + tuya);
+  await p.click('[data-aj=licencia] [data-v=stream]'); await p.click('#empezar'); await p.waitForTimeout(4000);
   const r2 = await p.evaluate(async () => { const d = window.porra; d.ultimoClip = 0; const ok = await d.hacer({ tipo: 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: 'edit5' }); return [ok, d.ultimo?.plan?.nombre]; });
-  ok(r2[0] && r2[1] === 'cancion', 'el clip usa tu canción: ' + r2.join(' ')); }
+  ok(r2[0] && r2[1] !== 'cancion', '«Para stream» usa la música hecha aquí: ' + r2.join(' ')); }
 /* el teléfono, en «Cámara completa» (just chatting): la cámara llena la pantalla y todo va encima */
 { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, permissions: ['camera', 'microphone'] }); const t = await c2.newPage();
   t.on('pageerror', (e) => errores.push('tel ' + e.message));

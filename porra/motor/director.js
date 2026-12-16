@@ -11,11 +11,19 @@ import { Subtitulos } from './subtitulos.js';
 import { planCancion } from './canciones.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 
-export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'stream' };
+export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
-export function leerAjustes() { try { return { ...AJUSTES, ...JSON.parse(localStorage.getItem('porra.ajustes') || '{}') }; } catch { return { ...AJUSTES }; } }
+export function leerAjustes() {
+  try {
+    const g = JSON.parse(localStorage.getItem('porra.ajustes') || '{}');
+    /* v2: la música de la casa entra de fábrica; lo guardado antes traía «stream» sólo porque era lo de fábrica */
+    if (!(g.v >= 2)) { if (g.licencia !== undefined) g.licencia = 'canciones'; g.v = 2; }
+    if (g.licencia === 'mia') g.licencia = 'canciones';
+    return { ...AJUSTES, ...g };
+  } catch { return { ...AJUSTES }; }
+}
 export function guardarAjustes(a) { try { localStorage.setItem('porra.ajustes', JSON.stringify(a)); } catch {} }
 
 export class Director {
@@ -148,8 +156,8 @@ export class Director {
       if (ia?.plantilla === 'ninguna' && ev.tipo !== 'cualquiera' && !ev.forzar) { (ia.comentarios || []).slice(0, 2).forEach((m) => this.escena.comentar(m)); return false; }
       const musica = this.aj.musica === 'mezcla' ? undefined : this.aj.musica;
       const iaFinal = ev.ia || ia;
-      /* «Mi música»: un pedazo de tus canciones; «Para stream»: la hecha al momento (sin derechos de nadie) */
-      const planDado = this.aj.licencia === 'mia' ? await planCancion(9.5).catch(() => null) : null;
+      /* «Canciones»: un pedazo de una canción real (las de la casa y las tuyas); «Para stream»: la hecha al momento */
+      const planDado = this.aj.licencia !== 'stream' ? await planCancion(9.5).catch(() => null) : null;
       const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado });
       if (!clip) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;

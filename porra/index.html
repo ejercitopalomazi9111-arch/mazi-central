@@ -55,7 +55,7 @@
     <div class="fila"><span>Grabar</span><div class="seg" data-aj="fuente"><button data-v="camara">Cámara</button><button data-v="pantalla">Pantalla</button><button data-v="ambas">Las dos</button></div></div>
     <div class="fila"><span>Clips</span><div class="seg" data-aj="frecuencia"><button data-v="seguido">Seguido</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div>
     <div class="fila"><span>Música</span><div class="seg" data-aj="musica"><button data-v="mezcla">Mezcla</button><button data-v="funk">Funk</button><button data-v="mandelao">Mandelão</button><button data-v="phonk">Phonk</button></div></div>
-    <div class="fila"><span>Canciones</span><div class="seg" data-aj="licencia"><button data-v="stream">Para stream</button><button data-v="mia">Mi música</button></div>
+    <div class="fila"><span>Canciones</span><div class="seg" data-aj="licencia"><button data-v="canciones">De verdad</button><button data-v="stream">Para stream</button></div>
       <div class="chips" style="margin-top:8px"><button id="agregarMusica">Agregar canciones</button><span class="nota" id="musicaNota" style="margin:0;align-self:center"></span></div>
       <input type="file" id="archivosMusica" accept="audio/*" multiple hidden></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
@@ -73,7 +73,7 @@
 import { Director, leerAjustes, guardarAjustes } from './motor/director.js';
 import { llave, ponerLlave } from './motor/ia.js';
 import { listarClips, borrarClip } from './motor/escena.js';
-import { agregarCanciones, listarCanciones } from './motor/canciones.js';
+import { agregarCanciones, listarCanciones, musicaCasa } from './motor/canciones.js';
 const $ = (s) => document.querySelector(s);
 const base = new URL('./', location.href).href;
 const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
@@ -89,7 +89,7 @@ for (const b of document.querySelectorAll('#extras button')) {
   b.onclick = () => { aj = { ...aj, [k]: !aj[k] }; guardarAjustes(aj); pinta(); }; pinta();
 }
 /* tus canciones: se guardan en esta compu y se les saca el ritmo una vez */
-const notaMusica = async () => { const l = await listarCanciones(); $('#musicaNota').textContent = l.length ? `${l.length} canción${l.length > 1 ? 'es' : ''}` : 'Ninguna todavía'; };
+const notaMusica = async () => { const [l, c] = await Promise.all([listarCanciones().catch(() => []), musicaCasa()]); $('#musicaNota').textContent = `${c.length} de la casa` + (l.length ? ` · ${l.length} tuya${l.length > 1 ? 's' : ''}` : ''); };
 $('#agregarMusica').onclick = () => $('#archivosMusica').click();
 $('#archivosMusica').onchange = async (e) => { await agregarCanciones([...e.target.files], (t) => { $('#musicaNota').textContent = t; }); await notaMusica(); };
 notaMusica();
