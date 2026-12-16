@@ -32,11 +32,22 @@ for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'vo
   await p.waitForTimeout(100);
   await p.waitForSelector('.p-carta', { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(3200); await p.screenshot({ path: `${OUT}/clip-${pl}.png` });
+  if (pl === 'reaccionan') ok(/^Clip de \S/.test(await p.locator('.p-quien').first().textContent({ timeout: 1000 }).catch(() => '')), 'sale quién hizo el clip');
   ok(await r, 'clip ' + pl);
 }
 await p.evaluate(() => window.porra.escena.pat()); await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/pat.png` }); await p.waitForTimeout(1800);
 await p.evaluate(() => window.porra.escena.bonk()); await p.waitForTimeout(420); await p.screenshot({ path: `${OUT}/bonk.png` }); await p.waitForTimeout(1500);
 ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
+/* la comunidad: troll castigado, encuesta, excusas, sorteo, raid, la luz de la cámara */
+{ await p.waitForFunction(() => window.porra.comunidad, null, { timeout: 10000 });
+  await p.evaluate(() => { const c = window.porra.comunidad; c.troll(); c.encuesta(); c.esperaSi = { p: c.alguien(), hasta: performance.now() / 1000 + 30 }; c.alFrase('sí va, juguemos'); });
+  await p.waitForTimeout(2600);
+  ok(await p.locator('.p-msg.borrado').count() > 0 && await p.locator('.p-msg.mod').count() > 0, 'el mod borra la grosería y castiga');
+  ok(await p.locator('.p-encuesta:not([hidden]) .op').count() >= 2, 'sale la encuesta con sus opciones'); await p.screenshot({ path: `${OUT}/comunidad.png` });
+  const luz = await p.evaluate(() => window.porra.escena.medirLuz()); ok(luz && luz.media > 0, 'mide la luz de la cámara: ' + Math.round(luz?.media));
+  await p.evaluate(() => { const c = window.porra.comunidad; c.gente = 500; for (let i = 0; i < 6; i++) c.cambioAudiencia(); });
+  ok(await p.evaluate(() => window.porra.comunidad.gente !== 500), 'la audiencia sube y baja');
+  await p.waitForFunction(() => document.querySelector('.p-encuesta').hidden, null, { timeout: 40000 }).catch(() => {}); }
 /* subtítulos de película: español a la izquierda, inglés a la derecha, abajo en toda la pantalla */
 await p.evaluate(() => window.porra.escena.subtitulo('qué onda chat, ¿cómo están?', "what's up chat, how are you?"));
 const subs = await p.evaluate(() => { const b = document.querySelector('.p-subs'), [e, n] = b.children, r = b.getBoundingClientRect(), re = e.getBoundingClientRect(), rn = n.getBoundingClientRect(); return { abajo: innerHeight - r.bottom, izq: re.right <= rn.left, es: e.textContent, en: n.textContent }; });

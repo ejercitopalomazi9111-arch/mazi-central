@@ -1,0 +1,644 @@
+[
+ {
+  "id": "porra",
+  "guion": "porra",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-porra",
+    "a": 0.3,
+    "b": 7.425,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 891
+   },
+   {
+    "rec": "../../video/rec/c32-porra",
+    "a": 7.625,
+    "b": 14.85,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 891
+   }
+  ]
+ },
+ {
+  "id": "apuntador",
+  "guion": "apuntador",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-apuntador",
+    "a": 0.3,
+    "b": 6.358333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 763
+   },
+   {
+    "rec": "../../video/rec/c32-apuntador",
+    "a": 6.558333333333334,
+    "b": 12.716666666666667,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 763
+   }
+  ]
+ },
+ {
+  "id": "puente",
+  "guion": "puente",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-puente",
+    "a": 0.3,
+    "b": 6.658333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 799
+   },
+   {
+    "rec": "../../video/rec/c32-puente",
+    "a": 6.858333333333333,
+    "b": 13.316666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 799
+   }
+  ]
+ },
+ {
+  "id": "pluma",
+  "guion": "pluma",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-pluma",
+    "a": 0.3,
+    "b": 6.641666666666667,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 797
+   },
+   {
+    "rec": "../../video/rec/c32-pluma",
+    "a": 6.841666666666667,
+    "b": 13.283333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 797
+   }
+  ]
+ },
+ {
+  "id": "molde",
+  "guion": "molde",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-molde",
+    "a": 0.3,
+    "b": 8.633333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1036
+   },
+   {
+    "rec": "../../video/rec/c32-molde",
+    "a": 8.833333333333332,
+    "b": 17.266666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1036
+   }
+  ]
+ },
+ {
+  "id": "impulso",
+  "guion": "impulso",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-impulso",
+    "a": 0.3,
+    "b": 9.358333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1123
+   },
+   {
+    "rec": "../../video/rec/c32-impulso",
+    "a": 9.558333333333332,
+    "b": 18.716666666666665,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1123
+   }
+  ]
+ },
+ {
+  "id": "monarch",
+  "guion": "monarch",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-monarch",
+    "a": 0.3,
+    "b": 7.758333333333334,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 931
+   },
+   {
+    "rec": "../../video/rec/c32-monarch",
+    "a": 7.958333333333334,
+    "b": 15.516666666666667,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 931
+   }
+  ]
+ },
+ {
+  "id": "impulso-vr",
+  "guion": "impulso-vr",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-impulso-vr",
+    "a": 0.3,
+    "b": 7.908333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 949
+   },
+   {
+    "rec": "../../video/rec/c32-impulso-vr",
+    "a": 8.108333333333333,
+    "b": 15.816666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 949
+   }
+  ]
+ },
+ {
+  "id": "inkwell",
+  "guion": "inkwell",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-inkwell",
+    "a": 0.3,
+    "b": 8.258333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 991
+   },
+   {
+    "rec": "../../video/rec/c32-inkwell",
+    "a": 8.458333333333332,
+    "b": 16.516666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 991
+   }
+  ]
+ },
+ {
+  "id": "secre",
+  "guion": "secre",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-secre",
+    "a": 0.3,
+    "b": 8.1,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 972
+   },
+   {
+    "rec": "../../video/rec/c32-secre",
+    "a": 8.299999999999999,
+    "b": 16.2,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 972
+   }
+  ]
+ },
+ {
+  "id": "sala",
+  "guion": "sala",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-sala",
+    "a": 0.3,
+    "b": 6.083333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 730
+   },
+   {
+    "rec": "../../video/rec/c32-sala",
+    "a": 6.283333333333333,
+    "b": 12.166666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 730
+   }
+  ]
+ },
+ {
+  "id": "cerebro",
+  "guion": "cerebro",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-cerebro",
+    "a": 0.3,
+    "b": 6.383333333333334,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 766
+   },
+   {
+    "rec": "../../video/rec/c32-cerebro",
+    "a": 6.583333333333334,
+    "b": 12.766666666666667,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 766
+   }
+  ]
+ },
+ {
+  "id": "colmena",
+  "guion": "colmena",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-colmena",
+    "a": 0.3,
+    "b": 9.55,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1146
+   },
+   {
+    "rec": "../../video/rec/c32-colmena",
+    "a": 9.75,
+    "b": 19.1,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1146
+   }
+  ]
+ },
+ {
+  "id": "filo",
+  "guion": "filo",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-filo",
+    "a": 0.3,
+    "b": 8.616666666666667,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1034
+   },
+   {
+    "rec": "../../video/rec/c32-filo",
+    "a": 8.816666666666666,
+    "b": 17.233333333333334,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1034
+   }
+  ]
+ },
+ {
+  "id": "sereno",
+  "guion": "sereno",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-sereno",
+    "a": 0.3,
+    "b": 9.325,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1119
+   },
+   {
+    "rec": "../../video/rec/c32-sereno",
+    "a": 9.524999999999999,
+    "b": 18.65,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1119
+   }
+  ]
+ },
+ {
+  "id": "proyecta",
+  "guion": "proyecta",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-proyecta",
+    "a": 0.3,
+    "b": 8.066666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 968
+   },
+   {
+    "rec": "../../video/rec/c32-proyecta",
+    "a": 8.266666666666666,
+    "b": 16.133333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 968
+   }
+  ]
+ },
+ {
+  "id": "recorte",
+  "guion": "recorte",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-recorte",
+    "a": 0.3,
+    "b": 8.316666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 998
+   },
+   {
+    "rec": "../../video/rec/c32-recorte",
+    "a": 8.516666666666666,
+    "b": 16.633333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 998
+   }
+  ]
+ },
+ {
+  "id": "tinte",
+  "guion": "tinte",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-tinte",
+    "a": 0.3,
+    "b": 8.316666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 998
+   },
+   {
+    "rec": "../../video/rec/c32-tinte",
+    "a": 8.516666666666666,
+    "b": 16.633333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 998
+   }
+  ]
+ },
+ {
+  "id": "cartelera",
+  "guion": "cartelera",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "membrete",
+  "guion": "membrete",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "pregon",
+  "guion": "pregon",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "escoba",
+  "guion": "escoba",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "freno",
+  "guion": "freno",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "nera",
+  "guion": "nera",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "sociedad",
+  "guion": "sociedad",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "radio",
+  "guion": "radio",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "auxilio",
+  "guion": "auxilio",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "testea",
+  "guion": "testea",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "examina",
+  "guion": "examina",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "surtidor",
+  "guion": "surtidor",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "ligas",
+  "guion": "ligas",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "vitallink",
+  "guion": "vitallink",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "life-connect",
+  "guion": "life-connect",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "grupo-mazi-web",
+  "guion": "grupo-mazi-web",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "arsenal",
+  "guion": "arsenal",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "puercos",
+  "guion": "puercos",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "vstiles",
+  "guion": "vstiles",
+  "estilo": "claro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "palomazo",
+  "guion": "palomazo",
+  "estilo": "oscuro",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "crisol",
+  "guion": "crisol",
+  "estilo": "menta",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "mosca",
+  "guion": "mosca",
+  "estilo": "noche",
+  "titulos": "tragamonedas",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "cv",
+  "guion": "cv",
+  "estilo": "claro",
+  "titulos": "barrido",
+  "formato": "tel",
+  "clips": []
+ },
+ {
+  "id": "laboratorio",
+  "guion": "laboratorio",
+  "estilo": "oscuro",
+  "titulos": "pop",
+  "formato": "tel",
+  "clips": []
+ }
+]

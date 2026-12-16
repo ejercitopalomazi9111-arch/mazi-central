@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Escoba",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "¿Sabes quién hizo una app para limpiar el teléfono? Un chavo de diecisiete años.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Encuentra fotos repetidas, borrosas y capturas viejas, y te dice cuáles borrar.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Le faltan manos: diseño, pruebas con gente y difusión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "¿Te late? Buscamos diseñadores, testers y vendedores, y se gana por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si lo quieres para tu negocio, o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escribe QUIERO por WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

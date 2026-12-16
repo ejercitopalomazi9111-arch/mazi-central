@@ -9,6 +9,7 @@ import { Escena } from './escena.js';
 import { analizar, analizarCambio, chatConOjos, chatResponde, llave } from './ia.js';
 import { Subtitulos } from './subtitulos.js';
 import { planCancion } from './canciones.js';
+import { Comunidad } from './comunidad.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 
 export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
@@ -33,6 +34,7 @@ export class Director {
     this.subs = new Subtitulos(); this.subs.al((es, en, prov) => this.escena.subtitulo(es, en, prov));
     /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
     this.subs.alFrase((f) => {
+      this.comunidad?.alFrase(f);
       if (!this.aj.chat) return;
       /* con llave: la IA contesta (siempre a las preguntas, a veces a los comentarios); sin llave, el chat de siempre */
       const pregunta = /\?|(^|\s)(qué|cómo|como|por qué|porque|dónde|cuándo|cuál|quién|ustedes|chat)(\s|$)/i.test(f);
@@ -100,6 +102,7 @@ export class Director {
   alEvento(e) {
     if (!this.encendido) return;
     /* el chat reacciona en el momento a lo que de verdad pasó (uno o dos mensajes, con su tiempito) */
+    this.comunidad?.alEvento(e.tipo);
     if (this.aj.chat) { const n = azar() < .4 ? 2 : 1; for (let i = 0; i < n; i++) { const m = reaccionChat(e.tipo); if (m) setTimeout(() => this.escena.comentar(m), 350 + i * 900 + azar() * 600); } }
     if (['izq', 'der', 'centro'].includes(e.tipo)) {
       const giros = this.vigia.recientes(8).filter((x) => ['izq', 'der', 'centro'].includes(x.tipo));
@@ -138,7 +141,9 @@ export class Director {
       const foto = this.rollos.cam.cuadros.at(-1)?.blob, dicho = this.subs.lista.slice(-2).map((x) => x.texto).join(' ');
       chatConOjos(foto, dicho).then((l) => (l || []).forEach((m, i) => setTimeout(() => this.escena.comentar(m), i * (1500 + azar() * 1500)))).finally(() => { this.mirandoOjos = false; });
     }
-    if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 6 + azar() * 12; }
+    /* la comunidad: gente con personalidad, lo que se ve, encuestas, apuestas, sorteos, raids y trolls */
+    if (this.aj.chat) { if (!this.comunidad) this.comunidad = new Comunidad(this.escena); this.comunidad.tic(this.vigia); }
+    if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
   }
   /** Arma y enseña un clip (también lo usa el botón «Probar»). */
@@ -161,6 +166,7 @@ export class Director {
       const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado });
       if (!clip) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
+      if (this.comunidad) { const q = this.comunidad.clipero(); clip.clipero = q.nombre; clip.cliperoColor = q.color; }
       await this.escena.mostrar(clip);
       this.ultimoClip = ahora();
       return true;

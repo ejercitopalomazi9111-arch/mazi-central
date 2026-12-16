@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · La Sala",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años armó una mesa de trabajo para inteligencias artificiales.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Personas y varias IAs ven lo mismo y trabajan en el mismo proyecto.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Funciona, pero necesita diseño, documentación y usuarios.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Necesitamos programadores, diseñadores y vendedores. Se paga por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu empresa? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Grupo Mazi. Mándanos QUIERO por WhatsApp.",
+   "pausa": 0.3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Sereno",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Diecisiete años. Eso tiene el chavo que hizo la página de muestra de un estudio de yoga.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Tiene una forma que respira contigo y las clases a la mano.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Para crecer necesita videos, una marca y clientes.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Necesitamos community managers, editores de video y vendedores. Se paga por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Se puede comprar para tu estudio, y también se puede invertir.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Grupo Mazi. Mándanos QUIERO por WhatsApp.",
+   "pausa": 0.3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Surtidor",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Diecisiete años. Eso tiene el chavo que hizo un sistema para una distribuidora.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Punto de venta, rutas de reparto y tickets, en el teléfono y en la tableta.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Lo que no tiene todavía: videos, una marca y clientes.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "¿Te late? Buscamos community managers, editores de video y vendedores, y se gana por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Se puede comprar para tu negocio, y también se puede invertir.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escribe QUIERO por WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

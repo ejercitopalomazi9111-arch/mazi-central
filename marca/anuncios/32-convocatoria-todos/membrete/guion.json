@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Membrete",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Diecisiete años. Eso tiene el chavo que hizo una app para entregar tareas.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Tomas fotos de tus hojas y te arma el PDF con portada y en formato APA.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "¿Qué le falta? Difusión, maestros que lo prueben y una marca.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Se buscan vendedores, ilustradores y editores de video, con pago por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu escuela? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Un QUIERO por WhatsApp y platicamos. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

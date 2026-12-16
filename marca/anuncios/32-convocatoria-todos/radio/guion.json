@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Radio Divergentes",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años hizo un estudio de podcast en el teléfono.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Graba, corta los silencios, pone música y exporta el video.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "¿Qué le falta? Difusión, maestros que lo prueben y una marca.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "¿Te late? Buscamos vendedores, ilustradores y editores de video, y se gana por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu escuela? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escribe QUIERO por WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

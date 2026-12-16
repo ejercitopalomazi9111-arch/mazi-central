@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · NERA",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Esto lo hizo un chavo de diecisiete años: una app para medir cuánto jabón se gasta.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Se registra en el momento, sin internet, y sale a Excel.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Lo que no tiene todavía: una marca, videos y escuelas que lo usen.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Se buscan editores de video, estudiantes y maestros, con pago por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Se puede comprar para tu escuela o tu empresa, y también se puede invertir.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Un QUIERO por WhatsApp y platicamos. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

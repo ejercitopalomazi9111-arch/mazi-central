@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Puercos 2",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años hizo app el juego de cartas de una amiga.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Se juega contra la computadora o contra otra persona a distancia.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Lo que no tiene todavía: arte, música y jugadores.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Se buscan ilustradores, músicos y streamers, con pago por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Se puede comprar para tu comunidad, y también se puede invertir.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Un QUIERO por WhatsApp y platicamos. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

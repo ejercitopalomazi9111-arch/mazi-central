@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · PALOMAZO",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Mira esto: un chavo de diecisiete años hizo un juego de ritmo con la paloma de su empresa.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "La música se compone sola mientras juegas.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "¿Qué le falta? Animación, arte y música.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "¿Te late? Buscamos testers, ilustradores y músicos, y se gana por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu comunidad? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Escribe QUIERO por WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}
