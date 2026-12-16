@@ -25,6 +25,7 @@ mod diagnostico;
 mod archivos;
 mod steamvr;
 
+mod porra;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use tauri::menu::{Menu, MenuItem};
@@ -246,6 +247,27 @@ async fn abrir_macros(app: AppHandle) -> Result<(), String> {
         .build().map(|_| { barra_limpia(&app); }).map_err(|e| e.to_string())
 }
 
+/* ── Porra (0.22): escritorio, ventana o apagada ── */
+#[tauri::command]
+async fn porra_modo(app: AppHandle, modo: String) -> Result<String, String> {
+    porra::construir(&app, &modo)?;
+    if let Ok(dir) = app.path().app_data_dir() { let _ = std::fs::create_dir_all(&dir); let _ = std::fs::write(dir.join("porra.txt"), &modo); }
+    Ok(modo)
+}
+#[tauri::command]
+fn porra_estado(app: AppHandle) -> String {
+    if app.get_webview_window("porra").is_none() { return "apagada".into(); }
+    app.path().app_data_dir().ok().and_then(|d| std::fs::read_to_string(d.join("porra.txt")).ok()).unwrap_or_else(|| "apagada".into())
+}
+/// La capa del escritorio deja pasar los clics (se prende cuando la página ya tiene permiso de cámara).
+#[tauri::command]
+fn porra_atravesar(app: AppHandle, si: bool) { if let Some(w) = app.get_webview_window("porra") { let _ = w.set_ignore_cursor_events(si); } }
+#[tauri::command]
+async fn porra_pantalla(ancho: u32) -> Result<tauri::ipc::Response, String> {
+    let b = tauri::async_runtime::spawn_blocking(move || porra::pantalla(ancho)).await.map_err(|e| e.to_string())??;
+    Ok(tauri::ipc::Response::new(b))
+}
+
 /* ── Matzi por voz (0.5) ── */
 /// Escucha el micrófono hasta que hablas y te callas; manda el nivel a la barra (las ondas de Matzi).
 #[tauri::command]
@@ -378,7 +400,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, abrir_puente, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![porra_modo, porra_estado, porra_atravesar, porra_pantalla, macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, abrir_puente, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -389,6 +411,12 @@ fn main() {
             if let Ok(dir) = app.path().app_data_dir() { macros::app::cargar(dir.join("macros.json")); voz::poner_dir(dir.join("voces")); motor_voz::poner_dir(dir.join("voces").join("motor")); oido::poner_dir(dir.clone()); diagnostico::vigilar(app.handle().clone(), dir.clone()); }
             /* con un juego o pantalla completa el oído de «Matzi» se apaga solo; al salir vuelve */
             oido::vigilar(vista::hay_juego);
+            /* Porra: si se quedó prendida (escritorio o ventana), vuelve igual al arrancar */
+            if let Ok(dir) = app.path().app_data_dir() {
+                if let Ok(m) = std::fs::read_to_string(dir.join("porra.txt")) {
+                    if m == "escritorio" || m == "ventana" { let h = app.handle().clone(); tauri::async_runtime::spawn(async move { let _ = porra::construir(&h, &m); }); }
+                }
+            }
             macros::app::registrar(app.handle());
             macros::app::programador(app.handle().clone());
             /* el ícono junto al reloj: clic = mostrar u ocultar; clic derecho = menú */

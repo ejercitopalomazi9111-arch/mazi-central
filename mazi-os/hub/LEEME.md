@@ -20,6 +20,9 @@ Windows, así que pesa poco (la laptop es i5-7200U con Intel HD 620 y 12 GB).
 - `Alt + Espacio` abre Matzi; `Ctrl + Alt + M` sólo muestra la barra (por si otra app ya usa Alt+Espacio).
 - `Ctrl + Alt + Shift + M` la cierra al instante. Con un juego o un video en pantalla completa no sale.
 
+## Novedades de la 0.22 · Porra
+- **Porra** (fila nueva del menú, y en el buscador): tu live de todo el día con chat, memes y clips al ritmo del funk. Cada toque cambia: **Apagada → Escritorio → Ventana**. En *Escritorio* flota encima de todo, los clics pasan de largo y no sale en capturas; en *Ventana* la mueves a otra pantalla o la usas en OBS (fondo verde). La pantalla la toma MAZI HUB, sin el diálogo de «compartir». Si se queda prendida, vuelve igual al arrancar. La primera vez pide permiso de cámara: dale «Permitir».
+
 ## Novedades de la 0.20 · VRChat en VR de verdad
 - Trae el **driver de SteamVR del Puente**: tu cabeza mueve el visor, tus manos (la cámara de atrás del teléfono) mueven las
   manos del avatar con todo y dedos, y el control de PlayStation camina, gira, salta y agarra. Pasos abajo, en «VRChat en VR».

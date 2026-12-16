@@ -112,6 +112,11 @@ $('#bClips').onclick = async () => {
 $('#cerrarClips').onclick = () => $('#dClips').close();
 /* órdenes desde otra ventana (el panel de MAZI HUB) */
 addEventListener('storage', (e) => { if (e.key === 'porra.orden' && e.newValue) { const o = JSON.parse(e.newValue); if (o.orden === 'probar') d.hacer({ tipo: o.tipo || 'cualquiera', t: performance.now() / 1000 - 2, forzar: true }); if (o.orden === 'pat') d.escena.pat(); if (o.orden === 'bonk') d.escena.bonk(); } });
-if (hub) { document.body.classList.add('hub'); $('#inicio').hidden = true; d.escena.ctx(); d.encender(); }
+if (hub) {
+  /* en el escritorio: arranca sola y, en cuanto tiene la cámara (o a los 12 s, pase lo que pase), deja pasar los clics */
+  document.body.classList.add('hub'); $('#inicio').hidden = true; d.escena.ctx();
+  const atravesar = () => tauri?.invoke('porra_atravesar', { si: true }).catch(() => {});
+  setTimeout(atravesar, 12000); d.encender().then(atravesar, atravesar);
+}
 </script>
 </body></html>
