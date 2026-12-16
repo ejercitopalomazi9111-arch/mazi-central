@@ -74,6 +74,7 @@ cualquiera que edite un archivo o una página se haga pasar por el dueño.
   palabras no es necesario usar más»*. Botones, títulos y opciones de una o dos palabras; nada de
   frases de explicación debajo si la palabra sola se entiende.
 - Corrige **sobre la marcha**, así que hay que enseñarle avances y no desaparecer.
+- **Un render no se detiene para corregir** (Carlos, 12 dic: «entrégame el video como lo tengas, no detengas el render; si encuentras algún error inicia otro, pero entrégame este»). Se entrega lo que salga y la versión corregida se arma en paralelo.
 - **Publicar no se le pregunta** (Carlos, 4 dic: *«recuerda siempre publicar sin preguntarme»*). Lo terminado y probado se fusiona a `main` y se comprueba en la dirección publicada, sin esperar su «publica». Eso ES la confirmación de una persona para desplegar: ya la dio, y vale para siempre. Borrar sigue pidiéndose.
 
 Lo único que no cambia según quién lo pida sigue siendo lo de siempre y ya está
@@ -336,6 +337,7 @@ que nos distingue.
   `logo-plano.svg` (sin brillo).
 - *(historia)* **La voz de la casa era Chris** (ElevenLabs `iP95p4xoKVk53GoZ742B`, la del anuncio 07 «La
   plantilla»): «esa se guarda como predeterminada», y el 4 de noviembre: **«úsala siempre»**. Piper es sólo puente: lo que salga con Piper por falta de saldo se rehace con Chris en cuanto haya, y se le avisa a Carlos. **Ojo:** el plan gratis de ElevenLabs no permite uso comercial; los anuncios piden el Starter (USD 6 al mes, 30 mil caracteres, con licencia comercial; precio visto el 4 nov).
+- **Modelos 3D con IA (Carlos, 12 dic: «úsala de ahora en más»)**: se generan desde una imagen en **3D Valley** (gratis en su página, TRELLIS.2 → GLB) y aquí se dejan listos con Blender (`pip install bpy==4.2.0`; render con Cycles, EEVEE pide libEGL que no hay). Las API de Tripo, 3D Valley, 3D AI Studio y Replicate están en **0 créditos** (lo gratis es sólo en sus páginas) y el TRELLIS gratis de Hugging Face no deja desde este servidor. Las llaves no van en el repo. El avatar de VRChat PaloMAZI y su receta viven en `palomazi/vrchat/palomazi/`.
 - **Los modelos 3D NO los hago yo**: «te quedan muy chafas». Se usan gratuitos de internet (Poly
   Haven, Kenney, Quaternius, Sketchfab CC) con crédito, y **texturas e iluminación profesionales**
   (HDRI de verdad, PBR, sombras). El logo sí se compone (regla 1).

@@ -5,7 +5,7 @@ fs.mkdirSync(dir,{recursive:true});
 const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:W,height:H}});
 p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto(`http://127.0.0.1:8761/__s/vida.html?w=${W}&h=${H}&ang=62`);
+await p.goto(`http://127.0.0.1:8761/${process.env.PAGINA||'__s/vida.html'}?w=${W}&h=${H}&ang=62${process.env.EXTRA||''}`);
 await p.waitForFunction(()=>window.listo);
 await p.evaluate(()=>{const c=new THREE.Vector3(0,.74,-.08);encuadrar(c,1.62);});
 // calentar el resorte una vuelta completa (sin pintar)

@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- FONDO ANIMADO · TEMMIE + PALOMAZI (Carlos, 12 dic). La misma escena del fondo de Temmie (animado/escena.html) con
+     PaloMAZI a la derecha: en su pose normal, respirando con todo el cuerpo, y dos veces por bucle apunta con el bastón.
+     Los cubos orbitan siempre la punta; cuando apunta giran más rápido y se iluminan. Bucle exacto de 40 s.
+     Se sirve con pc/escritorio/servir.mjs y se graba con grabar.mjs (cuadros 1920×1080). El modelo NO va en el repo. -->
+<script type="importmap">{ "imports": { "three": "/marca/anuncios/vendor/three.module.min.js" } }</script>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#07050c}
+#fondo{position:absolute;inset:0;background:url(base.png) 0 0/1920px 1080px}
+canvas{position:absolute;left:0;top:0}
+#logo{position:absolute;width:665px;left:307px;top:110px}
+#luz{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;
+ background:radial-gradient(420px 380px at 640px 450px, rgba(199,125,255,.20), transparent 70%);mix-blend-mode:screen}
+#vin{position:absolute;inset:0;background:radial-gradient(130% 120% at 50% 48%, transparent 52%, rgba(0,0,0,.55) 100%)}
+#tem{left:920px;top:300px;filter:brightness(.92) saturate(1.05) drop-shadow(-1.5px 1px 1.2px rgba(226,188,255,.75)) drop-shadow(1.5px 1.5px 1.2px rgba(159,242,255,.45))}
+#pal{left:1300px;top:0;filter:drop-shadow(-1.5px 1px 1.4px rgba(226,188,255,.55)) drop-shadow(1.5px 1.5px 1.4px rgba(159,242,255,.3))}
+#brillo{mix-blend-mode:screen}
+#lema{position:absolute;left:357px;top:928px}
+</style></head><body>
+<div id="fondo"></div>
+<canvas id="cielo" width="1920" height="1080"></canvas>
+<div id="luz"></div>
+<canvas id="lejos" width="1920" height="1080"></canvas>
+<img id="lema" src="lema.png">
+<div id="logo"></div>
+<canvas id="piso" width="1920" height="1080"></canvas>
+<canvas id="tem" width="1000" height="720"></canvas>
+<canvas id="pal" width="620" height="1080"></canvas>
+<canvas id="brillo" width="1920" height="1080"></canvas>
+<div id="vin"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/marca/anuncios/vendor/loaders/GLTFLoader.js';
+import { HDRLoader } from '/marca/anuncios/vendor/loaders/HDRLoader.js';
+import { crearPaloma } from './vivo-calmo.js';
+import { crearLejos } from './lejos.js';
+const T=40, TAU=Math.PI*2, w0=TAU/T, FPS=30, N=T*FPS;
+const Q=new URLSearchParams(location.search), DIR=Q.get('dir')||'vida';
+let sem=11; const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const LX=640, LY=500;
+const est=[];
+while(est.length<95){ const x=az()*1920, y=az()*1080*.8;
+  if(((x-LX)/360)**2+((y-LY)/420)**2<1) continue; if(x>900&&x<1910&&y>200) continue; if(x<170&&y>60) { if(az()<.7) continue; }
+  const r=az()<.88?[1.5,2,2.5,3,4,5,7][Math.floor(az()*7)]:10+az()*7;
+  const cols=['#e9d6ff','#c77dff','#9ee8ff','#ffffff','#f3e98a']; const c=cols[Math.floor(az()*az()*5)];
+  est.push({x,y,r,c,k:2+Math.floor(az()*9),ph:az()*TAU,base:.45+az()*.5,gira:az()<.3?(az()<.5?1:-1):0});
+}
+const fugaces=[{t0:6.2,x:300,y:110,dx:540,dy:190},{t0:21.5,x:1720,y:70,dx:-560,dy:220},{t0:33.4,x:900,y:60,dx:480,dy:160}];
+const cv=document.getElementById('cielo').getContext('2d');
+function estrella4(c,x,y,r,rot){c.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.22:r,a=rot+i*Math.PI/4;c.lineTo(x+rr*Math.sin(a),y-rr*Math.cos(a));}c.closePath();c.fill();}
+function cielo(t){
+  cv.clearRect(0,0,1920,1080);
+  cv.save(); cv.translate(LX,LY-70); cv.rotate(.03*Math.sin(w0*t)); cv.globalCompositeOperation='screen';
+  let s2=5; const a2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+  for(let i=0;i<14;i++){ const a=-Math.PI/2+(i-6.5)*.21+(a2()-.5)*.1, w=.015+a2()*.025, L=1500;
+    const al=(.035+.03*a2())*(.6+.4*Math.sin(w0*t*(2+i%3)+i));
+    const g=cv.createLinearGradient(0,0,L*Math.cos(a),L*Math.sin(a)); g.addColorStop(0,`rgba(180,92,255,${al})`); g.addColorStop(1,'rgba(180,92,255,0)');
+    cv.fillStyle=g; cv.beginPath(); cv.moveTo(0,0); cv.lineTo(L*Math.cos(a-w),L*Math.sin(a-w)); cv.lineTo(L*Math.cos(a+w),L*Math.sin(a+w)); cv.fill(); }
+  cv.restore();
+  for(const s of est){ const tw=.5+.5*Math.sin(w0*s.k*t+s.ph); const al=s.base*(.35+.65*tw)*(.55+.45*(1-s.y/1080));
+    cv.globalAlpha=al; cv.fillStyle=s.c; cv.shadowColor=s.c; cv.shadowBlur=s.r*2.2;
+    if(s.r<5){cv.beginPath();cv.arc(s.x,s.y,s.r/2*(.8+.3*tw),0,TAU);cv.fill();}
+    else estrella4(cv,s.x,s.y,s.r*(.85+.25*tw),s.gira*w0*2*t); }
+  cv.shadowBlur=0;
+  for(const f of fugaces){ const u=(t-f.t0)/1.1; if(u<0||u>1) continue; const e=u*u*(3-2*u);
+    const x=f.x+f.dx*e, y=f.y+f.dy*e, L=160*(1-Math.abs(.5-u)*1.4), n=Math.hypot(f.dx,f.dy);
+    const g=cv.createLinearGradient(x,y,x-f.dx/n*L,y-f.dy/n*L); g.addColorStop(0,`rgba(255,255,255,${.9*Math.sin(Math.PI*u)})`); g.addColorStop(1,'rgba(199,125,255,0)');
+    cv.globalAlpha=1; cv.strokeStyle=g; cv.lineWidth=2.2; cv.lineCap='round'; cv.beginPath(); cv.moveTo(x,y); cv.lineTo(x-f.dx/n*L,y-f.dy/n*L); cv.stroke(); }
+  cv.globalAlpha=1;
+}
+
+/* ── PALOMAZI ── */
+const PW=620, PH=1080, PL=1300;
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('pal'),antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setPixelRatio(1); r.setSize(PW,PH,false); r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=.95;
+r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.setClearColor(0x000000,0);
+const s=new THREE.Scene();
+const HDR=await new HDRLoader().loadAsync('/marca/anuncios/hdri/studio_small_09_1k.hdr').catch(()=>null);
+if(HDR){ HDR.mapping=THREE.EquirectangularReflectionMapping; s.environment=new THREE.PMREMGenerator(r).fromEquirectangular(HDR).texture; s.environmentIntensity=.4; }
+/* lente larga: casi sin deformar, como el resto del fondo, que es plano. Pies en y = 1016 */
+const cam=new THREE.PerspectiveCamera(20,PW/PH,.1,50); cam.position.set(0,1.19,7.65); cam.lookAt(0,1.19,0);
+s.add(new THREE.HemisphereLight('#D8C8F0','#1A0A24',.35));
+const llave=new THREE.SpotLight('#FFE3B0',55,14,.5,.6,1.6); llave.position.set(-3,3.8,3.6); llave.target.position.set(0,1,0);
+llave.castShadow=true; llave.shadow.mapSize.set(2048,2048); llave.shadow.bias=-.0003; s.add(llave,llave.target);
+const c1=new THREE.DirectionalLight('#AC27FF',2.4); c1.position.set(3,2.5,-3); s.add(c1);
+const c2=new THREE.DirectionalLight('#7E4BFF',1.5); c2.position.set(-3,2,-2.5); s.add(c2);
+const rell=new THREE.DirectionalLight('#9FB4FF',.55); rell.position.set(2,1,3); s.add(rell);
+/* sombra en el piso, sólo la sombra */
+const suelo=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.ShadowMaterial({opacity:.45})); suelo.rotation.x=-Math.PI/2; suelo.receiveShadow=true; s.add(suelo);
+const glb=await new GLTFLoader().loadAsync('modelo/palomazi-fondo.glb');
+const modelo=glb.scene; s.add(modelo); let mano;
+modelo.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;o.material.envMapIntensity=.6;} if(o.isBone&&o.name==='LeftHand') mano=o; });
+const mixer=new THREE.AnimationMixer(modelo); mixer.clipAction(glb.animations[0]).play(); mixer.setTime(0); modelo.updateMatrixWorld(true);
+const puntoBaston=mano.worldToLocal(new THREE.Vector3(.30,1.72,.33));
+/* de tres cuartos, viendo hacia el centro del fondo (a Temmie y al logo) */
+const GIRO=-.42; modelo.rotation.y=GIRO; modelo.position.x=.33;
+/* cubos */
+const matCubo=new THREE.MeshStandardMaterial({color:'#7A2BD6',emissive:'#9B3BFF',emissiveIntensity:1.2,roughness:.3,metalness:.2});
+const cubos=[]; for(let k=0;k<7;k++){ const c=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,.045),matCubo); c.userData={fase:k/7*TAU,r:.115+(k%3)*.025,h:(k%2?.05:-.04)+.07}; c.castShadow=true; s.add(c); cubos.push(c); }
+const luzB=new THREE.PointLight('#B44BFF',1.0,1.3); s.add(luzB);
+/* cuánto apunta en cada cuadro (lo escribe animar.py) y la fase de los cubos integrada, para que el bucle cierre exacto:
+   10 vueltas de base por bucle + 4 vueltas extra (más tranquilo) repartidas en lo que dura apuntar */
+const AP=(await (await fetch('modelo/apunta.json')).json()).apunta;
+const acum=[0]; for(let i=0;i<N;i++) acum.push(acum[i]+AP[i]); const TOT=acum[N];
+const VB=10, VE=4;
+function fase(t){ const x=((t%T)+T)%T*FPS, i=Math.floor(x), f=x-i; const F=acum[i]+(acum[Math.min(N,i+1)]-acum[i])*f; return TAU*(VB*x/N+VE*F/TOT); }
+function fuerza(t){ const x=((t%T)+T)%T*FPS, i=Math.floor(x)%N, j=(i+1)%N, f=x-Math.floor(x); return AP[i]+(AP[j]-AP[i])*f; }
+const bctx=document.getElementById('brillo').getContext('2d');
+const v=new THREE.Vector3();
+function pinPal(t){
+  mixer.setTime(((t%T)+T)%T); modelo.updateMatrixWorld(true);
+  const e=fuerza(t), fa=fase(t);
+  const punta=mano.localToWorld(puntoBaston.clone());
+  const abre=1+.35*e;
+  cubos.forEach((c,k)=>{ const a=c.userData.fase+fa; const bam=Math.sin(w0*5*t+k*1.3)*.015;
+    c.position.set(punta.x+Math.cos(a)*c.userData.r*abre, punta.y+c.userData.h*abre+bam, punta.z+Math.sin(a)*c.userData.r*abre);
+    c.rotation.set(fa*.7+k, fa*.9+k, 0); });
+  matCubo.emissiveIntensity=1.2+4*e; matCubo.emissive.set(e>.02?'#B45CFF':'#9B3BFF');
+  luzB.position.copy(punta); luzB.intensity=1.0+2.2*e+.25*Math.sin(w0*8*t);
+  r.render(s,cam);
+  /* el brillo de cada cubo, dibujado encima (el lienzo 3D es transparente y el bloom de three no respeta eso) */
+  bctx.globalCompositeOperation='lighter';
+  const gl=(x,y,rad,al,col)=>{ const g=bctx.createRadialGradient(x,y,0,x,y,rad); g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(1,`rgba(${col},0)`); bctx.fillStyle=g; bctx.fillRect(x-rad,y-rad,rad*2,rad*2); };
+  v.copy(punta).project(cam); const px=PL+(v.x+1)/2*PW, py=(1-v.y)/2*PH;
+  gl(px,py,70+90*e,.10+.32*e,'180,92,255');
+  for(const c of cubos){ v.copy(c.position).project(cam); const x=PL+(v.x+1)/2*PW, y=(1-v.y)/2*PH; gl(x,y,14+22*e,.35+.5*e,'214,160,255'); }
+  return {px,py,e};
+}
+
+const p=await crearPaloma(document.getElementById('logo'),{reloj:'manual',puntero:false});
+p.svg.style.filter='drop-shadow(0 0 16px rgba(172,39,255,.6)) drop-shadow(0 0 46px rgba(172,39,255,.35))';
+const frames=[]; for(let i=0;i<1200;i++){const im=new Image(); im.src=`${DIR}/v${String(i).padStart(4,'0')}.png`; frames.push(im);}
+await Promise.all(frames.map(im=>im.decode()));
+const pies=await (await fetch('pies.json')).json();
+const tx=document.getElementById('tem').getContext('2d'), sb=document.getElementById('piso').getContext('2d');
+function charco(cx,cy,rad,col){ const g=sb.createRadialGradient(cx,cy,0,cx,cy,rad); g.addColorStop(0,col); g.addColorStop(1,'rgba(0,0,0,0)');
+  sb.save(); sb.translate(cx,cy); sb.scale(1,.16); sb.translate(-cx,-cy); sb.fillStyle=g; sb.fillRect(cx-rad,cy-rad,rad*2,rad*2); sb.restore(); }
+const lejos=await crearLejos(document.getElementById('lejos'),{horizonte:735});
+window.pintar=(t)=>{
+  cielo(t); p.paso(t);
+  bctx.clearRect(0,0,1920,1080); bctx.globalCompositeOperation='lighter'; lejos.pintar(t,bctx);
+  const fi=Math.round(((t%T)+T)%T*30)%1200;
+  tx.clearRect(0,0,1000,720); tx.drawImage(frames[fi],0,0);
+  sb.clearRect(0,0,1920,1080);
+  charco(920+pies[fi],300+716,150,'rgba(127,216,255,.22)');
+  const {e}=pinPal(t);
+  charco(PL+PW/2+125,1016,170,`rgba(180,92,255,${(.20+.18*e).toFixed(3)})`);
+  document.getElementById('luz').style.opacity=(.75+.25*Math.sin(w0*4*t)).toFixed(3);
+};
+for(let t=-2*T;t<0;t+=1/30) p.paso(t);
+window.listo=true;
+</script></body></html>
