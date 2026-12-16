@@ -104,6 +104,14 @@ export async function renderizar(plan, cortes = [], { silencios = [] } = {}) {
   mezcla.connect(comp).connect(ctx.destination);
   const pista = ctx.createGain(); pista.connect(mezcla);
   for (const [a, b] of silencios) { pista.gain.setValueAtTime(1, Math.max(0, a - .01)); pista.gain.linearRampToValueAtTime(.08, a + .02); pista.gain.setValueAtTime(.08, b - .02); pista.gain.linearRampToValueAtTime(1, b); }
+  if (plan.cancion) {
+    /* una canción de verdad: el pedazo que toca, con su volumen y con los mismos «drops» */
+    const src = ctx.createBufferSource(); src.buffer = plan.cancion.buffer; const g = ctx.createGain(); g.gain.value = .85;
+    src.connect(g).connect(pista); src.start(0, plan.cancion.desde, plan.duracion + .3);
+    g.gain.setValueAtTime(.85, Math.max(0, plan.duracion - .5)); g.gain.linearRampToValueAtTime(0, plan.duracion + .2);
+    for (const c of cortes) efecto(ctx, mezcla, c.t, c.tipo);
+    return await ctx.startRendering();
+  }
   const { e, paso, compas, compases, raiz, melodia } = plan;
   for (let c = 0; c < compases; c++) {
     const t0 = c * compas;

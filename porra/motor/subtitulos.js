@@ -19,7 +19,7 @@ export class Subtitulos {
   constructor() { this.lista = []; this.vivo = ''; this.oyentes = []; this.frases = []; this.apagado = false; }
   alFrase(f) { this.frases.push(f); }
   al(f) { this.oyentes.push(f); }
-  avisar() { for (const f of this.oyentes) f(this.vivo, this.provisional); }
+  avisar() { for (const f of this.oyentes) f(this.es || '', this.en || '', this.provisional); }
   /** Lo que se dijo alrededor del instante t (o ''). */
   en(t) { for (let i = this.lista.length - 1; i >= 0; i--) { const s = this.lista[i]; if (t >= s.t0 - .2 && t <= s.t1 + .8) return s.en || s.texto; } return ''; }
   get disponible() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
@@ -29,6 +29,7 @@ export class Subtitulos {
     const r = new R(); r.lang = idioma; r.continuous = true; r.interimResults = true; this.r = r;
     let inicio = null;
     r.onresult = (e) => {
+      this.ultimo = ahora(); this.fallas = 0; this.oyoAlgo = true;
       let parcial = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i], txt = res[0].transcript.trim();
@@ -36,22 +37,37 @@ export class Subtitulos {
           if (txt) { const t1 = ahora(), t0 = inicio ?? t1 - Math.max(1, txt.split(' ').length * .38), item = { t0, t1, texto: txt, en: '' };
             this.lista.push(item); while (this.lista.length > 80) this.lista.shift(); for (const f of this.frases) f(txt);
             /* en cuanto llega la traducción, se cambia el subtítulo (si sigue siendo el último) */
-            aIngles(txt).then((en) => { if (!en) return; item.en = en; if (this.lista.at(-1) === item) { this.vivo = en; this.provisional = false; item.t1 = ahora(); this.avisar(); } }); }
+            aIngles(txt).then((en) => { if (!en) return; item.en = en; if (this.lista.at(-1) === item) { this.vivo = en; this.en = en; this.es = txt; this.provisional = false; item.t1 = ahora(); this.avisar(); } }); }
           inicio = null;
         } else { parcial += txt + ' '; if (inicio == null) inicio = ahora() - .4; }
       }
       /* mientras hablas sale lo que va entendiendo (en gris); al terminar la frase, el inglés */
       const u = this.lista.at(-1);
-      if (parcial.trim()) { this.vivo = parcial.trim(); this.provisional = true; } else { this.vivo = u && ahora() - u.t1 < 3 ? (u.en || u.texto) : ''; this.provisional = !u?.en; }
+      if (parcial.trim()) { this.vivo = parcial.trim(); this.es = this.vivo; this.provisional = true; } else { this.vivo = u && ahora() - u.t1 < 3 ? (u.en || u.texto) : ''; this.es = u ? u.texto : ''; this.en = u?.en || ''; this.provisional = !u?.en; }
       this.avisar();
     };
-    r.onerror = (e) => { this.error = e.error; if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'network') this.apagado = true; };
-    /* se cae solo cada tantos segundos: se vuelve a prender mientras no lo apaguen */
-    r.onend = () => { if (!this.apagado && !this.parado) setTimeout(() => { try { r.start(); } catch {} }, 300); };
+    /* que nunca se quede callado (Carlos: «dejó de traducir»): Chrome lo corta solo cada tanto o por un error de red.
+       Sólo se rinde si le negaron el micrófono; con cualquier otra cosa se vuelve a prender, esperando un poco más
+       cada vez, y si en 25 s no oyó nada, se reinicia de cero. */
+    r.onstart = () => { this.ultimo = ahora(); };
+    r.onerror = (e) => { this.error = e.error;
+      /* «no me dejan» sólo es de verdad si pasa con la ventana al frente y antes de haber oído algo; con la ventana atrás
+         (Carlos: «se cortan si abro otra ventana») es Chrome pausándolo: se reintenta y se reinicia al volver */
+      const alFrente = !document.hidden && document.hasFocus();
+      if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && alFrente && !this.oyoAlgo) this.apagado = true;
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') this.fallas = (this.fallas || 0) + 1; };
+    r.onend = () => { if (this.apagado || this.parado || this.r !== r) return; const espera = Math.min(15000, 300 * 2 ** Math.min(6, this.fallas || 0)); setTimeout(() => { if (this.r === r && !this.parado) { try { r.start(); } catch { this.nuevo(idioma); } } }, espera); };
     try { r.start(); } catch {}
-    /* el último subtítulo se borra solo a los 3 s de silencio */
-    this.reloj = setInterval(() => { const u = this.lista.at(-1); if (this.vivo && u && (this.vivo === u.texto || this.vivo === u.en) && ahora() - u.t1 > 4) { this.vivo = ''; this.avisar(); } }, 500);
+    this.ultimo = ahora();
+    if (!this.oyendoVentana) { this.oyendoVentana = true;
+      const volver = () => { if (!this.parado && (!this.apagado || this.oyoAlgo)) { this.apagado = false; this.fallas = 0; this.ultimo = ahora(); this.nuevo(idioma); } };
+      addEventListener('focus', volver); document.addEventListener('visibilitychange', () => { if (!document.hidden) volver(); }); }
+    clearInterval(this.guardia); this.guardia = setInterval(() => { if (!this.apagado && !this.parado && ahora() - (this.ultimo || 0) > 25) { this.ultimo = ahora(); this.nuevo(idioma); } }, 5000);
+    /* el último subtítulo se borra solo a los 4 s de silencio */
+    clearInterval(this.reloj); this.reloj = setInterval(() => { const u = this.lista.at(-1); if ((this.vivo || this.es) && u && (this.vivo === u.texto || this.vivo === u.en) && ahora() - u.t1 > 4) { this.vivo = ''; this.es = ''; this.en = ''; this.avisar(); } }, 500);
     return true;
   }
-  parar() { this.parado = true; clearInterval(this.reloj); try { this.r?.stop(); } catch {} }
+  /** Tira el reconocedor y arranca uno nuevo (cuando el viejo se trabó). */
+  nuevo(idioma) { const v = this.r; this.r = null; try { v?.abort(); } catch {} this.iniciar(idioma); }
+  parar() { this.parado = true; clearInterval(this.reloj); clearInterval(this.guardia); try { this.r?.stop(); } catch {} }
 }

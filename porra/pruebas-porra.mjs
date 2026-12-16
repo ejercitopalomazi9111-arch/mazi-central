@@ -26,8 +26,27 @@ for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'vo
 await p.evaluate(() => window.porra.escena.pat()); await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/pat.png` }); await p.waitForTimeout(1800);
 await p.evaluate(() => window.porra.escena.bonk()); await p.waitForTimeout(420); await p.screenshot({ path: `${OUT}/bonk.png` }); await p.waitForTimeout(1500);
 ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
+/* subtítulos de película: español a la izquierda, inglés a la derecha, abajo en toda la pantalla */
+await p.evaluate(() => window.porra.escena.subtitulo('qué onda chat, ¿cómo están?', "what's up chat, how are you?"));
+const subs = await p.evaluate(() => { const b = document.querySelector('.p-subs'), [e, n] = b.children, r = b.getBoundingClientRect(), re = e.getBoundingClientRect(), rn = n.getBoundingClientRect(); return { abajo: innerHeight - r.bottom, izq: re.right <= rn.left, es: e.textContent, en: n.textContent }; });
+ok(subs.abajo < 40 && subs.izq && subs.en.startsWith('what'), 'subtítulos abajo: español izquierda, inglés derecha');
+/* lo que te ponen en la cara */
+for (const tipo of ['lentes', 'laser', 'cuernos', 'doge']) { ok(await p.evaluate((t) => window.porra.escena.gagCara(t), tipo), 'en la cara: ' + tipo); await p.waitForTimeout(2200); await p.screenshot({ path: `${OUT}/cara-${tipo}.png` }); await p.waitForTimeout(4200); }
 await p.click('#bClips'); await p.waitForTimeout(800); ok(await p.locator('.clip').count() > 0, 'se guardaron clips'); await p.screenshot({ path: `${OUT}/mis-clips.png` });
 ok(!errores.length, 'cero errores de consola' + (errores.length ? ': ' + errores.slice(0, 4).join(' | ') : ''));
+/* «Mi música»: una canción de prueba a 128 golpes por minuto; tiene que sacarle el ritmo y el clip tiene que usarla */
+{ const sr = 22050, dur = 40, n = sr * dur, buf = Buffer.alloc(44 + n * 2), negra = 60 / 128;
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) { const t = i / sr, k = (t % negra), v = Math.sin(2 * Math.PI * (60 + 90 * Math.exp(-k * 30)) * k) * Math.exp(-k * 9) * .8 + Math.sin(t * 2 * Math.PI * 220) * .05; buf.writeInt16LE(Math.max(-32767, Math.min(32767, v * 32767 | 0)), 44 + i * 2); }
+  fs.writeFileSync(`${OUT}/cancion-128.wav`, buf);
+  await p.click('#cerrarClips'); await p.click('#bApagar'); await p.waitForTimeout(500);
+  await p.setInputFiles('#archivosMusica', `${OUT}/cancion-128.wav`); await p.waitForFunction(() => /^\d+ canci/.test(document.querySelector('#musicaNota').textContent), null, { timeout: 30000 });
+  const bpm = await p.evaluate(async () => (await (await import('./motor/canciones.js')).listarCanciones())[0]?.bpm);
+  ok(Math.abs(bpm - 128) < 3, 'le saca el ritmo a la canción: ' + bpm);
+  await p.click('[data-aj=licencia] [data-v=mia]'); await p.click('#empezar'); await p.waitForTimeout(4000);
+  const r2 = await p.evaluate(async () => { const d = window.porra; d.ultimoClip = 0; const ok = await d.hacer({ tipo: 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: 'edit5' }); return [ok, d.ultimo?.plan?.nombre]; });
+  ok(r2[0] && r2[1] === 'cancion', 'el clip usa tu canción: ' + r2.join(' ')); }
 /* el teléfono, en «Cámara completa» (just chatting): la cámara llena la pantalla y todo va encima */
 { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, permissions: ['camera', 'microphone'] }); const t = await c2.newPage();
   t.on('pageerror', (e) => errores.push('tel ' + e.message));

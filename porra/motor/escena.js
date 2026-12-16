@@ -4,13 +4,14 @@
    Si «Guardar» está prendido, cada clip mostrado se graba (video + audio) y se guardan los últimos 15. */
 import { pintarClip } from './editor.js';
 import { comentario, usuario, colorUsuario, azar, uno, gag } from './memes.js';
+import { nuevoAccesorio, pintarAccesorio } from './cara.js';
 
 const ARTE = new URL('../arte/', import.meta.url).href;
 const ESTILO = `
 .p-carta{position:fixed;z-index:5;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
 .p-marco{background:#fff;padding:7px;border-radius:18px;transform-origin:50% 50%}
 .p-marco canvas{display:block;border-radius:12px;width:100%;height:auto}
-.p-vivo{position:fixed;left:18px;bottom:18px;z-index:4;pointer-events:none;display:flex;align-items:flex-end;gap:12px;font-family:"Segoe UI",Arial,sans-serif}
+.p-vivo{position:fixed;left:18px;bottom:84px;z-index:4;pointer-events:none;display:flex;align-items:flex-end;gap:12px;font-family:"Segoe UI",Arial,sans-serif}
 .p-cam{position:relative;width:240px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:3px solid #fff}
 .p-cam canvas{display:block;width:100%;height:auto}
 .p-badge{position:absolute;left:8px;top:8px;display:flex;gap:6px;font:800 12px "Segoe UI",Arial,sans-serif}
@@ -18,13 +19,19 @@ const ESTILO = `
 .p-badge .rojo{background:#e8112d}
 .p-sub{position:absolute;left:6px;right:6px;bottom:6px;max-height:46%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:700 14px/1.25 "Segoe UI",Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
 .p-sub:empty{display:none}
+.p-subs{position:fixed;left:0;right:0;bottom:14px;z-index:9;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:0 4vw;
+  font:700 clamp(16px,2.1vw,26px)/1.3 "Segoe UI",Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000,0 0 3px #000,0 0 1px #000}
+.p-subs.vacia{display:none}
+.p-subs>div{text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:end}
+.p-subs .en{color:#fff6c9}
+.p-subs .prov{color:#d8d2e6;font-style:italic}
 .p-sub .prov{color:#d8d2e6;font-style:italic;background:rgba(0,0,0,.45)}
 .p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 .p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .p-msg b{margin-right:6px}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
-.p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px}
+.p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
 .p-vivo.completa .p-cam{position:fixed;inset:0;width:auto;border:0;border-radius:0;box-shadow:none;z-index:-1}
 .p-vivo.completa .p-cam canvas{width:100%;height:100%}
 .p-vivo.completa .p-badge{left:12px;top:12px}
@@ -62,6 +69,11 @@ export class Escena {
         const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
         g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore();
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
+        /* el gag de la cara (lentes, cuernos, láser, doge…) sobre tu cámara del live */
+        const cg = this.caraGag, c = vigia?.estado?.caja;
+        if (cg) { const k = (ms / 1000 - cg.desde) / cg.dur; if (k > 1) this.caraGag = null;
+          else if (c) { const px = (v) => ((v * vw) - sx) / sw * cw, py = (v) => ((v * vh) - sy) / sh * ch;
+            pintarAccesorio(g, cg.a, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, k, ms / 1000, cw, ch); } }
       } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); }
       if (ms > sig) { gente = Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
@@ -90,9 +102,14 @@ export class Escena {
   }
 
   /** El subtítulo en vivo bajo la cámara (lo que vas diciendo). */
-  subtitulo(txt, provisional = false) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-140) : '';
-    if (e.dataset.t === t && e.dataset.p === String(provisional)) return; e.dataset.t = t; e.dataset.p = String(provisional);
-    e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; if (provisional) sp.className = 'prov'; e.appendChild(sp); } }
+  /* SUBTÍTULOS DE PELÍCULA (Carlos: «siempre abajo en toda la pantalla, a la izquierda en español y a la derecha en
+     inglés»). Se crean una vez y sólo cambia el texto (cero parpadeo). */
+  subtitulo(es, en = '', provisional = false) {
+    if (!this.barraSubs) { const b = document.createElement('div'); b.className = 'p-subs'; b.innerHTML = '<div class="es"></div><div class="en"></div>'; this.raiz.appendChild(b); this.barraSubs = b; }
+    const [ces, cen] = this.barraSubs.children, poner = (el, t, prov) => { t = (t || '').slice(-160); if (el.textContent !== t) el.textContent = t; el.classList.toggle('prov', !!prov); };
+    poner(ces, es, provisional); poner(cen, en, false);
+    this.barraSubs.classList.toggle('vacia', !es && !en);
+  }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
@@ -119,6 +136,7 @@ export class Escena {
   sonido(tipo) {
     const ac = this.ctx(), t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
     const o = ac.createOscillator();
+    if (tipo === 'laser') { o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(140, t + 1.3); g.gain.setValueAtTime(.25 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.4); o.connect(g); o.start(t); o.stop(t + 1.5); return; }
     if (tipo === 'bonk') { o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(170, t + .12); g.gain.setValueAtTime(.9 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); }
     else { o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(90, t + .07); g.gain.setValueAtTime(.35 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); }
     o.connect(g); o.start(t); o.stop(t + .4);
@@ -129,6 +147,9 @@ export class Escena {
     d.style.left = Math.min(innerWidth - 330, Math.max(10, x - 160)) + 'px'; d.style.top = Math.max(10, y - 110) + 'px'; d.style.width = '320px'; this.raiz.appendChild(d);
     d.animate([{ opacity: 0, transform: 'scale(.4) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(3deg)', offset: .15 }, { opacity: 1, transform: 'scale(1) rotate(0)', offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'translateY(-20px)' }], { duration: 1900 }).finished.then(() => d.remove());
   }
+  /** Te ponen algo en la cara durante unos segundos (lentes, cuernos, láser, doge, memes de 2012). */
+  gagCara(tipo) { if (!this.panel) return false; const a = nuevoAccesorio(tipo); this.caraGag = { a, desde: performance.now() / 1000, dur: a.tipo === 'laser' ? 4.5 : 6 };
+    if (a.tipo === 'laser') setTimeout(() => this.sonido('laser'), 1300); else if (a.tipo !== 'doge') this.sonido('pat'); return true; }
   /* la manita 2D de los streamers: baja, da cinco palmaditas (lo que acaricia se aplasta tantito) y se va */
   async pat() {
     const o = this.objetivo(); const im = document.createElement('img'); im.className = 'p-gag'; im.src = ARTE + 'mano.svg';

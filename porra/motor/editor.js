@@ -17,6 +17,7 @@
 import { componer, renderizar } from './musica.js';
 import { meme, comentario, estilo as estiloAzar, azar, uno } from './memes.js';
 import { decodificar, soltar } from './captura.js';
+import { nuevoAccesorio, pintarAccesorio } from './cara.js';
 
 /* el tamaño cambia por clip (horizontal, vertical o cuadrado): sólo se pinta un clip a la vez */
 let W = 640, H = 360;
@@ -61,7 +62,7 @@ export function tituloLocal(tipo, plantilla) {
 }
 
 /** Arma el clip. `ia` = lo que contestó la IA (o null). */
-export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vista: pedida = null, subs = null }) {
+export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vista: pedida = null, subs = null, plan: planDado = null }) {
   const cam = rollos.cam?.cuadros.length > 10 ? rollos.cam : null, pan = rollos.pan?.cuadros.length > 5 ? rollos.pan : null;
   if (!cam && !pan) return null;
   let plantilla = ia && ia.plantilla !== 'ninguna' ? ia.plantilla : (PLANTILLA[ev.tipo] || 'cualquiera');
@@ -71,7 +72,7 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
   const puede = (v) => (v === 'cam' ? !!cam : v === 'pan' ? !!pan : !!(cam && pan));
   const vista = pedida && puede(pedida) ? pedida : cam ? 'cam' : 'pan';
   const fuente = vista === 'cam' ? 'cam' : 'pan', R = fuente === 'cam' ? cam : pan, pip = vista === 'mixto';
-  const plan = componer({ estilo: plantilla === 'diabolico' ? 'phonk' : estiloMusica, duracion: plantilla === 'volteos' || plantilla === 'edit5' ? 10 : 8.5 });
+  const plan = planDado || componer({ estilo: plantilla === 'diabolico' ? 'phonk' : estiloMusica, duracion: plantilla === 'volteos' || plantilla === 'edit5' ? 10 : 8.5 });
   const { negra } = plan;
   const segs = [], cortes = [], silencios = [], letreros = [], capas = [];
   const hasta = R.hasta - .05, desde = R.desde + .05, dentro = (s) => cl(s, desde, hasta);
@@ -202,7 +203,8 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
   const audio = await renderizar(plan, cortes, { silencios });
   const formato = uno(['horizontal', 'horizontal', 'horizontal', 'vertical', 'vertical', 'cuadrado']), [ancho, alto] = FORMATOS[formato];
   const epoca = plantilla === 'diabolico' ? uno(['ninguna', 'vhs', 'noir']) : uno(EPOCAS);
-  return { subs, plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
+  const accesorio = fuente === 'cam' && plantilla !== 'silla' && azar() < .4 ? { ...nuevoAccesorio(), a: plan.negra * (azar() < .5 ? 0 : 2) } : null;
+  return { subs, accesorio, cajaEn: (t) => vigia.cajaEn(t), plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
     comentarios: ia?.comentarios?.length ? ia.comentarios : null, soltar() { soltar(img.cam); soltar(img.pan); } };
 }
 
@@ -235,6 +237,7 @@ function dibujarCuadro(g, img, x, y, w, h, zoom, foco, filtro) {
   if (filtro) g.filter = filtro;
   g.drawImage(img, cx - sw / 2, cy - sh / 2, sw, sh, x, y, w, h);
   g.restore();
+  return { sx: cx - sw / 2, sy: cy - sh / 2, sw, sh, iw, ih, x, y, w, h };
 }
 /* el filtro de cada época, para el cuadro */
 const FILTRO_EPOCA = { insta2012: 'sepia(.35) saturate(1.45) contrast(1.08) brightness(1.06)', vhs: 'saturate(1.25) contrast(1.1) blur(.4px)', frito: 'saturate(3.2) contrast(1.9) brightness(1.08)', mlg: 'saturate(1.6) contrast(1.25)', vapor: 'hue-rotate(250deg) saturate(1.6) contrast(1.1)', noir: 'grayscale(1) contrast(1.45) brightness(.95)' };
@@ -294,14 +297,20 @@ export function pintarClip(g, clip, t) {
     fondoReaccion(g, t, clip);
     const w = W * .52, h = H * .52, x = W - w - 16, y = H - h - 16;
     g.fillStyle = '#000'; g.beginPath(); g.roundRect(x - 6, y - 6, w + 12, h + 12, 12); g.fill();
-    if (img) { g.save(); g.beginPath(); g.roundRect(x, y, w, h, 8); g.clip(); dibujarCuadro(g, img, x, y, w, h, zoom, s.foco, filtro); g.restore(); }
-  } else if (img) dibujarCuadro(g, img, 0, 0, W, H, zoom, s.foco, filtro);
+    if (img) { g.save(); g.beginPath(); g.roundRect(x, y, w, h, 8); g.clip(); clip._map = dibujarCuadro(g, img, x, y, w, h, zoom, s.foco, filtro); g.restore(); }
+  } else if (img) clip._map = dibujarCuadro(g, img, 0, 0, W, H, zoom, s.foco, filtro);
   g.restore();
   if (s.rojo) { g.fillStyle = 'rgba(150,0,0,.22)'; g.fillRect(0, 0, W, H); }
   if (s.pip && clip.img.cam) {
     const c = cuadroEn(clip.img.cam, fuenteEn(s, t)); if (c) { const w = 204, h = 115, x = 12, y = H - h - 12;
       g.save(); g.beginPath(); g.roundRect(x, y, w, h, 12); g.clip(); g.drawImage(c, x, y, w, h); g.restore();
       g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 12); g.stroke(); }
+  }
+  /* lo que te ponen en la cara (lentes, cuernos, láser…), siguiendo tu cara en ese instante */
+  if (clip.accesorio && s.fuente === 'cam' && clip._map && t >= clip.accesorio.a) {
+    const c = clip.cajaEn?.(fuenteEn(s, t)), m = clip._map;
+    if (c) { const px = (v) => m.x + (v * m.iw - m.sx) / m.sw * m.w, py = (v) => m.y + (v * m.ih - m.sy) / m.sh * m.h;
+      pintarAccesorio(g, clip.accesorio, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, cl((t - clip.accesorio.a) / (clip.duracion - clip.accesorio.a)), t, W, H); }
   }
   encima(g, clip, t, desdeGolpe, s);
   /* viñeta y flash */
