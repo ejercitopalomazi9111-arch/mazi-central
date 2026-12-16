@@ -6,11 +6,11 @@ import { Rollo, grabarVideo, grabarHub, abrirCamara, abrirPantallaNavegador, aho
 import { Vigia } from './vigia.js';
 import { armarClip } from './editor.js';
 import { Escena } from './escena.js';
-import { analizar } from './ia.js';
+import { analizar, analizarCambio, chatConOjos, llave } from './ia.js';
 import { Subtitulos } from './subtitulos.js';
-import { comentario, azar, uno } from './memes.js';
+import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 
-export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true };
+export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -22,10 +22,12 @@ export class Director {
     Object.assign(this, { base, invoke, aj: leerAjustes(), vigia: new Vigia(), escena: new Escena(raiz), rollos: {}, ultimoClip: ahora() - 60, pendiente: null, paradas: [] });
     this.vigia.al((e) => this.alEvento(e));
     this.subs = new Subtitulos(); this.subs.al((t) => this.escena.subtitulo(t));
+    /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
+    this.subs.alFrase((f) => { if (this.aj.chat && azar() < .55) setTimeout(() => this.escena.comentar(reaccionDicho(f)), 600 + azar() * 1800); });
     addEventListener('storage', (e) => { if (e.key === 'porra.ajustes') this.ponerAjustes(leerAjustes()); });
   }
   ponerAjustes(a) {
-    const reinicia = a.fuente !== this.aj.fuente || a.ligero !== this.aj.ligero || a.mic !== this.aj.mic; this.aj = a;
+    const reinicia = a.fuente !== this.aj.fuente || a.ligero !== this.aj.ligero || a.mic !== this.aj.mic || a.completa !== this.aj.completa; this.aj = a;
     Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar }); this.escena.ponerVivo(a.vivo);
     if (reinicia && this.encendido) { this.apagar(); this.encender(); }
   }
@@ -39,7 +41,7 @@ export class Director {
         this.paradas.push(grabarVideo(v, this.rollos.cam, { espejo: true }), () => v.srcObject?.getTracks().forEach((t) => t.stop()));
         if (!this.vigia.cara) await this.vigia.cargarCara(this.base).catch((e) => console.warn('Porra: sin lector de caras', e));
         this.vigia.mirarCamara(v, { cada: this.aj.ligero ? 250 : 125 });
-        this.escena.montarVivo(v, this.vigia);
+        this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
       } catch (e) { console.warn('Porra: sin cámara', e); this.sinCamara = String(e?.message || e); }
     }
     if (this.aj.mic) {
@@ -60,7 +62,7 @@ export class Director {
       setTimeout(() => { if (this.subs.apagado) this.escena.subtitulo('Subtítulos: este navegador no los deja (usa Edge o Chrome)'); }, 4000);
       this.paradas.push(() => this.subs.parar()); }
     clearInterval(this.reloj); this.reloj = setInterval(() => this.tic(), 1000);
-    this.proximoChat = ahora() + 3; this.proximoGag = ahora() + 60 + azar() * 90; this.proximoAzar = ahora() + 15 + azar() * 10;
+    this.proximoChat = ahora() + 3; this.proximoGag = ahora() + 60 + azar() * 90; this.proximoAzar = ahora() + 15 + azar() * 10; this.proximoLook = ahora() + 40;
   }
   apagar() { this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
 
@@ -68,7 +70,7 @@ export class Director {
   elegirVista(ev) {
     const cam = (this.rollos.cam?.cuadros.length || 0) > 10, pan = (this.rollos.pan?.cuadros.length || 0) > 5;
     if (!(cam && pan)) return cam ? 'cam' : 'pan';
-    const deCara = ['izq', 'der', 'centro', 'volteos', 'risa', 'sorpresa', 'sonrie', 'boca', 'dormido', 'regreso', 'se_fue', 'ruido', 'movimiento'].includes(ev.tipo);
+    const deCara = ['look', 'izq', 'der', 'centro', 'volteos', 'risa', 'sorpresa', 'sonrie', 'boca', 'dormido', 'regreso', 'se_fue', 'ruido', 'movimiento'].includes(ev.tipo);
     const deTele = ['cambio', 'accion', 'quieto'].includes(ev.tipo);
     const r = azar();
     if (deCara) return r < .6 ? 'cam' : r < .92 ? 'mixto' : 'pan';
@@ -80,6 +82,8 @@ export class Director {
 
   alEvento(e) {
     if (!this.encendido) return;
+    /* el chat reacciona en el momento a lo que de verdad pasó (uno o dos mensajes, con su tiempito) */
+    if (this.aj.chat) { const n = azar() < .4 ? 2 : 1; for (let i = 0; i < n; i++) { const m = reaccionChat(e.tipo); if (m) setTimeout(() => this.escena.comentar(m), 350 + i * 900 + azar() * 600); } }
     if (['izq', 'der', 'centro'].includes(e.tipo)) {
       const giros = this.vigia.recientes(8).filter((x) => ['izq', 'der', 'centro'].includes(x.tipo));
       const lados = new Set(giros.map((x) => x.tipo));
@@ -103,7 +107,21 @@ export class Director {
       await this.hacer({ tipo: 'cualquiera', t: t - 2 - azar() * 8, _pl: uno(AZAR), sinIA: true });
     }
     /* el chat nunca se calla del todo */
-    if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 4 + azar() * 9; }
+    /* cada minuto y medio, la IA compara cómo estabas con cómo estás (gorra, sudadera, la silla…) */
+    if (this.aj.ia && llave() && this.rollos.cam && t >= this.proximoLook && !this.mirandoLook) {
+      this.proximoLook = t + 80 + azar() * 40; const ahoraB = this.rollos.cam.cuadros.at(-1)?.blob;
+      if (this.fotoAntes && ahoraB) { this.mirandoLook = true;
+        analizarCambio(this.fotoAntes, ahoraB).then((r) => { if (r?.cambio) { this.escena.comentar({ texto: r.que_es, ingles: r.que_en });
+          if (!this.escena.ocupado && !this.armando) this.hacer({ tipo: 'look', t: ahora() - 1.5, ia: r, sinIA: true }); } }).finally(() => { this.mirandoLook = false; }); }
+      this.fotoAntes = ahoraB;
+    }
+    /* el chat con ojos: la IA ve una foto y lo último que dijiste, y escribe lo que el chat diría */
+    if (this.aj.chat && this.aj.ia && llave() && this.rollos.cam && t >= (this.proximoOjos || 0) && !this.mirandoOjos) {
+      this.proximoOjos = t + 45 + azar() * 30; this.mirandoOjos = true;
+      const foto = this.rollos.cam.cuadros.at(-1)?.blob, dicho = this.subs.lista.slice(-2).map((x) => x.texto).join(' ');
+      chatConOjos(foto, dicho).then((l) => (l || []).forEach((m, i) => setTimeout(() => this.escena.comentar(m), i * (1500 + azar() * 1500)))).finally(() => { this.mirandoOjos = false; });
+    }
+    if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 6 + azar() * 12; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 70 + azar() * 150; (azar() < .55 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
   }
   /** Arma y enseña un clip (también lo usa el botón «Probar»). */
@@ -120,7 +138,8 @@ export class Director {
       ]);
       if (ia?.plantilla === 'ninguna' && ev.tipo !== 'cualquiera' && !ev.forzar) { (ia.comentarios || []).slice(0, 2).forEach((m) => this.escena.comentar(m)); return false; }
       const musica = this.aj.musica === 'mezcla' ? undefined : this.aj.musica;
-      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(ia || {}), plantilla: ev._pl } : ia, vista: this.elegirVista(ev), subs: this.subs });
+      const iaFinal = ev.ia || ia;
+      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs });
       if (!clip) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
       await this.escena.mostrar(clip);

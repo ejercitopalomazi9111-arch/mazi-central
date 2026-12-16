@@ -100,3 +100,34 @@ export const GAGS = {
   bonk: [P('BONK', ''), P('BONK! a la cárcel', 'BONK! go to jail'), P('ponte a chambear', 'get back to work'), P('ひどい!', 'how cruel!'), P('toma!', 'take that!'), P('reinicio forzado', 'forced reboot'), P('critical hit!', '')],
 };
 export function gag(tipo) { const t = uno(GAGS[tipo]); return { texto: t[0], ingles: t[1] }; }
+
+/* EL CHAT QUE SÍ TE VE (Carlos: «que el chat reaccione a cosas que realmente pasan»): una reacción por evento */
+const CHAT_EVENTO = {
+  ruido: [P('salud!', 'bless you!'), P('¿estás bien?', 'you ok?'), P('qué fue eso', 'what was that'), P('お大事に', 'take care'), P('saúde!', 'bless you!'), P('el demonio salió', 'the demon came out')],
+  risa: [P('JAJAJA qué pasó', 'LOL what happened'), P('se rió solo', 'he laughed alone'), P('cuenta el chiste', 'tell us the joke'), P('esa risa', 'that laugh'), P('ㅋㅋㅋㅋ', 'lololol')],
+  izq: [P('qué ves??', 'what are you looking at??'), P('hay alguien ahí?', 'is someone there?'), P('a la izquierda', 'to the left')], der: [P('qué hay a la derecha', "what's on the right"), P('le hablaron?', 'did someone call him?'), P('radar activado', 'radar on')],
+  centro: [P('ya regresó la mirada', 'eyes back on us'), P('nos ve', 'he sees us')],
+  se_fue: [P('F', ''), P('se fue :(', 'he left :('), P('a dónde fue', 'where did he go'), P('la silla sola', 'the chair alone')],
+  regreso: [P('VOLVIÓ', "HE'S BACK"), P('wb', 'welcome back'), P('ya llegó el rey', 'the king is here'), P('おかえり', 'welcome back')],
+  sonrie: [P('qué sonrisa', 'what a smile'), P('está feliz', "he's happy"), P('esa sonrisa vale oro', "that smile's gold")],
+  sorpresa: [P('QUÉ PASÓ', 'WHAT HAPPENED'), P('esa cara', 'that face'), P('vio algo', 'he saw something'), P('なに?!', 'what?!')],
+  boca: [P('está cantando?', 'is he singing?'), P('ese bostezo', 'that yawn'), P('tiene hambre', "he's hungry")],
+  dormido: [P('zzz', ''), P('despierten al rey', 'wake up the king'), P('se durmió en vivo', 'fell asleep live')],
+  movimiento: [P('baila baila', 'dance dance'), P('qué energía', 'such energy'), P('se emocionó', 'he got hyped')],
+  cambio: [P('qué abriste?', 'what did you open?'), P('cambió de ventana', 'switched windows'), P('enséñanos', 'show us')],
+  accion: [P('se puso bueno', 'it got good'), P('qué está pasando', "what's happening"), P('cine', 'cinema')],
+  quieto: [P('sigue vivo?', 'is he alive?'), P('modo concentrado', 'focus mode'), P('no se mueve', "he's not moving")],
+};
+export function reaccionChat(tipo) { const l = CHAT_EVENTO[tipo]; if (!l) return null; const t = uno(l); return { texto: t[0], ingles: t[1] }; }
+
+/* y a lo que DICES (con los subtítulos en vivo) */
+export function reaccionDicho(frase) {
+  const f = frase.toLowerCase(), pal = frase.split(/\s+/).filter((w) => w.length > 3);
+  if (/\b(hola|qué onda|que onda|buenas)\b/.test(f)) return uno([{ texto: 'holaaa', ingles: 'hiii' }, { texto: 'qué onda!', ingles: "what's up!" }, { texto: 'buenaaas', ingles: 'heyyy' }]);
+  if (/\?|(^|\s)(qué|cómo|como|por qué|porque|dónde|cuándo)(\s|$)/.test(f)) return uno([{ texto: 'buena pregunta', ingles: 'good question' }, { texto: 'nadie sabe', ingles: 'nobody knows' }, { texto: 'pregúntale a Google', ingles: 'ask Google' }, { texto: '42', ingles: 'the answer is 42' }]);
+  if (/\b(jaja|jsjs|xd)\b/.test(f)) return uno([{ texto: 'JAJAJA', ingles: 'LOL' }, { texto: 'se rió en voz alta', ingles: 'he laughed out loud' }]);
+  if (/\b(no mames|wey|güey|verga|chale)\b/.test(f)) return uno([{ texto: 'lenguaje!!', ingles: 'language!!' }, { texto: 'así se habla', ingles: "that's the spirit" }, { texto: 'mexicano detectado', ingles: 'mexican detected' }]);
+  if (pal.length && azar() < .6) { const w = uno(pal); return uno([{ texto: `"${w}" XD`, ingles: '' }, { texto: `dijo ${w} jajaja`, ingles: `he said ${w} lol` }, { texto: `${w.toUpperCase()}!!!`, ingles: '' }, { texto: `alguien más escuchó "${w}"?`, ingles: `did anyone else hear "${w}"?` }]); }
+  return uno([{ texto: 'cierto', ingles: 'true' }, { texto: 'facts', ingles: '' }, { texto: 'sí sí', ingles: 'yeah yeah' }, { texto: 'mmm ok', ingles: '' }]);
+}
+

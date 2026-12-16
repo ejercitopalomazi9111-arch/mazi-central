@@ -31,12 +31,29 @@ const IMG = {};
 export function cargarArte() { for (const [k, c] of Object.entries(CARAS)) if (!IMG[k]) { const i = new Image(); i.src = BASE + `cara-${c}.svg`; IMG[k] = i; } return IMG; }
 cargarArte();
 
-const PLANTILLA = { izq: 'volteos', der: 'volteos', centro: 'volteos', volteos: 'volteos', risa: 'reaccionan', sorpresa: 'reaccion', sonrie: 'reaccion', boca: 'reaccion', regreso: 'reaccion', dormido: 'reaccion', se_fue: 'reaccion', movimiento: 'edit5', ruido: 'diabolico', cambio: 'pantalla', accion: 'pantalla', quieto: 'pantalla', cualquiera: 'cualquiera' };
+const PLANTILLA = { izq: 'volteos', der: 'volteos', centro: 'volteos', volteos: 'volteos', risa: 'reaccionan', sorpresa: 'reaccion', sonrie: 'reaccion', boca: 'reaccion', regreso: 'reaccion', dormido: 'reaccion', se_fue: 'silla', movimiento: 'edit5', ruido: 'diabolico', cambio: 'pantalla', accion: 'pantalla', quieto: 'pantalla', cualquiera: 'cualquiera' };
 
 /* el título tipo YouTube cuando no hay IA */
-const ACCION = { volteos: ['head turn', 'voltear'], risa: ['laugh', 'risa'], sorpresa: ['shock', 'susto'], sonrie: ['smile', 'sonrisa'], boca: ['yawn', 'bostezo'], dormido: ['nap', 'siesta'], se_fue: ['disappearance', 'desaparición'], regreso: ['comeback', 'regreso'], movimiento: ['dance', 'baile'], ruido: ['sneeze', 'estornudo'], cambio: ['tab switch', 'cambio de pestaña'], accion: ['gameplay', 'partida'], quieto: ['lock in', 'concentración'], cualquiera: ['existing', 'existir'] };
+const ACCION = { volteos: ['head turn', 'voltear'], risa: ['laugh', 'risa'], sorpresa: ['shock', 'susto'], sonrie: ['smile', 'sonrisa'], boca: ['yawn', 'bostezo'], dormido: ['nap', 'siesta'], se_fue: ['empty chair', 'la silla sola'], regreso: ['comeback', 'regreso'], movimiento: ['dance', 'baile'], ruido: ['sneeze', 'estornudo'], cambio: ['tab switch', 'cambio de pestaña'], accion: ['gameplay', 'partida'], quieto: ['lock in', 'concentración'], cualquiera: ['existing', 'existir'] };
 const ADJ = ['Mundane', 'Unbelievable', 'Legendary', 'Cursed', 'Historic', 'Peak', 'Wholesome', 'Chaotic', 'Elite', 'Certified', 'Forbidden', 'Iconic'];
 const cap = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+/* lo que traes puesto, buscado alrededor de la cara cuando no hay IA (Carlos: «que no sea sólo la cara: el collar, la
+   gorra… al azar»). Las posiciones salen de la caja de la cara. */
+const OBJETOS = [
+  { que: { texto: 'EL COLLAR', ingles: 'the necklace' }, en: (c) => ({ x: c.x + c.w / 2, y: c.y + c.h * 1.32, r: c.w * .32 }) },
+  { que: { texto: 'LA GORRA', ingles: 'the cap' }, en: (c) => ({ x: c.x + c.w / 2, y: c.y - c.h * .08, r: c.w * .42 }) },
+  { que: { texto: 'EL CABELLO', ingles: 'the hair' }, en: (c) => ({ x: c.x + c.w * .55, y: c.y + c.h * .02, r: c.w * .35 }) },
+  { que: { texto: 'LA OREJA', ingles: 'the ear' }, en: (c) => ({ x: c.x + c.w * .02, y: c.y + c.h * .5, r: c.w * .16 }) },
+  { que: { texto: 'LA NARIZ', ingles: 'the nose' }, en: (c) => ({ x: c.x + c.w / 2, y: c.y + c.h * .58, r: c.w * .13 }) },
+  { que: { texto: 'LA BOCA', ingles: 'the mouth' }, en: (c) => ({ x: c.x + c.w / 2, y: c.y + c.h * .78, r: c.w * .17 }) },
+  { que: { texto: 'LA CEJA', ingles: 'the eyebrow' }, en: (c) => ({ x: c.x + c.w * .32, y: c.y + c.h * .36, r: c.w * .13 }) },
+  { que: { texto: 'EL HOMBRO', ingles: 'the shoulder' }, en: (c) => ({ x: c.x + c.w * 1.3, y: c.y + c.h * 1.45, r: c.w * .35 }) },
+  { que: { texto: 'LA SUDADERA', ingles: 'the hoodie' }, en: (c) => ({ x: c.x + c.w / 2, y: c.y + c.h * 1.75, r: c.w * .5 }) },
+];
+function objetoAlAzar(caja) { if (!caja) return null; const o = uno(OBJETOS), p = o.en(caja); return { x: cl(p.x, .05, .95), y: cl(p.y, .05, .95), r: cl(p.r, .05, .25), que: o.que }; }
+const SILLA = [['la silla lo extraña', 'the chair misses him'], ['la silla: por fin libre', 'the chair: finally free'], ['se fue y la silla se quedó esperando', 'he left and the chair kept waiting'], ['F por la silla', 'F for the chair'],
+  ['ahora la silla es la protagonista', 'the chair is the main character now'], ['椅子だけ', 'only the chair'], ['a cadeira ficou sozinha', 'the chair was left alone'], ['la silla tiene más aura que él', 'the chair has more aura than him'], ['el stream ahora es de la silla', 'the stream belongs to the chair now'], ['¿alguien ha visto al dueño de esta silla?', 'has anyone seen the owner of this chair?']];
+
 export function tituloLocal(tipo, plantilla) {
   const [en, es] = ACCION[tipo] || ACCION.cualquiera;
   if (plantilla === 'edit5') return { texto: `Sorprendente: 5 clips antes y durante del ${es}`, ingles: `Amazing: 5 clips before and during the ${en}` };
@@ -61,7 +78,8 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
   const e = dentro(ev.t ?? hasta - 2);
   const caraEn = (t) => (fuente === 'cam' ? vigia.cajaEn(t) : null);
   const focoCara = (t) => { const c = caraEn(t); return c ? { x: c.x + c.w / 2, y: c.y + c.h * .45, r: Math.max(c.w, c.h) * .6 } : null; };
-  const det = ia?.detalle ? { x: ia.detalle.x, y: ia.detalle.y, r: cl(ia.detalle.r || .08, .04, .25) } : null;
+  const det = ia?.detalle ? { x: ia.detalle.x, y: ia.detalle.y, r: cl(ia.detalle.r || .08, .04, .25), que: ia.detalle.que_es ? { texto: String(ia.detalle.que_es).toUpperCase(), ingles: ia.detalle.que_en || '' } : null }
+    : (fuente === 'cam' && azar() < .7 ? objetoAlAzar(caraEn(e)) : null);
   const titulo = ia?.titulo ? { texto: ia.titulo, ingles: '' } : tituloLocal(ev.tipo === 'izq' || ev.tipo === 'der' || ev.tipo === 'centro' ? 'volteos' : ev.tipo, plantilla);
   const grande = ia?.letrero?.texto ? ia.letrero : null;
 
@@ -104,14 +122,14 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
     segs.push({ fuente, a: negra * 6, b: plan.duracion, modo: 'lento', s0: dentro(e + .3), vel: .55, zoomA: 1.6, zoomB: 1, foco: f, rojo: true, cam: true });
     cortes.push({ t: negra * 2, tipo: 'boom' }, { t: negra * 6, tipo: 'rayon' });
     silencios.push([negra * 2, negra * 2.5]);
-    capas.push({ tipo: '666', a: negra * 2, b: negra * 6 }, { tipo: 'cabra', a: negra * 6, b: plan.duracion, punto: det || f });
+    capas.push({ tipo: '666', a: negra * 2, b: negra * 6 }, { tipo: 'cabra', a: negra * 6, b: plan.duracion, punto: det || f, que: det?.que || null });
     letreros.push({ a: negra * 2, b: plan.duracion, texto: grande || uno([{ texto: 'X 666 es el código del diablo', ingles: "X 666 is the devil's code" }, { texto: 'tosió en 4K', ingles: 'coughed in 4K' }, { texto: 'el demonio salió del chat', ingles: 'the demon left the chat' }, { texto: 'ritual satánico detectado', ingles: 'satanic ritual detected' }]), por: 'golpes' });
   } else if (plantilla === 'circulo') {
     const f = det || focoCara(e) || { x: .5, y: .5, r: .1 };
     segs.push({ fuente, a: 0, b: negra * 3, modo: 'normal', s0: dentro(e - negra * 3 + .2) });
     segs.push({ fuente, a: negra * 3, b: plan.duracion, modo: 'congelar', s0: e, zoomA: 1, zoomB: 1.9, foco: f });
     cortes.push({ t: negra * 3, tipo: 'golpe' }, { t: negra * 4, tipo: 'pop' });
-    capas.push({ tipo: 'circulo', a: negra * 4, b: plan.duracion, punto: f, que: ia?.detalle?.que_es || '' });
+    capas.push({ tipo: 'circulo', a: negra * 4, b: plan.duracion, punto: f, que: det?.que || null });
     letreros.push({ a: negra * 4, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
   } else if (plantilla === 'reaccion') {
     const congela = 4 * negra;
@@ -120,6 +138,13 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
     segs.push({ fuente, a: congela + negra * 1.5, b: plan.duracion, modo: 'lento', s0: dentro(e - .9), vel: .38, zoom: 1.18, foco: focoCara(e) });
     cortes.push({ t: congela, tipo: 'boom' }, { t: congela + negra * 1.5, tipo: 'rayon' }); silencios.push([congela, congela + negra * 1.5]);
     letreros.push({ a: 0, b: congela, texto: comentario(ev.tipo), chico: true }, { a: congela, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'silla') {
+    /* te fuiste: la silla sola, normal y luego un zoom lento y dramático hacia ella */
+    const desdeSilla = dentro(e + .6), caja = vigia.cajaEn(e - 1.5), foco = caja ? { x: caja.x + caja.w / 2, y: Math.min(.8, caja.y + caja.h * 1.3) } : { x: .5, y: .6 };
+    segs.push({ fuente, a: 0, b: negra * 3, modo: 'normal', s0: dentro(desdeSilla - negra * 3 + 1.5) });
+    segs.push({ fuente, a: negra * 3, b: plan.duracion, modo: 'lento', s0: desdeSilla, vel: .5, zoomA: 1, zoomB: 1.7, foco, bn: azar() < .5 });
+    cortes.push({ t: negra * 3, tipo: 'boom' }); silencios.push([negra * 3, negra * 4]);
+    const sil = uno(SILLA); letreros.push({ a: negra * 3, b: plan.duracion, texto: grande || { texto: sil[0], ingles: sil[1] }, por: 'golpes' });
   } else if (plantilla === 'replay') {
     /* la jugada y su repetición tres veces, cada vez más cerca */
     segs.push({ fuente, a: 0, b: negra * 2, modo: 'normal', s0: dentro(e - negra * 2 + .2) });
@@ -354,6 +379,7 @@ function capa(g, c, t, clip, s, zoom) {
     const r = Math.max(26, (c.punto.r || .1) * W * zoom * .9);
     /* el circulito hecho a mano: un óvalo que casi cierra */
     g.ellipse(p.x, p.y, r * 1.15, r, -.2, .3, .3 + Math.PI * 2 * .97 * crece); g.stroke(); g.restore();
+    if (c.tipo === 'cabra' && c.que && k > .4) { const y = cl(p.y - r - 22, 24, H - 24); texto(g, c.que.texto, cl(p.x, 80, W - 80), y, 20, 'impacto', 1, '#ff3030'); }
     if (c.tipo === 'cabra') {
       for (const [im, dx, dy, gira] of [[IMG.cabra, -1, 1, .4], [IMG.diablo, 1, -1, -.3]]) {
         if (!im?.complete) continue; const tam = 78, x = p.x + dx * (r + 70), y = p.y + dy * (r * .3 + 30);
@@ -362,7 +388,7 @@ function capa(g, c, t, clip, s, zoom) {
       }
     } else {
       const im = IMG.ojos; if (im?.complete && crece > .9) g.drawImage(im, cl(p.x + r + 10, 10, W - 70), cl(p.y - r - 50, 10, H - 70), 56, 56);
-      if (c.que) texto(g, c.que.toUpperCase(), cl(p.x, 80, W - 80), cl(p.y + r + 26, 30, H - 30), 22, 'impacto', crece);
+      if (c.que) { const y = cl(p.y + r + 26, 30, H - 46); texto(g, c.que.texto, cl(p.x, 80, W - 80), y, 22, 'impacto', crece); if (c.que.ingles) texto(g, c.que.ingles, cl(p.x, 80, W - 80), y + 20, 13, 'caja', crece); }
     }
   }
 }

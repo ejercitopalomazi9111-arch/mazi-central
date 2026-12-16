@@ -5,7 +5,8 @@
 import { ahora } from './captura.js';
 
 export class Subtitulos {
-  constructor() { this.lista = []; this.vivo = ''; this.oyentes = []; this.apagado = false; }
+  constructor() { this.lista = []; this.vivo = ''; this.oyentes = []; this.frases = []; this.apagado = false; }
+  alFrase(f) { this.frases.push(f); }
   al(f) { this.oyentes.push(f); }
   avisar() { for (const f of this.oyentes) f(this.vivo); }
   /** Lo que se dijo alrededor del instante t (o ''). */
@@ -21,7 +22,7 @@ export class Subtitulos {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i], txt = res[0].transcript.trim();
         if (res.isFinal) {
-          if (txt) { const t1 = ahora(), t0 = inicio ?? t1 - Math.max(1, txt.split(' ').length * .38); this.lista.push({ t0, t1, texto: txt }); while (this.lista.length > 80) this.lista.shift(); }
+          if (txt) { const t1 = ahora(), t0 = inicio ?? t1 - Math.max(1, txt.split(' ').length * .38); this.lista.push({ t0, t1, texto: txt }); while (this.lista.length > 80) this.lista.shift(); for (const f of this.frases) f(txt); }
           inicio = null;
         } else { parcial += txt + ' '; if (inicio == null) inicio = ahora() - .4; }
       }

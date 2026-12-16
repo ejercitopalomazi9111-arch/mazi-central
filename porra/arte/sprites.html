@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- Saca los dibujos de los gags (la mano del «pat pat» y el bate del «bonk») de modelos 3D de verdad:
-     la mano genérica de WebXR Input Profiles (MIT, vr/modelos/manos/) y el bate de Pixel Art Atlas Models
-     (CodePawl, CC0, vía series-ai/jam-ready-assets). Se corre con sprites.mjs y deja PNG transparentes aquí. -->
+     la mano genérica de WebXR Input Profiles (MIT, vr/modelos/manos/) y el bate de KayKit Prototype Bits
+     (Kay Lousberg, CC0, vía series-ai/jam-ready-assets). Se corre con sprites.mjs y deja PNG transparentes aquí. -->
 <script type="importmap">{ "imports": { "three": "/marca/anuncios/vendor/three.module.min.js" } }</script></head><body style="margin:0;background:transparent">
 <script type="module">
 import * as THREE from 'three';
@@ -14,7 +14,7 @@ const cargar = (u) => new Promise((ok, no) => new GLTFLoader().load(u, ok, undef
 let obj = null;
 window.poner = async (que) => {
   if (obj) s.remove(obj);
-  const g = await cargar(que === 'bate' ? './bate.glb' : '/vr/modelos/manos/derecha.glb'); obj = g.scene; s.add(obj);
+  const g = await cargar(que === 'bate' ? './Bat.gltf' : '/vr/modelos/manos/derecha.glb'); obj = g.scene; s.add(obj);
   obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (que !== 'bate') o.material = new THREE.MeshStandardMaterial({ color: '#ffd9c2', roughness: .6 });
     else if (o.material.map) { o.material.map.magFilter = THREE.NearestFilter; o.material.map.minFilter = THREE.NearestFilter; } } });
   const huesos = {}; obj.traverse((o) => { if (o.isBone || o.type === 'Object3D') huesos[o.name] = o; }); window.huesos = huesos;
