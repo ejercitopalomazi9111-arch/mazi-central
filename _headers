@@ -86,6 +86,14 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
 
+# Porra (16 dic): cámara y micrófono para el live, pantalla para los clips de lo que haces
+/porra/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=()
+/porra
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=()
+
 # Puente (6 dic): el teléfono usa la cámara para las manos y el giroscopio; la PC comparte la ventana de VRChat
 /puente/*
   ! Permissions-Policy
