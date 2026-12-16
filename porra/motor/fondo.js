@@ -50,18 +50,30 @@ export class FondoVivo {
   constructor(base) { this.base = base; this.persona = document.createElement('canvas'); this.mascara = document.createElement('canvas'); this.mascara.width = this.mascara.height = 256; }
   preparar() { return segmentador(this.base); }
   pintar(g, video, m, tipo, t) {
+    /* la cámara siempre se pinta primero: si el recorte falla o no te encuentra, NUNCA quedas tapado */
+    const camara = () => { g.save(); g.translate(m.cw, 0); g.scale(-1, 1); g.drawImage(video, m.sx, m.sy, m.sw, m.sh, 0, 0, m.cw, m.ch); g.restore(); };
+    const alrededor = () => { camara(); g.save(); g.globalAlpha = .55; const c = this.capa || (this.capa = document.createElement('canvas')); if (c.width !== m.cw || c.height !== m.ch) { c.width = m.cw; c.height = m.ch; }
+      const cg = c.getContext('2d'); pintarFondo(cg, tipo, t, m.cw, m.ch); cg.globalCompositeOperation = 'destination-out';
+      const r = cg.createRadialGradient(m.cw / 2, m.ch / 2, Math.min(m.cw, m.ch) * .25, m.cw / 2, m.ch / 2, Math.max(m.cw, m.ch) * .6); r.addColorStop(0, '#000'); r.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = r; cg.fillRect(0, 0, m.cw, m.ch); cg.globalCompositeOperation = 'source-over';
+      g.drawImage(c, 0, 0); g.restore(); };
+    if (!seg) { segmentador(this.base); return alrededor(); }
+    /* el recorte cada segundo cuadro (es lo que más pesa); entre uno y otro se reusa la máscara */
+    this.n = (this.n || 0) + 1;
+    if (this.n % 2 || !this.lista) {
+      let r; try { r = seg.segmentForVideo(video, performance.now()); } catch (e) { if (!this.avisado) { this.avisado = true; console.warn('Porra: el recorte de fondo falló', e); } return alrededor(); }
+      const fondo = r?.confidenceMasks?.[0]; if (!fondo) { r?.close?.(); return alrededor(); }
+      const mw = fondo.width, mh = fondo.height, datos = fondo.getAsFloat32Array(), mc = this.mascara; if (mc.width !== mw) { mc.width = mw; mc.height = mh; }
+      const mg = mc.getContext('2d'), img = mg.createImageData(mw, mh); let gente = 0;
+      for (let i = 0; i < datos.length; i++) { const a = Math.max(0, Math.min(1, (1 - datos[i] - .3) / .3)); img.data[i * 4 + 3] = a * 255; gente += a; }
+      mg.putImageData(img, 0, 0); r.close?.();
+      this.lista = gente / datos.length > .03;   /* menos de 3 % de persona = no te encontró */
+    }
+    if (!this.lista) return alrededor();
     pintarFondo(g, tipo, t, m.cw, m.ch);
-    if (!seg) { segmentador(this.base); return; }
-    let r; try { r = seg.segmentForVideo(video, performance.now()); } catch { return; }
-    const fondo = r?.confidenceMasks?.[0]; if (!fondo) return;
-    const mw = fondo.width, mh = fondo.height, datos = fondo.getAsFloat32Array(), mc = this.mascara; if (mc.width !== mw) { mc.width = mw; mc.height = mh; }
-    const mg = mc.getContext('2d'), img = mg.createImageData(mw, mh);
-    for (let i = 0; i < datos.length; i++) { const a = Math.max(0, Math.min(1, (1 - datos[i] - .35) / .3)); img.data[i * 4 + 3] = a * 255; }
-    mg.putImageData(img, 0, 0); r.close?.();
-    const p = this.persona; if (p.width !== m.cw || p.height !== m.ch) { p.width = m.cw; p.height = m.ch; }
+    const p = this.persona, mc = this.mascara, mw = mc.width, mh = mc.height; if (p.width !== m.cw || p.height !== m.ch) { p.width = m.cw; p.height = m.ch; }
     const pg = p.getContext('2d'); pg.globalCompositeOperation = 'source-over'; pg.clearRect(0, 0, m.cw, m.ch);
     pg.save(); pg.translate(m.cw, 0); pg.scale(-1, 1); pg.drawImage(video, m.sx, m.sy, m.sw, m.sh, 0, 0, m.cw, m.ch);
-    /* la máscara viene en la imagen completa: mismo recorte, escalado de 256 a la cámara */
+    /* la máscara viene en la imagen completa: mismo recorte, escalado a la cámara */
     pg.globalCompositeOperation = 'destination-in'; pg.drawImage(mc, m.sx / m.vw * mw, m.sy / m.vh * mh, m.sw / m.vw * mw, m.sh / m.vh * mh, 0, 0, m.cw, m.ch); pg.restore();
     g.drawImage(p, 0, 0);
   }

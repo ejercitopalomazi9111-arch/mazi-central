@@ -48,6 +48,11 @@ const ESTILO = `
 .p-creditos .rollo{position:absolute;left:0;right:0;top:100%} .p-creditos h3{font-size:30px;color:#c4a5ff;margin:44px 0 10px} .p-creditos p{margin:6px 0}
 .p-apuntador{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:7;width:min(760px,calc(100vw - 32px));padding:10px 16px;border-radius:14px;background:rgba(8,6,14,.82);color:#fff;font:700 24px/1.3 "Segoe UI",Arial,sans-serif;text-align:center;pointer-events:none}
 .p-apuntador .dicho{opacity:.38} .p-apuntador .toca{color:#ffd23f;text-decoration:underline 3px} .p-apuntador .va{font-size:16px;opacity:.6;margin-top:4px}
+.p-tren{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 24px));padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font:800 14px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.4);pointer-events:none}
+.p-tren .b{height:9px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:5px;overflow:hidden} .p-tren .b u{display:block;height:100%;background:#ffe14d;transition:width .4s;text-decoration:none}
+.p-brb{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#2a1b4a,#0b0814);color:#fff;text-align:center;padding:20px;pointer-events:none}
+.p-brb h2{font:900 clamp(34px,7vw,72px) "Arial Black",Impact,sans-serif;margin:0;letter-spacing:-.02em} .p-brb p{font:700 clamp(15px,2.4vw,22px) "Segoe UI",Arial,sans-serif;margin:0;opacity:.9} .p-brb .r{font:800 clamp(28px,5vw,48px) Consolas,monospace;color:#ffe14d}
+.p-brb img{max-width:min(78vw,520px);max-height:46vh;border:6px solid #fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);object-fit:contain;background:#111}
 .p-quien{position:absolute;left:16px;top:-11px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px "Segoe UI",Arial,sans-serif;z-index:2}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
 .p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
@@ -55,7 +60,7 @@ const ESTILO = `
 .p-vivo.completa .p-cam canvas{width:100%;height:100%}
 .p-vivo.completa .p-badge{left:12px;top:12px}
 .p-vivo.completa .p-sub{position:fixed;top:auto;bottom:22vh;left:8%;right:8%;max-height:24vh;font-size:22px}
-@media (max-width:640px){.p-vivo:not(.completa){flex-direction:column;align-items:flex-start}.p-chat{width:min(290px,calc(100vw - 36px));max-height:38vh}}
+@media (max-width:640px){.p-vivo:not(.completa){flex-direction:column;align-items:flex-start}.p-chat,.p-encuesta{width:min(230px,calc(100vw - 36px))}.p-chat{max-height:30vh;gap:3px}.p-msg{font-size:11.5px;padding:4px 8px;border-radius:8px}.p-msg i{font-size:9.5px}.p-msg img.stk{width:38px;height:38px}.p-encuesta{font-size:11px;padding:7px 9px}}
 .p-gag{position:fixed;z-index:7;pointer-events:none;will-change:transform}
 .p-gagtxt{position:fixed;z-index:8;pointer-events:none;font:900 34px Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 3px 0 #000;text-align:center}
 .p-gagtxt i{display:block;font:italic 700 14px "Segoe UI",Arial,sans-serif;-webkit-text-stroke:0;text-shadow:0 1px 3px #000;color:#eee}
@@ -86,10 +91,11 @@ export class Escena {
       if (video && video.readyState >= 2) {
         const vw = video.videoWidth, vh = video.videoHeight, r = cw / ch; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
         const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-        const fx = this.fx && ms / 1000 < this.fx.hasta ? this.fx : null; if (this.fx && !fx) this.fx = null;
-        if (this.cabeza && ms / 1000 > this.cabeza) this.cabeza = 0;
+        /* el reloj de verdad (no el del cuadro: en algunos navegadores empieza en otro lado) para que el efecto SIEMPRE se quite */
+        const ya = performance.now() / 1000, fx = this.fx && ya < this.fx.hasta ? this.fx : null; if (this.fx && !fx) this.fx = null;
+        if (this.cabeza && ya > this.cabeza) this.cabeza = 0;
         if (this.cabeza) { g.save(); g.translate(cw / 2, ch / 2); g.rotate(Math.PI); g.translate(-cw / 2, -ch / 2); }
-        if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ms / 1000);
+        if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ya);
         else { g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
         if (this.cabeza) g.restore();
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
@@ -176,6 +182,21 @@ export class Escena {
     d.appendChild(r); this.raiz.appendChild(d);
     const alto = () => r.offsetHeight + innerHeight; d.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .95 }, { opacity: 0 }], { duration: 16000 });
     r.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${alto()}px)` }], { duration: 16000, easing: 'linear' }).finished.then(() => { d.remove(); this.creditando = false; });
+  }
+  /** El tren del hype: barra arriba con su nivel; `null` la quita. Se crea una vez. */
+  tren(t) {
+    if (!t) { this.trenEl?.remove(); this.trenEl = null; return; }
+    if (!this.trenEl) { const d = document.createElement('div'); d.className = 'p-tren'; d.innerHTML = '<div class="t"></div><div class="b"><u></u></div>'; this.raiz.appendChild(d); this.trenEl = d; }
+    this.trenEl.querySelector('.t').textContent = `TREN DEL HYPE · NIVEL ${t.nivel} · ${t.resta} s`; this.trenEl.querySelector('u').style.width = Math.round(t.avance * 100) + '%';
+  }
+  /** «Vuelvo en 5 minutos»: letrero con un meme que cambia cada 15 s y su cuenta regresiva; `null` lo quita. */
+  brb(meme, frase) {
+    if (meme === null) { this.brbEl?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => this.brbEl?.remove()).then(() => { this.brbEl = null; }); clearInterval(this.brbReloj); return; }
+    if (!this.brbEl) { const d = document.createElement('div'); d.className = 'p-brb'; d.innerHTML = '<h2>VUELVO EN 5 MINUTOS</h2><p class="f"></p><img alt="" referrerpolicy="no-referrer"><div class="r">5:00</div>'; this.raiz.appendChild(d); this.brbEl = d;
+      d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); const fin = Date.now() + 300000;
+      this.brbReloj = setInterval(() => { const s = Math.max(0, Math.round((fin - Date.now()) / 1000)); d.querySelector('.r').textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '…mentira, ya merito'; }, 1000); }
+    if (frase) this.brbEl.querySelector('.f').textContent = frase;
+    const im = this.brbEl.querySelector('img'); if (meme) { im.src = meme; im.hidden = false; im.animate([{ transform: 'scale(.8) rotate(-4deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); im.onerror = () => { im.hidden = true; }; }
   }
   /** Un mensaje que el mod borra: se queda el hueco, como en Twitch. */
   tachar(d) { if (!d) return; d.className = 'p-msg borrado'; d.replaceChildren(document.createTextNode('<mensaje eliminado por un moderador>')); }

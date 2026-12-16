@@ -34,8 +34,9 @@
     background:linear-gradient(#FFE27A,var(--acento));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--canto),0 14px 26px rgba(255,190,0,.25);transition:transform .08s,box-shadow .08s}
   .boton:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--canto)}
   .nota{color:var(--suave);font-size:12.5px;margin:10px 0 0}
-  .barra{position:fixed;top:14px;right:14px;z-index:20;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
-  .barra:hover{opacity:1}
+  .barra{position:fixed;top:14px;right:14px;z-index:20;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .25s}
+  /* Carlos: «que siempre se oculten las herramientas y sólo se muestren si toco la pantalla» */
+  .barra.ver{opacity:1;pointer-events:auto}
   .barra button{min-height:40px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:rgba(28,25,34,.92);color:var(--texto);font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0a090c}
   .barra button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a090c}
   body.hub .barra{display:none}
@@ -108,6 +109,10 @@ async function empezar() {
 $('#empezar').onclick = empezar;
 $('#bClip').onclick = () => d.hacer({ tipo: 'cualquiera', t: performance.now() / 1000 - 2, forzar: true });
 $('#bPat').onclick = () => d.escena.pat(); $('#bCara').onclick = () => d.escena.gagCara(); $('#bBonk').onclick = () => d.escena.bonk();
+/* tocar la pantalla enseña la barra 4 s; tocarla otra vez la vuelve a esconder */
+let quitaBarra = 0;
+addEventListener('pointerdown', (e) => { const b = $('#barra'); if (b.hidden) return; if (e.target.closest('#barra')) { clearTimeout(quitaBarra); quitaBarra = setTimeout(() => b.classList.remove('ver'), 4000); return; }
+  b.classList.toggle('ver'); clearTimeout(quitaBarra); if (b.classList.contains('ver')) quitaBarra = setTimeout(() => b.classList.remove('ver'), 4000); });
 $('#bApagar').onclick = () => { d.apagar(); $('#barra').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('vivo'); };
 $('#bClips').onclick = async () => {
   const l = $('#lista'); l.replaceChildren();

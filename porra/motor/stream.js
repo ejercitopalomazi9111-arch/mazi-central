@@ -82,6 +82,14 @@ export class Stream {
     const mapa = { risa: 'risa', sorpresa: 'sorpresa', se_fue: 'se_fue', regreso: 'regreso', dormido: 'dormido', ruido: 'hype', izq: 'random', der: 'random' };
     if (mapa[tipo] && azar() < .25) setTimeout(() => this.meme(mapa[tipo]), 1500);
   }
+  /* ── «VUELVO EN 5 MINUTOS»: un meme distinto cada 15 s mientras no estés ── */
+  brb(si) {
+    clearInterval(this.brbCambio);
+    if (!si) { if (this.enBrb) { this.enBrb = false; this.escena.brb(null); } return; }
+    this.enBrb = true; const FR = ['Fue por unas papas', 'Fue a pelearse con el microondas', '5 minutos (de streamer, o sea 20)', 'El chat se queda a cargo, no rompan nada', 'Fue por agua… según él', 'Está atendiendo una llamada muy importante (su mamá)', 'Se fue a buscar el control', 'Pausa técnica patrocinada por nadie'];
+    const otro = () => { const pool = this.memes.filter((m) => m.c?.some((c) => ['se_fue', 'dormido', 'aburrido', 'random', 'risa'].includes(c))); const m = uno(pool.length ? pool : this.memes); this.escena.brb(m?.u || '', uno(FR)); };
+    otro(); this.brbCambio = setInterval(otro, 15000);
+  }
   /* ── MURO DE EMOJIS ── */
   muro() { const c = uno(STICKERS); this.escena.muroEmojis(Array.from({ length: 22 }, () => sticker(this.base, azar() < .7 ? c : uno(STICKERS)))); }
   /* ── LOS CRÉDITOS del stream, como al final de una película ── */
