@@ -47,8 +47,8 @@ Videos armados en `vendedores/videos/` (1080 × 1920, con subtítulos y el Whats
 
 | Día | Tema | Qué sale | Estado |
 |---|---|---|---|
-| Lun 14 | Proyecto real | Barbería «Navaja» funcionando en el teléfono (`barberias/video/navaja-v.mp4`), como diseño de muestra | listo · falta el texto final |
-| Mié 16 | Lo que pierde | 06 · 5 señales de que tu negocio ya necesita página | listo |
+| Lun 14 | Proyecto real | Barbería «Navaja» funcionando en el teléfono (`barberias/video/navaja-v.mp4`), como diseño de muestra | **programado** en Facebook, 19:00 y en Instagram |
+| Mié 16 | Lo que pierde | 06 · 5 señales de que tu negocio ya necesita página | **programado** en Facebook, 19:00 y en Instagram |
 | Vie 18 | Oferta | Reel de planes: «Tu negocio en Google y recibiendo clientes por WhatsApp, desde $2,000» | **listo y aprobado**: `reels/reel-02-planes.mp4` (texto abajo) |
 | Dom 20 | Carlos a cámara | Tip: «3 cosas que tu perfil de Google necesita» (guion abajo) | **falta**: que Carlos grabe |
 | Diario | Historias | Encuestas, detrás de cámaras, reposts | **falta**: iniciar sesión |
@@ -110,6 +110,13 @@ La barbería es **de muestra**: no se dice que es un cliente.
 Un reel por proyecto: lo que ya hace, lo que le falta en lo artístico, a quién buscamos (por comisión) y si alguien lo
 quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: una diaria. Reglas en
 `herramientas/video/NORMAS-VIRALES.md`.
+
+**Estado:** los 9 quedaron programados el 12 dic a las 13:00 en Facebook e Instagram, con el texto de abajo.
+
+**Revisión 16 dic:** cero mensajes y cero comentarios nuevos (ningún QUIERO). Vistas en Instagram: Grupo Mazi 1,
+CARYMO 10, Mazi VR 5, VITALIA 1. Facebook marca 0 en todos (puede ir atrasado). Para comparar, el reel de barberías
+(14 dic, 19:00) lleva 144 vistas y 119 cuentas. Lectura: los reels cortos de negocio jalan mucho más que los de la
+convocatoria; si para el 20 dic sigue igual, la próxima tanda va corta (7–10 s) y a las 19:00.
 
 | Día | Proyecto | Archivo | Buscamos |
 |---|---|---|---|
@@ -276,4 +283,11 @@ Día siete: sale publicada, con tu WhatsApp y tu mapa.
 
 | Fecha | Red | Qué | Estado |
 |---|---|---|---|
-| — | — | Nada aún: falta iniciar sesión en las cuentas | — |
+| Lun 14 dic, 19:00 | Facebook (reel) | Barbería «Navaja», diseño de muestra | programado |
+| Mié 16 dic, 19:00 | Facebook (reel) | 06 · 5 señales | programado |
+| Vie 18 dic, 19:00 | Facebook (reel) | District Roll con planes | programado |
+| Lun 14, Mié 16, Vie 18 dic, 19:00 | Instagram (reel) | Los mismos tres | programado |
+| Lun 21 dic, 19:00 | Facebook e Instagram (reel) | Planes con barbería de muestra | programado |
+| Sáb 12 al Dom 20 dic, 13:00 | Facebook e Instagram (reel) | Serie Convocatoria, uno diario: Grupo Mazi, CARYMO, Mazi VR, VITALIA, Fadori, Presentaciones, Podcast, Ligas, Páginas | programado (12 dic) |
+
+Instagram quedó enlazado a la página GrupoMazi.Oficial el 11 dic.

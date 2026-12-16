@@ -7,12 +7,12 @@ Precios: sólo los de `PLAN-COMERCIAL.md`. Lo que dice precios lo aprueba Carlos
 
 | Red | ¿Existe? | Qué tiene | Qué falta |
 |---|---|---|---|
-| Instagram | **sí**: @grupomazi.oficial | 3 publicaciones del 26 oct, 16 seguidos, destacada «Cotizaciones»; la bio no dice el resultado ni el WhatsApp | Iniciar sesión, bio nueva, link, destacadas Planes, Trabajos y Contacto |
-| Facebook | no se ve por fuera | — | Carlos confirma si hay página; si no, se crea desde Meta Business Suite |
+| Instagram | **sí**: @grupomazi.oficial | **Bio nueva puesta el 11 dic.** El link actual es el de WhatsApp (wa.me), se queda. Enlazada a la página de Facebook | Agregar la página web como segundo enlace (Carlos, desde la app); destacadas Planes, Trabajos y Contacto |
+| Facebook | **sí**: página GrupoMazi.Oficial (0 seguidores) | **11 dic: saludo automático y 3 preguntas frecuentes activos en Messenger** (sin precios hasta que Carlos apruebe). **Sitio web puesto el 11 dic** (link de abajo). Instagram enlazado | Descripción larga |
 | TikTok | **no** (@grupomazi.oficial no existe) | — | Crearla |
 | YouTube | **no** hay canal | — | Crearlo con la cuenta de Google de la empresa |
 | LinkedIn | **no** hay página de empresa | — | Crearla desde el perfil de Carlos |
-| Google Maps (Perfil de Negocio) | **no** aparece | — | Crearlo y que Carlos lo verifique |
+| Google Maps (Perfil de Negocio) | **creado el 12 dic**, falta verificar (aún no es público) | Nombre, categorías, zona Querétaro, teléfono, sitio /web/, chat de WhatsApp, descripción y servicios con precio | Carlos lo verifica (dirección privada y código o video); horario 24/7 puesto el 16 dic |
 | WhatsApp Business | sí (442 883 3786) | — | Saludo, ausencia y respuestas rápidas (abajo) |
 
 ## Bio
@@ -72,7 +72,18 @@ Déjanos el nombre de tu negocio y qué necesitas.
   y 2 rondas de cambios. Si aun así no te gusta, rehacemos la portada una vez.
   ```
 
-## Perfil de Negocio de Google (para crear)
+## Perfil de Negocio de Google (creado el 12 dic, falta verificar)
+
+Quedó en la cuenta de Google personal de Carlos. Categoría principal **Diseñador web**; secundarias **Compañía de software** y
+**Agencia de marketing** (Google no tiene las de abajo). Servicios puestos con precio de la tabla.
+
+**12 dic, fotos subidas** (en revisión de Google; no se ven hasta verificar): logo y portada
+(`google/logo.png`, `google/portada.png`), los planes de negocios y de empresas (`posts/planes-2` y `-3`) y el reel de
+páginas (`reels/convocatoria/paginas.mp4`).
+
+Horario: abierto 24 horas, los 7 días (puesto el 16 dic). Pendiente: verificación (Carlos da dirección privada; el código o video lo hace él) y agregar grupomazi.oficial como administrador.
+
+Plan original:
 
 - **Nombre:** Grupo Mazi
 - **Categoría principal:** Diseñador de sitios web. **Secundarias:** Desarrollador de software, Agencia de marketing.
