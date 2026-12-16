@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "porra",
+  "description": "Porra vive publicada: su página (y sólo ésa) puede pedir la foto de la pantalla y dejar pasar los clics.",
+  "windows": ["porra"],
+  "remote": { "urls": ["https://mazi-central.palomazi9111.workers.dev/porra/*", "https://mazi-central.palomazi9111.workers.dev/porra"] },
+  "permissions": ["core:default"]
+}

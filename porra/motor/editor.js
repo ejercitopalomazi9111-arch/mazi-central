@@ -18,7 +18,11 @@ import { componer, renderizar } from './musica.js';
 import { meme, comentario, estilo as estiloAzar, azar, uno } from './memes.js';
 import { decodificar, soltar } from './captura.js';
 
-export const W = 640, H = 360;
+/* el tamaño cambia por clip (horizontal, vertical o cuadrado): sólo se pinta un clip a la vez */
+let W = 640, H = 360;
+export const FORMATOS = { horizontal: [640, 360], vertical: [360, 640], cuadrado: [480, 480] };
+/* los filtros de época (Carlos: «como los edits de 2012 y 2017»): cada clip saca uno */
+export const EPOCAS = ['ninguna', 'ninguna', 'ninguna', 'insta2012', 'vhs', 'frito', 'mlg', 'vapor', 'noir'];
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (u) => u * u * (3 - 2 * u);
 const BASE = new URL('../arte/', import.meta.url).href;
@@ -40,13 +44,16 @@ export function tituloLocal(tipo, plantilla) {
 }
 
 /** Arma el clip. `ia` = lo que contestó la IA (o null). */
-export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null }) {
+export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vista: pedida = null, subs = null }) {
   const cam = rollos.cam?.cuadros.length > 10 ? rollos.cam : null, pan = rollos.pan?.cuadros.length > 5 ? rollos.pan : null;
   if (!cam && !pan) return null;
   let plantilla = ia && ia.plantilla !== 'ninguna' ? ia.plantilla : (PLANTILLA[ev.tipo] || 'cualquiera');
   if (plantilla === 'pantalla' && !pan) plantilla = 'cualquiera';
-  if (['volteos', 'reaccion', 'diabolico', 'circulo', 'reaccionan', 'edit5'].includes(plantilla) && !cam && !ev.pantalla) plantilla = pan ? 'pantalla' : 'cualquiera';
-  const fuente = ev.pantalla && pan ? 'pan' : cam ? 'cam' : 'pan', R = fuente === 'cam' ? cam : pan;
+  /* la vista del clip (Carlos, 16 dic): pura cámara, pura pantalla, o mezclado = la pantalla en grande y tu cámara
+     abajo a la izquierda (no intercalado) */
+  const puede = (v) => (v === 'cam' ? !!cam : v === 'pan' ? !!pan : !!(cam && pan));
+  const vista = pedida && puede(pedida) ? pedida : cam ? 'cam' : 'pan';
+  const fuente = vista === 'cam' ? 'cam' : 'pan', R = fuente === 'cam' ? cam : pan, pip = vista === 'mixto';
   const plan = componer({ estilo: plantilla === 'diabolico' ? 'phonk' : estiloMusica, duracion: plantilla === 'volteos' || plantilla === 'edit5' ? 10 : 8.5 });
   const { negra } = plan;
   const segs = [], cortes = [], silencios = [], letreros = [], capas = [];
@@ -113,16 +120,43 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null }) 
     segs.push({ fuente, a: congela + negra * 1.5, b: plan.duracion, modo: 'lento', s0: dentro(e - .9), vel: .38, zoom: 1.18, foco: focoCara(e) });
     cortes.push({ t: congela, tipo: 'boom' }, { t: congela + negra * 1.5, tipo: 'rayon' }); silencios.push([congela, congela + negra * 1.5]);
     letreros.push({ a: 0, b: congela, texto: comentario(ev.tipo), chico: true }, { a: congela, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'replay') {
+    /* la jugada y su repetición tres veces, cada vez más cerca */
+    segs.push({ fuente, a: 0, b: negra * 2, modo: 'normal', s0: dentro(e - negra * 2 + .2) });
+    for (let i = 0; i < 3; i++) {
+      const a = negra * (2 + i * 2);
+      segs.push({ fuente, a, b: i === 2 ? plan.duracion : a + negra * 2, modo: 'lento', s0: dentro(e - .7), vel: .55 - i * .1, zoom: 1.08 + i * .22, foco: focoCara(e), etiqueta: `REPLAY x${i + 1}`, bn: i === 2 });
+      cortes.push({ t: a, tipo: i === 2 ? 'boom' : 'rayon' });
+    }
+    letreros.push({ a: negra * 6, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'drama') {
+    /* dun dun DUN: tres zooms de golpe al mismo cuadro, y luego en cámara lenta */
+    const f = focoCara(e);
+    segs.push({ fuente, a: 0, b: negra * 2, modo: 'normal', s0: dentro(e - negra * 2 + .1) });
+    [[1, 1.35], [1.35, 1.8], [1.8, 2.4]].forEach(([za, zb], i) => {
+      segs.push({ fuente, a: negra * (2 + i), b: negra * (3 + i), modo: 'congelar', s0: dentro(e + .1), zoomA: za, zoomB: zb, foco: f, bn: i === 2, sacude: i === 2 });
+      cortes.push({ t: negra * (2 + i), tipo: 'boom' });
+    });
+    segs.push({ fuente, a: negra * 5, b: plan.duracion, modo: 'lento', s0: dentro(e - .4), vel: .4, zoom: 1.2, foco: f });
+    silencios.push([negra * 2, negra * 5]);
+    letreros.push({ a: negra * 2, b: negra * 5, texto: { texto: 'DUN DUN DUN', ingles: '' }, por: 'golpes' }, { a: negra * 5, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'glitch') {
+    /* cortes de medio tiempo con la imagen rota en cada golpe */
+    let t = 0, i = 0;
+    while (t < plan.duracion) { const largo = negra * (i % 3 === 2 ? 1 : .5);
+      segs.push({ fuente, a: t, b: Math.min(plan.duracion, t + largo), modo: 'normal', s0: dentro(e - 3 + (i % 5) * .5), glitch: true, zoom: 1 + (i % 2) * .12 });
+      if (i % 2 === 0) cortes.push({ t, tipo: uno(['pop', 'rayon']) }); t += largo; i++; }
+    letreros.push({ a: negra * 2, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
   } else if (plantilla === 'pantalla') {
     const ps = cl(ev.t ?? pan.hasta - 3, pan.desde + .05, pan.hasta - .05);
-    segs.push({ fuente: 'pan', a: 0, b: 4 * negra, modo: 'normal', s0: cl(ps - 4 * negra + .2, pan.desde, pan.hasta), pip: !!cam, kb: 1.06 });
-    segs.push({ fuente: 'pan', a: 4 * negra, b: plan.duracion, modo: 'lento', s0: cl(ps - .3, pan.desde, pan.hasta), vel: .5, zoom: 1.22, pip: !!cam, sacude: true });
+    segs.push({ fuente: 'pan', a: 0, b: 4 * negra, modo: 'normal', s0: cl(ps - 4 * negra + .2, pan.desde, pan.hasta), pip, kb: 1.06 });
+    segs.push({ fuente: 'pan', a: 4 * negra, b: plan.duracion, modo: 'lento', s0: cl(ps - .3, pan.desde, pan.hasta), vel: .5, zoom: 1.22, pip, sacude: true });
     cortes.push({ t: 4 * negra, tipo: 'golpe' }, { t: 4 * negra, tipo: 'whoosh' });
     letreros.push({ a: 0, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
   } else {
     let t = 0, i = 0; const ventana = Math.min(12, R.hasta - R.desde - 1);
     while (t < plan.duracion) {
-      const f = cam && pan ? (i % 2 ? 'pan' : 'cam') : fuente, r = f === 'cam' ? cam : pan;
+      const f = fuente, r = R;
       const s0 = cl(r.hasta - ventana * azar() - 2, r.desde, r.hasta - 1), largo = negra * (i === 0 ? 4 : 2);
       segs.push({ fuente: f, a: t, b: Math.min(plan.duracion, t + largo), modo: azar() < .4 ? 'rampa' : 'normal', s: s0 + 1, s0, golpe: t + largo * .5, zoom: 1 + azar() * .15 });
       if (t > 0) cortes.push({ t, tipo: uno(['whoosh', 'pop', 'rayon', 'golpe']) });
@@ -131,6 +165,7 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null }) 
     letreros.push({ a: 0, b: plan.duracion, texto: grande || meme('cualquiera'), por: 'golpes' });
   }
 
+  if (pip) for (const s of segs) s.pip = true;
   /* los cuadros que hacen falta, ya listos para pintar */
   const img = {};
   for (const src of ['cam', 'pan']) {
@@ -140,7 +175,9 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null }) 
     img[src] = await decodificar(r.rango(a - .2, b + .2));
   }
   const audio = await renderizar(plan, cortes, { silencios });
-  return { plantilla, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
+  const formato = uno(['horizontal', 'horizontal', 'horizontal', 'vertical', 'vertical', 'cuadrado']), [ancho, alto] = FORMATOS[formato];
+  const epoca = plantilla === 'diabolico' ? uno(['ninguna', 'vhs', 'noir']) : uno(EPOCAS);
+  return { subs, plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
     comentarios: ia?.comentarios?.length ? ia.comentarios : null, soltar() { soltar(img.cam); soltar(img.pan); } };
 }
 
@@ -163,18 +200,56 @@ function cuadroEn(lista, t) {
 
 /* dibuja un cuadro con zoom hacia un punto (0-1), sin dejar huecos */
 function dibujarCuadro(g, img, x, y, w, h, zoom, foco, filtro) {
-  const z = Math.max(1, zoom); let cx = .5, cy = .45;
-  if (foco) { const k = cl((z - 1) / .7); cx = .5 + (foco.x - .5) * k; cy = .45 + (foco.y - .45) * k; }
-  cx = cl(cx, .5 / z, 1 - .5 / z); cy = cl(cy, .5 / z, 1 - .5 / z);
+  const z = Math.max(1, zoom), iw = img.width, ih = img.height;
+  /* el pedazo de la imagen con la forma del destino (vertical, cuadrado…), sin deformar */
+  let sw = iw / z, sh = sw * h / w; if (sh > ih / z) { sh = ih / z; sw = sh * w / h; }
+  let cx = .5, cy = .45;
+  if (foco) { const k = cl((z - 1) / .7); cx = sw < iw * .8 ? foco.x : .5 + (foco.x - .5) * k; cy = .45 + (foco.y - .45) * k; }
+  cx = cl(cx * iw, sw / 2, iw - sw / 2); cy = cl(cy * ih, sh / 2, ih - sh / 2);
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   if (filtro) g.filter = filtro;
-  const iw = img.width, ih = img.height; g.drawImage(img, cx * iw - iw / 2 / z, cy * ih - ih / 2 / z, iw / z, ih / z, x, y, w, h);
+  g.drawImage(img, cx - sw / 2, cy - sh / 2, sw, sh, x, y, w, h);
   g.restore();
+}
+/* el filtro de cada época, para el cuadro */
+const FILTRO_EPOCA = { insta2012: 'sepia(.35) saturate(1.45) contrast(1.08) brightness(1.06)', vhs: 'saturate(1.25) contrast(1.1) blur(.4px)', frito: 'saturate(3.2) contrast(1.9) brightness(1.08)', mlg: 'saturate(1.6) contrast(1.25)', vapor: 'hue-rotate(250deg) saturate(1.6) contrast(1.1)', noir: 'grayscale(1) contrast(1.45) brightness(.95)' };
+function encima(g, clip, t, desdeGolpe, s) {
+  const e = clip.epoca;
+  if (e === 'insta2012') {
+    g.save(); g.globalCompositeOperation = 'overlay'; g.fillStyle = 'rgba(255,170,80,.28)'; g.fillRect(0, 0, W, H); g.restore();
+    g.strokeStyle = '#f4efe6'; g.lineWidth = 12; g.strokeRect(6, 6, W - 12, H - 12);
+  } else if (e === 'vhs') {
+    g.save(); g.globalAlpha = .25; g.globalCompositeOperation = 'lighter'; g.drawImage(g.canvas, 3, 0); g.restore();
+    g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+    const banda = ((t * 120) % (H + 60)) - 30; g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, banda, W, 18);
+    g.save(); g.font = '700 18px Consolas, "Courier New", monospace'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 3;
+    g.fillText('PLAY', 18, 32); g.fillText('DIC 16 2006', 18, H - 18); g.fillText(`0:${String(Math.floor(t)).padStart(2, '0')}`, W - 70, H - 18); g.restore();
+  } else if (e === 'frito') {
+    /* «deep fried»: se aplasta y se vuelve a estirar (cuadritos), naranja, y destellos */
+    const ch = document.createElement('canvas'); ch.width = Math.max(1, W / 4 | 0); ch.height = Math.max(1, H / 4 | 0); const cg = ch.getContext('2d'); cg.drawImage(g.canvas, 0, 0, ch.width, ch.height);
+    g.save(); g.globalAlpha = .45; g.imageSmoothingEnabled = false; g.drawImage(ch, 0, 0, W, H); g.restore();
+    g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(255,120,40,.35)'; g.fillRect(0, 0, W, H); g.restore();
+    for (const [x, y] of [[.42, .38], [.58, .38]]) { const r = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, 40); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(.25, 'rgba(255,60,60,.6)'); r.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = r; g.fillRect(x * W - 40, y * H - 40, 80, 80); }
+    for (const [k, x, y] of [['risa', .12, .2], ['fuego', .86, .78], ['cien', .84, .16]]) { const im = IMG[k]; if (im?.complete) g.drawImage(im, x * W - 26, y * H - 26, 52, 52); }
+  } else if (e === 'mlg') {
+    if (desdeGolpe < .25) for (let i = 0; i < 3; i++) { const x = W * (.2 + .6 * ((i * 0.37 + Math.floor(t * 4) * .13) % 1)), y = H * (.25 + .5 * ((i * .61 + Math.floor(t * 4) * .29) % 1));
+      g.save(); g.translate(x, y); g.strokeStyle = '#fff'; g.lineWidth = 3; g.shadowColor = '#000'; g.shadowBlur = 2;
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(a * 6, b * 6); g.lineTo(a * 16, b * 16); g.stroke(); } g.restore(); }
+    if (Math.floor(t / (clip.plan.negra * 2)) % 2 === 1) texto(g, uno(['WOW', 'OOOH', 'MLG', '360']), W * .78, H * .3, 34 + 10 * Math.exp(-desdeGolpe * 8), 'impacto', .9, '#7CFF4D');
+  } else if (e === 'vapor') {
+    g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,80,200,.25)'); gr.addColorStop(1, 'rgba(60,220,255,.25)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
+    g.save(); g.strokeStyle = 'rgba(255,110,220,.55)'; g.lineWidth = 1.5; const hz = H * .78;
+    for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(W / 2 + i * 12, hz); g.lineTo(W / 2 + i * W * .18, H); g.stroke(); }
+    for (let k = 0; k < 6; k++) { const y = hz + (H - hz) * ((k / 6 + t * .4) % 1) ** 2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore();
+    texto(g, 'ａ ｅ ｓ ｔ ｈ ｅ ｔ ｉ ｃ', W / 2, H * .66, 22, 'grito', .85, '#ffb3ec');
+  } else if (e === 'noir') {
+    g.save(); g.globalAlpha = .1; for (let i = 0; i < 400; i++) { g.fillStyle = Math.random() < .5 ? '#000' : '#fff'; g.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5); } g.restore();
+  }
 }
 
 /** Pinta el clip en el tiempo t (segundos desde que empezó). */
 export function pintarClip(g, clip, t) {
-  clip._t = t;
+  clip._t = t; W = clip.ancho || 640; H = clip.alto || 360;
   const s = clip.segs.find((x) => t >= x.a && t < x.b) || clip.segs.at(-1);
   const { negra, beats } = clip.plan;
   let desdeGolpe = 9; for (const b of beats) { const d = t - b; if (d >= 0 && d < desdeGolpe) desdeGolpe = d; }
@@ -185,7 +260,7 @@ export function pintarClip(g, clip, t) {
   if (s.modo === 'rampa') zoom += .12 * Math.exp(-Math.max(0, t - s.golpe) * 3) * (t >= s.golpe ? 1 : 0);
   if (s.kb) zoom *= 1 + (s.kb - 1) * u;
   const img = cuadroEn(clip.img[s.fuente], fuenteEn(s, t));
-  const filtro = s.rojo ? 'sepia(1) saturate(7) hue-rotate(-38deg) contrast(1.25) brightness(.9)' : s.bn ? 'grayscale(1) contrast(1.35)' : null;
+  const filtro = s.rojo ? 'sepia(1) saturate(7) hue-rotate(-38deg) contrast(1.25) brightness(.9)' : s.bn ? 'grayscale(1) contrast(1.35)' : (FILTRO_EPOCA[clip.epoca] || null);
   g.save(); g.fillStyle = '#0d0b12'; g.fillRect(0, 0, W, H);
   let sx = 0, sy = 0; if (s.sacude || (corte && corte.tipo === 'boom')) { sx = (Math.random() - .5) * 14; sy = (Math.random() - .5) * 10; }
   g.translate(sx, sy);
@@ -199,15 +274,23 @@ export function pintarClip(g, clip, t) {
   g.restore();
   if (s.rojo) { g.fillStyle = 'rgba(150,0,0,.22)'; g.fillRect(0, 0, W, H); }
   if (s.pip && clip.img.cam) {
-    const c = cuadroEn(clip.img.cam, fuenteEn(s, t)); if (c) { const w = 168, h = 94, x = W - w - 12, y = H - h - 12;
+    const c = cuadroEn(clip.img.cam, fuenteEn(s, t)); if (c) { const w = 204, h = 115, x = 12, y = H - h - 12;
       g.save(); g.beginPath(); g.roundRect(x, y, w, h, 12); g.clip(); g.drawImage(c, x, y, w, h); g.restore();
       g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 12); g.stroke(); }
   }
+  encima(g, clip, t, desdeGolpe, s);
   /* viñeta y flash */
-  const v = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, s.rojo ? 'rgba(60,0,0,.7)' : 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const v = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, s.rojo ? 'rgba(60,0,0,.7)' : clip.epoca === 'insta2012' ? 'rgba(40,20,0,.7)' : 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   if (corte) { g.fillStyle = `rgba(${s.rojo ? '255,40,40' : '255,255,255'},${(.5 * (1 - (t - corte.t) / .12)).toFixed(3)})`; g.fillRect(0, 0, W, H); }
   for (const c of clip.capas) if (c.tipo === 'reactores' || (t >= c.a && t < c.b)) capa(g, c, t, clip, s, zoom);
   if (s.cam) hudCam(g, t);
+  if (s.glitch && desdeGolpe < .14) {
+    /* la imagen «rota»: tiras corridas de lado y un tinte */
+    for (let k = 0; k < 7; k++) { const y = Math.floor(Math.random() * H), h = 8 + Math.random() * 34, dx = (Math.random() - .5) * 60; g.drawImage(g.canvas, 0, y, W, h, dx, y, W, h); }
+    g.fillStyle = `rgba(${Math.random() < .5 ? '255,0,90' : '0,220,255'},.16)`; g.fillRect(0, 0, W, H);
+  }
+  if (s.etiqueta) { g.save(); g.font = '900 26px Impact, "Arial Black", sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 6; g.lineJoin = 'round'; g.textAlign = 'right';
+    const pul = 1 + .25 * Math.exp(-(t - s.a) * 8); g.translate(W - 18, 38); g.scale(pul, pul); g.strokeText(s.etiqueta, 0, 0); g.fillText(s.etiqueta, 0, 0); g.restore(); }
   if (s.num) { g.save(); g.font = '900 20px Impact, "Arial Black", sans-serif'; g.fillStyle = '#FFD23F'; g.strokeStyle = '#000'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeText(`CLIP ${s.num}/5`, 16, 30); g.fillText(`CLIP ${s.num}/5`, 16, 30); g.restore(); }
   if (s.giro && t >= s.golpe && t - s.golpe < negra * 1.6) {
     const k = (t - s.golpe) / (negra * 1.6), esc = 1.6 - .6 * suave(cl(k * 4));
@@ -217,6 +300,15 @@ export function pintarClip(g, clip, t) {
   /* el título (tipo YouTube) arriba, los primeros tiempos */
   if (clip.titulo && t < negra * 4) tituloYT(g, clip.titulo, t, negra);
   for (const l of clip.letreros) if (t >= l.a && t < l.b) letrero(g, l, t, clip);
+  /* lo que dijiste en ese momento, siempre abajo (subtítulos en vivo) */
+  const dicho = clip.subs?.en(fuenteEn(s, t)); if (dicho) subtituloClip(g, dicho);
+}
+function subtituloClip(g, txt) {
+  g.save(); g.font = '700 16px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lineas = []; let ln = ''; for (const p of txt.split(' ')) { const x = ln ? ln + ' ' + p : p; if (g.measureText(x).width > W - 40 && ln) { lineas.push(ln); ln = p; } else ln = x; } if (ln) lineas.push(ln);
+  lineas.slice(-2).forEach((l, i, a) => { const y = H - 16 - (a.length - 1 - i) * 22, w = g.measureText(l).width + 14;
+    g.fillStyle = 'rgba(0,0,0,.66)'; g.fillRect(W / 2 - w / 2, y - 11, w, 22); g.fillStyle = '#fff'; g.fillText(l, W / 2, y + 1); });
+  g.restore();
 }
 
 function tituloYT(g, ti, t, negra) {
@@ -308,7 +400,7 @@ function bloque(g, txt, st, esc, ingles, completo, clip) {
   const tam = st === 'grito' ? 40 : st === 'caja' ? 26 : 32, tr = 17;
   const lineasTodo = partir(g, may(completo || txt), tam, W - 70, st), lineas = partir(g, may(txt), tam, W - 70, st);
   const abajo = st === 'subtitulo' || st === 'caja' || clip?.plantilla === 'reaccionan';
-  const y0 = abajo ? H - 30 - (lineasTodo.length - 1) * tam * 1.15 - (ingles ? tr * 1.6 : 0) : 40 + (clip?.titulo && clip._t < clip.plan.negra * 4 ? 62 : 0);
+  const y0 = abajo ? H - 30 - (clip?.subs?.lista?.length ? 40 : 0) - (lineasTodo.length - 1) * tam * 1.15 - (ingles ? tr * 1.6 : 0) : 40 + (clip?.titulo && clip._t < clip.plan.negra * 4 ? 62 : 0);
   lineas.forEach((ln, i) => texto(g, ln, W / 2, y0 + i * tam * 1.15, tam * (i === lineas.length - 1 ? esc : 1), st, 1));
   if (ingles) {
     const y = y0 + (lineasTodo.length - 1) * tam * 1.15 + tam * .62 + tr * .9;

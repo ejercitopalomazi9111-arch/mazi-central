@@ -6,13 +6,13 @@
    funcionando con sus textos de siempre. Lo que se manda son 4 fotitos de 320 px; no se guarda nada allá. */
 
 const SALA = 'https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/ia-texto';
-export const PLANTILLAS_IA = ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'ninguna'];
+export const PLANTILLAS_IA = ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'replay', 'drama', 'glitch', 'ninguna'];
 
 const SISTEMA = `Eres el director de un canal de memes que transmite EN VIVO a una persona todo el día y hace clips
 graciosos de lo que hace, con cariño (es para que se sienta acompañada, no para humillarla).
 Te llegan 4 cuadros seguidos de su cámara (o de su pantalla). Contesta SÓLO un JSON con esta forma:
 {"accion_en":"pen flip","accion_es":"aventar la pluma","titulo":"Mundane Pen Flip Reaction",
- "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|ninguna",
+ "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch|ninguna",
  "letrero":{"texto":"...","ingles":"..."},
  "detalle":{"x":0.5,"y":0.5,"r":0.08,"que_es":"tatuaje"} ,
  "comentarios":[{"texto":"...","ingles":"..."}]}
@@ -22,6 +22,7 @@ Reglas:
 - "plantilla": reaccionan = algo gracioso que merece gente reaccionando; edit5 = una acción con antes y después (aventar,
   cachar, voltear, girar, bailar); diabolico = toser, estornudar, taparse la cara, cara rara, algo «sospechoso» (en broma);
   circulo = hay un detalle chistoso que señalar (un objeto, un tatuaje, algo en el fondo); reaccion = una cara o gesto;
+  replay = algo que merece verse tres veces; drama = una cara o momento serio que pide «dun dun dun»; glitch = algo caótico;
   ninguna = no pasa nada interesante.
 - "detalle": sólo si plantilla es circulo o diabolico: dónde está (x, y del centro y r, de 0 a 1 en la imagen).
 - "letrero" y "comentarios" (5 a 8): cultura pop de internet en VARIOS idiomas (español mexicano con groserías

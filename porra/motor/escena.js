@@ -2,7 +2,7 @@
    que te sigue la cara antes de cada clip, los clips que se asoman desde una orilla, y los gags: una mano que te
    hace «pat pat» y un bate que hace «bonk». Nada se puede tocar en el escritorio: los clics pasan de largo.
    Si «Guardar» está prendido, cada clip mostrado se graba (video + audio) y se guardan los últimos 15. */
-import { W, H, pintarClip } from './editor.js';
+import { pintarClip } from './editor.js';
 import { comentario, usuario, colorUsuario, azar, uno, gag } from './memes.js';
 
 const ARTE = new URL('../arte/', import.meta.url).href;
@@ -16,6 +16,9 @@ const ESTILO = `
 .p-badge{position:absolute;left:8px;top:8px;display:flex;gap:6px;font:800 12px "Segoe UI",Arial,sans-serif}
 .p-badge span{padding:3px 7px;border-radius:6px;color:#fff;background:rgba(0,0,0,.6)}
 .p-badge .rojo{background:#e8112d}
+.p-sub{position:absolute;left:6px;right:6px;bottom:6px;font:700 14px/1.25 "Segoe UI",Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
+.p-sub:empty{display:none}
+.p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 .p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .p-msg b{margin-right:6px}
@@ -38,7 +41,7 @@ export class Escena {
   montarVivo(video, vigia) {
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo';
-    p.innerHTML = '<div class="p-cam"><canvas width="480" height="270"></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div></div><div class="p-chat"></div>';
+    p.innerHTML = '<div class="p-cam"><canvas width="480" height="270"></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-chat"></div>';
     this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat');
     const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver');
     let gente = 300 + Math.floor(azar() * 900), sig = 0;
@@ -56,6 +59,9 @@ export class Escena {
     this.rafVivo = requestAnimationFrame(cuadro);
     this.ponerVivo(this.vivo);
   }
+  /** El subtítulo en vivo bajo la cámara (lo que vas diciendo). */
+  subtitulo(txt) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-90) : '';
+    if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; e.appendChild(sp); } }
   ponerVivo(si) { this.vivo = si; if (this.panel) this.panel.style.display = si ? '' : 'none'; }
   quitarVivo() { cancelAnimationFrame(this.rafVivo); this.panel?.remove(); this.panel = null; }
 
@@ -139,15 +145,18 @@ export class Escena {
   async mostrar(clip) {
     if (this.ocupado || !clip) return false; this.ocupado = true;
     try {
-      const vw = innerWidth, vh = innerHeight, ancho = Math.round(Math.min(560, Math.max(320, vw * .36))), alto = Math.round(ancho * H / W) + 14;
+      const W = clip.ancho, H = clip.alto, vw = innerWidth, vh = innerHeight;
+      /* el tamaño de la carta según el formato: horizontal ancho, vertical alto (que quepa en la pantalla) */
+      let ancho = W > H ? Math.round(Math.min(560, Math.max(320, vw * .36))) : Math.round(Math.min(W === H ? 380 : 300, (vh - 140) * W / H));
+      const alto = Math.round(ancho * H / W) + 14;
       const carta = document.createElement('div'); carta.className = 'p-carta';
       const marco = document.createElement('div'); marco.className = 'p-marco'; marco.style.width = ancho + 'px';
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; marco.appendChild(cv); carta.appendChild(marco); this.raiz.appendChild(carta);
       const g = cv.getContext('2d');
       const lado = uno(['abajo', 'derecha', 'derecha', 'arriba']), gira = (azar() * 2 - 1) * 5; let desde, hasta;
       if (lado === 'abajo') { carta.style.left = Math.max(300, vw * .55 - ancho / 2 + (azar() - .5) * 200) + 'px'; carta.style.top = (vh - alto - 24) + 'px'; desde = `translate(0, ${alto + 60}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .5}deg)`; }
-      else if (lado === 'arriba') { carta.style.left = (vw - ancho - 28) + 'px'; carta.style.top = '24px'; desde = `translate(0, ${-alto - 60}px) rotate(${-gira}deg)`; hasta = `translate(0,0) rotate(${-gira * .4}deg)`; }
-      else { carta.style.top = (60 + azar() * Math.max(10, vh - alto - 380)) + 'px'; carta.style.left = (vw - ancho - 22) + 'px'; desde = `translate(${ancho + 60}px, 0) rotate(12deg)`; hasta = 'translate(0,0) rotate(-3deg)'; }
+      else if (lado === 'arriba') { carta.style.left = (vw - ancho - 28) + 'px'; carta.style.top = '64px'; desde = `translate(0, ${-alto - 60}px) rotate(${-gira}deg)`; hasta = `translate(0,0) rotate(${-gira * .4}deg)`; }
+      else { carta.style.top = Math.max(16, Math.min(vh - alto - 20, 60 + azar() * Math.max(10, vh - alto - 380))) + 'px'; carta.style.left = (vw - ancho - 22) + 'px'; desde = `translate(${ancho + 60}px, 0) rotate(12deg)`; hasta = 'translate(0,0) rotate(-3deg)'; }
       carta.style.transform = desde; pintarClip(g, clip, 0);
       await carta.animate([{ transform: desde }, { transform: hasta }], { duration: 650, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }).finished;
       const ac = this.ctx(); if (ac.state === 'suspended') await ac.resume().catch(() => {});
