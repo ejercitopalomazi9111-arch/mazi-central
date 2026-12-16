@@ -98,7 +98,7 @@ function efecto(ctx, out, t, tipo) {
 /** Renderiza la pista con sus efectos: devuelve un AudioBuffer de `plan.duracion` segundos. `cortes` = [{t, tipo}]
  *  `silencios` = tramos [a, b] donde la pista se cae (el «drop» de los memes, para que el golpe pegue). */
 export async function renderizar(plan, cortes = [], { silencios = [] } = {}) {
-  const sr = 32000, ctx = new OfflineAudioContext(2, Math.ceil(plan.duracion * sr) + sr, sr);
+  const sr = 44100, ctx = new OfflineAudioContext(2, Math.ceil(plan.duracion * sr) + sr, sr);
   const mezcla = ctx.createGain(); mezcla.gain.value = .8;
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
   mezcla.connect(comp).connect(ctx.destination);
