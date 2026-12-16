@@ -156,7 +156,8 @@ export class Escena {
     if (this.memeVisible) return; const im = new Image(); im.className = 'p-meme'; im.alt = ''; im.referrerPolicy = 'no-referrer'; this.memeVisible = true;
     im.onerror = () => { im.remove(); this.memeVisible = false; };
     im.onload = () => { const lado = uno(['izq', 'der', 'arriba']), gira = (azar() * 2 - 1) * 8;
-      if (lado === 'izq') { im.style.left = '24px'; im.style.top = 80 + azar() * 120 + 'px'; } else if (lado === 'der') { im.style.right = '24px'; im.style.top = 80 + azar() * 140 + 'px'; } else { im.style.left = 30 + azar() * 40 + 'vw'; im.style.top = '20px'; }
+      if (innerWidth < 700) { im.style.left = '50%'; im.style.marginLeft = '-36vw'; im.style.width = '72vw'; im.style.maxWidth = '72vw'; im.style.top = '110px'; im.style.objectFit = 'contain'; }
+      else if (lado === 'izq') { im.style.left = '24px'; im.style.top = 80 + azar() * 120 + 'px'; } else if (lado === 'der') { im.style.right = '24px'; im.style.top = 80 + azar() * 140 + 'px'; } else { im.style.left = 30 + azar() * 40 + 'vw'; im.style.top = '20px'; }
       this.sonido(uno(['pop', 'whoosh', 'bonk']));
       im.animate([{ opacity: 0, transform: `scale(.2) rotate(${gira * 3}deg)` }, { opacity: 1, transform: `scale(1.08) rotate(${gira}deg)`, offset: .08 }, { transform: `scale(1) rotate(${gira}deg)`, offset: .14 }, { opacity: 1, offset: .9 }, { opacity: 0, transform: `scale(.85) rotate(${gira}deg) translateY(30px)` }], { duration: 6500 }).finished.then(() => { im.remove(); this.memeVisible = false; }); };
     this.raiz.appendChild(im); im.src = url;
@@ -284,15 +285,19 @@ export class Escena {
     try {
       const W = clip.ancho, H = clip.alto, vw = innerWidth, vh = innerHeight;
       /* el tamaño de la carta según el formato: horizontal ancho, vertical alto (que quepa en la pantalla) */
-      let ancho = W > H ? Math.round(Math.min(560, Math.max(320, vw * .36))) : Math.round(Math.min(W === H ? 380 : 300, (vh - 140) * W / H));
+      const tel = vw < 700;
+      /* en el teléfono (Carlos, 16 dic: «los clips salen muy arriba y no los veo»): centrado, del ancho de la pantalla y sin
+         pasarse de 62 % del alto, para que no lo tapen la barra de arriba ni el chat */
+      let ancho = tel ? Math.round(Math.min(vw - 28, vh * .62 * W / H)) : W > H ? Math.round(Math.min(560, Math.max(320, vw * .36))) : Math.round(Math.min(W === H ? 380 : 300, (vh - 140) * W / H));
       const alto = Math.round(ancho * H / W) + 14;
       const carta = document.createElement('div'); carta.className = 'p-carta';
       const marco = document.createElement('div'); marco.className = 'p-marco'; marco.style.width = ancho + 'px';
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; marco.appendChild(cv); carta.appendChild(marco); this.raiz.appendChild(carta);
       if (clip.clipero) { const q = document.createElement('div'); q.className = 'p-quien'; q.textContent = 'Clip de ' + clip.clipero; q.style.color = clip.cliperoColor || '#fff'; marco.style.position = 'relative'; marco.appendChild(q); }
       const g = cv.getContext('2d');
-      const lado = uno(['abajo', 'derecha', 'derecha', 'arriba']), gira = (azar() * 2 - 1) * 5; let desde, hasta;
-      if (lado === 'abajo') { carta.style.left = Math.max(300, vw * .55 - ancho / 2 + (azar() - .5) * 200) + 'px'; carta.style.top = (vh - alto - 24) + 'px'; desde = `translate(0, ${alto + 60}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .5}deg)`; }
+      const lado = tel ? 'tel' : uno(['abajo', 'derecha', 'derecha', 'arriba']), gira = (azar() * 2 - 1) * 5; let desde, hasta;
+      if (lado === 'tel') { carta.style.left = Math.round((vw - ancho - 14) / 2) + 'px'; carta.style.top = Math.round(Math.max(100, (vh - alto) * .42)) + 'px'; desde = `translate(0, ${vh}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .3}deg)`; }
+      else if (lado === 'abajo') { carta.style.left = Math.max(300, vw * .55 - ancho / 2 + (azar() - .5) * 200) + 'px'; carta.style.top = (vh - alto - 24) + 'px'; desde = `translate(0, ${alto + 60}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .5}deg)`; }
       else if (lado === 'arriba') { carta.style.left = (vw - ancho - 28) + 'px'; carta.style.top = '64px'; desde = `translate(0, ${-alto - 60}px) rotate(${-gira}deg)`; hasta = `translate(0,0) rotate(${-gira * .4}deg)`; }
       else { carta.style.top = Math.max(16, Math.min(vh - alto - 20, 60 + azar() * Math.max(10, vh - alto - 380))) + 'px'; carta.style.left = (vw - ancho - 22) + 'px'; desde = `translate(${ancho + 60}px, 0) rotate(12deg)`; hasta = 'translate(0,0) rotate(-3deg)'; }
       carta.style.transform = desde; pintarClip(g, clip, 0);
