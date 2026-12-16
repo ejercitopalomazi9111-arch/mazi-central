@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Impulso VR",
+ "voces": {
+  "Narrador": "google:Despina"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Mira esto: un chavo de diecisiete años metió su simulador de física a la realidad virtual.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Los temas de Impulso, ahora alrededor de ti y en el navegador.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "¿Qué le falta? Escuelas que lo usen, modelos 3d y sonido.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Se buscan maestros, modeladores 3d y animadores, con pago por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu escuela? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Un QUIERO por WhatsApp y platicamos. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

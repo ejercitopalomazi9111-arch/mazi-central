@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · CV",
+ "voces": {
+  "Narrador": "google:Charon"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Un chavo de diecisiete años hizo una app para armar tu currículum.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Llenas tus datos en el teléfono y sale listo para mandar.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Funciona, pero necesita difusión, una marca y videos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Buscamos vendedores, editores de video y creadores de contenido que quieran crecer con nosotros, por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "¿Lo quieres para tu escuela o tu empresa? ¿O quieres invertir? Platiquemos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Manda QUIERO al WhatsApp. Grupo Mazi.",
+   "pausa": 0.3
+  }
+ ]
+}

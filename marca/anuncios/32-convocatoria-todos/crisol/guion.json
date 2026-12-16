@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · CRISOL",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Esto lo hizo un chavo de diecisiete años: un sandbox de química y física.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Mezclas, calientas y conectas electricidad, y todo reacciona de verdad.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Para crecer necesita música, jugadores y sonido.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Necesitamos músicos, streamers y animadores. Se paga por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Se puede comprar para tu escuela, y también se puede invertir.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Grupo Mazi. Mándanos QUIERO por WhatsApp.",
+   "pausa": 0.3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "titulo": "Convocatoria · Cartelera",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "txt": "Esto lo hizo un chavo de diecisiete años: una app para armar anuncios.",
+   "pausa": 0.4
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "txt": "Con tus fotos arma una campaña completa para redes, con su calendario.",
+   "pausa": 0.3
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "txt": "Pero le falta fotos reales, difusión y videos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "txt": "Necesitamos fotógrafos, diseñadores y community managers. Se paga por comisión.",
+   "pausa": 0.3
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "txt": "Si lo quieres para tu negocio, o quieres invertir, escríbenos.",
+   "pausa": 0.3
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "txt": "Grupo Mazi. Mándanos QUIERO por WhatsApp.",
+   "pausa": 0.3
+  }
+ ]
+}
