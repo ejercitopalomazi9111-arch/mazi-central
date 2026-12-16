@@ -160,8 +160,10 @@ export class Escena {
   /** Un meme del banco en la pantalla: entra de un lado, se queda unos segundos y se va. */
   meme(url) {
     if (this.memeVisible) return; const im = new Image(); im.className = 'p-meme'; im.alt = ''; im.referrerPolicy = 'no-referrer'; this.memeVisible = true;
-    im.onerror = () => { im.remove(); this.memeVisible = false; };
-    im.onload = () => { const lado = uno(['izq', 'der', 'arriba']), gira = (azar() * 2 - 1) * 8;
+    /* si la imagen no carga ni falla (pasa en el iPhone), a los 8 s se da por perdida y el siguiente meme sí sale */
+    let listo = false; const perder = () => { if (listo) return; listo = true; im.remove(); this.memeVisible = false; this.memesFallidos = (this.memesFallidos || 0) + 1; };
+    im.onerror = perder; setTimeout(() => { if (!im.complete || !im.naturalWidth) perder(); }, 8000);
+    im.onload = () => { listo = true; this.memesFallidos = 0; const lado = uno(['izq', 'der', 'arriba']), gira = (azar() * 2 - 1) * 8;
       if (innerWidth < 700) { im.style.left = '50%'; im.style.marginLeft = '-36vw'; im.style.width = '72vw'; im.style.maxWidth = '72vw'; im.style.top = '110px'; im.style.objectFit = 'contain'; }
       else if (lado === 'izq') { im.style.left = '24px'; im.style.top = 80 + azar() * 120 + 'px'; } else if (lado === 'der') { im.style.right = '24px'; im.style.top = 80 + azar() * 140 + 'px'; } else { im.style.left = 30 + azar() * 40 + 'vw'; im.style.top = '20px'; }
       this.sonido(uno(['pop', 'whoosh', 'bonk']));
@@ -329,25 +331,29 @@ export class Escena {
       if (this.guardar && window.MediaRecorder) {
         try { const dest = ac.createMediaStreamDestination(); vol.connect(dest);
           const st = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-          grab = new MediaRecorder(st, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm', videoBitsPerSecond: 2_000_000 });
+          /* Safari graba MP4, no WebM: se pide el que sí soporte (antes en el iPhone tronaba aquí) */
+          const tipo = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((x) => MediaRecorder.isTypeSupported?.(x));
+          grab = new MediaRecorder(st, { ...(tipo ? { mimeType: tipo } : {}), videoBitsPerSecond: 2_000_000 });
           grab.ondataavailable = (e) => e.data.size && partes.push(e.data); grab.start(); } catch { grab = null; }
       }
-      const t0 = ac.currentTime + .05; fuente.start(t0);
+      const t0 = ac.currentTime + .05, r0 = performance.now() / 1000; fuente.start(t0);
       /* el chat reacciona al clip (lo que escribió la IA, si hay) */
       const lista = clip.comentarios || (clip.plantilla === 'silla' ? Array.from({ length: 7 }, (_, i) => (i % 3 === 1 ? comentario('se_fue') : { texto: 'F', ingles: '' })) : Array.from({ length: 5 }, () => comentario(clip.ev.tipo)));
       lista.forEach((m, i) => setTimeout(() => this.comentar(m), 400 + i * (clip.duracion * 900 / lista.length)));
       await new Promise((listo) => {
         const cuadro = () => {
-          const t = ac.currentTime - t0; if (t >= clip.duracion) return listo();
+          /* si el audio no corre (el iPhone lo suspende), el clip sigue con el reloj normal: nunca se queda congelado */
+          const real = performance.now() / 1000 - r0, t = ac.state === 'running' && ac.currentTime - t0 > real - 1 ? ac.currentTime - t0 : real - .05; if (t >= clip.duracion) return listo();
           if (t >= 0) { pintarClip(g, clip, t); let d = 9; for (const b of clip.plan.beats) { const x = t - b; if (x >= 0 && x < d) d = x; } marco.style.transform = `scale(${(1 + .035 * Math.exp(-d * 10)).toFixed(4)})`; }
           requestAnimationFrame(cuadro);
         };
         requestAnimationFrame(cuadro);
       });
-      if (grab) await new Promise((r) => { grab.onstop = r; grab.stop(); });
+      /* Safari a veces nunca avisa que paró: a los 2 s se sigue igual (antes el clip se quedaba «ocupado» para siempre) */
+      if (grab) await Promise.race([new Promise((r) => { grab.onstop = r; try { grab.stop(); } catch { r(); } }), new Promise((r) => setTimeout(r, 2000))]);
       await carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished;
       carta.remove();
-      if (partes.length) guardarClip(new Blob(partes, { type: 'video/webm' }), clip).catch(() => {});
+      if (partes.length) guardarClip(new Blob(partes, { type: grab?.mimeType || 'video/webm' }), clip).catch(() => {});
       return true;
     } finally { clip.soltar(); this.ocupado = false; }
   }

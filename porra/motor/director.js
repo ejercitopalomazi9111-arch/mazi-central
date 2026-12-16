@@ -175,7 +175,10 @@ export class Director {
       await this.escena.mostrar(clip);
       this.ultimoClip = ahora();
       return true;
-    } catch (e) { console.warn('Porra: el clip no salió', e); return false; }
+    } catch (e) { console.warn('Porra: el clip no salió', e);
+      /* que se vea en pantalla qué falló (Carlos lo usa en el teléfono, sin consola): un aviso cada minuto como mucho */
+      if (ahora() - (this.avisoError || 0) > 60) { this.avisoError = ahora(); this.escena.comentar({ texto: 'No salió el clip: ' + String(e?.message || e).slice(0, 120), ingles: '', de: { nombre: 'Porra', color: '#ff6b6b' }, clase: 'sis' }); }
+      return false; }
     finally { this.armando = false; }
   }
 }

@@ -42,6 +42,7 @@ export class Stream {
     if (t >= this.prox.alerta) { this.prox.alerta = t + entre(30, 95); this.alertaAzar(); }
     if (t >= this.prox.canje) { this.prox.canje = t + entre(35, 110); this.canje(); }
     if (t >= this.prox.meme && !this.escena.memeVisible) { this.prox.meme = t + entre(55, 150); this.meme('random'); }
+    if (this.escena.memesFallidos === 5 && !this.avisoMemes) { this.avisoMemes = true; this.comunidad.sistema('Los memes no cargan en este navegador (vienen de Reddit e Imgur)', "Memes aren't loading in this browser"); }
     if (t >= this.prox.muro) { this.prox.muro = t + entre(90, 220); this.muro(); }
     if (t >= this.prox.creditos) { this.prox.creditos = t + entre(1500, 2400); this.creditos(); }
   }
