@@ -43,6 +43,7 @@ ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
   await p.evaluate(() => { const c = window.porra.comunidad; c.troll(); c.encuesta(); c.esperaSi = { p: c.alguien(), hasta: performance.now() / 1000 + 30 }; c.alFrase('sí va, juguemos'); });
   await p.waitForTimeout(2600);
   ok(await p.locator('.p-msg.borrado').count() > 0 && await p.locator('.p-msg.mod').count() > 0, 'el mod borra la grosería y castiga');
+  await p.evaluate(() => window.porra.comunidad.entreEllos(true)); await p.waitForTimeout(3200); ok(await p.evaluate(() => [...document.querySelectorAll('.p-msg')].some((m) => /@\S+/.test(m.textContent))), 'se hablan entre ellos con @');
   ok(await p.locator('.p-encuesta:not([hidden]) .op').count() >= 2, 'sale la encuesta con sus opciones'); await p.screenshot({ path: `${OUT}/comunidad.png` });
   const luz = await p.evaluate(() => window.porra.escena.medirLuz()); ok(luz && luz.media > 0, 'mide la luz de la cámara: ' + Math.round(luz?.media));
   await p.evaluate(() => { const c = window.porra.comunidad; c.gente = 500; for (let i = 0; i < 6; i++) c.cambioAudiencia(); });
