@@ -97,7 +97,10 @@ ok(!errores.length, 'cero errores de consola' + (errores.length ? ': ' + errores
   const cam = await t.evaluate(() => { const r = document.querySelector('.p-cam').getBoundingClientRect(); return [r.width, r.height]; });
   ok(cam[0] >= 389 && cam[1] >= 843, 'teléfono: la cámara llena la pantalla ' + cam.join('×'));
   const r = t.evaluate(() => window.porra.hacer({ tipo: 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: 'reaccion' }));
-  await t.waitForTimeout(4000); await t.screenshot({ path: `${OUT}/telefono.png` }); ok(await r, 'teléfono: sale el clip');
+  await t.waitForTimeout(4000); await t.screenshot({ path: `${OUT}/telefono.png` });
+  const caja = await t.evaluate(() => { const r = document.querySelector('.p-carta .p-marco')?.getBoundingClientRect(); return r && [r.left, r.top, r.right, r.bottom].map(Math.round); });
+  ok(caja && caja[0] >= 0 && caja[1] >= 60 && caja[2] <= 390 && caja[3] <= 844, 'teléfono: el clip se ve entero en la pantalla ' + caja);
+  ok(await r, 'teléfono: sale el clip');
   ok(await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'teléfono: nada se sale de lado'); await c2.close(); }
 ok(!errores.length, 'sin errores en el teléfono' + (errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''));
 console.log(`${bien} bien · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);
