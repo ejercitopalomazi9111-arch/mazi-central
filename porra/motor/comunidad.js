@@ -79,6 +79,24 @@ const APUESTAS = [
   { q: '¿Se ríe en los próximos 2 minutos?', ev: ['risa'], si: 'Sí', no: 'No' }, { q: '¿Se va de la silla antes de 3 minutos?', ev: ['se_fue'], si: 'Se va', no: 'Aguanta' },
   { q: '¿Voltea a ver otra cosa en 1 minuto?', ev: ['izq', 'der'], si: 'Voltea', no: 'No voltea' }, { q: '¿Grita o hace ruido en 2 minutos?', ev: ['ruido'], si: 'Grita', no: 'Calladito' },
 ];
+/* ── ENTRE ELLOS (Carlos: «que interactúen entre sí, que se hagan @ y hablen, se peleen»): pleitos de siempre ── */
+const PLEITOS = [
+  [P('los tacos de suadero son los mejores', 'suadero tacos are the best'), P('@{a} ni sabes, el pastor es rey', '@{a} you know nothing, al pastor is king'), P('@{b} pastor es para turistas', '@{b} al pastor is for tourists'), P('@{a} repite eso si te atreves', '@{a} say that again if you dare')],
+  [P('la pizza con piña está buenísima', 'pineapple pizza is great'), P('@{a} borra eso', '@{a} delete that'), P('@{b} no la has probado bien', "@{b} you haven't tried it right"), P('@{a} me das asco jajaja', '@{a} you disgust me lol')],
+  [P('Messi el mejor de la historia', 'Messi is the GOAT'), P('@{a} Cristiano le gana en todo', '@{a} Ronaldo beats him at everything'), P('@{b} ¿y los mundiales qué?', '@{b} and the World Cups?'), P('@{a} ya empezamos…', '@{a} here we go again…')],
+  [P('iPhone > Android', 'iPhone > Android'), P('@{a} pagas el doble por menos', '@{a} you pay double for less'), P('@{b} al menos el mío no se traba', "@{b} at least mine doesn't lag"), P('@{a} cope', '@{a} cope')],
+  [P('Minecraft es para niños', 'Minecraft is for kids'), P('@{a} dice el que pierde en Fortnite', '@{a} says the one who loses in Fortnite'), P('@{b} ¿quién te habló?', '@{b} who asked you?'), P('@{a} el chat te habló', '@{a} chat did')],
+  [P('el streamer está mejor que ayer', 'streamer is better than yesterday'), P('@{a} lambiscón', '@{a} suck-up'), P('@{b} envidioso', '@{b} hater'), P('@{a} los dos cállense jajaja', '@{a} both of you shut up lol')],
+];
+const PLATICAS = [
+  [P('¿alguien de Querétaro?', 'anyone from Querétaro?'), P('@{a} yo, de Corregidora', '@{a} me, from Corregidora'), P('@{b} ¡vecino!', '@{b} neighbor!')],
+  [P('¿qué hora es allá?', 'what time is it there?'), P('@{a} las 3 de la mañana y aquí sigo', '@{a} 3 am and still here'), P('@{b} duérmete bro jajaja', '@{b} go to sleep bro lol')],
+  [P('¿ya cenaron?', 'did you guys eat?'), P('@{a} unas quesadillas', '@{a} some quesadillas'), P('@{b} ¿con o sin queso?', '@{b} with or without cheese?'), P('@{a} no empieces', "@{a} don't start")],
+  [P('primera vez aquí, ¿qué onda?', 'first time here, whats up?'), P('@{a} bienvenido, aquí puro caos', '@{a} welcome, pure chaos here'), P('@{b} ya veo jaja', '@{b} I can see lol')],
+  [P('¿alguien juega Fortnite?', 'anyone play Fortnite?'), P('@{a} yo, agrégame', '@{a} me, add me'), P('@{b} ¿cuál es tu nombre?', "@{b} what's your name?"), P('@{a} el mismo de aquí', '@{a} same as here')],
+];
+const RESPUESTAS = [P('@{a} jajaja', '@{a} lmao'), P('@{a} x2', '@{a} x2'), P('@{a} literal', '@{a} literally'), P('@{a} nadie te preguntó', '@{a} nobody asked'), P('@{a} tienes razón', "@{a} you're right"), P('@{a} ¿neta?', '@{a} for real?'), P('@{a} no digas eso', "@{a} don't say that"), P('@{a} JAJAJA te pasas', '@{a} LMAO too much')];
+const CALMA = [P('@{a} @{b} sin pelear, por favor', '@{a} @{b} no fighting please'), P('@{a} @{b} a la próxima es time out', '@{a} @{b} next time is a timeout')];
 const MODS = [{ nombre: 'MaziBot', color: '#46b3ff', insignia: 'BOT' }, { nombre: 'Moderadora_Luz', color: '#3ddc84', insignia: 'MOD' }];
 
 export class Comunidad {
@@ -89,7 +107,7 @@ export class Comunidad {
     this.regulares = Array.from({ length: 34 }, () => this.persona());
     const t = ahora();
     this.prox = { chat: t + 2, audiencia: t + entre(40, 90), juego: t + entre(60, 140), video: t + entre(90, 200), recuerdo: t + entre(80, 180), troll: t + entre(70, 160),
-      encuesta: t + entre(100, 200), apuesta: t + entre(150, 260), sorteo: t + entre(240, 420), jugar: t + entre(120, 260), ver: t + 3 };
+      encuesta: t + entre(100, 200), apuesta: t + entre(150, 260), sorteo: t + entre(240, 420), jugar: t + entre(120, 260), ver: t + 3, entre: t + entre(25, 60) };
     this.vista = 'normal'; this.castigados = new Map(); this.baneados = new Set(); this.esperaSi = null; this.apuesta = null; this.ronda = null;
   }
   persona(tipo) {
@@ -104,6 +122,16 @@ export class Comunidad {
     if (!libres.length || azar() < .15) { const p = this.persona(tipo); if (this.regulares.length < 80) this.regulares.push(p); return p; }
     return uno(libres);
   }
+  /* las plantillas con @{a} y @{b} se llenan con quién dijo qué */
+  con(m, a, b) { const f = (x) => x.replaceAll('{a}', a?.nombre || '').replaceAll('{b}', b?.nombre || ''); return [f(m[0]), f(m[1])]; }
+  /** Un pleito o una plática: dos (o tres) se contestan con @; si se calienta, el mod pone orden. */
+  entreEllos(pleito = azar() < .5) {
+    const a = this.alguien(), b = this.alguien(), c = azar() < .35 ? this.alguien() : null, guion = uno(pleito ? PLEITOS : PLATICAS);
+    guion.forEach((m, i) => setTimeout(() => this.decir(i % 2 ? b : a, this.con(m, i % 2 ? a : b, i % 2 ? a : b)), 700 + i * entre(1500, 2600)));
+    const fin = 700 + guion.length * 2200;
+    if (c) setTimeout(() => this.decir(c, this.con(uno(RESPUESTAS), uno([a, b]))), fin);
+    if (pleito && azar() < .5) setTimeout(() => this.mod(...this.con(uno(CALMA), a, b)), fin + 1500);
+  }
   decir(p, [es, en], extra = {}) { return this.escena.comentar({ texto: es, ingles: en, de: p, ...extra }); }
   sistema(es, en) { return this.escena.comentar({ texto: es, ingles: en, de: { nombre: '', color: '#bba8ff' }, clase: 'sis' }); }
   mod(es, en) { return this.decir(uno(MODS), [es, en], { clase: 'mod' }); }
@@ -116,6 +144,8 @@ export class Comunidad {
       const p = this.alguien(), pool = HABLA[p.tipo];
       if (this.vista !== 'normal' && azar() < .5) this.decir(p, uno(VE[this.vista]));
       else this.decir(p, uno(pool));
+      /* a veces otro le contesta con @ */
+      if (azar() < .22) { const q = this.alguien(); if (q !== p) setTimeout(() => this.decir(q, this.con(uno(RESPUESTAS), p)), entre(900, 2400)); }
       this.prox.chat = t + Math.max(1.1, 8 - Math.log10(this.gente) * 2) * entre(.6, 1.4);
     }
     /* lo que se ve: apagada o tapada, el techo, nadie en la silla */
@@ -130,6 +160,7 @@ export class Comunidad {
         if (v === 'oscuro' || v === 'vacio') this.audiencia(-entre(.03, .12));
       }
     }
+    if (t >= this.prox.entre) { this.prox.entre = t + entre(35, 85); this.entreEllos(); }
     if (t >= this.prox.audiencia) { this.prox.audiencia = t + entre(35, 110); this.cambioAudiencia(); }
     if (t >= this.prox.juego) { this.prox.juego = t + entre(120, 260); const p = this.alguien('gamer'), [n, es, en] = uno(JUEGOS); this.decir(p, P(`juega ${n}, ${es}`, `play ${n}, ${en}`)); setTimeout(() => this.decir(this.alguien(), azar() < .5 ? P(`+1 a ${n}`, `+1 for ${n}`) : P(`nooo, ${n} no`, `nooo, not ${n}`)), 1800); }
     if (t >= this.prox.video) { this.prox.video = t + entre(150, 320); const [es, en] = uno(VIDEOS); this.decir(this.alguien(), P(`reacciona al video de ${es}`, `react to ${en}`)); if (azar() < .6) setTimeout(() => this.decir(this.alguien(), P('SÍ, ese', 'YES, that one')), 1400); }
