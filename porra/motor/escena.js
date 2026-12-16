@@ -16,8 +16,9 @@ const ESTILO = `
 .p-badge{position:absolute;left:8px;top:8px;display:flex;gap:6px;font:800 12px "Segoe UI",Arial,sans-serif}
 .p-badge span{padding:3px 7px;border-radius:6px;color:#fff;background:rgba(0,0,0,.6)}
 .p-badge .rojo{background:#e8112d}
-.p-sub{position:absolute;left:6px;right:6px;bottom:6px;font:700 14px/1.25 "Segoe UI",Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
+.p-sub{position:absolute;left:6px;right:6px;bottom:6px;max-height:46%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:700 14px/1.25 "Segoe UI",Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
 .p-sub:empty{display:none}
+.p-sub .prov{color:#d8d2e6;font-style:italic;background:rgba(0,0,0,.45)}
 .p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 .p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -27,7 +28,7 @@ const ESTILO = `
 .p-vivo.completa .p-cam{position:fixed;inset:0;width:auto;border:0;border-radius:0;box-shadow:none;z-index:-1}
 .p-vivo.completa .p-cam canvas{width:100%;height:100%}
 .p-vivo.completa .p-badge{left:12px;top:12px}
-.p-vivo.completa .p-sub{position:fixed;bottom:auto;top:62%;left:8%;right:8%;font-size:22px}
+.p-vivo.completa .p-sub{position:fixed;top:auto;bottom:22vh;left:8%;right:8%;max-height:24vh;font-size:22px}
 @media (max-width:640px){.p-vivo:not(.completa){flex-direction:column;align-items:flex-start}.p-chat{width:min(290px,calc(100vw - 36px));max-height:38vh}}
 .p-gag{position:fixed;z-index:7;pointer-events:none;will-change:transform}
 .p-gagtxt{position:fixed;z-index:8;pointer-events:none;font:900 34px Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 3px 0 #000;text-align:center}
@@ -89,8 +90,9 @@ export class Escena {
   }
 
   /** El subtítulo en vivo bajo la cámara (lo que vas diciendo). */
-  subtitulo(txt) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-90) : '';
-    if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; e.appendChild(sp); } }
+  subtitulo(txt, provisional = false) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-140) : '';
+    if (e.dataset.t === t && e.dataset.p === String(provisional)) return; e.dataset.t = t; e.dataset.p = String(provisional);
+    e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; if (provisional) sp.className = 'prov'; e.appendChild(sp); } }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
