@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porra</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121016">
+<link rel="icon" href="logo.svg">
+<!-- PORRA (Carlos, 16 dic): «una app que te ayuda a sentirte visto: como si estuvieras en live todo el tiempo, con una
+     comunidad que reacciona y clips editados al ritmo del funk». Todo corre en esta computadora; la IA (opcional)
+     sólo ve 4 fotitos de cada momento. Con ?hub=1 la abre MAZI HUB transparente encima del escritorio. -->
+<style>
+  :root{--fondo:#121016;--carta:#1c1922;--linea:#2e2a36;--texto:#f2eff7;--suave:#a9a2b8;--acento:#FFD23F;--acento2:#E0A800;--canto:#9C7400}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",Arial,sans-serif}
+  body.hub{background:transparent}
+  body.vivo{background:radial-gradient(70% 70% at 50% 35%,#231e2c,#0f0d13)}
+  /* para OBS: captura de ventana + filtro «llave de color» en verde = overlay limpio encima del directo */
+  body.vivo.verde{background:#00FF00}
+  .inicio{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
+  .carta{width:min(460px,100%);background:var(--carta);border:1px solid var(--linea);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .marca{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .marca img{width:54px;height:54px}
+  .marca h1{margin:0;font:900 30px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.5px}
+  .marca p{margin:2px 0 0;color:var(--suave);font-size:14px}
+  .fila{margin:14px 0}
+  .fila>span{display:block;font-size:13px;color:var(--suave);margin-bottom:6px;font-weight:600}
+  .seg{display:flex;gap:6px;background:#15121a;border-radius:12px;padding:4px}
+  .seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--texto);font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#2c2735;box-shadow:inset 0 0 0 2px var(--acento)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:#15121a;color:var(--suave);font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
+  .chips button[aria-pressed=true]{color:#1a1400;background:var(--acento);border-color:var(--acento)}
+  input[type=password]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--linea);background:#15121a;color:var(--texto);padding:0 12px;font-size:16px}
+  .boton{display:block;width:100%;min-height:54px;margin-top:20px;border:0;border-radius:16px;cursor:pointer;font:900 19px "Segoe UI",Arial,sans-serif;color:#1a1400;
+    background:linear-gradient(#FFE27A,var(--acento));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--canto),0 14px 26px rgba(255,190,0,.25);transition:transform .08s,box-shadow .08s}
+  .boton:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--canto)}
+  .nota{color:var(--suave);font-size:12.5px;margin:10px 0 0}
+  .barra{position:fixed;top:14px;right:14px;z-index:20;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
+  .barra:hover{opacity:1}
+  .barra button{min-height:40px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:rgba(28,25,34,.92);color:var(--texto);font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0a090c}
+  .barra button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a090c}
+  body.hub .barra{display:none}
+  dialog{background:var(--carta);color:var(--texto);border:1px solid var(--linea);border-radius:18px;width:min(520px,94vw);max-height:80vh;padding:18px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  .clip{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--linea);padding:8px 0}
+  .clip video{width:160px;border-radius:8px;background:#000}
+  .clip a,.clip button{color:var(--acento);font-weight:700;background:none;border:0;cursor:pointer;font-size:14px}
+  .clip div{flex:1;min-width:0;font-size:13px}
+  [hidden]{display:none!important}
+</style></head>
+<body>
+<div class="inicio" id="inicio">
+  <div class="carta">
+    <div class="marca"><img src="logo.svg" alt=""><div><h1>Porra</h1><p>Tu live de todo el día</p></div></div>
+    <div class="fila"><span>Grabar</span><div class="seg" data-aj="fuente"><button data-v="camara">Cámara</button><button data-v="pantalla">Pantalla</button><button data-v="ambas">Las dos</button></div></div>
+    <div class="fila"><span>Clips</span><div class="seg" data-aj="frecuencia"><button data-v="seguido">Seguido</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div>
+    <div class="fila"><span>Música</span><div class="seg" data-aj="musica"><button data-v="mezcla">Mezcla</button><button data-v="funk">Funk</button><button data-v="mandelao">Mandelão</button><button data-v="phonk">Phonk</button></div></div>
+    <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
+    <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="chat">Chat</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
+    <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
+    <button class="boton" id="empezar">Empezar</button>
+    <p class="nota">Todo corre en tu computadora. La IA sólo ve 4 fotitos de cada momento. «Ligero» si se traba.</p>
+  </div>
+</div>
+<div class="barra" id="barra" hidden>
+  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bClips">Mis clips</button><button id="bApagar">Apagar</button>
+</div>
+<dialog id="dClips"><h3 style="margin:0 0 8px">Mis clips</h3><div id="lista"></div><button class="boton" id="cerrarClips" style="min-height:44px;font-size:16px">Cerrar</button></dialog>
+<script type="module">
+import { Director, leerAjustes, guardarAjustes } from './motor/director.js';
+import { llave, ponerLlave } from './motor/ia.js';
+import { listarClips, borrarClip } from './motor/escena.js';
+const $ = (s) => document.querySelector(s);
+const base = new URL('./', location.href).href;
+const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
+let aj = leerAjustes();
+/* los botones de ajustes */
+for (const seg of document.querySelectorAll('.seg')) {
+  const k = seg.dataset.aj;
+  const pinta = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(aj[k] === b.dataset.v)));
+  seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; aj = { ...aj, [k]: b.dataset.v }; guardarAjustes(aj); pinta(); }; pinta();
+}
+for (const b of document.querySelectorAll('#extras button')) {
+  const k = b.dataset.aj, pinta = () => b.setAttribute('aria-pressed', String(!!aj[k]));
+  b.onclick = () => { aj = { ...aj, [k]: !aj[k] }; guardarAjustes(aj); pinta(); }; pinta();
+}
+$('#llave').value = llave(); $('#llave').onchange = (e) => ponerLlave(e.target.value);
+
+const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
+window.porra = d;
+async function empezar() {
+  ponerLlave($('#llave').value);
+  $('#inicio').hidden = true; document.body.classList.add('vivo'); document.body.classList.toggle('verde', leerAjustes().fondo === 'verde'); $('#barra').hidden = false;
+  d.aj = leerAjustes(); d.escena.ctx(); await d.encender();
+}
+$('#empezar').onclick = empezar;
+$('#bClip').onclick = () => d.hacer({ tipo: 'cualquiera', t: performance.now() / 1000 - 2, forzar: true });
+$('#bPat').onclick = () => d.escena.pat(); $('#bBonk').onclick = () => d.escena.bonk();
+$('#bApagar').onclick = () => { d.apagar(); $('#barra').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('vivo'); };
+$('#bClips').onclick = async () => {
+  const l = $('#lista'); l.replaceChildren();
+  const clips = await listarClips(); if (!clips.length) l.textContent = 'Todavía no hay clips.';
+  for (const c of clips) {
+    const url = URL.createObjectURL(c.blob), f = document.createElement('div'); f.className = 'clip';
+    const v = document.createElement('video'); v.src = url; v.controls = true; v.preload = 'metadata';
+    const t = document.createElement('div'); t.textContent = c.titulo || c.tipo;
+    const a = document.createElement('a'); a.href = url; a.download = `porra-${c.id}.webm`; a.textContent = 'Bajar';
+    const x = document.createElement('button'); x.textContent = 'Borrar'; x.onclick = async () => { await borrarClip(c.id); f.remove(); };
+    f.append(v, t, a, x); l.appendChild(f);
+  }
+  $('#dClips').showModal();
+};
+$('#cerrarClips').onclick = () => $('#dClips').close();
+/* órdenes desde otra ventana (el panel de MAZI HUB) */
+addEventListener('storage', (e) => { if (e.key === 'porra.orden' && e.newValue) { const o = JSON.parse(e.newValue); if (o.orden === 'probar') d.hacer({ tipo: o.tipo || 'cualquiera', t: performance.now() / 1000 - 2, forzar: true }); if (o.orden === 'pat') d.escena.pat(); if (o.orden === 'bonk') d.escena.bonk(); } });
+if (hub) { document.body.classList.add('hub'); $('#inicio').hidden = true; d.escena.ctx(); d.encender(); }
+</script>
+</body></html>

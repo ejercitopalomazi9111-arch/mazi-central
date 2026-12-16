@@ -82,6 +82,9 @@ const VA = [
   /* Tintero (Carlos, 2 dic): tus apuntes con tu letra, en el teléfono. Lee el perfil del Taller de letra, que se
      carga desde el teléfono y se queda en él: ninguna letra de una persona real va en este repo. */
   'tintero',
+  /* Porra (Carlos, 16 dic): tu live de todo el día — clips-meme de tu cámara y tu pantalla al ritmo del funk, chat
+     que reacciona, pat pat y bonk. Todo corre en la compu; usa el motor de MediaPipe de ../presentaciones/. */
+  'porra',
   /* Carteles para redes: marca + producto → anuncios en seis estilos y a lote.
      Lee las texturas, los iconos y el quitafondos de ../presentaciones/, y el
      lector de Excel de ../tienda/. */

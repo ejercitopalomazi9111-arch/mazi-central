@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Saca los dibujos de los gags (la mano del «pat pat» y el bate del «bonk») de modelos 3D de verdad:
+     la mano genérica de WebXR Input Profiles (MIT, vr/modelos/manos/) y el bate de Pixel Art Atlas Models
+     (CodePawl, CC0, vía series-ai/jam-ready-assets). Se corre con sprites.mjs y deja PNG transparentes aquí. -->
+<script type="importmap">{ "imports": { "three": "/marca/anuncios/vendor/three.module.min.js" } }</script></head><body style="margin:0;background:transparent">
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/marca/anuncios/vendor/loaders/GLTFLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(512, 512); r.setClearColor(0, 0);
+r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#ffffff', '#8a7a9a', 2.2)); const l = new THREE.DirectionalLight('#fff', 2.5); l.position.set(2, 4, 3); s.add(l);
+const cam = new THREE.PerspectiveCamera(30, 1, .01, 50);
+const cargar = (u) => new Promise((ok, no) => new GLTFLoader().load(u, ok, undefined, no));
+let obj = null;
+window.poner = async (que) => {
+  if (obj) s.remove(obj);
+  const g = await cargar(que === 'bate' ? './bate.glb' : '/vr/modelos/manos/derecha.glb'); obj = g.scene; s.add(obj);
+  obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (que !== 'bate') o.material = new THREE.MeshStandardMaterial({ color: '#ffd9c2', roughness: .6 });
+    else if (o.material.map) { o.material.map.magFilter = THREE.NearestFilter; o.material.map.minFilter = THREE.NearestFilter; } } });
+  const huesos = {}; obj.traverse((o) => { if (o.isBone || o.type === 'Object3D') huesos[o.name] = o; }); window.huesos = huesos;
+  return Object.keys(huesos);
+};
+window.foto = (pos, mira, rot = [0, 0, 0], dobla = 0, eje = 'z') => {
+  obj.rotation.set(...rot);
+  for (const [n, h] of Object.entries(window.huesos)) if (/phalanx/.test(n) && !/thumb/.test(n)) h.rotation[eje] = (h.userData.r0 ??= h.rotation[eje]) + dobla;
+  const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3()).length();
+  cam.position.copy(c).add(new THREE.Vector3(...pos).normalize().multiplyScalar(t * 2.1)); cam.lookAt(c); r.render(s, cam);
+  return r.domElement.toDataURL('image/png');
+};
+window.listo = true;
+</script></body></html>
