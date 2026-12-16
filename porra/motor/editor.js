@@ -336,6 +336,15 @@ export function pintarClip(g, clip, t) {
   for (const l of clip.letreros) if (t >= l.a && t < l.b) letrero(g, l, t, clip);
   /* lo que dijiste en ese momento, siempre abajo (subtítulos en vivo) */
   const dicho = clip.subs?.en(fuenteEn(s, t)); if (dicho) subtituloClip(g, dicho);
+  /* el crédito de la canción (las de la casa son Creative Commons: piden decir de quién son), al final y chiquito */
+  if (clip.plan?.credito && t > clip.duracion - 2.6) credito(g, clip.plan.credito, cl((t - clip.duracion + 2.6) / .3) * cl((clip.duracion - t) / .3));
+}
+function credito(g, txt, a) {
+  g.save(); g.globalAlpha = a; g.font = '600 12px "Segoe UI", Arial, sans-serif'; g.textBaseline = 'middle';
+  /* arriba al centro (a la izquierda va «CLIP 3/5» y a la derecha «CAM»); en vertical, un renglón más abajo */
+  const w = Math.min(W - 28, g.measureText(txt).width + 16), x = (W - w) / 2, y = W < 500 ? 54 : 12;
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.roundRect(x, y, w, 22, 6); g.fill();
+  g.fillStyle = '#fff'; g.fillText(txt, x + 8, y + 11.5, w - 16); g.restore();
 }
 function subtituloClip(g, txt) {
   g.save(); g.font = '700 16px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
