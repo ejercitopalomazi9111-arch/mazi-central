@@ -113,6 +113,11 @@ quiere comprar o invertir. Va **además** de las 4 publicaciones de la semana: u
 
 **Estado:** los 9 quedaron programados el 12 dic a las 13:00 en Facebook e Instagram, con el texto de abajo.
 
+**Revisión 16 dic:** cero mensajes y cero comentarios nuevos (ningún QUIERO). Vistas en Instagram: Grupo Mazi 1,
+CARYMO 10, Mazi VR 5, VITALIA 1. Facebook marca 0 en todos (puede ir atrasado). Para comparar, el reel de barberías
+(14 dic, 19:00) lleva 144 vistas y 119 cuentas. Lectura: los reels cortos de negocio jalan mucho más que los de la
+convocatoria; si para el 20 dic sigue igual, la próxima tanda va corta (7–10 s) y a las 19:00.
+
 | Día | Proyecto | Archivo | Buscamos |
 |---|---|---|---|
 | Sáb 12 | Grupo Mazi | `reels/convocatoria/grupo-mazi.mp4` | Modeladores 3D, Animadores, Ilustradores, Editores de video, Vendedores |
