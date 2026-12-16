@@ -27,9 +27,18 @@ const ESTILO = `
 .p-subs .prov{color:#d8d2e6;font-style:italic}
 .p-sub .prov{color:#d8d2e6;font-style:italic;background:rgba(0,0,0,.45)}
 .p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.p-col{display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 .p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .p-msg b{margin-right:6px}
+.p-msg .ins{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;background:#6b46ff;color:#fff;vertical-align:1px}
+.p-msg.mod{background:rgba(10,40,30,.86)} .p-msg.mod .ins{background:#1fa855} .p-msg.sis{background:rgba(60,30,120,.9);color:#efe7ff}
+.p-msg.borrado{color:#8c84a3;font-style:italic} .p-msg.borrado i{display:none}
+.p-encuesta{width:290px;background:rgba(14,10,22,.9);border-radius:12px;padding:10px 12px;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#c9b8ff;display:flex;justify-content:space-between}
+.p-encuesta .op{position:relative;margin-top:5px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.p-encuesta .op span{position:relative} .p-encuesta .op u{position:absolute;left:0;top:0;bottom:0;background:#7c4dff;opacity:.55;text-decoration:none;transition:width .6s ease-out}
+.p-quien{position:absolute;left:16px;top:-11px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px "Segoe UI",Arial,sans-serif;z-index:2}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
 .p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
 .p-vivo.completa .p-cam{position:fixed;inset:0;width:auto;border:0;border-radius:0;box-shadow:none;z-index:-1}
@@ -55,8 +64,8 @@ export class Escena {
   montarVivo(video, vigia, { completa = false } = {}) {
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
-    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-chat"></div>';
-    this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat');
+    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
+    this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat'); this.cvVivo = p.querySelector('canvas');
     const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver');
     let gente = 300 + Math.floor(azar() * 900), sig = 0;
     this.escaneo = null;
@@ -75,7 +84,7 @@ export class Escena {
           else if (c) { const px = (v) => ((v * vw) - sx) / sw * cw, py = (v) => ((v * vh) - sy) / sh * ch;
             pintarAccesorio(g, cg.a, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, k, ms / 1000, cw, ch); } }
       } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); }
-      if (ms > sig) { gente = Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
+      if (ms > sig) { gente = this.gente || Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
     };
     this.rafVivo = requestAnimationFrame(cuadro);
@@ -111,10 +120,33 @@ export class Escena {
     this.barraSubs.classList.toggle('vacia', !es && !en);
   }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
+  /** Un mensaje que el mod borra: se queda el hueco, como en Twitch. */
+  tachar(d) { if (!d) return; d.className = 'p-msg borrado'; d.replaceChildren(document.createTextNode('<mensaje eliminado por un moderador>')); }
+  /** La encuesta o la apuesta arriba del chat; `null` la quita. Se crea una vez y sólo cambia lo que cambió. */
+  tarjeta(t) {
+    const c = this.panel?.querySelector('.p-encuesta'); if (!c) return; if (!t) { c.hidden = true; c.dataset.q = ''; return; }
+    if (c.dataset.q !== t.q) { c.dataset.q = t.q; c.innerHTML = `<div class="t"><span></span><span class="r"></span></div><div class="q"></div>` + t.ops.map(() => '<div class="op"><u></u><span></span></div>').join('');
+      c.querySelector('.t span').textContent = t.titulo.toUpperCase(); c.querySelector('.q').textContent = t.q; c.querySelectorAll('.op span').forEach((s, i) => { s.dataset.o = t.ops[i]; }); }
+    c.hidden = false; const tot = t.votos.reduce((a, b) => a + b, 0) || 1;
+    c.querySelector('.r').textContent = t.resta + ' s';
+    c.querySelectorAll('.op').forEach((o, i) => { o.querySelector('u').style.width = (t.votos[i] / tot * 100).toFixed(1) + '%';
+      o.querySelector('span').textContent = `${o.querySelector('span').dataset.o} · ${t.puntos ? t.votos[i].toLocaleString('es-MX') + ' pts' : Math.round(t.votos[i] / tot * 100) + '%'}`; });
+  }
+  /** Cuánta luz hay en la cámara del live y qué tan pareja es (tapada, apagada o el puro techo). */
+  medirLuz() {
+    const cv = this.cvVivo; if (!cv || !cv.width) return null;
+    const m = this.muestra || (this.muestra = Object.assign(document.createElement('canvas'), { width: 32, height: 18 })), g = m.getContext('2d', { willReadFrequently: true });
+    g.drawImage(cv, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let s = 0, s2 = 0; const n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4) { const y = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; s += y; s2 += y * y; }
+    const media = s / n; return { media, desv: Math.sqrt(Math.max(0, s2 / n - media * media)) };
+  }
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
-    const d = document.createElement('div'); d.className = 'p-msg';
-    const n = document.createElement('b'); n.textContent = usuario(); n.style.color = colorUsuario(); d.append(n, document.createTextNode(m.texto));
+    const d = document.createElement('div'); d.className = 'p-msg' + (m.clase ? ' ' + m.clase : '');
+    /* quién lo dice: su insignia (SUB, VIP, MOD, BOT), su nombre y su color de siempre */
+    if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
+    if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
+    d.appendChild(document.createTextNode(m.texto));
     if (m.ingles) { const i = document.createElement('i'); i.textContent = m.ingles; d.appendChild(i); }
     if (this.chatCaja && this.vivo) {
       this.chatCaja.appendChild(d); while (this.chatCaja.children.length > 7) this.chatCaja.firstChild.remove();
@@ -124,6 +156,7 @@ export class Escena {
       this.raiz.appendChild(d);
       d.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .82 }, { opacity: 0, transform: 'translateY(-30px)' }], { duration: 3600 }).finished.then(() => d.remove());
     }
+    return d;
   }
 
   /* ── LOS GAGS ── */
@@ -190,6 +223,7 @@ export class Escena {
       const carta = document.createElement('div'); carta.className = 'p-carta';
       const marco = document.createElement('div'); marco.className = 'p-marco'; marco.style.width = ancho + 'px';
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; marco.appendChild(cv); carta.appendChild(marco); this.raiz.appendChild(carta);
+      if (clip.clipero) { const q = document.createElement('div'); q.className = 'p-quien'; q.textContent = 'Clip de ' + clip.clipero; q.style.color = clip.cliperoColor || '#fff'; marco.style.position = 'relative'; marco.appendChild(q); }
       const g = cv.getContext('2d');
       const lado = uno(['abajo', 'derecha', 'derecha', 'arriba']), gira = (azar() * 2 - 1) * 5; let desde, hasta;
       if (lado === 'abajo') { carta.style.left = Math.max(300, vw * .55 - ancho / 2 + (azar() - .5) * 200) + 'px'; carta.style.top = (vh - alto - 24) + 'px'; desde = `translate(0, ${alto + 60}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .5}deg)`; }
