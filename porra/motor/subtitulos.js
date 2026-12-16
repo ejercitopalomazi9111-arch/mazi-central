@@ -10,7 +10,9 @@ import { SALA, llave } from './ia.js';
 let traductor = null;
 async function aIngles(txt) {
   try { if ('Translator' in self) { traductor ??= await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const r = await traductor.translate(txt); if (r) return r; } } catch {}
-  const k = llave(); if (!k) return '';
+  const k = llave();
+  /* sin llave y sin traductor del navegador (el iPhone): el traductor gratis de MyMemory, que no pide cuenta */
+  if (!k) { try { const r = await fetch('https://api.mymemory.translated.net/get?langpair=es|en&q=' + encodeURIComponent(txt.slice(0, 450))); const j = await r.json(); const t = String(j?.responseData?.translatedText || '').trim(); return /MYMEMORY WARNING|QUERY LENGTH/i.test(t) ? '' : t; } catch { return ''; } }
   try { const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'groq', sistema: 'Traduce al inglés lo que te pasen, natural y corto, como subtítulo. Contesta SÓLO la traducción.', texto: txt, tope: 200, espera: 15000 }) });
     return r.ok ? String((await r.json()).texto || '').trim().replace(/^"|"$/g, '') : ''; } catch { return ''; }
 }
@@ -26,8 +28,11 @@ export class Subtitulos {
   iniciar(idioma = 'es-MX') {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!R) { this.error = 'sin-reconocimiento'; return false; }
-    const r = new R(); r.lang = idioma; r.continuous = true; r.interimResults = true; this.r = r;
-    let inicio = null;
+    /* el iPhone no aguanta el modo continuo (repite y nunca cierra la frase): ahí se oye frase por frase y se vuelve a
+       prender en cuanto termina; si se acaba sin «final», lo último que entendió cuenta como la frase */
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const r = new R(); r.lang = idioma; r.continuous = !ios; r.interimResults = true; this.r = r; this.ios = ios;
+    let inicio = null, pendiente = '';
     r.onresult = (e) => {
       this.ultimo = ahora(); this.fallas = 0; this.oyoAlgo = true;
       let parcial = '';
@@ -40,8 +45,10 @@ export class Subtitulos {
             aIngles(txt).then((en) => { if (!en) return; item.en = en; if (this.lista.at(-1) === item) { this.vivo = en; this.en = en; this.es = txt; this.provisional = false; item.t1 = ahora(); this.avisar(); } }); }
           inicio = null;
         } else { parcial += txt + ' '; if (inicio == null) inicio = ahora() - .4; }
+        if (res.isFinal) pendiente = ''; 
       }
       /* mientras hablas sale lo que va entendiendo (en gris); al terminar la frase, el inglés */
+      pendiente = parcial.trim();
       const u = this.lista.at(-1);
       if (parcial.trim()) { this.vivo = parcial.trim(); this.es = this.vivo; this.provisional = true; } else { this.vivo = u && ahora() - u.t1 < 3 ? (u.en || u.texto) : ''; this.es = u ? u.texto : ''; this.en = u?.en || ''; this.provisional = !u?.en; }
       this.avisar();
@@ -56,7 +63,10 @@ export class Subtitulos {
       const alFrente = !document.hidden && document.hasFocus();
       if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && alFrente && !this.oyoAlgo) this.apagado = true;
       else if (e.error !== 'no-speech' && e.error !== 'aborted') this.fallas = (this.fallas || 0) + 1; };
-    r.onend = () => { if (this.apagado || this.parado || this.r !== r) return; const espera = Math.min(15000, 300 * 2 ** Math.min(6, this.fallas || 0)); setTimeout(() => { if (this.r === r && !this.parado) { try { r.start(); } catch { this.nuevo(idioma); } } }, espera); };
+    r.onend = () => {
+      if (pendiente) { const txt = pendiente; pendiente = ''; r.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: txt }], { isFinal: true })] }); }
+      if (this.apagado || this.parado || this.r !== r) return;
+      if (ios && !this.fallas) { try { r.start(); return; } catch {} } const espera = Math.min(15000, 300 * 2 ** Math.min(6, this.fallas || 0)); setTimeout(() => { if (this.r === r && !this.parado) { try { r.start(); } catch { this.nuevo(idioma); } } }, espera); };
     try { r.start(); } catch {}
     this.ultimo = ahora();
     if (!this.oyendoVentana) { this.oyendoVentana = true;

@@ -14,6 +14,10 @@ await p.goto(URL_); await p.evaluate(() => localStorage.setItem('porra.ajustes',
 await p.reload(); await p.screenshot({ path: `${OUT}/0-inicio.png` });
 await p.click('#empezar'); await p.waitForTimeout(6000);
 ok(await p.locator('.p-vivo').isVisible(), 'el live sale');
+/* la barra está escondida hasta que tocas la pantalla */
+ok(await p.evaluate(() => getComputedStyle(document.querySelector('#barra')).opacity === '0'), 'la barra empieza escondida');
+await p.mouse.click(683, 420); await p.waitForTimeout(400); ok(await p.evaluate(() => document.querySelector('#barra').classList.contains('ver')), 'tocar la pantalla enseña la barra');
+await p.addStyleTag({ content: '#barra{opacity:1!important;pointer-events:auto!important}' });
 /* lo que pasa solo (canjes, memes, alertas) se apaga para que las pruebas de clips no choquen con un «Clip God» al azar */
 await p.waitForFunction(() => window.porra.stream, null, { timeout: 15000 }).catch(() => {}); await p.evaluate(() => { const s = window.porra.stream; if (s) for (const k in s.prox) s.prox[k] = 1e9; });
 ok((await p.evaluate(() => window.porra.rollos.cam?.cuadros.length)) > 30, 'el rollo de la cámara se llena');
@@ -43,7 +47,7 @@ await p.evaluate(() => window.porra.escena.bonk()); await p.waitForTimeout(420);
 ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
 /* la comunidad: troll castigado, encuesta, excusas, sorteo, raid, la luz de la cámara */
 { await p.waitForFunction(() => window.porra.comunidad, null, { timeout: 10000 });
-  await p.evaluate(() => { const c = window.porra.comunidad; c.troll(); c.encuesta(); c.esperaSi = { p: c.alguien(), hasta: performance.now() / 1000 + 30 }; c.alFrase('sí va, juguemos'); });
+  await p.evaluate(() => { const c = window.porra.comunidad; c.prox.chat = c.prox.ver = c.prox.entre = 1e9; c.troll(); c.encuesta(); c.esperaSi = { p: c.alguien(), hasta: performance.now() / 1000 + 30 }; c.alFrase('sí va, juguemos'); });
   await p.waitForTimeout(2600);
   ok(await p.locator('.p-msg.borrado').count() > 0 && await p.locator('.p-msg.mod').count() > 0, 'el mod borra la grosería y castiga');
   await p.evaluate(() => window.porra.comunidad.entreEllos(true)); await p.waitForTimeout(3200); ok(await p.evaluate(() => [...document.querySelectorAll('.p-msg')].some((m) => /@\S+/.test(m.textContent))), 'se hablan entre ellos con @');
@@ -56,11 +60,23 @@ ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
 { await p.evaluate(() => { const s = window.porra.stream; s.bits(window.porra.comunidad.alguien(), 500); s.canje('Fondo en llamas'); });
   await p.waitForTimeout(1500); ok(await p.locator('.p-alerta').count() > 0, 'sale la alerta de bits');
   await p.waitForTimeout(6000); ok(await p.evaluate(() => window.porra.escena.fx?.tipo === 'fuego'), 'el canje prende el fondo en llamas'); await p.screenshot({ path: `${OUT}/fuego.png` });
+  /* sin persona en la cámara (la de prueba) no te tapa: la cámara sigue viéndose en el centro; y el efecto se quita solo */
+  const centro = await p.evaluate(() => { const c = document.querySelector('.p-cam canvas'), g = c.getContext('2d'), d = g.getImageData(c.width / 2 - 5, c.height / 2 - 5, 10, 10).data; return [d[0], d[1], d[2]]; });
+  ok(centro[1] > centro[0], 'sin persona, la cámara no queda tapada por el fuego: ' + centro);
+  await p.evaluate(() => window.porra.escena.fondo('espacio', 1)); await p.waitForTimeout(2500); ok(await p.evaluate(() => !window.porra.escena.fx), 'el fondo se quita solo al acabar su tiempo');
   const n = await p.evaluate(() => window.porra.stream.memes.length); ok(n > 5, 'el banco de memes carga: ' + n);
   await p.evaluate(() => { window.porra.escena.memeVisible = false; window.porra.stream.meme('risa'); window.porra.stream.muro(); });
   await p.waitForTimeout(1200); ok(await p.locator('.p-meme').count() === 1 && await p.locator('.p-muro').count() > 3, 'meme en pantalla y muro de emojis'); await p.screenshot({ path: `${OUT}/meme.png` });
   await p.evaluate(() => window.porra.stream.creditos()); await p.waitForTimeout(3000); ok(await p.locator('.p-creditos h3').count() >= 2, 'los créditos del stream'); await p.screenshot({ path: `${OUT}/creditos.png` });
   await p.waitForTimeout(14000); }
+/* el chat obedece: emojis según su personalidad, el tren del hype, y el letrero de «vuelvo» */
+{ await p.evaluate(() => window.porra.comunidad.alFrase('a ver chat manden fueguito')); await p.waitForTimeout(5000);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.p-msg')].filter((m) => m.textContent.includes('🔥')).length >= 2), 'piden fueguito y el chat lo manda');
+  await p.evaluate(() => window.porra.comunidad.alFrase('arranquen un tren del hype')); await p.waitForTimeout(2500);
+  ok(await p.locator('.p-tren').count() === 1, 'sale el tren del hype'); await p.screenshot({ path: `${OUT}/tren.png` });
+  await p.evaluate(() => { window.porra.comunidad.tren = null; window.porra.escena.tren(null); window.porra.stream.brb(true); }); await p.waitForTimeout(1500);
+  ok(await p.locator('.p-brb img').count() === 1 && /VUELVO/.test(await p.locator('.p-brb h2').textContent()), 'el letrero de «vuelvo en 5 minutos» con meme'); await p.screenshot({ path: `${OUT}/brb.png` });
+  await p.evaluate(() => window.porra.stream.brb(false)); await p.waitForTimeout(800); ok(await p.locator('.p-brb').count() === 0, 'al volver se quita el letrero'); }
 /* el apuntador: avanza con lo que dices y las marcas hacen lo suyo */
 { const r = await p.evaluate(() => { const a = window.porra.apuntador; a.cargar('Hola chat hoy vamos a jugar [sonido: sub]\ny luego un meme [emojis] para cerrar'); a.oir('hola chat hoy vamos'); const p1 = a.pos; a.oir('vamos a jugar'); const p2 = a.pos; a.oir('y luego un meme'); return [p1, p2, a.pos, a.hechas.size, document.querySelector('.p-apuntador .toca')?.textContent]; });
   ok(r[0] === 4 && r[1] === 6 && r[2] === 10 && r[3] === 2, 'el apuntador avanza con tu voz y dispara sus marcas: ' + r.join(' · ')); await p.screenshot({ path: `${OUT}/apuntador.png` });

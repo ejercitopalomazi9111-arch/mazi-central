@@ -146,7 +146,7 @@ export class Director {
     }
     /* la comunidad: gente con personalidad, lo que se ve, encuestas, apuestas, sorteos, raids y trolls */
     if (this.aj.chat) { if (!this.comunidad) { this.comunidad = new Comunidad(this.escena); this.stream = new Stream({ escena: this.escena, comunidad: this.comunidad, director: this, base: new URL('../', import.meta.url).href });
-        this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base); }
+        this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alBrb = (si) => this.stream.brb(si); this.comunidad.alBits = () => this.stream.bits(this.comunidad.alguien()); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base); }
       this.comunidad.tic(this.vigia); this.stream.tic(); }
     if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }

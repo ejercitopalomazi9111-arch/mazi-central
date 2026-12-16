@@ -98,6 +98,12 @@ const PLATICAS = [
 const RESPUESTAS = [P('@{a} jajaja', '@{a} lmao'), P('@{a} x2', '@{a} x2'), P('@{a} literal', '@{a} literally'), P('@{a} nadie te preguntó', '@{a} nobody asked'), P('@{a} tienes razón', "@{a} you're right"), P('@{a} ¿neta?', '@{a} for real?'), P('@{a} no digas eso', "@{a} don't say that"), P('@{a} JAJAJA te pasas', '@{a} LMAO too much')];
 const CALMA = [P('@{a} @{b} sin pelear, por favor', '@{a} @{b} no fighting please'), P('@{a} @{b} a la próxima es time out', '@{a} @{b} next time is a timeout')];
 const EMOJIS = ['😂', '🤣', '💀', '🔥', '😭', '😳', '🤡', '👏', '💯', '❤️', '👀', '😎', '🥱', '🤯', '🥺', '😏', '😤', '🎉', '🐐', '🗿', '🫡', '🤓'];
+/* LO QUE LES PIDES (Carlos: «que el chat pueda hacer lo que yo les diga, como un tren del hype; si les pido que manden
+   un emoji, según su personalidad lo harán»): se oye por los subtítulos */
+const EMOJI_DE = [[/fueg|lumbre|fire/, '🔥'], [/coraz|amor|love/, '❤️'], [/calaver|muert|skull/, '💀'], [/risa|jaja|rian|ríanse/, '😂'], [/payas|clown/, '🤡'], [/ojo/, '👀'],
+  [/cabra|goat/, '🐐'], [/cien|100/, '💯'], [/aplau|clap/, '👏'], [/llor|tris/, '😭'], [/piedra|moai|roca/, '🗿'], [/saludo|salud|wave|hola/, '👋'], [/corona|rey|king/, '👑'], [/dinero|lana|varo/, '💸'], [/cohete/, '🚀'], [/fiesta|party/, '🎉'], [/rana|frog/, '🐸'], [/pato|duck/, '🦆']];
+const TEXTO_DE = [[/(^|\s)efe?(\s|$)|\bF\b|pongan f\b/i, 'F'], [/\bW\b|doble ?u/i, 'W'], [/\bgg\b|ge ge/i, 'GG'], [/\bL\b/, 'L'], [/pog/i, 'POG']];
+const QUIEN_HACE = { fan: .95, hype: 1, lurker: .3, troll: .35, gamer: .7, nostalgico: .6, apostador: .6, pregunton: .45, gringo: .7 };
 const MODS = [{ nombre: 'MaziBot', color: '#46b3ff', insignia: 'BOT' }, { nombre: 'Moderadora_Luz', color: '#3ddc84', insignia: 'MOD' }];
 
 export class Comunidad {
@@ -162,6 +168,8 @@ export class Comunidad {
         const n = 2 + Math.floor(azar() * 3); for (let i = 0; i < n; i++) setTimeout(() => this.decir(this.alguien(), uno(lista)), 300 + i * entre(500, 1100));
         if (v === 'oscuro' || v === 'vacio') this.audiencia(-entre(.03, .12));
         if (v !== 'normal' && azar() < .5) setTimeout(() => this.alMeme?.(v === 'vacio' ? 'se_fue' : v), 2500);
+        /* si te vas: el letrero de «vuelvo en 5 minutos»; si vuelves, se quita */
+        this.alBrb?.(v === 'vacio');
       }
     }
     if (t >= this.prox.entre) { this.prox.entre = t + entre(35, 85); this.entreEllos(); }
@@ -248,14 +256,42 @@ export class Comunidad {
     if (this.apuesta?.ev.includes(tipo)) this.cerrarApuesta(true);
     if (tipo === 'risa' && azar() < .5) this.decir(this.alguien('hype'), uno([P('se rió JAJAJA', 'he laughed LMAO'), P('esa risa es contagiosa', "that laugh is contagious")]));
   }
-  /* lo que dices: un «sí» a quien pidió jugar dispara las excusas */
+  /* lo que dices: órdenes al chat, y un «sí» a quien pidió jugar dispara las excusas */
   alFrase(f) {
     const s = f.toLowerCase();
+    if (/tren del hype|hype train/.test(s)) this.trenHype();
+    else if (/(manden|pongan|echen|escriban|tiren|spameen|spam|avienten|suelten|llenen)\b/.test(s)) {
+      const e = EMOJI_DE.find(([r]) => r.test(s))?.[1] || TEXTO_DE.find(([r]) => r.test(f))?.[1] || (s.match(/\p{Extended_Pictographic}/u) || [])[0];
+      if (e) this.obedecer(e);
+    }
+    else if (/(hagan|hacemos|vamos a hacer|abran) (una )?encuesta/.test(s)) this.encuesta();
+    else if (/(hagan|hacemos|vamos a hacer) (un )?sorteo/.test(s)) this.sorteo();
+    else if (/(hagan|abran) (una )?apuesta|apuesten/.test(s)) this.abrirApuesta();
     if (this.esperaSi && /(^|\s)(sí|si|va|dale|órale|orale|claro|juguemos|vamos|sale)(\s|$|[,.!])/.test(s)) {
       const p = this.esperaSi.p; this.esperaSi = null; const n = 1 + Math.floor(azar() * 3);
       for (let i = 0; i < n; i++) setTimeout(() => this.decir(p, i ? uno([P('pero en serio otro día sí', 'but for real another day'), P('y además…', 'and also…'), P('ya me hablaron, bye', "they're calling me, bye")]) : uno(EXCUSAS)), 1200 + i * 2600);
       setTimeout(() => this.decir(this.alguien(), uno([P('siempre lo mismo con este', 'always the same with this guy'), P('excusas premium', 'premium excuses'), P('JAJAJA se rajó', 'LMAO he chickened out')])), 1200 + n * 2600 + 800);
     }
+  }
+  /** Mandan lo que pediste, cada quien a su modo: el fan sí, el lurker casi no, el troll a veces se niega. */
+  obedecer(e) {
+    const n = Math.round(Math.min(16, 5 + this.gente / 150)), esp = e.length <= 2 || /\p{Extended_Pictographic}/u.test(e);
+    for (let i = 0; i < n; i++) setTimeout(() => { const p = this.alguien();
+      if (azar() > (QUIEN_HACE[p.tipo] ?? .6)) { if (p.tipo === 'troll' && azar() < .5) this.decir(p, uno([P('no quiero', "I don't want to"), P('oblígame', 'make me'), P(`${e}… mentira`, `${e}… jk`)])); return; }
+      const veces = 1 + Math.floor(azar() * (p.tipo === 'hype' ? 6 : 3)), txt = esp ? e.repeat(veces) : (e + ' ').repeat(veces).trim();
+      this.decir(p, p.tipo === 'gringo' ? [txt + ' lets gooo', txt + ' lets gooo'] : [azar() < .2 ? txt + ' ' + uno(['vamos', 'ahí va', 'arre', 'pa ti']) : txt, '']); }, 300 + i * entre(180, 520));
+  }
+  /** El tren del hype: 90 s; el chat se pone loco, llueven bits y subs, y la barra sube de nivel. */
+  trenHype() {
+    if (this.tren) return; const t0 = ahora(); this.tren = { nivel: 1, avance: 0 };
+    this.sistema('¡EMPEZÓ EL TREN DEL HYPE!', 'HYPE TRAIN STARTED!'); this.alMuro?.();
+    const paso = () => { const tr = this.tren; if (!tr) return; const resta = Math.ceil(90 - (ahora() - t0));
+      if (resta <= 0) { this.escena.tren?.(null); this.sistema(`¡Tren del hype terminado en NIVEL ${tr.nivel}!`, `Hype train ended at LEVEL ${tr.nivel}!`); this.tren = null; return; }
+      for (let i = 0; i < 2; i++) this.decir(this.alguien('hype'), uno([P('CHOO CHOO', 'CHOO CHOO'), P('🚂🚂🚂', ''), P('TREN TREN TREN', 'TRAIN TRAIN TRAIN'), P('SUBAN AL TREN', 'GET ON THE TRAIN'), P('🔥🔥🔥', ''), P('VAMOS NIVEL 5', "LET'S GO LEVEL 5")]));
+      tr.avance += entre(.03, .09) + (azar() < .15 ? .2 : 0); if (azar() < .2) this.alBits?.();
+      if (tr.avance >= 1 && tr.nivel < 5) { tr.nivel++; tr.avance = 0; this.escena.sonido?.('regalo'); this.sistema(`¡Tren del hype NIVEL ${tr.nivel}!`, `Hype train LEVEL ${tr.nivel}!`); this.alMuro?.(); } else if (tr.avance > 1) tr.avance = 1;
+      this.escena.tren?.({ nivel: tr.nivel, avance: tr.avance, resta }); setTimeout(paso, 1500); };
+    paso();
   }
   /* quién hizo el clip: un regular (a veces el VIP) */
   clipero() { const p = this.alguien(); setTimeout(() => this.decir(p, uno([P('CLIPEADO', 'CLIPPED'), P('ya lo clipeé', 'I clipped it'), P('eso va pa TikTok', 'that goes to TikTok')])), 500); return p; }
