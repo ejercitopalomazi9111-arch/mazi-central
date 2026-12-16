@@ -15,7 +15,7 @@ await p.click('#empezar'); await p.waitForTimeout(6000);
 ok(await p.locator('.p-vivo').isVisible(), 'el live sale');
 ok((await p.evaluate(() => window.porra.rollos.cam?.cuadros.length)) > 30, 'el rollo de la cámara se llena');
 await p.waitForTimeout(2500);
-for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'volteos', 'cualquiera', 'replay', 'drama', 'glitch']) {
+for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'volteos', 'cualquiera', 'replay', 'drama', 'glitch', 'silla']) {
   const r = p.evaluate((pl) => { const d = window.porra; d.ultimoClip = 0; return d.hacer({ tipo: pl === 'volteos' ? 'volteos' : 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: pl }); }, pl);
   /* fuerza la plantilla con una «IA» de mentira */
   await p.waitForTimeout(100);
@@ -28,4 +28,15 @@ await p.evaluate(() => window.porra.escena.bonk()); await p.waitForTimeout(420);
 ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
 await p.click('#bClips'); await p.waitForTimeout(800); ok(await p.locator('.clip').count() > 0, 'se guardaron clips'); await p.screenshot({ path: `${OUT}/mis-clips.png` });
 ok(!errores.length, 'cero errores de consola' + (errores.length ? ': ' + errores.slice(0, 4).join(' | ') : ''));
+/* el teléfono, en «Cámara completa» (just chatting): la cámara llena la pantalla y todo va encima */
+{ const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, permissions: ['camera', 'microphone'] }); const t = await c2.newPage();
+  t.on('pageerror', (e) => errores.push('tel ' + e.message));
+  await t.goto(URL_); await t.evaluate(() => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', completa: true })));
+  await t.reload(); await t.click('#empezar'); await t.waitForTimeout(5000);
+  const cam = await t.evaluate(() => { const r = document.querySelector('.p-cam').getBoundingClientRect(); return [r.width, r.height]; });
+  ok(cam[0] >= 389 && cam[1] >= 843, 'teléfono: la cámara llena la pantalla ' + cam.join('×'));
+  const r = t.evaluate(() => window.porra.hacer({ tipo: 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: 'reaccion' }));
+  await t.waitForTimeout(4000); await t.screenshot({ path: `${OUT}/telefono.png` }); ok(await r, 'teléfono: sale el clip');
+  ok(await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'teléfono: nada se sale de lado'); await c2.close(); }
+ok(!errores.length, 'sin errores en el teléfono' + (errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''));
 console.log(`${bien} bien · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);

@@ -14,7 +14,7 @@ Te llegan 4 cuadros seguidos de su cámara (o de su pantalla). Contesta SÓLO un
 {"accion_en":"pen flip","accion_es":"aventar la pluma","titulo":"Mundane Pen Flip Reaction",
  "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch|ninguna",
  "letrero":{"texto":"...","ingles":"..."},
- "detalle":{"x":0.5,"y":0.5,"r":0.08,"que_es":"tatuaje"} ,
+ "detalle":{"x":0.5,"y":0.5,"r":0.08,"que_es":"el collar","que_en":"the necklace"} ,
  "comentarios":[{"texto":"...","ingles":"..."}]}
 Reglas:
 - "titulo": en INGLÉS, estilo título de YouTube exagerado y absurdo sobre algo cotidiano («Mundane Pen Flip Reaction»,
@@ -24,7 +24,8 @@ Reglas:
   circulo = hay un detalle chistoso que señalar (un objeto, un tatuaje, algo en el fondo); reaccion = una cara o gesto;
   replay = algo que merece verse tres veces; drama = una cara o momento serio que pide «dun dun dun»; glitch = algo caótico;
   ninguna = no pasa nada interesante.
-- "detalle": sólo si plantilla es circulo o diabolico: dónde está (x, y del centro y r, de 0 a 1 en la imagen).
+- "detalle": sólo si plantilla es circulo o diabolico: dónde está (x, y del centro y r, de 0 a 1 en la imagen). Que NO sea siempre la
+  cara: escoge al azar algo que trae puesto o que se ve (collar, gorra, audífonos, lentes, tatuaje, sudadera, taza, un objeto del fondo).
 - "letrero" y "comentarios" (5 a 8): cultura pop de internet en VARIOS idiomas (español mexicano con groserías
   amistosas, inglés, japonés, coreano, portugués de Brasil, francés…), cortos, distintos cada vez. "ingles" es la
   traducción breve al inglés (vacía si ya está en inglés).
@@ -63,3 +64,42 @@ async function achicar(blob, ancho) {
   return cv.convertToBlob({ type: 'image/jpeg', quality: .75 });
 }
 function aBase64(blob) { return new Promise((r) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); }); }
+
+/* LO QUE CAMBIÓ (Carlos, 16 dic: «si me cambio la gorra de lado, si la quito, si me quito la sudadera, si dejo la silla
+   sola»): cada tanto se comparan dos fotos, la de hace un rato y la de ahora. */
+const SISTEMA_CAMBIO = `Te llegan DOS fotos de la cámara de una persona que está en «live» todo el día: la primera es de hace un rato y la
+segunda es de ahora. Di si cambió algo que valga un meme: se puso o quitó la gorra o la volteó de lado, se quitó o se puso
+la sudadera o la chamarra, se puso lentes o audífonos, dejó la silla sola, llegó alguien más, trae comida o bebida nueva,
+cambió de lugar o la luz. Contesta SÓLO un JSON:
+{"cambio":true,"que_es":"se volteó la gorra","que_en":"turned his cap sideways","titulo":"Man Turns Cap, Gains +1000 Aura",
+ "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch",
+ "letrero":{"texto":"...","ingles":"..."},"detalle":{"x":0.5,"y":0.3,"r":0.1,"que_es":"la gorra","que_en":"the cap"},
+ "comentarios":[{"texto":"...","ingles":"..."}]}
+Si no cambió nada que valga la pena: {"cambio":false}. Los textos, cultura pop de internet en varios idiomas, con cariño;
+nada sobre el cuerpo, la piel, la religión ni nada sensible. "detalle" (en la SEGUNDA foto) señala lo que cambió.`;
+export async function analizarCambio(antes, ahora) {
+  const k = llave(); if (!k || !antes || !ahora) return null;
+  const imagenes = await Promise.all([antes, ahora].map(async (b) => ({ mime: 'image/jpeg', data: await aBase64(await achicar(b, 320)) })));
+  try {
+    const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'gemini', sistema: SISTEMA_CAMBIO, texto: 'Primera: antes. Segunda: ahora. ¿Qué cambió?', imagenes, json: true, tope: 1200, pensarPoco: true, espera: 40000 }) });
+    if (!r.ok) return null;
+    const t = (await r.json()).texto || ''; const crudo = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    if (!crudo.cambio) return { cambio: false };
+    const o = leer(t); if (!o) return null; o.cambio = true; o.que_es = String(crudo.que_es || ''); o.que_en = String(crudo.que_en || ''); return o;
+  } catch { return null; }
+}
+
+/* EL CHAT CON OJOS: cada rato, una foto y lo último que dijiste, y la IA escribe 3 a 5 mensajes de chat sobre lo
+   que de verdad está pasando (lo que haces, lo que traes, lo que dijiste). */
+export async function chatConOjos(foto, dicho = '') {
+  const k = llave(); if (!k || !foto) return null;
+  const sistema = `Eres el chat de un live: varias personas de distintos países viendo a alguien en su cámara todo el día.
+Escribe de 3 a 5 mensajes CORTOS reaccionando a lo que de verdad se ve en la foto (lo que hace, lo que trae puesto, lo que
+hay atrás) y a lo que acaba de decir. Cultura pop de internet en varios idiomas, con cariño; nada sobre el cuerpo, la piel,
+la religión ni nada sensible. SÓLO JSON: {"comentarios":[{"texto":"...","ingles":"traducción breve o vacío"}]}`;
+  try {
+    const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'gemini', sistema, texto: dicho ? `Acaba de decir: «${dicho.slice(0, 200)}»` : 'No ha dicho nada.', imagenes: [{ mime: 'image/jpeg', data: await aBase64(await achicar(foto, 320)) }], json: true, tope: 700, pensarPoco: true, espera: 30000 }) });
+    if (!r.ok) return null; const o = leer((await r.json()).texto || ''); return o?.comentarios || null;
+  } catch { return null; }
+}
+

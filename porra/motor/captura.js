@@ -32,18 +32,16 @@ const aBlob = (cv, q = .72) => (cv.convertToBlob ? cv.convertToBlob({ type: 'ima
 
 /** Graba de un <video> (cámara o pantalla del navegador) al rollo, a su ritmo. */
 export function grabarVideo(video, rollo, { espejo = false, alCuadro } = {}) {
-  const cv = lienzo(rollo.ancho, rollo.alto), g = cv.getContext('2d');
-  let ocupado = false; rollo.vivo = true;
+  /* el cuadro guarda la imagen COMPLETA con su forma (la cámara del teléfono es vertical): el lado largo a 480 */
+  let cv = null, g = null, ocupado = false; rollo.vivo = true;
   const tic = async () => {
     if (!rollo.vivo) return;
     if (!ocupado && video.readyState >= 2 && video.videoWidth) {
       ocupado = true;
-      /* recorta al 16:9 del rollo sin deformar */
-      const vw = video.videoWidth, vh = video.videoHeight, r = rollo.ancho / rollo.alto;
-      let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
-      const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-      g.save(); if (espejo) { g.translate(rollo.ancho, 0); g.scale(-1, 1); }
-      g.drawImage(video, sx, sy, sw, sh, 0, 0, rollo.ancho, rollo.alto); g.restore();
+      const vw = video.videoWidth, vh = video.videoHeight, esc = 480 / Math.max(vw, vh), w = Math.round(vw * esc), h = Math.round(vh * esc);
+      if (!cv || cv.width !== w || cv.height !== h) { cv = lienzo(w, h); g = cv.getContext('2d'); rollo.ancho = w; rollo.alto = h; }
+      g.save(); if (espejo) { g.translate(w, 0); g.scale(-1, 1); }
+      g.drawImage(video, 0, 0, w, h); g.restore();
       const t = ahora();
       try { const b = await aBlob(cv); rollo.poner(b, t); alCuadro?.(g, t); } catch {}
       ocupado = false;
@@ -72,7 +70,7 @@ export function grabarHub(invoke, rollo, { alCuadro } = {}) {
 }
 
 export async function abrirCamara() {
-  const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
+  const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
   return aVideo(s);
 }
 export async function abrirPantallaNavegador() {

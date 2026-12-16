@@ -23,6 +23,12 @@ const ESTILO = `
 .p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .p-msg b{margin-right:6px}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
+.p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px}
+.p-vivo.completa .p-cam{position:fixed;inset:0;width:auto;border:0;border-radius:0;box-shadow:none;z-index:-1}
+.p-vivo.completa .p-cam canvas{width:100%;height:100%}
+.p-vivo.completa .p-badge{left:12px;top:12px}
+.p-vivo.completa .p-sub{position:fixed;bottom:auto;top:62%;left:8%;right:8%;font-size:22px}
+@media (max-width:640px){.p-vivo:not(.completa){flex-direction:column;align-items:flex-start}.p-chat{width:min(290px,calc(100vw - 36px));max-height:38vh}}
 .p-gag{position:fixed;z-index:7;pointer-events:none;will-change:transform}
 .p-gagtxt{position:fixed;z-index:8;pointer-events:none;font:900 34px Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 3px 0 #000;text-align:center}
 .p-gagtxt i{display:block;font:italic 700 14px "Segoe UI",Arial,sans-serif;-webkit-text-stroke:0;text-shadow:0 1px 3px #000;color:#eee}
@@ -32,54 +38,59 @@ export class Escena {
   constructor(raiz = document.body) {
     this.raiz = raiz; this.ocupado = false; this.volumen = .7; this.chat = true; this.guardar = true; this.vivo = true; this.audio = null;
     const st = document.createElement('style'); st.textContent = ESTILO; document.head.appendChild(st);
-    this.manos = ['mano-a.png', 'mano-b.png'].map((f) => Object.assign(new Image(), { src: ARTE + f }));
+    new Image().src = ARTE + 'mano.svg';
     this.bate = Object.assign(new Image(), { src: ARTE + 'bate.png' });
   }
   ctx() { if (!this.audio) this.audio = new AudioContext(); return this.audio; }
 
   /* ── EL LIVE: tu cámara, EN VIVO, espectadores y el chat ── */
-  montarVivo(video, vigia) {
+  montarVivo(video, vigia, { completa = false } = {}) {
     if (this.panel) return;
-    const p = document.createElement('div'); p.className = 'p-vivo';
-    p.innerHTML = '<div class="p-cam"><canvas width="480" height="270"></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-chat"></div>';
+    const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
+    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-chat"></div>';
     this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat');
     const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver');
     let gente = 300 + Math.floor(azar() * 900), sig = 0;
     this.escaneo = null;
     const cuadro = (ms) => {
+      /* el lienzo mide lo que se ve: chiquito en la esquina o toda la pantalla («Cámara completa») */
+      const cw = completa ? innerWidth : 480, ch = completa ? innerHeight : 270;
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
       if (video && video.readyState >= 2) {
-        g.save(); g.translate(480, 0); g.scale(-1, 1);
-        const vw = video.videoWidth, vh = video.videoHeight, r = 16 / 9; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
-        g.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 480, 270); g.restore();
-        this.pintarEscaneo(g, vigia, ms / 1000);
-      } else { g.fillStyle = '#111'; g.fillRect(0, 0, 480, 270); }
+        const vw = video.videoWidth, vh = video.videoHeight, r = cw / ch; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
+        const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+        g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore();
+        this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
+      } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); }
       if (ms > sig) { gente = Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
     };
     this.rafVivo = requestAnimationFrame(cuadro);
     this.ponerVivo(this.vivo);
   }
-  /** El subtítulo en vivo bajo la cámara (lo que vas diciendo). */
-  subtitulo(txt) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-90) : '';
-    if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; e.appendChild(sp); } }
   ponerVivo(si) { this.vivo = si; if (this.panel) this.panel.style.display = si ? '' : 'none'; }
   quitarVivo() { cancelAnimationFrame(this.rafVivo); this.panel?.remove(); this.panel = null; }
 
   /** El escáner: esquinas alrededor de tu cara que la siguen, y una línea que sube y baja dos veces (≈1.6 s). */
   escanear() { this.escaneo = { desde: performance.now() / 1000 }; return new Promise((r) => setTimeout(r, 1700)); }
-  pintarEscaneo(g, vigia, t) {
+  pintarEscaneo(g, vigia, t, m) {
     const e = this.escaneo; if (!e) return; const k = t - e.desde; if (k > 1.7) { this.escaneo = null; return; }
     const c = vigia?.estado?.caja || { x: .35, y: .2, w: .3, h: .55 };
-    const x = c.x * 480 - 14, y = c.y * 270 - 18, w = c.w * 480 + 28, h = c.h * 270 + 30, l = Math.min(w, h) * .25;
-    g.save(); g.strokeStyle = '#39ff88'; g.lineWidth = 3; g.shadowColor = '#39ff88'; g.shadowBlur = 10;
-    for (const [px, py, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.beginPath(); g.moveTo(px, py + dy * l); g.lineTo(px, py); g.lineTo(px + dx * l, py); g.stroke(); }
+    /* la caja viene en la imagen completa de la cámara; se pasa al recorte que se ve */
+    const px = (v) => ((v * m.vw) - m.sx) / m.sw * m.cw, py = (v) => ((v * m.vh) - m.sy) / m.sh * m.ch;
+    const esc = m.cw / 480, x = px(c.x) - 14 * esc, y = py(c.y) - 18 * esc, w = px(c.x + c.w) - px(c.x) + 28 * esc, h = py(c.y + c.h) - py(c.y) + 30 * esc, l = Math.min(w, h) * .25;
+    g.save(); g.strokeStyle = '#39ff88'; g.lineWidth = 3 * Math.max(1, esc * .7); g.shadowColor = '#39ff88'; g.shadowBlur = 10;
+    for (const [qx, qy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.beginPath(); g.moveTo(qx, qy + dy * l); g.lineTo(qx, qy); g.lineTo(qx + dx * l, qy); g.stroke(); }
     const ida = (k / .8) % 2, yy = y + h * (ida < 1 ? ida : 2 - ida);
     const gr = g.createLinearGradient(0, yy - 16, 0, yy + 2); gr.addColorStop(0, 'rgba(57,255,136,0)'); gr.addColorStop(1, 'rgba(57,255,136,.55)');
     g.fillStyle = gr; g.fillRect(x, yy - 16, w, 18); g.fillStyle = '#39ff88'; g.fillRect(x, yy, w, 2);
-    g.font = '700 13px Consolas, monospace'; g.fillText(k < 1.6 ? 'ANALIZANDO' + '.'.repeat(1 + Math.floor(k * 4) % 3) : 'LISTO', x, Math.max(14, y - 6));
+    g.font = `700 ${Math.round(13 * Math.max(1, esc * .8))}px Consolas, monospace`; g.fillText(k < 1.6 ? 'ANALIZANDO' + '.'.repeat(1 + Math.floor(k * 4) % 3) : 'LISTO', x, Math.max(14, y - 6));
     g.restore();
   }
 
+  /** El subtítulo en vivo bajo la cámara (lo que vas diciendo). */
+  subtitulo(txt) { const e = this.panel?.querySelector('.p-sub'); if (!e) return; const t = txt ? txt.slice(-90) : '';
+    if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(); if (t) { const sp = document.createElement('span'); sp.textContent = t; e.appendChild(sp); } }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
@@ -116,29 +127,33 @@ export class Escena {
     d.style.left = Math.min(innerWidth - 330, Math.max(10, x - 160)) + 'px'; d.style.top = Math.max(10, y - 110) + 'px'; d.style.width = '320px'; this.raiz.appendChild(d);
     d.animate([{ opacity: 0, transform: 'scale(.4) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(3deg)', offset: .15 }, { opacity: 1, transform: 'scale(1) rotate(0)', offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'translateY(-20px)' }], { duration: 1900 }).finished.then(() => d.remove());
   }
+  /* la manita 2D de los streamers: baja, da cinco palmaditas (lo que acaricia se aplasta tantito) y se va */
   async pat() {
-    const o = this.objetivo(); const im = document.createElement('img'); im.className = 'p-gag'; im.src = this.manos[0].src;
-    const w = 130; im.style.width = w + 'px'; im.style.left = (o.x - w / 2) + 'px'; im.style.top = (o.y - w * 1.45) + 'px'; this.raiz.appendChild(im);
-    await im.animate([{ transform: 'translateY(-420px)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.1)', fill: 'forwards' }).finished;
-    this.letreroGag(gag('pat'), o.x, o.y - w * 1.45 - 20);
-    for (let i = 0; i < 4; i++) {
-      im.src = this.manos[1].src; this.sonido('pat'); if (o.el) o.el.animate([{ transform: 'scaleY(.94)' }, { transform: 'none' }], { duration: 180 });
-      await im.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(16px) scaleY(.92)' }, { transform: 'translateY(0)' }], { duration: 300, easing: 'ease-in-out', fill: 'forwards' }).finished;
-      im.src = this.manos[0].src;
+    const o = this.objetivo(); const im = document.createElement('img'); im.className = 'p-gag'; im.src = ARTE + 'mano.svg';
+    const w = 120; im.style.width = w + 'px'; im.style.left = (o.x - w / 2) + 'px'; im.style.top = (o.y - w * .95) + 'px'; im.style.transformOrigin = '50% 100%';
+    this.raiz.appendChild(im);
+    await im.animate([{ transform: 'translateY(-320px) rotate(-10deg)', opacity: 0 }, { transform: 'translateY(0) rotate(0)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.1)', fill: 'forwards' }).finished;
+    this.letreroGag(gag('pat'), o.x, o.y - w * 1.2);
+    for (let i = 0; i < 5; i++) {
+      this.sonido('pat');
+      if (o.el) o.el.animate([{ transform: 'none' }, { transform: 'scale(1.05,.9)', transformOrigin: '50% 100%' }, { transform: 'none' }], { duration: 260, easing: 'ease-in-out' });
+      await im.animate([{ transform: 'translate(0,0) scale(1,1)' }, { transform: `translate(${i % 2 ? 4 : -4}px,14px) scale(1.12,.84)` }, { transform: 'translate(0,0) scale(1,1)' }], { duration: 260, easing: 'ease-in-out', fill: 'forwards' }).finished;
     }
-    await im.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-460px)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).finished; im.remove();
+    await im.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-300px) rotate(8deg)', opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }).finished; im.remove();
   }
+  /* el bate de madera: sube, se columpia desde el mango y la punta pega justo en el blanco */
   async bonk() {
     const o = this.objetivo(); const im = document.createElement('img'); im.className = 'p-gag'; im.src = this.bate.src;
-    const w = 190, izq = o.x > innerWidth / 2; im.style.width = w + 'px';
-    /* el bate gira desde su mango (abajo a la derecha del dibujo) y pega con la punta */
-    im.style.left = (o.x - w * .25 + (izq ? 0 : 0)) + 'px'; im.style.top = (o.y - w * .78) + 'px'; im.style.transformOrigin = '85% 90%';
-    if (!izq) im.style.scale = '-1 1';
+    const L = 250, w = L * 94 / 436, lado = o.x > innerWidth / 2 ? -1 : 1;
+    const gx = o.x + lado * 160, gy = o.y + 45, golpe = Math.atan2(-lado * 160, 45) * 180 / Math.PI, arriba = lado * 30;
+    Object.assign(im.style, { height: L + 'px', width: w + 'px', left: (gx - w / 2) + 'px', top: (gy - L * .92) + 'px', transformOrigin: '50% 92%' });
     this.raiz.appendChild(im);
-    await im.animate([{ transform: 'translate(160px,-120px) rotate(70deg)', opacity: 0 }, { transform: 'translate(40px,-40px) rotate(45deg)', opacity: 1, offset: .5 }, { transform: 'translate(0,0) rotate(-12deg)' }], { duration: 380, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }).finished;
+    await im.animate([{ transform: `translateY(120px) rotate(${arriba + lado * 40}deg)`, opacity: 0 }, { transform: `rotate(${arriba}deg)`, opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).finished;
+    await im.animate([{ transform: `rotate(${arriba}deg)` }, { transform: `rotate(${golpe - lado * 6}deg)` }], { duration: 160, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' }).finished;
     this.sonido('bonk'); this.letreroGag(gag('bonk'), o.x, o.y);
-    if (o.el) o.el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,6px) rotate(-2deg) scaleY(.9)' }, { transform: 'translate(6px,-3px)' }, { transform: 'none' }], { duration: 320 });
-    await im.animate([{ transform: 'rotate(-12deg)' }, { transform: 'rotate(4deg)' }, { transform: 'translate(120px,-160px) rotate(80deg)', opacity: 0 }], { duration: 700, delay: 250, easing: 'ease-in', fill: 'forwards' }).finished; im.remove();
+    if (o.el) o.el.animate([{ transform: 'none' }, { transform: `translate(${-lado * 10}px,6px) rotate(${-lado * 3}deg) scale(1.04,.88)` }, { transform: `translate(${lado * 5}px,-3px)` }, { transform: 'none' }], { duration: 340 });
+    await im.animate([{ transform: `rotate(${golpe - lado * 6}deg)` }, { transform: `rotate(${golpe + lado * 8}deg)` }, { transform: `rotate(${golpe}deg)` }], { duration: 260, fill: 'forwards' }).finished;
+    await im.animate([{ transform: `rotate(${golpe}deg)`, opacity: 1 }, { transform: `translateY(140px) rotate(${arriba}deg)`, opacity: 0 }], { duration: 420, delay: 200, easing: 'ease-in', fill: 'forwards' }).finished; im.remove();
   }
 
   /* ── LOS CLIPS: se asoman desde una orilla ── */
@@ -170,7 +185,7 @@ export class Escena {
       }
       const t0 = ac.currentTime + .05; fuente.start(t0);
       /* el chat reacciona al clip (lo que escribió la IA, si hay) */
-      const lista = clip.comentarios || Array.from({ length: 5 }, () => comentario(clip.ev.tipo));
+      const lista = clip.comentarios || (clip.plantilla === 'silla' ? Array.from({ length: 7 }, (_, i) => (i % 3 === 1 ? comentario('se_fue') : { texto: 'F', ingles: '' })) : Array.from({ length: 5 }, () => comentario(clip.ev.tipo)));
       lista.forEach((m, i) => setTimeout(() => this.comentar(m), 400 + i * (clip.duracion * 900 / lista.length)));
       await new Promise((listo) => {
         const cuadro = () => {
