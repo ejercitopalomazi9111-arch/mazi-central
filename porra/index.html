@@ -55,6 +55,9 @@
     <div class="fila"><span>Grabar</span><div class="seg" data-aj="fuente"><button data-v="camara">Cámara</button><button data-v="pantalla">Pantalla</button><button data-v="ambas">Las dos</button></div></div>
     <div class="fila"><span>Clips</span><div class="seg" data-aj="frecuencia"><button data-v="seguido">Seguido</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div>
     <div class="fila"><span>Música</span><div class="seg" data-aj="musica"><button data-v="mezcla">Mezcla</button><button data-v="funk">Funk</button><button data-v="mandelao">Mandelão</button><button data-v="phonk">Phonk</button></div></div>
+    <div class="fila"><span>Canciones</span><div class="seg" data-aj="licencia"><button data-v="stream">Para stream</button><button data-v="mia">Mi música</button></div>
+      <div class="chips" style="margin-top:8px"><button id="agregarMusica">Agregar canciones</button><span class="nota" id="musicaNota" style="margin:0;align-self:center"></span></div>
+      <input type="file" id="archivosMusica" accept="audio/*" multiple hidden></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
@@ -63,13 +66,14 @@
   </div>
 </div>
 <div class="barra" id="barra" hidden>
-  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bClips">Mis clips</button><button id="bApagar">Apagar</button>
+  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bCara">Cara</button><button id="bClips">Mis clips</button><button id="bApagar">Apagar</button>
 </div>
 <dialog id="dClips"><h3 style="margin:0 0 8px">Mis clips</h3><div id="lista"></div><button class="boton" id="cerrarClips" style="min-height:44px;font-size:16px">Cerrar</button></dialog>
 <script type="module">
 import { Director, leerAjustes, guardarAjustes } from './motor/director.js';
 import { llave, ponerLlave } from './motor/ia.js';
 import { listarClips, borrarClip } from './motor/escena.js';
+import { agregarCanciones, listarCanciones } from './motor/canciones.js';
 const $ = (s) => document.querySelector(s);
 const base = new URL('./', location.href).href;
 const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
@@ -84,6 +88,11 @@ for (const b of document.querySelectorAll('#extras button')) {
   const k = b.dataset.aj, pinta = () => b.setAttribute('aria-pressed', String(!!aj[k]));
   b.onclick = () => { aj = { ...aj, [k]: !aj[k] }; guardarAjustes(aj); pinta(); }; pinta();
 }
+/* tus canciones: se guardan en esta compu y se les saca el ritmo una vez */
+const notaMusica = async () => { const l = await listarCanciones(); $('#musicaNota').textContent = l.length ? `${l.length} canción${l.length > 1 ? 'es' : ''}` : 'Ninguna todavía'; };
+$('#agregarMusica').onclick = () => $('#archivosMusica').click();
+$('#archivosMusica').onchange = async (e) => { await agregarCanciones([...e.target.files], (t) => { $('#musicaNota').textContent = t; }); await notaMusica(); };
+notaMusica();
 $('#llave').value = llave(); $('#llave').onchange = (e) => ponerLlave(e.target.value);
 
 const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
@@ -95,7 +104,7 @@ async function empezar() {
 }
 $('#empezar').onclick = empezar;
 $('#bClip').onclick = () => d.hacer({ tipo: 'cualquiera', t: performance.now() / 1000 - 2, forzar: true });
-$('#bPat').onclick = () => d.escena.pat(); $('#bBonk').onclick = () => d.escena.bonk();
+$('#bPat').onclick = () => d.escena.pat(); $('#bCara').onclick = () => d.escena.gagCara(); $('#bBonk').onclick = () => d.escena.bonk();
 $('#bApagar').onclick = () => { d.apagar(); $('#barra').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('vivo'); };
 $('#bClips').onclick = async () => {
   const l = $('#lista'); l.replaceChildren();

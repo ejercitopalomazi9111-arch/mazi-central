@@ -6,11 +6,12 @@ import { Rollo, grabarVideo, grabarHub, abrirCamara, abrirPantallaNavegador, aho
 import { Vigia } from './vigia.js';
 import { armarClip } from './editor.js';
 import { Escena } from './escena.js';
-import { analizar, analizarCambio, chatConOjos, llave } from './ia.js';
+import { analizar, analizarCambio, chatConOjos, chatResponde, llave } from './ia.js';
 import { Subtitulos } from './subtitulos.js';
+import { planCancion } from './canciones.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 
-export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false };
+export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'stream' };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -21,9 +22,17 @@ export class Director {
   constructor({ base, invoke = null, raiz = document.body }) {
     Object.assign(this, { base, invoke, aj: leerAjustes(), vigia: new Vigia(), escena: new Escena(raiz), rollos: {}, ultimoClip: ahora() - 60, pendiente: null, paradas: [] });
     this.vigia.al((e) => this.alEvento(e));
-    this.subs = new Subtitulos(); this.subs.al((t, prov) => this.escena.subtitulo(t, prov));
+    this.subs = new Subtitulos(); this.subs.al((es, en, prov) => this.escena.subtitulo(es, en, prov));
     /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
-    this.subs.alFrase((f) => { if (this.aj.chat && azar() < .55) setTimeout(() => this.escena.comentar(reaccionDicho(f)), 600 + azar() * 1800); });
+    this.subs.alFrase((f) => {
+      if (!this.aj.chat) return;
+      /* con llave: la IA contesta (siempre a las preguntas, a veces a los comentarios); sin llave, el chat de siempre */
+      const pregunta = /\?|(^|\s)(qué|cómo|como|por qué|porque|dónde|cuándo|cuál|quién|ustedes|chat)(\s|$)/i.test(f);
+      if (this.aj.ia && llave() && f.split(' ').length > 2 && (pregunta || azar() < .5) && ahora() - (this.ultRespuesta || 0) > 5) {
+        this.ultRespuesta = ahora(); const antes = this.subs.lista.slice(-3, -1).map((x) => x.texto).join(' ');
+        chatResponde(f, antes).then((l) => { if (l?.length) l.forEach((m, i) => setTimeout(() => this.escena.comentar(m), 400 + i * (1200 + azar() * 1200))); else this.escena.comentar(reaccionDicho(f)); });
+      } else if (azar() < .55) setTimeout(() => this.escena.comentar(reaccionDicho(f)), 600 + azar() * 1800);
+    });
     addEventListener('storage', (e) => { if (e.key === 'porra.ajustes') this.ponerAjustes(leerAjustes()); });
   }
   ponerAjustes(a) {
@@ -58,8 +67,8 @@ export class Director {
       } catch (e) { console.warn('Porra: sin pantalla', e); this.sinPantalla = String(e?.message || e); }
     }
     if (this.aj.subs) { this.subs.parado = false; this.subs.apagado = false;
-      if (!this.subs.iniciar()) this.escena.subtitulo('Subtítulos: ábreme en Edge o Chrome');
-      setTimeout(() => { if (this.subs.apagado) this.escena.subtitulo('Subtítulos: este navegador no los deja (usa Edge o Chrome)'); }, 4000);
+      if (!this.subs.iniciar()) this.escena.subtitulo('Subtítulos: ábreme en Edge o Chrome', 'Subtitles: open me in Edge or Chrome');
+      setTimeout(() => { if (this.subs.apagado) this.escena.subtitulo('Subtítulos: este navegador no los deja (usa Edge o Chrome)', 'Subtitles: this browser blocks them (use Edge or Chrome)'); }, 4000);
       this.paradas.push(() => this.subs.parar()); }
     clearInterval(this.reloj); this.reloj = setInterval(() => this.tic(), 1000);
     this.proximoChat = ahora() + 3; this.proximoGag = ahora() + 60 + azar() * 90; this.proximoAzar = ahora() + 15 + azar() * 10; this.proximoLook = ahora() + 40;
@@ -122,7 +131,7 @@ export class Director {
       chatConOjos(foto, dicho).then((l) => (l || []).forEach((m, i) => setTimeout(() => this.escena.comentar(m), i * (1500 + azar() * 1500)))).finally(() => { this.mirandoOjos = false; });
     }
     if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 6 + azar() * 12; }
-    if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 70 + azar() * 150; (azar() < .55 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
+    if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
   }
   /** Arma y enseña un clip (también lo usa el botón «Probar»). */
   async hacer(ev) {
@@ -139,7 +148,9 @@ export class Director {
       if (ia?.plantilla === 'ninguna' && ev.tipo !== 'cualquiera' && !ev.forzar) { (ia.comentarios || []).slice(0, 2).forEach((m) => this.escena.comentar(m)); return false; }
       const musica = this.aj.musica === 'mezcla' ? undefined : this.aj.musica;
       const iaFinal = ev.ia || ia;
-      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs });
+      /* «Mi música»: un pedazo de tus canciones; «Para stream»: la hecha al momento (sin derechos de nadie) */
+      const planDado = this.aj.licencia === 'mia' ? await planCancion(9.5).catch(() => null) : null;
+      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado });
       if (!clip) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
       await this.escena.mostrar(clip);

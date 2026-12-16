@@ -103,3 +103,17 @@ la religión ni nada sensible. SÓLO JSON: {"comentarios":[{"texto":"...","ingle
   } catch { return null; }
 }
 
+/* EL CHAT TE CONTESTA (Carlos: «si hago preguntas, comentarios, que respondan, interactúen»): con Groq, que es la
+   rápida, 2 o 3 mensajes del chat respondiendo a lo que acabas de decir, como gente de verdad. */
+export async function chatResponde(frase, antes = '') {
+  const k = llave(); if (!k || !frase) return null;
+  const sistema = `Eres el chat de un live (gente de varios países, buena onda, con humor de internet). El streamer acaba de decir algo.
+Contesta como 2 o 3 personas distintas del chat: si preguntó algo, respóndanle de verdad (opiniones, datos, consejos, chistes);
+si comentó algo, síganle la plática. Mensajes cortos, en el idioma que se les ocurra (sobre todo español de México), y
+nada sobre el cuerpo, la piel, la religión ni nada sensible. SÓLO JSON: {"comentarios":[{"texto":"...","ingles":"traducción breve o vacío"}]}`;
+  try {
+    const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'groq', sistema, texto: (antes ? `Antes dijo: «${antes.slice(0, 300)}». ` : '') + `Acaba de decir: «${frase.slice(0, 300)}»`, json: true, tope: 500, espera: 20000 }) });
+    if (!r.ok) return null; return leer((await r.json()).texto || '')?.comentarios || null;
+  } catch { return null; }
+}
+
