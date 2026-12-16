@@ -131,3 +131,8 @@ export function reaccionDicho(frase) {
   return uno([{ texto: 'cierto', ingles: 'true' }, { texto: 'facts', ingles: '' }, { texto: 'sí sí', ingles: 'yeah yeah' }, { texto: 'mmm ok', ingles: '' }]);
 }
 
+
+/* las frases de más (frases.js): se suman a cada lista */
+import EXTRA from './frases.js';
+for (const [k, l] of Object.entries({ INTER, RISA, ELOGIO, INSULTO, CAGADA, SUJETO, MIREN, REMATE, CHAT })) if (EXTRA[k]) l.push(...EXTRA[k]);
+for (const k in CHAT_EVENTO) if (EXTRA['EVENTO.' + k]) CHAT_EVENTO[k].push(...EXTRA['EVENTO.' + k]);

@@ -260,3 +260,9 @@ export class Comunidad {
   /* quién hizo el clip: un regular (a veces el VIP) */
   clipero() { const p = this.alguien(); setTimeout(() => this.decir(p, uno([P('CLIPEADO', 'CLIPPED'), P('ya lo clipeé', 'I clipped it'), P('eso va pa TikTok', 'that goes to TikTok')])), 500); return p; }
 }
+
+/* las frases de más (frases.js): se suman a cada lista */
+import EXTRA from './frases.js';
+for (const k in HABLA) if (EXTRA['HABLA.' + k]) HABLA[k].push(...EXTRA['HABLA.' + k]);
+for (const k in VE) if (EXTRA['VE.' + k]) VE[k].push(...EXTRA['VE.' + k]);
+for (const [k, l] of Object.entries({ MAJADERIAS, PERDON, PEOR, EXCUSAS, PIDEN_JUGAR, RESPUESTAS, CALMA, RECUERDOS, PLEITOS, PLATICAS })) if (EXTRA[k]) l.push(...EXTRA[k]);
