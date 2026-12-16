@@ -5,7 +5,7 @@
    La llave de La Sala se pega una vez en el panel y se queda en esta computadora. Sin llave, la porra sigue
    funcionando con sus textos de siempre. Lo que se manda son 4 fotitos de 320 px; no se guarda nada allá. */
 
-const SALA = 'https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/ia-texto';
+export const SALA = 'https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/ia-texto';
 export const PLANTILLAS_IA = ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'replay', 'drama', 'glitch', 'ninguna'];
 
 const SISTEMA = `Eres el director de un canal de memes que transmite EN VIVO a una persona todo el día y hace clips

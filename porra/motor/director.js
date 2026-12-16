@@ -21,7 +21,7 @@ export class Director {
   constructor({ base, invoke = null, raiz = document.body }) {
     Object.assign(this, { base, invoke, aj: leerAjustes(), vigia: new Vigia(), escena: new Escena(raiz), rollos: {}, ultimoClip: ahora() - 60, pendiente: null, paradas: [] });
     this.vigia.al((e) => this.alEvento(e));
-    this.subs = new Subtitulos(); this.subs.al((t) => this.escena.subtitulo(t));
+    this.subs = new Subtitulos(); this.subs.al((t, prov) => this.escena.subtitulo(t, prov));
     /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
     this.subs.alFrase((f) => { if (this.aj.chat && azar() < .55) setTimeout(() => this.escena.comentar(reaccionDicho(f)), 600 + azar() * 1800); });
     addEventListener('storage', (e) => { if (e.key === 'porra.ajustes') this.ponerAjustes(leerAjustes()); });
