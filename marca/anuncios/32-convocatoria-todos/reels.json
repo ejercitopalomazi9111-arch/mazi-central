@@ -3,24 +3,36 @@
   "id": "porra",
   "guion": "porra",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
+  "letra": "inter",
+  "acomodo": "centro",
+  "fondo": "claro",
+  "titulos": "pop",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 0,
+  "voz": 0,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿Te *interesa*?",
+  "chips": "pill",
   "clips": [
    {
     "rec": "../../video/rec/c32-porra",
     "a": 0.3,
-    "b": 7.425,
+    "b": 7.416666666666667,
     "vel": 1,
     "nota": "Así se ve",
-    "n": 891
+    "n": 890
    },
    {
     "rec": "../../video/rec/c32-porra",
-    "a": 7.625,
-    "b": 14.85,
+    "a": 7.616666666666667,
+    "b": 14.833333333333334,
     "vel": 1,
     "nota": "Así funciona",
-    "n": 891
+    "n": 890
    }
   ]
  },
@@ -28,33 +40,57 @@
   "id": "apuntador",
   "guion": "apuntador",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "playfair",
+  "acomodo": "dos",
+  "fondo": "oscuro",
+  "titulos": "barrido",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 11,
+  "voz": 1,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿*Entras*?",
+  "chips": "bloque",
   "clips": [
    {
     "rec": "../../video/rec/c32-apuntador",
     "a": 0.3,
-    "b": 6.358333333333333,
+    "b": 6.35,
     "vel": 1,
     "nota": "Así se ve",
-    "n": 763
+    "n": 762
    },
    {
     "rec": "../../video/rec/c32-apuntador",
-    "a": 6.558333333333334,
-    "b": 12.716666666666667,
+    "a": 6.55,
+    "b": 12.7,
     "vel": 1,
     "nota": "Así funciona",
-    "n": 763
+    "n": 762
    }
   ]
  },
  {
   "id": "puente",
   "guion": "puente",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
+  "letra": "chewy",
+  "acomodo": "polaroid",
+  "fondo": "rayas",
+  "titulos": "golpe",
+  "corte": "flash",
+  "cierre": "chat",
+  "sello": "",
+  "cancion": 22,
+  "voz": 2,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "tag",
   "clips": [
    {
     "rec": "../../video/rec/c32-puente",
@@ -78,8 +114,20 @@
   "id": "pluma",
   "guion": "pluma",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "anton",
+  "acomodo": "gigante",
+  "fondo": "noche",
+  "titulos": "tragamonedas",
+  "corte": "glitch",
+  "cierre": "quiero",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 5,
+  "voz": 3,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "Se <em>busca</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "lista",
   "clips": [
    {
     "rec": "../../video/rec/c32-pluma",
@@ -102,9 +150,21 @@
  {
   "id": "molde",
   "guion": "molde",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
+  "letra": "bungee",
+  "acomodo": "inclinado",
+  "fondo": "papel",
+  "titulos": "maquina",
+  "corte": "negro",
+  "cierre": "logo",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 16,
+  "voz": 0,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "<em>Únete</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "nota",
   "clips": [
    {
     "rec": "../../video/rec/c32-molde",
@@ -127,9 +187,21 @@
  {
   "id": "impulso",
   "guion": "impulso",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
+  "letra": "mono",
+  "acomodo": "izq",
+  "fondo": "neon",
+  "titulos": "pop",
+  "corte": "glitch",
+  "cierre": "sticker",
+  "sello": "",
+  "cancion": 27,
+  "voz": 1,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿Lo *quieres*?",
+  "chips": "pill",
   "clips": [
    {
     "rec": "../../video/rec/c32-impulso",
@@ -153,21 +225,33 @@
   "id": "monarch",
   "guion": "monarch",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
+  "letra": "bebas",
+  "acomodo": "muro",
+  "fondo": "claro",
+  "titulos": "barrido",
+  "corte": "barrido",
+  "cierre": "chat",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 10,
+  "voz": 2,
+  "falT": "Está <em>a medias</em>",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿Te *interesa*?",
+  "chips": "bloque",
   "clips": [
    {
     "rec": "../../video/rec/c32-monarch",
-    "a": 0.3,
-    "b": 7.758333333333334,
+    "a": 5.45,
+    "b": 10.475,
     "vel": 1,
     "nota": "Así se ve",
     "n": 931
    },
    {
     "rec": "../../video/rec/c32-monarch",
-    "a": 7.958333333333334,
-    "b": 15.516666666666667,
+    "a": 10.674999999999999,
+    "b": 15.5,
     "vel": 1,
     "nota": "Así funciona",
     "n": 931
@@ -178,8 +262,20 @@
   "id": "impulso-vr",
   "guion": "impulso-vr",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "fraunces",
+  "acomodo": "centro",
+  "fondo": "oscuro",
+  "titulos": "golpe",
+  "corte": "zoom",
+  "cierre": "quiero",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 21,
+  "voz": 3,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "¿*Entras*?",
+  "chips": "tag",
   "clips": [
    {
     "rec": "../../video/rec/c32-impulso-vr",
@@ -202,9 +298,21 @@
  {
   "id": "inkwell",
   "guion": "inkwell",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
+  "letra": "bodoni",
+  "acomodo": "dos",
+  "fondo": "rayas",
+  "titulos": "tragamonedas",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "",
+  "cancion": 4,
+  "voz": 0,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "Se <em>busca</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "lista",
   "clips": [
    {
     "rec": "../../video/rec/c32-inkwell",
@@ -228,8 +336,20 @@
   "id": "secre",
   "guion": "secre",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "marker",
+  "acomodo": "polaroid",
+  "fondo": "noche",
+  "titulos": "maquina",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 15,
+  "voz": 1,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "<em>Únete</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "nota",
   "clips": [
    {
     "rec": "../../video/rec/c32-secre",
@@ -252,9 +372,21 @@
  {
   "id": "sala",
   "guion": "sala",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
+  "letra": "oswald",
+  "acomodo": "gigante",
+  "fondo": "papel",
+  "titulos": "pop",
+  "corte": "flash",
+  "cierre": "chat",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 26,
+  "voz": 2,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "pill",
   "clips": [
    {
     "rec": "../../video/rec/c32-sala",
@@ -277,9 +409,21 @@
  {
   "id": "cerebro",
   "guion": "cerebro",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
+  "letra": "inter",
+  "acomodo": "inclinado",
+  "fondo": "neon",
+  "titulos": "barrido",
+  "corte": "glitch",
+  "cierre": "quiero",
+  "sello": "",
+  "cancion": 9,
+  "voz": 3,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿Lo *quieres*?",
+  "chips": "bloque",
   "clips": [
    {
     "rec": "../../video/rec/c32-cerebro",
@@ -303,21 +447,33 @@
   "id": "colmena",
   "guion": "colmena",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
+  "letra": "playfair",
+  "acomodo": "izq",
+  "fondo": "claro",
+  "titulos": "golpe",
+  "corte": "negro",
+  "cierre": "logo",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 20,
+  "voz": 0,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "¿Te *interesa*?",
+  "chips": "tag",
   "clips": [
    {
     "rec": "../../video/rec/c32-colmena",
-    "a": 0.3,
-    "b": 9.55,
+    "a": 0.7,
+    "b": 9.891666666666666,
     "vel": 1,
     "nota": "Así se ve",
     "n": 1146
    },
    {
     "rec": "../../video/rec/c32-colmena",
-    "a": 9.75,
-    "b": 19.1,
+    "a": 10.091666666666665,
+    "b": 19.083333333333332,
     "vel": 1,
     "nota": "Así funciona",
     "n": 1146
@@ -328,33 +484,57 @@
   "id": "filo",
   "guion": "filo",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "chewy",
+  "acomodo": "muro",
+  "fondo": "oscuro",
+  "titulos": "tragamonedas",
+  "corte": "glitch",
+  "cierre": "sticker",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 3,
+  "voz": 1,
+  "falT": "Está <em>a medias</em>",
+  "busT": "Se <em>busca</em>",
+  "invT": "¿*Entras*?",
+  "chips": "lista",
   "clips": [
    {
     "rec": "../../video/rec/c32-filo",
     "a": 0.3,
-    "b": 8.616666666666667,
+    "b": 8.633333333333333,
     "vel": 1,
     "nota": "Así se ve",
-    "n": 1034
+    "n": 1036
    },
    {
     "rec": "../../video/rec/c32-filo",
-    "a": 8.816666666666666,
-    "b": 17.233333333333334,
+    "a": 8.833333333333332,
+    "b": 17.266666666666666,
     "vel": 1,
     "nota": "Así funciona",
-    "n": 1034
+    "n": 1036
    }
   ]
  },
  {
   "id": "sereno",
   "guion": "sereno",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
+  "letra": "anton",
+  "acomodo": "centro",
+  "fondo": "rayas",
+  "titulos": "maquina",
+  "corte": "barrido",
+  "cierre": "chat",
+  "sello": "",
+  "cancion": 14,
+  "voz": 2,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "<em>Únete</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "nota",
   "clips": [
    {
     "rec": "../../video/rec/c32-sereno",
@@ -378,8 +558,20 @@
   "id": "proyecta",
   "guion": "proyecta",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
+  "letra": "bungee",
+  "acomodo": "dos",
+  "fondo": "noche",
+  "titulos": "pop",
+  "corte": "zoom",
+  "cierre": "quiero",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 25,
+  "voz": 3,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "pill",
   "clips": [
    {
     "rec": "../../video/rec/c32-proyecta",
@@ -402,9 +594,21 @@
  {
   "id": "recorte",
   "guion": "recorte",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
+  "letra": "mono",
+  "acomodo": "polaroid",
+  "fondo": "papel",
+  "titulos": "barrido",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 8,
+  "voz": 0,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "bloque",
   "clips": [
    {
     "rec": "../../video/rec/c32-recorte",
@@ -427,9 +631,21 @@
  {
   "id": "tinte",
   "guion": "tinte",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
+  "letra": "bebas",
+  "acomodo": "gigante",
+  "fondo": "neon",
+  "titulos": "golpe",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "",
+  "cancion": 19,
+  "voz": 1,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "¿Lo *quieres*?",
+  "chips": "tag",
   "clips": [
    {
     "rec": "../../video/rec/c32-tinte",
@@ -453,192 +669,888 @@
   "id": "cartelera",
   "guion": "cartelera",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
-  "clips": []
+  "letra": "fraunces",
+  "acomodo": "inclinado",
+  "fondo": "claro",
+  "titulos": "tragamonedas",
+  "corte": "flash",
+  "cierre": "chat",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 2,
+  "voz": 2,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "Se <em>busca</em>",
+  "invT": "¿Te *interesa*?",
+  "chips": "lista",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-cartelera",
+    "a": 0.3,
+    "b": 8.633333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1036
+   },
+   {
+    "rec": "../../video/rec/c32-cartelera",
+    "a": 8.833333333333332,
+    "b": 17.266666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1036
+   }
+  ]
  },
  {
   "id": "membrete",
   "guion": "membrete",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "bodoni",
+  "acomodo": "izq",
+  "fondo": "oscuro",
+  "titulos": "maquina",
+  "corte": "glitch",
+  "cierre": "quiero",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 13,
+  "voz": 3,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "<em>Únete</em>",
+  "invT": "¿*Entras*?",
+  "chips": "nota",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-membrete",
+    "a": 0.3,
+    "b": 8.625,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1035
+   },
+   {
+    "rec": "../../video/rec/c32-membrete",
+    "a": 8.825,
+    "b": 17.25,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1035
+   }
+  ]
  },
  {
   "id": "pregon",
   "guion": "pregon",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
-  "clips": []
+  "letra": "marker",
+  "acomodo": "muro",
+  "fondo": "rayas",
+  "titulos": "pop",
+  "corte": "negro",
+  "cierre": "logo",
+  "sello": "",
+  "cancion": 24,
+  "voz": 0,
+  "falT": "Está <em>a medias</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "pill",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-pregon",
+    "a": 0.3,
+    "b": 8.108333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 973
+   },
+   {
+    "rec": "../../video/rec/c32-pregon",
+    "a": 8.308333333333332,
+    "b": 16.216666666666665,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 973
+   }
+  ]
  },
  {
   "id": "escoba",
   "guion": "escoba",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "oswald",
+  "acomodo": "centro",
+  "fondo": "noche",
+  "titulos": "barrido",
+  "corte": "glitch",
+  "cierre": "sticker",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 7,
+  "voz": 1,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿Es para *ti*?",
+  "chips": "bloque",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-escoba",
+    "a": 0.3,
+    "b": 8.308333333333334,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 997
+   },
+   {
+    "rec": "../../video/rec/c32-escoba",
+    "a": 8.508333333333333,
+    "b": 16.616666666666667,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 997
+   }
+  ]
  },
  {
   "id": "freno",
   "guion": "freno",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
-  "clips": []
+  "letra": "inter",
+  "acomodo": "dos",
+  "fondo": "papel",
+  "titulos": "golpe",
+  "corte": "barrido",
+  "cierre": "chat",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 18,
+  "voz": 2,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "tag",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-freno",
+    "a": 0.3,
+    "b": 8.633333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1036
+   },
+   {
+    "rec": "../../video/rec/c32-freno",
+    "a": 8.833333333333332,
+    "b": 17.266666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1036
+   }
+  ]
  },
  {
   "id": "nera",
   "guion": "nera",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
-  "clips": []
+  "letra": "playfair",
+  "acomodo": "polaroid",
+  "fondo": "neon",
+  "titulos": "tragamonedas",
+  "corte": "zoom",
+  "cierre": "quiero",
+  "sello": "",
+  "cancion": 1,
+  "voz": 3,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "Se <em>busca</em>",
+  "invT": "¿Lo *quieres*?",
+  "chips": "lista",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-nera",
+    "a": 0.3,
+    "b": 8.066666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 968
+   },
+   {
+    "rec": "../../video/rec/c32-nera",
+    "a": 8.266666666666666,
+    "b": 16.133333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 968
+   }
+  ]
  },
  {
   "id": "sociedad",
   "guion": "sociedad",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
-  "clips": []
+  "letra": "chewy",
+  "acomodo": "gigante",
+  "fondo": "claro",
+  "titulos": "maquina",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 12,
+  "voz": 0,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "<em>Únete</em>",
+  "invT": "¿Te *interesa*?",
+  "chips": "nota",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-sociedad",
+    "a": 0.3,
+    "b": 8.066666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 968
+   },
+   {
+    "rec": "../../video/rec/c32-sociedad",
+    "a": 8.266666666666666,
+    "b": 16.133333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 968
+   }
+  ]
  },
  {
   "id": "radio",
   "guion": "radio",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "anton",
+  "acomodo": "inclinado",
+  "fondo": "oscuro",
+  "titulos": "pop",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 23,
+  "voz": 1,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿*Entras*?",
+  "chips": "pill",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-radio",
+    "a": 0.3,
+    "b": 8.633333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1036
+   },
+   {
+    "rec": "../../video/rec/c32-radio",
+    "a": 8.833333333333332,
+    "b": 17.266666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1036
+   }
+  ]
  },
  {
   "id": "auxilio",
   "guion": "auxilio",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
-  "clips": []
+  "letra": "bungee",
+  "acomodo": "izq",
+  "fondo": "rayas",
+  "titulos": "barrido",
+  "corte": "flash",
+  "cierre": "chat",
+  "sello": "",
+  "cancion": 6,
+  "voz": 2,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "Hazlo *tuyo*",
+  "chips": "bloque",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-auxilio",
+    "a": 0.3,
+    "b": 8.625,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1035
+   },
+   {
+    "rec": "../../video/rec/c32-auxilio",
+    "a": 8.825,
+    "b": 17.25,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1035
+   }
+  ]
  },
  {
   "id": "testea",
   "guion": "testea",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "mono",
+  "acomodo": "muro",
+  "fondo": "noche",
+  "titulos": "golpe",
+  "corte": "glitch",
+  "cierre": "quiero",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 17,
+  "voz": 3,
+  "falT": "Está <em>a medias</em>",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "tag",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-testea",
+    "a": 0.3,
+    "b": 7.333333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 880
+   },
+   {
+    "rec": "../../video/rec/c32-testea",
+    "a": 7.533333333333333,
+    "b": 14.666666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 880
+   }
+  ]
  },
  {
   "id": "examina",
   "guion": "examina",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
-  "clips": []
+  "letra": "bebas",
+  "acomodo": "centro",
+  "fondo": "papel",
+  "titulos": "tragamonedas",
+  "corte": "negro",
+  "cierre": "logo",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 0,
+  "voz": 0,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "Se <em>busca</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "lista",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-examina",
+    "a": 0.3,
+    "b": 7.375,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 885
+   },
+   {
+    "rec": "../../video/rec/c32-examina",
+    "a": 7.575,
+    "b": 14.75,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 885
+   }
+  ]
  },
  {
   "id": "surtidor",
   "guion": "surtidor",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
-  "clips": []
+  "letra": "fraunces",
+  "acomodo": "dos",
+  "fondo": "neon",
+  "titulos": "maquina",
+  "corte": "glitch",
+  "cierre": "sticker",
+  "sello": "",
+  "cancion": 11,
+  "voz": 1,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "<em>Únete</em>",
+  "invT": "¿Lo *quieres*?",
+  "chips": "nota",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-surtidor",
+    "a": 0.3,
+    "b": 8.316666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 998
+   },
+   {
+    "rec": "../../video/rec/c32-surtidor",
+    "a": 8.516666666666666,
+    "b": 16.633333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 998
+   }
+  ]
  },
  {
   "id": "ligas",
   "guion": "ligas",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
-  "clips": []
+  "letra": "bodoni",
+  "acomodo": "polaroid",
+  "fondo": "claro",
+  "titulos": "pop",
+  "corte": "barrido",
+  "cierre": "chat",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 22,
+  "voz": 2,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿Te *interesa*?",
+  "chips": "pill",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-ligas",
+    "a": 0.3,
+    "b": 6.083333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 730
+   },
+   {
+    "rec": "../../video/rec/c32-ligas",
+    "a": 6.283333333333333,
+    "b": 12.166666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 730
+   }
+  ]
  },
  {
   "id": "vitallink",
   "guion": "vitallink",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "marker",
+  "acomodo": "gigante",
+  "fondo": "oscuro",
+  "titulos": "barrido",
+  "corte": "zoom",
+  "cierre": "quiero",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 5,
+  "voz": 3,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿*Entras*?",
+  "chips": "bloque",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-vitallink",
+    "a": 0.3,
+    "b": 8.066666666666666,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 968
+   },
+   {
+    "rec": "../../video/rec/c32-vitallink",
+    "a": 8.266666666666666,
+    "b": 16.133333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 968
+   }
+  ]
  },
  {
   "id": "life-connect",
   "guion": "life-connect",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
-  "clips": []
+  "letra": "oswald",
+  "acomodo": "inclinado",
+  "fondo": "rayas",
+  "titulos": "golpe",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "",
+  "cancion": 16,
+  "voz": 0,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "tag",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-life-connect",
+    "a": 0.3,
+    "b": 9.366666666666667,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1124
+   },
+   {
+    "rec": "../../video/rec/c32-life-connect",
+    "a": 9.566666666666666,
+    "b": 18.733333333333334,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1124
+   }
+  ]
  },
  {
   "id": "grupo-mazi-web",
   "guion": "grupo-mazi-web",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "inter",
+  "acomodo": "izq",
+  "fondo": "noche",
+  "titulos": "tragamonedas",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 27,
+  "voz": 1,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "Se <em>busca</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "lista",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-grupo-mazi-web",
+    "a": 0.3,
+    "b": 9.366666666666667,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1124
+   },
+   {
+    "rec": "../../video/rec/c32-grupo-mazi-web",
+    "a": 9.566666666666666,
+    "b": 18.733333333333334,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1124
+   }
+  ]
  },
  {
   "id": "arsenal",
   "guion": "arsenal",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
-  "clips": []
+  "letra": "playfair",
+  "acomodo": "muro",
+  "fondo": "papel",
+  "titulos": "maquina",
+  "corte": "flash",
+  "cierre": "chat",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 10,
+  "voz": 2,
+  "falT": "Está <em>a medias</em>",
+  "busT": "<em>Únete</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "nota",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-arsenal",
+    "a": 0.3,
+    "b": 6.641666666666667,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 797
+   },
+   {
+    "rec": "../../video/rec/c32-arsenal",
+    "a": 6.841666666666667,
+    "b": 13.283333333333333,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 797
+   }
+  ]
  },
  {
   "id": "puercos",
   "guion": "puercos",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
-  "clips": []
+  "letra": "chewy",
+  "acomodo": "centro",
+  "fondo": "neon",
+  "titulos": "pop",
+  "corte": "glitch",
+  "cierre": "quiero",
+  "sello": "",
+  "cancion": 21,
+  "voz": 3,
+  "falT": "Le falta <em>mucho</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "¿Lo *quieres*?",
+  "chips": "pill",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-puercos",
+    "a": 0.3,
+    "b": 8.475,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1017
+   },
+   {
+    "rec": "../../video/rec/c32-puercos",
+    "a": 8.674999999999999,
+    "b": 16.95,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1017
+   }
+  ]
  },
  {
   "id": "vstiles",
   "guion": "vstiles",
   "estilo": "claro",
-  "titulos": "pop",
   "formato": "tel",
-  "clips": []
+  "letra": "anton",
+  "acomodo": "dos",
+  "fondo": "claro",
+  "titulos": "barrido",
+  "corte": "negro",
+  "cierre": "logo",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 4,
+  "voz": 0,
+  "falT": "Todavía <em>no</em> está",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿Te *interesa*?",
+  "chips": "bloque",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-vstiles",
+    "a": 10.95,
+    "b": 14.933333333333334,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1136
+   },
+   {
+    "rec": "../../video/rec/c32-vstiles",
+    "a": 15.133333333333333,
+    "b": 18.916666666666668,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1136
+   }
+  ]
  },
  {
   "id": "palomazo",
   "guion": "palomazo",
   "estilo": "oscuro",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "bungee",
+  "acomodo": "polaroid",
+  "fondo": "oscuro",
+  "titulos": "golpe",
+  "corte": "glitch",
+  "cierre": "sticker",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 15,
+  "voz": 1,
+  "falT": "Le <em>faltan</em> manos",
+  "busT": "Te <em>buscamos</em>",
+  "invT": "¿*Entras*?",
+  "chips": "tag",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-palomazo",
+    "a": 0.3,
+    "b": 9.358333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1123
+   },
+   {
+    "rec": "../../video/rec/c32-palomazo",
+    "a": 9.558333333333332,
+    "b": 18.716666666666665,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1123
+   }
+  ]
  },
  {
   "id": "crisol",
   "guion": "crisol",
-  "estilo": "menta",
-  "titulos": "barrido",
+  "estilo": "rayas",
   "formato": "tel",
-  "clips": []
+  "letra": "mono",
+  "acomodo": "gigante",
+  "fondo": "rayas",
+  "titulos": "tragamonedas",
+  "corte": "barrido",
+  "cierre": "chat",
+  "sello": "",
+  "cancion": 26,
+  "voz": 2,
+  "falT": "Ojo: le <em>falta</em>",
+  "busT": "Se <em>busca</em>",
+  "invT": "Hazlo *tuyo*",
+  "chips": "lista",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-crisol",
+    "a": 0.3,
+    "b": 9.383333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1126
+   },
+   {
+    "rec": "../../video/rec/c32-crisol",
+    "a": 9.583333333333332,
+    "b": 18.766666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1126
+   }
+  ]
  },
  {
   "id": "mosca",
   "guion": "mosca",
   "estilo": "noche",
-  "titulos": "tragamonedas",
   "formato": "tel",
-  "clips": []
+  "letra": "bebas",
+  "acomodo": "inclinado",
+  "fondo": "noche",
+  "titulos": "maquina",
+  "corte": "zoom",
+  "cierre": "quiero",
+  "sello": "17 AÑOS · DESDE LOS 15 · HECHO EN CASA ·",
+  "cancion": 9,
+  "voz": 3,
+  "falT": "¿Qué le <em>falta</em>?",
+  "busT": "<em>Únete</em>",
+  "invT": "¿Es para *ti*?",
+  "chips": "nota",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-mosca",
+    "a": 1.45,
+    "b": 10.258333333333333,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1145
+   },
+   {
+    "rec": "../../video/rec/c32-mosca",
+    "a": 10.458333333333332,
+    "b": 19.066666666666666,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1145
+   }
+  ]
  },
  {
   "id": "cv",
   "guion": "cv",
-  "estilo": "claro",
-  "titulos": "barrido",
+  "estilo": "papel",
   "formato": "tel",
-  "clips": []
+  "letra": "fraunces",
+  "acomodo": "izq",
+  "fondo": "papel",
+  "titulos": "pop",
+  "corte": "flash",
+  "cierre": "logo",
+  "sello": "HECHO POR UN CHAVO DE 17 AÑOS · QUERÉTARO ·",
+  "cancion": 20,
+  "voz": 0,
+  "falT": "Lo que <em>necesita</em>",
+  "busT": "<em>Buscamos</em>",
+  "invT": "*Cómpralo* o *invierte*",
+  "chips": "pill",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-cv",
+    "a": 0.3,
+    "b": 8.625,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 1035
+   },
+   {
+    "rec": "../../video/rec/c32-cv",
+    "a": 8.825,
+    "b": 17.25,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 1035
+   }
+  ]
  },
  {
   "id": "laboratorio",
   "guion": "laboratorio",
-  "estilo": "oscuro",
-  "titulos": "pop",
+  "estilo": "neon",
   "formato": "tel",
-  "clips": []
+  "letra": "bodoni",
+  "acomodo": "muro",
+  "fondo": "neon",
+  "titulos": "barrido",
+  "corte": "giro",
+  "cierre": "sticker",
+  "sello": "",
+  "cancion": 3,
+  "voz": 1,
+  "falT": "Está <em>a medias</em>",
+  "busT": "¿Eres <em>tú</em>?",
+  "invT": "¿Lo *quieres*?",
+  "chips": "bloque",
+  "clips": [
+   {
+    "rec": "../../video/rec/c32-laboratorio",
+    "a": 0.3,
+    "b": 6.8,
+    "vel": 1,
+    "nota": "Así se ve",
+    "n": 816
+   },
+   {
+    "rec": "../../video/rec/c32-laboratorio",
+    "a": 7,
+    "b": 13.6,
+    "vel": 1,
+    "nota": "Así funciona",
+    "n": 816
+   }
+  ]
  }
 ]
