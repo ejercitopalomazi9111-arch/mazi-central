@@ -60,6 +60,7 @@
       <input type="file" id="archivosMusica" accept="audio/*" multiple hidden></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
+    <div class="fila"><span>Guion (opcional)</span><textarea id="guion" rows="3" placeholder="Pega lo que vas a decir. Marcas: [sonido: bonk] [meme] [fuego] [espacio] [clip] [emojis] [bits]…" style="width:100%;font:inherit;padding:8px;border-radius:10px;background:#1b1826;color:#eee;border:1px solid #333"></textarea></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
     <button class="boton" id="empezar">Empezar</button>
     <p class="nota">Todo corre en tu computadora. La IA sólo ve 4 fotitos de cada momento. «Ligero» si se traba.</p>
@@ -93,6 +94,8 @@ const notaMusica = async () => { const [l, c] = await Promise.all([listarCancion
 $('#agregarMusica').onclick = () => $('#archivosMusica').click();
 $('#archivosMusica').onchange = async (e) => { await agregarCanciones([...e.target.files], (t) => { $('#musicaNota').textContent = t; }); await notaMusica(); };
 notaMusica();
+try { $('#guion').value = localStorage.getItem('porra.guion') || ''; } catch {}
+$('#guion').onchange = (e) => { try { localStorage.setItem('porra.guion', e.target.value); } catch {} };
 $('#llave').value = llave(); $('#llave').onchange = (e) => ponerLlave(e.target.value);
 
 const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
@@ -100,7 +103,7 @@ window.porra = d;
 async function empezar() {
   ponerLlave($('#llave').value);
   $('#inicio').hidden = true; document.body.classList.add('vivo'); document.body.classList.toggle('verde', leerAjustes().fondo === 'verde'); $('#barra').hidden = false;
-  d.aj = leerAjustes(); d.escena.ctx(); await d.encender();
+  d.aj = leerAjustes(); d.escena.ctx(); d.apuntador.cargar($('#guion').value); await d.encender();
 }
 $('#empezar').onclick = empezar;
 $('#bClip').onclick = () => d.hacer({ tipo: 'cualquiera', t: performance.now() / 1000 - 2, forzar: true });

@@ -4,6 +4,7 @@
    Si «Guardar» está prendido, cada clip mostrado se graba (video + audio) y se guardan los últimos 15. */
 import { pintarClip } from './editor.js';
 import { comentario, usuario, colorUsuario, azar, uno, gag } from './memes.js';
+import { FondoVivo } from './fondo.js';
 import { nuevoAccesorio, pintarAccesorio } from './cara.js';
 
 const ARTE = new URL('../arte/', import.meta.url).href;
@@ -38,6 +39,15 @@ const ESTILO = `
 .p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#c9b8ff;display:flex;justify-content:space-between}
 .p-encuesta .op{position:relative;margin-top:5px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
 .p-encuesta .op span{position:relative} .p-encuesta .op u{position:absolute;left:0;top:0;bottom:0;background:#7c4dff;opacity:.55;text-decoration:none;transition:width .6s ease-out}
+.p-msg img.stk{display:block;width:56px;height:56px;margin-top:3px}
+.p-alerta{position:fixed;left:50%;top:70px;z-index:9;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:18px;background:linear-gradient(135deg,#5b21b6,#db2777);color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);font:800 22px "Segoe UI",Arial,sans-serif;max-width:min(92vw,620px);pointer-events:none}
+.p-alerta.chico{font-size:17px;padding:10px 16px;background:linear-gradient(135deg,#0f766e,#2563eb)} .p-alerta img{width:58px;height:58px} .p-alerta small{display:block;font-weight:700;font-size:.72em;opacity:.95} .p-alerta i{display:block;font:italic 600 13px "Segoe UI",Arial,sans-serif;opacity:.8}
+.p-meme{position:fixed;z-index:8;max-width:min(34vw,420px);max-height:46vh;border:6px solid #fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);pointer-events:none;background:#111}
+.p-muro{position:fixed;z-index:8;width:54px;height:54px;pointer-events:none}
+.p-creditos{position:fixed;inset:0;z-index:12;background:rgba(5,3,12,.86);color:#fff;overflow:hidden;pointer-events:none;font:700 22px "Segoe UI",Arial,sans-serif;text-align:center}
+.p-creditos .rollo{position:absolute;left:0;right:0;top:100%} .p-creditos h3{font-size:30px;color:#c4a5ff;margin:44px 0 10px} .p-creditos p{margin:6px 0}
+.p-apuntador{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:7;width:min(760px,calc(100vw - 32px));padding:10px 16px;border-radius:14px;background:rgba(8,6,14,.82);color:#fff;font:700 24px/1.3 "Segoe UI",Arial,sans-serif;text-align:center;pointer-events:none}
+.p-apuntador .dicho{opacity:.38} .p-apuntador .toca{color:#ffd23f;text-decoration:underline 3px} .p-apuntador .va{font-size:16px;opacity:.6;margin-top:4px}
 .p-quien{position:absolute;left:16px;top:-11px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px "Segoe UI",Arial,sans-serif;z-index:2}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
 .p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
@@ -76,7 +86,12 @@ export class Escena {
       if (video && video.readyState >= 2) {
         const vw = video.videoWidth, vh = video.videoHeight, r = cw / ch; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
         const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-        g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore();
+        const fx = this.fx && ms / 1000 < this.fx.hasta ? this.fx : null; if (this.fx && !fx) this.fx = null;
+        if (this.cabeza && ms / 1000 > this.cabeza) this.cabeza = 0;
+        if (this.cabeza) { g.save(); g.translate(cw / 2, ch / 2); g.rotate(Math.PI); g.translate(-cw / 2, -ch / 2); }
+        if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ms / 1000);
+        else { g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
+        if (this.cabeza) g.restore();
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
         /* el gag de la cara (lentes, cuernos, láser, doge…) sobre tu cámara del live */
         const cg = this.caraGag, c = vigia?.estado?.caja;
@@ -120,6 +135,47 @@ export class Escena {
     this.barraSubs.classList.toggle('vacia', !es && !en);
   }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
+  /** El fondo detrás de ti cambia unos segundos (fuego, espacio, nada, matrix, disco). */
+  fondo(tipo, seg = 12) { if (!this.fondoVivo) this.fondoVivo = new FondoVivo(new URL('../', import.meta.url).href); this.fondoVivo.preparar(); this.fx = { tipo, hasta: performance.now() / 1000 + seg }; this.sonido('whoosh'); }
+  deCabeza(seg = 10) { this.cabeza = performance.now() / 1000 + seg; this.sonido('whoosh'); }
+  /** Una alerta grande arriba (seguir, sub, bits, canje), una a la vez, con su sonido; los bits se leen en voz alta. */
+  alerta(a) {
+    (this.colaAlertas ||= []).push(a); if (this.alertando) return; this.alertando = true;
+    const sig = () => { const x = this.colaAlertas.shift(); if (!x) { this.alertando = false; return; }
+      const d = document.createElement('div'); d.className = 'p-alerta' + (x.chico ? ' chico' : '');
+      if (x.sticker) { const im = document.createElement('img'); im.src = x.sticker; im.alt = ''; d.appendChild(im); }
+      const tx = document.createElement('div'); tx.textContent = x.arriba; const sm = document.createElement('small'); sm.textContent = x.abajo; tx.appendChild(sm);
+      if (x.ingles) { const i = document.createElement('i'); i.textContent = x.ingles; tx.appendChild(i); } d.appendChild(tx); this.raiz.appendChild(d); this.sonido(x.sonido || 'canje');
+      if (x.leer && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
+      const dur = x.chico ? 2600 : 4200;
+      d.animate([{ opacity: 0, transform: 'translate(-50%,-40px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.06)', offset: .1 }, { transform: 'translate(-50%,0) scale(1)', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0, transform: 'translate(-50%,-30px)' }], { duration: dur }).finished.then(() => { d.remove(); sig(); }); };
+    sig();
+  }
+  /** Un meme del banco en la pantalla: entra de un lado, se queda unos segundos y se va. */
+  meme(url) {
+    if (this.memeVisible) return; const im = new Image(); im.className = 'p-meme'; im.alt = ''; im.referrerPolicy = 'no-referrer'; this.memeVisible = true;
+    im.onerror = () => { im.remove(); this.memeVisible = false; };
+    im.onload = () => { const lado = uno(['izq', 'der', 'arriba']), gira = (azar() * 2 - 1) * 8;
+      if (lado === 'izq') { im.style.left = '24px'; im.style.top = 80 + azar() * 120 + 'px'; } else if (lado === 'der') { im.style.right = '24px'; im.style.top = 80 + azar() * 140 + 'px'; } else { im.style.left = 30 + azar() * 40 + 'vw'; im.style.top = '20px'; }
+      this.sonido(uno(['pop', 'whoosh', 'bonk']));
+      im.animate([{ opacity: 0, transform: `scale(.2) rotate(${gira * 3}deg)` }, { opacity: 1, transform: `scale(1.08) rotate(${gira}deg)`, offset: .08 }, { transform: `scale(1) rotate(${gira}deg)`, offset: .14 }, { opacity: 1, offset: .9 }, { opacity: 0, transform: `scale(.85) rotate(${gira}deg) translateY(30px)` }], { duration: 6500 }).finished.then(() => { im.remove(); this.memeVisible = false; }); };
+    this.raiz.appendChild(im); im.src = url;
+  }
+  /** El muro de emojis: suben flotando desde abajo, cada uno a su ritmo. */
+  muroEmojis(lista) {
+    lista.forEach((src, i) => setTimeout(() => { const im = new Image(); im.className = 'p-muro'; im.src = src; im.alt = ''; im.style.left = (5 + azar() * 90) + 'vw'; im.style.top = '100vh'; this.raiz.appendChild(im);
+      const dx = (azar() - .5) * 160, s = .7 + azar() * .9; im.animate([{ transform: `translate(0,0) scale(${s})`, opacity: 1 }, { transform: `translate(${dx}px,-${60 + azar() * 40}vh) scale(${s}) rotate(${(azar() - .5) * 60}deg)`, opacity: 0 }], { duration: 2600 + azar() * 1800, easing: 'cubic-bezier(.2,.6,.4,1)' }).finished.then(() => im.remove()); }, i * 90));
+    this.sonido('pop');
+  }
+  /** Los créditos del stream, subiendo como en el cine. */
+  creditos(secciones) {
+    if (this.creditando) return; this.creditando = true; const d = document.createElement('div'); d.className = 'p-creditos'; const r = document.createElement('div'); r.className = 'rollo';
+    const h = document.createElement('h3'); h.textContent = 'Gracias por estar aquí'; r.appendChild(h);
+    for (const [t, l] of secciones) { const s = document.createElement('h3'); s.textContent = t; r.appendChild(s); for (const n of l) { const p = document.createElement('p'); p.textContent = n; r.appendChild(p); } }
+    d.appendChild(r); this.raiz.appendChild(d);
+    const alto = () => r.offsetHeight + innerHeight; d.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .95 }, { opacity: 0 }], { duration: 16000 });
+    r.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${alto()}px)` }], { duration: 16000, easing: 'linear' }).finished.then(() => { d.remove(); this.creditando = false; });
+  }
   /** Un mensaje que el mod borra: se queda el hueco, como en Twitch. */
   tachar(d) { if (!d) return; d.className = 'p-msg borrado'; d.replaceChildren(document.createTextNode('<mensaje eliminado por un moderador>')); }
   /** La encuesta o la apuesta arriba del chat; `null` la quita. Se crea una vez y sólo cambia lo que cambió. */
@@ -147,6 +203,7 @@ export class Escena {
     if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
     if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
     d.appendChild(document.createTextNode(m.texto));
+    if (m.sticker) { const im = document.createElement('img'); im.className = 'stk'; im.src = m.sticker; im.alt = ''; d.appendChild(im); }
     if (m.ingles) { const i = document.createElement('i'); i.textContent = m.ingles; d.appendChild(i); }
     if (this.chatCaja && this.vivo) {
       this.chatCaja.appendChild(d); while (this.chatCaja.children.length > 7) this.chatCaja.firstChild.remove();
@@ -169,6 +226,15 @@ export class Escena {
   sonido(tipo) {
     const ac = this.ctx(), t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
     const o = ac.createOscillator();
+    if (['seguir', 'sub', 'regalo', 'bits', 'canje', 'pop', 'whoosh'].includes(tipo)) {
+      /* los timbres de las alertas: arpegios cortos, cada uno con su forma */
+      const notas = { seguir: [660, 880], sub: [523, 659, 784, 1046], regalo: [784, 988, 1175, 1568, 1175], bits: [1318, 1568, 1976, 2637], canje: [440, 660], pop: [900], whoosh: [] }[tipo];
+      if (tipo === 'whoosh') { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length); n.buffer = b;
+        const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3000, t + .45); g.gain.value = .5 * this.volumen; n.connect(f).connect(g); n.start(t); return; }
+      notas.forEach((fr, i) => { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = tipo === 'bits' ? 'triangle' : 'sine'; o2.frequency.value = fr; const t0 = t + i * (tipo === 'pop' ? 0 : .09);
+        g2.gain.setValueAtTime(0, t0); g2.gain.linearRampToValueAtTime(.28 * this.volumen, t0 + .01); g2.gain.exponentialRampToValueAtTime(.001, t0 + (tipo === 'pop' ? .12 : .35)); o2.connect(g2).connect(ac.destination); o2.start(t0); o2.stop(t0 + .4); });
+      return;
+    }
     if (tipo === 'laser') { o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(140, t + 1.3); g.gain.setValueAtTime(.25 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.4); o.connect(g); o.start(t); o.stop(t + 1.5); return; }
     if (tipo === 'bonk') { o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(170, t + .12); g.gain.setValueAtTime(.9 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); }
     else { o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(90, t + .07); g.gain.setValueAtTime(.35 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); }

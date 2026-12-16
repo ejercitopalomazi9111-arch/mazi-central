@@ -6,6 +6,7 @@ const OUT = process.argv[2] || '/tmp'; fs.mkdirSync(OUT, { recursive: true });
 const URL_ = process.env.URL || 'http://127.0.0.1:8761/porra/index.html';
 const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await b.newContext({ viewport: { width: 1366, height: 768 }, permissions: ['camera', 'microphone'] });
+await ctx.route(/i\.redd\.it|imgur\.com/, (r) => r.fulfill({ path: new URL('./arte/bate.png', import.meta.url).pathname, contentType: 'image/png' }));
 const p = await ctx.newPage(); const errores = [];
 p.on('pageerror', (e) => errores.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/wasm streaming|falling back to ArrayBuffer|TensorFlow Lite|XNNPACK/.test(m.text())) errores.push('console ' + m.text()); if (m.type() === 'warning' && /Porra/.test(m.text())) console.log('aviso', m.text()); });
 let bien = 0, mal = 0; const ok = (c, n) => { if (c) { bien++; console.log('✓', n); } else { mal++; console.log('✗', n); } };
@@ -13,6 +14,8 @@ await p.goto(URL_); await p.evaluate(() => localStorage.setItem('porra.ajustes',
 await p.reload(); await p.screenshot({ path: `${OUT}/0-inicio.png` });
 await p.click('#empezar'); await p.waitForTimeout(6000);
 ok(await p.locator('.p-vivo').isVisible(), 'el live sale');
+/* lo que pasa solo (canjes, memes, alertas) se apaga para que las pruebas de clips no choquen con un «Clip God» al azar */
+await p.waitForFunction(() => window.porra.stream, null, { timeout: 15000 }).catch(() => {}); await p.evaluate(() => { const s = window.porra.stream; if (s) for (const k in s.prox) s.prox[k] = 1e9; });
 ok((await p.evaluate(() => window.porra.rollos.cam?.cuadros.length)) > 30, 'el rollo de la cámara se llena');
 /* la música de la casa viene de fábrica: sin cargar nada, los clips usan una canción real y dan su crédito */
 { const libre = () => p.waitForFunction(() => !window.porra.escena.ocupado && !window.porra.armando, null, { timeout: 40000 }).catch(() => {});
@@ -49,6 +52,19 @@ ok(await p.locator('.p-msg').count() > 3, 'el chat corre');
   await p.evaluate(() => { const c = window.porra.comunidad; c.gente = 500; for (let i = 0; i < 6; i++) c.cambioAudiencia(); });
   ok(await p.evaluate(() => window.porra.comunidad.gente !== 500), 'la audiencia sube y baja');
   await p.waitForFunction(() => document.querySelector('.p-encuesta').hidden, null, { timeout: 40000 }).catch(() => {}); }
+/* como un stream completo: alertas, canjes, memes del banco, muro de emojis, fondo cambiado, créditos */
+{ await p.evaluate(() => { const s = window.porra.stream; s.bits(window.porra.comunidad.alguien(), 500); s.canje('Fondo en llamas'); });
+  await p.waitForTimeout(1500); ok(await p.locator('.p-alerta').count() > 0, 'sale la alerta de bits');
+  await p.waitForTimeout(6000); ok(await p.evaluate(() => window.porra.escena.fx?.tipo === 'fuego'), 'el canje prende el fondo en llamas'); await p.screenshot({ path: `${OUT}/fuego.png` });
+  const n = await p.evaluate(() => window.porra.stream.memes.length); ok(n > 5, 'el banco de memes carga: ' + n);
+  await p.evaluate(() => { window.porra.escena.memeVisible = false; window.porra.stream.meme('risa'); window.porra.stream.muro(); });
+  await p.waitForTimeout(1200); ok(await p.locator('.p-meme').count() === 1 && await p.locator('.p-muro').count() > 3, 'meme en pantalla y muro de emojis'); await p.screenshot({ path: `${OUT}/meme.png` });
+  await p.evaluate(() => window.porra.stream.creditos()); await p.waitForTimeout(3000); ok(await p.locator('.p-creditos h3').count() >= 2, 'los créditos del stream'); await p.screenshot({ path: `${OUT}/creditos.png` });
+  await p.waitForTimeout(14000); }
+/* el apuntador: avanza con lo que dices y las marcas hacen lo suyo */
+{ const r = await p.evaluate(() => { const a = window.porra.apuntador; a.cargar('Hola chat hoy vamos a jugar [sonido: sub]\ny luego un meme [emojis] para cerrar'); a.oir('hola chat hoy vamos'); const p1 = a.pos; a.oir('vamos a jugar'); const p2 = a.pos; a.oir('y luego un meme'); return [p1, p2, a.pos, a.hechas.size, document.querySelector('.p-apuntador .toca')?.textContent]; });
+  ok(r[0] === 4 && r[1] === 6 && r[2] === 10 && r[3] === 2, 'el apuntador avanza con tu voz y dispara sus marcas: ' + r.join(' · ')); await p.screenshot({ path: `${OUT}/apuntador.png` });
+  await p.evaluate(() => window.porra.apuntador.cargar('')); }
 /* subtítulos de película: español a la izquierda, inglés a la derecha, abajo en toda la pantalla */
 await p.evaluate(() => window.porra.escena.subtitulo('qué onda chat, ¿cómo están?', "what's up chat, how are you?"));
 const subs = await p.evaluate(() => { const b = document.querySelector('.p-subs'), [e, n] = b.children, r = b.getBoundingClientRect(), re = e.getBoundingClientRect(), rn = n.getBoundingClientRect(); return { abajo: innerHeight - r.bottom, izq: re.right <= rn.left, es: e.textContent, en: n.textContent }; });
