@@ -97,6 +97,7 @@ const PLATICAS = [
 ];
 const RESPUESTAS = [P('@{a} jajaja', '@{a} lmao'), P('@{a} x2', '@{a} x2'), P('@{a} literal', '@{a} literally'), P('@{a} nadie te preguntó', '@{a} nobody asked'), P('@{a} tienes razón', "@{a} you're right"), P('@{a} ¿neta?', '@{a} for real?'), P('@{a} no digas eso', "@{a} don't say that"), P('@{a} JAJAJA te pasas', '@{a} LMAO too much')];
 const CALMA = [P('@{a} @{b} sin pelear, por favor', '@{a} @{b} no fighting please'), P('@{a} @{b} a la próxima es time out', '@{a} @{b} next time is a timeout')];
+const EMOJIS = ['😂', '🤣', '💀', '🔥', '😭', '😳', '🤡', '👏', '💯', '❤️', '👀', '😎', '🥱', '🤯', '🥺', '😏', '😤', '🎉', '🐐', '🗿', '🫡', '🤓'];
 const MODS = [{ nombre: 'MaziBot', color: '#46b3ff', insignia: 'BOT' }, { nombre: 'Moderadora_Luz', color: '#3ddc84', insignia: 'MOD' }];
 
 export class Comunidad {
@@ -143,7 +144,9 @@ export class Comunidad {
     if (t >= this.prox.chat) {
       const p = this.alguien(), pool = HABLA[p.tipo];
       if (this.vista !== 'normal' && azar() < .5) this.decir(p, uno(VE[this.vista]));
-      else this.decir(p, uno(pool));
+      else if (azar() < .08) this.decir(p, ['', ''], { sticker: this.sticker?.() });   /* un sticker solo */
+      else if (azar() < .1) this.decir(p, [uno(EMOJIS).repeat(1 + Math.floor(azar() * 4)), '']);   /* puro emoji */
+      else { const [es, en] = uno(pool); this.decir(p, [azar() < .22 ? es + ' ' + uno(EMOJIS) : es, en]); }
       /* a veces otro le contesta con @ */
       if (azar() < .22) { const q = this.alguien(); if (q !== p) setTimeout(() => this.decir(q, this.con(uno(RESPUESTAS), p)), entre(900, 2400)); }
       this.prox.chat = t + Math.max(1.1, 8 - Math.log10(this.gente) * 2) * entre(.6, 1.4);
@@ -158,6 +161,7 @@ export class Comunidad {
         const lista = v === 'normal' ? (antes === 'oscuro' ? VE.luz : antes === 'vacio' ? VE.volvio : VE.luz) : VE[v];
         const n = 2 + Math.floor(azar() * 3); for (let i = 0; i < n; i++) setTimeout(() => this.decir(this.alguien(), uno(lista)), 300 + i * entre(500, 1100));
         if (v === 'oscuro' || v === 'vacio') this.audiencia(-entre(.03, .12));
+        if (v !== 'normal' && azar() < .5) setTimeout(() => this.alMeme?.(v === 'vacio' ? 'se_fue' : v), 2500);
       }
     }
     if (t >= this.prox.entre) { this.prox.entre = t + entre(35, 85); this.entreEllos(); }
@@ -179,7 +183,7 @@ export class Comunidad {
   audiencia(k) { this.gente = Math.max(25, Math.round(this.gente * (1 + k))); }
   cambioAudiencia() {
     const r = azar();
-    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`);
+    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`); this.alMeme?.('raid'); this.alMuro?.();
       for (let i = 0; i < 6; i++) setTimeout(() => this.decir(this.persona('hype'), uno([P('LLEGAMOS', 'WE ARRIVED'), P(`venimos de con ${de}`, `coming from ${de}`), P('hola a todos', 'hi everyone'), P('RAID RAID RAID', 'RAID RAID RAID')])), 400 + i * 600); }
     else if (r < .32) { this.audiencia(-entre(.15, .3)); this.decir(this.alguien(), uno([P('se fue la mitad, ¿qué pasó?', 'half left, what happened?'), P('bajaron los viewers F', 'viewers dropped F'), P('se fueron a comer', 'they went to eat')])); }
     else if (r < .45) { this.audiencia(entre(.2, .45)); this.decir(this.alguien(), uno([P('alguien compartió el stream', 'someone shared the stream'), P('¡estamos creciendo!', "we're growing!"), P(`¡ya somos ${this.gente}!`, `we're ${this.gente} now!`)])); }
@@ -192,7 +196,7 @@ export class Comunidad {
     setTimeout(() => {
       this.escena.tachar?.(el);
       const ban = this.castigados.has(p.nombre);
-      if (ban) { this.baneados.add(p.nombre); this.mod(`${p.nombre} fue baneado permanentemente.`, `${p.nombre} has been permanently banned.`); this.decir(this.alguien(), uno([P('ADIÓS', 'BYE'), P('se lo ganó', 'he earned it'), P('F por el troll', 'F for the troll'), P('justicia', 'justice')])); return; }
+      if (ban) { this.baneados.add(p.nombre); this.mod(`${p.nombre} fue baneado permanentemente.`, `${p.nombre} has been permanently banned.`); this.alMeme?.('ban'); this.decir(this.alguien(), uno([P('ADIÓS', 'BYE'), P('se lo ganó', 'he earned it'), P('F por el troll', 'F for the troll'), P('justicia', 'justice')])); return; }
       const seg = uno([60, 120, 300]); this.castigados.set(p.nombre, ahora() + 20);
       this.mod(`${p.nombre} recibió un time out de ${seg} s. Aquí se respeta.`, `${p.nombre} was timed out for ${seg}s. Respect here.`);
       setTimeout(() => this.decir(this.alguien(), uno([P('jajaja lo callaron', 'lmao he got muted'), P('el mod no perdona', 'the mod shows no mercy'), P('bien ahí mod', 'nice one mod')])), 1500);

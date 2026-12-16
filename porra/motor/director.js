@@ -10,6 +10,8 @@ import { analizar, analizarCambio, chatConOjos, chatResponde, llave } from './ia
 import { Subtitulos } from './subtitulos.js';
 import { planCancion } from './canciones.js';
 import { Comunidad } from './comunidad.js';
+import { Apuntador } from './apuntador.js';
+import { Stream, sticker } from './stream.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 
 export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
@@ -31,7 +33,8 @@ export class Director {
   constructor({ base, invoke = null, raiz = document.body }) {
     Object.assign(this, { base, invoke, aj: leerAjustes(), vigia: new Vigia(), escena: new Escena(raiz), rollos: {}, ultimoClip: ahora() - 60, pendiente: null, paradas: [] });
     this.vigia.al((e) => this.alEvento(e));
-    this.subs = new Subtitulos(); this.subs.al((es, en, prov) => this.escena.subtitulo(es, en, prov));
+    this.apuntador = new Apuntador({ escena: this.escena, director: this });
+    this.subs = new Subtitulos(); this.subs.al((es, en, prov) => { this.escena.subtitulo(es, en, prov); this.apuntador.oir(es); });
     /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
     this.subs.alFrase((f) => {
       this.comunidad?.alFrase(f);
@@ -102,7 +105,7 @@ export class Director {
   alEvento(e) {
     if (!this.encendido) return;
     /* el chat reacciona en el momento a lo que de verdad pasó (uno o dos mensajes, con su tiempito) */
-    this.comunidad?.alEvento(e.tipo);
+    this.comunidad?.alEvento(e.tipo); this.stream?.alEvento(e.tipo);
     if (this.aj.chat) { const n = azar() < .4 ? 2 : 1; for (let i = 0; i < n; i++) { const m = reaccionChat(e.tipo); if (m) setTimeout(() => this.escena.comentar(m), 350 + i * 900 + azar() * 600); } }
     if (['izq', 'der', 'centro'].includes(e.tipo)) {
       const giros = this.vigia.recientes(8).filter((x) => ['izq', 'der', 'centro'].includes(x.tipo));
@@ -142,7 +145,9 @@ export class Director {
       chatConOjos(foto, dicho).then((l) => (l || []).forEach((m, i) => setTimeout(() => this.escena.comentar(m), i * (1500 + azar() * 1500)))).finally(() => { this.mirandoOjos = false; });
     }
     /* la comunidad: gente con personalidad, lo que se ve, encuestas, apuestas, sorteos, raids y trolls */
-    if (this.aj.chat) { if (!this.comunidad) this.comunidad = new Comunidad(this.escena); this.comunidad.tic(this.vigia); }
+    if (this.aj.chat) { if (!this.comunidad) { this.comunidad = new Comunidad(this.escena); this.stream = new Stream({ escena: this.escena, comunidad: this.comunidad, director: this, base: new URL('../', import.meta.url).href });
+        this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base); }
+      this.comunidad.tic(this.vigia); this.stream.tic(); }
     if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
   }
