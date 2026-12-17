@@ -237,6 +237,57 @@ convocatoria; si para el 20 dic sigue igual, la próxima tanda va corta (7–10 
 >
 > Música: «Movement Proposition», Kevin MacLeod (incompetech.com), CC BY 4.0.
 
+## Serie «Convocatoria» de todos los proyectos (41 reels, 17 dic)
+
+Un reel por proyecto, cada uno con su letra, fondo, música y voz (`marca/anuncios/32-convocatoria-todos/`). Se le
+pasaron al de escritorio en tres zips (`convocatoria-parte1-de-3.zip` …), cada uno con `LEEME-PARA-PROGRAMAR.txt`,
+`TEXTOS.txt` (el texto de cada publicación, con el crédito de su música) y `CALENDARIO.csv`. Uno diario a las **20:30**
+en Facebook e Instagram, aparte de los de las 19:00. **Pluma no va** (Carlos, 17 dic: «esa madre es mía nadamás»).
+
+| Fecha | Proyecto | Archivo | Estado |
+|---|---|---|---|
+| Jue 17 dic, 20:30 | Porra | `01-2026-12-17-porra.mp4` | listo |
+| Vie 18 dic, 20:30 | Secre | `02-2026-12-18-secre.mp4` | listo |
+| Sáb 19 dic, 20:30 | MONARCH | `03-2026-12-19-monarch.mp4` | listo |
+| Dom 20 dic, 20:30 | Filo | `04-2026-12-20-filo.mp4` | listo |
+| Lun 21 dic, 20:30 | Tinte | `05-2026-12-21-tinte.mp4` | listo |
+| Mar 22 dic, 20:30 | Impulso | `06-2026-12-22-impulso.mp4` | listo |
+| Mié 23 dic, 20:30 | Colmena | `07-2026-12-23-colmena.mp4` | listo |
+| Jue 24 dic, 20:30 | Cartelera | `08-2026-12-24-cartelera.mp4` | listo |
+| Vie 25 dic, 20:30 | Apuntador | `09-2026-12-25-apuntador.mp4` | listo |
+| Sáb 26 dic, 20:30 | Recorte | `10-2026-12-26-recorte.mp4` | listo |
+| Dom 27 dic, 20:30 | Sociedad | `11-2026-12-27-sociedad.mp4` | listo |
+| Lun 28 dic, 20:30 | Radio Divergentes | `12-2026-12-28-radio.mp4` | listo |
+| Mar 29 dic, 20:30 | Escoba | `13-2026-12-29-escoba.mp4` | listo |
+| Mié 30 dic, 20:30 | Cerebro | `14-2026-12-30-cerebro.mp4` | listo |
+| Jue 31 dic, 20:30 | Membrete | `15-2026-12-31-membrete.mp4` | listo |
+| Vie 1 ene, 20:30 | Proyecta | `16-2027-01-01-proyecta.mp4` | listo |
+| Sáb 2 ene, 20:30 | Surtidor | `17-2027-01-02-surtidor.mp4` | listo |
+| Dom 3 ene, 20:30 | Impulso VR | `18-2027-01-03-impulso-vr.mp4` | listo |
+| Lun 4 ene, 20:30 | Testea | `19-2027-01-04-testea.mp4` | listo |
+| Mar 5 ene, 20:30 | Puente | `20-2027-01-05-puente.mp4` | listo |
+| Mié 6 ene, 20:30 | VitalLink | `21-2027-01-06-vitallink.mp4` | listo |
+| Jue 7 ene, 20:30 | NERA | `22-2027-01-07-nera.mp4` | listo |
+| Vie 8 ene, 20:30 | Mosca | `23-2027-01-08-mosca.mp4` | listo |
+| Sáb 9 ene, 20:30 | INKWELL | `24-2027-01-09-inkwell.mp4` | listo |
+| Dom 10 ene, 20:30 | Sereno | `25-2027-01-10-sereno.mp4` | listo |
+| Lun 11 ene, 20:30 | La Sala | `26-2027-01-11-sala.mp4` | listo |
+| Mar 12 ene, 20:30 | Molde | `27-2027-01-12-molde.mp4` | listo |
+| Mié 13 ene, 20:30 | Examina | `28-2027-01-13-examina.mp4` | listo |
+| Jue 14 ene, 20:30 | Freno | `29-2027-01-14-freno.mp4` | listo |
+| Vie 15 ene, 20:30 | Arsenal | `30-2027-01-15-arsenal.mp4` | listo |
+| Sáb 16 ene, 20:30 | Auxilio | `31-2027-01-16-auxilio.mp4` | listo |
+| Dom 17 ene, 20:30 | CV | `32-2027-01-17-cv.mp4` | listo |
+| Lun 18 ene, 20:30 | Laboratorio | `33-2027-01-18-laboratorio.mp4` | listo |
+| Mar 19 ene, 20:30 | Life-Connect | `34-2027-01-19-life-connect.mp4` | listo |
+| Mié 20 ene, 20:30 | Pregón | `35-2027-01-20-pregon.mp4` | listo |
+| Jue 21 ene, 20:30 | CRISOL | `36-2027-01-21-crisol.mp4` | listo |
+| Vie 22 ene, 20:30 | PALOMAZO | `37-2027-01-22-palomazo.mp4` | listo |
+| Sáb 23 ene, 20:30 | Ligas Mazi | `38-2027-01-23-ligas.mp4` | listo |
+| Dom 24 ene, 20:30 | Grupo Mazi | `39-2027-01-24-grupo-mazi-web.mp4` | listo |
+| Lun 25 ene, 20:30 | Puercos 2 | `40-2027-01-25-puercos.mp4` | listo |
+| Mar 26 ene, 20:30 | VS TILES | `41-2027-01-26-vstiles.mp4` | listo |
+
 ## Guiones para Carlos (20 a 40 s, para el Apuntador)
 
 Carlos graba y manda el video **crudo** a Sylcred: Sylcred lo edita (quita silencios y retomas, subtítulos, zooms, logo y
