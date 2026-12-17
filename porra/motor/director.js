@@ -16,6 +16,7 @@ import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 import { Conexiones, hayConexiones } from './conexiones.js';
 import { Mezcla } from './mezcla.js';
 import { Remoto } from './remoto.js';
+import { Salida, codigoSalida } from './salida.js';
 
 export const AJUSTES = { npc: 'normal', ingles: true, camTel: false, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
@@ -78,6 +79,8 @@ export class Director {
         }
       } catch (e) { console.warn('Porra: sin cámara', e); this.sinCamara = String(e?.message || e); }
     }
+    /* Porra completa en el teléfono: lo hecho se le manda a la compu de OBS (salida.js) */
+    if (codigoSalida()) { if (this.salida?.vivo) this.salida.refrescar(); else { this.salida = new Salida(this); this.salida.alEstado = (s) => this.alEstadoSalida?.(s); } }
     if (this.aj.mic) {
       try { const m = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
         this.vigia.oirMicrofono(m, this.escena.ctx()); this.paradas.push(() => m.getTracks().forEach((t) => t.stop())); } catch (e) { console.warn('Porra: sin micrófono', e); }
@@ -143,7 +146,7 @@ export class Director {
     this.conexiones.encender();
     this.escena.alClipGuardado = (b, clip) => this.conexiones?.clip(b, clip.titulo || clip.ia?.titulo || clip.tipo);
   }
-  apagar() { for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
+  apagar() { this.salida?.cerrar(); this.salida = null; for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
 
   /** Pura cámara, pura pantalla o mezclado (la pantalla grande y tu cámara abajo a la izquierda). */
   elegirVista(ev) {

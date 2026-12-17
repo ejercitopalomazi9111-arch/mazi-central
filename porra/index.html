@@ -72,7 +72,7 @@
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="ingles">Inglés</button><button data-aj="camTel">Cámara del teléfono</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
     <div class="fila"><span>Gente inventada</span><div class="seg" data-aj="npc"><button data-v="mucho">Mucha</button><button data-v="normal">Normal</button><button data-v="poco">Poca</button><button data-v="nada">Nada</button></div></div>
-    <div class="fila"><span>Redes</span><div class="chips"><button id="bRedes0">Conectar</button><button id="bTel0">Teléfono</button><span class="nota" id="redesNota" style="margin:0;align-self:center"></span></div></div>
+    <div class="fila"><span>Redes</span><div class="chips"><button id="bRedes0">Conectar</button><button id="bTel0">Teléfono</button><button id="bCompu0" hidden>Quitar la compu</button><span class="nota" id="redesNota" style="margin:0;align-self:center"></span></div></div>
     <div class="fila"><span>Guion (opcional)</span><textarea id="guion" rows="3" placeholder="Pega lo que vas a decir. Marcas: [sonido: bonk] [meme] [fuego] [espacio] [clip] [emojis] [bits]…" style="width:100%;font:inherit;padding:8px;border-radius:10px;background:#1b1826;color:#eee;border:1px solid #333"></textarea></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
     <button class="boton" id="empezar">Empezar</button>
@@ -80,7 +80,7 @@
   </div>
 </div>
 <div class="barra" id="barra" hidden>
-  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bCara">Cara</button><button id="bClips">Mis clips</button><button id="bRedes">Redes</button><button id="bTel">Teléfono</button><button id="bApagar">Apagar</button>
+  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bCara">Cara</button><button id="bClips">Mis clips</button><button id="bRedes">Redes</button><button id="bTel">Teléfono</button><button id="bCompu" hidden>Compu</button><button id="bApagar">Apagar</button>
 </div>
 <dialog id="dRedes"><h3 style="margin:0 0 4px">Redes</h3><p class="nota" style="margin:0 0 8px">Se guardan sólo en esta compu.</p><div id="redes"></div><button class="boton" id="guardarRedes" style="min-height:48px;font-size:17px">Guardar</button></dialog>
 <dialog id="dTel"><h3 style="margin:0 0 4px">Manéjala desde tu teléfono</h3><p class="nota" style="margin:0 0 10px">Escanéalo con la cámara. La compu no gasta en mandarte la imagen si no la pides.</p>
@@ -96,6 +96,9 @@ import { llave, ponerLlave } from './motor/ia.js';
 import { listarClips, borrarClip } from './motor/escena.js';
 import { prepararTraductor } from './motor/subtitulos.js';
 import { urlControl } from './motor/remoto.js';
+import { codigoSalida, ponerCodigoSalida } from './motor/salida.js';
+/* Porra completa en el teléfono: el QR de porra/salida.html trae ?salida=<código> y se guarda aquí (motor/salida.js) */
+{ const q = new URLSearchParams(location.search); if (q.get('salida')) { ponerCodigoSalida(q.get('salida').toLowerCase()); q.delete('salida'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); } }
 import { agregarCanciones, listarCanciones, musicaCasa } from './motor/canciones.js';
 import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones, urlEntrarTwitch } from './motor/conexiones.js';
 /* regreso de «Entrar con Twitch»: el token viene en el # y se guarda sólo en esta compu */
@@ -191,6 +194,12 @@ const abrirTel = () => { pintarTel(); $('#dTel').showModal(); };
 $('#bTel0').onclick = abrirTel; $('#bTel').onclick = abrirTel; $('#cerrarTel').onclick = () => $('#dTel').close();
 $('#telNuevo').onclick = () => { d.remoto.cambiar(); pintarTel(); };
 $('#telCopiar').onclick = () => navigator.clipboard?.writeText($('#telLiga').textContent).catch(() => {});
+/* la compu de OBS: si este teléfono está emparejado, lo dice y se puede quitar */
+const pintarCompu = () => { const si = !!codigoSalida(); $('#bCompu0').hidden = !si; $('#bCompu').hidden = !si; if (si) $('#redesNota').textContent = ('Manda a tu compu · ' + $('#redesNota').textContent).replace(/ · $/, ''); };
+$('#bCompu0').onclick = () => { ponerCodigoSalida(''); d.salida?.cerrar(); d.salida = null; location.reload(); };
+const NOM_COMPU = { conectando: 'Compu…', listo: 'En la compu', 'sin-compu': 'Sin compu', 'se-corto': 'Se cortó' };
+d.alEstadoSalida = (s) => { $('#bCompu').textContent = NOM_COMPU[s] || 'Compu'; };
+pintarCompu();
 d.alPedirEmpezar = () => { if ($('#inicio').hidden) return; empezar(); };
 d.alPedirApagar = () => $('#bApagar').click();
 $('#bClip').onclick = () => d.hacer({ tipo: 'cualquiera', t: performance.now() / 1000 - 2, forzar: true });
