@@ -28,6 +28,7 @@
   .seg{display:flex;gap:6px;background:#15121a;border-radius:12px;padding:4px}
   .seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--texto);font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}
   .seg button[aria-pressed=true]{background:#2c2735;box-shadow:inset 0 0 0 2px var(--acento)}
+  .seg button:disabled{opacity:.3;cursor:not-allowed}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:#15121a;color:var(--suave);font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
   .chips button[aria-pressed=true]{color:#1a1400;background:var(--acento);border-color:var(--acento)}
@@ -66,6 +67,7 @@
 <div class="inicio" id="inicio">
   <div class="carta">
     <div class="marca"><img src="logo.svg" alt=""><div><h1>Porra</h1><p>Tu live de todo el día</p></div></div>
+    <div class="fila"><span>Twitch</span><div class="chips"><button id="bTwitch">Modo Twitch</button><span class="nota" id="twitchNota" style="margin:0;align-self:center"></span></div></div>
     <div class="fila"><span>Grabar</span><div class="seg" data-aj="fuente"><button data-v="camara">Cámara</button><button data-v="pantalla">Pantalla</button><button data-v="ambas">Las dos</button></div></div>
     <div class="fila"><span>Clips</span><div class="seg" data-aj="frecuencia"><button data-v="seguido">Seguido</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div>
     <div class="fila"><span>Música</span><div class="seg" data-aj="musica"><button data-v="mezcla">Mezcla</button><button data-v="funk">Funk</button><button data-v="mandelao">Mandelão</button><button data-v="phonk">Phonk</button></div></div>
@@ -125,6 +127,10 @@ for (const seg of document.querySelectorAll('.seg')) {
   const pinta = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(aj[k] === b.dataset.v)));
   seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; aj = { ...aj, [k]: b.dataset.v }; guardarAjustes(aj); pinta(); }; pinta();
 }
+/* MODO TWITCH: sin gente, chat, alertas ni espectadores inventados, y sólo música nuestra (motor/director.js) */
+const pintaTwitch = () => { $('#bTwitch').setAttribute('aria-pressed', String(!!aj.twitch)); $('#twitchNota').textContent = aj.twitch ? 'Sin nada inventado · música propia' : '';
+  for (const [k, v] of [['npc', 'nada'], ['licencia', 'stream']]) for (const b of document.querySelectorAll(`.seg[data-aj=${k}] button`)) { b.disabled = !!aj.twitch && b.dataset.v !== v; if (aj.twitch) b.setAttribute('aria-pressed', String(b.dataset.v === v)); } };
+$('#bTwitch').onclick = () => { aj = { ...aj, twitch: !aj.twitch, ...(aj.twitch ? {} : { npc: 'nada', licencia: 'stream' }) }; guardarAjustes(aj); pintaTwitch(); }; pintaTwitch();
 for (const b of document.querySelectorAll('#extras button')) {
   const k = b.dataset.aj, pinta = () => b.setAttribute('aria-pressed', String(!!aj[k]));
   b.onclick = () => { aj = { ...aj, [k]: !aj[k] }; guardarAjustes(aj); pinta(); }; pinta();
