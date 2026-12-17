@@ -341,17 +341,20 @@ export class Escena {
       const lista = clip.comentarios || (clip.plantilla === 'silla' ? Array.from({ length: 7 }, (_, i) => (i % 3 === 1 ? comentario('se_fue') : { texto: 'F', ingles: '' })) : Array.from({ length: 5 }, () => comentario(clip.ev.tipo)));
       lista.forEach((m, i) => setTimeout(() => this.comentar(m), 400 + i * (clip.duracion * 900 / lista.length)));
       await new Promise((listo) => {
+        /* pase lo que pase, el clip se quita a su tiempo (Carlos: «los clips no desaparecen» en el iPhone) */
+        let fin = false; const tope = setTimeout(() => { fin = true; listo(); }, (clip.duracion + 3) * 1000);
         const cuadro = () => {
+          if (fin) return;
           /* si el audio no corre (el iPhone lo suspende), el clip sigue con el reloj normal: nunca se queda congelado */
-          const real = performance.now() / 1000 - r0, t = ac.state === 'running' && ac.currentTime - t0 > real - 1 ? ac.currentTime - t0 : real - .05; if (t >= clip.duracion) return listo();
-          if (t >= 0) { pintarClip(g, clip, t); let d = 9; for (const b of clip.plan.beats) { const x = t - b; if (x >= 0 && x < d) d = x; } marco.style.transform = `scale(${(1 + .035 * Math.exp(-d * 10)).toFixed(4)})`; }
+          const real = performance.now() / 1000 - r0, t = ac.state === 'running' && ac.currentTime - t0 > real - 1 ? ac.currentTime - t0 : real - .05; if (t >= clip.duracion) { fin = true; clearTimeout(tope); return listo(); }
+          if (t >= 0) { try { pintarClip(g, clip, t); } catch (e) { if (!this.errDibujo) { this.errDibujo = true; console.warn('Porra: el cuadro del clip falló', e); this.comentar({ texto: 'Falló un cuadro del clip: ' + String(e?.message || e).slice(0, 100), ingles: '', de: { nombre: 'Porra', color: '#ff6b6b' }, clase: 'sis' }); } } let d = 9; for (const b of clip.plan.beats) { const x = t - b; if (x >= 0 && x < d) d = x; } marco.style.transform = `scale(${(1 + .035 * Math.exp(-d * 10)).toFixed(4)})`; }
           requestAnimationFrame(cuadro);
         };
         requestAnimationFrame(cuadro);
       });
       /* Safari a veces nunca avisa que paró: a los 2 s se sigue igual (antes el clip se quedaba «ocupado» para siempre) */
       if (grab) await Promise.race([new Promise((r) => { grab.onstop = r; try { grab.stop(); } catch { r(); } }), new Promise((r) => setTimeout(r, 2000))]);
-      await carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished;
+      await Promise.race([carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished, new Promise((r) => setTimeout(r, 900))]);
       carta.remove();
       if (partes.length) guardarClip(new Blob(partes, { type: grab?.mimeType || 'video/webm' }), clip).catch(() => {});
       return true;
