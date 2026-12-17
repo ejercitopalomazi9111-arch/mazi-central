@@ -20,7 +20,7 @@ export class Stream {
     fetch(base + 'memes/banco.json').then((r) => r.ok ? r.json() : []).then((l) => { this.memes = l; }).catch(() => {});
     /* LOS CANJES con puntos del canal: cada uno hace algo de verdad */
     this.CANJES = [
-      { n: 'Clip God', c: 5000, hace: () => this.director.hacer({ tipo: 'cualquiera', t: ahora() - 4, forzar: true, sinIA: true, ia: { titulo: 'CLIP GOD', plantilla: uno(['edit5', 'drama', 'replay']) } }) },
+      { n: 'Clip God', c: 5000, hace: () => this.director.hacer({ tipo: 'cualquiera', t: ahora() - 4, forzar: true, sinIA: true, ia: { titulo: 'CLIP GOD', plantilla: uno(['edit5', 'drama', 'replay', 'anime', 'rebobina']) } }) },
       { n: 'Meme en pantalla', c: 1000, hace: () => this.meme('random') },
       { n: 'Fondo en llamas', c: 3000, hace: () => this.escena.fondo('fuego', 15) },
       { n: 'Mándalo al espacio', c: 3000, hace: () => this.escena.fondo('espacio', 15) },
@@ -50,17 +50,22 @@ export class Stream {
 
   /* ── ALERTAS ── */
   alertaAzar() {
-    const p = this.comunidad.alguien(), r = azar();
+    const p = this.comunidad.alguien(), r = azar(), c = this.comunidad;
+    /* de vez en cuando el top inventado «vuelve» y entra como realeza */
+    const top = c.topSim(1)[0], tp = top && c.regulares.find((x) => x.nombre === top[0]);
+    if (tp && r < .07) { this.escena.alerta({ tipo: 'vip', vip: true, etiqueta: 'TOP 1 DONADOR', arriba: `Volvió ${tp.nombre}`, abajo: 'el que más ha apoyado hoy', ingles: 'top supporter is back', sonido: 'sub' });
+      for (let i = 0; i < 3; i++) setTimeout(() => c.decir(c.alguien(), uno([[`LLEGÓ LA REALEZA @${tp.nombre}`, `ROYALTY @${tp.nombre}`], [`@${tp.nombre} leyenda`, `@${tp.nombre} legend`], ['todos de pie', 'everyone stand up']])), 1400 + i * 800); return; }
     if (r < .35) { this.seguidores.push(p.nombre); this.escena.alerta({ arriba: `${p.nombre}`, abajo: 'te empezó a seguir', ingles: 'just followed', sonido: 'seguir', sticker: sticker(this.base, '2764') }); }
-    else if (r < .6) { const m = 1 + Math.floor(azar() * 24); this.subs.push(p.nombre); p.insignia = `SUB ${m}m`; this.escena.alerta({ arriba: p.nombre, abajo: m > 1 ? `se suscribió ${m} meses seguidos` : 'se suscribió', ingles: m > 1 ? `subscribed for ${m} months` : 'just subscribed', sonido: 'sub', sticker: sticker(this.base, '1f389') }); this.comunidad.decir(p, uno([['¡ya soy sub!', "I'm a sub now!"], ['vale cada peso', 'worth every peso']])); }
-    else if (r < .72) { const n = uno([1, 5, 5, 10, 20, 50]); this.subs.push(p.nombre); this.escena.alerta({ arriba: p.nombre, abajo: `regaló ${n} sub${n > 1 ? 's' : ''}`, ingles: `gifted ${n} sub${n > 1 ? 's' : ''}`, sonido: 'regalo', sticker: sticker(this.base, '1f48e') });
+    else if (r < .6) { const m = 1 + Math.floor(azar() * 24); this.subs.push(p.nombre); if (/^TOP/.test(p.insignia || '')) p.subIns = `SUB ${m}m`; else p.insignia = `SUB ${m}m`; this.escena.alerta({ tipo: 'sub', vip: !!c.lugarSim(p), arriba: p.nombre, abajo: m > 1 ? `se suscribió ${m} meses seguidos` : 'se suscribió', ingles: m > 1 ? `subscribed for ${m} months` : 'just subscribed', sonido: 'sub', sticker: sticker(this.base, '1f389') }); this.comunidad.decir(p, uno([['¡ya soy sub!', "I'm a sub now!"], ['vale cada peso', 'worth every peso']])); }
+    else if (r < .72) { const n = uno([1, 5, 5, 10, 20, 50]); this.subs.push(p.nombre); const tp2 = c.aportarSim(p, n * 60); this.escena.alerta({ tipo: 'regalo', vip: !!tp2.lugar && tp2.total >= 300, etiqueta: tp2.lugar && tp2.total >= 300 ? `TOP ${tp2.lugar} DONADOR` : '', arriba: p.nombre, abajo: `regaló ${n} sub${n > 1 ? 's' : ''}`, ingles: `gifted ${n} sub${n > 1 ? 's' : ''}`, sonido: 'regalo', sticker: sticker(this.base, '1f48e') });
       for (let i = 0; i < Math.min(5, n); i++) setTimeout(() => this.comunidad.decir(this.comunidad.alguien(), uno([[`gracias @${p.nombre}`, `thanks @${p.nombre}`], ['GRACIAS POR EL SUB', 'THANKS FOR THE SUB'], ['¡me tocó!', 'I got one!']])), 900 + i * 700); }
     else this.bits(p);
   }
   bits(p, n) {
     n = n || uno([100, 100, 200, 500, 1000, 2500, 5000]); const [es, en] = uno(BITS_MSG);
     this.bitsTop.set(p.nombre, (this.bitsTop.get(p.nombre) || 0) + n);
-    this.escena.alerta({ arriba: `${p.nombre} donó ${n.toLocaleString('es-MX')} bits`, abajo: es, ingles: en, sonido: 'bits', sticker: sticker(this.base, n >= 1000 ? '1f48e' : '1f4b8'), leer: es });
+    const tp = this.comunidad.aportarSim?.(p, n * .18) || {}, vip = !!tp.lugar && tp.total >= 90;
+    this.escena.alerta({ tipo: 'dinero', vip, etiqueta: vip ? (tp.subio && tp.lugar === 1 ? '¡NUEVO TOP 1!' : `TOP ${tp.lugar} DONADOR`) : '', arriba: `${p.nombre} donó ${n.toLocaleString('es-MX')} bits`, abajo: es, ingles: en, sonido: 'bits', sticker: sticker(this.base, n >= 1000 ? '1f48e' : '1f4b8'), leer: es });
     setTimeout(() => this.comunidad.decir(this.comunidad.alguien(), uno([['qué rico', 'rich guy'], [`W @${p.nombre}`, `W @${p.nombre}`], ['el millonario del chat', 'chat millionaire']])), 2500);
   }
   /* ── CANJES ── */
@@ -104,7 +109,7 @@ export class Stream {
   creditos() {
     const top = [...this.bitsTop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, b]) => `${n} · ${b} bits`);
     this.escena.creditos([
-      ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
+      ['Top donadores', this.comunidad.mezcla?.creditosTop()?.length ? this.comunidad.mezcla.creditosTop() : this.comunidad.topSim().map(([n], i) => `${i + 1}. ${n}`)], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
       ['Baneados (descansen en paz)', [...this.comunidad.baneados].slice(-8)], ['Los de siempre', this.comunidad.regulares.slice(0, 10).map((p) => p.nombre)],
     ].filter(([, l]) => l.length));
   }

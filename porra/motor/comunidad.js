@@ -115,6 +115,8 @@ export class Comunidad {
     const t = ahora();
     this.prox = { chat: t + 2, audiencia: t + entre(40, 90), juego: t + entre(60, 140), video: t + entre(90, 200), recuerdo: t + entre(80, 180), troll: t + entre(70, 160),
       encuesta: t + entre(100, 200), apuesta: t + entre(150, 260), sorteo: t + entre(240, 420), jugar: t + entre(120, 260), ver: t + 3, entre: t + entre(25, 60) };
+    /* el top de donadores del chat inventado (sólo en esta sesión; el de la gente de verdad vive en la mezcla) */
+    this.donado = new Map();
     this.vista = 'normal'; this.castigados = new Map(); this.baneados = new Set(); this.esperaSi = null; this.apuesta = null; this.ronda = null;
   }
   persona(tipo) {
@@ -140,7 +142,17 @@ export class Comunidad {
     if (pleito && azar() < .5) setTimeout(() => this.mod(...this.con(uno(CALMA), a, b)), fin + 1500);
   }
   /* con «Nada» de gente inventada se callan todos los inventados (hasta lo que ya venía en camino); los de verdad y los mods sí hablan */
-  decir(p, [es, en], extra = {}) { if (this.callados && !p?.real && !MODS.includes(p)) return null; return this.escena.comentar({ texto: es, ingles: en, de: p, ...extra }); }
+  decir(p, [es, en], extra = {}) { if (this.callados && !p?.real && !MODS.includes(p)) return null;
+    /* sin stream de verdad también hay trato especial: el top inventado en dorado y los subs en morado */
+    const v = p && !p.real && !MODS.includes(p) && !/sis|mod/.test(extra.clase || '') ? this.vipDe(p) : '';
+    return this.escena.comentar({ texto: es, ingles: en, de: p, ...extra, ...(v ? { clase: [extra.clase, v].filter(Boolean).join(' ') } : {}) }); }
+  /** TRATO ESPECIAL SIN STREAM (Carlos, 17 dic: «que también funcione desconectado»): lo que dona el chat inventado
+      arma su propio top 3; esos salen con insignia TOP y burbuja dorada, y los subs con burbuja morada. */
+  aportarSim(p, pesos) { const antes = this.lugarSim(p); this.donado.set(p.nombre, (this.donado.get(p.nombre) || 0) + pesos); this.ponerTops(); const l = this.lugarSim(p); return { lugar: l, subio: l && (!antes || l < antes), total: this.donado.get(p.nombre) }; }
+  topSim(n = 3) { return [...this.donado.entries()].sort((a, b) => b[1] - a[1]).slice(0, n); }
+  lugarSim(p) { return this.topSim().findIndex(([n]) => n === p.nombre) + 1; }
+  ponerTops() { for (const p of this.regulares) { const l = this.lugarSim(p); if (l) { if (!/^TOP/.test(p.insignia || '')) p.subIns = p.insignia; p.insignia = `TOP ${l}`; } else if (/^TOP/.test(p.insignia || '')) p.insignia = p.subIns || ''; } }
+  vipDe(p) { const l = this.lugarSim(p); return l ? `vip-top vip-${l}` : /^(SUB|MIEMBRO)/.test(p.insignia || '') ? 'vip-sub' : ''; }
   sistema(es, en) { return this.escena.comentar({ texto: es, ingles: en, de: { nombre: '', color: '#bba8ff' }, clase: 'sis' }); }
   mod(es, en) { return this.decir(uno(MODS), [es, en], { clase: 'mod' }); }
 
@@ -192,7 +204,7 @@ export class Comunidad {
   audiencia(k) { this.gente = Math.max(25, Math.round(this.gente * (1 + k))); }
   cambioAudiencia() {
     const r = azar();
-    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`); this.alMeme?.('raid'); this.alMuro?.();
+    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.escena.alerta?.({ tipo: 'raid', arriba: de, abajo: `llegó con ${n} personas` }); this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`); this.alMeme?.('raid'); this.alMuro?.();
       for (let i = 0; i < 6; i++) setTimeout(() => this.decir(this.persona('hype'), uno([P('LLEGAMOS', 'WE ARRIVED'), P(`venimos de con ${de}`, `coming from ${de}`), P('hola a todos', 'hi everyone'), P('RAID RAID RAID', 'RAID RAID RAID')])), 400 + i * 600); }
     else if (r < .32) { this.audiencia(-entre(.15, .3)); this.decir(this.alguien(), uno([P('se fue la mitad, ¿qué pasó?', 'half left, what happened?'), P('bajaron los viewers F', 'viewers dropped F'), P('se fueron a comer', 'they went to eat')])); }
     else if (r < .45) { this.audiencia(entre(.2, .45)); this.decir(this.alguien(), uno([P('alguien compartió el stream', 'someone shared the stream'), P('¡estamos creciendo!', "we're growing!"), P(`¡ya somos ${this.gente}!`, `we're ${this.gente} now!`)])); }

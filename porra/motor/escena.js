@@ -8,6 +8,10 @@ import { FondoVivo } from './fondo.js';
 import { nuevoAccesorio, pintarAccesorio } from './cara.js';
 
 const ARTE = new URL('../arte/', import.meta.url).href;
+/* el logo de Grupo Mazi (la paloma viva que levita) para el «vuelvo» y los créditos */
+const PALOMA = new URL('../../marca/paloma-2026/', import.meta.url).href;
+let svgPaloma = null;
+async function paloma(caja) { try { const { crearPaloma } = await import(PALOMA + 'vivo.js'); svgPaloma ||= fetch(PALOMA + 'logo-transparente.svg').then((r) => r.text()); return await crearPaloma(caja, { puntero: false, svg: await svgPaloma }); } catch { const im = new Image(); im.src = PALOMA + 'logo-transparente.svg'; im.alt = ''; im.style.width = '100%'; caja.appendChild(im); return null; } }
 const ESTILO = `
 .p-carta{position:fixed;z-index:5;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
 .p-marco{background:#fff;padding:7px;border-radius:18px;transform-origin:50% 50%}
@@ -33,7 +37,7 @@ const ESTILO = `
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 /* LAS BURBUJAS (Carlos, 17 dic: «dales otro estilo más tipo Mazi, igual a mi cámara»): el mismo canto blanco de la cámara,
    cara con luz arriba, canto oscuro abajo como los botones de la casa, y entran con un rebote corto */
-.p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
+.p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;overflow-wrap:anywhere;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
   background:linear-gradient(180deg,rgba(52,42,70,.96),rgba(22,17,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:0 100%}
 .p-msg .red{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;margin-right:6px;vertical-align:-4px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .p-msg .red img{width:11px;height:11px;display:block}
@@ -42,25 +46,54 @@ const ESTILO = `
 .p-msg .ins{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;background:#6b46ff;color:#fff;vertical-align:1px}
 .p-msg.mod{border-color:#3ddc84;background:linear-gradient(180deg,rgba(24,70,50,.96),rgba(10,36,26,.96))} .p-msg.mod .ins{background:#1fa855} .p-msg.sis{border-color:#ffd23f;background:linear-gradient(180deg,rgba(84,52,150,.96),rgba(46,24,100,.96));color:#f4edff}
 .p-msg.real{border-color:#ffd23f}
+/* el trato especial: el top de donadores en dorado que brilla, los subs en morado de la casa */
+.p-msg.vip-top{border-color:#FFE27A;background:linear-gradient(180deg,rgba(92,64,8,.97),rgba(46,28,4,.97));box-shadow:0 0 0 2px rgba(255,210,63,.35),0 0 16px rgba(255,210,63,.45),0 4px 0 #6b4a00}
+.p-msg.vip-top .ins{background:linear-gradient(180deg,#FFE27A,#E0A100);color:#2a1a00}
+.p-msg.vip-1{animation:pVipBrilla 2.4s ease-in-out infinite} @keyframes pVipBrilla{50%{box-shadow:0 0 0 2px rgba(255,226,122,.7),0 0 26px rgba(255,210,63,.75),0 4px 0 #6b4a00}}
+.p-msg.vip-sub{border-color:#C77DFF;background:linear-gradient(180deg,rgba(76,24,128,.97),rgba(36,10,64,.97));box-shadow:0 0 14px rgba(172,39,255,.45),0 4px 0 #2a0a4a}
+.p-msg.vip-sub .ins{background:linear-gradient(180deg,#C77DFF,#7B1FE0)}
 .p-msg.borrado{color:#8c84a3;font-style:italic} .p-msg.borrado i{display:none}
-.p-encuesta{width:290px;background:rgba(14,10,22,.9);border-radius:12px;padding:10px 12px;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#c9b8ff;display:flex;justify-content:space-between}
+.p-encuesta{width:290px;background:linear-gradient(180deg,#2c1846,#170A26);border:3px solid #fff;border-radius:16px;padding:10px 12px;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 0 #0b0414,0 14px 28px rgba(0,0,0,.4)}
+.p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#C77DFF;display:flex;justify-content:space-between;font-weight:900;letter-spacing:.06em}
 .p-encuesta .op{position:relative;margin-top:5px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
-.p-encuesta .op span{position:relative} .p-encuesta .op u{position:absolute;left:0;top:0;bottom:0;background:#7c4dff;opacity:.55;text-decoration:none;transition:width .6s ease-out}
+.p-encuesta .op span{position:relative} .p-encuesta .op u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7B1FE0,#AC27FF);opacity:.8;text-decoration:none;transition:width .6s ease-out}
 .p-msg img.stk{display:block;width:56px;height:56px;margin-top:3px}
-.p-alerta{position:fixed;left:50%;top:70px;z-index:9;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:18px;background:linear-gradient(135deg,#5b21b6,#db2777);color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);font:800 22px "Segoe UI",Arial,sans-serif;max-width:min(92vw,620px);pointer-events:none}
-.p-alerta.chico{font-size:17px;padding:10px 16px;background:linear-gradient(135deg,#0f766e,#2563eb)} .p-alerta img{width:58px;height:58px} .p-alerta small{display:block;font-weight:700;font-size:.72em;opacity:.95} .p-alerta i{display:block;font:italic 600 13px "Segoe UI",Arial,sans-serif;opacity:.8}
-.p-meme{position:fixed;z-index:8;max-width:min(34vw,420px);max-height:46vh;border:6px solid #fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);pointer-events:none;background:#111}
+.p-alertaw{position:fixed;left:50%;top:14px;z-index:9;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.p-alertaw .p-chica{width:220px;height:auto;margin-bottom:-44px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 100%;animation:pChicaBota 1.6s ease-in-out infinite}
+.p-alertaw.chico .p-chica{display:none} .p-alertaw.chico{top:74px}
+@keyframes pChicaBota{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.p-palomita{position:fixed;width:200px;z-index:8;pointer-events:none}
+.p-laser{position:fixed;height:6px;z-index:10;pointer-events:none;transform-origin:0 50%;border-radius:6px;background:linear-gradient(90deg,rgba(172,39,255,0),var(--l) 18%,#fff 50%,var(--l) 82%,rgba(172,39,255,0));box-shadow:0 0 12px var(--l),0 0 28px var(--l)}
+.p-anillo{position:fixed;z-index:10;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 18px #AC27FF,inset 0 0 18px #AC27FF;pointer-events:none}
+.p-destello{position:fixed;z-index:10;width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px #C77DFF);pointer-events:none}
+.p-alerta{--a1:#AC27FF;--a2:#6A12C9;--canto:#3d0a73;--tinta:#fff;position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px 15px;border-radius:22px;border:3px solid #fff;
+  background:linear-gradient(180deg,var(--a1),var(--a2));color:var(--tinta);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 7px 0 var(--canto),0 22px 44px rgba(0,0,0,.45);font:900 22px/1.15 "Segoe UI",Arial,sans-serif;max-width:min(92vw,640px);pointer-events:none}
+.p-alerta .etq{position:absolute;left:18px;top:-13px;font:900 11px "Segoe UI",Arial,sans-serif;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:#170A26;color:#fff;border:2px solid #fff}
+.p-alerta img{width:62px;height:62px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))} .p-alerta .tx b{display:block} .p-alerta small{display:block;font-weight:700;font-size:.7em;opacity:.95;margin-top:2px} .p-alerta i{display:block;font:italic 600 13px "Segoe UI",Arial,sans-serif;opacity:.8}
+.p-alerta.t-seguir{--a1:#B4235A;--a2:#7E1735;--canto:#470c1e} .p-alerta.t-sub{--a1:#B857FF;--a2:#7B1FE0;--canto:#3d0a73}
+.p-alerta.t-dinero,.p-alerta.t-pedido{--a1:#FFE27A;--a2:#F2B90F;--canto:#9C7400;--tinta:#1a1400} .p-alerta.t-regalo{--a1:#5FE0F2;--a2:#1A8FB8;--canto:#0E5F73} .p-alerta.t-canje{--a1:#FF9A3D;--a2:#E2661A;--canto:#8A3A08} .p-alerta.t-vip{--a1:#3a2208;--a2:#170A26;--canto:#6b4a00;--tinta:#FFE27A}
+.p-alerta.vip{border-color:#FFE27A;animation:pVipAlerta 1.6s ease-in-out infinite} @keyframes pVipAlerta{50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 7px 0 var(--canto),0 0 46px rgba(255,210,63,.8)}}
+.p-alerta.vip .etq{background:linear-gradient(180deg,#FFE27A,#E0A100);color:#2a1a00;border-color:#fff}
+.p-alerta.chico{font-size:17px;padding:11px 18px 10px;gap:10px} .p-alerta.chico img{width:40px;height:40px} .p-alerta.chico .etq{font-size:9.5px;top:-11px}
+.p-chispa{position:fixed;z-index:8;width:10px;height:14px;border-radius:2px;pointer-events:none;will-change:transform}
+.p-chispa.c-dinero{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,#FFD23F 45%,#B88600);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.p-chispa.c-seguir{width:16px;height:14px;background:#ff4d7a;clip-path:path('M8 14 L1 6.5 A3.6 3.6 0 0 1 8 2.5 A3.6 3.6 0 0 1 15 6.5 Z')}
+.p-raid{position:fixed;left:0;right:0;top:34%;z-index:10;display:flex;align-items:center;justify-content:center;gap:18px;padding:18px 10vw;pointer-events:none;color:#fff;
+  background:linear-gradient(90deg,#E2661A,#FF8A1F 40%,#AC27FF);border-top:4px solid #fff;border-bottom:4px solid #fff;box-shadow:0 10px 0 #93420A,0 30px 60px rgba(0,0,0,.45)}
+.p-raid i{font:900 clamp(22px,3vw,34px) Impact,"Arial Black",sans-serif;padding:4px 14px;background:#170A26;border-radius:10px;font-style:normal;letter-spacing:.06em}
+.p-raid .chica{height:150px;margin:-60px 0 -30px;transform:skewX(12deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))} .p-raid b{font:900 clamp(26px,4.4vw,54px) Impact,"Arial Black",sans-serif;text-shadow:0 4px 0 rgba(0,0,0,.3)} .p-raid span{font:800 clamp(15px,2vw,22px) "Segoe UI",Arial,sans-serif}
+.p-meme{position:fixed;z-index:8;max-width:min(34vw,420px);max-height:46vh;border:6px solid #fff;border-radius:14px;box-shadow:0 8px 0 #3d0a73,0 24px 50px rgba(0,0,0,.5);pointer-events:none;background:#111}
 .p-muro{position:fixed;z-index:8;width:54px;height:54px;pointer-events:none}
-.p-creditos{position:fixed;inset:0;z-index:12;background:rgba(5,3,12,.86);color:#fff;overflow:hidden;pointer-events:none;font:700 22px "Segoe UI",Arial,sans-serif;text-align:center}
-.p-creditos .rollo{position:absolute;left:0;right:0;top:100%} .p-creditos h3{font-size:30px;color:#c4a5ff;margin:44px 0 10px} .p-creditos p{margin:6px 0}
+.p-creditos{position:fixed;inset:0;z-index:12;background:radial-gradient(circle at 50% 30%,rgba(58,20,96,.94),rgba(11,4,20,.96));color:#fff;overflow:hidden;pointer-events:none;font:700 22px "Segoe UI",Arial,sans-serif;text-align:center}
+.p-creditos .rollo{position:absolute;left:0;right:0;top:100%} .p-creditos h3{font-size:30px;color:#C77DFF;margin:44px 0 10px} .p-creditos p{margin:6px 0}
 .p-apuntador{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:7;width:min(760px,calc(100vw - 32px));padding:10px 16px;border-radius:14px;background:rgba(8,6,14,.82);color:#fff;font:700 24px/1.3 "Segoe UI",Arial,sans-serif;text-align:center;pointer-events:none}
 .p-apuntador .dicho{opacity:.38} .p-apuntador .toca{color:#ffd23f;text-decoration:underline 3px} .p-apuntador .va{font-size:16px;opacity:.6;margin-top:4px}
-.p-tren{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 24px));padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font:800 14px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.4);pointer-events:none}
-.p-tren .b{height:9px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:5px;overflow:hidden} .p-tren .b u{display:block;height:100%;background:#ffe14d;transition:width .4s;text-decoration:none}
-.p-brb{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#2a1b4a,#0b0814);color:#fff;text-align:center;padding:20px;pointer-events:none}
+.p-tren{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 24px));padding:8px 12px;border-radius:14px;border:3px solid #fff;background:linear-gradient(90deg,#7E1735,#AC27FF);color:#fff;font:900 14px "Segoe UI",Arial,sans-serif;box-shadow:0 5px 0 #3d0a73,0 14px 28px rgba(0,0,0,.4);pointer-events:none}
+.p-tren .b{height:10px;border-radius:6px;background:rgba(0,0,0,.25);margin-top:5px;overflow:hidden} .p-tren .b u{display:block;height:100%;background:linear-gradient(90deg,#FFE27A,#FFD23F);transition:width .4s;text-decoration:none}
+.p-brb{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#3a1460,#170A26 55%,#0b0414);color:#fff;text-align:center;padding:20px;pointer-events:none}
+.p-brb .logo,.p-creditos .logo{width:min(180px,30vw);aspect-ratio:1;margin:0 auto} .p-creditos .firma{margin-top:60px;color:#C77DFF;font-size:16px;letter-spacing:.08em}
 .p-brb h2{font:900 clamp(34px,7vw,72px) "Arial Black",Impact,sans-serif;margin:0;letter-spacing:-.02em} .p-brb p{font:700 clamp(15px,2.4vw,22px) "Segoe UI",Arial,sans-serif;margin:0;opacity:.9} .p-brb .r{font:800 clamp(28px,5vw,48px) Consolas,monospace;color:#ffe14d}
-.p-brb img{max-width:min(78vw,520px);max-height:46vh;border:6px solid #fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);object-fit:contain;background:#111}
+.p-brb img{max-width:min(78vw,520px);max-height:40vh;border:6px solid #fff;border-radius:14px;box-shadow:0 8px 0 #3d0a73,0 24px 50px rgba(0,0,0,.5);object-fit:contain;background:#111}
 .p-quien{position:absolute;left:16px;top:-11px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px "Segoe UI",Arial,sans-serif;z-index:2}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
 .p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
@@ -74,6 +107,18 @@ const ESTILO = `
 .p-gagtxt i{display:block;font:italic 700 14px "Segoe UI",Arial,sans-serif;-webkit-text-stroke:0;text-shadow:0 1px 3px #000;color:#eee}
 `;
 
+/* quién se asoma en cada alerta (Pepper y Kiki, de David Revoy, CC BY 4.0: arte/chicas/CREDITOS.md) */
+const CHICA = { seguir: ['pepper-abrazo'], sub: ['kiki-1', 'kiki-4'], dinero: ['kiki-4', 'kiki-3'], regalo: ['kiki-3', 'kiki-4'], canje: ['kiki-2', 'pepper-hmm'], pedido: ['pepper-hmm', 'kiki-2'], raid: ['kiki-4'], vip: ['kiki-4', 'pepper-abrazo'] };
+const LASER = ['#AC27FF', '#C77DFF', '#ff3d8b', '#22B8D6', '#FFD23F'];
+const ETIQUETA = { seguir: 'NUEVO SEGUIDOR', sub: 'SUSCRIPCIÓN', dinero: 'DONACIÓN', regalo: 'REGALO', canje: 'CANJE', pedido: 'PETICIÓN', raid: 'RAID', vip: 'VIP' };
+const CONFETI = ['#AC27FF', '#C77DFF', '#FFD23F', '#7E1735', '#22B8D6', '#ffffff'];
+/* las cuatro entradas (la salida la decide cada alerta) */
+const ENTRADAS = {
+  caer: [{ opacity: 0, transform: 'translateX(-50%) translateY(-140px) scale(.8)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' }],
+  deslizar: [{ opacity: 0, transform: 'translateX(-120vw) rotate(-8deg)' }, { opacity: 1, transform: 'translateX(-50%) rotate(0)' }],
+  girar: [{ opacity: 0, transform: 'translateX(-50%) perspective(700px) rotateY(95deg)' }, { opacity: 1, transform: 'translateX(-50%) perspective(700px) rotateY(0)' }],
+  sello: [{ opacity: 0, transform: 'translateX(-50%) scale(2.4) rotate(-6deg)' }, { opacity: 1, transform: 'translateX(-50%) scale(.94) rotate(1deg)', offset: .6 }, { opacity: 1, transform: 'translateX(-50%) scale(1) rotate(0)' }],
+};
 export class Escena {
   constructor(raiz = document.body) {
     this.raiz = raiz; this.ocupado = false; this.volumen = .7; this.chat = true; this.guardar = true; this.vivo = true; this.audio = null;
@@ -114,6 +159,8 @@ export class Escena {
         else { g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
         if (this.avisoCam) this.avisoCam = '';
         if (this.cabeza) g.restore();
+        /* el marco con las manos y su filtro (marcos.js) */
+        try { this.marcos?.pintar(g, { vw, vh, sx, sy, sw, sh, cw, ch }, this.espejo !== false, ya); } catch (e) { if (!this.errMarco) { this.errMarco = true; console.warn('Porra: el marco falló', e); } }
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
         /* el gag de la cara (lentes, cuernos, láser, doge…) sobre tu cámara del live */
         const cg = this.caraGag, c = vigia?.estado?.caja;
@@ -162,18 +209,127 @@ export class Escena {
   /** El fondo detrás de ti cambia unos segundos (fuego, espacio, nada, matrix, disco). */
   fondo(tipo, seg = 12) { if (!this.fondoVivo) this.fondoVivo = new FondoVivo(new URL('../', import.meta.url).href); this.fondoVivo.preparar(); this.fx = { tipo, hasta: performance.now() / 1000 + seg }; this.sonido('whoosh'); }
   deCabeza(seg = 10) { this.cabeza = performance.now() / 1000 + seg; this.sonido('whoosh'); }
-  /** Una alerta grande arriba (seguir, sub, bits, canje), una a la vez, con su sonido; los bits se leen en voz alta. */
+  /** LAS ALERTAS (Carlos, 17 dic: «ponle un estilo más Grupo Mazi… alertas variadas»): cada clase con su color de la casa
+      (vino, morado, oro, turquesa, naranja), canto blanco como la cámara y canto de color abajo como los botones de la casa;
+      entran de cuatro maneras distintas (caer, deslizar, girar, sello) y avientan lo suyo: corazones, confeti, monedas.
+      El raid es una franja que cruza la pantalla. Una a la vez, con su sonido; lo que se lee, se lee en voz alta. */
   alerta(a) {
     (this.colaAlertas ||= []).push(a); if (this.alertando) return; this.alertando = true;
     const sig = () => { const x = this.colaAlertas.shift(); if (!x) { this.alertando = false; return; }
-      const d = document.createElement('div'); d.className = 'p-alerta' + (x.chico ? ' chico' : '');
-      if (x.sticker) { const im = document.createElement('img'); im.src = x.sticker; im.alt = ''; d.appendChild(im); }
-      const tx = document.createElement('div'); tx.textContent = x.arriba; const sm = document.createElement('small'); sm.textContent = x.abajo; tx.appendChild(sm);
-      if (x.ingles) { const i = document.createElement('i'); i.textContent = x.ingles; tx.appendChild(i); } d.appendChild(tx); this.raiz.appendChild(d); this.sonido(x.sonido || 'canje');
-      if (x.leer && !this.sinVoz && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
-      const dur = x.chico ? 2600 : 4200;
-      d.animate([{ opacity: 0, transform: 'translate(-50%,-40px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.06)', offset: .1 }, { transform: 'translate(-50%,0) scale(1)', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0, transform: 'translate(-50%,-30px)' }], { duration: dur }).finished.then(() => { d.remove(); sig(); }); };
+      this.unaAlerta(x).then(sig, (e) => { console.warn('alerta', e); sig(); }); };
     sig();
+  }
+  /** Una alerta completa, con todo su teatro (Carlos, 17 dic: «más Grupo Mazi: cristales flotando, rayos láser,
+      animaciones excesivamente detalladas, mascotitas kawaii»):
+        1 · tres láseres de colores cruzan la pantalla y chocan donde va a salir; ahí revienta un anillo de luz;
+        2 · la paloma de la casa aparece, abre sus cristales y las plumas vuelan a trazar el marco de la tarjeta
+            (la cabeza y la estrella se quedan arriba dirigiendo, las letras de firma abajo);
+        3 · la tarjeta se materializa dentro del marco y una chica (Pepper o Kiki) se asoma por arriba y rebota;
+        4 · avienta lo suyo (corazones, monedas, confeti) y destellos que titilan alrededor;
+        5 · al irse, los cristales se desbaratan hacia fuera y la chica se esconde.
+      Las chicas pequeñas (canjes seguidos, avisos) sólo entran y salen, para no tapar el stream. */
+  async unaAlerta(x) {
+    const tipo = x.tipo || { seguir: 'seguir', sub: 'sub', regalo: 'regalo', bits: 'dinero', canje: 'canje' }[x.sonido] || 'canje';
+    if (x.leer && !this.sinVoz && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
+    this.sonido(x.sonido || (tipo === 'raid' ? 'regalo' : 'canje'));
+    const quieto = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (tipo === 'raid') { if (!quieto) this.laseres(innerWidth / 2, innerHeight * .4, 5); return this.franjaRaid(x); }
+    const chico = !!x.chico, w = document.createElement('div'); w.className = `p-alertaw${chico ? ' chico' : ''}`;
+    const d = document.createElement('div'); d.className = `p-alerta t-${tipo}${chico ? ' chico' : ''}${x.vip ? ' vip' : ''}`;
+    let chica = null;
+    if (!chico && CHICA[tipo]) { chica = document.createElement('img'); chica.className = 'p-chica'; chica.alt = ''; const n = uno(CHICA[tipo]); chica.src = `${ARTE}chicas/${n}.webp`;
+      /* cada dibujo tiene la cara a otra altura: Kiki se asoma más, Pepper (con su sombrerote) menos */
+      const [an, baja] = n.startsWith('kiki') ? [220, 18] : n === 'pepper-abrazo' ? [180, 46] : [190, 40]; chica.style.width = an + 'px'; chica.style.marginBottom = -baja + 'px'; w.appendChild(chica); }
+    const etq = document.createElement('span'); etq.className = 'etq'; etq.textContent = x.etiqueta || ETIQUETA[tipo] || 'ALERTA'; d.appendChild(etq);
+    if (x.sticker) { const im = document.createElement('img'); im.src = x.sticker; im.alt = ''; d.appendChild(im); }
+    const tx = document.createElement('div'); tx.className = 'tx'; const b = document.createElement('b'); b.textContent = x.arriba; const sm = document.createElement('small'); sm.textContent = x.abajo || ''; tx.append(b, sm);
+    if (x.ingles) { const i = document.createElement('i'); i.textContent = x.ingles; tx.appendChild(i); } d.appendChild(tx); w.appendChild(d);
+    w.style.opacity = '0'; this.raiz.appendChild(w);
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (chica) await Promise.race([chica.decode?.().catch(() => {}), espera(500)]);
+    const r = d.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    /* 1 · los láseres */
+    let pal = null, caja = null;
+    /* los cristales sólo a veces (Carlos, 17 dic: «están bien pero sólo a veces»); al top y a los VIP, siempre */
+    const cristales = x.vip || Math.random() < (tipo === 'sub' || tipo === 'regalo' ? .45 : .3);
+    if (!chico && !quieto) {
+      this.laseres(cx, cy, x.vip ? 6 : 3); await espera(260); this.anillo(cx, cy); if (x.vip) setTimeout(() => this.anillo(cx, cy), 220);
+    }
+    if (!chico && !quieto && cristales) {
+      /* 2 · la paloma: aparece donde chocaron, se abre y traza el marco */
+      caja = document.createElement('div'); caja.className = 'p-palomita'; caja.style.left = (cx - 100) + 'px'; caja.style.top = Math.max(0, r.top - 150) + 'px'; this.raiz.appendChild(caja);
+      pal = await Promise.race([paloma(caja), espera(1200).then(() => null)]);
+      if (pal) { pal.abrir(1.4); /* sólo opacidad: si la caja crece mientras la paloma mide, el marco sale del tamaño equivocado */
+        await caja.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }).finished.catch(() => {}); pal.formar({ x: r.left - 12, y: r.top - 12, w: r.width + 24, h: r.height + 24 }, { escala: .7 });
+        /* la cabeza y la estrella se quedarían encima de la cara de la chica: se deshacen en destellos */
+        if (chica) for (const q of pal.piezas || []) if (q.papel === 'cabeza' || q.papel === 'estrella') q.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 260, fill: 'forwards' }); }
+      await espera(pal ? 420 : 0);
+    }
+    /* 3 · la tarjeta se materializa (de una rayita al centro a la tarjeta entera) y la chica se asoma */
+    w.style.opacity = '';
+    const v = x.variante || uno(['caer', 'deslizar', 'girar', 'sello']), dur = chico ? 2800 : x.vip ? 7600 : 5600;
+    if (chico || quieto) w.animate(ENTRADAS[v], { duration: 620, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    else {
+      d.animate([{ clipPath: 'inset(48% 50% 48% 50% round 22px)', filter: 'brightness(3)' }, { clipPath: 'inset(48% 0 48% 0 round 22px)', filter: 'brightness(2)', offset: .45 }, { clipPath: 'inset(0 0 0 0 round 22px)', filter: 'brightness(1)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (chica) chica.animate([{ transform: 'translateY(70%) scale(.6)', opacity: 0 }, { transform: 'translateY(-12%) scale(1.06)', opacity: 1, offset: .6 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 700, delay: 380, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards', composite: 'add' });
+      setTimeout(() => this.lluvia(tipo, d), 300); if (x.vip) { setTimeout(() => this.lluvia('dinero', d), 1300); setTimeout(() => this.lluvia('regalo', d), 2400); }
+      this.destellos(r, x.vip ? 18 : 9);
+    }
+    await espera(dur);
+    /* 5 · se va: los cristales se desbaratan, la chica se esconde, la tarjeta se apaga */
+    if (pal) pal.abrir(4);
+    if (chica) chica.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(80%)', opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards', composite: 'add' });
+    const salida = w.animate([{ opacity: 1, transform: 'translateX(-50%)' }, { opacity: 0, transform: v === 'deslizar' ? 'translateX(40vw) rotate(6deg)' : 'translateX(-50%) translateY(-40px) scale(.85)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+    if (caja) caja.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+    await salida.finished.catch(() => {}); await espera(caja ? 120 : 0);
+    w.remove(); if (caja) { pal?.parar(); caja.remove(); }
+  }
+  /** Rayos láser de colores que salen de las orillas y chocan en un punto. */
+  laseres(cx, cy, n = 3) {
+    for (let i = 0; i < n; i++) {
+      const lado = (i + Math.floor(Math.random() * 4)) % 4, ox = lado === 0 ? 0 : lado === 1 ? innerWidth : Math.random() * innerWidth, oy = lado === 2 ? 0 : lado === 3 ? innerHeight : Math.random() * innerHeight;
+      const largo = Math.hypot(cx - ox, cy - oy), ang = Math.atan2(cy - oy, cx - ox) * 180 / Math.PI, l = document.createElement('i'); l.className = 'p-laser';
+      l.style.setProperty('--l', LASER[(i + Math.floor(Math.random() * LASER.length)) % LASER.length]); l.style.left = ox + 'px'; l.style.top = (oy - 3) + 'px'; l.style.width = largo + 'px';
+      this.raiz.appendChild(l);
+      l.animate([{ transform: `rotate(${ang}deg) scaleX(0)`, opacity: 1 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .35 }, { transform: `rotate(${ang}deg) scaleX(1) scaleY(.2)`, opacity: 0 }],
+        { duration: 700, delay: i * 70, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }).finished.then(() => l.remove(), () => l.remove());
+    }
+  }
+  /** El anillo de luz donde chocan los láseres. */
+  anillo(cx, cy) {
+    for (const [k, d] of [[1, 0], [.6, 90]]) { const a = document.createElement('i'); a.className = 'p-anillo'; a.style.left = cx + 'px'; a.style.top = cy + 'px'; this.raiz.appendChild(a);
+      a.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: `scale(${12 * k})`, opacity: 0 }], { duration: 650, delay: d, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'backwards' }).finished.then(() => a.remove(), () => a.remove()); }
+  }
+  /** Destellos de cuatro picos que titilan alrededor de la tarjeta mientras está. */
+  destellos(r, n) {
+    for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'p-destello'; const ang = Math.random() * Math.PI * 2;
+      s.style.left = (r.left + r.width / 2 + Math.cos(ang) * (r.width / 2 + 18 + Math.random() * 30)) + 'px'; s.style.top = (r.top + r.height / 2 + Math.sin(ang) * (r.height / 2 + 14 + Math.random() * 24)) + 'px'; this.raiz.appendChild(s);
+      const k = .5 + Math.random() * .8;
+      s.animate([{ transform: 'scale(0) rotate(0)', opacity: 0 }, { transform: `scale(${k}) rotate(45deg)`, opacity: 1, offset: .3 }, { transform: 'scale(0) rotate(90deg)', opacity: 0 }],
+        { duration: 900 + Math.random() * 600, delay: 300 + Math.random() * 3500, iterations: 2, fill: 'backwards' }).finished.then(() => s.remove(), () => s.remove()); }
+  }
+  /** Lo que avienta la alerta: corazones al seguirte, confeti en un sub o un regalo, monedas en una donación. */
+  lluvia(tipo, cerca) {
+    const r = cerca.getBoundingClientRect(), n = tipo === 'dinero' ? 16 : tipo === 'seguir' ? 10 : 26;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'); p.className = `p-chispa c-${tipo}`; const x0 = r.left + r.width * (.2 + Math.random() * .6), y0 = r.top + r.height / 2;
+      p.style.left = x0 + 'px'; p.style.top = y0 + 'px'; if (tipo !== 'dinero' && tipo !== 'seguir') p.style.background = uno(CONFETI);
+      this.raiz.appendChild(p);
+      const dx = (Math.random() - .5) * 420, sube = tipo === 'seguir' ? -160 - Math.random() * 160 : -60 - Math.random() * 140, cae = tipo === 'seguir' ? -260 : 260 + Math.random() * 240, gira = (Math.random() - .5) * 900;
+      p.animate([{ transform: 'translate(0,0) rotate(0) scale(.4)', opacity: 1 }, { transform: `translate(${dx * .6}px,${sube}px) rotate(${gira * .5}deg) scale(1)`, opacity: 1, offset: .35 },
+        { transform: `translate(${dx}px,${cae}px) rotate(${gira}deg) scale(.9)`, opacity: 0 }], { duration: 1400 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => p.remove(), () => p.remove());
+    }
+  }
+  /** EL RAID: una franja que cruza la pantalla con el nombre de quien llega y cuántos traen. */
+  async franjaRaid(x) {
+    const f = document.createElement('div'); f.className = 'p-raid'; const b = document.createElement('b'); b.textContent = x.arriba; const s = document.createElement('span'); s.textContent = x.abajo || '';
+    const e = document.createElement('i'); e.textContent = 'RAID'; const ch = document.createElement('img'); ch.className = 'chica'; ch.alt = ''; ch.src = `${ARTE}chicas/kiki-4.webp`;
+    f.append(ch, e, b, s); this.raiz.appendChild(f);
+    try {
+      await f.animate([{ transform: 'translateX(-110vw) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1.05)', fill: 'forwards' }).finished;
+      this.lluvia('raid', f); await new Promise((r) => setTimeout(r, 3600));
+      await f.animate([{ transform: 'translateX(0) skewX(-12deg)' }, { transform: 'translateX(110vw) skewX(-12deg)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished;
+    } finally { f.remove(); }
   }
   /** Un meme del banco en la pantalla: entra de un lado, se queda unos segundos y se va. */
   meme(url) {
@@ -197,8 +353,11 @@ export class Escena {
   /** Los créditos del stream, subiendo como en el cine. */
   creditos(secciones) {
     if (this.creditando) return; this.creditando = true; const d = document.createElement('div'); d.className = 'p-creditos'; const r = document.createElement('div'); r.className = 'rollo';
+    const lg = document.createElement('div'); lg.className = 'logo'; r.appendChild(lg); paloma(lg);
     const h = document.createElement('h3'); h.textContent = 'Gracias por estar aquí'; r.appendChild(h);
-    for (const [t, l] of secciones) { const s = document.createElement('h3'); s.textContent = t; r.appendChild(s); for (const n of l) { const p = document.createElement('p'); p.textContent = n; r.appendChild(p); } }
+    for (const [t, l] of secciones) { if (!l?.length) continue; const s = document.createElement('h3'); s.textContent = t; r.appendChild(s); for (const n of l) { const p = document.createElement('p'); p.textContent = n; r.appendChild(p); } }
+    const fin = document.createElement('p'); fin.className = 'firma'; fin.textContent = 'Hecho con Porra · Grupo Mazi'; r.appendChild(fin);
+    const cr = document.createElement('p'); cr.className = 'firma'; cr.style.cssText = 'margin-top:8px;font-size:13px'; cr.textContent = 'Pepper y Kiki por David Revoy · peppercarrot.com · CC BY 4.0'; r.appendChild(cr);
     d.appendChild(r); this.raiz.appendChild(d);
     const alto = () => r.offsetHeight + innerHeight; d.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .95 }, { opacity: 0 }], { duration: 16000 });
     r.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${alto()}px)` }], { duration: 16000, easing: 'linear' }).finished.then(() => { d.remove(); this.creditando = false; });
@@ -212,8 +371,8 @@ export class Escena {
   /** «Vuelvo en 5 minutos»: letrero con un meme que cambia cada 15 s y su cuenta regresiva; `null` lo quita. */
   brb(meme, frase) {
     if (meme === null) { this.brbEl?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => this.brbEl?.remove()).then(() => { this.brbEl = null; }); clearInterval(this.brbReloj); return; }
-    if (!this.brbEl) { const d = document.createElement('div'); d.className = 'p-brb'; d.innerHTML = '<h2>VUELVO EN 5 MINUTOS</h2><p class="f"></p><img alt="" referrerpolicy="no-referrer"><div class="r">5:00</div>'; this.raiz.appendChild(d); this.brbEl = d;
-      d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); const fin = Date.now() + 300000;
+    if (!this.brbEl) { const d = document.createElement('div'); d.className = 'p-brb'; d.innerHTML = '<div class="logo"></div><h2>VUELVO EN 5 MINUTOS</h2><p class="f"></p><img alt="" referrerpolicy="no-referrer"><div class="r">5:00</div>'; this.raiz.appendChild(d); this.brbEl = d;
+      paloma(d.querySelector('.logo')); d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); const fin = Date.now() + 300000;
       this.brbReloj = setInterval(() => { const s = Math.max(0, Math.round((fin - Date.now()) / 1000)); d.querySelector('.r').textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '…mentira, ya merito'; }, 1000); }
     if (frase) this.brbEl.querySelector('.f').textContent = frase;
     const im = this.brbEl.querySelector('img'); if (meme) { im.src = meme; im.hidden = false; im.animate([{ transform: 'scale(.8) rotate(-4deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); im.onerror = () => { im.hidden = true; }; }

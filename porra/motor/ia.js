@@ -6,13 +6,13 @@
    funcionando con sus textos de siempre. Lo que se manda son 4 fotitos de 320 px; no se guarda nada allá. */
 
 export const SALA = 'https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/ia-texto';
-export const PLANTILLAS_IA = ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'replay', 'drama', 'glitch', 'ninguna'];
+export const PLANTILLAS_IA = ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'replay', 'drama', 'glitch', 'anime', 'bass', 'rebobina', 'ninguna'];
 
 const SISTEMA = `Eres el director de un canal de memes que transmite EN VIVO a una persona todo el día y hace clips
 graciosos de lo que hace, con cariño (es para que se sienta acompañada, no para humillarla).
 Te llegan 4 cuadros seguidos de su cámara (o de su pantalla). Contesta SÓLO un JSON con esta forma:
 {"accion_en":"pen flip","accion_es":"aventar la pluma","titulo":"Mundane Pen Flip Reaction",
- "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch|ninguna",
+ "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch|anime|bass|rebobina|ninguna",
  "letrero":{"texto":"...","ingles":"..."},
  "detalle":{"x":0.5,"y":0.5,"r":0.08,"que_es":"el collar","que_en":"the necklace"} ,
  "comentarios":[{"texto":"...","ingles":"..."}]}
@@ -22,7 +22,7 @@ Reglas:
 - "plantilla": reaccionan = algo gracioso que merece gente reaccionando; edit5 = una acción con antes y después (aventar,
   cachar, voltear, girar, bailar); diabolico = toser, estornudar, taparse la cara, cara rara, algo «sospechoso» (en broma);
   circulo = hay un detalle chistoso que señalar (un objeto, un tatuaje, algo en el fondo); reaccion = una cara o gesto;
-  replay = algo que merece verse tres veces; drama = una cara o momento serio que pide «dun dun dun»; glitch = algo caótico;
+  replay = algo que merece verse tres veces; drama = una cara o momento serio que pide «dun dun dun»; glitch = algo caótico; anime = un momento épico o serio que pide líneas de velocidad; bass = algo que pide «bass boosted» (un grito, un baile, un golpe); rebobina = algo que hay que ver otra vez porque nadie lo creyó;
   ninguna = no pasa nada interesante.
 - "detalle": sólo si plantilla es circulo o diabolico: dónde está (x, y del centro y r, de 0 a 1 en la imagen). Que NO sea siempre la
   cara: escoge al azar algo que trae puesto o que se ve (collar, gorra, audífonos, lentes, tatuaje, sudadera, taza, un objeto del fondo).
@@ -72,7 +72,7 @@ segunda es de ahora. Di si cambió algo que valga un meme: se puso o quitó la g
 la sudadera o la chamarra, se puso lentes o audífonos, dejó la silla sola, llegó alguien más, trae comida o bebida nueva,
 cambió de lugar o la luz. Contesta SÓLO un JSON:
 {"cambio":true,"que_es":"se volteó la gorra","que_en":"turned his cap sideways","titulo":"Man Turns Cap, Gains +1000 Aura",
- "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch",
+ "plantilla":"reaccionan|edit5|diabolico|circulo|reaccion|replay|drama|glitch|anime|bass|rebobina",
  "letrero":{"texto":"...","ingles":"..."},"detalle":{"x":0.5,"y":0.3,"r":0.1,"que_es":"la gorra","que_en":"the cap"},
  "comentarios":[{"texto":"...","ingles":"..."}]}
 Si no cambió nada que valga la pena: {"cambio":false}. Los textos, cultura pop de internet en varios idiomas, con cariño;
