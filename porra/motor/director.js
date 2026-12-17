@@ -19,7 +19,7 @@ import { Remoto } from './remoto.js';
 import { Salida, codigoSalida } from './salida.js';
 import { Marcos } from './marcos.js';
 
-export const AJUSTES = { npc: 'normal', ingles: true, camTel: false, marcos: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { avatar: 'cara', camara: '', npc: 'normal', ingles: true, camTel: false, marcos: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos', 'anime', 'bass', 'rebobina'];
@@ -74,7 +74,7 @@ export class Director {
           if (this.telStream?.active) this.camaraTelefono(this.telStream, this.telInfo);
           else { this.escena.avisoCam = 'Esperando la cámara del teléfono'; this.escena.montarVivo(null, this.vigia, { completa: !!this.aj.completa }); }
         } else {
-          const v = await abrirCamara();
+          const v = await abrirCamara(this.aj.camara).catch(() => abrirCamara());
           if (!this.vigia.cara) await this.vigia.cargarCara(this.base).catch((e) => console.warn('Porra: sin lector de caras', e));
           this.ponerCamara(v, { espejo: true });
         }
@@ -107,7 +107,8 @@ export class Director {
     for (const p of this.paradasCam || []) try { p(); } catch {}
     this.paradasCam = [];
     this.video = v; this.rollos.cam = new Rollo({ nombre: 'cam', fps: this.aj.ligero ? 10 : 15, segundos: 25 });
-    this.paradasCam.push(grabarVideo(v, this.rollos.cam, { espejo }));
+    const avatar = this.aj.avatar === 'vtuber';
+    if (!avatar) this.paradasCam.push(grabarVideo(v, this.rollos.cam, { espejo }));
     /* la webcam de la compu se apaga al soltarla; la del teléfono NO (se reusa si vuelves a empezar) */
     if (!ajena) this.paradasCam.push(() => v.srcObject?.getTracks().forEach((t) => t.stop()));
     this.vigia.mirarCamara(v, { cada: this.aj.ligero ? 250 : 125, espejo });
@@ -118,7 +119,31 @@ export class Director {
         setTimeout(() => c.decir(c.alguien(), uno([[`MODO ${n.toUpperCase()}`, `${n.toUpperCase()} MODE`], [`ese filtro ${n} está bien chido`, `that ${n} filter is sick`], [`hazlo otra vez, quiero ver otro`, 'do it again, I want another one'], ['¿cómo le haces eso con las manos?', 'how do you do that with your hands?']])), 700); };
       this.paradasCam.push(() => this.marcos.parar());
     }
+    /* app VTuber por la cámara virtual: se quita el fondo verde */
+    this.escena.croma = this.aj.avatar === 'croma'; this.escena.panel?.classList.toggle('croma', this.escena.croma);
+    if (avatar) { this.ponerAvatar(v, espejo); return; }
     this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
+    this.escena.panel?.classList.toggle('croma', this.escena.croma);
+  }
+  /** EL MODO VTUBER (vtuber.js): tu webcam la sigue leyendo el vigía; lo que se ve, se graba y se clipea es el avatar. */
+  async ponerAvatar(real, espejo) {
+    const gen = (this.genAvatar = (this.genAvatar || 0) + 1), completa = !!this.aj.completa;
+    this.escena.espejo = false; this.escena.avisoCam = 'Cargando tu avatar'; this.escena.montarVivo(null, this.vigia, { completa });
+    try {
+      const { VTuber, leerModelo } = await import('./vtuber.js');
+      const vt = new VTuber({ ancho: 640, alto: 360, fondo: this.aj.fondo === 'verde' ? 'verde' : 'mazi' }).seguir(this.vigia, { espejo });
+      const propio = await leerModelo();
+      try { await vt.cargar(propio); } catch (e) { if (!propio) throw e; console.warn('Porra: tu VRM no cargó, va el de fábrica', e); this.comunidad?.sistema('Tu avatar no cargó; puse el de fábrica', 'Your avatar failed; using the default one'); await vt.cargar(); }
+      if (gen !== this.genAvatar || this.video !== real) { vt.parar(); return; }
+      const av = await vt.video(this.aj.ligero ? 20 : 30);
+      this.avatar = vt; this.paradasCam.push(() => { vt.parar(); if (this.avatar === vt) this.avatar = null; });
+      this.paradasCam.push(grabarVideo(av, this.rollos.cam, { espejo: false }));
+      this.escena.avisoCam = ''; this.escena.montarVivo(av, this.vigia, { completa });
+    } catch (e) {
+      /* sin WebGL o sin modelo: se queda tu cámara, para que el live no se caiga */
+      console.warn('Porra: sin modo VTuber', e); if (gen !== this.genAvatar) return;
+      this.paradasCam.push(grabarVideo(real, this.rollos.cam, { espejo })); this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(real, this.vigia, { completa });
+    }
   }
   /** La cámara del teléfono (Carlos, 17 dic: «que pueda usar mi teléfono como la cámara directamente, en horizontal o
       vertical»): llega por WebRTC desde control.html. Con null, el teléfono la apagó. */
@@ -128,7 +153,7 @@ export class Director {
       if (!this.encendido) return;
       /* con «Cámara del teléfono» se espera a que vuelva; sin ella, se regresa a la webcam de la compu */
       if (this.aj.camTel) { this.escena.avisoCam = 'El teléfono apagó la cámara'; this.escena.videoVivo = null; }
-      else if (this.aj.fuente !== 'pantalla') { try { this.ponerCamara(await abrirCamara(), { espejo: true }); } catch { this.escena.avisoCam = 'Sin cámara'; this.escena.videoVivo = null; } }
+      else if (this.aj.fuente !== 'pantalla') { try { this.ponerCamara(await abrirCamara(this.aj.camara).catch(() => abrirCamara()), { espejo: true }); } catch { this.escena.avisoCam = 'Sin cámara'; this.escena.videoVivo = null; } }
       return;
     }
     if (!this.encendido) return;

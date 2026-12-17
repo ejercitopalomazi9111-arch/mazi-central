@@ -69,6 +69,10 @@
     <div class="fila"><span>Canciones</span><div class="seg" data-aj="licencia"><button data-v="canciones">De verdad</button><button data-v="stream">Para stream</button></div>
       <div class="chips" style="margin-top:8px"><button id="agregarMusica">Agregar canciones</button><span class="nota" id="musicaNota" style="margin:0;align-self:center"></span></div>
       <input type="file" id="archivosMusica" accept="audio/*" multiple hidden></div>
+    <div class="fila"><span>Avatar</span><div class="seg" data-aj="avatar"><button data-v="cara">Tu cara</button><button data-v="vtuber">VTuber</button><button data-v="croma">App VTuber</button></div>
+      <div class="chips" style="margin-top:8px"><button id="subirVrm">Mi avatar (.vrm)</button><button id="quitarVrm" hidden>Usar el de fábrica</button><span class="nota" id="vrmNota" style="margin:0;align-self:center"></span></div>
+      <input type="file" id="archivoVrm" accept=".vrm" hidden>
+      <label class="nota" style="display:flex;gap:8px;align-items:center;margin:8px 0 0">Cámara <select id="camara" style="flex:1;min-height:40px;border-radius:10px;background:#15121a;color:inherit;border:1px solid var(--linea);font:inherit"><option value="">La de siempre</option></select></label></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="ingles">Inglés</button><button data-aj="camTel">Cámara del teléfono</button><button data-aj="marcos">Marcos con las manos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
     <div class="fila"><span>Gente inventada</span><div class="seg" data-aj="npc"><button data-v="mucho">Mucha</button><button data-v="normal">Normal</button><button data-v="poco">Poca</button><button data-v="nada">Nada</button></div></div>
@@ -90,6 +94,7 @@
   <button class="boton" id="cerrarTel" style="min-height:48px;font-size:17px">Listo</button></dialog>
 <dialog id="dClips"><h3 style="margin:0 0 8px">Mis clips</h3><div id="lista"></div><button class="boton" id="cerrarClips" style="min-height:44px;font-size:16px">Cerrar</button></dialog>
 <script src="vendor/qrcode-1.4.4.min.js"></script>
+<script type="importmap">{"imports":{"three":"../vr/vendor/three.module.min.js"}}</script>
 <script type="module">
 import { Director, leerAjustes, guardarAjustes } from './motor/director.js';
 import { llave, ponerLlave } from './motor/ia.js';
@@ -182,6 +187,20 @@ if (sessionStorage.getItem('porra.twitchListo')) { sessionStorage.removeItem('po
 const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
 d.alEstadoRedes = (s) => { if ($('#dRedes').open) for (const det of document.querySelectorAll('#redes details')) { const st = s[det.dataset.red], e = det.querySelector('small'); if (st) { e.textContent = st.bien ? 'Conectado' : st.texto; e.className = st.bien ? 'bien' : 'mal'; } } };
 window.porra = d;
+/* EL AVATAR (modo VTuber): el .vrm propio se guarda en la compu; la cámara se elige de la lista (OBS, VTube Studio…) */
+{ const nota = document.getElementById('vrmNota'), quitar = document.getElementById('quitarVrm'), entrada = document.getElementById('archivoVrm'), sel = document.getElementById('camara');
+  const pintaVrm = async () => { try { const { leerModelo } = await import('./motor/vtuber.js'); const m = await leerModelo(); nota.textContent = m ? (m.name || 'Tu avatar') : 'El de fábrica'; quitar.hidden = !m; } catch { nota.textContent = ''; } };
+  document.getElementById('subirVrm').onclick = () => entrada.click();
+  entrada.onchange = async () => { const f = entrada.files[0]; if (!f) return; nota.textContent = 'Guardando…';
+    try { const { guardarModelo } = await import('./motor/vtuber.js'); await guardarModelo(f); aj = { ...aj, avatar: 'vtuber' }; guardarAjustes(aj); document.querySelector('.seg[data-aj=avatar] [data-v=vtuber]')?.click(); } catch (e) { nota.textContent = 'No se pudo guardar'; return; }
+    pintaVrm(); };
+  quitar.onclick = async () => { const { borrarModelo } = await import('./motor/vtuber.js'); await borrarModelo(); pintaVrm(); };
+  const camaras = async () => { try { const l = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'videoinput');
+      sel.replaceChildren(new Option('La de siempre', ''), ...l.map((x, i) => new Option(x.label || `Cámara ${i + 1}`, x.deviceId)));
+      sel.value = l.some((x) => x.deviceId === aj.camara) ? aj.camara : ''; } catch {} };
+  sel.onchange = () => { aj = { ...aj, camara: sel.value }; guardarAjustes(aj); };
+  sel.onfocus = camaras; navigator.mediaDevices?.addEventListener?.('devicechange', camaras);
+  pintaVrm(); camaras(); }
 async function empezar() {
   ponerLlave($('#llave').value); prepararTraductor();
   $('#inicio').hidden = true; document.body.classList.add('vivo'); document.body.classList.toggle('verde', leerAjustes().fondo === 'verde'); $('#barra').hidden = false;

@@ -69,8 +69,9 @@ export function grabarHub(invoke, rollo, { alCuadro } = {}) {
   return () => { rollo.vivo = false; };
 }
 
-export async function abrirCamara() {
-  const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
+/** La webcam. Con `cual` (un deviceId), esa en especial: la cámara virtual de OBS, la de VTube Studio, otra USB… */
+export async function abrirCamara(cual = '') {
+  const s = await navigator.mediaDevices.getUserMedia({ video: { ...(cual ? { deviceId: { exact: cual } } : { facingMode: 'user' }), width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
   return aVideo(s);
 }
 export async function abrirPantallaNavegador() {
