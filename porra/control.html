@@ -56,6 +56,10 @@
   .pedido div{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere} .pedido b{display:block;font-size:15px}
   .pedido button{min-width:72px;min-height:44px;border:0;border-radius:12px;font:900 14px "Segoe UI",Arial,sans-serif;color:#0b2a17;background:linear-gradient(#8ff0b8,#22B56A);box-shadow:0 4px 0 #0F6B3C}
   .pedido button:active{transform:translateY(3px);box-shadow:0 1px 0 #0F6B3C}
+  .micam{position:relative;margin-top:8px;border-radius:16px;border:3px solid #fff;background:#000;overflow:hidden;display:grid;place-items:center;max-height:60vh}
+  .micam video{width:100%;max-height:60vh;object-fit:contain;display:block}
+  .micam span{position:absolute;left:8px;top:8px;font:800 12px "Segoe UI",Arial,sans-serif;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.65)}
+  .micam span.vivo{background:#e8112d}
   .pie{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
   .sin{text-align:center;padding:40px 10px;color:var(--suave)} .sin b{color:var(--texto);display:block;font-size:20px;margin-bottom:8px}
   [hidden]{display:none!important}
@@ -65,6 +69,10 @@
 <div class="redes" id="redes"></div>
 <section id="sinCodigo" class="sin" hidden><b>Escanea el QR de Porra</b>En la compu: Porra → Teléfono.</section>
 <main id="todo">
+  <h2>Tu teléfono como cámara</h2>
+  <div class="seg" id="camForma"><button data-v="apagada">Apagada</button><button data-v="horizontal">Horizontal</button><button data-v="vertical">Vertical</button></div>
+  <div class="seg" id="camLado" style="margin-top:6px"><button data-v="frente">Frente</button><button data-v="atras">Atrás</button></div>
+  <div class="micam" id="miCamCaja" hidden><video id="miCam" muted playsinline autoplay></video><span id="camEstado">Conectando…</span></div>
   <h2>Pantalla</h2>
   <div class="seg" id="ver"><button data-v="0" aria-pressed="true">No ver (ahorra)</button><button data-v="1">Ver</button></div>
   <div class="pantalla" id="pantalla" hidden><span>Esperando imagen…</span></div>
@@ -82,6 +90,7 @@
 <script type="module">
 import { svgIcono } from '../puente/iconos.js';
 import { urlRelevo, codigoBueno } from './motor/pareja.js';
+import { servidoresIce } from '../puente/comun.js';
 const $ = (s) => document.querySelector(s);
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, leer = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 /* el código de pareja: el del QR (y se guarda); después ya no hace falta escanear */
@@ -117,9 +126,52 @@ function pintarChat(l) {
     if (m.red) { const r = document.createElement('span'); r.className = 'r'; r.style.background = COLOR[m.red] || '#666'; r.textContent = NOM[m.red] || m.red; d.appendChild(r); }
     if (m.de) { const b = document.createElement('b'); b.textContent = m.de; d.appendChild(b); } d.appendChild(document.createTextNode(m.t)); caja.appendChild(d); }
 }
+/* ── TU TELÉFONO COMO CÁMARA (Carlos, 17 dic: «que pueda usar mi teléfono como la cámara directamente, en horizontal o
+   vertical»). Se dibuja en un lienzo con la forma que escogiste (recortando al centro si tienes el teléfono del otro
+   lado) y ese lienzo viaja por WebRTC directo a Porra; el relevo sólo pasa los recados para encontrarse. ── */
+const cam = { forma: leer('porra.camForma') || 'apagada', lado: leer('porra.camLado') || 'frente' };
+let pcTel = null, flujoCam = null, vidCam = null, rafCam = 0, candado = null, reintento = 0, porraVisible = false;
+function camEstado(txt, vivo) { const s = $('#camEstado'); s.textContent = txt; s.classList.toggle('vivo', !!vivo); }
+function apagarCam(avisarPorra = true) {
+  cancelAnimationFrame(rafCam); clearTimeout(reintento); try { pcTel?.close(); } catch {} pcTel = null;
+  flujoCam?.getTracks().forEach((t) => t.stop()); flujoCam = null; vidCam = null; $('#miCam').srcObject = null;
+  candado?.release?.().catch?.(() => {}); candado = null;
+  if (avisarPorra) mandar('rtc', { fin: true });
+}
+async function prenderCam() {
+  apagarCam(false); if (cam.forma === 'apagada') return;
+  const vertical = cam.forma === 'vertical', W = vertical ? 720 : 1280, H = vertical ? 1280 : 720;
+  $('#miCamCaja').hidden = false; camEstado('Abriendo la cámara…');
+  try { flujoCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cam.lado === 'atras' ? 'environment' : 'user', width: { ideal: W }, height: { ideal: H }, frameRate: { ideal: 30 } }, audio: false }); }
+  catch (e) { camEstado('No dejaron usar la cámara'); return; }
+  vidCam = document.createElement('video'); vidCam.muted = true; vidCam.playsInline = true; vidCam.srcObject = flujoCam; await vidCam.play().catch(() => {});
+  const lz = document.createElement('canvas'); lz.width = W; lz.height = H; const g = lz.getContext('2d');
+  const pinta = () => { const v = vidCam; if (!v) return;
+    if (v.videoWidth) { const vw = v.videoWidth, vh = v.videoHeight, r = W / H; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; } g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H); }
+    rafCam = requestAnimationFrame(pinta); };
+  pinta();
+  const salida = lz.captureStream(30); $('#miCam').srcObject = salida;
+  try { candado = await navigator.wakeLock?.request('screen'); } catch {}
+  if (!porraVisible) { camEstado('Abre Porra en la compu'); return; }
+  const pc = pcTel = new RTCPeerConnection({ iceServers: await servidoresIce() });
+  for (const t of salida.getTracks()) { const s = pc.addTrack(t, salida); try { const p = s.getParameters(); p.encodings = [{ ...(p.encodings?.[0] || {}), maxBitrate: 3_000_000, maxFramerate: 30 }]; s.setParameters(p).catch(() => {}); } catch {} }
+  pc.onicecandidate = (e) => { if (e.candidate) mandar('rtc', { ice: e.candidate }); };
+  pc.onconnectionstatechange = () => { if (pcTel !== pc) return; const s = pc.connectionState;
+    camEstado(s === 'connected' ? 'EN PORRA' : s === 'failed' || s === 'disconnected' ? 'Se cortó, reintentando…' : 'Conectando…', s === 'connected');
+    if (s === 'failed') { clearTimeout(reintento); reintento = setTimeout(prenderCam, 3000); } };
+  await pc.setLocalDescription(await pc.createOffer());
+  mandar('rtc', { sdp: pc.localDescription, frente: cam.lado !== 'atras', forma: cam.forma });
+  camEstado('Conectando…');
+}
+const pintaCam = () => { pintaSeg('#camForma', cam.forma); pintaSeg('#camLado', cam.lado); $('#miCamCaja').hidden = cam.forma === 'apagada'; };
+$('#camForma').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; cam.forma = b.dataset.v; guardar('porra.camForma', cam.forma); pintaCam(); if (cam.forma === 'apagada') apagarCam(); else prenderCam(); };
+$('#camLado').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; cam.lado = b.dataset.v; guardar('porra.camLado', cam.lado); pintaCam(); if (cam.forma !== 'apagada') prenderCam(); };
+pintaCam();
 function recibir(m) {
   ultimo = performance.now();
-  if (m.tipo === 'gente') { if (!m.visores) estado(false, 'Abre Porra en la compu'); return; }
+  if (m.t === 'rtc') { if (m.sdp?.type === 'answer' && pcTel && !pcTel.remoteDescription) pcTel.setRemoteDescription(m.sdp).catch(() => {}); else if (m.ice && pcTel) pcTel.addIceCandidate(m.ice).catch(() => {}); return; }
+  /* Porra apareció (o volvió): si la cámara está prendida, se vuelve a ofrecer */
+  if (m.tipo === 'gente') { const antes = porraVisible; porraVisible = !!m.visores; if (!m.visores) estado(false, 'Abre Porra en la compu'); if (porraVisible && !antes && cam.forma !== 'apagada') prenderCam(); return; }
   if (m.t !== 'porra') return;
   estado(true, m.vivo ? (m.brb ? 'En vivo · fuera' : 'En vivo') : 'Lista, sin empezar');
   $('#gente').firstChild.textContent = m.vivo ? Number(m.gente || 0).toLocaleString('es-MX') : '–';

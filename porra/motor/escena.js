@@ -85,6 +85,8 @@ export class Escena {
 
   /* ── EL LIVE: tu cámara, EN VIVO, espectadores y el chat ── */
   montarVivo(video, vigia, { completa = false } = {}) {
+    /* la cámara se puede cambiar en caliente (la del teléfono): el lienzo lee siempre la de ahora */
+    this.videoVivo = video;
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
     p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
@@ -93,8 +95,11 @@ export class Escena {
     let gente = 300 + Math.floor(azar() * 900), sig = 0;
     this.escaneo = null;
     const cuadro = (ms) => {
-      /* el lienzo mide lo que se ve: chiquito en la esquina o toda la pantalla («Cámara completa») */
-      const cw = completa ? innerWidth : 480, ch = completa ? innerHeight : 270;
+      const video = this.videoVivo;
+      /* el lienzo mide lo que se ve: chiquito en la esquina o toda la pantalla («Cámara completa»); con la cámara
+         vertical (el teléfono parado), la esquina también va parada */
+      const parada = video?.videoHeight > video?.videoWidth * 1.1;
+      const cw = completa ? innerWidth : parada ? 270 : 480, ch = completa ? innerHeight : parada ? 480 : 270;
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
       if (video && video.readyState >= 2) {
         const vw = video.videoWidth, vh = video.videoHeight, r = cw / ch; let sw = vw, sh = vw / r; if (sh > vh) { sh = vh; sw = vh * r; }
@@ -104,7 +109,8 @@ export class Escena {
         if (this.cabeza && ya > this.cabeza) this.cabeza = 0;
         if (this.cabeza) { g.save(); g.translate(cw / 2, ch / 2); g.rotate(Math.PI); g.translate(-cw / 2, -ch / 2); }
         if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ya);
-        else { g.save(); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
+        else { g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
+        if (this.avisoCam) this.avisoCam = '';
         if (this.cabeza) g.restore();
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
         /* el gag de la cara (lentes, cuernos, láser, doge…) sobre tu cámara del live */
@@ -112,7 +118,7 @@ export class Escena {
         if (cg) { const k = (ms / 1000 - cg.desde) / cg.dur; if (k > 1) this.caraGag = null;
           else if (c) { const px = (v) => ((v * vw) - sx) / sw * cw, py = (v) => ((v * vh) - sy) / sh * ch;
             pintarAccesorio(g, cg.a, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, k, ms / 1000, cw, ch); } }
-      } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); }
+      } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); if (this.avisoCam) { g.fillStyle = '#d9d2e9'; g.font = '700 22px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(this.avisoCam, cw / 2, ch / 2); g.textAlign = 'start'; } }
       if (ms > sig) { gente = this.gente || Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
     };

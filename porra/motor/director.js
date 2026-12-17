@@ -17,7 +17,7 @@ import { Conexiones, hayConexiones } from './conexiones.js';
 import { Mezcla } from './mezcla.js';
 import { Remoto } from './remoto.js';
 
-export const AJUSTES = { npc: 'normal', ingles: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { npc: 'normal', ingles: true, camTel: false, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -66,12 +66,16 @@ export class Director {
     const quiere = (f) => this.aj.fuente === f || this.aj.fuente === 'ambas', fps = this.aj.ligero ? 10 : 15;
     if (quiere('camara')) {
       try {
-        const v = await abrirCamara(); this.video = v;
-        this.rollos.cam = new Rollo({ nombre: 'cam', fps, segundos: 25 });
-        this.paradas.push(grabarVideo(v, this.rollos.cam, { espejo: true }), () => v.srcObject?.getTracks().forEach((t) => t.stop()));
-        if (!this.vigia.cara) await this.vigia.cargarCara(this.base).catch((e) => console.warn('Porra: sin lector de caras', e));
-        this.vigia.mirarCamara(v, { cada: this.aj.ligero ? 250 : 125 });
-        this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
+        /* «Cámara del teléfono»: aquí no se abre la webcam (ni se gasta en ella); la imagen llega por remoto.js */
+        if (this.aj.camTel) {
+          if (!this.vigia.cara) this.vigia.cargarCara(this.base).catch((e) => console.warn('Porra: sin lector de caras', e));
+          if (this.telStream?.active) this.camaraTelefono(this.telStream, this.telInfo);
+          else { this.escena.avisoCam = 'Esperando la cámara del teléfono'; this.escena.montarVivo(null, this.vigia, { completa: !!this.aj.completa }); }
+        } else {
+          const v = await abrirCamara();
+          if (!this.vigia.cara) await this.vigia.cargarCara(this.base).catch((e) => console.warn('Porra: sin lector de caras', e));
+          this.ponerCamara(v, { espejo: true });
+        }
       } catch (e) { console.warn('Porra: sin cámara', e); this.sinCamara = String(e?.message || e); }
     }
     if (this.aj.mic) {
@@ -94,6 +98,33 @@ export class Director {
     clearInterval(this.reloj); this.reloj = setInterval(() => this.tic(), 1000);
     this.proximoChat = ahora() + 3; this.proximoGag = ahora() + 60 + azar() * 90; this.proximoAzar = ahora() + 15 + azar() * 10; this.proximoLook = ahora() + 40;
   }
+  /** Pone una cámara (la de la compu o la del teléfono) y suelta la anterior: rollo, vigía y el cuadro del live. */
+  ponerCamara(v, { espejo = true, ajena = false } = {}) {
+    for (const p of this.paradasCam || []) try { p(); } catch {}
+    this.paradasCam = [];
+    this.video = v; this.rollos.cam = new Rollo({ nombre: 'cam', fps: this.aj.ligero ? 10 : 15, segundos: 25 });
+    this.paradasCam.push(grabarVideo(v, this.rollos.cam, { espejo }));
+    /* la webcam de la compu se apaga al soltarla; la del teléfono NO (se reusa si vuelves a empezar) */
+    if (!ajena) this.paradasCam.push(() => v.srcObject?.getTracks().forEach((t) => t.stop()));
+    this.vigia.mirarCamara(v, { cada: this.aj.ligero ? 250 : 125, espejo });
+    this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
+  }
+  /** La cámara del teléfono (Carlos, 17 dic: «que pueda usar mi teléfono como la cámara directamente, en horizontal o
+      vertical»): llega por WebRTC desde control.html. Con null, el teléfono la apagó. */
+  async camaraTelefono(stream, info = {}) {
+    this.telStream = stream; this.telInfo = info;
+    if (!stream) {
+      if (!this.encendido) return;
+      /* con «Cámara del teléfono» se espera a que vuelva; sin ella, se regresa a la webcam de la compu */
+      if (this.aj.camTel) { this.escena.avisoCam = 'El teléfono apagó la cámara'; this.escena.videoVivo = null; }
+      else if (this.aj.fuente !== 'pantalla') { try { this.ponerCamara(await abrirCamara(), { espejo: true }); } catch { this.escena.avisoCam = 'Sin cámara'; this.escena.videoVivo = null; } }
+      return;
+    }
+    if (!this.encendido) return;
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; await v.play().catch(() => {});
+    /* sin «Cámara del teléfono» prendida, la del teléfono gana igual: si la mandas es porque la quieres */
+    this.ponerCamara(v, { espejo: !!info.frente, ajena: true });
+  }
   /** La comunidad y el stream: se arman una vez y los usan el chat inventado y el de verdad. */
   crearComunidad() {
     if (this.comunidad) return;
@@ -112,7 +143,7 @@ export class Director {
     this.conexiones.encender();
     this.escena.alClipGuardado = (b, clip) => this.conexiones?.clip(b, clip.titulo || clip.ia?.titulo || clip.tipo);
   }
-  apagar() { this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
+  apagar() { for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
 
   /** Pura cámara, pura pantalla o mezclado (la pantalla grande y tu cámara abajo a la izquierda). */
   elegirVista(ev) {

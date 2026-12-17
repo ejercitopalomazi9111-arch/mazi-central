@@ -55,6 +55,23 @@ cuadros = 0; await espera(2500); ok(cuadros === 0, 'con «No ver» la compu no m
 await tel.click('#ver [data-v="1"]'); await espera(3000); ok(cuadros >= 3, `con «Ver» llegan cuadros (${cuadros})`);
 ok(await tel.evaluate(() => document.querySelector('#pantalla img')?.naturalWidth === 360), 'el teléfono pinta la imagen');
 await tel.click('#ver [data-v="0"]'); await espera(800); cuadros = 0; await espera(2000); ok(cuadros === 0, 'al volver a «No ver», deja de mandar');
+/* el teléfono como cámara: vertical y horizontal llegan a Porra con esa forma, y al apagarla Porra lo dice */
+const forma = () => pc.evaluate(() => { const v = window.porra.video, c = window.porra.escena.cvVivo; return { vw: v?.videoWidth || 0, vh: v?.videoHeight || 0, cw: c?.width, ch: c?.height, tel: !!window.porra.telStream }; });
+await tel.click('#camForma [data-v=vertical]');
+await pc.waitForFunction(() => window.porra.telStream && window.porra.video?.videoHeight > window.porra.video?.videoWidth, null, { timeout: 15000 }).catch(() => {});
+let f = await forma(); ok(f.tel && Math.abs(f.vh / f.vw - 16 / 9) < .02, `vertical: llega parada, 9:16 (${f.vw}×${f.vh})`); ok(f.ch > f.cw, `el cuadro del live se para (${f.cw}×${f.ch})`);
+await espera(1500); ok(/EN PORRA/.test(await tel.textContent('#camEstado')), 'el teléfono dice «EN PORRA»');
+await tel.screenshot({ path: (process.env.FOTO || '/tmp/porra-control.png').replace('.png', '-cam.png') });
+await tel.click('#camForma [data-v=horizontal]');
+await pc.waitForFunction(() => window.porra.video?.videoWidth === 1280, null, { timeout: 15000 }).catch(() => {});
+f = await forma(); ok(f.vw === 1280 && f.vh === 720 && f.cw > f.ch, `horizontal: llega 1280×720 y el cuadro va acostado (${f.vw}×${f.vh})`);
+ok(await pc.evaluate(() => window.porra.rollos.cam.cuadros.length > 5), 'los clips graban de la cámara del teléfono');
+await tel.click('#camForma [data-v=apagada]'); await espera(1500);
+ok(await pc.evaluate(() => !window.porra.telStream && window.porra.video?.videoWidth === 640), 'al apagarla, Porra regresa a la webcam de la compu');
+await pc.evaluate(() => { window.porra.aj.camTel = true; }); await tel.click('#camForma [data-v=vertical]');
+await pc.waitForFunction(() => window.porra.telStream, null, { timeout: 15000 }).catch(() => {}); await espera(800);
+await tel.click('#camForma [data-v=apagada]'); await espera(1500);
+ok(await pc.evaluate(() => window.porra.escena.avisoCam) === 'El teléfono apagó la cámara', 'con «Cámara del teléfono», al apagarla Porra lo dice y espera');
 /* en el teléfono no se sale nada de lado y ningún botón es chico */
 ok(await tel.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'el control cabe a 390 sin moverse de lado');
 ok(await tel.evaluate(() => [...document.querySelectorAll('button')].filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 44)), 'ningún botón de menos de 44 px');
