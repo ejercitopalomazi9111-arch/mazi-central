@@ -93,6 +93,6 @@ if(modo === 'armar'){
     if(fs.existsSync(out)){ console.log('· ya estaba', id); continue; }
     try{ execFileSync('node', [path.join(RAIZ, 'herramientas/video/armar.mjs'), path.join(AQUI, 'comp.html'), out], { env: { ...process.env, QUERY: 'p=' + id }, stdio: ['ignore', 'ignore', 'pipe'], cwd: RAIZ });
       fs.rmSync(path.join(REC, 'c32-' + id), { recursive: true, force: true }); console.log('✓', id, (fs.statSync(out).size / 1e6).toFixed(1), 'MB'); }
-    catch(e){ console.log('✗', id, String(e.stderr || e.message).slice(-300)); }
+    catch(e){ console.log('✗', id, String(e.stderr ? e.stderr.toString() : e.message).slice(-300)); }
   }
 }

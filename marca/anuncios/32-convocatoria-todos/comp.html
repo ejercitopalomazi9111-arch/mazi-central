@@ -132,8 +132,11 @@ const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), tramo = (t, a, b) =
 const sale = (u) => 1 - Math.pow(1 - u, 3), entra = (u) => u * u * u;
 const rebote = (u) => { if(u <= 0) return 0; if(u >= 1) return 1; const c = 1.55; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
 const ver = (el, o, tr) => { el.style.opacity = o; el.style.visibility = o > .002 ? 'visible' : 'hidden'; if(tr != null) el.style.transform = tr; };
-const palabras = (html) => html.replace(/\*(.+?)\*/g, '<em>$1</em>').split(/(<em>.*?<\/em>)/).filter(Boolean)
-  .flatMap((s) => s.startsWith('<em>') ? [`<span class="p">${s}<i class="marca"></i></span>`] : s.split(' ').filter(Boolean).map((w) => `<span class="p">${w}<i class="marca"></i></span>`)).join(' ');
+/* cada palabra en su caja; el signo pegado a su palabra («¿Entras?», no «¿ Entras ?») */
+const palabras = (html) => { const t = html.replace(/\*(.+?)\*/g, '<em>$1</em>'), out = []; let cur = '';
+  for(const parte of t.split(/(<em>.*?<\/em>)/)){ if(parte.startsWith('<em>')){ cur += parte; continue; }
+    for(const w of parte.split(/(\s+)/)){ if(/^\s+$/.test(w)){ if(cur) out.push(cur); cur = ''; } else cur += w; } }
+  if(cur) out.push(cur); return out.map((w) => `<span class="p">${w}<i class="marca"></i></span>`).join(' '); };
 const pad = (n) => String(n).padStart(5, '0');
 
 const ID = new URLSearchParams(location.search).get('p') || 'fadori';
@@ -146,7 +149,7 @@ window.listo = (async () => {
   const v = $('#v'); v.classList.add(R.estilo, R.formato, 'L-' + (R.letra || 'inter'), R.acomodo || 'centro', 'C-' + (R.cierre || 'logo')); if(R.estilo === 'neon') v.classList.add('oscuro');
   if(R.sello === '') v.classList.add('sinSello'); else if(R.sello) $('#sello textPath').textContent = R.sello; $('#pie').textContent = P.nombre;
   const nc = R.acomodo === 'muro' ? 6 : R.acomodo === 'dos' ? 1 : 0; for(let i = 0; i < nc; i++) $('#copias').insertAdjacentHTML('beforeend', '<div class="copia"><img alt=""></div>');
-  if(R.cancion != null) window.VIDEO.musica = { archivo: `../../../porra/musica/${String(R.cancion).padStart(2, '0')}.mp3`, desde: 0, vol: .26, entrada: .2, fin: 1.6 }; for(const k of ['bg', 'ink', 'ac']) v.style.setProperty('--' + k, P[k]);
+  if(R.cancion != null) window.VIDEO.musica = { archivo: `../../../porra/musica/${String(R.cancion + (R.cancion >= 23 ? 1 : 0)).padStart(2, '0')}.mp3`, desde: 0, vol: .26, entrada: .2, fin: 1.6 }; for(const k of ['bg', 'ink', 'ac']) v.style.setProperty('--' + k, P[k]);
   G = await guion(R.guion);
   $('#gancho').innerHTML = palabras(P.gancho); $('#nom').innerHTML = palabras(P.nombre); $('#que').innerHTML = palabras(P.que);
   $('#falC').innerHTML = P.falta.map((f) => `<div class="chip">${f}</div>`).join('');
