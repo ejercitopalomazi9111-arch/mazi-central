@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Porra · Control</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121016">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Porra">
+<link rel="icon" href="logo.svg">
+<!-- EL CONTROL DE PORRA (Carlos, 17 dic: «que la controle el teléfono… y poder seleccionar si voy o no a ver la pantalla»).
+     Se empareja una vez con el QR que enseña Porra en la compu (motor/remoto.js) y se queda guardado. La imagen sólo
+     viaja si aquí se pide «Ver»: apagada, la compu no gasta nada en mandarla. -->
+<style>
+  :root{--fondo:#121016;--carta:#1c1922;--linea:#2e2a36;--texto:#f2eff7;--suave:#a9a2b8;--acento:#FFD23F;--canto:#9C7400}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.35 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  body{padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+  .cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .cab img{width:44px;height:44px}
+  .cab h1{margin:0;font:900 24px/1 "Segoe UI",Arial,sans-serif}
+  .cab p{margin:3px 0 0;color:var(--suave);font-size:13.5px}
+  .punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}
+  .punto.si{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.22)}
+  .gente{margin-left:auto;text-align:right;font:800 20px/1 "Segoe UI",Arial,sans-serif}
+  .gente small{display:block;font-size:11.5px;color:var(--suave);font-weight:600;margin-top:3px}
+  .redes{display:flex;gap:5px;flex-wrap:wrap;margin:-4px 0 12px}
+  .redes span{font:800 11px "Segoe UI",Arial,sans-serif;padding:3px 8px;border-radius:999px;background:#241f2c;color:var(--suave)}
+  .redes span.si{background:#183a28;color:#8ff0b8}
+  h2{font:800 13px "Segoe UI",Arial,sans-serif;color:var(--suave);margin:18px 2px 8px;text-transform:none}
+  .seg{display:flex;gap:6px;background:#15121a;border-radius:14px;padding:4px}
+  .seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--texto);font:800 15px "Segoe UI",Arial,sans-serif}
+  .seg button[aria-pressed=true]{background:#2c2735;box-shadow:inset 0 0 0 2px var(--acento)}
+  .pantalla{margin-top:8px;border-radius:16px;border:3px solid #fff;background:#000;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center;color:var(--suave);font-size:14px}
+  .pantalla img{width:100%;height:100%;object-fit:cover;display:block}
+  /* las teclas: cara con luz, canto de color abajo, se hunden al tocarlas (el estilo de la casa) */
+  .teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .tecla{position:relative;min-height:76px;border:0;border-radius:18px;padding:10px 6px 8px;color:#fff;font:800 13.5px/1.1 "Segoe UI",Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 var(--c3),0 12px 22px rgba(0,0,0,.35);
+    transition:transform .09s cubic-bezier(.3,1.6,.5,1),box-shadow .09s}
+  .tecla:active,.tecla.hunde{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 1px 0 var(--c3),0 4px 10px rgba(0,0,0,.35)}
+  .tecla svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+  .tecla[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+  .tecla:disabled{opacity:.45}
+  .amarillo{--c1:#FFE27A;--c2:#F2B90F;--c3:#9C7400;color:#1a1400} .amarillo svg{stroke:#1a1400}
+  .morado{--c1:#B57BFF;--c2:#7B3FE0;--c3:#4B1E99} .rosa{--c1:#FF7FA8;--c2:#E0386F;--c3:#8E1640}
+  .turq{--c1:#5FE0F2;--c2:#1FA6C2;--c3:#0E5F73} .verde{--c1:#6FEAA6;--c2:#22B56A;--c3:#0F6B3C} .naranja{--c1:#FFB26B;--c2:#F27A1A;--c3:#93420A}
+  .aviso{display:flex;gap:8px}
+  .aviso input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--linea);background:#15121a;color:var(--texto);padding:0 12px;font-size:16px}
+  .aviso button{min-width:96px;min-height:48px;border:0;border-radius:14px;font:900 15px "Segoe UI",Arial,sans-serif;color:#1a1400;background:linear-gradient(#FFE27A,var(--acento));box-shadow:0 5px 0 var(--canto)}
+  .aviso button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--canto)}
+  .chat{background:#15121a;border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-height:60px}
+  .chat div{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+  .chat b{margin-right:5px} .chat .sis{color:#d6c4ff} .chat .mod b{color:#3ddc84}
+  .chat .r{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;color:#fff;vertical-align:1px}
+  .pedidos{display:grid;gap:8px}
+  .pedido{display:flex;align-items:center;gap:10px;background:#221c2b;border:2px solid var(--acento);border-radius:14px;padding:8px 8px 8px 12px}
+  .pedido div{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere} .pedido b{display:block;font-size:15px}
+  .pedido button{min-width:72px;min-height:44px;border:0;border-radius:12px;font:900 14px "Segoe UI",Arial,sans-serif;color:#0b2a17;background:linear-gradient(#8ff0b8,#22B56A);box-shadow:0 4px 0 #0F6B3C}
+  .pedido button:active{transform:translateY(3px);box-shadow:0 1px 0 #0F6B3C}
+  .pie{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .sin{text-align:center;padding:40px 10px;color:var(--suave)} .sin b{color:var(--texto);display:block;font-size:20px;margin-bottom:8px}
+  [hidden]{display:none!important}
+</style></head>
+<body>
+<header class="cab"><img src="logo.svg" alt=""><div><h1>Porra</h1><p id="estado"><span class="punto"></span>Conectando…</p></div><div class="gente" id="gente">–<small>viendo</small></div></header>
+<div class="redes" id="redes"></div>
+<section id="sinCodigo" class="sin" hidden><b>Escanea el QR de Porra</b>En la compu: Porra → Teléfono.</section>
+<main id="todo">
+  <h2>Pantalla</h2>
+  <div class="seg" id="ver"><button data-v="0" aria-pressed="true">No ver (ahorra)</button><button data-v="1">Ver</button></div>
+  <div class="pantalla" id="pantalla" hidden><span>Esperando imagen…</span></div>
+  <div id="pedidosCaja" hidden><h2>Te pidieron</h2><div class="pedidos" id="pedidos"></div></div>
+  <h2>Ya</h2><div class="teclas" id="tYa"></div>
+  <h2>Fondo</h2><div class="teclas" id="tFondo"></div>
+  <h2>Chat</h2><div class="teclas" id="tChat"></div>
+  <h2>Gente inventada</h2>
+  <div class="seg" id="npc"><button data-v="mucho">Mucha</button><button data-v="normal">Normal</button><button data-v="poco">Poca</button><button data-v="nada">Nada</button></div>
+  <h2>Aviso en pantalla</h2>
+  <form class="aviso" id="fAviso"><input id="aviso" maxlength="140" placeholder="Ej. Ahorita vuelvo" autocomplete="off"><button>Mandar</button></form>
+  <h2>Chat</h2><div class="chat" id="chat"></div>
+  <div class="pie"><button class="tecla verde" id="empezar">Empezar</button><button class="tecla rosa" id="apagar">Apagar</button></div>
+</main>
+<script type="module">
+import { svgIcono } from '../puente/iconos.js';
+import { urlRelevo, codigoBueno } from './motor/pareja.js';
+const $ = (s) => document.querySelector(s);
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, leer = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+/* el código de pareja: el del QR (y se guarda); después ya no hace falta escanear */
+const delQR = location.hash.slice(1).toLowerCase();
+if (codigoBueno(delQR)) { guardar('porra.control', delQR); history.replaceState(null, '', location.pathname); }
+const codigo = leer('porra.control');
+const TECLAS = {
+  tYa: [['clip', 'Clip', 'pelicula', 'amarillo'], ['meme', 'Meme', 'sonrisa', 'morado'], ['bonk', 'Bonk', 'rayo', 'rosa'], ['pat', 'Pat', 'dedo', 'turq'], ['cara', 'Cara', 'corona', 'naranja'], ['muro', 'Emojis', 'corazon', 'rosa']],
+  tFondo: [['fondo:fuego', 'Fuego', 'fuego', 'naranja'], ['fondo:espacio', 'Espacio', 'planeta', 'morado'], ['fondo:nada', 'Sin fondo', 'pantallaoff', 'turq'], ['fondo:matrix', 'Matrix', 'chip', 'verde'], ['fondo:disco', 'Fiesta', 'musica', 'rosa'], ['cabeza', 'De cabeza', 'repeticion', 'amarillo']],
+  tChat: [['encuesta', 'Encuesta', 'bandera', 'turq'], ['sorteo', 'Sorteo', 'regalo', 'verde'], ['apuesta', 'Apuesta', 'dados', 'morado'], ['tren', 'Hype', 'cohete', 'naranja'], ['creditos', 'Créditos', 'estrella', 'amarillo'], ['brb', 'Vuelvo', 'cafe', 'rosa']],
+};
+let ws = null, espera = 800, ultimo = 0, brb = false, verSi = false, foto = null;
+const mandar = (o, v) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'orden', o, v })); };
+for (const [id, lista] of Object.entries(TECLAS)) for (const [o, n, ic, col] of lista) {
+  const b = document.createElement('button'); b.className = 'tecla ' + col; b.dataset.o = o; b.innerHTML = svgIcono(ic) + `<span>${n}</span>`;
+  b.onclick = () => { const [orden, v] = o.split(':'); if (orden === 'brb') { brb = !brb; mandar('brb', brb); b.setAttribute('aria-pressed', String(brb)); } else mandar(orden, v);
+    navigator.vibrate?.(12); b.classList.add('hunde'); setTimeout(() => b.classList.remove('hunde'), 120); };
+  $('#' + id).appendChild(b);
+}
+for (const [id, n, ic, col] of [['empezar', 'Empezar', 'playcirculo'], ['apagar', 'Apagar', 'apagar']]) { const b = $('#' + id); b.innerHTML = svgIcono(ic) + `<span>${n}</span>`; b.onclick = () => mandar(id); void col; }
+const pintaSeg = (sel, v) => document.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+$('#ver').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; verSi = b.dataset.v === '1'; guardar('porra.ver', verSi ? '1' : '0'); pintaSeg('#ver', verSi ? '1' : '0'); $('#pantalla').hidden = !verSi; mandar('ver', verSi); };
+$('#npc').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; pintaSeg('#npc', b.dataset.v); mandar('npc', b.dataset.v); };
+$('#fAviso').onsubmit = (e) => { e.preventDefault(); const v = $('#aviso').value.trim(); if (v) { mandar('aviso', v); $('#aviso').value = ''; } };
+verSi = leer('porra.ver') === '1'; pintaSeg('#ver', verSi ? '1' : '0'); $('#pantalla').hidden = !verSi;
+
+const COLOR = { twitch: '#9146ff', youtube: '#ff0033', kick: '#1c8a00', tiktok: '#fe2c55' }, NOM = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', streamlabs: 'Streamlabs', streamelements: 'StreamElements', obs: 'OBS', discord: 'Discord' };
+function estado(s, txt) { const p = $('#estado'); p.replaceChildren(); const d = document.createElement('span'); d.className = 'punto' + (s ? ' si' : ''); p.append(d, txt); }
+/* el chat del teléfono: se actualiza por llave, sin rehacer lo que ya está (regla 13, cero parpadeo) */
+function pintarChat(l) {
+  const caja = $('#chat'), firma = l.map((m) => m.de + m.t).join('|'); if (caja.dataset.f === firma) return; caja.dataset.f = firma; caja.replaceChildren();
+  for (const m of l.slice(-8)) { const d = document.createElement('div'); if (/sis/.test(m.c)) d.className = 'sis'; else if (/mod/.test(m.c)) d.className = 'mod';
+    if (m.red) { const r = document.createElement('span'); r.className = 'r'; r.style.background = COLOR[m.red] || '#666'; r.textContent = NOM[m.red] || m.red; d.appendChild(r); }
+    if (m.de) { const b = document.createElement('b'); b.textContent = m.de; d.appendChild(b); } d.appendChild(document.createTextNode(m.t)); caja.appendChild(d); }
+}
+function recibir(m) {
+  ultimo = performance.now();
+  if (m.tipo === 'gente') { if (!m.visores) estado(false, 'Abre Porra en la compu'); return; }
+  if (m.t !== 'porra') return;
+  estado(true, m.vivo ? (m.brb ? 'En vivo · fuera' : 'En vivo') : 'Lista, sin empezar');
+  $('#gente').firstChild.textContent = m.vivo ? Number(m.gente || 0).toLocaleString('es-MX') : '–';
+  const r = $('#redes'); r.replaceChildren(...Object.entries(m.redes || {}).map(([k, v]) => { const s = document.createElement('span'); s.textContent = NOM[k] || k; if (v) s.className = 'si'; return s; }));
+  pintaSeg('#npc', m.npc || 'normal'); brb = !!m.brb; $('[data-o=brb]').setAttribute('aria-pressed', String(brb));
+  $('[data-o=clip]').disabled = !!m.ocupado;
+  if (m.ver !== verSi && ws?.readyState === 1) mandar('ver', verSi);
+  pintarChat(m.chat || []);
+  /* las peticiones pendientes: una tarjeta por cada una, con «Hecho» (por llave: no se rehace lo que ya está) */
+  const lp = m.pedidos || [], caja = $('#pedidos'); $('#pedidosCaja').hidden = !lp.length;
+  for (const el of [...caja.children]) if (!lp.some((x) => String(x.id) === el.dataset.id)) el.remove();
+  for (const x of lp) if (!caja.querySelector(`[data-id="${CSS.escape(String(x.id))}"]`)) {
+    const f = document.createElement('div'); f.className = 'pedido'; f.dataset.id = String(x.id);
+    const d = document.createElement('div'), b = document.createElement('b'); b.textContent = x.que; d.append(b, document.createTextNode(`${x.quien}${x.texto ? ': ' + x.texto : ''}`));
+    const h = document.createElement('button'); h.textContent = 'Hecho'; h.onclick = () => { mandar('hecho', x.id); f.remove(); if (!caja.children.length) $('#pedidosCaja').hidden = true; };
+    f.append(d, h); caja.appendChild(f);
+  }
+}
+function abrir() {
+  estado(false, 'Conectando…');
+  try { ws = new WebSocket(urlRelevo(codigo, 'operador')); } catch { return setTimeout(abrir, espera); }
+  ws.binaryType = 'blob';
+  ws.onopen = () => { espera = 800; mandar('ver', verSi); };
+  ws.onmessage = (e) => {
+    if (typeof e.data !== 'string') { if (!verSi) return; const u = URL.createObjectURL(e.data); if (!foto) { foto = document.createElement('img'); foto.alt = 'Lo que ve Porra'; $('#pantalla').replaceChildren(foto); } const viejo = foto.src; foto.src = u; if (viejo) setTimeout(() => URL.revokeObjectURL(viejo), 1000); return; }
+    try { recibir(JSON.parse(e.data)); } catch {}
+  };
+  ws.onclose = () => { estado(false, 'Sin conexión, reintentando…'); setTimeout(abrir, espera); espera = Math.min(espera * 2, 8000); };
+  ws.onerror = () => {};
+}
+if (!codigoBueno(codigo)) { $('#sinCodigo').hidden = false; $('#todo').hidden = true; estado(false, 'Sin emparejar'); }
+else abrir();
+/* si la compu deja de contestar 8 s, se avisa */
+setInterval(() => { if (ws?.readyState === 1 && performance.now() - ultimo > 8000) estado(false, 'Porra no contesta'); }, 3000);
+</script>
+</body></html>

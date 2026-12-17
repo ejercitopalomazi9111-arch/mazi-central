@@ -117,3 +117,18 @@ nada sobre el cuerpo, la piel, la religión ni nada sensible. SÓLO JSON: {"come
   } catch { return null; }
 }
 
+
+/* A LA GENTE DE VERDAD (Carlos, 17 dic: «que se mezclen los usuarios con los nuestros»): alguien del chat real escribió;
+   1 o 2 del chat inventado le contestan por su nombre, como compas del mismo chat. */
+export async function chatAlEspectador(nombre, texto) {
+  const k = llave(); if (!k || !texto) return null;
+  const sistema = `Eres el chat de un live (gente de varios países, buena onda, con humor de internet). Una persona de verdad
+del chat, llamada ${String(nombre).slice(0, 40)}, acaba de escribir algo. Contéstenle 1 o 2 personas del chat, empezando con @${String(nombre).slice(0, 40)}:
+si preguntó, respóndanle de verdad; si comentó, síganle la plática. Mensajes cortos, sobre todo en español de México,
+sin groserías fuertes y nada sobre el cuerpo, la piel, la religión ni nada sensible. Si pregunta si son bots o reales,
+díganle la verdad con humor: son el chat de Porra, inventado. SÓLO JSON: {"comentarios":[{"texto":"...","ingles":"traducción breve o vacío"}]}`;
+  try {
+    const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'groq', sistema, texto: `Escribió: «${String(texto).slice(0, 300)}»`, json: true, tope: 300, espera: 15000 }) });
+    if (!r.ok) return null; return leer((await r.json()).texto || '')?.comentarios || null;
+  } catch { return null; }
+}

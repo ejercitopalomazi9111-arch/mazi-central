@@ -23,6 +23,7 @@ const ESTILO = `
 .p-subs{position:fixed;left:0;right:0;bottom:14px;z-index:9;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:0 4vw;
   font:700 clamp(16px,2.1vw,26px)/1.3 "Segoe UI",Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000,0 0 3px #000,0 0 1px #000}
 .p-subs.vacia{display:none}
+.p-subs.solo{grid-template-columns:minmax(0,1fr);padding:0 12vw} .p-subs.solo .en{display:none}
 .p-subs>div{text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:end}
 .p-subs .en{color:#fff6c9}
 .p-subs .prov{color:#d8d2e6;font-style:italic}
@@ -30,10 +31,17 @@ const ESTILO = `
 .p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .p-col{display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
-.p-msg{font:700 14px/1.25 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;background:rgba(14,10,22,.78);padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+/* LAS BURBUJAS (Carlos, 17 dic: «dales otro estilo más tipo Mazi, igual a mi cámara»): el mismo canto blanco de la cámara,
+   cara con luz arriba, canto oscuro abajo como los botones de la casa, y entran con un rebote corto */
+.p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
+  background:linear-gradient(180deg,rgba(52,42,70,.96),rgba(22,17,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:0 100%}
+.p-msg .red{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;margin-right:6px;vertical-align:-4px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.p-msg .red img{width:11px;height:11px;display:block}
+.p-msg .red.porra{background:#2a2333} .p-msg .red.porra img{width:15px;height:15px}
 .p-msg b{margin-right:6px}
 .p-msg .ins{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;background:#6b46ff;color:#fff;vertical-align:1px}
-.p-msg.mod{background:rgba(10,40,30,.86)} .p-msg.mod .ins{background:#1fa855} .p-msg.sis{background:rgba(60,30,120,.9);color:#efe7ff}
+.p-msg.mod{border-color:#3ddc84;background:linear-gradient(180deg,rgba(24,70,50,.96),rgba(10,36,26,.96))} .p-msg.mod .ins{background:#1fa855} .p-msg.sis{border-color:#ffd23f;background:linear-gradient(180deg,rgba(84,52,150,.96),rgba(46,24,100,.96));color:#f4edff}
+.p-msg.real{border-color:#ffd23f}
 .p-msg.borrado{color:#8c84a3;font-style:italic} .p-msg.borrado i{display:none}
 .p-encuesta{width:290px;background:rgba(14,10,22,.9);border-radius:12px;padding:10px 12px;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#c9b8ff;display:flex;justify-content:space-between}
@@ -139,6 +147,8 @@ export class Escena {
     const [ces, cen] = this.barraSubs.children, poner = (el, t, prov) => { t = (t || '').slice(-160); if (el.textContent !== t) el.textContent = t; el.classList.toggle('prov', !!prov); };
     poner(ces, es, provisional); poner(cen, en, false);
     this.barraSubs.classList.toggle('vacia', !es && !en);
+    /* sin inglés, el español va solo y al centro (antes se quedaba en la mitad izquierda) */
+    this.barraSubs.classList.toggle('solo', !en);
   }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
   /** El fondo detrás de ti cambia unos segundos (fuego, espacio, nada, matrix, disco). */
@@ -222,8 +232,17 @@ export class Escena {
   }
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
+    /* «Nada» de gente inventada: sólo pasan los de verdad, los mods y los avisos del sistema */
+    if (this.callados && !m.de?.real && !/\b(mod|sis|real)\b/.test(m.clase || '')) return null;
+    /* lo último del chat, para el control del teléfono */
+    (this.ultimos ||= []).push({ t: String(m.texto || '').slice(0, 160), de: m.de?.nombre || '', red: m.de?.red || '', c: m.clase || '' }); if (this.ultimos.length > 12) this.ultimos.shift();
     const d = document.createElement('div'); d.className = 'p-msg' + (m.clase ? ' ' + m.clase : '');
     /* quién lo dice: su insignia (SUB, VIP, MOD, BOT), su nombre y su color de siempre */
+    /* a la izquierda del nombre, de dónde escribe: el logo de su red (Twitch, YouTube, Kick, TikTok); los de Porra, la porra */
+    if (!m.clase || !/sis/.test(m.clase)) { const s = document.createElement('span'), im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+      if (m.de?.red && m.de.marca) { s.className = 'red'; s.style.background = m.de.marca[1]; im.src = `${ARTE}redes/${m.de.red}.svg`; s.title = m.de.marca[0]; }
+      else { s.className = 'red porra'; im.src = `${ARTE}../logo.svg`; }
+      s.appendChild(im); d.appendChild(s); }
     if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
     if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
     d.appendChild(document.createTextNode(m.texto));
@@ -231,7 +250,7 @@ export class Escena {
     if (m.ingles) { const i = document.createElement('i'); i.textContent = m.ingles; d.appendChild(i); }
     if (this.chatCaja && this.vivo) {
       this.chatCaja.appendChild(d); while (this.chatCaja.children.length > 7) this.chatCaja.firstChild.remove();
-      d.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      d.animate([{ opacity: 0, transform: 'translateY(14px) scale(.86)' }, { opacity: 1, transform: 'translateY(-2px) scale(1.03)', offset: .65 }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
     } else {
       d.style.cssText = `position:fixed;z-index:6;pointer-events:none;max-width:300px;right:${20 + azar() * 30}px;bottom:${120 + azar() * 140}px`;
       this.raiz.appendChild(d);
@@ -356,7 +375,7 @@ export class Escena {
       if (grab) await Promise.race([new Promise((r) => { grab.onstop = r; try { grab.stop(); } catch { r(); } }), new Promise((r) => setTimeout(r, 2000))]);
       await Promise.race([carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished, new Promise((r) => setTimeout(r, 900))]);
       carta.remove();
-      if (partes.length) guardarClip(new Blob(partes, { type: grab?.mimeType || 'video/webm' }), clip).catch(() => {});
+      if (partes.length) { const b = new Blob(partes, { type: grab?.mimeType || 'video/webm' }); guardarClip(b, clip).catch(() => {}); try { this.alClipGuardado?.(b, clip); } catch {} }
       return true;
     } finally { clip.soltar(); this.ocupado = false; }
   }

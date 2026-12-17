@@ -139,7 +139,8 @@ export class Comunidad {
     if (c) setTimeout(() => this.decir(c, this.con(uno(RESPUESTAS), uno([a, b]))), fin);
     if (pleito && azar() < .5) setTimeout(() => this.mod(...this.con(uno(CALMA), a, b)), fin + 1500);
   }
-  decir(p, [es, en], extra = {}) { return this.escena.comentar({ texto: es, ingles: en, de: p, ...extra }); }
+  /* con «Nada» de gente inventada se callan todos los inventados (hasta lo que ya venía en camino); los de verdad y los mods sí hablan */
+  decir(p, [es, en], extra = {}) { if (this.callados && !p?.real && !MODS.includes(p)) return null; return this.escena.comentar({ texto: es, ingles: en, de: p, ...extra }); }
   sistema(es, en) { return this.escena.comentar({ texto: es, ingles: en, de: { nombre: '', color: '#bba8ff' }, clase: 'sis' }); }
   mod(es, en) { return this.decir(uno(MODS), [es, en], { clase: 'mod' }); }
 
@@ -155,7 +156,7 @@ export class Comunidad {
       else { const [es, en] = uno(pool); this.decir(p, [azar() < .22 ? es + ' ' + uno(EMOJIS) : es, en]); }
       /* a veces otro le contesta con @ */
       if (azar() < .22) { const q = this.alguien(); if (q !== p) setTimeout(() => this.decir(q, this.con(uno(RESPUESTAS), p)), entre(900, 2400)); }
-      this.prox.chat = t + Math.max(1.1, 8 - Math.log10(this.gente) * 2) * entre(.6, 1.4);
+      this.prox.chat = t + Math.max(1.1, 8 - Math.log10(this.gente) * 2) * entre(.6, 1.4) * (this.ritmo || 1);
     }
     /* lo que se ve: apagada o tapada, el techo, nadie en la silla */
     if (t >= this.prox.ver) {
@@ -217,8 +218,11 @@ export class Comunidad {
     if (this.apuesta || this.ronda) return;   /* una tarjeta a la vez */
     let [q, ops] = uno(ENCUESTAS); if (!ops) ops = [0, 1, 2].map(() => uno(JUEGOS)[0]).filter((x, i, a) => a.indexOf(x) === i);
     const votos = ops.map(() => 0), fin = ahora() + 30; this.ronda = 'encuesta';
+    /* la gente de verdad vota escribiendo 1, 2, 3 o la opción (mezcla.js) */
+    this.encuestaViva = { ops, votos, votaron: new Set() };
+    if (this.mezcla?.activos().length) this.sistema(`Vota escribiendo ${ops.map((o, i) => `${i + 1} = ${o}`).join(', ')}`, 'Vote with the number');
     this.sistema(`ENCUESTA: ${q}`, `POLL: ${q}`);
-    const paso = () => { if (ahora() > fin) { const g = votos.indexOf(Math.max(...votos)); this.escena.tarjeta?.(null); this.sistema(`Ganó «${ops[g]}» con ${votos[g]} votos`, `"${ops[g]}" won with ${votos[g]} votes`); this.ronda = null; return; }
+    const paso = () => { if (ahora() > fin) { const g = votos.indexOf(Math.max(...votos)); this.escena.tarjeta?.(null); this.encuestaViva = null; this.sistema(`Ganó «${ops[g]}» con ${votos[g]} votos`, `"${ops[g]}" won with ${votos[g]} votes`); this.ronda = null; return; }
       const n = Math.max(1, Math.round(this.gente / 120 * entre(.3, 1.2))); for (let i = 0; i < n; i++) votos[Math.floor(azar() ** 1.4 * ops.length)]++;
       this.escena.tarjeta?.({ titulo: 'Encuesta', q, ops, votos, resta: Math.ceil(fin - ahora()) }); setTimeout(paso, 900); };
     paso();
@@ -229,13 +233,14 @@ export class Comunidad {
     const a = uno(APUESTAS), dur = /1 minuto/.test(a.q) ? 60 : /3 minutos/.test(a.q) ? 180 : 120;
     this.apuesta = { ...a, hasta: ahora() + dur, si: Math.round(entre(2000, 60000)), no: Math.round(entre(2000, 60000)) };
     this.sistema(`APUESTA: ${a.q}`, `PREDICTION: ${a.q}`);
+    if (this.mezcla?.activos().length) this.sistema('Apuesta tus puntos Porra: !si 100 o !no 100', 'Bet your Porra points: !si 100 or !no 100');
     const pinta = () => { if (!this.apuesta) return; const b = this.apuesta; this.escena.tarjeta?.({ titulo: 'Apuesta', q: b.q, ops: [a.si, a.no], votos: [b.si, b.no], resta: Math.ceil(b.hasta - ahora()), puntos: true });
       if (azar() < .5) b[azar() < .5 ? 'si' : 'no'] += Math.round(entre(100, 5000)); setTimeout(pinta, 1000); };
     pinta();
     for (let i = 0; i < 3; i++) setTimeout(() => this.decir(this.alguien('apostador'), uno(HABLA.apostador)), 2000 + i * 3500);
   }
   cerrarApuesta(paso) {
-    const b = this.apuesta; if (!b) return; this.apuesta = null; this.escena.tarjeta?.(null);
+    const b = this.apuesta; if (!b) return; this.mezcla?.pagarApuesta(paso ? 'si' : 'no', b.reales || []); this.apuesta = null; this.escena.tarjeta?.(null);
     const gana = paso ? b.si : b.no, quien = paso ? HABLA.apostador : null;
     this.sistema(`Resultado: «${paso ? APUESTAS.find((x) => x.q === b.q).si : APUESTAS.find((x) => x.q === b.q).no}». Se repartieron ${(b.si + b.no).toLocaleString('es-MX')} puntos`, `Result: "${paso ? 'yes' : 'no'}". ${(b.si + b.no).toLocaleString('en-US')} points paid out`);
     this.decir(this.alguien('apostador'), uno(paso ? [P('LO SABÍA', 'I KNEW IT'), P('me hice rico', 'I got rich')] : [P('perdí todo otra vez', 'lost everything again'), P('nunca más apuesto', 'never betting again')]));
@@ -245,9 +250,9 @@ export class Comunidad {
   sorteo() {
     if (this.ronda) return;
     const premio = uno(['un sub de regalo', 'un saludo en el próximo video', 'escoger el siguiente juego', 'un dibujo del streamer']), en = { 'un sub de regalo': 'a gift sub', 'un saludo en el próximo video': 'a shoutout in the next video', 'escoger el siguiente juego': 'picking the next game', 'un dibujo del streamer': "a drawing by the streamer" }[premio];
-    this.ronda = 'sorteo'; this.sistema(`SORTEO: escribe !sorteo para ganar ${premio}`, `GIVEAWAY: type !sorteo to win ${en}`);
+    this.ronda = 'sorteo'; this.entrantesReales = []; this.sistema(`SORTEO: escribe !sorteo para ganar ${premio}`, `GIVEAWAY: type !sorteo to win ${en}`);
     const n = 8 + Math.floor(azar() * 8); for (let i = 0; i < n; i++) setTimeout(() => this.decir(this.alguien(), P('!sorteo', '!sorteo')), 600 + i * entre(500, 1100));
-    setTimeout(() => { const g = this.alguien(); this.sistema(`¡Ganó ${g.nombre}! Se lleva ${premio}`, `${g.nombre} won ${en}!`); setTimeout(() => this.decir(g, uno([P('NO MAMES GANÉ', 'NO WAY I WON'), P('gracias gracias gracias', 'thank you thank you'), P('primera vez que gano algo', 'first time I win anything')])), 1200);
+    setTimeout(() => { const r = this.entrantesReales || [], g = r.length && azar() < .6 ? uno(r) : this.alguien(); this.sistema(`¡Ganó ${g.nombre}! Se lleva ${premio}`, `${g.nombre} won ${en}!`); setTimeout(() => this.decir(g, uno([P('NO MAMES GANÉ', 'NO WAY I WON'), P('gracias gracias gracias', 'thank you thank you'), P('primera vez que gano algo', 'first time I win anything')])), 1200);
       setTimeout(() => this.decir(this.alguien('troll'), P('arreglado', 'rigged')), 2600); this.ronda = null; }, 14000);
   }
 

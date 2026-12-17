@@ -256,3 +256,11 @@
 /* sin barras de desplazamiento a la vista (se sigue pudiendo deslizar) */
 #deck.dk .dk-pag,#deck.dk .dk-paginas,#deck.dk .dk-tabs{scrollbar-width:none}
 #deck.dk .dk-pag::-webkit-scrollbar,#deck.dk .dk-paginas::-webkit-scrollbar,#deck.dk .dk-tabs::-webkit-scrollbar{display:none}
+
+/* ver o no la pantalla de la PC (17 dic) */
+.dk-marco{position:relative;flex:none}
+.dk-ojo{all:unset;position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;display:grid;place-items:center;cursor:pointer;
+  font:700 12px/1 'Inter Mazi',system-ui;color:#fff;background:linear-gradient(#3a2752,#241638);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 #120a1c}
+.dk-ojo:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #120a1c}
+.dk-marco.apagada .dk-video video,.dk-marco.apagada .dk-video i{visibility:hidden}
+.dk-marco.apagada .dk-video::after{content:'Pantalla oculta · la PC no gasta en mandarla';position:absolute;inset:0;display:grid;place-items:center;padding:0 24px;text-align:center;font:600 13px/1.3 'Inter Mazi',system-ui;color:#bfaedb}
