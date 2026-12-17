@@ -51,6 +51,11 @@
   .chat div{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
   .chat b{margin-right:5px} .chat .sis{color:#d6c4ff} .chat .mod b{color:#3ddc84}
   .chat .r{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;color:#fff;vertical-align:1px}
+  .pedidos{display:grid;gap:8px}
+  .pedido{display:flex;align-items:center;gap:10px;background:#221c2b;border:2px solid var(--acento);border-radius:14px;padding:8px 8px 8px 12px}
+  .pedido div{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere} .pedido b{display:block;font-size:15px}
+  .pedido button{min-width:72px;min-height:44px;border:0;border-radius:12px;font:900 14px "Segoe UI",Arial,sans-serif;color:#0b2a17;background:linear-gradient(#8ff0b8,#22B56A);box-shadow:0 4px 0 #0F6B3C}
+  .pedido button:active{transform:translateY(3px);box-shadow:0 1px 0 #0F6B3C}
   .pie{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
   .sin{text-align:center;padding:40px 10px;color:var(--suave)} .sin b{color:var(--texto);display:block;font-size:20px;margin-bottom:8px}
   [hidden]{display:none!important}
@@ -63,6 +68,7 @@
   <h2>Pantalla</h2>
   <div class="seg" id="ver"><button data-v="0" aria-pressed="true">No ver (ahorra)</button><button data-v="1">Ver</button></div>
   <div class="pantalla" id="pantalla" hidden><span>Esperando imagen…</span></div>
+  <div id="pedidosCaja" hidden><h2>Te pidieron</h2><div class="pedidos" id="pedidos"></div></div>
   <h2>Ya</h2><div class="teclas" id="tYa"></div>
   <h2>Fondo</h2><div class="teclas" id="tFondo"></div>
   <h2>Chat</h2><div class="teclas" id="tChat"></div>
@@ -122,6 +128,15 @@ function recibir(m) {
   $('[data-o=clip]').disabled = !!m.ocupado;
   if (m.ver !== verSi && ws?.readyState === 1) mandar('ver', verSi);
   pintarChat(m.chat || []);
+  /* las peticiones pendientes: una tarjeta por cada una, con «Hecho» (por llave: no se rehace lo que ya está) */
+  const lp = m.pedidos || [], caja = $('#pedidos'); $('#pedidosCaja').hidden = !lp.length;
+  for (const el of [...caja.children]) if (!lp.some((x) => String(x.id) === el.dataset.id)) el.remove();
+  for (const x of lp) if (!caja.querySelector(`[data-id="${CSS.escape(String(x.id))}"]`)) {
+    const f = document.createElement('div'); f.className = 'pedido'; f.dataset.id = String(x.id);
+    const d = document.createElement('div'), b = document.createElement('b'); b.textContent = x.que; d.append(b, document.createTextNode(`${x.quien}${x.texto ? ': ' + x.texto : ''}`));
+    const h = document.createElement('button'); h.textContent = 'Hecho'; h.onclick = () => { mandar('hecho', x.id); f.remove(); if (!caja.children.length) $('#pedidosCaja').hidden = true; };
+    f.append(d, h); caja.appendChild(f);
+  }
 }
 function abrir() {
   estado(false, 'Conectando…');

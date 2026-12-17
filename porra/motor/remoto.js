@@ -51,7 +51,7 @@ export class Remoto {
     this.mandar({ t: 'porra', vivo: !!d.encendido, gente: c?.gente || 0, npc: d.aj.npc || 'normal', ver: this.ver, ocupado: !!(d.escena.ocupado || d.armando),
       brb: !!d.stream?.enBrb, ronda: c?.ronda || (c?.apuesta ? 'apuesta' : '') || (c?.tren ? 'tren' : ''),
       redes: Object.fromEntries(Object.entries(d.conexiones?.estado || {}).map(([k, v]) => [k, !!v.bien])),
-      chat: (d.escena.ultimos || []).slice(-8) });
+      chat: (d.escena.ultimos || []).slice(-8), pedidos: (d.mezcla?.pedidos || []).slice(-6) });
   }
   /** Lo que manda el teléfono. Sólo nombres conocidos: lo demás se ignora. */
   orden(o, v) {
@@ -78,6 +78,7 @@ export class Remoto {
       case 'empezar': if (!d.encendido) d.alPedirEmpezar?.(); break;
       case 'apagar': if (d.encendido) d.alPedirApagar?.(); break;
       case 'ver': this.ver = !!v; break;
+      case 'hecho': if (d.mezcla) { const i = d.mezcla.pedidos.findIndex((x) => x.id === v); if (i >= 0) { const x = d.mezcla.pedidos.splice(i, 1)[0]; c?.sistema(`¡Hecho! «${x.que}» para ${x.quien}`, `Done: ${x.que} for ${x.quien}`); } } break;
       default: return;
     }
     this.estado();

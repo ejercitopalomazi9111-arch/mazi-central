@@ -109,6 +109,46 @@ function twitch(o, dar) {
   return () => toma.cerrar();
 }
 
+/* ═════════════ TWITCH CON CUENTA: los puntos del canal de verdad y quién te sigue (EventSub por WebSocket) ═════════════
+   El IRC no ve los canjes de puntos ni a los nuevos seguidores. Para eso se entra con Twitch una vez (Client ID de una
+   app propia en dev.twitch.tv; el token se queda sólo en esta compu) y Twitch avisa por EventSub. */
+export const TWITCH_PERMISOS = ['channel:read:redemptions', 'moderator:read:followers'];
+export function urlEntrarTwitch(cliente, regreso) {
+  return 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams({ response_type: 'token', client_id: cliente, redirect_uri: regreso, scope: TWITCH_PERMISOS.join(' '), state: 'porra' });
+}
+function twitchCuenta(o, dar) {
+  const H = { Authorization: 'Bearer ' + o.token, 'Client-Id': o.cliente };
+  let vivo = true, toma = null, yo = '';
+  const mal = (txt) => dar({ tipo: 'estado', red: 'twitchcuenta', bien: false, texto: txt });
+  const suscribir = async (sesion) => {
+    const pedir = (type, version, condition) => fetch('https://api.twitch.tv/helix/eventsub/subscriptions', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, version, condition, transport: { method: 'websocket', session_id: sesion } }) });
+    const r = await Promise.all([pedir('channel.channel_points_custom_reward_redemption.add', '1', { broadcaster_user_id: yo }), pedir('channel.follow', '2', { broadcaster_user_id: yo, moderator_user_id: yo })]);
+    if (r.some((x) => x.status === 401)) return mal('Vuelve a entrar con Twitch');
+    dar({ tipo: 'estado', red: 'twitchcuenta', bien: r[0].ok, texto: r[0].ok ? 'puntos del canal' : 'Twitch no dejó leer los canjes (' + r[0].status + ')' });
+  };
+  const abrir = (url) => {
+    toma?.cerrar();
+    toma = new Toma(url, {
+      mensaje: (d) => {
+        const m = JSON.parse(d), tipo = m.metadata?.message_type;
+        if (tipo === 'session_welcome') suscribir(m.payload.session.id).catch((e) => mal(e.message));
+        else if (tipo === 'session_reconnect') abrir(m.payload.session.reconnect_url);
+        else if (tipo === 'revocation') mal('Twitch quitó el permiso: vuelve a entrar');
+        else if (tipo === 'notification') {
+          const s = m.payload.subscription?.type, e = m.payload.event || {}, q = { nombre: e.user_name || e.user_login || 'Twitch', color: '#a970ff', insignias: [] };
+          if (s === 'channel.channel_points_custom_reward_redemption.add') dar({ tipo: 'canje', red: 'twitch', quien: q, que: limpio(e.reward?.title, 60), costo: +e.reward?.cost || 0, texto: limpio(e.user_input, 200) });
+          if (s === 'channel.follow') dar({ tipo: 'seguir', red: 'twitch', quien: q });
+        }
+      },
+      cerrado: () => {},
+    });
+  };
+  fetch('https://api.twitch.tv/helix/users', { headers: H }).then((r) => r.status === 401 ? Promise.reject(new Error('Vuelve a entrar con Twitch')) : r.json())
+    .then((j) => { yo = j.data?.[0]?.id; if (!yo) throw new Error('Twitch no dijo quién eres'); if (vivo) abrir('wss://eventsub.wss.twitch.tv/ws'); })
+    .catch((e) => mal(e.message));
+  return () => { vivo = false; toma?.cerrar(); };
+}
+
 /* ═════════════ KICK: Pusher, sin cuenta ═════════════ */
 const KICK_PUSHER = 'wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false';
 export const sinEmotesKick = (t) => String(t || '').replace(/\[emote:\d+:([^\]]+)\]/g, '$1');
@@ -302,6 +342,7 @@ export class Conexiones {
     const conectadas = Object.fromEntries(REDES.map((r) => [r, listo(r, c[r] || {})]));
     const dar = (e) => { if (e.tipo === 'estado') { this.estado[e.red] = { bien: e.bien, texto: e.texto }; this.alEstado?.(this.estado); } this.alEvento?.(e); };
     const F = { twitch, youtube, kick, tiktok, streamlabs, streamelements };
+    if (conectadas.twitch && c.twitch.token && c.twitch.cliente) { this.estado.twitchcuenta = { bien: false, texto: 'conectando…' }; this.paradas.push(twitchCuenta(c.twitch, dar)); }
     for (const red of Object.keys(F)) if (conectadas[red]) { this.estado[red] = { bien: false, texto: 'conectando…' }; try { this.paradas.push(F[red](c[red], dar, conectadas)); } catch (e) { dar({ tipo: 'estado', red, bien: false, texto: String(e.message || e) }); } }
     if (conectadas.obs) { this.obs = new OBS(c.obs, dar); this.paradas.push(() => this.obs.cerrar()); }
     this.discord = conectadas.discord ? c.discord.webhook : '';

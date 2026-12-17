@@ -22,11 +22,25 @@ const CONTESTA = [P('@{a} jajaja x2', '@{a} lol x2'), P('@{a} literal', '@{a} li
 const MENCION = [P('@{a} tú qué opinas?', '@{a} what do you think?'), P('@{a} sigues ahí?', '@{a} still there?'), P('@{a} ya canjeaste algo? tienes puntos', '@{a} redeemed anything yet? you have points'), P('@{a} échale un !bonk', '@{a} throw a !bonk'), P('@{a} de dónde nos ves?', '@{a} where are you watching from?'), P('@{a} me caes bien', '@{a} I like you')];
 const GRACIAS = [P('GRACIAS @{a}', 'THANK YOU @{a}'), P('W @{a}', 'W @{a}'), P('@{a} el patrocinador oficial', '@{a} the official sponsor'), P('qué rico @{a}', 'rich @{a}'), P('@{a} leyenda', '@{a} legend'), P('el millonario del chat: @{a}', 'chat millionaire: @{a}')];
 const con = (m, a) => m.map((x) => x.replaceAll('{a}', a));
+const norma = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+/* LAS PETICIONES de Carlos (Carlos, 17 dic: «comandos con puntos del canal para que los usuarios reales puedan activar
+   clips, memes, alertas, peticiones que yo haga»): una por renglón, «Sentadillas = 500». Se piden con !sentadillas
+   (la primera palabra) o con un canje de Twitch que se llame igual. */
+export function leerPeticiones() {
+  try { return (localStorage.getItem('porra.peticiones') || '').split('\n').map((l) => l.split('=')).filter(([n]) => norma(n))
+    .map(([n, c]) => ({ n: n.trim().slice(0, 40), c: Math.max(0, parseInt(c) || 300), k: norma(n).split(' ')[0] })).slice(0, 30); } catch { return []; }
+}
+/** El canje de Twitch o el comando que hace algo en pantalla (por nombre: «Bonk», «Meme en pantalla», «Clip»…). */
+export function accionDe(titulo) {
+  const t = norma(titulo); if (!t) return null;
+  for (const [k, [canje]] of Object.entries(COMANDOS)) if (t === k || t.includes(norma(canje)) || t.split(' ').includes(k)) return canje;
+  return null;
+}
 
 export class Mezcla {
   constructor({ comunidad, stream, escena, director }) {
     Object.assign(this, { comunidad, stream, escena, director });
-    this.reales = new Map(); this.porId = new Map(); this.apoyos = new Map(); this.likes = 0; this.ritmoReal = []; this.ultIA = -1e9; this.ultEfecto = -1e9; this.prox = ahora() + 40;
+    this.pedidos = []; this.reales = new Map(); this.porId = new Map(); this.apoyos = new Map(); this.likes = 0; this.ritmoReal = []; this.ultIA = -1e9; this.ultEfecto = -1e9; this.prox = ahora() + 40;
     try { this.puntos = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch { this.puntos = {}; }
     /* la comunidad le pregunta a la mezcla: votos, sorteo y apuestas de la gente de verdad */
     comunidad.mezcla = this;
@@ -97,6 +111,13 @@ export class Mezcla {
       for (let i = 0; i < 4; i++) setTimeout(() => c.decir(this.alguienQueContesta(), uno([P(`bienvenidos los de ${p.nombre}`, `welcome ${p.nombre}'s raiders`), P('RAID RAID RAID', 'RAID RAID RAID'), P('se llenó esto', "it's packed now"), P(`gracias por el raid @${p.nombre}`, `thanks for the raid @${p.nombre}`)])), 600 + i * 700);
       return;
     }
+    /* un canje de puntos del canal de Twitch: si se llama como algo de Porra, lo hace; si no, es una petición para Carlos */
+    if (ev.tipo === 'canje') {
+      const accion = accionDe(ev.que), pet = leerPeticiones().find((x) => norma(ev.que).includes(x.k));
+      if (accion && !pet) this.stream.canjeDe(p, accion, ev.costo, 'puntos del canal');
+      else this.pedido(p, pet?.n || ev.que, ev.texto, `${Number(ev.costo || 0).toLocaleString('es-MX')} puntos del canal`);
+      return;
+    }
     if (ev.tipo === 'compartir') { c.sistema(`${p.nombre} compartió el live`, `${p.nombre} shared the live`); this.sumar(p, 100); return; }
     if (ev.tipo === 'likes') {
       const antes = Math.floor(this.likes / 500); this.likes += ev.cantidad || 1;
@@ -132,7 +153,7 @@ export class Mezcla {
   comando(p, txt) {
     const c = this.comunidad, [cmd, arg] = txt.slice(1).toLowerCase().split(/\s+/), bot = (es, en) => c.mod(es, en);
     if (cmd === 'puntos') return bot(`@${p.nombre} tienes ${this.saldo(p).toLocaleString('es-MX')} puntos Porra`, `@${p.nombre} you have ${this.saldo(p)} Porra points`);
-    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} · !puntos · !top · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
+    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !puntos · !top · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
     if (cmd === 'top') { const top = Object.entries(this.puntos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v], i) => `${i + 1}. ${k.split(':').slice(1).join(':')} ${v.toLocaleString('es-MX')}`); return bot(top.length ? 'Top de puntos: ' + top.join(' · ') : 'Nadie tiene puntos todavía', 'Points leaderboard'); }
     /* con la gente de verdad no se finge: quien pregunte, sabe quién es inventado */
     if (cmd === 'bots' || cmd === 'npc') return bot('Los que traen marca (TW, YT, KICK, TT) son gente de verdad; los demás son el chat de Porra, inventado', 'Tagged users (TW, YT, KICK, TT) are real; the rest is Porra\'s simulated chat');
@@ -141,6 +162,13 @@ export class Mezcla {
       const n = Math.min(this.saldo(p), Math.max(10, parseInt(arg) || 100)); if (n < 10) return bot(`@${p.nombre} no te alcanzan los puntos`, `@${p.nombre} not enough points`);
       this.sumar(p, -n); const lado = cmd === 'no' ? 'no' : 'si'; c.apuesta[lado] += n; (c.apuesta.reales ||= []).push({ p, lado, n }); return;
     }
+    /* las peticiones de Carlos: !sentadillas, o !pedir sentadillas */
+    const pets = leerPeticiones(), pet = pets.find((x) => x.k === cmd) || (cmd === 'pedir' && pets.find((x) => x.k === norma(arg)));
+    if (pet) {
+      const t = ahora(); if (t - (p.ultCmd ?? -1e9) < 20) return;
+      if (this.saldo(p) < pet.c) return bot(`@${p.nombre} te faltan ${pet.c - this.saldo(p)} puntos (tienes ${this.saldo(p)})`, `@${p.nombre} you need ${pet.c - this.saldo(p)} more points`);
+      p.ultCmd = t; this.sumar(p, -pet.c); this.pedido(p, pet.n, txt.split(/\s+/).slice(cmd === 'pedir' ? 2 : 1).join(' ').slice(0, 140), `${pet.c} puntos Porra`); return;
+    }
     const def = COMANDOS[cmd]; if (!def) return;
     const [canje, costo] = def, t = ahora();
     if (t - (p.ultCmd ?? -1e9) < 20) return;   /* cada quien, un comando cada 20 s */
@@ -148,6 +176,13 @@ export class Mezcla {
     if (t - this.ultEfecto < 6 || (cmd === 'clip' && (this.escena.ocupado || this.director.armando))) return bot(`@${p.nombre} espérate tantito, va otro`, `@${p.nombre} hold on, one at a time`);
     p.ultCmd = t; this.ultEfecto = t; this.sumar(p, -costo);
     this.stream.canjeDe(p, canje, costo);
+  }
+  /** Una petición para Carlos: alerta grande, se lee en voz alta y le llega al teléfono como pendiente. */
+  pedido(p, que, texto = '', costo = '') {
+    this.escena.alerta({ arriba: `${p.nombre} pidió: ${que}`, abajo: texto || costo || '¡Te toca!', ingles: `${p.nombre} requested: ${que}`, sonido: 'canje', sticker: sticker(this.stream.base, '1f514'), leer: `${p.nombre} pidió ${que}. ${texto}` });
+    this.comunidad.sistema(`${p.nombre} pidió «${que}»${texto ? ': ' + texto : ''}`, `${p.nombre} requested "${que}"`);
+    this.pedidos.push({ id: Date.now() + Math.random(), quien: p.nombre, red: p.red, que, texto: String(texto || '').slice(0, 140) }); if (this.pedidos.length > 20) this.pedidos.shift();
+    setTimeout(() => this.comunidad.decir(this.alguienQueContesta(), uno([P(`a ver si lo hace jajaja`, 'lets see if he does it lol'), P(`@${p.nombre} buena petición`, `@${p.nombre} good one`), P('HAZLO HAZLO HAZLO', 'DO IT DO IT DO IT')])), 1800);
   }
   /** La apuesta se cerró: los que le atinaron se llevan el doble. */
   pagarApuesta(lado, l = []) {

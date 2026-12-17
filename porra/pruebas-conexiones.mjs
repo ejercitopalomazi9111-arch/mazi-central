@@ -15,6 +15,12 @@ const errores = [];
 /* ── Twitch ── */
 let twitch; await ctx.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, (ws) => { twitch = ws; ws.onMessage((m) => { if (String(m).startsWith('JOIN')) ws.send(':justinfan1!justinfan1@justinfan1.tmi.twitch.tv JOIN #prueba\r\n'); }); });
 const tw = (l) => twitch.send(l + '\r\n');
+/* ── Twitch con cuenta: Helix y EventSub ── */
+const subsTw = []; let eventsub = null;
+await ctx.route(/api\.twitch\.tv\/helix\/users/, (r) => r.fulfill({ json: { data: [{ id: '777', login: 'prueba' }] }, headers: { 'access-control-allow-origin': '*' } }));
+await ctx.route(/api\.twitch\.tv\/helix\/eventsub\/subscriptions/, (r) => { const b = JSON.parse(r.request().postData() || '{}'); subsTw.push({ type: b.type, sesion: b.transport?.session_id, auth: r.request().headers().authorization, id: r.request().headers()['client-id'] }); r.fulfill({ status: 202, json: { data: [{}] }, headers: { 'access-control-allow-origin': '*' } }); });
+await ctx.routeWebSocket(/eventsub\.wss\.twitch\.tv/, (ws) => { eventsub = ws; ws.send(JSON.stringify({ metadata: { message_type: 'session_welcome' }, payload: { session: { id: 'SES1' } } })); });
+const evsub = (type, event) => eventsub.send(JSON.stringify({ metadata: { message_type: 'notification' }, payload: { subscription: { type }, event } }));
 /* ── Kick ── */
 await ctx.route(/kick\.com\/api\/v2\/channels\/prueba/, (r) => r.fulfill({ json: { id: 1, chatroom: { id: 99 } }, headers: { 'access-control-allow-origin': '*' } }));
 let kick, kickSub = ''; await ctx.routeWebSocket(/ws-us2\.pusher\.com/, (ws) => { kick = ws; ws.send(JSON.stringify({ event: 'pusher:connection_established', data: JSON.stringify({ socket_id: '1.1' }) }));
@@ -49,13 +55,13 @@ p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (
 await p.goto(URL_);
 await p.evaluate(() => {
   localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', v: 2 }));
-  localStorage.removeItem('porra.puntos');
-  localStorage.setItem('porra.conexiones', JSON.stringify({ twitch: { canal: 'Prueba' }, kick: { canal: 'prueba' }, youtube: { llave: 'AIza-prueba', video: 'https://www.youtube.com/live/abcdefghijk' }, tiktok: { si: true }, streamlabs: { token: 'sl-token' }, streamelements: { token: 'jwt-bueno' }, obs: { si: true, clave: 'secreta', escena: 'BRB', replay: true }, discord: { webhook: 'https://discord.com/api/webhooks/1/abc' } }));
+  localStorage.removeItem('porra.puntos'); localStorage.setItem('porra.peticiones', 'Sentadillas = 100\nCanta una canción = 5000');
+  localStorage.setItem('porra.conexiones', JSON.stringify({ twitch: { canal: 'Prueba', cliente: 'cliente-prueba', token: 'token-prueba' }, kick: { canal: 'prueba' }, youtube: { llave: 'AIza-prueba', video: 'https://www.youtube.com/live/abcdefghijk' }, tiktok: { si: true }, streamlabs: { token: 'sl-token' }, streamelements: { token: 'jwt-bueno' }, obs: { si: true, clave: 'secreta', escena: 'BRB', replay: true }, discord: { webhook: 'https://discord.com/api/webhooks/1/abc' } }));
 });
 await p.reload();
 ok(/Twitch/.test(await p.textContent('#redesNota')), 'la nota dice qué redes están guardadas');
 /* la pantalla de redes: ocho secciones, cada una con sus campos */
-await p.click('#bRedes0'); ok((await p.locator('#redes details').count()) === 8, 'la pantalla de redes trae las 8');
+await p.click('#bRedes0'); ok((await p.locator('#redes details[data-red]').count()) === 8 && (await p.locator('#peticiones').count()) === 1, 'la pantalla de redes trae las 8 y las peticiones');
 await p.locator('#redes details[data-red=twitch] summary').click(); ok((await p.inputValue('#redes details[data-red=twitch] input')) === 'Prueba', 'el canal guardado sale en su campo');
 await p.screenshot({ path: '/tmp/porra-redes.png' });
 await p.click('#guardarRedes');
@@ -118,6 +124,20 @@ tw('@display-name=Pobre;id=m7 :pobre!pobre@pobre.tmi.twitch.tv PRIVMSG #prueba :
 tw('@display-name=Curioso;id=m8 :curioso!c@c.tmi.twitch.tv PRIVMSG #prueba :!bots'); await espera(500);
 ok((await chat()).some((x) => /son gente de verdad; los demás son el chat de Porra/.test(x.texto)), '!bots dice con honestidad quién es inventado');
 
+/* ── puntos del canal de verdad (EventSub) y peticiones ── */
+ok(subsTw.length === 2 && subsTw.every((s) => s.sesion === 'SES1' && s.auth === 'Bearer token-prueba' && s.id === 'cliente-prueba'), 'Twitch con cuenta: pide canjes y seguidores con su token');
+ok(subsTw.some((s) => s.type === 'channel.channel_points_custom_reward_redemption.add'), 'se suscribe a los canjes de puntos del canal');
+evsub('channel.channel_points_custom_reward_redemption.add', { user_name: 'Canjeador', reward: { title: 'Meme en pantalla', cost: 1000 }, user_input: '' }); await espera(700);
+ok((await alertas()).some((a) => /Canjeador canjeó «Meme en pantalla» \| 1,000 puntos del canal/.test(a)), 'un canje de Twitch llamado como algo de Porra lo hace');
+evsub('channel.channel_points_custom_reward_redemption.add', { user_name: 'Pedidor', reward: { title: 'Haz 10 sentadillas', cost: 500 }, user_input: 'ya' }); await espera(700);
+ok((await alertas()).some((a) => /Pedidor pidió: Sentadillas/.test(a)), 'un canje que se llama como una petición es petición');
+evsub('channel.channel_points_custom_reward_redemption.add', { user_name: 'Otro', reward: { title: 'Cuenta un chiste', cost: 300 }, user_input: 'de pollitos' }); await espera(700);
+ok((await alertas()).some((a) => /Otro pidió: Cuenta un chiste \| de pollitos/.test(a)), 'un canje desconocido le llega a Carlos como petición con lo que escribieron');
+evsub('channel.follow', { user_name: 'Seguidora' }); await espera(500);
+ok((await alertas()).some((a) => /Seguidora \| te empezó a seguir/.test(a)), 'Twitch con cuenta: los seguidores salen');
+tw('@display-name=Pedro;id=m10 :pedro!pedro@pedro.tmi.twitch.tv PRIVMSG #prueba :!sentadillas 20 por favor'); await espera(800);
+ok((await alertas()).some((a) => /Pedro pidió: Sentadillas \| 20 por favor/.test(a)), '!sentadillas con puntos Porra pide la petición');
+ok(await p.evaluate(() => window.porra.mezcla.pedidos.length) === 3, 'quedan 3 peticiones pendientes');
 /* ── lo que borra un mod de verdad se borra en Porra ── */
 tw('@login=kicker;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #prueba :hola Porra, qué tal'); await espera(300);
 ok(await p.evaluate(() => window.__chat.find((x) => x.texto === 'hola Porra, qué tal').el.classList.contains('borrado')), 'CLEARMSG de Twitch tacha el mensaje');

@@ -70,9 +70,9 @@ export class Stream {
     setTimeout(() => { try { c.hace(); } catch {} }, 1200); return c.n;
   }
   /** Un canje de alguien de verdad (con sus puntos Porra). */
-  canjeDe(p, nombre, costo) {
+  canjeDe(p, nombre, costo, unidad = 'puntos Porra') {
     const c = this.CANJES.find((x) => x.n === nombre); if (!c) return;
-    this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${costo.toLocaleString('es-MX')} puntos Porra`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
+    this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${Number(costo || 0).toLocaleString('es-MX')} ${unidad}`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
     setTimeout(() => { try { c.hace(); } catch {} }, 1200);
   }
   /* ── MEMES del banco: uno que vaya con lo que pasa; si no hay, uno al azar ── */

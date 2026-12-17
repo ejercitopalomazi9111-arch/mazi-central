@@ -97,7 +97,9 @@ import { listarClips, borrarClip } from './motor/escena.js';
 import { prepararTraductor } from './motor/subtitulos.js';
 import { urlControl } from './motor/remoto.js';
 import { agregarCanciones, listarCanciones, musicaCasa } from './motor/canciones.js';
-import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones } from './motor/conexiones.js';
+import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones, urlEntrarTwitch } from './motor/conexiones.js';
+/* regreso de «Entrar con Twitch»: el token viene en el # y se guarda sólo en esta compu */
+{ const h = new URLSearchParams(location.hash.slice(1)); if (h.get('state') === 'porra' && h.get('access_token')) { const c = leerConexiones(); c.twitch = { ...(c.twitch || {}), token: h.get('access_token') }; guardarConexiones(c); history.replaceState(null, '', location.pathname + location.search); sessionStorage.setItem('porra.twitchListo', '1'); } }
 const $ = (s) => document.querySelector(s);
 const base = new URL('./', location.href).href;
 const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
@@ -123,7 +125,7 @@ $('#llave').value = llave(); $('#llave').onchange = (e) => ponerLlave(e.target.v
 
 /* LAS REDES: chat, donaciones, OBS y Discord (motor/conexiones.js). Cada una con lo mínimo que pide. */
 const CAMPOS = {
-  twitch: [['canal', 'Canal', 'text', 'tu_canal']],
+  twitch: [['canal', 'Canal', 'text', 'tu_canal'], ['cliente', 'Client ID (para puntos del canal y seguidores)', 'text', 'dev.twitch.tv → Aplicaciones']],
   youtube: [['llave', 'Llave de la API', 'password', 'Google Cloud → YouTube Data API v3'], ['video', 'Enlace del live', 'text', 'youtube.com/live/…']],
   kick: [['canal', 'Canal', 'text', 'tu_canal'], ['sala', 'Número de sala (sólo si no conecta)', 'text', '']],
   tiktok: [['si', 'Con TikFinity abierto', 'check']],
@@ -147,18 +149,33 @@ const pintarRedes = (estado = d.conexiones?.estado || {}) => {
       else { x.type = tipo; x.placeholder = ph || ''; x.value = c[red]?.[k] || ''; l.append(document.createTextNode(rot), x); }
       campos.appendChild(l);
     }
+    /* Twitch con cuenta: los canjes de puntos del canal y los seguidores necesitan entrar una vez */
+    if (red === 'twitch') {
+      const regreso = new URL('./', location.href).href, n = document.createElement('p'); n.className = 'nota'; n.style.margin = '0';
+      n.textContent = `En tu app de dev.twitch.tv pon como «OAuth Redirect URL»: ${regreso}` + (c.twitch?.token ? ' · Ya entraste.' : '');
+      const b = document.createElement('button'); b.className = 'boton'; b.style.cssText = 'min-height:44px;font-size:15px;margin-top:4px'; b.textContent = c.twitch?.token ? 'Volver a entrar con Twitch' : 'Entrar con Twitch';
+      b.onclick = () => { const id = det.querySelector('[data-k=cliente]').value.trim(); if (!id) { det.querySelector('[data-k=cliente]').focus(); return; } $('#guardarRedes').click(); location.href = urlEntrarTwitch(id, regreso); };
+      campos.append(n, b);
+    }
     det.appendChild(campos); caja.appendChild(det);
   }
+  /* las peticiones: lo que la gente puede pedirte con puntos (!sentadillas) o con un canje de Twitch que se llame igual */
+  const det = document.createElement('details'); det.className = 'red'; det.dataset.extra = 'peticiones';
+  det.innerHTML = '<summary><i style="background:#FFD23F">PIDE</i><span>Peticiones</span><small></small></summary><div class="campos"><label>Una por renglón: nombre = puntos<textarea id="peticiones" rows="5" style="width:100%;font:inherit;font-size:16px;padding:8px;border-radius:12px;border:1px solid var(--linea);background:#15121a;color:var(--texto)" placeholder="Sentadillas = 500&#10;Canta una canción = 2000&#10;Saluda a alguien = 300"></textarea></label></div>';
+  caja.appendChild(det); try { det.querySelector('textarea').value = localStorage.getItem('porra.peticiones') || ''; } catch {}
 };
 const notaRedes = () => { const c = leerConexiones(); const l = REDES.filter((r) => Object.values(c[r] || {}).some(Boolean)).map((r) => NOMBRE_RED[r]); $('#redesNota').textContent = l.join(' · '); };
 const abrirRedes = () => { pintarRedes(); $('#dRedes').showModal(); };
 $('#bRedes0').onclick = abrirRedes; $('#bRedes').onclick = abrirRedes;
 $('#guardarRedes').onclick = () => {
-  const c = {}; for (const det of document.querySelectorAll('#redes details')) { const o = {}; for (const x of det.querySelectorAll('input')) o[x.dataset.k] = x.type === 'checkbox' ? x.checked : x.value.trim(); c[det.dataset.red] = o; }
+  try { localStorage.setItem('porra.peticiones', $('#peticiones')?.value || ''); } catch {}
+  const viejas = leerConexiones(), c = {}; for (const det of document.querySelectorAll('#redes details[data-red]')) { const o = {}; for (const x of det.querySelectorAll('input')) o[x.dataset.k] = x.type === 'checkbox' ? x.checked : x.value.trim(); c[det.dataset.red] = o; }
+  if (viejas.twitch?.token && c.twitch?.cliente === viejas.twitch.cliente) c.twitch.token = viejas.twitch.token;   /* el token no tiene campo: se conserva */
   guardarConexiones(c); notaRedes(); $('#dRedes').close();
   if (d.encendido) d.conectar();
 };
 notaRedes();
+if (sessionStorage.getItem('porra.twitchListo')) { sessionStorage.removeItem('porra.twitchListo'); setTimeout(() => { $('#redesNota').textContent += ' · Twitch: listo'; }, 0); }
 const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
 d.alEstadoRedes = (s) => { if ($('#dRedes').open) for (const det of document.querySelectorAll('#redes details')) { const st = s[det.dataset.red], e = det.querySelector('small'); if (st) { e.textContent = st.bien ? 'Conectado' : st.texto; e.className = st.bien ? 'bien' : 'mal'; } } };
 window.porra = d;

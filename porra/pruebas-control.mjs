@@ -44,6 +44,12 @@ await tel.click('#npc [data-v=poco]'); await espera(600); ok(await pc.evaluate((
 await tel.fill('#aviso', 'Ahorita vuelvo'); await tel.click('#fAviso button'); await espera(800);
 ok(await pc.evaluate(() => (window.porra.escena.ultimos || []).some((m) => m.t === 'Ahorita vuelvo')), 'el aviso sale en el chat de Porra');
 await espera(2500); ok((await tel.locator('#chat div').count()) > 0, 'el teléfono ve el chat');
+/* una petición le llega al teléfono y «Hecho» la quita */
+await pc.evaluate(async () => { const { Mezcla } = await import('./motor/mezcla.js'); const d = window.porra; d.crearComunidad(); d.mezcla ||= new Mezcla({ comunidad: d.comunidad, stream: d.stream, escena: d.escena, director: d }); d.mezcla.pedido({ nombre: 'Ana', red: 'twitch' }, 'Sentadillas', '20 por favor'); });
+await tel.waitForSelector('.pedido', { timeout: 5000 }).catch(() => {});
+ok(/Sentadillas/.test(await tel.textContent('#pedidos').catch(() => '')), 'la petición le llega al teléfono');
+await tel.click('.pedido button').catch(() => {}); await espera(1200);
+ok(await pc.evaluate(() => window.porra.mezcla.pedidos.length) === 0, '«Hecho» en el teléfono la quita en la compu');
 /* la imagen: con «No ver», ni un cuadro; con «Ver», llegan y se pintan */
 cuadros = 0; await espera(2500); ok(cuadros === 0, 'con «No ver» la compu no manda imagen');
 await tel.click('#ver [data-v="1"]'); await espera(3000); ok(cuadros >= 3, `con «Ver» llegan cuadros (${cuadros})`);
