@@ -520,7 +520,7 @@ const aviso = (t) => { poner('#aviso', t); reajustar(); };
 $('#fMacros').onclick = () => { invoke('abrir_macros'); cerrar(); };
 $('#fPuente').onclick = () => { invoke('abrir_puente'); cerrar(); };
 /* Porra (0.22): cada toque cambia — Apagada → Escritorio → Ventana → Apagada (Carlos: «que lo pueda apagar si me da tirones») */
-const PORRA = ['apagada', 'escritorio', 'ventana'], PORRA_NOM = { apagada: 'Apagada', escritorio: 'Escritorio', ventana: 'Ventana' };
+const PORRA = ['apagada', 'ventana', 'escritorio'], PORRA_NOM = { apagada: 'Apagada', escritorio: 'Escritorio', ventana: 'Ventana' };
 const pintarPorra = (m) => poner('#porraDer', PORRA_NOM[m] || 'Apagada');
 invoke('porra_estado').then(pintarPorra).catch(() => {});
 $('#fPorra').onclick = async () => { const ya = await invoke('porra_estado').catch(() => 'apagada'); const sig = PORRA[(PORRA.indexOf(ya) + 1) % 3];

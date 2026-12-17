@@ -1,11 +1,15 @@
 //! PORRA en el escritorio (Carlos, 16 dic): «que salga en mi escritorio, o en una ventana que yo pueda abrir, o apagada
 //! si voy a jugar y me da tirones». La página vive publicada (mazi-central/porra), así se actualiza sin reinstalar:
-//! · escritorio — una capa transparente del tamaño del monitor, siempre encima, que deja pasar los clics y que
-//!   NO sale en las capturas (así la foto de la pantalla no se trae a sí misma, ni sale en OBS si no se quiere);
+//! · escritorio — primero una ventanita con el menú de ajustes (Carlos, 17 dic: «no abrió ni menú, pidió micro y cámara
+//!   y comenzó sin dejarme ajustar nada, y no me dejaba usar la lap»); al darle «Empezar», la página pide `capa` y se
+//!   vuelve una capa transparente del tamaño del monitor, siempre encima, que deja pasar los clics y que NO sale en las
+//!   capturas (así la foto de la pantalla no se trae a sí misma, ni sale en OBS si no se quiere);
 //! · ventana — la página normal, con sus ajustes, que se mueve a otra pantalla o se cierra;
 //! · apagada — se cierra y deja de usar cámara y procesador.
 //! La pantalla la toma Rust (sin el diálogo de «compartir»): JPEG chiquito para el rollo de la página.
 use tauri::{AppHandle, Manager};
+
+const MENU: (f64, f64) = (560.0, 680.0);
 
 pub const URL: &str = "https://mazi-central.palomazi9111.workers.dev/porra/";
 
@@ -17,11 +21,8 @@ pub fn construir(app: &AppHandle, modo: &str) -> Result<(), String> {
     let mut b = tauri::WebviewWindowBuilder::new(app, "porra", tauri::WebviewUrl::External(url))
         .additional_browser_args(crate::ARGUMENTOS_WEB).title("Porra");
     if escritorio {
-        let m = app.primary_monitor().ok().flatten().ok_or("No encontré el monitor")?;
-        let esc = m.scale_factor();
-        b = b.transparent(true).decorations(false).always_on_top(true).skip_taskbar(true).focused(false).shadow(false).resizable(false)
-            .position(m.position().x as f64 / esc, m.position().y as f64 / esc)
-            .inner_size(m.size().width as f64 / esc, m.size().height as f64 / esc);
+        /* transparente desde el principio (no se puede cambiar después), pero chiquita, normal y sin quedarse encima */
+        b = b.transparent(true).decorations(false).shadow(false).resizable(false).inner_size(MENU.0, MENU.1).center();
     } else {
         b = b.inner_size(1100.0, 680.0).min_inner_size(640.0, 420.0).center();
     }
@@ -34,6 +35,22 @@ pub fn construir(app: &AppHandle, modo: &str) -> Result<(), String> {
         }
     }
     let _ = w;
+    Ok(())
+}
+
+/// Escritorio: `si` = ya empezó, la ventanita se vuelve la capa de todo el monitor, encima y sin atrapar clics;
+/// `no` = regresa a la ventanita del menú, normal, para ajustar.
+pub fn capa(app: &AppHandle, si: bool) -> Result<(), String> {
+    let w = app.get_webview_window("porra").ok_or("Porra no está abierta")?;
+    if si {
+        let m = w.current_monitor().ok().flatten().or_else(|| app.primary_monitor().ok().flatten()).ok_or("No encontré el monitor")?;
+        let _ = w.set_position(tauri::PhysicalPosition::new(m.position().x, m.position().y));
+        let _ = w.set_size(tauri::PhysicalSize::new(m.size().width, m.size().height));
+        let _ = w.set_always_on_top(true); let _ = w.set_skip_taskbar(true); let _ = w.set_ignore_cursor_events(true);
+    } else {
+        let _ = w.set_ignore_cursor_events(false); let _ = w.set_always_on_top(false); let _ = w.set_skip_taskbar(false);
+        let _ = w.set_size(tauri::LogicalSize::new(MENU.0, MENU.1)); let _ = w.center(); let _ = w.set_focus();
+    }
     Ok(())
 }
 

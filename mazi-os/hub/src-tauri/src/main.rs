@@ -261,6 +261,8 @@ fn porra_estado(app: AppHandle) -> String {
 }
 /// La capa del escritorio deja pasar los clics (se prende cuando la página ya tiene permiso de cámara).
 #[tauri::command]
+fn porra_capa(app: AppHandle, si: bool) -> Result<(), String> { porra::capa(&app, si) }
+#[tauri::command]
 fn porra_atravesar(app: AppHandle, si: bool) { if let Some(w) = app.get_webview_window("porra") { let _ = w.set_ignore_cursor_events(si); } }
 #[tauri::command]
 async fn porra_pantalla(ancho: u32) -> Result<tauri::ipc::Response, String> {
@@ -400,7 +402,7 @@ fn main() {
                 .build(),
         )
         .manage(sistema::Estado::nuevo())
-        .invoke_handler(tauri::generate_handler![porra_modo, porra_estado, porra_atravesar, porra_pantalla, macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, abrir_puente, multimedia, bloquear, tamano, salir, fijar])
+        .invoke_handler(tauri::generate_handler![porra_modo, porra_estado, porra_capa, porra_atravesar, porra_pantalla, macros_leer, macros_guardar, macro_correr, macro_parar, macro_corriendo, macro_grabar, macro_tomar, abrir_macros, matzi_escuchar, matzi_parar, matzi_pensar, matzi_hacer, mostrar_barra, voz_decir, voz_frase, voz_preparar, voz_motor, matzi_libre, oido_poner, matzi_poner, limpiar_ya, limpiar_conf, vidrio, volumen_leer, volumen_poner, volumen_silencio, brillo_leer, brillo_poner, version, inicio_estado, inicio_poner, osd, buscar_actualizacion, actualizar_ya, estado, lista_apps, icono_app, abrir, abrir_puente, multimedia, bloquear, tamano, salir, fijar])
         .setup(move |app| {
             let gs = app.global_shortcut();
             let _ = gs.register(lanzador);
@@ -414,7 +416,8 @@ fn main() {
             /* Porra: si se quedó prendida (escritorio o ventana), vuelve igual al arrancar */
             if let Ok(dir) = app.path().app_data_dir() {
                 if let Ok(m) = std::fs::read_to_string(dir.join("porra.txt")) {
-                    if m == "escritorio" || m == "ventana" { let h = app.handle().clone(); tauri::async_runtime::spawn(async move { let _ = porra::construir(&h, &m); }); }
+                    /* al prender la compu sólo regresa la ventana; la capa del escritorio se abre a mano */
+                    if m == "ventana" { let h = app.handle().clone(); tauri::async_runtime::spawn(async move { let _ = porra::construir(&h, &m); }); }
                 }
             }
             macros::app::registrar(app.handle());
