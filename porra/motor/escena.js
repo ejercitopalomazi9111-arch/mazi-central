@@ -33,7 +33,7 @@ const ESTILO = `
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 /* LAS BURBUJAS (Carlos, 17 dic: «dales otro estilo más tipo Mazi, igual a mi cámara»): el mismo canto blanco de la cámara,
    cara con luz arriba, canto oscuro abajo como los botones de la casa, y entran con un rebote corto */
-.p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
+.p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;overflow-wrap:anywhere;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
   background:linear-gradient(180deg,rgba(52,42,70,.96),rgba(22,17,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:0 100%}
 .p-msg .red{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;margin-right:6px;vertical-align:-4px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .p-msg .red img{width:11px;height:11px;display:block}
@@ -114,6 +114,8 @@ export class Escena {
         else { g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
         if (this.avisoCam) this.avisoCam = '';
         if (this.cabeza) g.restore();
+        /* el marco con las manos y su filtro (marcos.js) */
+        try { this.marcos?.pintar(g, { vw, vh, sx, sy, sw, sh, cw, ch }, this.espejo !== false, ya); } catch (e) { if (!this.errMarco) { this.errMarco = true; console.warn('Porra: el marco falló', e); } }
         this.pintarEscaneo(g, vigia, ms / 1000, { vw, vh, sx, sy, sw, sh, cw, ch });
         /* el gag de la cara (lentes, cuernos, láser, doge…) sobre tu cámara del live */
         const cg = this.caraGag, c = vigia?.estado?.caja;

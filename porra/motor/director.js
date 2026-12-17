@@ -17,8 +17,9 @@ import { Conexiones, hayConexiones } from './conexiones.js';
 import { Mezcla } from './mezcla.js';
 import { Remoto } from './remoto.js';
 import { Salida, codigoSalida } from './salida.js';
+import { Marcos } from './marcos.js';
 
-export const AJUSTES = { npc: 'normal', ingles: true, camTel: false, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { npc: 'normal', ingles: true, camTel: false, marcos: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -110,6 +111,13 @@ export class Director {
     /* la webcam de la compu se apaga al soltarla; la del teléfono NO (se reusa si vuelves a empezar) */
     if (!ajena) this.paradasCam.push(() => v.srcObject?.getTracks().forEach((t) => t.stop()));
     this.vigia.mirarCamara(v, { cada: this.aj.ligero ? 250 : 125, espejo });
+    /* el rectángulo con las manos: un filtro distinto cada vez (marcos.js) */
+    if (this.aj.marcos !== false) {
+      this.marcos ||= new Marcos(); this.escena.marcos = this.marcos; this.marcos.mirar(v, { cada: this.aj.ligero ? 240 : 140 });
+      this.marcos.alNuevo = (n) => { this.escena.sonido('whoosh'); const c = this.comunidad; if (!c) return;
+        setTimeout(() => c.decir(c.alguien(), uno([[`MODO ${n.toUpperCase()}`, `${n.toUpperCase()} MODE`], [`ese filtro ${n} está bien chido`, `that ${n} filter is sick`], [`hazlo otra vez, quiero ver otro`, 'do it again, I want another one'], ['¿cómo le haces eso con las manos?', 'how do you do that with your hands?']])), 700); };
+      this.paradasCam.push(() => this.marcos.parar());
+    }
     this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
   }
   /** La cámara del teléfono (Carlos, 17 dic: «que pueda usar mi teléfono como la cámara directamente, en horizontal o
