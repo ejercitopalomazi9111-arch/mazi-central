@@ -15,8 +15,9 @@ import { Stream, sticker } from './stream.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
 import { Conexiones, hayConexiones } from './conexiones.js';
 import { Mezcla } from './mezcla.js';
+import { Remoto } from './remoto.js';
 
-export const AJUSTES = { npc: 'normal', fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { npc: 'normal', ingles: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -49,10 +50,12 @@ export class Director {
       } else if (azar() < .55) setTimeout(() => this.escena.comentar(reaccionDicho(f)), 600 + azar() * 1800);
     });
     addEventListener('storage', (e) => { if (e.key === 'porra.ajustes') this.ponerAjustes(leerAjustes()); });
+    /* el teléfono la maneja aunque no esté prendida (remoto.js) */
+    this.remoto = new Remoto(this);
   }
   ponerAjustes(a) {
     const reinicia = a.fuente !== this.aj.fuente || a.ligero !== this.aj.ligero || a.mic !== this.aj.mic || a.completa !== this.aj.completa; this.aj = a;
-    Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar }); this.escena.ponerVivo(a.vivo);
+    Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar }); this.subs.ingles = a.ingles !== false; this.escena.ponerVivo(a.vivo);
     if (reinicia && this.encendido) { this.apagar(); this.encender(); }
   }
   async encender() {

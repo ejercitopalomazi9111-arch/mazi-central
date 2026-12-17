@@ -7,14 +7,32 @@ import { SALA, llave } from './ia.js';
 
 /* EN INGLÉS (Carlos, 16 dic: «que los subtítulos estén en inglés»): hablas en español y sale traducido. Primero el
    traductor que trae el navegador (Chrome/Edge, en la compu, sin internet); si no hay, la IA de La Sala (Groq, rápida). */
-let traductor = null;
-async function aIngles(txt) {
-  try { if ('Translator' in self) { traductor ??= await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const r = await traductor.translate(txt); if (r) return r; } } catch {}
+let traductor = null, sinTraductor = false;
+/* (Carlos, 17 dic: «arregla los subtítulos de inglés porque hasta ahora no se activan nunca») El traductor de Chrome/Edge
+   puede quedarse esperando PARA SIEMPRE (pide bajar el idioma y eso necesita un toque): antes el await nunca regresaba y
+   nunca se llegaba a los respaldos. Ahora todo lleva tope de tiempo y, si el del navegador falla una vez, ya no se usa. */
+const conTope = (p, ms) => Promise.race([p, new Promise((_, x) => setTimeout(() => x(new Error('tope')), ms))]);
+const OPC = { sourceLanguage: 'es', targetLanguage: 'en' };
+/** Se llama con el toque de «Empezar»: si el navegador trae traductor pero falta bajar el inglés, ése es el momento. */
+export function prepararTraductor() {
+  if (!('Translator' in self) || traductor) return;
+  try { self.Translator.create(OPC).then((t) => { traductor = t; sinTraductor = false; }, () => {}); } catch {}
+}
+async function memoria(txt) {
+  try { const r = await conTope(fetch('https://api.mymemory.translated.net/get?langpair=es|en&q=' + encodeURIComponent(txt.slice(0, 450))), 6000); const j = await r.json(); const t = String(j?.responseData?.translatedText || '').trim(); return /MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(t) ? '' : t; } catch { return ''; }
+}
+export async function aIngles(txt) {
+  if (!sinTraductor && 'Translator' in self) {
+    try {
+      if (!traductor) { const a = await conTope(self.Translator.availability(OPC), 1500); if (a !== 'available') throw new Error(a); traductor = await conTope(self.Translator.create(OPC), 3000); }
+      const r = await conTope(traductor.translate(txt), 3000); if (r) return r;
+    } catch { if (!traductor) sinTraductor = true; }
+  }
   const k = llave();
-  /* sin llave y sin traductor del navegador (el iPhone): el traductor gratis de MyMemory, que no pide cuenta */
-  if (!k) { try { const r = await fetch('https://api.mymemory.translated.net/get?langpair=es|en&q=' + encodeURIComponent(txt.slice(0, 450))); const j = await r.json(); const t = String(j?.responseData?.translatedText || '').trim(); return /MYMEMORY WARNING|QUERY LENGTH/i.test(t) ? '' : t; } catch { return ''; } }
-  try { const r = await fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'groq', sistema: 'Traduce al inglés lo que te pasen, natural y corto, como subtítulo. Contesta SÓLO la traducción.', texto: txt, tope: 200, espera: 15000 }) });
-    return r.ok ? String((await r.json()).texto || '').trim().replace(/^"|"$/g, '') : ''; } catch { return ''; }
+  if (k) { try { const r = await conTope(fetch(SALA, { method: 'POST', headers: { 'content-type': 'application/json', 'X-Llave': k }, body: JSON.stringify({ motor: 'groq', sistema: 'Traduce al inglés lo que te pasen, natural y corto, como subtítulo. Contesta SÓLO la traducción.', texto: txt, tope: 200, espera: 15000 }) }), 9000);
+    const en = r.ok ? String((await r.json()).texto || '').trim().replace(/^"|"$/g, '') : ''; if (en) return en; } catch {} }
+  /* sin llave, o si La Sala no contestó: el traductor gratis de MyMemory, que no pide cuenta */
+  return memoria(txt);
 }
 
 export class Subtitulos {
@@ -42,7 +60,7 @@ export class Subtitulos {
           if (txt) { const t1 = ahora(), t0 = inicio ?? t1 - Math.max(1, txt.split(' ').length * .38), item = { t0, t1, texto: txt, en: '' };
             this.lista.push(item); while (this.lista.length > 80) this.lista.shift(); for (const f of this.frases) f(txt);
             /* en cuanto llega la traducción, se cambia el subtítulo (si sigue siendo el último) */
-            aIngles(txt).then((en) => { if (!en) return; item.en = en; if (this.lista.at(-1) === item) { this.vivo = en; this.en = en; this.es = txt; this.provisional = false; item.t1 = ahora(); this.avisar(); } }); }
+            if (this.ingles !== false) aIngles(txt).then((en) => { if (!en) return; item.en = en; if (this.lista.at(-1) === item) { this.vivo = en; this.en = en; this.es = txt; this.provisional = false; item.t1 = ahora(); this.avisar(); } }); }
           inicio = null;
         } else { parcial += txt + ' '; if (inicio == null) inicio = ahora() - .4; }
         if (res.isFinal) pendiente = ''; 

@@ -83,6 +83,7 @@ ok(c.some((x) => x.marca === 'KICK' && x.texto === 'saludos desde kick KEKW'), '
 ok(c.some((x) => x.marca === 'TT' && x.texto === 'hola de tiktok'), 'TikTok: sale con su marca TT');
 await espera(3500); c = await chat();
 ok(c.some((x) => !x.marca && /@Lalo_TW/.test(x.texto)), 'alguien inventado saluda a la gente de verdad con @');
+await p.screenshot({ path: process.env.FOTO || '/tmp/porra-chat.png' });
 
 /* ── YouTube: lo viejo no se repite, lo nuevo sí, y el Super Chat es alerta ── */
 await p.waitForFunction(() => window.__chat.some((x) => x.marca === 'YT'), null, { timeout: 25000 }).catch(() => {});
