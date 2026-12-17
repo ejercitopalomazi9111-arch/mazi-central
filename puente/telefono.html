@@ -640,7 +640,7 @@ function deCanal(m){
   if(m.t === 'matzi') deMatzi(m);
   if(m.t === 'energia' && m.a === 'despertar') avisar(m.bien ? 'Listo: despierta a esa hora.' : 'No se pudo programar: ' + (m.error || ''), 4000);
   if(m.t === 'limpieza'){ const r = m.r || {}; avisar(`RAM ${Math.round(r.antes)}% → ${Math.round(r.despues)}%${r.cerrados?.length ? ' · cerré ' + r.cerrados.join(', ') : ''}`, 4000); }
-  if(m.t === 'permiso'){ permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(typeof m.hub === 'string') hubVersion = m.hub; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
+  if(m.t === 'permiso'){ deck?.alConectar?.(); permiso = { si: !!m.si, pantalla: m.pantalla !== false }; if(typeof m.hub === 'string') hubVersion = m.hub; if(A.modo === 'tocar' || A.modo === 'deck') ponerModo(A.modo); }
   if(m.t?.startsWith?.('diag_')) deDiag(m);
   if(m.t === 'estado'){
     deck.estado(m);

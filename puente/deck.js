@@ -50,10 +50,19 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
   /* izq: reloj, anillos, la pantalla y lo que suena · der: las pestañas (se quedan pegadas arriba al bajar) y los tableros.
      Derecho van una sobre otra; acostado, lado a lado. */
   const izq = el('div', 'dk-izq'), der = el('div', 'dk-der'), techo = el('i', 'dk-techo');
-  izq.append(cab, medidores, pantalla, suena); der.append(tabs, paginas, puntos);
+  /* VER O NO LA PANTALLA (Carlos, 17 dic: «que pueda seleccionar si voy o no a ver la pantalla… si todavía estoy haciendo
+     streaming mi pobre CPU va a decir bien gracias»): apagada, la PC deja de codificar y mandar la imagen; el Deck sigue
+     mandando todo lo demás. Se recuerda en este teléfono. */
+  const marco = el('div', 'dk-marco'), ojo = el('button', 'dk-ojo');
+  let ver = leer('verPantalla', true) !== false;
+  const pintarOjo = () => { ojo.textContent = ver ? 'Ocultar' : 'Ver'; ojo.setAttribute('aria-label', ver ? 'Dejar de ver la pantalla (ahorra CPU)' : 'Ver la pantalla de la PC'); marco.classList.toggle('apagada', !ver); };
+  const ponerVer = (si) => { ver = si; guardar('verPantalla', si); pintarOjo(); mandar({ t: 'verPantalla', si }); };
+  ojo.onclick = () => ponerVer(!ver);
+  marco.append(pantalla, ojo); pintarOjo();
+  izq.append(cab, medidores, marco, suena); der.append(tabs, paginas, puntos);
   raiz.replaceChildren(fondo, techo, izq, der, info);
   const mini = pantalla.querySelector('video');
-  pantalla.onclick = () => alTocarPantalla?.();
+  pantalla.onclick = () => { if(!ver) ponerVer(true); alTocarPantalla?.(); };
 
   /* ── las páginas ── */
   let tableros = [], macros = [], favs = (leer('favoritos', []) || []).filter((f) => f && f.n), actual = 0, nombres = [], viendo = false;
@@ -252,6 +261,8 @@ export function crearDeck(raiz, { video, mandar, avisar, guardar, leer, fijas = 
   return {
     poner({ tableros: t, macros: m }){ tableros = Array.isArray(t) ? t : []; macros = Array.isArray(m) ? m : []; pintar(); },
     estado, ir, pintar, cerrarInfo,
+    /** Al conectar: si aquí se escogió no verla, se le recuerda a la PC. */
+    alConectar(){ if(!ver) mandar({ t: 'verPantalla', si: false }); },
     get pagina(){ return nombres[actual]; },
     mostrar(si){
       if(si === viendo) return; viendo = si; raiz.classList.toggle('viendo', si); if(!si) cerrarInfo();
