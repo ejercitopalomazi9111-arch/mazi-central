@@ -34,6 +34,7 @@ const ESTILO = `
 .p-sub .prov{color:#d8d2e6;font-style:italic;background:rgba(0,0,0,.45)}
 .p-sub span{background:rgba(0,0,0,.62);padding:2px 6px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .p-col{display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.p-aviso{align-self:flex-start;font:700 11px "Segoe UI",Arial,sans-serif;color:#E9DDFB;background:rgba(23,10,38,.82);border:1px solid rgba(172,39,255,.55);border-radius:8px;padding:3px 8px;letter-spacing:.02em}
 .p-chat{width:290px;display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:hidden;justify-content:flex-end}
 /* LAS BURBUJAS (Carlos, 17 dic: «dales otro estilo más tipo Mazi, igual a mi cámara»): el mismo canto blanco de la cámara,
    cara con luz arriba, canto oscuro abajo como los botones de la casa, y entran con un rebote corto */
@@ -156,9 +157,9 @@ export class Escena {
     this.videoVivo = video;
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
-    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
+    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-aviso" hidden>Parte del chat es del show: hay bots</div><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
     this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat'); this.cvVivo = p.querySelector('canvas');
-    const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver');
+    const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver'), av = p.querySelector('.p-aviso');
     let gente = 300 + Math.floor(azar() * 900), sig = 0;
     this.escaneo = null;
     const cuadro = (ms) => {
@@ -190,7 +191,8 @@ export class Escena {
             pintarAccesorio(g, cg.a, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, k, ms / 1000, cw, ch); } }
       } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); if (this.avisoCam) { g.fillStyle = '#d9d2e9'; g.font = '700 22px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(this.avisoCam, cw / 2, ch / 2); g.textAlign = 'start'; } }
       /* sin gente inventada no se inventa público: sólo el número real, si lo hay; si no, nada */
-      if (ms > sig && this.callados) { ver.hidden = !this.genteReal; if (this.genteReal) ver.textContent = this.genteReal + ' viendo'; sig = ms + 2500; }
+      if (av) av.hidden = !this.avisoShow;
+      if (ms > sig && this.conGente === false) { ver.hidden = !this.genteReal; if (this.genteReal) ver.textContent = this.genteReal + ' viendo'; sig = ms + 2500; }
       if (ms > sig) { ver.hidden = false; gente = this.gente || Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
     };

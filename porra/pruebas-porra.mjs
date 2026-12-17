@@ -10,7 +10,7 @@ await ctx.route(/i\.redd\.it|imgur\.com/, (r) => r.fulfill({ path: new URL('./ar
 const p = await ctx.newPage(); const errores = [];
 p.on('pageerror', (e) => errores.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/wasm streaming|falling back to ArrayBuffer|TensorFlow Lite|XNNPACK/.test(m.text())) errores.push('console ' + m.text()); if (m.type() === 'warning' && /Porra/.test(m.text())) console.log('aviso', m.text()); });
 let bien = 0, mal = 0; const ok = (c, n) => { if (c) { bien++; console.log('✓', n); } else { mal++; console.log('✗', n); } };
-await p.goto(URL_); await p.evaluate(() => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco' })));
+await p.goto(URL_); await p.evaluate(() => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', perfil: 'todo' })));
 await p.reload(); await p.screenshot({ path: `${OUT}/0-inicio.png` });
 await p.click('#empezar'); await p.waitForTimeout(6000);
 ok(await p.locator('.p-vivo').isVisible(), 'el live sale');
@@ -108,7 +108,7 @@ ok(!errores.length, 'cero errores de consola' + (errores.length ? ': ' + errores
 /* el teléfono, en «Cámara completa» (just chatting): la cámara llena la pantalla y todo va encima */
 { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, permissions: ['camera', 'microphone'] }); const t = await c2.newPage();
   t.on('pageerror', (e) => errores.push('tel ' + e.message));
-  await t.goto(URL_); await t.evaluate(() => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', completa: true })));
+  await t.goto(URL_); await t.evaluate(() => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', completa: true, perfil: 'todo' })));
   await t.reload(); await t.click('#empezar'); await t.waitForTimeout(5000);
   const cam = await t.evaluate(() => { const r = document.querySelector('.p-cam').getBoundingClientRect(); return [r.width, r.height]; });
   ok(cam[0] >= 389 && cam[1] >= 843, 'teléfono: la cámara llena la pantalla ' + cam.join('×'));

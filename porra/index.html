@@ -67,7 +67,10 @@
 <div class="inicio" id="inicio">
   <div class="carta">
     <div class="marca"><img src="logo.svg" alt=""><div><h1>Porra</h1><p>Tu live de todo el día</p></div></div>
-    <div class="fila"><span>Twitch</span><div class="chips"><button id="bTwitch">Modo Twitch</button><span class="nota" id="twitchNota" style="margin:0;align-self:center"></span></div></div>
+    <div class="fila"><span>Modo</span><div class="seg" data-aj="perfil"><button data-v="todo">Todo</button><button data-v="twitch">Twitch</button><button data-v="mio">Mío</button></div>
+      <p class="nota" id="perfilNota"></p>
+      <div id="mio" hidden><div class="chips" id="switches" style="margin-top:8px"><button data-aj="fChat">Chat inventado</button><button data-aj="fAviso">Aviso de bots</button><button data-aj="fAlertas">Alertas inventadas</button><button data-aj="fDinero">Donaciones inventadas</button><button data-aj="fGente">Espectadores inventados</button></div>
+        <div class="seg" data-aj="fCuanto" style="margin-top:8px"><button data-v="mucho">Mucho chat</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div></div>
     <div class="fila"><span>Grabar</span><div class="seg" data-aj="fuente"><button data-v="camara">Cámara</button><button data-v="pantalla">Pantalla</button><button data-v="ambas">Las dos</button></div></div>
     <div class="fila"><span>Clips</span><div class="seg" data-aj="frecuencia"><button data-v="seguido">Seguido</button><button data-v="normal">Normal</button><button data-v="poco">Poco</button></div></div>
     <div class="fila"><span>Música</span><div class="seg" data-aj="musica"><button data-v="mezcla">Mezcla</button><button data-v="funk">Funk</button><button data-v="mandelao">Mandelão</button><button data-v="phonk">Phonk</button></div></div>
@@ -83,7 +86,6 @@
       <label class="nota" style="display:flex;gap:8px;align-items:center;margin:8px 0 0">Cámara <select id="camara" style="flex:1;min-height:40px;border-radius:10px;background:#15121a;color:inherit;border:1px solid var(--linea);font:inherit"><option value="">La de siempre</option></select></label></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="ingles">Inglés</button><button data-aj="camTel">Cámara del teléfono</button><button data-aj="marcos">Marcos con las manos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
-    <div class="fila"><span>Gente inventada</span><div class="seg" data-aj="npc"><button data-v="mucho">Mucha</button><button data-v="normal">Normal</button><button data-v="poco">Poca</button><button data-v="nada">Nada</button></div></div>
     <div class="fila"><span>Redes</span><div class="chips"><button id="bRedes0">Conectar</button><button id="bTel0">Teléfono</button><button id="bCompu0" hidden>Quitar la compu</button><span class="nota" id="redesNota" style="margin:0;align-self:center"></span></div></div>
     <div class="fila"><span>Guion (opcional)</span><textarea id="guion" rows="3" placeholder="Pega lo que vas a decir. Marcas: [sonido: bonk] [meme] [fuego] [espacio] [clip] [emojis] [bits]…" style="width:100%;font:inherit;padding:8px;border-radius:10px;background:#1b1826;color:#eee;border:1px solid #333"></textarea></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
@@ -127,10 +129,14 @@ for (const seg of document.querySelectorAll('.seg')) {
   const pinta = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(aj[k] === b.dataset.v)));
   seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; aj = { ...aj, [k]: b.dataset.v }; guardarAjustes(aj); pinta(); }; pinta();
 }
-/* MODO TWITCH: sin gente, chat, alertas ni espectadores inventados, y sólo música nuestra (motor/director.js) */
-const pintaTwitch = () => { $('#bTwitch').setAttribute('aria-pressed', String(!!aj.twitch)); $('#twitchNota').textContent = aj.twitch ? 'Sin nada inventado · música propia' : '';
-  for (const [k, v] of [['npc', 'nada'], ['licencia', 'stream']]) for (const b of document.querySelectorAll(`.seg[data-aj=${k}] button`)) { b.disabled = !!aj.twitch && b.dataset.v !== v; if (aj.twitch) b.setAttribute('aria-pressed', String(b.dataset.v === v)); } };
-$('#bTwitch').onclick = () => { aj = { ...aj, twitch: !aj.twitch, ...(aj.twitch ? {} : { npc: 'nada', licencia: 'stream' }) }; guardarAjustes(aj); pintaTwitch(); }; pintaTwitch();
+/* LOS TRES MODOS (motor/director.js): Todo, Twitch (de fábrica) y Mío, con un switch por cada cosa inventada */
+const NOTA_PERFIL = { todo: 'Con todo: chat, alertas, donaciones y espectadores inventados', twitch: 'Sólo lo de verdad y música propia', mio: 'Tú eliges' };
+const pintaModo = () => { aj = leerAjustes(); $('#mio').hidden = aj.perfil !== 'mio'; $('#perfilNota').textContent = NOTA_PERFIL[aj.perfil] || '';
+  for (const b of document.querySelectorAll('.seg[data-aj=licencia] button')) { b.disabled = aj.perfil === 'twitch' && b.dataset.v !== 'stream'; b.setAttribute('aria-pressed', String(aj.licencia === b.dataset.v)); }
+  for (const b of document.querySelectorAll('#switches button')) b.setAttribute('aria-pressed', String(!!aj[b.dataset.aj])); };
+document.querySelector('.seg[data-aj=perfil]').addEventListener('click', () => setTimeout(pintaModo));
+for (const b of document.querySelectorAll('#switches button')) b.onclick = () => { aj = { ...aj, [b.dataset.aj]: !aj[b.dataset.aj] }; guardarAjustes(aj); pintaModo(); };
+pintaModo();
 for (const b of document.querySelectorAll('#extras button')) {
   const k = b.dataset.aj, pinta = () => b.setAttribute('aria-pressed', String(!!aj[k]));
   b.onclick = () => { aj = { ...aj, [k]: !aj[k] }; guardarAjustes(aj); pinta(); }; pinta();

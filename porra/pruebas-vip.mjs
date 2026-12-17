@@ -10,7 +10,7 @@ let bien = 0, mal = 0; const ok = (c, n) => { if (c) { bien++; console.log('✓'
 const espera = (ms) => new Promise((r) => setTimeout(r, ms)); const errores = [];
 const p = await ctx.newPage(); p.on('pageerror', (e) => errores.push(e.message));
 await p.goto(URL_);
-await p.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', v: 2 })); localStorage.removeItem('porra.vip'); localStorage.removeItem('porra.puntos');
+await p.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', perfil: 'todo', fCuanto: 'poco', v: 2 })); localStorage.removeItem('porra.vip'); localStorage.removeItem('porra.puntos');
   localStorage.setItem('porra.conexiones', JSON.stringify({ tiktok: { si: true } })); });
 await p.reload(); await p.routeWebSocket(/localhost:21213/, () => {}); await p.click('#empezar'); await espera(4000);
 await p.waitForFunction(() => window.porra.mezcla, null, { timeout: 15000 });
@@ -61,7 +61,7 @@ ok(await cristales(.05, false), 'con buena suerte, sí salen');
 ok(await cristales(.95, true), 'al VIP le salen siempre');
 /* SIN STREAM DE VERDAD (Carlos: «que también funcione desconectado»): el chat inventado arma su propio top */
 { const c2 = await b.newContext({ viewport: { width: 1366, height: 768 }, permissions: ['camera', 'microphone'] }); const s = await c2.newPage(); s.on('pageerror', (e) => errores.push('sin red ' + e.message));
-  await s.goto(URL_); await s.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', v: 2 })); localStorage.removeItem('porra.conexiones'); });
+  await s.goto(URL_); await s.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', perfil: 'todo', fCuanto: 'poco', v: 2 })); localStorage.removeItem('porra.conexiones'); });
   await s.reload(); await s.click('#empezar'); await s.waitForFunction(() => window.porra.stream && window.porra.comunidad, null, { timeout: 15000 });
   const r = await s.evaluate(async () => { const st = window.porra.stream, c = window.porra.comunidad; st.meme = () => {}; const e = window.porra.escena, al = []; const a = e.alerta.bind(e); e.alerta = (x) => { al.push(x); return a(x); };
     const rico = c.regulares[0]; rico.insignia = ''; const sub = c.regulares.find((x, i) => i > 0 && /^SUB/.test(x.insignia || '')) || Object.assign(c.regulares[1], { insignia: 'SUB 3m' });

@@ -40,8 +40,8 @@ export class Stream {
   tic() {
     const t = ahora();
     /* sin gente inventada («Nada»): ni alertas ni canjes de mentira; sólo memes y muros */
-    if (!this.soloReal && t >= this.prox.alerta) { this.prox.alerta = t + entre(30, 95); this.alertaAzar(); }
-    if (!this.soloReal && t >= this.prox.canje) { this.prox.canje = t + entre(35, 110); this.canje(); }
+    if ((this.conAlertas || this.conDinero) && t >= this.prox.alerta) { this.prox.alerta = t + entre(30, 95); this.alertaAzar(); }
+    if (this.conAlertas && t >= this.prox.canje) { this.prox.canje = t + entre(35, 110); this.canje(); }
     if (t >= this.prox.meme && !this.escena.memeVisible) { this.prox.meme = t + entre(55, 150); this.meme('random'); }
     if (this.escena.memesFallidos === 5 && !this.avisoMemes) { this.avisoMemes = true; this.comunidad.sistema('Los memes no cargan en este navegador (vienen de Reddit e Imgur)', "Memes aren't loading in this browser"); }
     if (t >= this.prox.muro) { this.prox.muro = t + entre(90, 220); this.muro(); }
@@ -50,10 +50,12 @@ export class Stream {
 
   /* ── ALERTAS ── */
   alertaAzar() {
-    const p = this.comunidad.alguien(), r = azar(), c = this.comunidad;
+    const p = this.comunidad.alguien(), c = this.comunidad, al = this.conAlertas !== false, di = this.conDinero !== false; if (!al && !di) return;
+    /* sin dinero inventado sólo seguidores; sin alertas, sólo lo de dinero (subs, regalos, bits) */
+    let r = azar(); if (!di) r = .1; else if (!al) r = .35 + r * .65;
     /* de vez en cuando el top inventado «vuelve» y entra como realeza */
     const top = c.topSim(1)[0], tp = top && c.regulares.find((x) => x.nombre === top[0]);
-    if (tp && r < .07) { this.escena.alerta({ tipo: 'vip', vip: true, etiqueta: 'TOP 1 DONADOR', arriba: `Volvió ${tp.nombre}`, abajo: 'el que más ha apoyado hoy', ingles: 'top supporter is back', sonido: 'sub' });
+    if (tp && r < .07 && di) { this.escena.alerta({ tipo: 'vip', vip: true, etiqueta: 'TOP 1 DONADOR', arriba: `Volvió ${tp.nombre}`, abajo: 'el que más ha apoyado hoy', ingles: 'top supporter is back', sonido: 'sub' });
       for (let i = 0; i < 3; i++) setTimeout(() => c.decir(c.alguien(), uno([[`LLEGÓ LA REALEZA @${tp.nombre}`, `ROYALTY @${tp.nombre}`], [`@${tp.nombre} leyenda`, `@${tp.nombre} legend`], ['todos de pie', 'everyone stand up']])), 1400 + i * 800); return; }
     if (r < .35) { this.seguidores.push(p.nombre); this.escena.alerta({ arriba: `${p.nombre}`, abajo: 'te empezó a seguir', ingles: 'just followed', sonido: 'seguir', sticker: sticker(this.base, '2764') }); }
     else if (r < .6) { const m = 1 + Math.floor(azar() * 24); this.subs.push(p.nombre); if (/^TOP/.test(p.insignia || '')) p.subIns = `SUB ${m}m`; else p.insignia = `SUB ${m}m`; this.escena.alerta({ tipo: 'sub', vip: !!c.lugarSim(p), arriba: p.nombre, abajo: m > 1 ? `se suscribió ${m} meses seguidos` : 'se suscribió', ingles: m > 1 ? `subscribed for ${m} months` : 'just subscribed', sonido: 'sub', sticker: sticker(this.base, '1f389') }); this.comunidad.decir(p, uno([['¡ya soy sub!', "I'm a sub now!"], ['vale cada peso', 'worth every peso']])); }
@@ -109,7 +111,7 @@ export class Stream {
   creditos() {
     const top = [...this.bitsTop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, b]) => `${n} · ${b} bits`);
     this.escena.creditos([
-      ['Top donadores', this.comunidad.mezcla?.creditosTop()?.length ? this.comunidad.mezcla.creditosTop() : this.comunidad.topSim().map(([n], i) => `${i + 1}. ${n}`)], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
+      ['Top donadores', this.comunidad.mezcla?.creditosTop()?.length ? this.comunidad.mezcla.creditosTop() : this.conDinero === false ? [] : this.comunidad.topSim().map(([n], i) => `${i + 1}. ${n}`)], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
       ['Baneados (descansen en paz)', [...this.comunidad.baneados].slice(-8)], ['Los de siempre', this.comunidad.regulares.slice(0, 10).map((p) => p.nombre)],
     ].filter(([, l]) => l.length));
   }
