@@ -29,7 +29,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:#15121a;color:var(--suave);font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
   .chips button[aria-pressed=true]{color:#1a1400;background:var(--acento);border-color:var(--acento)}
-  input[type=password]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--linea);background:#15121a;color:var(--texto);padding:0 12px;font-size:16px}
+  input[type=password],input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--linea);background:#15121a;color:var(--texto);padding:0 12px;font-size:16px}
   .boton{display:block;width:100%;min-height:54px;margin-top:20px;border:0;border-radius:16px;cursor:pointer;font:900 19px "Segoe UI",Arial,sans-serif;color:#1a1400;
     background:linear-gradient(#FFE27A,var(--acento));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--canto),0 14px 26px rgba(255,190,0,.25);transition:transform .08s,box-shadow .08s}
   .boton:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--canto)}
@@ -47,6 +47,16 @@
   .clip video{width:160px;border-radius:8px;background:#000}
   .clip a,.clip button{color:var(--acento);font-weight:700;background:none;border:0;cursor:pointer;font-size:14px}
   .clip div{flex:1;min-width:0;font-size:13px}
+  .red{border:1px solid var(--linea);border-radius:14px;margin:8px 0;background:#15121a}
+  .red summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;font-weight:800;list-style:none}
+  .red summary::-webkit-details-marker{display:none}
+  .red summary i{font-style:normal;font:800 11px "Segoe UI",Arial,sans-serif;padding:2px 7px;border-radius:5px;color:#0b0b0b}
+  .red summary small{margin-left:auto;color:var(--suave);font-weight:600;font-size:12.5px;text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .red summary small.bien{color:#6ee7a0} .red summary small.mal{color:#ff8a8a}
+  .red .campos{padding:0 14px 14px;display:grid;gap:8px}
+  .red label{font-size:13px;color:var(--suave);font-weight:600;display:grid;gap:4px}
+  .red label.si{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--texto)}
+  .red label.si input{width:22px;height:22px;accent-color:var(--acento)}
   [hidden]{display:none!important}
 </style></head>
 <body>
@@ -61,6 +71,8 @@
       <input type="file" id="archivosMusica" accept="audio/*" multiple hidden></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
+    <div class="fila"><span>Gente inventada</span><div class="seg" data-aj="npc"><button data-v="mucho">Mucha</button><button data-v="normal">Normal</button><button data-v="poco">Poca</button><button data-v="nada">Nada</button></div></div>
+    <div class="fila"><span>Redes</span><div class="chips"><button id="bRedes0">Conectar</button><span class="nota" id="redesNota" style="margin:0;align-self:center"></span></div></div>
     <div class="fila"><span>Guion (opcional)</span><textarea id="guion" rows="3" placeholder="Pega lo que vas a decir. Marcas: [sonido: bonk] [meme] [fuego] [espacio] [clip] [emojis] [bits]…" style="width:100%;font:inherit;padding:8px;border-radius:10px;background:#1b1826;color:#eee;border:1px solid #333"></textarea></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
     <button class="boton" id="empezar">Empezar</button>
@@ -68,14 +80,16 @@
   </div>
 </div>
 <div class="barra" id="barra" hidden>
-  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bCara">Cara</button><button id="bClips">Mis clips</button><button id="bApagar">Apagar</button>
+  <button id="bClip">Clip</button><button id="bPat">Pat</button><button id="bBonk">Bonk</button><button id="bCara">Cara</button><button id="bClips">Mis clips</button><button id="bRedes">Redes</button><button id="bApagar">Apagar</button>
 </div>
+<dialog id="dRedes"><h3 style="margin:0 0 4px">Redes</h3><p class="nota" style="margin:0 0 8px">Se guardan sólo en esta compu.</p><div id="redes"></div><button class="boton" id="guardarRedes" style="min-height:48px;font-size:17px">Guardar</button></dialog>
 <dialog id="dClips"><h3 style="margin:0 0 8px">Mis clips</h3><div id="lista"></div><button class="boton" id="cerrarClips" style="min-height:44px;font-size:16px">Cerrar</button></dialog>
 <script type="module">
 import { Director, leerAjustes, guardarAjustes } from './motor/director.js';
 import { llave, ponerLlave } from './motor/ia.js';
 import { listarClips, borrarClip } from './motor/escena.js';
 import { agregarCanciones, listarCanciones, musicaCasa } from './motor/canciones.js';
+import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones } from './motor/conexiones.js';
 const $ = (s) => document.querySelector(s);
 const base = new URL('./', location.href).href;
 const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
@@ -99,7 +113,46 @@ try { $('#guion').value = localStorage.getItem('porra.guion') || ''; } catch {}
 $('#guion').onchange = (e) => { try { localStorage.setItem('porra.guion', e.target.value); } catch {} };
 $('#llave').value = llave(); $('#llave').onchange = (e) => ponerLlave(e.target.value);
 
+/* LAS REDES: chat, donaciones, OBS y Discord (motor/conexiones.js). Cada una con lo mínimo que pide. */
+const CAMPOS = {
+  twitch: [['canal', 'Canal', 'text', 'tu_canal']],
+  youtube: [['llave', 'Llave de la API', 'password', 'Google Cloud → YouTube Data API v3'], ['video', 'Enlace del live', 'text', 'youtube.com/live/…']],
+  kick: [['canal', 'Canal', 'text', 'tu_canal'], ['sala', 'Número de sala (sólo si no conecta)', 'text', '']],
+  tiktok: [['si', 'Con TikFinity abierto', 'check']],
+  streamlabs: [['token', 'Token de socket', 'password', 'Ajustes → API Tokens → Socket API Token']],
+  streamelements: [['token', 'JWT', 'password', 'Cuenta → Canales → Show secrets']],
+  obs: [['si', 'Conectar OBS', 'check'], ['clave', 'Contraseña', 'password', 'Herramientas → Ajustes del servidor WebSocket'], ['escena', 'Escena de «vuelvo»', 'text', 'BRB'], ['replay', 'Guardar replay con cada clip', 'check'], ['puerto', 'Puerto', 'text', '4455']],
+  discord: [['webhook', 'Webhook del canal', 'password', 'Canal → Integraciones → Webhooks']],
+};
+const pintarRedes = (estado = d.conexiones?.estado || {}) => {
+  const c = leerConexiones(), caja = $('#redes'); caja.replaceChildren();
+  for (const red of REDES) {
+    const det = document.createElement('details'); det.className = 'red'; det.dataset.red = red;
+    const s = document.createElement('summary'), i = document.createElement('i'), n = document.createElement('span'), e = document.createElement('small');
+    const [mt, mc] = MARCA[red] || [red === 'obs' ? 'OBS' : 'DC', red === 'obs' ? '#e5e5e5' : '#5865f2']; i.textContent = mt; i.style.background = mc; n.textContent = NOMBRE_RED[red];
+    const st = estado[red]; e.textContent = st ? (st.bien ? 'Conectado' : st.texto) : Object.values(c[red] || {}).some(Boolean) ? 'Guardado' : ''; e.className = st ? (st.bien ? 'bien' : 'mal') : '';
+    s.append(i, n, e); det.appendChild(s);
+    const campos = document.createElement('div'); campos.className = 'campos';
+    for (const [k, rot, tipo, ph] of CAMPOS[red]) {
+      const l = document.createElement('label'), x = document.createElement('input'); x.dataset.k = k; x.autocomplete = 'off'; x.spellcheck = false;
+      if (tipo === 'check') { l.className = 'si'; x.type = 'checkbox'; x.checked = !!c[red]?.[k]; l.append(x, document.createTextNode(rot)); }
+      else { x.type = tipo; x.placeholder = ph || ''; x.value = c[red]?.[k] || ''; l.append(document.createTextNode(rot), x); }
+      campos.appendChild(l);
+    }
+    det.appendChild(campos); caja.appendChild(det);
+  }
+};
+const notaRedes = () => { const c = leerConexiones(); const l = REDES.filter((r) => Object.values(c[r] || {}).some(Boolean)).map((r) => NOMBRE_RED[r]); $('#redesNota').textContent = l.join(' · '); };
+const abrirRedes = () => { pintarRedes(); $('#dRedes').showModal(); };
+$('#bRedes0').onclick = abrirRedes; $('#bRedes').onclick = abrirRedes;
+$('#guardarRedes').onclick = () => {
+  const c = {}; for (const det of document.querySelectorAll('#redes details')) { const o = {}; for (const x of det.querySelectorAll('input')) o[x.dataset.k] = x.type === 'checkbox' ? x.checked : x.value.trim(); c[det.dataset.red] = o; }
+  guardarConexiones(c); notaRedes(); $('#dRedes').close();
+  if (d.encendido) d.conectar();
+};
+notaRedes();
 const d = new Director({ base, invoke: tauri ? tauri.invoke : null });
+d.alEstadoRedes = (s) => { if ($('#dRedes').open) for (const det of document.querySelectorAll('#redes details')) { const st = s[det.dataset.red], e = det.querySelector('small'); if (st) { e.textContent = st.bien ? 'Conectado' : st.texto; e.className = st.bien ? 'bien' : 'mal'; } } };
 window.porra = d;
 async function empezar() {
   ponerLlave($('#llave').value);

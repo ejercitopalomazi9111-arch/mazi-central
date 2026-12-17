@@ -34,6 +34,7 @@ const ESTILO = `
 .p-msg b{margin-right:6px}
 .p-msg .ins{display:inline-block;font:800 9.5px "Segoe UI",Arial,sans-serif;padding:1px 5px;border-radius:4px;margin-right:5px;background:#6b46ff;color:#fff;vertical-align:1px}
 .p-msg.mod{background:rgba(10,40,30,.86)} .p-msg.mod .ins{background:#1fa855} .p-msg.sis{background:rgba(60,30,120,.9);color:#efe7ff}
+.p-msg.real{background:rgba(22,14,36,.9);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 3px 0 0 #ffd23f} .p-msg .ins.red{color:#0b0b0b}
 .p-msg.borrado{color:#8c84a3;font-style:italic} .p-msg.borrado i{display:none}
 .p-encuesta{width:290px;background:rgba(14,10,22,.9);border-radius:12px;padding:10px 12px;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .p-encuesta .q{font-size:14px;margin:2px 0 8px} .p-encuesta .t{font-size:11px;color:#c9b8ff;display:flex;justify-content:space-between}
@@ -222,8 +223,12 @@ export class Escena {
   }
   comentar(m) {
     if (!m) return; if (typeof m === 'string') m = { texto: m, ingles: '' };
+    /* «Nada» de gente inventada: sólo pasan los de verdad, los mods y los avisos del sistema */
+    if (this.callados && !m.de?.real && !/\b(mod|sis|real)\b/.test(m.clase || '')) return null;
     const d = document.createElement('div'); d.className = 'p-msg' + (m.clase ? ' ' + m.clase : '');
     /* quién lo dice: su insignia (SUB, VIP, MOD, BOT), su nombre y su color de siempre */
+    /* la gente de verdad trae la marca de su red (TW, YT, KICK, TT) */
+    if (m.de?.marca) { const s = document.createElement('span'); s.className = 'ins red'; s.textContent = m.de.marca[0]; s.style.background = m.de.marca[1]; d.appendChild(s); }
     if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
     if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
     d.appendChild(document.createTextNode(m.texto));
@@ -356,7 +361,7 @@ export class Escena {
       if (grab) await Promise.race([new Promise((r) => { grab.onstop = r; try { grab.stop(); } catch { r(); } }), new Promise((r) => setTimeout(r, 2000))]);
       await Promise.race([carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished, new Promise((r) => setTimeout(r, 900))]);
       carta.remove();
-      if (partes.length) guardarClip(new Blob(partes, { type: grab?.mimeType || 'video/webm' }), clip).catch(() => {});
+      if (partes.length) { const b = new Blob(partes, { type: grab?.mimeType || 'video/webm' }); guardarClip(b, clip).catch(() => {}); try { this.alClipGuardado?.(b, clip); } catch {} }
       return true;
     } finally { clip.soltar(); this.ocupado = false; }
   }

@@ -13,8 +13,10 @@ import { Comunidad } from './comunidad.js';
 import { Apuntador } from './apuntador.js';
 import { Stream, sticker } from './stream.js';
 import { comentario, reaccionChat, reaccionDicho, azar, uno } from './memes.js';
+import { Conexiones, hayConexiones } from './conexiones.js';
+import { Mezcla } from './mezcla.js';
 
-export const AJUSTES = { fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { npc: 'normal', fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos'];
@@ -38,7 +40,7 @@ export class Director {
     /* el chat te contesta lo que dices (no a todo: que no parezca máquina) */
     this.subs.alFrase((f) => {
       this.comunidad?.alFrase(f);
-      if (!this.aj.chat) return;
+      if (!this.aj.chat || this.aj.npc === 'nada') return;
       /* con llave: la IA contesta (siempre a las preguntas, a veces a los comentarios); sin llave, el chat de siempre */
       const pregunta = /\?|(^|\s)(qué|cómo|como|por qué|porque|dónde|cuándo|cuál|quién|ustedes|chat)(\s|$)/i.test(f);
       if (this.aj.ia && llave() && f.split(' ').length > 2 && (pregunta || azar() < .5) && ahora() - (this.ultRespuesta || 0) > 5) {
@@ -54,7 +56,10 @@ export class Director {
     if (reinicia && this.encendido) { this.apagar(); this.encender(); }
   }
   async encender() {
+    /* con alguna red conectada, el chat va prendido aunque se haya apagado (ahí cae la gente de verdad) */
+    if (hayConexiones()) this.aj.chat = true;
     this.encendido = true; this.ponerAjustes(this.aj);
+    this.conectar();
     const quiere = (f) => this.aj.fuente === f || this.aj.fuente === 'ambas', fps = this.aj.ligero ? 10 : 15;
     if (quiere('camara')) {
       try {
@@ -86,7 +91,25 @@ export class Director {
     clearInterval(this.reloj); this.reloj = setInterval(() => this.tic(), 1000);
     this.proximoChat = ahora() + 3; this.proximoGag = ahora() + 60 + azar() * 90; this.proximoAzar = ahora() + 15 + azar() * 10; this.proximoLook = ahora() + 40;
   }
-  apagar() { this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
+  /** La comunidad y el stream: se arman una vez y los usan el chat inventado y el de verdad. */
+  crearComunidad() {
+    if (this.comunidad) return;
+    this.comunidad = new Comunidad(this.escena); this.stream = new Stream({ escena: this.escena, comunidad: this.comunidad, director: this, base: new URL('../', import.meta.url).href });
+    this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alBits = () => this.stream.bits(this.comunidad.alguien()); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base);
+    /* te fuiste: el letrero de «vuelvo» y, si OBS está conectado, su escena de «vuelvo» */
+    this.comunidad.alBrb = (si) => { this.stream.brb(si); this.conexiones?.obs?.brb(si); };
+  }
+  /** Las redes de verdad (conexiones.js) y la mezcla con la gente inventada (mezcla.js). Se puede volver a llamar al cambiar algo. */
+  conectar() {
+    this.conexiones?.apagar();
+    if (!hayConexiones()) { this.conexiones = null; return; }
+    this.crearComunidad();
+    this.mezcla ||= new Mezcla({ comunidad: this.comunidad, stream: this.stream, escena: this.escena, director: this });
+    this.conexiones = new Conexiones((e) => this.mezcla.recibir(e)); this.conexiones.alEstado = (s) => this.alEstadoRedes?.(s);
+    this.conexiones.encender();
+    this.escena.alClipGuardado = (b, clip) => this.conexiones?.clip(b, clip.titulo || clip.ia?.titulo || clip.tipo);
+  }
+  apagar() { this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
 
   /** Pura cámara, pura pantalla o mezclado (la pantalla grande y tu cámara abajo a la izquierda). */
   elegirVista(ev) {
@@ -139,16 +162,18 @@ export class Director {
       this.fotoAntes = ahoraB;
     }
     /* el chat con ojos: la IA ve una foto y lo último que dijiste, y escribe lo que el chat diría */
-    if (this.aj.chat && this.aj.ia && llave() && this.rollos.cam && t >= (this.proximoOjos || 0) && !this.mirandoOjos) {
+    if (this.aj.chat && this.aj.npc !== 'nada' && this.aj.ia && llave() && this.rollos.cam && t >= (this.proximoOjos || 0) && !this.mirandoOjos) {
       this.proximoOjos = t + 45 + azar() * 30; this.mirandoOjos = true;
       const foto = this.rollos.cam.cuadros.at(-1)?.blob, dicho = this.subs.lista.slice(-2).map((x) => x.texto).join(' ');
       chatConOjos(foto, dicho).then((l) => (l || []).forEach((m, i) => setTimeout(() => this.escena.comentar(m), i * (1500 + azar() * 1500)))).finally(() => { this.mirandoOjos = false; });
     }
     /* la comunidad: gente con personalidad, lo que se ve, encuestas, apuestas, sorteos, raids y trolls */
-    if (this.aj.chat) { if (!this.comunidad) { this.comunidad = new Comunidad(this.escena); this.stream = new Stream({ escena: this.escena, comunidad: this.comunidad, director: this, base: new URL('../', import.meta.url).href });
-        this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alBrb = (si) => this.stream.brb(si); this.comunidad.alBits = () => this.stream.bits(this.comunidad.alguien()); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base); }
-      this.comunidad.tic(this.vigia); this.stream.tic(); }
-    if (this.aj.chat && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
+    if (this.aj.chat) { this.crearComunidad();
+      /* cuánta gente inventada: la elige Carlos, y se hace a un lado cuando el chat de verdad está movido */
+      const npc = this.aj.npc || 'normal', real = this.mezcla?.porMinuto() || 0;
+      this.comunidad.ritmo = ({ mucho: .6, normal: 1, poco: 2.6 }[npc] || 1) * (1 + real / 6); this.stream.soloReal = this.comunidad.callados = this.escena.callados = npc === 'nada';
+      if (npc !== 'nada') this.comunidad.tic(this.vigia); this.stream.tic(); this.mezcla?.tic(); }
+    if (this.aj.chat && this.aj.npc !== 'nada' && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }
   }
   /** Arma y enseña un clip (también lo usa el botón «Probar»). */

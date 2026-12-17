@@ -39,8 +39,9 @@ export class Stream {
 
   tic() {
     const t = ahora();
-    if (t >= this.prox.alerta) { this.prox.alerta = t + entre(30, 95); this.alertaAzar(); }
-    if (t >= this.prox.canje) { this.prox.canje = t + entre(35, 110); this.canje(); }
+    /* sin gente inventada («Nada»): ni alertas ni canjes de mentira; sólo memes y muros */
+    if (!this.soloReal && t >= this.prox.alerta) { this.prox.alerta = t + entre(30, 95); this.alertaAzar(); }
+    if (!this.soloReal && t >= this.prox.canje) { this.prox.canje = t + entre(35, 110); this.canje(); }
     if (t >= this.prox.meme && !this.escena.memeVisible) { this.prox.meme = t + entre(55, 150); this.meme('random'); }
     if (this.escena.memesFallidos === 5 && !this.avisoMemes) { this.avisoMemes = true; this.comunidad.sistema('Los memes no cargan en este navegador (vienen de Reddit e Imgur)', "Memes aren't loading in this browser"); }
     if (t >= this.prox.muro) { this.prox.muro = t + entre(90, 220); this.muro(); }
@@ -68,6 +69,12 @@ export class Stream {
     this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${c.c.toLocaleString('es-MX')} puntos del canal`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
     setTimeout(() => { try { c.hace(); } catch {} }, 1200); return c.n;
   }
+  /** Un canje de alguien de verdad (con sus puntos Porra). */
+  canjeDe(p, nombre, costo) {
+    const c = this.CANJES.find((x) => x.n === nombre); if (!c) return;
+    this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${costo.toLocaleString('es-MX')} puntos Porra`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
+    setTimeout(() => { try { c.hace(); } catch {} }, 1200);
+  }
   /* ── MEMES del banco: uno que vaya con lo que pasa; si no hay, uno al azar ── */
   meme(contexto = 'random') {
     if (!this.memes.length || this.escena.memeVisible) return null;
@@ -75,7 +82,7 @@ export class Stream {
     const m = uno(pool); this.usados.add(m.u);
     this.escena.meme(m.u);
     if (azar() < .6) this.comunidad.mod('puso un meme en pantalla', 'put a meme on screen');
-    setTimeout(() => this.comunidad.decir(this.comunidad.alguien(), uno([['JAJAJAJA', 'LMAOOO'], ['el mod se la rifó', 'the mod went off'], ['me muero', "I'm dead"], ['ese meme es viejo', "that meme is old"], ['¿quién puso eso? jajaja', 'who put that lol']]), { sticker: azar() < .4 ? sticker(this.base, uno(['1f602', '1f923', '1f480'])) : null }), 1600);
+    if (!this.soloReal) setTimeout(() => this.comunidad.decir(this.comunidad.alguien(), uno([['JAJAJAJA', 'LMAOOO'], ['el mod se la rifó', 'the mod went off'], ['me muero', "I'm dead"], ['ese meme es viejo', "that meme is old"], ['¿quién puso eso? jajaja', 'who put that lol']]), { sticker: azar() < .4 ? sticker(this.base, uno(['1f602', '1f923', '1f480'])) : null }), 1600);
     return m;
   }
   /* lo que pasa → un meme que le quede (no siempre: que no se vuelva predecible) */
@@ -97,7 +104,7 @@ export class Stream {
   creditos() {
     const top = [...this.bitsTop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, b]) => `${n} · ${b} bits`);
     this.escena.creditos([
-      ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
+      ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
       ['Baneados (descansen en paz)', [...this.comunidad.baneados].slice(-8)], ['Los de siempre', this.comunidad.regulares.slice(0, 10).map((p) => p.nombre)],
     ].filter(([, l]) => l.length));
   }
