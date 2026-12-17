@@ -264,7 +264,7 @@ export class Director {
       const iaFinal = ev.ia || ia;
       /* «Canciones»: un pedazo de una canción real (las de la casa y las tuyas); «Para stream»: la hecha al momento */
       const planDado = this.aj.licencia !== 'stream' ? await planCancion(9.5).catch(() => null) : null;
-      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado });
+      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado, avatar: this.aj.avatar === 'vtuber' });
       if (!clip) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
       if (this.comunidad) { const q = this.comunidad.clipero(); clip.clipero = q.nombre; clip.cliperoColor = q.color; }

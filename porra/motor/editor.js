@@ -62,7 +62,7 @@ export function tituloLocal(tipo, plantilla) {
 }
 
 /** Arma el clip. `ia` = lo que contestó la IA (o null). */
-export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vista: pedida = null, subs = null, plan: planDado = null }) {
+export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vista: pedida = null, subs = null, plan: planDado = null, avatar = false }) {
   const cam = rollos.cam?.cuadros.length > 10 ? rollos.cam : null, pan = rollos.pan?.cuadros.length > 5 ? rollos.pan : null;
   if (!cam && !pan) return null;
   let plantilla = ia && ia.plantilla !== 'ninguna' ? ia.plantilla : (PLANTILLA[ev.tipo] || 'cualquiera');
@@ -215,7 +215,10 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
     letreros.push({ a: 0, b: plan.duracion, texto: grande || meme('cualquiera'), por: 'golpes' });
   }
 
-  if (pip) for (const s of segs) s.pip = true;
+  /* con la VTuber, la pantalla ya la trae suelta: el recuadro de abajo la repetiría. Carlos (17 dic): «no debería salir
+     así, pero se ve cagado, haz que aleatoriamente pueda pasar»: 1 de cada 3 clips mezclados sale con las dos */
+  const doble = pip && avatar && Math.random() < .33;
+  if (pip && (!avatar || doble)) for (const s of segs) s.pip = true;
   /* los cuadros que hacen falta, ya listos para pintar */
   const img = {};
   for (const src of ['cam', 'pan']) {
@@ -228,7 +231,7 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
   const formato = uno(['horizontal', 'horizontal', 'horizontal', 'vertical', 'vertical', 'cuadrado']), [ancho, alto] = FORMATOS[formato];
   const epoca = plantilla === 'diabolico' ? uno(['ninguna', 'vhs', 'noir']) : plantilla === 'bass' ? 'frito' : plantilla === 'rebobina' ? 'vhs' : plantilla === 'anime' ? 'ninguna' : uno(EPOCAS);
   const accesorio = fuente === 'cam' && plantilla !== 'silla' && azar() < .4 ? { ...nuevoAccesorio(), a: plan.negra * (azar() < .5 ? 0 : 2) } : null;
-  return { subs, accesorio, cajaEn: (t) => vigia.cajaEn(t), plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
+  return { doble, subs, accesorio, cajaEn: (t) => vigia.cajaEn(t), plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
     comentarios: ia?.comentarios?.length ? ia.comentarios : null, soltar() { soltar(img.cam); soltar(img.pan); } };
 }
 
