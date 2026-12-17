@@ -17,7 +17,7 @@ const ESTILO = `
 .p-marco{background:#fff;padding:7px;border-radius:18px;transform-origin:50% 50%}
 .p-marco canvas{display:block;border-radius:12px;width:100%;height:auto}
 .p-vivo{position:fixed;left:18px;bottom:84px;z-index:4;pointer-events:none;display:flex;align-items:flex-end;gap:12px;font-family:"Segoe UI",Arial,sans-serif}
-.p-vivo.croma .p-cam{background:transparent} .p-cam{position:relative;width:240px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:3px solid #fff}
+.p-vivo.croma .p-cam{background:transparent} .p-vivo.sinmarco .p-cam{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible} .p-vivo.sinmarco .p-cam canvas{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)} .p-cam{position:relative;width:240px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:3px solid #fff}
 .p-cam canvas{display:block;width:100%;height:auto}
 .p-badge{position:absolute;left:8px;top:8px;display:flex;gap:6px;font:800 12px "Segoe UI",Arial,sans-serif}
 .p-badge span{padding:3px 7px;border-radius:6px;color:#fff;background:rgba(0,0,0,.6)}
@@ -177,7 +177,7 @@ export class Escena {
         if (this.cabeza) { g.save(); g.translate(cw / 2, ch / 2); g.rotate(Math.PI); g.translate(-cw / 2, -ch / 2); }
         if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ya);
         else if (this.croma) this.pintarCroma(g, video, sx, sy, sw, sh, cw, ch);
-        else { g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
+        else { if (this.sinMarco) g.clearRect(0, 0, cw, ch); g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
         if (this.avisoCam) this.avisoCam = '';
         if (this.cabeza) g.restore();
         /* el marco con las manos y su filtro (marcos.js) */

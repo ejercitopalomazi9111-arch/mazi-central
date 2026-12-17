@@ -13,9 +13,9 @@ await p.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ 
 await p.reload();
 ok(await p.locator('.seg[data-aj=avatar] [data-v=vtuber][aria-pressed=true]').count() === 1, 'el inicio trae Avatar: Tu cara · VTuber · App VTuber');
 await p.click('#empezar');
-await p.waitForFunction(() => window.porra.avatar && window.porra.escena.videoVivo?.videoWidth === 640, null, { timeout: 60000 }).catch(() => {});
-const r = await p.evaluate(() => ({ nombre: window.porra.avatar?.nombre, w: window.porra.escena.videoVivo?.videoWidth, real: window.porra.video?.videoWidth, otro: window.porra.escena.videoVivo !== window.porra.video }));
-ok(r.nombre && r.w === 640 && r.otro, 'el live enseña el avatar (no la webcam): ' + JSON.stringify(r));
+await p.waitForFunction(() => window.porra.avatar && window.porra.escena.videoVivo?.videoWidth === 360, null, { timeout: 60000 }).catch(() => {});
+const r = await p.evaluate(() => ({ nombre: window.porra.avatar?.nombre, w: window.porra.escena.videoVivo?.videoWidth, real: window.porra.video?.videoWidth, otro: window.porra.escena.videoVivo !== window.porra.video, suelta: document.querySelector('.p-vivo').classList.contains('sinmarco') && getComputedStyle(document.querySelector('.p-cam')).borderTopWidth === '0px' }));
+ok(r.nombre && r.w === 360 && r.otro && r.suelta, 'el live enseña el avatar suelto, sin recuadro (no la webcam): ' + JSON.stringify(r));
 /* una cara de mentira: girada, riendo con la boca abierta */
 await p.evaluate(() => { const v = window.porra.vigia; v.genCam = 999; v.estado = { ...v.estado, cara: true, gestos: { smile: .9, jaw: .9, cejas: 0, parp: 0 }, yaw: .35, matriz: null }; });
 await p.waitForTimeout(2500);
