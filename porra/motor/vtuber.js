@@ -38,10 +38,12 @@ function fondoMazi() {
 export class VTuber {
   constructor({ ancho = 640, alto = 480, fondo = 'mazi' } = {}) {
     this.lienzo = document.createElement('canvas'); this.lienzo.width = ancho; this.lienzo.height = alto;
-    this.render = new THREE.WebGLRenderer({ canvas: this.lienzo, antialias: true, preserveDrawingBuffer: true });
+    this.render = new THREE.WebGLRenderer({ canvas: this.lienzo, antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    this.render.setClearColor(0x000000, 0);
     this.render.setPixelRatio(1); this.render.setSize(ancho, alto, false); this.render.outputColorSpace = THREE.SRGBColorSpace;
     this.escena = new THREE.Scene();
-    this.escena.background = fondo === 'verde' ? new THREE.Color('#00b140') : fondoMazi();
+    /* «suelta» (Carlos, 17 dic: «quítale el recuadro de la cámara si es el vtuber»): sin fondo, sólo ella */
+    this.escena.background = fondo === 'verde' ? new THREE.Color('#00b140') : fondo === 'suelta' ? null : fondoMazi();
     this.camara = new THREE.PerspectiveCamera(26, ancho / alto, .05, 30);
     this.escena.add(new THREE.HemisphereLight(0xffffff, 0x4a2a6a, 1.4));
     const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(.6, 1.4, 1.6); this.escena.add(sol);
@@ -66,7 +68,9 @@ export class VTuber {
     vrm.update(0); vrm.scene.updateMatrixWorld(true);
     /* la cámara de medio cuerpo, a la altura de la cara */
     const cabeza = new THREE.Vector3(); (h.getRawBoneNode('head') || vrm.scene).getWorldPosition(cabeza);
-    this.camara.position.set(0, cabeza.y + .03, .95); this.camara.lookAt(0, cabeza.y - .03, 0);
+    /* de pie (más alto que ancho): cabeza y pecho, con el logo de la playera; acostado: medio cuerpo */
+    if (this.lienzo.height > this.lienzo.width) { this.camara.position.set(0, cabeza.y, 1.6); this.camara.lookAt(0, cabeza.y - .1, 0); }
+    else { this.camara.position.set(0, cabeza.y + .03, .95); this.camara.lookAt(0, cabeza.y - .03, 0); }
     this.nombre = vrm.meta?.name || 'VRM';
     return this;
   }
@@ -95,6 +99,13 @@ export class VTuber {
     const ex = v.expressionManager;
     if (ex) { ex.setValue('blink', cl(e.parp)); ex.setValue('aa', cl(e.boca)); ex.setValue('happy', cl(e.risa * .9)); ex.setValue('surprised', cl(e.cejas * (1 - e.risa))); }
     v.update(dt); this.render.render(this.escena, this.camara);
+  }
+  /** El avatar listo para pintarse tal cual, con su transparencia: el lienzo mismo, vestido de video (el live y los
+      clips leen videoWidth, videoHeight y readyState). Así no pasa por un video que perdería la transparencia. */
+  fuente() {
+    const correr = () => { if (this.parado) return; this.paso(); this.hilo = requestAnimationFrame(correr); }; correr();
+    const c = this.lienzo; Object.defineProperties(c, { videoWidth: { get: () => c.width }, videoHeight: { get: () => c.height }, readyState: { get: () => 4 } });
+    return c;
   }
   /** El avatar como video (para el live, los clips y la compu que repite). */
   async video(fps = 30) {

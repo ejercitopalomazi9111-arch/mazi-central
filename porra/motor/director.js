@@ -128,17 +128,18 @@ export class Director {
   /** EL MODO VTUBER (vtuber.js): tu webcam la sigue leyendo el vigía; lo que se ve, se graba y se clipea es el avatar. */
   async ponerAvatar(real, espejo) {
     const gen = (this.genAvatar = (this.genAvatar || 0) + 1), completa = !!this.aj.completa;
+    this.paradasCam.push(() => { this.escena.sinMarco = false; this.escena.panel?.classList.remove('sinmarco'); });
     this.escena.espejo = false; this.escena.avisoCam = 'Cargando tu avatar'; this.escena.montarVivo(null, this.vigia, { completa });
     try {
       const { VTuber, leerModelo } = await import('./vtuber.js');
-      const vt = new VTuber({ ancho: 640, alto: 360, fondo: this.aj.fondo === 'verde' ? 'verde' : 'mazi' }).seguir(this.vigia, { espejo });
+      const vt = new VTuber({ ancho: 360, alto: 480, fondo: 'suelta' }).seguir(this.vigia, { espejo });
       const propio = await leerModelo();
       try { await vt.cargar(propio); } catch (e) { if (!propio) throw e; console.warn('Porra: tu VRM no cargó, va el de fábrica', e); this.comunidad?.sistema('Tu avatar no cargó; puse el de fábrica', 'Your avatar failed; using the default one'); await vt.cargar(); }
       if (gen !== this.genAvatar || this.video !== real) { vt.parar(); return; }
-      const av = await vt.video(this.aj.ligero ? 20 : 30);
+      const av = vt.fuente();
       this.avatar = vt; this.paradasCam.push(() => { vt.parar(); if (this.avatar === vt) this.avatar = null; });
       this.paradasCam.push(grabarVideo(av, this.rollos.cam, { espejo: false }));
-      this.escena.avisoCam = ''; this.escena.montarVivo(av, this.vigia, { completa });
+      this.escena.avisoCam = ''; this.escena.sinMarco = true; this.escena.montarVivo(av, this.vigia, { completa }); this.escena.panel?.classList.add('sinmarco');
     } catch (e) {
       /* sin WebGL o sin modelo: se queda tu cámara, para que el live no se caiga */
       console.warn('Porra: sin modo VTuber', e); if (gen !== this.genAvatar) return;
