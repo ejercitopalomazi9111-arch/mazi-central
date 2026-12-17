@@ -28,7 +28,7 @@ ok(await pc.locator('#qr svg').count() === 1, 'la compu enseña el QR');
 const liga = await pc.textContent('#liga'); ok(/index\.html\?salida=[a-z0-9]{24}$/.test(liga), 'la liga lleva el código de 24');
 const tel = await ctx.newPage(); await tel.setViewportSize({ width: 390, height: 844 }); tel.on('pageerror', (e) => errores.push('tel: ' + e.message));
 await tel.goto(liga.replace(/^https?:\/\/[^/]+\/porra\//, BASE));
-await tel.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, gags: false, frecuencia: 'poco', npc: 'normal', subs: false, v: 2 })); localStorage.removeItem('porra.conexiones'); });
+await tel.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, gags: false, frecuencia: 'poco', npc: 'normal', subs: false, perfil: 'todo', v: 2 })); localStorage.removeItem('porra.conexiones'); });
 await tel.reload(); await espera(600);
 ok(await tel.evaluate(() => !location.search.includes('salida') && localStorage.getItem('porra.salida')?.length === 24), 'el teléfono guarda la pareja y limpia la barra');
 ok(!(await tel.locator('#bCompu0').isHidden()), 'el teléfono dice que manda a la compu');

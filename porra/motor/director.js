@@ -19,7 +19,7 @@ import { Remoto } from './remoto.js';
 import { Salida, codigoSalida } from './salida.js';
 import { Marcos } from './marcos.js';
 
-export const AJUSTES = { avatar: 'cara', camara: '', npc: 'normal', ingles: true, camTel: false, marcos: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', v: 2 };
+export const AJUSTES = { avatar: 'cara', camara: '', npc: 'normal', ingles: true, camTel: false, marcos: true, fuente: 'camara', frecuencia: 'normal', chat: true, vivo: true, gags: true, ia: true, mic: true, volumen: .7, musica: 'mezcla', guardar: true, ligero: false, fondo: 'oscuro', subs: true, completa: false, licencia: 'canciones', perfil: 'twitch', fChat: true, fCuanto: 'normal', fAviso: true, fAlertas: false, fDinero: false, fGente: false, v: 2 };
 export const DESCANSO = { seguido: 22, normal: 70, poco: 200 };
 /* los clips al azar (Carlos: «que los clips los haga aleatorios»): plantilla y vista distintas cada vez */
 const AZAR = ['cualquiera', 'cualquiera', 'replay', 'drama', 'glitch', 'edit5', 'reaccionan', 'circulo', 'reaccion', 'diabolico', 'volteos', 'anime', 'bass', 'rebobina'];
@@ -29,11 +29,15 @@ export function leerAjustes() {
     /* v2: la música de la casa entra de fábrica; lo guardado antes traía «stream» sólo porque era lo de fábrica */
     if (!(g.v >= 2)) { if (g.licencia !== undefined) g.licencia = 'canciones'; g.v = 2; }
     if (g.licencia === 'mia') g.licencia = 'canciones';
-    /* MODO TWITCH (Carlos, 17 dic: «revisa las normas de Twitch para que no nos la ensarten»): nada que haga creer a
-       la gente que hay más público, chat, subs o donaciones de los que hay (Twitch prohíbe la interacción falsa), y
-       sólo música nuestra (la de alguien más se cae por DMCA) */
-    if (g.twitch) { g.npc = 'nada'; g.licencia = 'stream'; }
-    return { ...AJUSTES, ...g };
+    /* LOS TRES MODOS (Carlos, 17 dic): «Todo» = con todo, para mí; «Twitch» (el de fábrica) = el overlay y lo de
+       verdad, nada inventado (Twitch prohíbe la interacción falsa) y sólo música nuestra (lo demás se cae por DMCA);
+       «Mío» = cada cosa con su switch. De aquí salen npc, alertas, dinero, gente, aviso y licencia. */
+    if (g.twitch !== undefined) { if (g.twitch) g.perfil = 'twitch'; delete g.twitch; }
+    const a = { ...AJUSTES, ...g };
+    if (a.perfil === 'todo') Object.assign(a, { npc: a.fCuanto || 'normal', alertas: true, dinero: true, gente: true, aviso: a.fAviso !== false });
+    else if (a.perfil === 'mio') Object.assign(a, { npc: a.fChat ? a.fCuanto || 'normal' : 'nada', alertas: !!a.fAlertas, dinero: !!a.fDinero, gente: !!a.fGente, aviso: a.fAviso !== false });
+    else Object.assign(a, { perfil: 'twitch', npc: 'nada', alertas: false, dinero: false, gente: false, aviso: false, licencia: 'stream' });
+    return a;
   } catch { return { ...AJUSTES }; }
 }
 export function guardarAjustes(a) { try { localStorage.setItem('porra.ajustes', JSON.stringify(a)); } catch {} }
@@ -247,6 +251,9 @@ export class Director {
       /* cuánta gente inventada: la elige Carlos, y se hace a un lado cuando el chat de verdad está movido */
       const npc = this.aj.npc || 'normal', real = this.mezcla?.porMinuto() || 0;
       this.comunidad.ritmo = ({ mucho: .6, normal: 1, poco: 2.6 }[npc] || 1) * (1 + real / 6); this.stream.soloReal = this.comunidad.callados = this.escena.callados = npc === 'nada';
+      /* cada cosa inventada con su switch (los tres modos de leerAjustes) */
+      const A = this.aj; this.stream.conAlertas = this.comunidad.conAlertas = A.alertas !== false; this.stream.conDinero = this.comunidad.conDinero = A.dinero !== false;
+      this.comunidad.conGente = this.escena.conGente = A.gente !== false; this.escena.avisoShow = npc !== 'nada' && A.aviso !== false;
       if (npc !== 'nada') this.comunidad.tic(this.vigia); this.stream.tic(); this.mezcla?.tic(); }
     if (this.aj.chat && this.aj.npc !== 'nada' && t >= this.proximoChat) { this.escena.comentar(comentario(uno(['cualquiera', 'quieto', 'sonrie', 'cualquiera']))); this.proximoChat = t + 14 + azar() * 20; }
     if (this.aj.gags && t >= this.proximoGag && !this.escena.ocupado) { this.proximoGag = t + 45 + azar() * 90; const r = azar(); if (r < .45 && this.escena.gagCara()) {} else (r < .72 ? this.escena.pat() : this.escena.bonk()).catch(() => {}); }

@@ -22,7 +22,7 @@ await ctx.addInitScript(() => { globalThis.PORRA_RELEVO = 'wss://relevo.prueba/e
 const pc = await ctx.newPage(); await pc.setViewportSize({ width: 1366, height: 768 });
 const errores = []; for (const x of [pc]) x.on('pageerror', (e) => errores.push(e.message));
 await pc.goto(BASE + 'index.html');
-await pc.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, gags: false, frecuencia: 'poco', npc: 'normal', v: 2 })); localStorage.removeItem('porra.conexiones'); });
+await pc.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, gags: false, frecuencia: 'poco', npc: 'normal', perfil: 'todo', v: 2 })); localStorage.removeItem('porra.conexiones'); });
 await pc.reload(); await espera(800);
 /* el QR de la compu */
 await pc.click('#bTel0'); ok(await pc.locator('#qr svg').count() === 1, 'Porra enseña el QR para emparejar');

@@ -54,7 +54,7 @@ const p = await ctx.newPage();
 p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/wasm|TensorFlow|XNNPACK|Failed to load resource|ERR_/.test(m.text())) errores.push(m.text()); });
 await p.goto(URL_);
 await p.evaluate(() => {
-  localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', v: 2 }));
+  localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', perfil: 'todo', fCuanto: 'poco', v: 2 }));
   localStorage.removeItem('porra.puntos'); localStorage.setItem('porra.peticiones', 'Sentadillas = 100\nCanta una canción = 5000');
   localStorage.setItem('porra.conexiones', JSON.stringify({ twitch: { canal: 'Prueba', cliente: 'cliente-prueba', token: 'token-prueba' }, kick: { canal: 'prueba' }, youtube: { llave: 'AIza-prueba', video: 'https://www.youtube.com/live/abcdefghijk' }, tiktok: { si: true }, streamlabs: { token: 'sl-token' }, streamelements: { token: 'jwt-bueno' }, obs: { si: true, clave: 'secreta', escena: 'BRB', replay: true }, discord: { webhook: 'https://discord.com/api/webhooks/1/abc' } }));
 });
