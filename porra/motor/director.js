@@ -29,6 +29,10 @@ export function leerAjustes() {
     /* v2: la música de la casa entra de fábrica; lo guardado antes traía «stream» sólo porque era lo de fábrica */
     if (!(g.v >= 2)) { if (g.licencia !== undefined) g.licencia = 'canciones'; g.v = 2; }
     if (g.licencia === 'mia') g.licencia = 'canciones';
+    /* MODO TWITCH (Carlos, 17 dic: «revisa las normas de Twitch para que no nos la ensarten»): nada que haga creer a
+       la gente que hay más público, chat, subs o donaciones de los que hay (Twitch prohíbe la interacción falsa), y
+       sólo música nuestra (la de alguien más se cae por DMCA) */
+    if (g.twitch) { g.npc = 'nada'; g.licencia = 'stream'; }
     return { ...AJUSTES, ...g };
   } catch { return { ...AJUSTES }; }
 }

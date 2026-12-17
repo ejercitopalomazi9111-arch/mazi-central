@@ -98,10 +98,10 @@ const ESTILO = `
 .p-apuntador .dicho{opacity:.38} .p-apuntador .toca{color:#ffd23f;text-decoration:underline 3px} .p-apuntador .va{font-size:16px;opacity:.6;margin-top:4px}
 .p-tren{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 24px));padding:8px 12px;border-radius:14px;border:3px solid #fff;background:linear-gradient(90deg,#7E1735,#AC27FF);color:#fff;font:900 14px "Segoe UI",Arial,sans-serif;box-shadow:0 5px 0 #3d0a73,0 14px 28px rgba(0,0,0,.4);pointer-events:none}
 .p-tren .b{height:10px;border-radius:6px;background:rgba(0,0,0,.25);margin-top:5px;overflow:hidden} .p-tren .b u{display:block;height:100%;background:linear-gradient(90deg,#FFE27A,#FFD23F);transition:width .4s;text-decoration:none}
-.p-brb{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#3a1460,#170A26 55%,#0b0414);color:#fff;text-align:center;padding:20px;pointer-events:none}
-.p-brb .logo,.p-creditos .logo{width:min(180px,30vw);aspect-ratio:1;margin:0 auto} .p-creditos .firma{margin-top:60px;color:#C77DFF;font-size:16px;letter-spacing:.08em}
-.p-brb h2{font:900 clamp(34px,7vw,72px) "Arial Black",Impact,sans-serif;margin:0;letter-spacing:-.02em} .p-brb p{font:700 clamp(15px,2.4vw,22px) "Segoe UI",Arial,sans-serif;margin:0;opacity:.9} .p-brb .r{font:800 clamp(28px,5vw,48px) Consolas,monospace;color:#ffe14d}
-.p-brb img{max-width:min(78vw,520px);max-height:40vh;border:6px solid #fff;border-radius:14px;box-shadow:0 8px 0 #3d0a73,0 24px 50px rgba(0,0,0,.5);object-fit:contain;background:#111}
+.p-brb{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(12px,1.6vh);background:radial-gradient(circle at 50% 35%,#3a1460,#170A26 55%,#0b0414);color:#fff;text-align:center;padding:20px;pointer-events:none}
+.p-brb .logo{width:min(150px,26vw,20vh);aspect-ratio:1;margin:0 auto} .p-creditos .logo{width:min(180px,30vw);aspect-ratio:1;margin:0 auto} .p-creditos .firma{margin-top:60px;color:#C77DFF;font-size:16px;letter-spacing:.08em}
+.p-brb h2{font:900 clamp(26px,min(6.5vw,9vh),64px) "Arial Black",Impact,sans-serif;margin:0;letter-spacing:-.02em} .p-brb p{font:700 clamp(14px,min(2.4vw,3vh),22px) "Segoe UI",Arial,sans-serif;margin:0;opacity:.9} .p-brb .r{font:800 clamp(22px,min(5vw,6.5vh),44px) Consolas,monospace;color:#ffe14d}
+.p-brb img{max-width:min(70vw,460px);max-height:30vh;border:5px solid #fff;border-radius:14px;box-shadow:0 8px 0 #3d0a73,0 24px 50px rgba(0,0,0,.5);object-fit:contain;background:#111}
 .p-quien{position:absolute;left:16px;top:-11px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px "Segoe UI",Arial,sans-serif;z-index:2}
 .p-msg i{display:block;font:italic 600 11.5px "Segoe UI",Arial,sans-serif;color:#cfc6ea;margin-top:1px}
 .p-vivo.completa{left:0;bottom:0;right:0;top:0;align-items:flex-end;padding:12px 12px 84px}
@@ -189,7 +189,9 @@ export class Escena {
           else if (c) { const px = (v) => ((v * vw) - sx) / sw * cw, py = (v) => ((v * vh) - sy) / sh * ch;
             pintarAccesorio(g, cg.a, { x: px(c.x), y: py(c.y), w: px(c.x + c.w) - px(c.x), h: py(c.y + c.h) - py(c.y) }, k, ms / 1000, cw, ch); } }
       } else { g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch); if (this.avisoCam) { g.fillStyle = '#d9d2e9'; g.font = '700 22px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(this.avisoCam, cw / 2, ch / 2); g.textAlign = 'start'; } }
-      if (ms > sig) { gente = this.gente || Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
+      /* sin gente inventada no se inventa público: sólo el número real, si lo hay; si no, nada */
+      if (ms > sig && this.callados) { ver.hidden = !this.genteReal; if (this.genteReal) ver.textContent = this.genteReal + ' viendo'; sig = ms + 2500; }
+      if (ms > sig) { ver.hidden = false; gente = this.gente || Math.max(40, Math.round(gente * (1 + (azar() - .47) * .04))); ver.textContent = gente >= 1000 ? (gente / 1000).toFixed(1) + 'K viendo' : gente + ' viendo'; sig = ms + 2500; }
       this.rafVivo = requestAnimationFrame(cuadro);
     };
     this.rafVivo = requestAnimationFrame(cuadro);
