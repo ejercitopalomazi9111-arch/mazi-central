@@ -132,7 +132,7 @@ export class Director {
     this.escena.espejo = false; this.escena.avisoCam = 'Cargando tu avatar'; this.escena.montarVivo(null, this.vigia, { completa });
     try {
       const { VTuber, leerModelo } = await import('./vtuber.js');
-      const vt = new VTuber({ ancho: 360, alto: 480, fondo: 'suelta' }).seguir(this.vigia, { espejo });
+      const vt = new VTuber({ ancho: 360, alto: 480, fondo: 'suelta' }).seguir(this.vigia, { espejo }); vt.nivelCurvas = (Number(this.aj.curvas) || 0) / 100; vt.fInicial = { cintura: (this.aj.cintura ?? 50) / 100, cadera: (this.aj.cadera ?? 50) / 100 };
       const propio = await leerModelo();
       try { await vt.cargar(propio); } catch (e) { if (!propio) throw e; console.warn('Porra: tu VRM no cargó, va el de fábrica', e); this.comunidad?.sistema('Tu avatar no cargó; puse el de fábrica', 'Your avatar failed; using the default one'); await vt.cargar(); }
       if (gen !== this.genAvatar || this.video !== real) { vt.parar(); return; }

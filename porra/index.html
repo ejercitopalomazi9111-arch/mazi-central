@@ -12,6 +12,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",Arial,sans-serif}
   body.hub{background:transparent}
+  body.hub .inicio{background:#120a1c;border-radius:18px;border:1px solid #3a2850}
+  body.hub.vivo .inicio{background:none;border:0}
   body.vivo{background:radial-gradient(70% 70% at 50% 35%,#231e2c,#0f0d13)}
   /* para OBS: captura de ventana + filtro «llave de color» en verde = overlay limpio encima del directo */
   body.vivo.verde{background:#00FF00}
@@ -34,6 +36,7 @@
     background:linear-gradient(#FFE27A,var(--acento));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--canto),0 14px 26px rgba(255,190,0,.25);transition:transform .08s,box-shadow .08s}
   .boton:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--canto)}
   .nota{color:var(--suave);font-size:12.5px;margin:10px 0 0}
+  .rango{display:flex;gap:10px;align-items:center;margin:8px 0 0}.rango input{flex:1;accent-color:var(--acento);min-height:40px}
   .barra{position:fixed;top:14px;right:14px;z-index:20;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .25s}
   /* Carlos: «que siempre se oculten las herramientas y sólo se muestren si toco la pantalla» */
   .barra.ver{opacity:1;pointer-events:auto}
@@ -72,6 +75,9 @@
     <div class="fila"><span>Avatar</span><div class="seg" data-aj="avatar"><button data-v="cara">Tu cara</button><button data-v="vtuber">VTuber</button><button data-v="croma">App VTuber</button></div>
       <div class="chips" style="margin-top:8px"><button id="subirVrm">Mi avatar (.vrm)</button><button id="quitarVrm" hidden>Usar el de fábrica</button><span class="nota" id="vrmNota" style="margin:0;align-self:center"></span></div>
       <input type="file" id="archivoVrm" accept=".vrm" hidden>
+      <div id="formaAv"><label class="nota rango">Curvas <input type="range" id="curvas" min="0" max="100" step="1"></label>
+      <label class="nota rango">Cintura <input type="range" id="cintura" min="0" max="100" step="1"></label>
+      <label class="nota rango">Cadera <input type="range" id="cadera" min="0" max="100" step="1"></label></div>
       <label class="nota" style="display:flex;gap:8px;align-items:center;margin:8px 0 0">Cámara <select id="camara" style="flex:1;min-height:40px;border-radius:10px;background:#15121a;color:inherit;border:1px solid var(--linea);font:inherit"><option value="">La de siempre</option></select></label></div>
     <div class="fila"><span>Fondo</span><div class="seg" data-aj="fondo"><button data-v="oscuro">Oscuro</button><button data-v="verde">Verde (OBS)</button></div></div>
     <div class="fila"><span>Extras</span><div class="chips" id="extras"><button data-aj="vivo">Live</button><button data-aj="completa">Cámara completa</button><button data-aj="chat">Chat</button><button data-aj="subs">Subtítulos</button><button data-aj="ingles">Inglés</button><button data-aj="camTel">Cámara del teléfono</button><button data-aj="marcos">Marcos con las manos</button><button data-aj="gags">Pat y bonk</button><button data-aj="ia">IA</button><button data-aj="mic">Micrófono</button><button data-aj="guardar">Guardar clips</button><button data-aj="ligero">Ligero</button></div></div>
@@ -79,7 +85,7 @@
     <div class="fila"><span>Redes</span><div class="chips"><button id="bRedes0">Conectar</button><button id="bTel0">Teléfono</button><button id="bCompu0" hidden>Quitar la compu</button><span class="nota" id="redesNota" style="margin:0;align-self:center"></span></div></div>
     <div class="fila"><span>Guion (opcional)</span><textarea id="guion" rows="3" placeholder="Pega lo que vas a decir. Marcas: [sonido: bonk] [meme] [fuego] [espacio] [clip] [emojis] [bits]…" style="width:100%;font:inherit;padding:8px;border-radius:10px;background:#1b1826;color:#eee;border:1px solid #333"></textarea></div>
     <div class="fila"><span>Llave de La Sala (para la IA)</span><input type="password" id="llave" placeholder="Pégala una vez" autocomplete="off"></div>
-    <button class="boton" id="empezar">Empezar</button>
+    <button class="boton" id="empezar">Empezar</button><button class="boton" id="cerrarHub" hidden style="margin-top:8px;background:#2a2233;box-shadow:none">Cerrar</button>
     <p class="nota">Todo corre en tu computadora. La IA sólo ve 4 fotitos de cada momento. «Ligero» si se traba.</p>
   </div>
 </div>
@@ -111,6 +117,7 @@ import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones, urlEntrarT
 const $ = (s) => document.querySelector(s);
 const base = new URL('./', location.href).href;
 const tauri = window.__TAURI__?.core, hub = new URLSearchParams(location.search).has('hub');
+const capa = (si) => tauri?.invoke('porra_capa', { si }).catch(() => tauri?.invoke('porra_atravesar', { si }).catch(() => {}));
 let aj = leerAjustes();
 /* los botones de ajustes */
 for (const seg of document.querySelectorAll('.seg')) {
@@ -199,12 +206,18 @@ window.porra = d;
       sel.replaceChildren(new Option('La de siempre', ''), ...l.map((x, i) => new Option(x.label || `Cámara ${i + 1}`, x.deviceId)));
       sel.value = l.some((x) => x.deviceId === aj.camara) ? aj.camara : ''; } catch {} };
   sel.onchange = () => { aj = { ...aj, camara: sel.value }; guardarAjustes(aj); };
+  /* curvas del avatar: se guarda y, si ya está en vivo, se nota al instante */
+  /* y cintura y cadera (Carlos, 17 dic: «para que se sientan más identificadas»): 50 es como viene el avatar */
+  for (const [id, fab] of [['curvas', 0], ['cintura', 50], ['cadera', 50]]) { const r = document.getElementById(id); r.value = aj[id] ?? fab;
+    r.oninput = () => { aj = { ...aj, [id]: Number(r.value) }; guardarAjustes(aj); if (d.aj) d.aj[id] = aj[id];
+      d.avatar?.forma({ busto: (aj.curvas ?? 0) / 100, cintura: (aj.cintura ?? 50) / 100, cadera: (aj.cadera ?? 50) / 100 }); }; }
   sel.onfocus = camaras; navigator.mediaDevices?.addEventListener?.('devicechange', camaras);
   pintaVrm(); camaras(); }
 async function empezar() {
   ponerLlave($('#llave').value); prepararTraductor();
   $('#inicio').hidden = true; document.body.classList.add('vivo'); document.body.classList.toggle('verde', leerAjustes().fondo === 'verde'); $('#barra').hidden = false;
-  d.aj = leerAjustes(); d.escena.ctx(); d.apuntador.cargar($('#guion').value); await d.encender();
+  d.aj = leerAjustes(); d.escena.ctx(); d.apuntador.cargar($('#guion').value);
+  if (hub) capa(true); await d.encender();
 }
 $('#empezar').onclick = empezar;
 /* el teléfono: QR con el código de pareja (motor/remoto.js) */
@@ -227,7 +240,7 @@ $('#bPat').onclick = () => d.escena.pat(); $('#bCara').onclick = () => d.escena.
 let quitaBarra = 0;
 addEventListener('pointerdown', (e) => { const b = $('#barra'); if (b.hidden) return; if (e.target.closest('#barra')) { clearTimeout(quitaBarra); quitaBarra = setTimeout(() => b.classList.remove('ver'), 4000); return; }
   b.classList.toggle('ver'); clearTimeout(quitaBarra); if (b.classList.contains('ver')) quitaBarra = setTimeout(() => b.classList.remove('ver'), 4000); });
-$('#bApagar').onclick = () => { d.apagar(); $('#barra').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('vivo'); };
+$('#bApagar').onclick = () => { d.apagar(); if (hub) capa(false); $('#barra').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('vivo'); };
 $('#bClips').onclick = async () => {
   const l = $('#lista'); l.replaceChildren();
   const clips = await listarClips(); if (!clips.length) l.textContent = 'Todavía no hay clips.';
@@ -245,10 +258,11 @@ $('#cerrarClips').onclick = () => $('#dClips').close();
 /* órdenes desde otra ventana (el panel de MAZI HUB) */
 addEventListener('storage', (e) => { if (e.key === 'porra.orden' && e.newValue) { const o = JSON.parse(e.newValue); if (o.orden === 'probar') d.hacer({ tipo: o.tipo || 'cualquiera', t: performance.now() / 1000 - 2, forzar: true }); if (o.orden === 'pat') d.escena.pat(); if (o.orden === 'bonk') d.escena.bonk(); } });
 if (hub) {
-  /* en el escritorio: arranca sola y, en cuanto tiene la cámara (o a los 12 s, pase lo que pase), deja pasar los clics */
-  document.body.classList.add('hub'); $('#inicio').hidden = true; d.escena.ctx();
-  const atravesar = () => tauri?.invoke('porra_atravesar', { si: true }).catch(() => {});
-  setTimeout(atravesar, 12000); d.encender().then(atravesar, atravesar);
+  /* en el escritorio (Carlos, 17 dic: «no abrió ni menú, pidió micro y cámara, comenzó sin dejarme ajustar nada y no me
+     dejaba usar la lap»): abre en una ventanita con el menú, sin cámara ni micrófono, sin quedarse encima de nada; sólo
+     al darle «Empezar» se vuelve la capa transparente encima del escritorio que deja pasar los clics */
+  document.body.classList.add('hub'); $('#cerrarHub').hidden = false;
+  $('#cerrarHub').onclick = () => tauri?.invoke('porra_modo', { modo: 'apagada' }).catch(() => window.close());
 }
 </script>
 </body></html>
