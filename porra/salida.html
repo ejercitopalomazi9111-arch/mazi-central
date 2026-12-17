@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porra · Salida</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.svg">
+<!-- LA SALIDA DE PORRA PARA OBS (Carlos, 17 dic: «haz que Porra corra completa en el teléfono»). Todo lo pesado lo hace
+     el teléfono (motor/salida.js); aquí sólo se vuelve a dibujar lo que llega. Se pone en OBS como «Navegador» (fondo
+     transparente: ?fondo=transparente) o se captura la ventana con el fondo verde. -->
+<style>
+  :root{--fondo:#121016;--carta:#1c1922;--linea:#2e2a36;--texto:#f2eff7;--suave:#a9a2b8;--acento:#FFD23F;--canto:#9C7400}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;color:var(--texto);font:16px/1.4 "Segoe UI",Arial,sans-serif;background:var(--fondo)}
+  body.verde{background:#00FF00} body.transparente{background:transparent} body.oscuro{background:radial-gradient(70% 70% at 50% 35%,#231e2c,#0f0d13)}
+  .espera{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:var(--fondo);z-index:50}
+  .carta{width:min(440px,100%);background:var(--carta);border:1px solid var(--linea);border-radius:22px;padding:24px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .carta h1{margin:6px 0 4px;font:900 26px/1.1 "Segoe UI",Arial,sans-serif}
+  .carta p{margin:0 0 14px;color:var(--suave);font-size:14.5px}
+  #qr{background:#fff;border-radius:14px;padding:10px;width:min(240px,70vw);margin:0 auto 12px}
+  .seg{display:flex;gap:6px;background:#15121a;border-radius:12px;padding:4px;margin-top:12px}
+  .seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--texto);font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#2c2735;box-shadow:inset 0 0 0 2px var(--acento)}
+  .boton{display:block;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:14px;cursor:pointer;font:900 17px "Segoe UI",Arial,sans-serif;color:#1a1400;
+    background:linear-gradient(#FFE27A,var(--acento));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--canto)}
+  .boton:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--canto)}
+  .estado{margin-top:10px;font-size:13px;color:var(--suave)} .estado b{color:var(--texto)}
+  .liga{word-break:break-all;font-size:11.5px;color:var(--suave)}
+  [hidden]{display:none!important}
+</style></head>
+<body class="verde">
+<div class="espera" id="espera"><div class="carta">
+  <img src="logo.svg" alt="" width="56" height="56"><h1>Porra en el teléfono</h1>
+  <p>Escanéalo con tu teléfono. Él hace todo; esta compu sólo lo enseña.</p>
+  <div id="qr"></div><div class="liga" id="liga"></div>
+  <div class="seg" id="fondo"><button data-v="verde">Verde</button><button data-v="transparente">Transparente</button><button data-v="oscuro">Oscuro</button></div>
+  <button class="boton" id="listo">Listo</button>
+  <div class="estado" id="estado">Esperando el teléfono…</div>
+</div></div>
+<audio id="sonido" autoplay></audio>
+<script src="vendor/qrcode-1.4.4.min.js"></script>
+<script type="module">
+import { Escena } from './motor/escena.js';
+import { urlRelevo, codigoBueno } from './motor/pareja.js';
+import { servidoresIce } from '../puente/comun.js';
+import { REPETIR } from './motor/salida.js';
+const $ = (s) => document.querySelector(s);
+const leer = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+/* el código de esta compu: 24 letras que sólo saben ella y el teléfono que leyó el QR */
+let codigo = leer('porra.salidaCodigo');
+if (!codigoBueno(codigo)) { const L = 'abcdefghijklmnopqrstuvwxyz0123456789'; codigo = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => L[b % 36]).join(''); guardar('porra.salidaCodigo', codigo); }
+const liga = new URL(`index.html?salida=${codigo}`, location.href).href;
+$('#liga').textContent = liga;
+try { const q = qrcode(0, 'M'); q.addData(liga); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); } catch { $('#qr').textContent = liga; }
+/* el fondo: verde para «Captura de ventana» con llave de color, transparente para la fuente «Navegador» de OBS */
+const fondo = new URLSearchParams(location.search).get('fondo') || leer('porra.salidaFondo') || 'verde';
+const ponerFondo = (v) => { document.body.className = v; guardar('porra.salidaFondo', v); document.querySelectorAll('#fondo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); };
+ponerFondo(fondo); $('#fondo').onclick = (e) => { const b = e.target.closest('button'); if (b) ponerFondo(b.dataset.v); };
+const estado = (t) => { $('#estado').textContent = t; };
+
+/* la pantalla que repite: la misma Escena de Porra, sin cámara, sin caras y sin sonidos propios */
+const escena = new Escena(document.body);
+Object.assign(escena, { replica: true, espejo: false, volumen: 1, chat: true, vivo: true, guardar: false });
+window.salida = { escena };
+let tocado = false;
+/* «Listo» sólo quita el letrero (y le da permiso a la compu de sonar); con el teléfono conectado se quita solo */
+$('#listo').onclick = () => { tocado = true; $('#espera').hidden = true; $('#sonido').play().catch(() => {}); };
+if (new URLSearchParams(location.search).has('obs')) { tocado = true; $('#espera').hidden = true; }
+
+const pistas = {}, videos = {}; let ids = null, pc = null, ws = null, espera = 800, iceEspera = [];
+const video = (k) => videos[k] ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true, autoplay: true });
+function conectarPistas() {
+  if (!ids) return;
+  if (pistas[ids.cam]) { const v = video('cam'); if (v.srcObject !== pistas[ids.cam]) { v.srcObject = pistas[ids.cam]; v.play().catch(() => {}); } if (!escena.panel) escena.montarVivo(v, null, { completa: !!ids.completa }); else escena.videoVivo = v; }
+  if (pistas[ids.carta]) { const v = video('carta'); if (v.srcObject !== pistas[ids.carta]) { v.srcObject = pistas[ids.carta]; v.play().catch(() => {}); } }
+  if (pistas[ids.sonido]) { const a = $('#sonido'); if (a.srcObject !== pistas[ids.sonido]) { a.srcObject = pistas[ids.sonido]; a.play().catch(() => {}); } }
+}
+const PERMITIDOS = new Set([...REPETIR, 'tacharRid']);
+function hacer({ m, a }) {
+  a = Array.isArray(a) ? a : [];
+  if (m === 'hola') { ids = a[0] || {}; estado('Conectado'); if (!tocado) { $('#espera').hidden = true; } conectarPistas(); if (ids.vivo === false) escena.ponerVivo(false); return; }
+  if (m === 'gente') { escena.gente = Number(a[0]) || 0; return; }
+  if (m === 'carta') { escena.cartaReplica(a[0] || {}, video('carta')); return; }
+  if (PERMITIDOS.has(m) && typeof escena[m] === 'function') { try { const r = escena[m](...a); r?.catch?.(() => {}); } catch (e) { console.warn('Porra salida:', m, e); } }
+}
+async function oferta(v) {
+  try { pc?.close(); } catch {}
+  const p = pc = new RTCPeerConnection({ iceServers: await servidoresIce() }); iceEspera = [];
+  p.ontrack = (e) => { const s = e.streams[0]; if (s) { pistas[s.id] = s; conectarPistas(); } };
+  p.ondatachannel = (e) => { e.channel.onmessage = (x) => { try { hacer(JSON.parse(x.data)); } catch {} }; };
+  p.onicecandidate = (e) => { if (e.candidate && ws?.readyState === 1) ws.send(JSON.stringify({ t: 'rtc', ice: e.candidate })); };
+  p.onconnectionstatechange = () => { if (pc !== p) return; if (p.connectionState === 'failed' || p.connectionState === 'closed') { estado('Se cortó: esperando el teléfono…'); escena.cartaReplica({ fase: 'sale' }); } };
+  await p.setRemoteDescription(v.sdp); await p.setLocalDescription(await p.createAnswer());
+  ws.send(JSON.stringify({ t: 'rtc', sdp: p.localDescription }));
+  for (const c of iceEspera.splice(0)) p.addIceCandidate(c).catch(() => {});
+}
+function abrir() {
+  try { ws = new WebSocket(urlRelevo(codigo, 'visor')); } catch { return setTimeout(abrir, espera); }
+  ws.onopen = () => { espera = 800; };
+  ws.onmessage = (e) => { if (typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.tipo === 'gente') { if (!m.operadores) estado('Esperando el teléfono…'); return; }
+    if (m.t === 'orden' && m.o === 'rtc' && m.v) { if (m.v.sdp?.type === 'offer') { estado('Conectando…'); oferta(m.v); } else if (m.v.ice) { if (pc?.remoteDescription) pc.addIceCandidate(m.v.ice).catch(() => {}); else iceEspera.push(m.v.ice); } } };
+  ws.onclose = (e) => { if (e.code === 4000) { estado('Esta salida se abrió en otra ventana'); return; } setTimeout(abrir, espera); espera = Math.min(espera * 2, 8000); };
+  ws.onerror = () => {};
+}
+abrir();
+</script>
+</body></html>

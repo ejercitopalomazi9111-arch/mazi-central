@@ -82,6 +82,8 @@ export class Escena {
     this.bate = Object.assign(new Image(), { src: ARTE + 'bate.png' });
   }
   ctx() { if (!this.audio) this.audio = new AudioContext(); return this.audio; }
+  /** A dónde va el sonido: a las bocinas, o (Porra en el teléfono mandando a la compu, salida.js) a la transmisión. */
+  destino() { return this.salidaAudio || this.ctx().destination; }
 
   /* ── EL LIVE: tu cámara, EN VIVO, espectadores y el chat ── */
   montarVivo(video, vigia, { completa = false } = {}) {
@@ -168,7 +170,7 @@ export class Escena {
       if (x.sticker) { const im = document.createElement('img'); im.src = x.sticker; im.alt = ''; d.appendChild(im); }
       const tx = document.createElement('div'); tx.textContent = x.arriba; const sm = document.createElement('small'); sm.textContent = x.abajo; tx.appendChild(sm);
       if (x.ingles) { const i = document.createElement('i'); i.textContent = x.ingles; tx.appendChild(i); } d.appendChild(tx); this.raiz.appendChild(d); this.sonido(x.sonido || 'canje');
-      if (x.leer && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
+      if (x.leer && !this.sinVoz && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
       const dur = x.chico ? 2600 : 4200;
       d.animate([{ opacity: 0, transform: 'translate(-50%,-40px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.06)', offset: .1 }, { transform: 'translate(-50%,0) scale(1)', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0, transform: 'translate(-50%,-30px)' }], { duration: dur }).finished.then(() => { d.remove(); sig(); }); };
     sig();
@@ -217,6 +219,27 @@ export class Escena {
     const im = this.brbEl.querySelector('img'); if (meme) { im.src = meme; im.hidden = false; im.animate([{ transform: 'scale(.8) rotate(-4deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); im.onerror = () => { im.hidden = true; }; }
   }
   /** Un mensaje que el mod borra: se queda el hueco, como en Twitch. */
+  /** LA CARTA DEL CLIP en la compu que sólo repite (salida.html): el clip lo arma y lo pinta el teléfono y llega como
+      video; aquí sólo entra, se queda lo que dura y se va, con el acomodo de esta pantalla (no la del teléfono). */
+  cartaReplica(info, video) {
+    if (info.fase === 'sale') { const c = this.cartaRep; this.cartaRep = null; if (c) c.el.animate([{ transform: c.hasta }, { transform: c.desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished.then(() => c.el.remove(), () => c.el.remove()); return; }
+    this.cartaRep?.el.remove();
+    const W = info.W || 16, H = info.H || 9, vw = innerWidth, vh = innerHeight, gira = Number(info.gira) || 0;
+    const ancho = W > H ? Math.round(Math.min(560, Math.max(320, vw * .36))) : Math.round(Math.min(W === H ? 380 : 300, (vh - 140) * W / H)), alto = Math.round(ancho * H / W) + 14;
+    const el = document.createElement('div'); el.className = 'p-carta'; const marco = document.createElement('div'); marco.className = 'p-marco'; marco.style.width = ancho + 'px';
+    video.style.cssText = 'display:block;width:100%;height:auto;border-radius:12px;background:#000'; marco.appendChild(video); el.appendChild(marco);
+    if (info.clipero) { const q = document.createElement('div'); q.className = 'p-quien'; q.textContent = 'Clip de ' + info.clipero; q.style.color = info.color || '#fff'; marco.style.position = 'relative'; marco.appendChild(q); }
+    let desde, hasta;
+    if (info.lado === 'abajo') { el.style.left = Math.max(300, vw * .55 - ancho / 2) + 'px'; el.style.top = (vh - alto - 24) + 'px'; desde = `translate(0, ${alto + 60}px) rotate(${gira}deg)`; hasta = `translate(0,0) rotate(${gira * .5}deg)`; }
+    else if (info.lado === 'arriba') { el.style.left = (vw - ancho - 28) + 'px'; el.style.top = '64px'; desde = `translate(0, ${-alto - 60}px) rotate(${-gira}deg)`; hasta = `translate(0,0) rotate(${-gira * .4}deg)`; }
+    else { el.style.top = Math.max(16, Math.min(vh - alto - 20, 80)) + 'px'; el.style.left = (vw - ancho - 22) + 'px'; desde = `translate(${ancho + 60}px, 0) rotate(12deg)`; hasta = 'translate(0,0) rotate(-3deg)'; }
+    el.style.transform = desde; this.raiz.appendChild(el); video.play?.().catch(() => {});
+    el.animate([{ transform: desde }, { transform: hasta }], { duration: 650, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' });
+    this.cartaRep = { el, desde, hasta };
+    /* si el teléfono se corta a medio clip, la carta no se queda pegada */
+    clearTimeout(this.cartaTope); this.cartaTope = setTimeout(() => this.cartaReplica({ fase: 'sale' }), ((Number(info.dur) || 10) + 4) * 1000);
+  }
+  tacharRid(rid) { this.tachar(this.raiz.querySelector(`.p-msg[data-rid="${CSS.escape(String(rid))}"]`)); }
   tachar(d) { if (!d) return; d.className = 'p-msg borrado'; d.replaceChildren(document.createTextNode('<mensaje eliminado por un moderador>')); }
   /** La encuesta o la apuesta arriba del chat; `null` la quita. Se crea una vez y sólo cambia lo que cambió. */
   tarjeta(t) {
@@ -251,6 +274,8 @@ export class Escena {
       s.appendChild(im); d.appendChild(s); }
     if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
     if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
+    /* cada mensaje con su número: así la compu que repite (salida.html) sabe cuál tachar */
+    if (!m.rid) m.rid = 'r' + (this.nRid = (this.nRid || 0) + 1); d.dataset.rid = m.rid;
     d.appendChild(document.createTextNode(m.texto));
     if (m.sticker) { const im = document.createElement('img'); im.className = 'stk'; im.src = m.sticker; im.alt = ''; d.appendChild(im); }
     if (m.ingles) { const i = document.createElement('i'); i.textContent = m.ingles; d.appendChild(i); }
@@ -273,7 +298,8 @@ export class Escena {
     return { x: 200 + azar() * (innerWidth - 400), y: 160 + azar() * (innerHeight - 360), el: null };
   }
   sonido(tipo) {
-    const ac = this.ctx(), t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+    if (this.replica) return;   /* la compu que sólo repite: el sonido ya viene del teléfono */
+    const ac = this.ctx(), t = ac.currentTime, g = ac.createGain(); g.connect(this.destino());
     const o = ac.createOscillator();
     if (['seguir', 'sub', 'regalo', 'bits', 'canje', 'pop', 'whoosh'].includes(tipo)) {
       /* los timbres de las alertas: arpegios cortos, cada uno con su forma */
@@ -349,9 +375,10 @@ export class Escena {
       else if (lado === 'arriba') { carta.style.left = (vw - ancho - 28) + 'px'; carta.style.top = '64px'; desde = `translate(0, ${-alto - 60}px) rotate(${-gira}deg)`; hasta = `translate(0,0) rotate(${-gira * .4}deg)`; }
       else { carta.style.top = Math.max(16, Math.min(vh - alto - 20, 60 + azar() * Math.max(10, vh - alto - 380))) + 'px'; carta.style.left = (vw - ancho - 22) + 'px'; desde = `translate(${ancho + 60}px, 0) rotate(12deg)`; hasta = 'translate(0,0) rotate(-3deg)'; }
       carta.style.transform = desde; pintarClip(g, clip, 0);
+      this.alCarta?.({ fase: 'entra', W, H, lado, gira, clipero: clip.clipero || '', color: clip.cliperoColor || '', dur: clip.duracion });
       await carta.animate([{ transform: desde }, { transform: hasta }], { duration: 650, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }).finished;
       const ac = this.ctx(); if (ac.state === 'suspended') await ac.resume().catch(() => {});
-      const fuente = ac.createBufferSource(); fuente.buffer = clip.audio; const vol = ac.createGain(); vol.gain.value = this.volumen; fuente.connect(vol).connect(ac.destination);
+      const fuente = ac.createBufferSource(); fuente.buffer = clip.audio; const vol = ac.createGain(); vol.gain.value = this.volumen; fuente.connect(vol).connect(this.destino());
       let grab = null; const partes = [];
       if (this.guardar && window.MediaRecorder) {
         try { const dest = ac.createMediaStreamDestination(); vol.connect(dest);
@@ -372,7 +399,7 @@ export class Escena {
           if (fin) return;
           /* si el audio no corre (el iPhone lo suspende), el clip sigue con el reloj normal: nunca se queda congelado */
           const real = performance.now() / 1000 - r0, t = ac.state === 'running' && ac.currentTime - t0 > real - 1 ? ac.currentTime - t0 : real - .05; if (t >= clip.duracion) { fin = true; clearTimeout(tope); return listo(); }
-          if (t >= 0) { try { pintarClip(g, clip, t); } catch (e) { if (!this.errDibujo) { this.errDibujo = true; console.warn('Porra: el cuadro del clip falló', e); this.comentar({ texto: 'Falló un cuadro del clip: ' + String(e?.message || e).slice(0, 100), ingles: '', de: { nombre: 'Porra', color: '#ff6b6b' }, clase: 'sis' }); } } let d = 9; for (const b of clip.plan.beats) { const x = t - b; if (x >= 0 && x < d) d = x; } marco.style.transform = `scale(${(1 + .035 * Math.exp(-d * 10)).toFixed(4)})`; }
+          if (t >= 0) { try { pintarClip(g, clip, t); this.alCuadroCarta?.(cv); } catch (e) { if (!this.errDibujo) { this.errDibujo = true; console.warn('Porra: el cuadro del clip falló', e); this.comentar({ texto: 'Falló un cuadro del clip: ' + String(e?.message || e).slice(0, 100), ingles: '', de: { nombre: 'Porra', color: '#ff6b6b' }, clase: 'sis' }); } } let d = 9; for (const b of clip.plan.beats) { const x = t - b; if (x >= 0 && x < d) d = x; } marco.style.transform = `scale(${(1 + .035 * Math.exp(-d * 10)).toFixed(4)})`; }
           requestAnimationFrame(cuadro);
         };
         requestAnimationFrame(cuadro);
@@ -380,7 +407,7 @@ export class Escena {
       /* Safari a veces nunca avisa que paró: a los 2 s se sigue igual (antes el clip se quedaba «ocupado» para siempre) */
       if (grab) await Promise.race([new Promise((r) => { grab.onstop = r; try { grab.stop(); } catch { r(); } }), new Promise((r) => setTimeout(r, 2000))]);
       await Promise.race([carta.animate([{ transform: hasta }, { transform: desde }], { duration: 480, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' }).finished, new Promise((r) => setTimeout(r, 900))]);
-      carta.remove();
+      carta.remove(); this.alCarta?.({ fase: 'sale' });
       if (partes.length) { const b = new Blob(partes, { type: grab?.mimeType || 'video/webm' }); guardarClip(b, clip).catch(() => {}); try { this.alClipGuardado?.(b, clip); } catch {} }
       return true;
     } finally { clip.soltar(); this.ocupado = false; }
