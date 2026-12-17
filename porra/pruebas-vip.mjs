@@ -59,5 +59,19 @@ const cristales = async (azar, vip) => { await p.waitForFunction(() => !window.p
 ok(!(await cristales(.95, false)), 'con mala suerte, la alerta normal sale sin cristales');
 ok(await cristales(.05, false), 'con buena suerte, sí salen');
 ok(await cristales(.95, true), 'al VIP le salen siempre');
+/* SIN STREAM DE VERDAD (Carlos: «que también funcione desconectado»): el chat inventado arma su propio top */
+{ const c2 = await b.newContext({ viewport: { width: 1366, height: 768 }, permissions: ['camera', 'microphone'] }); const s = await c2.newPage(); s.on('pageerror', (e) => errores.push('sin red ' + e.message));
+  await s.goto(URL_); await s.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, frecuencia: 'poco', gags: false, npc: 'poco', v: 2 })); localStorage.removeItem('porra.conexiones'); });
+  await s.reload(); await s.click('#empezar'); await s.waitForFunction(() => window.porra.stream && window.porra.comunidad, null, { timeout: 15000 });
+  const r = await s.evaluate(async () => { const st = window.porra.stream, c = window.porra.comunidad; st.meme = () => {}; const e = window.porra.escena, al = []; const a = e.alerta.bind(e); e.alerta = (x) => { al.push(x); return a(x); };
+    const rico = c.regulares[0]; rico.insignia = ''; const sub = c.regulares.find((x, i) => i > 0 && /^SUB/.test(x.insignia || '')) || Object.assign(c.regulares[1], { insignia: 'SUB 3m' });
+    st.bits(rico, 5000); const m1 = c.decir(rico, ['soy rico', '']), m2 = c.decir(sub, ['soy sub', '']);
+    return { sinMezcla: !c.mezcla, alerta: al.at(-1), clase1: m1?.className, ins: rico.insignia, clase2: m2?.className, cred: c.topSim()[0]?.[0] === rico.nombre }; });
+  ok(r.sinMezcla, 'sin redes conectadas no hay mezcla (es el chat inventado solo)');
+  ok(r.alerta?.vip && /TOP 1/.test(r.alerta.etiqueta), 'el que dona mucho queda TOP 1 con alerta VIP: ' + r.alerta?.etiqueta);
+  ok(/vip-top/.test(r.clase1 || '') && r.ins === 'TOP 1', 'su burbuja sale dorada con TOP 1: ' + r.clase1);
+  ok(/vip-sub/.test(r.clase2 || ''), 'los subs inventados salen en morado: ' + r.clase2);
+  ok(r.cred, 'el top inventado va a los créditos');
+  await c2.close(); }
 ok(!errores.length, 'sin errores: ' + errores.join(' | '));
 console.log(`\n${bien} pasan · ${mal} fallan`); await b.close(); process.exit(mal ? 1 : 0);

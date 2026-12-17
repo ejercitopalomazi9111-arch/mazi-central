@@ -79,16 +79,20 @@ export class Marcos {
   /** Mira las manos cada `cada` ms en el video de la cámara. */
   mirar(video, { cada = 140 } = {}) {
     this.parar(); const gen = this.gen = (this.gen || 0) + 1;
-    this.cargar().catch((e) => console.warn('Porra: sin lector de manos', e));
     const tic = () => {
       if (this.gen !== gen) return;
       if (this.lm && video.readyState >= 2 && video.videoWidth) {
-        let r = null; try { r = this.lm.detectForVideo(video, performance.now()); } catch {}
-        this.ver(r?.landmarks || [], video.videoWidth / video.videoHeight);
+        const t0 = performance.now(); let r = null; try { r = this.lm.detectForVideo(video, t0); } catch {}
+        const l = r?.landmarks || []; this.ver(l, video.videoWidth / video.videoHeight);
+        /* ligero (la laptop de Carlos tiene 2 núcleos y el rollo de la cámara se quedaba sin cuadros): sin manos a la
+           vista mira despacio; en cuanto ve una, rápido; y si leer cuesta mucho, se espera el doble de lo que tardó */
+        const ahora = performance.now(); if (l.length) this.vioManos = ahora;
+        this.t = setTimeout(tic, (ahora - (this.vioManos ?? -1e9) < 2500 ? cada : cada * 5) + (ahora - t0) * 2); return;
       }
-      this.t = setTimeout(tic, cada);
+      this.t = setTimeout(tic, cada * 3);
     };
-    tic();
+    /* el modelo de manos se carga unos segundos después de prender la cámara: al arrancar compite con todo lo demás */
+    this.t = setTimeout(() => { if (this.gen !== gen) return; this.cargar().catch((e) => console.warn('Porra: sin lector de manos', e)); tic(); }, 5000);
   }
   parar() { this.gen = (this.gen || 0) + 1; clearTimeout(this.t); }
   /** Lo que se vio: si hay marco, se suaviza; si es nuevo (no hubo en 1.2 s), toca el siguiente filtro. */
