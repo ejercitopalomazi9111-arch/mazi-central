@@ -13,7 +13,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../vr/vendor/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '../vendor/three-vrm-3.4.4.module.min.js';
 
-const MUESTRA = new URL('../arte/vtuber/muestra.vrm', import.meta.url).href;
+/* el de la casa (Carlos, 17 dic): pelo gris, ojos morados y playera de Grupo Mazi; receta en arte/vtuber/receta/mazi.py */
+const MUESTRA = new URL('../arte/vtuber/mazi.vrm', import.meta.url).href;
 const suave = (a, b, k) => a + (b - a) * k;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
