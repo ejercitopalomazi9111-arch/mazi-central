@@ -17,7 +17,7 @@ const ESTILO = `
 .p-marco{background:#fff;padding:7px;border-radius:18px;transform-origin:50% 50%}
 .p-marco canvas{display:block;border-radius:12px;width:100%;height:auto}
 .p-vivo{position:fixed;left:18px;bottom:84px;z-index:4;pointer-events:none;display:flex;align-items:flex-end;gap:12px;font-family:"Segoe UI",Arial,sans-serif}
-.p-cam{position:relative;width:240px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:3px solid #fff}
+.p-vivo.croma .p-cam{background:transparent} .p-cam{position:relative;width:240px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:3px solid #fff}
 .p-cam canvas{display:block;width:100%;height:auto}
 .p-badge{position:absolute;left:8px;top:8px;display:flex;gap:6px;font:800 12px "Segoe UI",Arial,sans-serif}
 .p-badge span{padding:3px 7px;border-radius:6px;color:#fff;background:rgba(0,0,0,.6)}
@@ -39,6 +39,14 @@ const ESTILO = `
    cara con luz arriba, canto oscuro abajo como los botones de la casa, y entran con un rebote corto */
 .p-msg{font:700 14px/1.28 "Segoe UI","Yu Gothic UI","Malgun Gothic",Arial,sans-serif;color:#fff;overflow-wrap:anywhere;padding:6px 11px 7px;border-radius:14px;border:2px solid #fff;
   background:linear-gradient(180deg,rgba(52,42,70,.96),rgba(22,17,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:0 100%}
+.p-msg{background:linear-gradient(180deg,color-mix(in srgb,var(--c,#6a5a8a) 26%,rgba(52,42,70,.96)),rgba(22,17,32,.96));position:relative;overflow:hidden;flex-shrink:0}
+.p-msg .cmd{display:inline-block;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#FFE27A,#E0A100);color:#2a1a00;font:900 12px "Segoe UI",Arial,sans-serif;box-shadow:0 2px 0 #6b4a00;margin-right:2px}
+.p-msg img.emo{width:22px;height:22px;vertical-align:-5px;margin-right:2px}
+.p-msg .men{display:inline-block;padding:0 6px;border-radius:999px;background:rgba(172,39,255,.35);color:#fff;box-shadow:inset 0 0 0 1px rgba(199,125,255,.7);margin:0 1px}
+/* un destello de luz que cruza la burbuja de la gente de verdad y del top */
+.p-msg.brillo::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 66%);transform:translateX(-120%);animation:pMsgBrillo 1.1s .35s ease-out 1;pointer-events:none}
+@keyframes pMsgBrillo{to{transform:translateX(120%)}}
+.p-chat .p-msg:nth-last-child(n+6){opacity:.72} .p-chat .p-msg:nth-last-child(n+7){opacity:.5}
 .p-msg .red{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;margin-right:6px;vertical-align:-4px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .p-msg .red img{width:11px;height:11px;display:block}
 .p-msg .red.porra{background:#2a2333} .p-msg .red.porra img{width:15px;height:15px}
@@ -108,8 +116,20 @@ const ESTILO = `
 `;
 
 /* quién se asoma en cada alerta (Pepper y Kiki, de David Revoy, CC BY 4.0: arte/chicas/CREDITOS.md) */
-const CHICA = { seguir: ['pepper-abrazo'], sub: ['kiki-1', 'kiki-4'], dinero: ['kiki-4', 'kiki-3'], regalo: ['kiki-3', 'kiki-4'], canje: ['kiki-2', 'pepper-hmm'], pedido: ['pepper-hmm', 'kiki-2'], raid: ['kiki-4'], vip: ['kiki-4', 'pepper-abrazo'] };
+const CHICA = { seguir: ['pepper-abrazo', 'pepper-baile'], sub: ['kiki-1', 'kiki-4', 'pepper-baile'], dinero: ['kiki-alcancia', 'kiki-alcancia', 'kiki-4', 'kiki-3'], regalo: ['kiki-3', 'kiki-4', 'pepper-baile'], canje: ['kiki-2', 'pepper-hmm'], pedido: ['pepper-hmm', 'kiki-2'], raid: ['kiki-4', 'carrot-ninja'], vip: ['kiki-alcancia', 'pepper-baile', 'pepper-abrazo'] };
 const LASER = ['#AC27FF', '#C77DFF', '#ff3d8b', '#22B8D6', '#FFD23F'];
+/* LOS COMANDOS EN EL CHAT (Carlos, 17 dic: «veo mensajes de símbolos tipo código, un comando que no se traduce»):
+   «!sorteo» sale como pastillita y al lado qué hizo, en español y en inglés */
+const COMANDO_TXT = { sorteo: ['entró al sorteo', 'joined the raffle'], bonk: ['pidió un bonk', 'asked for a bonk'], pat: ['pidió palmaditas', 'asked for head pats'],
+  cara: ['te cambió la cara', 'changed your face'], meme: ['pidió un meme', 'asked for a meme'], fuego: ['prendió el fondo en llamas', 'set the background on fire'],
+  espacio: ['mandó el fondo al espacio', 'sent the background to space'], nada: ['borró el fondo', 'erased the background'], matrix: ['activó Matrix', 'activated Matrix'],
+  fiesta: ['armó la fiesta', 'started a party'], cabeza: ['te puso de cabeza', 'flipped you upside down'], emojis: ['lanzó emojis', 'threw emojis'],
+  agua: ['te mandó a tomar agua', 'told you to drink water'], clip: ['pidió un clip', 'asked for a clip'], creditos: ['pidió los créditos', 'asked for the credits'],
+  puntos: ['preguntó sus puntos', 'checked their points'], comandos: ['pidió la lista de comandos', 'asked for the commands'], ayuda: ['pidió ayuda', 'asked for help'],
+  top: ['pidió el top de puntos', 'asked for the points ranking'], donadores: ['pidió el top de donadores', 'asked for top donors'], vip: ['pidió el top de donadores', 'asked for top donors'],
+  bots: ['preguntó quién es de verdad', 'asked who is real'], npc: ['preguntó quién es de verdad', 'asked who is real'], si: ['apostó que sí', 'bet yes'], 'sí': ['apostó que sí', 'bet yes'],
+  no: ['apostó que no', 'bet no'], pedir: ['te hizo una petición', 'made you a request'] };
+const EMOJI_ARCHIVO = (e) => [...e].map((c) => c.codePointAt(0)).filter((n) => n !== 0xfe0f).map((n) => n.toString(16)).join('-');
 const ETIQUETA = { seguir: 'NUEVO SEGUIDOR', sub: 'SUSCRIPCIÓN', dinero: 'DONACIÓN', regalo: 'REGALO', canje: 'CANJE', pedido: 'PETICIÓN', raid: 'RAID', vip: 'VIP' };
 const CONFETI = ['#AC27FF', '#C77DFF', '#FFD23F', '#7E1735', '#22B8D6', '#ffffff'];
 /* las cuatro entradas (la salida la decide cada alerta) */
@@ -156,6 +176,7 @@ export class Escena {
         if (this.cabeza && ya > this.cabeza) this.cabeza = 0;
         if (this.cabeza) { g.save(); g.translate(cw / 2, ch / 2); g.rotate(Math.PI); g.translate(-cw / 2, -ch / 2); }
         if (fx) this.fondoVivo.pintar(g, video, { vw, vh, sx, sy, sw, sh, cw, ch }, fx.tipo, ya);
+        else if (this.croma) this.pintarCroma(g, video, sx, sy, sw, sh, cw, ch);
         else { g.save(); if (this.espejo !== false) { g.translate(cw, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch); g.restore(); }
         if (this.avisoCam) this.avisoCam = '';
         if (this.cabeza) g.restore();
@@ -206,6 +227,18 @@ export class Escena {
     this.barraSubs.classList.toggle('solo', !en);
   }
   /* ── EL CHAT: siempre corriendo, con su inglés abajo ── */
+  /** APP VTUBER (VTube Studio, VSeeFace, Warudo… por la cámara virtual de OBS): se quita el fondo verde y queda sólo el
+      avatar. Se hace en un lienzo chico (máximo 480 de ancho) para que no pese, y se estira al tamaño del live. */
+  pintarCroma(g, video, sx, sy, sw, sh, cw, ch) {
+    const w = Math.min(480, cw), h = Math.max(1, Math.round(w * ch / cw)), oc = (this.ocCroma ||= document.createElement('canvas'));
+    if (oc.width !== w || oc.height !== h) { oc.width = w; oc.height = h; }
+    const og = oc.getContext('2d', { willReadFrequently: true }); og.save(); if (this.espejo !== false) { og.translate(w, 0); og.scale(-1, 1); } og.drawImage(video, sx, sy, sw, sh, 0, 0, w, h); og.restore();
+    const im = og.getImageData(0, 0, w, h), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], m = Math.max(r, b);
+      if (gg > 70 && gg > m * 1.25) { const f = Math.min(1, (gg - m * 1.25) / 50); d[i + 3] = 255 * (1 - f); d[i + 1] = m; }   /* verde fuera, y el borde sin halo verde */
+    }
+    og.putImageData(im, 0, 0); g.clearRect(0, 0, cw, ch); g.drawImage(oc, 0, 0, cw, ch);
+  }
   /** El fondo detrás de ti cambia unos segundos (fuego, espacio, nada, matrix, disco). */
   fondo(tipo, seg = 12) { if (!this.fondoVivo) this.fondoVivo = new FondoVivo(new URL('../', import.meta.url).href); this.fondoVivo.preparar(); this.fx = { tipo, hasta: performance.now() / 1000 + seg }; this.sonido('whoosh'); }
   deCabeza(seg = 10) { this.cabeza = performance.now() / 1000 + seg; this.sonido('whoosh'); }
@@ -231,7 +264,8 @@ export class Escena {
   async unaAlerta(x) {
     const tipo = x.tipo || { seguir: 'seguir', sub: 'sub', regalo: 'regalo', bits: 'dinero', canje: 'canje' }[x.sonido] || 'canje';
     if (x.leer && !this.sinVoz && 'speechSynthesis' in window && this.volumen > 0) { try { const u = new SpeechSynthesisUtterance(x.leer); u.lang = 'es-MX'; u.volume = Math.min(1, this.volumen); speechSynthesis.speak(u); } catch {} }
-    this.sonido(x.sonido || (tipo === 'raid' ? 'regalo' : 'canje'));
+    /* cada tipo con su propio golpe (Carlos, 17 dic: «déjalo a tope»); los chiquitos, con el timbre corto de siempre */
+    if (x.chico) this.sonido(x.sonido || 'canje'); else this.timbre(x.vip ? 'vip' : tipo);
     const quieto = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (tipo === 'raid') { if (!quieto) this.laseres(innerWidth / 2, innerHeight * .4, 5); return this.franjaRaid(x); }
     const chico = !!x.chico, w = document.createElement('div'); w.className = `p-alertaw${chico ? ' chico' : ''}`;
@@ -239,7 +273,7 @@ export class Escena {
     let chica = null;
     if (!chico && CHICA[tipo]) { chica = document.createElement('img'); chica.className = 'p-chica'; chica.alt = ''; const n = uno(CHICA[tipo]); chica.src = `${ARTE}chicas/${n}.webp`;
       /* cada dibujo tiene la cara a otra altura: Kiki se asoma más, Pepper (con su sombrerote) menos */
-      const [an, baja] = n.startsWith('kiki') ? [220, 18] : n === 'pepper-abrazo' ? [180, 46] : [190, 40]; chica.style.width = an + 'px'; chica.style.marginBottom = -baja + 'px'; w.appendChild(chica); }
+      const [an, baja] = { 'kiki-alcancia': [200, 10], 'pepper-baile': [190, 70], 'carrot-ninja': [200, 30], 'pepper-abrazo': [180, 46], 'pepper-hmm': [190, 40] }[n] || [220, 18]; chica.style.width = an + 'px'; chica.style.marginBottom = -baja + 'px'; w.appendChild(chica); }
     const etq = document.createElement('span'); etq.className = 'etq'; etq.textContent = x.etiqueta || ETIQUETA[tipo] || 'ALERTA'; d.appendChild(etq);
     if (x.sticker) { const im = document.createElement('img'); im.src = x.sticker; im.alt = ''; d.appendChild(im); }
     const tx = document.createElement('div'); tx.className = 'tx'; const b = document.createElement('b'); b.textContent = x.arriba; const sm = document.createElement('small'); sm.textContent = x.abajo || ''; tx.append(b, sm);
@@ -260,7 +294,7 @@ export class Escena {
       caja = document.createElement('div'); caja.className = 'p-palomita'; caja.style.left = (cx - 100) + 'px'; caja.style.top = Math.max(0, r.top - 150) + 'px'; this.raiz.appendChild(caja);
       pal = await Promise.race([paloma(caja), espera(1200).then(() => null)]);
       if (pal) { pal.abrir(1.4); /* sólo opacidad: si la caja crece mientras la paloma mide, el marco sale del tamaño equivocado */
-        await caja.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }).finished.catch(() => {}); pal.formar({ x: r.left - 12, y: r.top - 12, w: r.width + 24, h: r.height + 24 }, { escala: .7 });
+        await caja.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }).finished.catch(() => {}); this.timbre('cristal'); pal.formar({ x: r.left - 12, y: r.top - 12, w: r.width + 24, h: r.height + 24 }, { escala: .7 });
         /* la cabeza y la estrella se quedarían encima de la cara de la chica: se deshacen en destellos */
         if (chica) for (const q of pal.piezas || []) if (q.papel === 'cabeza' || q.papel === 'estrella') q.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 260, fill: 'forwards' }); }
       await espera(pal ? 420 : 0);
@@ -290,7 +324,7 @@ export class Escena {
       const lado = (i + Math.floor(Math.random() * 4)) % 4, ox = lado === 0 ? 0 : lado === 1 ? innerWidth : Math.random() * innerWidth, oy = lado === 2 ? 0 : lado === 3 ? innerHeight : Math.random() * innerHeight;
       const largo = Math.hypot(cx - ox, cy - oy), ang = Math.atan2(cy - oy, cx - ox) * 180 / Math.PI, l = document.createElement('i'); l.className = 'p-laser';
       l.style.setProperty('--l', LASER[(i + Math.floor(Math.random() * LASER.length)) % LASER.length]); l.style.left = ox + 'px'; l.style.top = (oy - 3) + 'px'; l.style.width = largo + 'px';
-      this.raiz.appendChild(l);
+      this.raiz.appendChild(l); if (i < 3) setTimeout(() => this.timbre('pew'), i * 70);
       l.animate([{ transform: `rotate(${ang}deg) scaleX(0)`, opacity: 1 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .35 }, { transform: `rotate(${ang}deg) scaleX(1) scaleY(.2)`, opacity: 0 }],
         { duration: 700, delay: i * 70, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }).finished.then(() => l.remove(), () => l.remove());
     }
@@ -323,7 +357,7 @@ export class Escena {
   /** EL RAID: una franja que cruza la pantalla con el nombre de quien llega y cuántos traen. */
   async franjaRaid(x) {
     const f = document.createElement('div'); f.className = 'p-raid'; const b = document.createElement('b'); b.textContent = x.arriba; const s = document.createElement('span'); s.textContent = x.abajo || '';
-    const e = document.createElement('i'); e.textContent = 'RAID'; const ch = document.createElement('img'); ch.className = 'chica'; ch.alt = ''; ch.src = `${ARTE}chicas/kiki-4.webp`;
+    const e = document.createElement('i'); e.textContent = 'RAID'; const ch = document.createElement('img'); ch.className = 'chica'; ch.alt = ''; ch.src = `${ARTE}chicas/${uno(CHICA.raid)}.webp`;
     f.append(ch, e, b, s); this.raiz.appendChild(f);
     try {
       await f.animate([{ transform: 'translateX(-110vw) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1.05)', fill: 'forwards' }).finished;
@@ -357,7 +391,7 @@ export class Escena {
     const h = document.createElement('h3'); h.textContent = 'Gracias por estar aquí'; r.appendChild(h);
     for (const [t, l] of secciones) { if (!l?.length) continue; const s = document.createElement('h3'); s.textContent = t; r.appendChild(s); for (const n of l) { const p = document.createElement('p'); p.textContent = n; r.appendChild(p); } }
     const fin = document.createElement('p'); fin.className = 'firma'; fin.textContent = 'Hecho con Porra · Grupo Mazi'; r.appendChild(fin);
-    const cr = document.createElement('p'); cr.className = 'firma'; cr.style.cssText = 'margin-top:8px;font-size:13px'; cr.textContent = 'Pepper y Kiki por David Revoy · peppercarrot.com · CC BY 4.0'; r.appendChild(cr);
+    const cr = document.createElement('p'); cr.className = 'firma'; cr.style.cssText = 'margin-top:8px;font-size:13px'; cr.textContent = 'Pepper, Carrot y Kiki por David Revoy · peppercarrot.com · CC BY 4.0'; r.appendChild(cr);
     d.appendChild(r); this.raiz.appendChild(d);
     const alto = () => r.offsetHeight + innerHeight; d.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .95 }, { opacity: 0 }], { duration: 16000 });
     r.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${alto()}px)` }], { duration: 16000, easing: 'linear' }).finished.then(() => { d.remove(); this.creditando = false; });
@@ -432,15 +466,36 @@ export class Escena {
       else { s.className = 'red porra'; im.src = `${ARTE}../logo.svg`; }
       s.appendChild(im); d.appendChild(s); }
     if (m.de?.insignia) { const s = document.createElement('span'); s.className = 'ins'; s.textContent = m.de.insignia; d.appendChild(s); }
-    if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); }
+    if (!m.de || m.de.nombre) { const n = document.createElement('b'); n.textContent = m.de?.nombre || usuario(); n.style.color = m.de?.color || colorUsuario(); d.appendChild(n); d.style.setProperty('--c', n.style.color); }
     /* cada mensaje con su número: así la compu que repite (salida.html) sabe cuál tachar */
     if (!m.rid) m.rid = 'r' + (this.nRid = (this.nRid || 0) + 1); d.dataset.rid = m.rid;
-    d.appendChild(document.createTextNode(m.texto));
+    const txt = String(m.texto ?? ''), cmd = /^!(\S+)(.*)$/.exec(txt.trim());
+    if (cmd) {
+      /* un comando: la pastillita con el comando y qué hizo, para que nadie vea «código» */
+      const [es, en] = COMANDO_TXT[cmd[1].toLowerCase()] || ['usó un comando', 'used a command'];
+      const s = document.createElement('span'); s.className = 'cmd'; s.textContent = '!' + cmd[1]; d.append(s, document.createTextNode(' ' + es + (cmd[2].trim() ? ': ' + cmd[2].trim() : '')));
+      m = { ...m, ingles: en + (cmd[2].trim() ? ': ' + cmd[2].trim() : '') };
+    } else if (txt.trim() && /^(\p{Extended_Pictographic}\uFE0F?\s*)+$/u.test(txt.trim())) {
+      /* puro emoji: cada uno como sticker de Twemoji, que se ve igual en el iPhone, en Windows y en OBS */
+      for (const e of txt.trim().match(/\p{Extended_Pictographic}\uFE0F?/gu)) { const im = document.createElement('img'); im.className = 'emo'; im.alt = e; im.src = `${ARTE}stickers/${EMOJI_ARCHIVO(e)}.svg`; im.onerror = () => im.replaceWith(e); d.appendChild(im); }
+    } else
+    /* las @menciones salen en su pastillita; el texto sigue siendo el mismo (textContent no cambia) */
+    for (const [i, pz] of txt.split(/(@[\w\u00C0-\u024F.]+)/).entries()) { if (!pz) continue;
+      if (i % 2) { const s = document.createElement('span'); s.className = 'men'; s.textContent = pz; d.appendChild(s); } else d.appendChild(document.createTextNode(pz)); }
+    /* lo que trae euforia (GG, JAJA, mayúsculas, ¡!) brinca al llegar */
+    const hype = /(ja){3,}|xd|gg|lol|w\b|pog|sii+|!!|[A-ZÁÉÍÓÚÑ]{5,}/i.test(m.texto || '') && /[A-ZÁÉÍÓÚÑ!]{3,}|(ja){3,}|xd|gg/i.test(m.texto || '');
     if (m.sticker) { const im = document.createElement('img'); im.className = 'stk'; im.src = m.sticker; im.alt = ''; d.appendChild(im); }
     if (m.ingles) { const i = document.createElement('i'); i.textContent = m.ingles; d.appendChild(i); }
     if (this.chatCaja && this.vivo) {
       this.chatCaja.appendChild(d); while (this.chatCaja.children.length > 7) this.chatCaja.firstChild.remove();
-      d.animate([{ opacity: 0, transform: 'translateY(14px) scale(.86)' }, { opacity: 1, transform: 'translateY(-2px) scale(1.03)', offset: .65 }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+      /* cuatro maneras de entrar, para que el chat no se vea de plantilla; los VIP y lo eufórico, con más */
+      const ENTRA = [[{ opacity: 0, transform: 'translateY(14px) scale(.86)' }, { opacity: 1, transform: 'translateY(-2px) scale(1.03)', offset: .65 }, { opacity: 1, transform: 'none' }],
+        [{ opacity: 0, transform: 'translateX(-40px) rotate(-4deg)' }, { opacity: 1, transform: 'translateX(4px) rotate(1deg)', offset: .7 }, { opacity: 1, transform: 'none' }],
+        [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.08)', offset: .6 }, { opacity: 1, transform: 'none' }],
+        [{ opacity: 0, transform: 'translateY(20px) rotate(3deg)' }, { opacity: 1, transform: 'translateY(-4px) rotate(-1deg)', offset: .6 }, { opacity: 1, transform: 'none' }]];
+      d.animate(ENTRA[Math.floor(Math.random() * ENTRA.length)], { duration: 340, easing: 'ease-out' });
+      if (hype) d.animate([{ transform: 'none' }, { transform: 'rotate(-3deg) scale(1.05)' }, { transform: 'rotate(3deg) scale(1.05)' }, { transform: 'rotate(-2deg)' }, { transform: 'none' }], { duration: 520, delay: 340 });
+      if (/vip-|real/.test(m.clase || '')) d.classList.add('brillo');
     } else {
       d.style.cssText = `position:fixed;z-index:6;pointer-events:none;max-width:300px;right:${20 + azar() * 30}px;bottom:${120 + azar() * 140}px`;
       this.raiz.appendChild(d);
@@ -473,6 +528,35 @@ export class Escena {
     if (tipo === 'bonk') { o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(170, t + .12); g.gain.setValueAtTime(.9 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); }
     else { o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(90, t + .07); g.gain.setValueAtTime(.35 * this.volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); }
     o.connect(g); o.start(t); o.stop(t + .4);
+  }
+  /** LOS GOLPES DE LAS ALERTAS: hechos aquí con el sintetizador del navegador (nada de archivos de otros).
+      seguir = campanita con brillo · sub = subida de poder y acorde · dinero = cascada de monedas · regalo = fanfarria ·
+      canje = burbuja · pedido = timbre de puerta · raid = sirena y bombo · vip = bombo, acorde grande y destellos ·
+      pew = el láser · cristal = los cristales tintineando al armar el marco. */
+  timbre(tipo) {
+    if (this.replica || !(this.volumen > 0)) return;
+    let ac; try { ac = this.ctx(); } catch { return; }
+    const t = ac.currentTime, V = this.volumen, sal = this.destino();
+    const nota = (f, t0, dur, { tipo: ot = 'sine', vol = .22, hasta = null, ataque = .008 } = {}) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = ot; o.frequency.setValueAtTime(f, t0); if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t0 + dur);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * V, t0 + ataque); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); o.connect(g).connect(sal); o.start(t0); o.stop(t0 + dur + .05); };
+    const ruido = (t0, dur, { vol = .3, f0 = 800, f1 = 4000, q = 1, tipoF = 'bandpass' } = {}) => {
+      const n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      n.buffer = b; const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = tipoF; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(vol * V, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); n.connect(f).connect(g).connect(sal); n.start(t0); n.stop(t0 + dur); };
+    const bombo = (t0, vol = .9) => nota(150, t0, .45, { vol, hasta: 42, ataque: .002 });
+    const acorde = (fs, t0, dur, ot = 'triangle', vol = .12) => fs.forEach((f) => { nota(f, t0, dur, { tipo: ot, vol }); nota(f * 1.006, t0, dur, { tipo: 'sawtooth', vol: vol * .25 }); });
+    if (tipo === 'seguir') { [1046, 1318, 1568, 2093].forEach((f, i) => nota(f, t + i * .07, .6, { vol: .16 })); ruido(t + .25, .5, { vol: .08, f0: 6000, f1: 12000 }); }
+    else if (tipo === 'sub') { nota(220, t, .5, { tipo: 'sawtooth', vol: .1, hasta: 880 }); acorde([523, 659, 784, 1046], t + .45, 1.1); bombo(t + .45, .6); }
+    else if (tipo === 'dinero') { for (let i = 0; i < 9; i++) { const f = 1800 + Math.random() * 1600; nota(f, t + i * .06, .22, { tipo: 'square', vol: .05 }); nota(f * 1.5, t + i * .06 + .03, .2, { vol: .07 }); } nota(2637, t + .6, .8, { vol: .12 }); }
+    else if (tipo === 'regalo') { [[523, 0], [659, .12], [784, .24], [1046, .36]].forEach(([f, d]) => nota(f, t + d, .3, { tipo: 'square', vol: .07 })); acorde([523, 659, 784, 1046, 1318], t + .5, 1.2, 'square', .05); bombo(t + .5, .5); }
+    else if (tipo === 'canje') { nota(300, t, .25, { hasta: 900, vol: .18 }); nota(600, t + .12, .25, { hasta: 1500, vol: .12 }); }
+    else if (tipo === 'pedido') { nota(1318, t, .5, { tipo: 'triangle', vol: .2 }); nota(1046, t + .35, .8, { tipo: 'triangle', vol: .2 }); }
+    else if (tipo === 'raid') { for (let i = 0; i < 3; i++) nota(500, t + i * .45, .45, { tipo: 'sawtooth', vol: .08, hasta: 1100 }); bombo(t); bombo(t + .45); bombo(t + .9); ruido(t + .9, .8, { vol: .2, f0: 300, f1: 8000 }); }
+    else if (tipo === 'vip') { bombo(t, 1); ruido(t, .9, { vol: .25, f0: 200, f1: 9000 }); acorde([262, 330, 392, 523, 659, 784], t + .08, 2.2, 'sawtooth', .05); acorde([523, 659, 784, 1046], t + .08, 2.2, 'triangle', .1);
+      for (let i = 0; i < 8; i++) nota(2093 + i * 220, t + .6 + i * .09, .4, { vol: .06 }); bombo(t + .9, .7); }
+    else if (tipo === 'pew') nota(1800 + Math.random() * 600, t, .28, { tipo: 'sawtooth', vol: .07, hasta: 180 });
+    else if (tipo === 'cristal') { for (let i = 0; i < 12; i++) nota(2400 + Math.random() * 2400, t + i * .045 + Math.random() * .02, .5, { tipo: 'sine', vol: .045 }); }
   }
   letreroGag(m, x, y) {
     const d = document.createElement('div'); d.className = 'p-gagtxt'; d.textContent = m.texto;

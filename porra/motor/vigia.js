@@ -20,7 +20,7 @@ export class Vigia {
   async cargarCara(base) {
     const { FaceLandmarker, FilesetResolver } = await import(base + '../presentaciones/vendor/mediapipe/vision_bundle.mjs');
     const fs = await FilesetResolver.forVisionTasks(base + '../presentaciones/vendor/mediapipe/wasm');
-    const opciones = (delegate) => ({ baseOptions: { modelAssetPath: base + 'vendor/face_landmarker.task', delegate }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
+    const opciones = (delegate) => ({ baseOptions: { modelAssetPath: base + 'vendor/face_landmarker.task', delegate }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
     try { this.cara = await FaceLandmarker.createFromOptions(fs, opciones('GPU')); }
     catch { this.cara = await FaceLandmarker.createFromOptions(fs, opciones('CPU')); }
   }
@@ -61,6 +61,8 @@ export class Vigia {
           const B = Object.fromEntries((r.faceBlendshapes?.[0]?.categories || []).map((c) => [c.categoryName, c.score]));
           const smile = ((B.mouthSmileLeft || 0) + (B.mouthSmileRight || 0)) / 2, jaw = B.jawOpen || 0, cejas = B.browInnerUp || 0, parp = ((B.eyeBlinkLeft || 0) + (B.eyeBlinkRight || 0)) / 2;
           this.estado.gestos = { smile, jaw, cejas, parp };
+          /* el giro completo de la cabeza (para el avatar del modo VTuber) */
+          this.estado.matriz = r.facialTransformationMatrixes?.[0]?.data || null;
           sostenido(risa, smile > .45 && jaw > .3, .35, 'risa', 8);
           sostenido(sonrisa, smile > .6 && jaw <= .3, .6, 'sonrie', 15);
           sostenido(sorpresa, jaw > .45 && cejas > .35 && smile < .3, .25, 'sorpresa', 8);
