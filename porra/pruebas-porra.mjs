@@ -32,7 +32,7 @@ ok((await p.evaluate(() => window.porra.rollos.cam?.cuadros.length)) > 30, 'el r
   const casa = await p.evaluate(async () => { const l = await (await import('./motor/canciones.js')).musicaCasa(); const r = await Promise.all(l.map((c) => fetch(c.url, { method: 'HEAD' }).then((x) => x.ok))); return [l.length, r.filter(Boolean).length]; });
   ok(casa[0] >= 25 && casa[0] === casa[1], 'las canciones de la casa están todas: ' + casa.join('/')); }
 await p.waitForTimeout(2500);
-for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'volteos', 'cualquiera', 'replay', 'drama', 'glitch', 'silla']) {
+for (const pl of ['reaccionan', 'edit5', 'diabolico', 'circulo', 'reaccion', 'volteos', 'cualquiera', 'replay', 'drama', 'glitch', 'silla', 'anime', 'bass', 'rebobina']) {
   await p.waitForFunction(() => !window.porra.escena.ocupado && !window.porra.armando, null, { timeout: 40000 }).catch(() => {});
   const r = p.evaluate((pl) => { const d = window.porra; d.ultimoClip = 0; return d.hacer({ tipo: pl === 'volteos' ? 'volteos' : 'movimiento', t: performance.now() / 1000 - 2, forzar: true, _pl: pl }); }, pl);
   /* fuerza la plantilla con una «IA» de mentira */

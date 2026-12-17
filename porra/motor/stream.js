@@ -20,7 +20,7 @@ export class Stream {
     fetch(base + 'memes/banco.json').then((r) => r.ok ? r.json() : []).then((l) => { this.memes = l; }).catch(() => {});
     /* LOS CANJES con puntos del canal: cada uno hace algo de verdad */
     this.CANJES = [
-      { n: 'Clip God', c: 5000, hace: () => this.director.hacer({ tipo: 'cualquiera', t: ahora() - 4, forzar: true, sinIA: true, ia: { titulo: 'CLIP GOD', plantilla: uno(['edit5', 'drama', 'replay']) } }) },
+      { n: 'Clip God', c: 5000, hace: () => this.director.hacer({ tipo: 'cualquiera', t: ahora() - 4, forzar: true, sinIA: true, ia: { titulo: 'CLIP GOD', plantilla: uno(['edit5', 'drama', 'replay', 'anime', 'rebobina']) } }) },
       { n: 'Meme en pantalla', c: 1000, hace: () => this.meme('random') },
       { n: 'Fondo en llamas', c: 3000, hace: () => this.escena.fondo('fuego', 15) },
       { n: 'Mándalo al espacio', c: 3000, hace: () => this.escena.fondo('espacio', 15) },
@@ -104,7 +104,7 @@ export class Stream {
   creditos() {
     const top = [...this.bitsTop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, b]) => `${n} · ${b} bits`);
     this.escena.creditos([
-      ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
+      ['Top donadores', this.comunidad.mezcla?.creditosTop() || []], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
       ['Baneados (descansen en paz)', [...this.comunidad.baneados].slice(-8)], ['Los de siempre', this.comunidad.regulares.slice(0, 10).map((p) => p.nombre)],
     ].filter(([, l]) => l.length));
   }

@@ -192,7 +192,7 @@ export class Comunidad {
   audiencia(k) { this.gente = Math.max(25, Math.round(this.gente * (1 + k))); }
   cambioAudiencia() {
     const r = azar();
-    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`); this.alMeme?.('raid'); this.alMuro?.();
+    if (r < .18) { const de = usuario(), n = Math.round(entre(40, 600)); this.gente += n; this.escena.alerta?.({ tipo: 'raid', arriba: de, abajo: `llegó con ${n} personas` }); this.sistema(`¡RAID de ${de} con ${n} personas!`, `RAID from ${de} with ${n} viewers!`); this.alMeme?.('raid'); this.alMuro?.();
       for (let i = 0; i < 6; i++) setTimeout(() => this.decir(this.persona('hype'), uno([P('LLEGAMOS', 'WE ARRIVED'), P(`venimos de con ${de}`, `coming from ${de}`), P('hola a todos', 'hi everyone'), P('RAID RAID RAID', 'RAID RAID RAID')])), 400 + i * 600); }
     else if (r < .32) { this.audiencia(-entre(.15, .3)); this.decir(this.alguien(), uno([P('se fue la mitad, ¿qué pasó?', 'half left, what happened?'), P('bajaron los viewers F', 'viewers dropped F'), P('se fueron a comer', 'they went to eat')])); }
     else if (r < .45) { this.audiencia(entre(.2, .45)); this.decir(this.alguien(), uno([P('alguien compartió el stream', 'someone shared the stream'), P('¡estamos creciendo!', "we're growing!"), P(`¡ya somos ${this.gente}!`, `we're ${this.gente} now!`)])); }

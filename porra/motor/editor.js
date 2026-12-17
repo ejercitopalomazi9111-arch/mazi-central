@@ -173,6 +173,30 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
       segs.push({ fuente, a: t, b: Math.min(plan.duracion, t + largo), modo: 'normal', s0: dentro(e - 3 + (i % 5) * .5), glitch: true, zoom: 1 + (i % 2) * .12 });
       if (i % 2 === 0) cortes.push({ t, tipo: uno(['pop', 'rayon']) }); t += largo; i++; }
     letreros.push({ a: negra * 2, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'anime') {
+    /* (Carlos, 17 dic: «más clips, efectos») el momento se congela con líneas de velocidad de manga y zoom a la cara */
+    const f = focoCara(e) || det || { x: .5, y: .45, r: .15 };
+    segs.push({ fuente, a: 0, b: negra * 3, modo: 'normal', s0: dentro(e - negra * 3 + .15) });
+    segs.push({ fuente, a: negra * 3, b: negra * 5.5, modo: 'congelar', s0: dentro(e + .1), zoomA: 1.15, zoomB: 1.9, foco: f, sacude: true });
+    segs.push({ fuente, a: negra * 5.5, b: plan.duracion, modo: 'lento', s0: dentro(e - .3), vel: .45, zoom: 1.2, foco: f });
+    cortes.push({ t: negra * 3, tipo: 'boom' }, { t: negra * 5.5, tipo: 'whoosh' }); silencios.push([negra * 3, negra * 3.5]);
+    capas.push({ tipo: 'lineas', a: negra * 3, b: negra * 5.5, punto: f });
+    letreros.push({ a: negra * 3, b: negra * 5.5, texto: uno([{ texto: '¿¡NANI?!', ingles: 'what?!' }, { texto: 'OMAE WA MOU…', ingles: 'you are already…' }, { texto: 'MODO SERIO', ingles: 'serious mode' }, { texto: 'PODER AL MÁXIMO', ingles: 'full power' }]), por: 'golpes' },
+      { a: negra * 5.5, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'bass') {
+    /* «BASS BOOSTED»: cada golpe de la música avienta la imagen hacia ti y la sacude, todo frito */
+    segs.push({ fuente, a: 0, b: negra * 4, modo: 'normal', s0: dentro(e - negra * 4 + .2), bass: true });
+    segs.push({ fuente, a: negra * 4, b: plan.duracion, modo: 'lento', s0: dentro(e - .5), vel: .5, zoom: 1.15, foco: focoCara(e), bass: true });
+    for (let k = 1; k * negra < plan.duracion - .1; k++) cortes.push({ t: k * negra, tipo: k % 4 === 0 ? 'boom' : 'golpe' });
+    letreros.push({ a: 0, b: negra * 4, texto: { texto: 'BASS BOOSTED', ingles: '' }, chico: true }, { a: negra * 4, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
+  } else if (plantilla === 'rebobina') {
+    /* se ve, se rebobina como casete y se vuelve a ver en cámara lenta */
+    const f = focoCara(e);
+    segs.push({ fuente, a: 0, b: negra * 3, modo: 'normal', s0: dentro(e - negra * 3 + .4) });
+    segs.push({ fuente, a: negra * 3, b: negra * 4.5, modo: 'atras', s0: dentro(e + .4), vel: 2.2, etiqueta: 'REBOBINANDO', glitch: true });
+    segs.push({ fuente, a: negra * 4.5, b: plan.duracion, modo: 'lento', s0: dentro(e - .9), vel: .4, zoom: 1.2, foco: f, etiqueta: 'OTRA VEZ' });
+    cortes.push({ t: negra * 3, tipo: 'rayon' }, { t: negra * 4.5, tipo: 'boom' });
+    letreros.push({ a: negra * 4.5, b: plan.duracion, texto: grande || meme(ev.tipo), por: 'golpes' });
   } else if (plantilla === 'pantalla') {
     const ps = cl(ev.t ?? pan.hasta - 3, pan.desde + .05, pan.hasta - .05);
     segs.push({ fuente: 'pan', a: 0, b: 4 * negra, modo: 'normal', s0: cl(ps - 4 * negra + .2, pan.desde, pan.hasta), pip, kb: 1.06 });
@@ -202,7 +226,7 @@ export async function armarClip({ ev, vigia, rollos, estiloMusica, ia = null, vi
   }
   const audio = await renderizar(plan, cortes, { silencios });
   const formato = uno(['horizontal', 'horizontal', 'horizontal', 'vertical', 'vertical', 'cuadrado']), [ancho, alto] = FORMATOS[formato];
-  const epoca = plantilla === 'diabolico' ? uno(['ninguna', 'vhs', 'noir']) : uno(EPOCAS);
+  const epoca = plantilla === 'diabolico' ? uno(['ninguna', 'vhs', 'noir']) : plantilla === 'bass' ? 'frito' : plantilla === 'rebobina' ? 'vhs' : plantilla === 'anime' ? 'ninguna' : uno(EPOCAS);
   const accesorio = fuente === 'cam' && plantilla !== 'silla' && azar() < .4 ? { ...nuevoAccesorio(), a: plan.negra * (azar() < .5 ? 0 : 2) } : null;
   return { subs, accesorio, cajaEn: (t) => vigia.cajaEn(t), plantilla, vista, formato, ancho, alto, epoca, ev, ia, plan, segs, cortes, letreros, capas, titulo, img, audio, estilo: estiloAzar(), duracion: plan.duracion,
     comentarios: ia?.comentarios?.length ? ia.comentarios : null, soltar() { soltar(img.cam); soltar(img.pan); } };
@@ -213,6 +237,7 @@ function fuenteEn(s, u) {
   if (s.modo === 'normal') return s.s0 + (u - s.a);
   if (s.modo === 'congelar') return s.s0;
   if (s.modo === 'lento') return s.s0 + (u - s.a) * (s.vel || .4);
+  if (s.modo === 'atras') return s.s0 - (u - s.a) * (s.vel || 2);
   const x = u - s.golpe;
   if (x <= 0) return s.s + x * 1.6;
   const k = .48 / 2.2, xm = Math.min(x, 2.2);
@@ -287,10 +312,11 @@ export function pintarClip(g, clip, t) {
   if (s.modo !== 'congelar') zoom += Math.exp(-desdeGolpe * 9) * .06;
   if (s.modo === 'rampa') zoom += .12 * Math.exp(-Math.max(0, t - s.golpe) * 3) * (t >= s.golpe ? 1 : 0);
   if (s.kb) zoom *= 1 + (s.kb - 1) * u;
+  if (s.bass) zoom += Math.exp(-desdeGolpe * 7) * .24;
   const img = cuadroEn(clip.img[s.fuente], fuenteEn(s, t));
   const filtro = s.rojo ? 'sepia(1) saturate(7) hue-rotate(-38deg) contrast(1.25) brightness(.9)' : s.bn ? 'grayscale(1) contrast(1.35)' : (FILTRO_EPOCA[clip.epoca] || null);
   g.save(); g.fillStyle = '#0d0b12'; g.fillRect(0, 0, W, H);
-  let sx = 0, sy = 0; if (s.sacude || (corte && corte.tipo === 'boom')) { sx = (Math.random() - .5) * 14; sy = (Math.random() - .5) * 10; }
+  let sx = 0, sy = 0; if (s.sacude || (corte && corte.tipo === 'boom') || (s.bass && desdeGolpe < .16)) { sx = (Math.random() - .5) * 14; sy = (Math.random() - .5) * 10; }
   g.translate(sx, sy);
   if (s.inset) {
     /* la pantallita de abajo a la derecha (la de «reaccionan») */
@@ -386,6 +412,13 @@ function capa(g, c, t, clip, s, zoom) {
       const im = [IMG.risa, IMG.carcajada, IMG.llora, IMG.calavera, IMG.cien][i % 5]; const tam = 22 + (i % 4) * 8;
       if (im?.complete) g.drawImage(im, x - tam / 2, y, tam, tam);
     }
+  } else if (c.tipo === 'lineas') {
+    /* líneas de velocidad de manga: cuñas blancas que apuntan al punto y cambian en cada cuadro */
+    const p = aPantalla(c.punto, zoom, s.foco), R = Math.hypot(W, H), hueco = Math.min(W, H) * .2, sem = Math.floor(t * 24);
+    g.save(); g.fillStyle = 'rgba(255,255,255,.9)';
+    for (let i = 0; i < 70; i++) { const h = Math.sin((i + 1) * 12.9898 + sem * 78.233) * 43758.5453, a = (i / 70) * Math.PI * 2 + (h - Math.floor(h)) * .08, an = .006 + (h - Math.floor(h)) * .012, r0 = hueco * (1 + (h - Math.floor(h)) * 1.4);
+      g.beginPath(); g.moveTo(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0); g.lineTo(p.x + Math.cos(a - an) * R, p.y + Math.sin(a - an) * R); g.lineTo(p.x + Math.cos(a + an) * R, p.y + Math.sin(a + an) * R); g.closePath(); g.fill(); }
+    g.restore();
   } else if (c.tipo === '666') {
     const k = t - c.a, pul = 1 + .15 * Math.exp(-((k % negra) * 8));
     texto(g, '666', W * .5, H * .5, 120 * pul, 'grito', .35 + .3 * Math.sin(k * 7) ** 2, '#ff1a1a');
