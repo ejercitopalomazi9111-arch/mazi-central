@@ -6,6 +6,7 @@
    cámara dos veces por segundo. Sin nadie viendo, Porra no manda nada (cero gasto). */
 import { ahora } from './captura.js';
 import { miCodigo, urlRelevo } from './pareja.js';
+import { servidoresIce } from '../../puente/comun.js';
 export { codigoBueno, miCodigo, urlRelevo } from './pareja.js';
 import { guardarAjustes, leerAjustes } from './director.js';
 
@@ -49,9 +50,26 @@ export class Remoto {
   estado() {
     this.ultEstado = ahora(); const d = this.d, c = d.comunidad;
     this.mandar({ t: 'porra', vivo: !!d.encendido, gente: c?.gente || 0, npc: d.aj.npc || 'normal', ver: this.ver, ocupado: !!(d.escena.ocupado || d.armando),
-      brb: !!d.stream?.enBrb, ronda: c?.ronda || (c?.apuesta ? 'apuesta' : '') || (c?.tren ? 'tren' : ''),
+      brb: !!d.stream?.enBrb, cam: d.telStream?.active ? (d.telInfo?.forma || 'horizontal') : '', ronda: c?.ronda || (c?.apuesta ? 'apuesta' : '') || (c?.tren ? 'tren' : ''),
       redes: Object.fromEntries(Object.entries(d.conexiones?.estado || {}).map(([k, v]) => [k, !!v.bien])),
       chat: (d.escena.ultimos || []).slice(-8), pedidos: (d.mezcla?.pedidos || []).slice(-6) });
+  }
+  /** LA CÁMARA DEL TELÉFONO por WebRTC: el teléfono ofrece, Porra contesta; el relevo sólo pasa los recados (la imagen
+      va directo por la red de la casa, como en el Puente). */
+  async rtc(v) {
+    if (!v || typeof v !== 'object') return;
+    if (v.fin) { try { this.pc?.close(); } catch {} this.pc = null; this.d.camaraTelefono?.(null); return; }
+    if (v.sdp?.type === 'offer') {
+      try { this.pc?.close(); } catch {}
+      const pc = this.pc = new RTCPeerConnection({ iceServers: await servidoresIce() }); this.iceEspera = [];
+      const info = { frente: !!v.frente, forma: v.forma === 'vertical' ? 'vertical' : 'horizontal' };
+      pc.onicecandidate = (e) => { if (e.candidate) this.mandar({ t: 'rtc', ice: e.candidate }); };
+      pc.ontrack = (e) => { if (this.pc === pc) this.d.camaraTelefono?.(e.streams[0] || new MediaStream([e.track]), info); };
+      pc.onconnectionstatechange = () => { if (this.pc === pc && pc.connectionState === 'failed') this.d.camaraTelefono?.(null); };
+      await pc.setRemoteDescription(v.sdp); await pc.setLocalDescription(await pc.createAnswer());
+      this.mandar({ t: 'rtc', sdp: pc.localDescription });
+      for (const c of this.iceEspera.splice(0)) pc.addIceCandidate(c).catch(() => {});
+    } else if (v.ice) { if (this.pc?.remoteDescription) this.pc.addIceCandidate(v.ice).catch(() => {}); else (this.iceEspera ||= []).push(v.ice); }
   }
   /** Lo que manda el teléfono. Sólo nombres conocidos: lo demás se ignora. */
   orden(o, v) {
@@ -78,6 +96,7 @@ export class Remoto {
       case 'empezar': if (!d.encendido) d.alPedirEmpezar?.(); break;
       case 'apagar': if (d.encendido) d.alPedirApagar?.(); break;
       case 'ver': this.ver = !!v; break;
+      case 'rtc': this.rtc(v); return;
       case 'hecho': if (d.mezcla) { const i = d.mezcla.pedidos.findIndex((x) => x.id === v); if (i >= 0) { const x = d.mezcla.pedidos.splice(i, 1)[0]; c?.sistema(`¡Hecho! «${x.que}» para ${x.quien}`, `Done: ${x.que} for ${x.quien}`); } } break;
       default: return;
     }

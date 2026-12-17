@@ -27,6 +27,8 @@ export class Vigia {
 
   /** Mira la cámara (un <video>) cada `cada` ms. `espejo`: la imagen se ve como en un espejo, así «izquierda» es tu izquierda en pantalla. */
   mirarCamara(video, { cada = 125, espejo = true } = {}) {
+    /* si se cambia de cámara (la del teléfono), el ciclo de la anterior se detiene solo */
+    const gen = this.genCam = (this.genCam || 0) + 1;
     let ultimoT = -1, prev = null; const chico = document.createElement('canvas'); chico.width = 32; chico.height = 18; const gc = chico.getContext('2d', { willReadFrequently: true });
     const sonrisa = { desde: null }, risa = { desde: null }, boca = { desde: null }, sorpresa = { desde: null }, ojos = { desde: null };
     const sostenido = (o, si, seg, tipo, cool = 6) => {
@@ -35,6 +37,7 @@ export class Vigia {
       if (ahora() - o.desde >= seg && (!o.ultimo || ahora() - o.ultimo > cool)) { o.ultimo = ahora(); this.emitir(tipo); }
     };
     const tic = () => {
+      if (this.genCam !== gen) return;
       if (video.readyState >= 2 && this.cara) {
         const ts = performance.now(); if (ts <= ultimoT) { setTimeout(tic, cada); return; } ultimoT = ts;
         let r = null; try { r = this.cara.detectForVideo(video, ts); } catch {}
