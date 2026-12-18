@@ -42,6 +42,18 @@ export function accionDe(titulo) {
    Top donadores: insignia «TOP 1/2/3», burbuja dorada, entrada con alerta propia, alertas con TODO (cristales,
    más láseres, más tiempo), la mitad de precio en los comandos y espera corta. Suscriptores: burbuja morada que
    brilla, la mitad de precio, puntos dobles y el chat los recibe con más ganas. */
+/* El bot de avisos (Carlos, 17 dic: «un bot que cada cierto tiempo avise de los comandos disponibles y un !? … y el
+   link al discord»). Cada 10 min dice uno, turnándose; !? los da todos. */
+const DISCORD = 'https://discord.gg/RmssbPEDUU', AVISO_CADA = 600;
+const DISCORD_TXT = `Únete al Discord de Grupo Mazi: ${DISCORD} (clips, anuncios y pide música)`;
+const AYUDA_TXT = `Comandos: !sr nombre de canción (música) · !siguiente !pausa !play !subir !bajar !cola · !s texto (te leo en voz) · !migajas · !top · !bonk !fuego !meme · !comandos (todos) · Discord: ${DISCORD}`;
+const AVISOS = [
+  'Pide tu canción con !sr y el nombre, ejemplo: !sr despacito. Con !siguiente, !pausa, !subir y !bajar la controlan todos',
+  'Escribe !s y tu mensaje para que lo lea en voz alta mientras juego',
+  `¿Ya estás en el Discord? ${DISCORD}`,
+  'Juntas Migajas Z por estar en el chat: revisa las tuyas con !migajas y gástalas en !bonk, !fuego o !meme',
+  'Escribe !? para ver todos los comandos',
+];
 const CLAVE_VIP = 'porra.vip';
 const A_PESOS = { MXN: 1, USD: 18, EUR: 20, GBP: 23, CAD: 13, ARS: .02, COP: .0045, CLP: .019, PEN: 4.8, BRL: 3.3 };
 const pesosDe = (monto, moneda) => (Number(monto) || 0) * (A_PESOS[String(moneda || 'MXN').toUpperCase()] ?? 1);
@@ -189,8 +201,10 @@ export class Mezcla {
     /* !s (Carlos, 17 dic: «un texto a voz con !s para que se pueda escuchar la voz del chat mientras se juega») */
     if (cmd === 's' || cmd === 'tts') return this.leerEnVoz(p, txt.replace(/^!\S+\s*/, ''));
     if (cmd === 'callar' && p.mod) { try { speechSynthesis.cancel(); } catch {} this.enVoz = 0; return; }
+    /* !? (Carlos, 17 dic): todos los comandos y el Discord, en pantalla y en el chat de verdad si hay cuenta */
+    if (cmd === '?' || cmd === 'discord') { const t = ahora(); if (t - (this.ultAyuda || -1e9) < 20) return; this.ultAyuda = t; return this.anunciar(cmd === 'discord' ? DISCORD_TXT : AYUDA_TXT); }
     if (cmd === 'puntos' || cmd === 'migajas') return bot(`@${p.nombre} tienes ${this.saldo(p).toLocaleString('es-MX')} Migajas Z`, `@${p.nombre} you have ${this.saldo(p)} Z Crumbs`);
-    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !s texto (voz) · !sr link (música) · !siguiente · !pausa · !play · !subir · !bajar · !migajas · !top · !donadores · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
+    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !s texto (voz) · !sr canción (música) · !siguiente · !pausa · !play · !subir · !bajar · !migajas · !top · !donadores · !sorteo · !si/!no 100 · !bots · !? · Discord: ${DISCORD}`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
     if (cmd === 'top') { const top = Object.entries(this.puntos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v], i) => `${i + 1}. ${k.split(':').slice(1).join(':')} ${v.toLocaleString('es-MX')}`); return bot(top.length ? 'Top de Migajas Z: ' + top.join(' · ') : 'Nadie tiene Migajas Z todavía', 'Points leaderboard'); }
     if (cmd === 'donadores' || cmd === 'vip') { const l = this.topDonadores().map(([, v], i) => `${i + 1}. ${v.n}`); return bot(l.length ? 'Top donadores: ' + l.join(' · ') + ' · los subs y el top pagan la mitad en los comandos' : 'Todavía no hay top donadores', 'Top donors: ' + l.join(' · ')); }
     /* con la gente de verdad no se finge: quien pregunte, sabe quién es inventado */
@@ -244,8 +258,14 @@ export class Mezcla {
     if (ganan) this.comunidad.mod(`${ganan} de verdad le atinaron y se llevaron el doble`, `${ganan} real viewers won double`);
   }
   /** Cada segundo: si hay gente de verdad, de vez en cuando un inventado los arroba. */
+  /** El bot: lo dice en pantalla y, si Carlos entró con su cuenta de Twitch, también en el chat de verdad. */
+  anunciar(texto) { this.comunidad.mod(texto, texto); this.director.conexiones?.decirTwitch(texto); }
   tic() {
-    const t = ahora(); if (t < this.prox || this.director.aj.npc === 'nada') return;
+    const t = ahora();
+    /* cada 10 min, si hubo gente de verdad en el chat, el bot recuerda los comandos (se van turnando los avisos) */
+    if (!this.proxAviso) this.proxAviso = t + 120;
+    if (t >= this.proxAviso) { this.proxAviso = t + AVISO_CADA; if (this.activos().length) this.anunciar(AVISOS[(this.nAviso = ((this.nAviso ?? -1) + 1) % AVISOS.length)]); }
+    if (t < this.prox || this.director.aj.npc === 'nada') return;
     this.prox = t + 50 + azar() * 70; const a = this.activos(); if (!a.length) return;
     this.comunidad.decir(this.alguienQueContesta(), con(uno(MENCION), uno(a).nombre));
   }
