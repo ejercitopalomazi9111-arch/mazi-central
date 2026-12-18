@@ -364,7 +364,7 @@ export function pintarClip(g, clip, t) {
   if (clip.titulo && t < negra * 4) tituloYT(g, clip.titulo, t, negra);
   for (const l of clip.letreros) if (t >= l.a && t < l.b) letrero(g, l, t, clip);
   /* lo que dijiste en ese momento, siempre abajo (subtítulos en vivo) */
-  const dicho = clip.subs?.en(fuenteEn(s, t)); if (dicho) subtituloClip(g, dicho);
+  const dicho = (typeof clip.subs?.dichoEn === 'function' ? clip.subs.dichoEn(fuenteEn(s, t)) : ''); if (dicho) subtituloClip(g, dicho);
   /* el crédito de la canción (las de la casa son Creative Commons: piden decir de quién son), al final y chiquito */
   if (clip.plan?.credito && t > clip.duracion - 2.6) credito(g, clip.plan.credito, cl((t - clip.duracion + 2.6) / .3) * cl((clip.duracion - t) / .3));
 }
