@@ -70,7 +70,7 @@ export default {
     // ── Secre: el grupo de WhatsApp de la torre (Baileys, en Render) ──
     if (url.pathname === '/puente' && req.method === 'POST') {
       const dada = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-      const ok = (env.SECRE_LLAVE && (await mismaLlave(dada, env.SECRE_LLAVE))) || (await salaLaConoce(dada));
+      const ok = (env.SECRE_LLAVE && (await mismaLlave(dada, env.SECRE_LLAVE))) || (await salaLaConoce(env, dada));
       if (!ok) return new Response('No.', { status: 401 });
       if (!env.ROL_SERVIDOR) return json({ envios: [{ privado: true, texto: 'El bot de rol todavía no sabe en qué servidor de Discord se juega (falta ROL_SERVIDOR).' }] });
       const { mensajes = [], secreUrl = '' } = await req.json();
@@ -241,13 +241,15 @@ export class Mesa {
 // Así no hay que copiar ninguna llave entre Render y Cloudflare: si La Sala
 // reconoce la llave como de su dueño, es Secre. Se recuerda 10 min por llave.
 const conocidas = new Map();
-async function salaLaConoce(llave) {
+async function salaLaConoce(env, llave) {
   if (!llave || llave.length < 8) return false;
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(llave)))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const ya = conocidas.get(h);
   if (ya && ya.hasta > Date.now()) return ya.ok;
-  const r = await fetch('https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/secre?k=torre', { headers: { 'X-Llave': llave } }).catch(() => null);
+  const pedir = env.SALA ? (u, o) => env.SALA.fetch(u, o) : fetch;
+  const r = await pedir('https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/secre?k=torre', { headers: { 'X-Llave': llave } }).catch(() => null);
   const ok = !!(r && r.status === 200);
+  if (!ok) console.log(`[puente] La Sala no reconoció la llave (${r ? r.status : 'sin respuesta'})`);
   conocidas.set(h, { ok, hasta: Date.now() + (ok ? 600_000 : 60_000) });
   return ok;
 }
