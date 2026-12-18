@@ -65,7 +65,11 @@ export class Director {
   }
   ponerAjustes(a) {
     const reinicia = a.fuente !== this.aj.fuente || a.ligero !== this.aj.ligero || a.mic !== this.aj.mic || a.completa !== this.aj.completa; this.aj = a;
-    Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar }); this.subs.ingles = a.ingles !== false; this.escena.ponerVivo(a.vivo);
+    Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar });
+    /* modo Twitch («Nada» de gente inventada) desde el primer segundo: antes se ponía hasta el primer tic y en ese
+       ratito alcanzaba a colarse alguien inventado en el chat */
+    const nada = a.npc === 'nada'; this.escena.callados = nada; if (this.comunidad) this.comunidad.callados = nada; if (this.stream) this.stream.soloReal = nada;
+    this.subs.ingles = a.ingles !== false; this.escena.ponerVivo(a.vivo);
     if (reinicia && this.encendido) { this.apagar(); this.encender(); }
   }
   async encender() {
@@ -174,6 +178,7 @@ export class Director {
   crearComunidad() {
     if (this.comunidad) return;
     this.comunidad = new Comunidad(this.escena); this.stream = new Stream({ escena: this.escena, comunidad: this.comunidad, director: this, base: new URL('../', import.meta.url).href });
+    this.comunidad.callados = this.stream.soloReal = this.aj.npc === 'nada';
     this.comunidad.alMeme = (c) => this.stream.meme(c); this.comunidad.alBits = () => this.stream.bits(this.comunidad.alguien()); this.comunidad.alMuro = () => this.stream.muro(); this.comunidad.sticker = () => sticker(this.stream.base);
     /* te fuiste: el letrero de «vuelvo» y, si OBS está conectado, su escena de «vuelvo» */
     this.comunidad.alBrb = (si) => { this.stream.brb(si); this.conexiones?.obs?.brb(si); };
