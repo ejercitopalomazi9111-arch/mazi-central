@@ -98,6 +98,31 @@ Los textos van sin menciones: nadie puede hacer `@everyone` con el bot.
   - `src/index.js`: firma de Discord, guardado y chats privados.
 - Pruebas: `node rol/pruebas/motor.test.mjs`.
 
+## Día 3: el flujo en Discord, la casa y las clases
+- **Canales:** `/narrador preparar` crea la categoría «Torre del Aventurero» y el rol «🗡️ Aventurero».
+  - **la-torre** trae la explicación; **personajes** muestra cada personaje nuevo. En los dos sólo escribe el bot.
+  - **rol-principal**: todos ven, pero sólo escriben los aventureros.
+  - **registro**: ahí se usa `/empezar`, que abre el chat privado del jugador (lo ven él, los narradores, los moderadores y el bot).
+  - **resumen**: nadie escribe. `/resumen reciente` y `/resumen historia` contestan sólo a quien pregunta.
+- **Chat privado:** cuando juegas y algo cambió, el bot te manda ahí tu inventario al día, con durabilidad y equipo (máximo cada 5 minutos).
+- **Entrar:** `/entrar`.
+  - Los primeros despiertan en **la casa** de la figura de sombras y la juegan con `/casa`. Termina con la rebanada de pastel, que es el primer objeto.
+  - Los demás llegan con un evento: Gremio, encontrado, enemigo que se une o huevo. El narrador lo elige con `/narrador unir`.
+  - Si el grupo va muy avanzado, el nuevo llega con equipo y afinidad.
+- **Clases:** al vencer al jefe del 10 bajas al **piso 0**.
+  - `/clase ver` muestra 3 clases según cómo has jugado; `/clase buscar` encuentra otra por arma o idea; `/clase elegir` la toma.
+  - Con cada jefe, `/clase mejorar` en los siguientes 10 pisos: peleas contra tu **reflejo** y vives un capítulo de la historia de la clase.
+  - Hay 12 clases en `src/clases.js`; para agregar una basta con sumar un objeto.
+- **Combate:** `/combate hablar` para hacerte amigo de un enemigo.
+  - Le caes bien y te da un objeto; o queda en deuda moral y se vuelve un objeto o un huevo.
+  - Desde entonces es tu aliado en su piso.
+- **Botín:** `/botin tomar materiales` se lleva **todos** los materiales.
+- **Equipo:** las armas y armaduras se desgastan y se rompen. Se equipan con `/combate accion tipo:equipar objeto:…` y se modifican con `/tienda modificar`.
+- **Pisos:** puzzle y exterminio sólo se pasan cuando el narrador lo marca con `/narrador jefe`. Hay pueblos de NPC rarísimos.
+  - En un mismo piso caben dos pueblos, pero entran en guerra.
+- **Encargos de jefe:** cada jefe da un pergamino. El narrador lo da por cumplido con `/narrador encargo` y se canjea en el Gremio con `/pueblo canjear`.
+- **Grupos:** `/grupo` abre un canal aparte. Cada canal tiene su propio combate.
+
 ## Ponerlo en marcha (lo hace Carlos: son su cuenta y su token)
 1. En https://discord.com/developers/applications, «New Application», con nombre «La Torre» o como quieras.
 2. En **General Information**:
@@ -117,7 +142,7 @@ Los textos van sin menciones: nadie puede hacer `@everyone` con el bot.
    ```powershell
    $env:DISCORD_TOKEN = "<pega aquí>"; $env:DISCORD_APP_ID = "<Application ID>"; node rol/registrar.mjs
    ```
-6. Invitar el bot con `bot` y `applications.commands`, y el permiso **Gestionar canales**, que necesita para los chats privados.
+6. Invitar el bot con `bot` y `applications.commands`, y los permisos **Gestionar canales**, **Gestionar roles** y **Enviar mensajes**. Luego, en Discord, `/narrador preparar`. El rol del bot debe quedar arriba de «🗡️ Aventurero» para poder darlo.
 7. Opcional:
    - `ROL_NARRADOR`: id del rol que narra sin ser admin.
    - `ROL_CATEGORIA`: id de la categoría donde caen los chats de crear personaje (por ejemplo «ROL»).

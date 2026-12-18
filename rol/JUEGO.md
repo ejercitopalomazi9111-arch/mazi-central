@@ -134,6 +134,89 @@ Al entrar se te crea un chat aparte para hacer tu personaje. Ahí eliges:
 - Se desbloquean al vencer al jefe. Dejan usar un tipo de arma, o más, y dan **5 habilidades activas, 1 pasiva y 1 ultimate**.
 - Cada habilidad está basada en un aventurero histórico.
 
+## Día 3 (18 dic 2026): flujo en Discord, clases y el inicio
+
+### Canales de la categoría «Torre del Aventurero» **[bot: /narrador preparar]**
+1. **La torre:** explicación visual de qué es la torre y su resumen.
+2. **Rol principal:** la invitación. Todos ven cómo juegan, pero sólo escriben los que ya entraron.
+3. **Registro:** abres un registro y se crea un **canal privado**. Sólo lo gestionan el jugador, los moderadores, el dueño y el bot.
+   - Ahí el bot recibe los datos y crea el personaje.
+   - Ese chat se vuelve su **inventario** y su lugar para consultarle al bot.
+   - Al terminar de usar el bot, o tras un rato callado, se manda el inventario actualizado: durabilidad, daño, etc.
+   - Antes de empezar se le da un pequeño **tutorial**.
+4. **Personajes:** ahí sale cada personaje nuevo.
+5. **Resumen:** sin mensajes de jugadores, sólo los del bot.
+   - Resumen **desde la última vez que jugó** quien lo pide.
+   - Resumen **histórico**: menos detallado, pero de todos los eventos importantes.
+6. **Canales secundarios:** por si el grupo se divide o alguien quiere ir solo.
+
+### Entrar al juego (orgánico) **[bot]**
+- Un jugador nuevo no aparece de la nada. Entra con un evento especial:
+  - abrir un **huevo de compañero**;
+  - que lo recluten en el **Gremio**;
+  - que se lo **encuentren** en una aventura;
+  - que sea un **enemigo que se vuelve aliado**.
+- Si el grupo va muy avanzado, recibe un poco de equipo y afinidad extra. Esto no aplica si entra como mascota.
+
+### El inicio: la casa **[bot: /casa]**
+- **Habitación:** de madera, sin ventanas, con una cama y un candelabro altísimo en el techo. Pueden romper todo, pero nada sirve.
+- **La figura:** tras un rato se oyen pasos y abre una **figura de sombras**. Ahí notan que **no hay ningún sonido**: ni su voz ni sus pasos. Los saluda y los invita a seguirla.
+- **Si no la siguen:**
+  - En el pasillo hay 3 puertas y sólo abre una: el **almacén de cajas**. Cada caja trae un objeto al azar de la torre, pero una barrera invisible no deja sacar nada.
+  - Abajo están la **carnicería** y el **bar**, con seres invisibles: cuchillos que se mueven solos y vasos que se beben solos. Es libertad absoluta que no lleva a ningún lado.
+- **El comedor:** una mesa para 1000. La figura toca una campanilla muda y llenan la mesa de comida.
+  - Si no comen, espera; si tardan mucho, ella empieza.
+  - Es omnipotente: si alguien se levanta, lo vuelve a sentar con magia. Si la atacan, hay problema.
+  - Si inspeccionan, al fondo hay un mueble con riquezas: charolas de oro y un abrecartas de oro, que sí se pueden llevar. Si la figura lo nota, se ríe, los deja a 1 de vida y los avienta al siguiente piso.
+  - Al comer se recuperan al máximo.
+- **El pastel:** traen una bandeja de plata con un pastel que sabe al sabor favorito de cada quien. Les da una bolsita para llevarse una rebanada **sin comérsela**.
+  - Es el **primer objeto** de todos.
+  - Si te la comes, te regresa a ese piso con todo lo que tienes.
+  - Si se la das al **jefe final (piso 9111)**, él vuelve al piso 1 y **ganas**.
+  - Se puede perder al morir.
+- **Bajan...** (Carlos sigue contando).
+
+### Pisos y pueblos **[bot]**
+- Hay pisos de **mercado**, de **jefe**, de **puzzle** y de **exterminio**.
+  - Exterminio: hay que matar todo lo vivo en una sola run, sin morir ni irte.
+- Los pueblos **los ponen los aventureros**. Que los pongan los NPC es extraordinario. De los pisos normales:
+  - **1 de cada 1000:** un lugar para fundar pueblo;
+  - **1 de cada 150:** pueblo poco avanzado;
+  - **1 de cada 250:** pueblo avanzado;
+  - **1 de cada 500:** pueblo muy avanzado.
+- Los habitantes pueden ser de una sola raza o mixtos, al azar.
+- Hay **tablones de anuncios** en los pueblos.
+- Hay guerras entre pueblos de distintos pisos.
+- Muy rara vez dos jugadores ponen pueblo en el mismo piso; se puede, pero tarde o temprano hay **guerra**.
+
+### Amistad con enemigos **[bot: /combate hablar]**
+- También ganas objetos haciéndote amigo de los enemigos.
+  - Si sólo les caes bien, te dan un objeto suyo que aprecian.
+  - Si les salvas la vida o haces algo notable, quedan en **deuda moral** y se transforman en un objeto para ayudarte. Algunos dan **huevos de mascota**.
+- Ya tienes un **aliado** la próxima vez que regreses a ese piso. El juego invita a volver a pisos anteriores a farmear.
+
+### Materiales, oficios y objetos **[bot]**
+- Los **materiales** que suelta un enemigo te los puedes llevar **todos**; los objetos, uno por enemigo.
+- Sirven para fabricar armas y armaduras con habilidades o con tu profesión, y para practicar.
+- Hay quien se retira a un pueblo avanzado a tener su tienda, y quien se especializa en pociones y alquimia.
+- Los objetos tienen **modificadores** que se cambian en las tiendas.
+- Al derrotar a un jefe aceptas un **encargo de jefe** en un pergamino. Da buenas recompensas y se canjea en el Gremio.
+
+### Clases **[bot: /clase]**
+- Son historias de aventureros antiguos muy fuertes que murieron, se retiraron o dejaron su marca. Están basadas en personajes de videojuegos, animes, películas y series.
+- Exponen ciertas armas y dan **5 habilidades, 1 pasiva y 1 ultimate**, más rotas que las normales.
+- **Piso 0:** al vencer a un jefe bajas las escaleras y llegas a un **lugar todo blanco**. Una voz te pone una interfaz de videojuego.
+  - La primera vez te ofrece **3 clases básicas** según **cómo has jugado**.
+  - Si no te convencen, puedes preguntar por otra arma, otro concepto o lo más parecido.
+- **Mejorar:** con cada jefe vuelves al piso 0.
+  - La mejora es **obligatoria**: se hace en ese piso o en los siguientes 10.
+  - La misión es un duelo contra alguien de tu grupo o contra tu **reflejo**. El reflejo tiene tu mismo equipo y habilidades, pero sabe usarlas y es más creativo. Es durísimo porque se hace una sola vez.
+- Al mejorar ves **vistazos de la historia** de la clase. No te la narran: te meten a vivirla sin saber nada.
+  - Ejemplo: el **Rey Ladrón** (bandido → ... → Rey Ladrón).
+- La clase **evoluciona de rango**: cambian las habilidades, la pasiva y a veces las armas.
+  - Si no traes ninguna de sus armas, te regala una básica.
+- Hay infinitas clases, enemigos y todo. Los rangos de historia son como los de *Lector Omnisciente* (Carlos los pasa luego).
+
 ## Propuestas mías (cambiables)
 - **Bonos de raza** (`REGLAS.razas`):
   - sharkita: +1 fuerza, +1 resistencia;
@@ -155,7 +238,8 @@ Al entrar se te crea un chat aparte para hacer tu personaje. Ahí eliges:
   - Cada misión del pueblo cumplida vale 10.
 
 ## Falta que Carlos cuente
-- Las **clases** completas: lista, armas y habilidades de cada una.
+- Los **rangos de historia** (como en Lector Omnisciente).
+- Qué pasa al bajar de la casa.
 - Qué le hace la corrupción del palomium a las palomitas.
 - Qué hay en el Gremio: rangos y eventos.
 - Los jefes de cada 10 pisos.

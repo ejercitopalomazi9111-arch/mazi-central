@@ -47,6 +47,7 @@ export default {
 
 export class Mesa {
   constructor(state, env) {
+    this.state = state;
     this.sql = state.storage.sql;
     this.env = env;
     this.sql.exec('CREATE TABLE IF NOT EXISTS fichas (usuario TEXT PRIMARY KEY, datos TEXT NOT NULL, cambio INTEGER NOT NULL)');
@@ -66,33 +67,97 @@ export class Mesa {
       fichas: async () => this.sql.exec("SELECT usuario, datos FROM fichas WHERE usuario NOT LIKE '\\_\\_%' ESCAPE '\\'").toArray()
         .map((r) => ({ id: r.usuario, ficha: JSON.parse(r.datos) })),
     };
-    const discord = this.env.DISCORD_TOKEN ? { crearCanalPrivado: (g, u, n) => crearCanalPrivado(this.env, g, u, n) } : null;
-    return json(await manejar(i, { almacen, rolNarrador: this.env.ROL_NARRADOR || '', discord }));
+    const env = this.env;
+    const discord = env.DISCORD_TOKEN ? {
+      crearCanalPrivado: (g, u, n, cat) => crearCanalPrivado(env, g, u, n, cat),
+      crearCanalGrupo: (g, us, n, cat) => crearCanalGrupo(env, g, us, n, cat),
+      enviar: (canal, texto) => enviar(env, canal, texto),
+      darRol: (g, u, rol) => api(env, `/guilds/${g}/members/${u}/roles/${rol}`, 'PUT'),
+      preparar: (g, rolNarrador) => preparar(env, g, rolNarrador),
+    } : null;
+    const esperar = (p) => this.state.waitUntil?.(p);
+    return json(await manejar(i, { almacen, rolNarrador: env.ROL_NARRADOR || '', discord, esperar }));
   }
 }
 
-// Chat privado para crear el personaje: sólo lo ven el jugador y el bot.
+// ── Discord ───────────────────────────────────────────────────────────────
 // El token va en un secreto de Cloudflare (npx wrangler secret put DISCORD_TOKEN),
-// nunca en el código. ROL_CATEGORIA (opcional) es la categoría donde se crean.
-const VER = 1024n, ENVIAR = 2048n, HISTORIAL = 65536n, COMANDOS = 1n << 31n;
-export async function crearCanalPrivado(env, guildId, userId, nombre) {
-  const permitir = String(VER | ENVIAR | HISTORIAL | COMANDOS);
-  const cuerpo = {
-    name: `personaje-${String(nombre).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'nuevo'}`,
-    type: 0,
-    topic: 'Crea aquí tu personaje de La Torre del Aventurero con /ficha crear.',
-    permission_overwrites: [
-      { id: guildId, type: 0, deny: String(VER) }, // @everyone tiene el mismo id que el servidor
-      { id: userId, type: 1, allow: permitir },
-      ...(env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: permitir }] : []),
-    ],
-    ...(env.ROL_CATEGORIA ? { parent_id: env.ROL_CATEGORIA } : {}),
-  };
-  const r = await fetch(`https://discord.com/api/v10/guilds/${guildId}/channels`, {
-    method: 'POST',
+// nunca en el código. ROL_CATEGORIA (opcional) es la categoría donde se crean
+// los chats; /narrador preparar la crea sola si no hay.
+const VER = 1024n, ENVIAR = 2048n, HISTORIAL = 65536n, COMANDOS = 1n << 31n, GESTIONAR = 16n, GESTIONAR_MENSAJES = 8192n;
+const permitir = String(VER | ENVIAR | HISTORIAL | COMANDOS);
+
+async function api(env, ruta, method = 'GET', cuerpo) {
+  const r = await fetch(`https://discord.com/api/v10${ruta}`, {
+    method,
     headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cuerpo),
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
-  if (!r.ok) throw new Error('No pude crear tu chat privado. Avisa al narrador.');
-  return (await r.json()).id;
+  if (!r.ok) throw new Error('Discord no me dejó hacer eso. Avisa al narrador.');
+  return r.status === 204 ? null : r.json();
+}
+
+const slug = (t, pre) => `${pre}${String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'nuevo'}`;
+
+// quiénes ven un canal privado: la gente dada, el bot y los Maestros de Rol
+// (los moderadores y el dueño lo ven siempre por sus permisos de servidor)
+function privados(env, guildId, usuarios) {
+  return [
+    { id: guildId, type: 0, deny: String(VER) }, // @everyone tiene el mismo id que el servidor
+    ...usuarios.map((id) => ({ id, type: 1, allow: permitir })),
+    ...(env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: String(BigInt(permitir) | GESTIONAR | GESTIONAR_MENSAJES) }] : []),
+    ...(env.ROL_NARRADOR ? [{ id: env.ROL_NARRADOR, type: 0, allow: permitir }] : []),
+  ];
+}
+
+// Chat privado del registro: ahí se crea el personaje y luego es su inventario.
+export async function crearCanalPrivado(env, guildId, userId, nombre, categoria) {
+  const c = await api(env, `/guilds/${guildId}/channels`, 'POST', {
+    name: slug(nombre, 'personaje-'),
+    type: 0,
+    topic: 'Tu chat privado de La Torre del Aventurero: crea tu personaje con /ficha crear. Aquí te llega tu inventario.',
+    permission_overwrites: privados(env, guildId, [userId]),
+    ...((categoria || env.ROL_CATEGORIA) ? { parent_id: categoria || env.ROL_CATEGORIA } : {}),
+  });
+  return c.id;
+}
+
+// Canal secundario para cuando el grupo se divide.
+export async function crearCanalGrupo(env, guildId, usuarios, nombre, categoria) {
+  const c = await api(env, `/guilds/${guildId}/channels`, 'POST', {
+    name: slug(nombre, 'grupo-'),
+    type: 0,
+    topic: 'Una parte del grupo de La Torre del Aventurero. Aquí pelean y exploran aparte.',
+    permission_overwrites: privados(env, guildId, usuarios),
+    ...((categoria || env.ROL_CATEGORIA) ? { parent_id: categoria || env.ROL_CATEGORIA } : {}),
+  });
+  return c.id;
+}
+
+export async function enviar(env, canal, texto) {
+  const partes = String(texto).match(/[\s\S]{1,1990}/g) || [];
+  for (const content of partes) await api(env, `/channels/${canal}/messages`, 'POST', { content, allowed_mentions: { parse: [] } });
+}
+
+// /narrador preparar: la categoría completa de la torre.
+// · la-torre y resumen: sólo el bot escribe (en resumen se piden los /resumen y la
+//   respuesta llega sólo a quien pregunta, así que no se llena de mensajes).
+// · rol-principal: todos ven; escriben sólo los aventureros (rol que da /entrar).
+// · registro: todos escriben /empezar.  · personajes: sólo el bot publica.
+export async function preparar(env, guildId, rolNarrador) {
+  const rol = await api(env, `/guilds/${guildId}/roles`, 'POST', { name: '🗡️ Aventurero', color: 0x8b5cf6, mentionable: false });
+  const cat = await api(env, `/guilds/${guildId}/channels`, 'POST', { name: '🗼 Torre del Aventurero', type: 4 });
+  const bot = env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: String(BigInt(permitir) | GESTIONAR_MENSAJES) }] : [];
+  const narr = rolNarrador ? [{ id: rolNarrador, type: 0, allow: permitir }] : [];
+  const soloLeer = [{ id: guildId, type: 0, allow: String(VER | HISTORIAL | COMANDOS), deny: String(ENVIAR) }, ...bot, ...narr];
+  const canal = async (name, topic, permission_overwrites) => (await api(env, `/guilds/${guildId}/channels`, 'POST', { name, type: 0, topic, parent_id: cat.id, permission_overwrites })).id;
+  return {
+    categoria: cat.id,
+    rolAventurero: rol.id,
+    torre: await canal('🗼・la-torre', 'Qué es la torre y cómo se juega.', soloLeer),
+    principal: await canal('⚔️・rol-principal', 'Aquí se juega. Todos pueden ver; escriben los aventureros.', [...soloLeer, { id: rol.id, type: 0, allow: permitir }]),
+    registro: await canal('📝・registro', 'Usa /empezar para abrir tu chat privado y crear tu personaje.', [{ id: guildId, type: 0, allow: permitir }, ...bot]),
+    personajes: await canal('🧙・personajes', 'Cada personaje nuevo aparece aquí.', soloLeer),
+    resumen: await canal('📜・resumen', 'Usa /resumen reciente o /resumen historia: la respuesta sólo la ves tú.', soloLeer),
+  };
 }
