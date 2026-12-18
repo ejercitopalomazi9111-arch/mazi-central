@@ -66,14 +66,15 @@ jobs:
         env:
           LLAVE_PUENTE: ${{ secrets.MAZI_LLAVE }}
         run: |
-          sleep 5
-          curl -sf https://mazi-rol.palomazi9111.workers.dev/ | tee /dev/stderr | grep -q vivo
-          # el puente con Secre: sin llave → 401; con la llave → 200
-          [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -d '{}')" = "401" ]
+          sleep 10
+          curl -sf https://mazi-rol.palomazi9111.workers.dev/ | grep vivo
+          # el puente con Secre: sin llave → 401 (los secretos tardan unos segundos en llegar)
+          for i in 1 2 3 4 5 6; do c=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -d '{}'); echo "Puente sin llave: $c"; [ "$c" = "401" ] && break; sleep 10; done
+          [ "$c" = "401" ]
           if [ -n "$LLAVE_PUENTE" ]; then
             limpia=$(printf '%s' "$LLAVE_PUENTE" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
             echo "::add-mask::$limpia"
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -H "Authorization: Bearer $limpia" -H 'content-type: application/json' -d '{"mensajes":[]}')
+            sleep 5; codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -H "Authorization: Bearer $limpia" -H 'content-type: application/json' -d '{"mensajes":[]}')
             echo "Puente con la llave: $codigo"; [ "$codigo" = "200" ]
           fi
           echo "El bot de rol está vivo."
