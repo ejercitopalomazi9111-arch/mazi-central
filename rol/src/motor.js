@@ -3,7 +3,7 @@
 // generador de azar, regresa datos. Así se prueba en Node con dados fijos y
 // se cambian las reglas sin tocar lo demás.
 //
-import { buscarClasePorId, nombreClase, gradoDe, RANGO_MAX } from './clases.js';
+import { buscarClasePorId, nombreClase, gradoDe, RANGO_MAX, PESO_PARA, poderDeGrado, nivelGrado, PISO_PLENO } from './clases.js';
 import * as V from './vago.js';
 import { historiaEnemigo } from './historias.js';
 import { CAMINO_CUEVA, META_ESQUELETOS } from './pisos.js';
@@ -258,7 +258,7 @@ export function normalizar(f) {
   const base = deRaza(f.raza).base || {};
   for (const x of REGLAS.atributos) if (f.atributos[x] == null) f.atributos[x] = base[x] ?? REGLAS.baseComun;
   if (!f.elementos) f.elementos = f.elemento ? [{ nombre: f.elemento, afinidad: 0, dios: null, condicion: '' }] : [];
-  f.fama ??= 0; f.hazanas ??= []; f.titulos ??= []; f.masacres ??= []; f.jefes ??= [];
+  f.peso ??= 0; f.fama ??= 0; f.hazanas ??= []; f.titulos ??= []; f.masacres ??= []; f.jefes ??= [];
   f.deuda ??= 0; f.corrupcion ??= 0; f.zombi ??= null;
   f.tutorial ??= false; f.simbiosis ??= 0; f.cueva ??= 0; f.esqueletos ??= 0;
   f.estilo ??= {}; f.aliados ??= []; f.encargos ??= {}; f.equipo ??= {}; f.clase ??= null;
@@ -358,6 +358,7 @@ export function pacto(f, elemento, condicion = '') {
 export function hazana(f, texto, puntos, piso = f.piso) {
   const t = limpio(texto, 200);
   f.fama = Math.max(-1000, Math.min(1000, (f.fama || 0) + Math.trunc(puntos)));
+  f.peso = (f.peso || 0) + Math.abs(Math.trunc(puntos)); // buena o mala, una hazaña es historia
   if (t) {
     f.hazanas.push({ texto: t, puntos: Math.trunc(puntos), piso });
     f.hazanas = f.hazanas.slice(-10);
@@ -585,6 +586,11 @@ export function golpe(atacante, defensor, { creatividad = 3, elemento = null, ob
   }
   if (deRaza(atacante.raza).dano) m.raza = deRaza(atacante.raza).dano;
   if (destreza) m.destreza = destreza.mult;
+  if (!atacante.enemigo && atacante.clase) {
+    const g = poderDeGrado(atacante.clase.rango, atacante.piso ?? 1);
+    if (g.mult !== 1) m.grado = g.mult;
+    if (g.reducida) r.formaReducida = true;
+  }
   if (r.critico) m.critico = 2;
   const res = 1 + REGLAS.resistenciaPorPunto * (D.resistencia || 0) * (defendiendo ? 2 : 1);
   const arma = !atacante.enemigo && atacante.equipo?.arma ? atacante.inventario.find((o) => o.nombre === atacante.equipo.arma) : null;
@@ -1004,13 +1010,16 @@ export function hacerAliado(f, e, deuda, regalo) {
 // ── Clases ────────────────────────────────────────────────────────────────
 export const claseTexto = (f) => {
   const c = f.clase && buscarClasePorId(f.clase.id);
-  return c ? `${nombreClase(c, f.clase.rango)} — grado ${gradoDe(f.clase.rango)}` : 'sin clase';
+  if (!c) return 'sin clase';
+  const n = nivelGrado(f.clase.rango);
+  const reducida = n > 0 && (f.piso ?? 1) < PISO_PLENO[n] ? ` (en este piso sólo baja su forma reducida; poder completo desde el piso ${PISO_PLENO[n]})` : '';
+  return `${nombreClase(c, f.clase.rango)} — grado ${gradoDe(f.clase.rango)}${reducida}`;
 };
 
 // Al vencer a un jefe: la primera vez se ofrecen clases; luego la mejora es
 // obligatoria en ese piso o en los siguientes 10.
 export function jefeVencido(f, piso) {
-  if (!f.jefes.includes(piso)) f.jefes.push(piso);
+  if (!f.jefes.includes(piso)) { f.jefes.push(piso); f.peso = (f.peso || 0) + (esPisoJefe(piso) ? 5 * piso : piso); }
   if (!esPisoJefe(piso)) return {};
   const items = [];
   const pergamino = `Encargo de jefe (piso ${piso})`;
@@ -1036,9 +1045,19 @@ function regalarArma(f, c) {
   return c.regalo;
 }
 
+// Cuánto pesa la historia de alguien (lo acumulado, aunque la lista de hazañas se recorte)
+export const pesoHistoria = (f) => f.peso || 0;
+
 export function mejorarClase(f) {
   const c = buscarClasePorId(f.clase?.id);
   if (!c) throw new Error('No tienes clase.');
+  const necesita = PESO_PARA[f.clase.rango + 1];
+  if (necesita && pesoHistoria(f) < necesita) {
+    // la mejora se cumple, pero el grado no se cruza: sigue como veterano
+    f.clase.desde = f.clase.mejora?.desde ?? f.clase.desde;
+    f.clase.mejora = null;
+    return { clase: c, rango: f.clase.rango, capitulo: null, regalo: null, estancado: true, falta: necesita - pesoHistoria(f) };
+  }
   const capitulo = c.historia[Math.min(f.clase.rango - 1, c.historia.length - 1)];
   if (f.clase.rango < RANGO_MAX) f.clase.rango += 1;
   f.clase.desde = f.clase.mejora?.desde ?? f.clase.desde;

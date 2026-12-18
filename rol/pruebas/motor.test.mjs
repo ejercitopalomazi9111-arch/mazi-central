@@ -693,6 +693,31 @@ assert.match(res.data.content, /piso 2/); assert.equal(d5.get('50').piso, 2);
   assert.equal(d.get('__pueblos'), undefined);
 }
 
+// grados de historia (18 dic): para cruzar de grado tu historia tiene que pesar
+{
+  const C2 = await import('../src/clases.js');
+  const f = M.crearFicha({ nombre: 'Gr', raza: 'humano', animal: 'lobo', elemento: 'agua', reparto: { fuerza: 5, resistencia: 5, mana: 5 } }, () => 0.5);
+  f.clase = { id: C2.CLASES[0].id, rango: 2, desde: 10, mejora: { desde: 20, limite: 30 } };
+  let r = M.mejorarClase(f); assert.ok(r.estancado); assert.equal(f.clase.rango, 2); assert.equal(f.clase.mejora, null);
+  M.hazana(f, 'derrotó al dragón del piso 20', 100); M.jefeVencido(f, 20);
+  assert.ok(M.pesoHistoria(f) >= 150);
+  r = M.mejorarClase(f); assert.ok(!r.estancado); assert.equal(f.clase.rango, 3); assert.match(C2.gradoDe(3), /narrativo/);
+  assert.deepEqual(C2.poderDeGrado(5, 10), { mult: C2.FORMA_REDUCIDA, reducida: true }); // un mítico en el piso 10: forma reducida
+  assert.equal(C2.poderDeGrado(5, 60).mult, C2.PODER_GRADO[2]);
+  f.piso = 5; assert.match(M.claseTexto(f), /forma reducida/);
+}
+
+// /empezar: un solo chat privado por persona (18 dic)
+{
+  const d = new Map(); let abiertos = 0; let borrado = false;
+  const al = { get: async (k) => (d.has(k) ? structuredClone(d.get(k)) : null), put: async (k, v) => { d.set(k, structuredClone(v)); }, fichas: async () => [] };
+  const dc = { crearCanalPrivado: async () => `c${++abiertos}`, enviar: async () => {}, existeCanal: async () => !borrado };
+  const emp = () => manejar({ guild_id: 'g', channel_id: 'r', member: { user: { id: '80', username: 'x' }, roles: [], permissions: '0' }, data: { name: 'empezar' } }, { almacen: al, discord: dc });
+  await emp(); let r = await emp(); await emp();
+  assert.equal(abiertos, 1); assert.match(r.data.content, /Ya tienes tu chat privado: <#c1>/);
+  borrado = true; r = await emp(); assert.equal(abiertos, 2); assert.match(r.data.content, /<#c2>/); // si lo borraron, otro
+}
+
 // bienvenida del chat privado (18 dic)
 {
   const { bienvenidaPrivada } = await import('../src/manejar.js');
