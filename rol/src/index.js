@@ -234,7 +234,9 @@ export class Mesa {
 // nunca en el código. ROL_CATEGORIA (opcional) es la categoría donde se crean
 // los chats; /narrador preparar la crea sola si no hay.
 const VER = 1024n, ENVIAR = 2048n, HISTORIAL = 65536n, COMANDOS = 1n << 31n, GESTIONAR = 16n, GESTIONAR_MENSAJES = 8192n;
-const permitir = String(VER | ENVIAR | HISTORIAL | COMANDOS);
+// Discord no deja que el bot reparta permisos que él mismo no tiene: sólo ver, escribir e historial
+// (los /comandos ya los tiene todo el servidor por defecto).
+const permitir = String(VER | ENVIAR | HISTORIAL);
 
 async function api(env, ruta, method = 'GET', cuerpo) {
   const r = await fetch(`https://discord.com/api/v10${ruta}`, {
@@ -242,7 +244,11 @@ async function api(env, ruta, method = 'GET', cuerpo) {
     headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json' },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
-  if (!r.ok) throw new Error('Discord no me dejó hacer eso. Avisa al narrador.');
+  if (!r.ok) {
+    const det = await r.text().catch(() => '');
+    console.log(`[discord] ${method} ${ruta} → ${r.status} ${det.slice(0, 300)}`);
+    throw new Error(`Discord no me dejó hacer eso (${r.status}${/"code":\s*(\d+)/.test(det) ? ' · ' + det.match(/"code":\s*(\d+)/)[1] : ''}). Avisa al narrador.`);
+  }
   return r.status === 204 ? null : r.json();
 }
 
@@ -254,7 +260,7 @@ function privados(env, guildId, usuarios) {
   return [
     { id: guildId, type: 0, deny: String(VER) }, // @everyone tiene el mismo id que el servidor
     ...usuarios.map((id) => ({ id, type: 1, allow: permitir })),
-    ...(env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: String(BigInt(permitir) | GESTIONAR | GESTIONAR_MENSAJES) }] : []),
+    ...(env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: String(BigInt(permitir) | GESTIONAR) }] : []),
     ...(env.ROL_NARRADOR ? [{ id: env.ROL_NARRADOR, type: 0, allow: permitir }] : []),
   ];
 }
@@ -294,12 +300,18 @@ export async function enviar(env, canal, texto) {
 // · rol-principal: todos ven; escriben sólo los aventureros (rol que da /entrar).
 // · registro: todos escriben /empezar.  · personajes: sólo el bot publica.
 export async function preparar(env, guildId, rolNarrador) {
-  const rol = await api(env, `/guilds/${guildId}/roles`, 'POST', { name: '🗡️ Aventurero', color: 0x8b5cf6, mentionable: false });
-  const cat = await api(env, `/guilds/${guildId}/channels`, 'POST', { name: '🗼 Torre del Aventurero', type: 4 });
-  const bot = env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: String(BigInt(permitir) | GESTIONAR_MENSAJES) }] : [];
+  // se puede correr otra vez sin duplicar: reusa el rol, la categoría y los canales que ya existan
+  const roles = await api(env, `/guilds/${guildId}/roles`);
+  const rol = roles.find((r) => r.name === '🗡️ Aventurero') || await api(env, `/guilds/${guildId}/roles`, 'POST', { name: '🗡️ Aventurero', color: 0x8b5cf6, mentionable: false });
+  const todos = await api(env, `/guilds/${guildId}/channels`);
+  const cat = todos.find((c) => c.type === 4 && c.name === '🗼 Torre del Aventurero') || await api(env, `/guilds/${guildId}/channels`, 'POST', { name: '🗼 Torre del Aventurero', type: 4 });
+  const bot = env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: permitir }] : [];
   const narr = rolNarrador ? [{ id: rolNarrador, type: 0, allow: permitir }] : [];
-  const soloLeer = [{ id: guildId, type: 0, allow: String(VER | HISTORIAL | COMANDOS), deny: String(ENVIAR) }, ...bot, ...narr];
-  const canal = async (name, topic, permission_overwrites) => (await api(env, `/guilds/${guildId}/channels`, 'POST', { name, type: 0, topic, parent_id: cat.id, permission_overwrites })).id;
+  const soloLeer = [{ id: guildId, type: 0, allow: String(VER | HISTORIAL), deny: String(ENVIAR) }, ...bot, ...narr];
+  const canal = async (name, topic, permission_overwrites) => {
+    const ya = todos.find((c) => c.type === 0 && c.name === name && c.parent_id === cat.id);
+    return ya ? ya.id : (await api(env, `/guilds/${guildId}/channels`, 'POST', { name, type: 0, topic, parent_id: cat.id, permission_overwrites })).id;
+  };
   return {
     categoria: cat.id,
     rolAventurero: rol.id,
