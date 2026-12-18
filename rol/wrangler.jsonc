@@ -12,6 +12,9 @@
   // lo que Carlos ponga en el panel de Cloudflare no se borra al publicar
   "keep_vars": true,
   "durable_objects": { "bindings": [{ "name": "MESA", "class_name": "Mesa" }] },
+  // La Sala, por dentro: un Worker no puede llamar a otro de la misma cuenta por
+  // su dirección workers.dev (error 1042). Con esto el bot pregunta si una llave es de Secre.
+  "services": [{ "binding": "SALA", "service": "sala" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mesa"] }],
   "vars": {
     // La llave PÚBLICA de la app de Discord (Developer Portal → General
