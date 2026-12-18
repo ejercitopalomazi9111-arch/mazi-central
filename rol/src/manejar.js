@@ -4,6 +4,12 @@
 import * as M from './motor.js';
 import * as N from './narrador.js';
 import * as C from './clases.js';
+import * as V from './vago.js';
+import * as P from './pisos.js';
+import * as A from './armas.js';
+import { libro } from './historias.js';
+import { anotarNovela, leerNovela, escribirNovela } from './novela.js';
+import { crearPdf } from './pdf.js';
 
 const RESPUESTA = 4; // CHANNEL_MESSAGE_WITH_SOURCE
 const EFIMERO = 64;
@@ -32,10 +38,27 @@ export function esNarrador(i, rolNarrador) {
 // Worker con el token del bot; en las pruebas es falso.
 // Después de jugar, el chat privado de cada quien recibe su inventario al día
 // (durabilidad incluida), sin llenar el chat: como mucho cada 5 minutos y sólo si cambió.
+// lo que no es historia: no entra a la novela
+const FUERA_DE_NOVELA = new Set(['ficha', 'resumen', 'tirar', 'mapa', 'libreta', 'novela', 'whatsapp', 'empezar', 'pueblo', 'narrador', 'botin', 'objeto', 'pagar', 'tienda']);
+
 export async function manejar(i, deps) {
   const r = await manejarTurno(i, deps);
   const { discord, almacen, ahora = Date.now() } = deps;
   const yo = i.member?.user?.id || i.user?.id;
+  // la novela: todo lo público del rol, con quién y en qué piso
+  try {
+    const cmd = i.data?.name;
+    const publico = r?.type === RESPUESTA && !(r.data.flags & EFIMERO) && r.data.content;
+    if (yo && publico && !FUERA_DE_NOVELA.has(cmd)) {
+      const f = await almacen.get(yo);
+      const sub = i.data?.options?.[0];
+      const momento = cmd === 'rol'
+        ? { tipo: sub?.name === 'hacer' ? 'hacer' : 'decir', quien: f?.nombre || 'Alguien', texto: sub?.options?.find((o) => o.name === 'texto')?.value || '' }
+        : { tipo: 'narra', quien: f?.nombre || 'Alguien', texto: r.data.content };
+      if (f) momento.piso = f.casa ? 0 : f.piso;
+      await anotarNovela(almacen, ahora, momento);
+    }
+  } catch { /* la novela es un extra: nunca rompe la jugada */ }
   if (discord?.enviar && yo) {
     try {
       const f = await almacen.get(yo);
@@ -122,7 +145,7 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       if (f.vida === 0) return decir(`**${f.nombre}** está caído y no puede actuar.`);
       const r = M.prueba(f, op.atributo, op.dificultad || 'normal', azar);
       const que = op.que ? ` — *${String(op.que).replace(/[@`*]/g, '')}*` : '';
-      return decir(M.textoPrueba(f.nombre, op.atributo, r) + que);
+      return decir(M.textoPrueba(f.nombre, op.atributo, r, V.veNumeros(f)) + que);
     }
 
     if (cmd === 'objeto' && sub.name === 'usar') {
@@ -159,6 +182,8 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
         const que = op.que ? `: *${String(op.que).replace(/[@`*]/g, '')}*` : '.';
         return decir(`📖 **${f.nombre}** quiere explorar${que}\nEl Narrador está en la mesa y te va a narrar.`);
       }
+      const fijo = await explorarFijo(i, f, yo, op, { almacen, azar, ahora });
+      if (fijo) return fijo;
       const r = N.explorar(f, azar);
       let extra = '';
       if (r.objeto) {
@@ -183,7 +208,23 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       if (r.bloqueado === 'puzzle') return decir(`🧩 El piso ${f.piso} es un **puzzle**: las escaleras no aparecen hasta resolverlo.`);
       if (r.bloqueado === 'exterminio') return decir(`☠️ El piso ${f.piso} pide **exterminio**: hay que acabar con todo lo vivo en una sola run, sin morir ni irse.`);
       if (r.mejoraPendiente) return decir('⬜ La voz del piso 0 te detiene: «Todavía no intentas mejorar tu clase». Usa /clase mejorar.');
-      const pr = `Suerte: d20 (${r.prueba.dado}) + ${r.prueba.bono} = ${r.prueba.total} contra ${r.prueba.cd}`;
+      if (r.puerta === 'tutorial') return decir('⬜ El NPC te detiene con una sonrisa: «Todavía no terminas el tutorial». Usa /explorar.');
+      if (r.puerta === 'simbiosis') return decir('🪨 Una **piedra gigante** tapa las escaleras. Sólo el rey slime puede moverla, y antes quiere que hagas **simbiosis** con al menos un slime. Usa /explorar para encontrar slimes y /combate hablar para hacerte su amigo.');
+      if (r.puerta === 'cueva') return decir('🦇 La cueva es un laberinto de túneles. Avanza con /camino.');
+      if (r.puerta === 'esqueletos') return decir(`💀 Un esqueleto con sombrero te cierra el paso: «Nadie se va del reino sin ganar ${P.META_ESQUELETOS} monedas en nuestros juegos. Llevas ${f.esqueletos}». Usa /apostar.`);
+      if (r.puerta === 'pez') {
+        const k = claves(i);
+        const c = { ...nuevoCombate(), ...((await almacen.get(k.clave)) || {}), ...k };
+        if (c.activo) return decir('Ya hay un combate en curso.', true);
+        let calor = '';
+        if (!f.camello && !P.aguantaCalor(f.raza)) { M.cambiarVida(f, -Math.ceil(M.vidaMaxima(f) * 0.2)); calor = 'Caminas sin ayuda bajo el sol y la arena te quema. '; await almacen.put(yo, f); }
+        const e = { ...M.enemigo({ nombre: 'Pez gigante del oasis', tipo: 'especial', piso: 3 }), desbloquea: 3 };
+        e.vidaMax *= 3; e.vida = e.vidaMax;
+        Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2 });
+        const ar = await arrancar(c, almacen, azar, ahora);
+        return decir(`🐫 ${calor}Llegas al **oasis**. Escorpiones gigantes, arañas y bestias de todo tipo beben en paz. De pronto el agua estalla: un **pez gigantesco** sale y se traga de un bocado a un escorpión. Te mira a ti.\n${ar.texto}`, false, ar.avisar);
+      }
+      const pr = V.veNumeros(f) ? `Suerte: d20 (${r.prueba.dado}) + ${r.prueba.bono} = ${r.prueba.total} contra ${r.prueba.cd}` : (r.prueba.critico ? 'La suerte le sonríe' : r.prueba.exito ? 'Tiene suerte' : 'No tiene suerte');
       if (!r.encontro) return decir(`**${f.nombre}** busca las escaleras y no las encuentra. ${pr}.`);
       if (r.especial) {
         const k = claves(i);
@@ -210,6 +251,8 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
           extra += `\n🏘️ ¡Un pueblo! **${p.nombre}** (${r.tipo.pueblo.nivel}), de ${p.razas.join(', ')}. Es rarísimo encontrar uno.`;
         }
       }
+      const llegada = P.piso(f.piso).llegada;
+      if (llegada) extra = `\n${llegada}` + extra;
       if (r.pisoCero) extra = `\n⬜ Antes de llegar, las escaleras te dejan en el **piso 0**: todo es blanco. Una voz aparece frente a ti como una interfaz.${f.pisoCero ? ' «Elige tu clase». Usa /clase ver.' : f.clase?.mejora ? ' «Es hora de mejorar tu clase». Usa /clase mejorar (puedes esperar hasta 10 pisos).' : ''}` + extra;
       await almacen.put(yo, f);
       if (f.piso > ((await almacen.get('__record')) || 0)) { await almacen.put('__record', f.piso); await anotar(almacen, ahora, `${f.nombre} llega al piso ${f.piso}: nadie había subido tanto.`, true); }
@@ -339,6 +382,90 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       }
     }
 
+    if (cmd === 'rol') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (fuera(f)) return decir(fuera(f), true);
+      const texto = String(op.texto || '').replace(/[@`]/g, '').trim().slice(0, 1000);
+      if (!texto) return decir('¿Qué dice o hace tu personaje?', true);
+      if (sub.name === 'hacer') return decir(`*${f.nombre} ${texto.charAt(0).toLowerCase()}${texto.slice(1)}*`);
+      return decir(`🗨️ **${f.nombre}**: «${texto}»`);
+    }
+
+    if (cmd === 'novela') {
+      const momentos = await leerNovela(almacen);
+      if (!momentos.length) return decir('Todavía no hay historia que contar: jueguen primero.', true);
+      const bytes = crearPdf(escribirNovela(momentos), { titulo: 'La Torre del Aventurero' });
+      return { type: RESPUESTA, data: { content: `📖 La historia hasta hoy, escrita como novela (${momentos.length} momentos).`, flags: EFIMERO, attachments: [{ id: 0, filename: 'la-torre-del-aventurero.pdf' }] }, archivo: { nombre: 'la-torre-del-aventurero.pdf', tipo: 'application/pdf', bytes } };
+    }
+
+    if (cmd === 'whatsapp') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      const w = (await almacen.get(WHATSAPP)) || { codigos: {}, telefonos: {} };
+      const codigo = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(azar() * 32)]).join('');
+      for (const [k, v] of Object.entries(w.codigos)) if (v.usuario === yo || ahora - v.t > 3600000) delete w.codigos[k];
+      w.codigos[codigo] = { usuario: yo, t: ahora };
+      await almacen.put(WHATSAPP, w);
+      return decir(`📱 Manda este mensaje al WhatsApp del juego: **vincular ${codigo}**\nEl código dura 1 hora. Desde ahí juegas como **${f.nombre}** y ves todo lo que pasa en Discord.`, true);
+    }
+
+    if (cmd === 'mapa') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      return decir(P.textoPiso(P.piso(f.piso)), true);
+    }
+
+    if (cmd === 'camino') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (f.piso !== 4) return decir('Aquí no hay túneles que recorrer.', true);
+      if (f.cueva >= P.CAMINO_CUEVA.length) return decir('Ya encontraste la salida: usa /escaleras.', true);
+      const bien = P.CAMINO_CUEVA[f.cueva] === op.direccion;
+      if (bien) {
+        f.cueva += 1;
+        await almacen.put(yo, f);
+        if (f.cueva >= P.CAMINO_CUEVA.length) return decir(`🔦 **${f.nombre}** va hacia ${op.direccion}... y al fondo se ve **luz**. Encontraste la salida de la cueva. Usa /escaleras.`);
+        const angosto = ['El túnel se cierra un poco más.', 'Tienes que agacharte.', 'Las paredes rozan tus hombros.', 'Se oyen alas encima de ti.', 'Huele a carne vieja.'][f.cueva % 5];
+        return decir(`🔦 **${f.nombre}** va hacia ${op.direccion}. ${angosto} Parece el camino correcto.`);
+      }
+      f.cueva = Math.max(0, f.cueva - 2);
+      await almacen.put(yo, f);
+      if (azar() < 0.5) {
+        const k = claves(i);
+        const c = { ...nuevoCombate(), ...((await almacen.get(k.clave)) || {}), ...k };
+        if (!c.activo) {
+          const nombre = ['Zombi', 'Murciélago de cueva', 'Esqueleto', 'Aventurero zombificado'][Math.floor(azar() * 4)];
+          const e = M.enemigo({ nombre, tipo: nombre === 'Aventurero zombificado' ? 'especial' : 'basico', piso: 4 });
+          if (nombre === 'Aventurero zombificado') e.arma = A.armaAlAzar(azar).nombre;
+          Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2 });
+          const ar = await arrancar(c, almacen, azar, ahora);
+          return decir(`🔦 **${f.nombre}** va hacia ${op.direccion}... y se pierde. Algo se mueve en la oscuridad: **${nombre}**${e.arma ? `, con ${e.arma} en la mano` : ''}.\n${ar.texto}`, false, ar.avisar);
+        }
+      }
+      return decir(`🔦 **${f.nombre}** va hacia ${op.direccion}... y el túnel no lleva a ningún lado. Tiene que regresar un poco.`);
+    }
+
+    if (cmd === 'apostar') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (f.piso !== 11) return decir('Aquí nadie quiere apostar contigo.', true);
+      if (f.monedas < op.cantidad) return decir(`No te alcanza: tienes ${f.monedas} monedas.`, true);
+      const r = P.apostar(op.juego, op.cantidad, azar);
+      f.monedas += r.neto;
+      if (r.neto > 0) f.esqueletos += r.neto;
+      await almacen.put(yo, f);
+      const meta = f.esqueletos >= P.META_ESQUELETOS ? '\n💀 El esqueleto del sombrero aplaude: «Ganaste lo suficiente. Puedes irte cuando quieras».' : `\nLlevas ${f.esqueletos} de ${P.META_ESQUELETOS} ganadas.`;
+      return decir(`🎲 **${f.nombre}** apuesta ${op.cantidad} monedas a ${op.juego}. ${r.texto}${meta}`);
+    }
+
+    if (cmd === 'libreta') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (!f.inventario.some((o) => o.nombre === 'Libreta que piensa')) return decir('No tienes ninguna libreta que piense.', true);
+      return decir(`📓 ${P.preguntarLibreta(f.piso, op.pregunta)}`, true);
+    }
+
     if (cmd === 'grupo') {
       if (!discord?.crearCanalGrupo) return decir('Este servidor todavía no deja crear canales.', true);
       const ids = [yo, op.jugador1, op.jugador2, op.jugador3, op.jugador4].filter(Boolean);
@@ -356,7 +483,7 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       const todas = almacen.fichas ? await almacen.fichas() : [];
       if (!todas.length) return decir('Todavía no hay personajes.', true);
       const top = todas.sort((a, b) => b.ficha.xp - a.ficha.xp).slice(0, 10);
-      return decir(`**Ranking**\n${top.map((r, k) => `${k + 1}. ${r.ficha.nombre} — nivel ${M.nivelDe(r.ficha.xp)} (${r.ficha.xp} XP)`).join('\n')}`);
+      return decir(`**Ranking**\n${top.map((r, k) => `${k + 1}. ${r.ficha.nombre} — ${V.comoVaXp(M.nivelDe(r.ficha.xp))}`).join('\n')}`);
     }
 
     if (cmd === 'narrador') {
@@ -403,13 +530,14 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       }
       const f = await almacen.get(op.jugador);
       if (!f) return decir('Esa persona no tiene personaje.', true);
+      if (sub.name === 'ficha') return decir(`${M.textoFicha(f, true)}\n${M.textoInventario(f, true)}`.slice(0, 1990), true);
       let txt = '';
       if (sub.name === 'vida') {
         const r = M.cambiarVida(f, op.cantidad);
-        txt = `**${f.nombre}**: vida ${r.antes} → ${r.despues}/${r.max}${r.caido ? ' — ¡cae al suelo!' : ''}`;
+        txt = `**${f.nombre}** ${r.despues > r.antes ? 'se recupera' : r.despues < r.antes ? 'recibe daño' : 'sigue igual'}: ${V.cuantoQueda(r.despues, r.max)}${r.caido ? ' — ¡cae al suelo!' : '.'}`;
       } else if (sub.name === 'xp') {
         const r = M.darXp(f, op.cantidad);
-        txt = `**${f.nombre}** recibe ${op.cantidad} XP${r.subio ? ` — ¡sube a nivel ${r.nivel}!` : ''}`;
+        txt = `**${f.nombre}** gana experiencia${r.subio ? ' — ¡se siente más fuerte!' : '.'}`;
       } else if (sub.name === 'dar') {
         M.agregarObjeto(f, op.objeto, op.cantidad || 1);
         txt = `**${f.nombre}** recibe ${op.cantidad || 1} × ${op.objeto}.`;
@@ -421,13 +549,13 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
         txt = `✅ Habilidad de **${f.nombre}** aprobada: «${h.nombre}» — ${h.descripcion}${h.bono ? ` (+1 ${h.bono})` : ''}`;
       } else if (sub.name === 'descanso') {
         M.descansar(f);
-        txt = `**${f.nombre}** descansa: vida ${f.vida} y maná ${f.mana} al máximo.`;
+        txt = `**${f.nombre}** descansa: recupera toda su vida y su maná.`;
       } else if (sub.name === 'piso') {
         f.piso = Math.max(1, Math.min(M.REGLAS.pisos, Math.trunc(op.numero)));
         txt = `**${f.nombre}** llega al piso ${f.piso}.`;
       } else if (sub.name === 'fama') {
         M.hazana(f, op.hazana, op.cantidad);
-        txt = `${op.cantidad >= 0 ? '🌟' : '🩸'} **${f.nombre}**: ${String(op.hazana).replace(/[@`*]/g, '')}. Fama ${op.cantidad >= 0 ? '+' : ''}${op.cantidad} (ahora ${f.fama}).`;
+        txt = `${op.cantidad >= 0 ? '🌟' : '🩸'} **${f.nombre}**: ${String(op.hazana).replace(/[@`*]/g, '')}. ${op.cantidad >= 0 ? 'Su fama crece' : 'Su fama cae'}: ${V.comoVaFama(f.fama).replace(/^(te|tienes|eres)\b/, (x) => ({ te: 'lo', tienes: 'tiene', eres: 'es' })[x])}.`;
       } else if (sub.name === 'pacto') {
         const cond = op.condicion || N.condicionPacto(azar);
         const r = M.pacto(f, op.elemento, cond);
@@ -487,6 +615,8 @@ const MESA = '__mesa';
 const PUEBLOS = '__pueblos';
 const BOTIN = '__botin';
 const BITACORA = '__bitacora';
+export const WHATSAPP = '__whatsapp';
+const SLIME_TOCA = /toc|acarici|abraz|agarr|sob|mano/i;
 const CANALES = '__canales';
 // cada canal tiene su propio combate: si el grupo se divide, cada parte pelea aparte
 const claves = (i) => ({ clave: i.channel_id ? `${COMBATE}:${i.channel_id}` : COMBATE, claveBotin: i.channel_id ? `${BOTIN}:${i.channel_id}` : BOTIN });
@@ -495,6 +625,64 @@ async function anotar(almacen, ahora, texto, importante = false) {
   const b = (await almacen.get(BITACORA)) || [];
   b.push({ t: ahora, texto: String(texto).replace(/[*_`]/g, '').slice(0, 200), imp: importante });
   await almacen.put(BITACORA, b.slice(-400));
+}
+
+// /explorar en los pisos de Carlos (1 al 4 y 11)
+async function explorarFijo(i, f, yo, op, { almacen, azar, ahora }) {
+  const que = String(op.que || '').toLowerCase();
+  const pelea = async (e, intro) => {
+    const k = claves(i);
+    const c = { ...nuevoCombate(), ...((await almacen.get(k.clave)) || {}), ...k };
+    if (c.activo) return decir(`${intro}\nPero ya hay un combate en curso.`);
+    Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2 });
+    const ar = await arrancar(c, almacen, azar, ahora);
+    return decir(`${intro}\n${ar.texto}`, false, ar.avisar);
+  };
+  if (f.piso === 1) {
+    if (f.tutorial) return decir('⬜ El NPC te despide con la mano: «Ya sabes lo básico. Las escaleras te esperan». (/escaleras)');
+    f.tutorialPaso = (f.tutorialPaso || 0) + 1;
+    await almacen.put(yo, f);
+    if (f.tutorialPaso === 1) return decir(P.TUTORIAL_PISO1[0]);
+    const e = { ...M.enemigo({ nombre: 'Muñeco de muestra', tipo: 'basico', piso: 1 }), desbloquea: 1 };
+    return await pelea(e, P.TUTORIAL_PISO1[1]);
+  }
+  if (f.piso === 2) {
+    if (/catacumba/.test(que)) {
+      const negro = azar() < 0.3;
+      const e = M.enemigo({ nombre: negro ? 'Slime negro' : 'Slime morado oscuro', tipo: negro ? 'jefe' : 'especial', piso: 2 });
+      return await pelea(e, negro
+        ? '🕳️ Bajas a lo más hondo de las catacumbas. Algo enorme y negro se mueve sin rumbo: un **slime negro**. Es ciego y sordo, pero siente que estás cerca. Esto es peligroso de verdad.'
+        : '🕳️ Bajas a las catacumbas. Un **slime morado oscuro**, guardia del reino, te cierra el paso.');
+    }
+    if (/biblioteca|libro|leer|lee/.test(que) && f.simbiosis > 0) {
+      const l = libro(azar);
+      return decir(`📚 Los slimes morados te llevan a la biblioteca del reino. Tiemblan de miedo, pero te explican todo sobre la simbiosis.${l ? `\n**${l.titulo}**\n${l.texto}` : ''}`);
+    }
+    const color = P.COLORES_SLIME[Math.floor(azar() * P.COLORES_SLIME.length)];
+    const S = P.SLIMES[color];
+    const e = M.enemigo({ nombre: `Slime ${color}`, tipo: 'basico', piso: 2 });
+    return await pelea(e, `🕳️ Una pradera sin árboles, llena de agujeros con una nubecita encima cada uno. ${/hoyo|agujero|pierna|meto/.test(que) ? 'Metes la pierna en un agujero y se te hunde entera... ' : 'De un agujero cercano '}sale un **slime ${color}**, bizco, que te saluda. Los ${color} son de ${S.emocion}. Puedes pelearlo... o hacerte su amigo (/combate hablar). A lo lejos se ve una nube gigantesca.`);
+  }
+  if (f.piso === 3) {
+    if (f.camello) return decir('🐫 El camello sigue escupiéndote, pero te lleva sano. Ya casi llegan al oasis: usa /escaleras para entrar.');
+    if (/aguant|monto|subo|sigo|camello|acept/.test(que)) {
+      f.camello = true;
+      await almacen.put(yo, f);
+      return decir('🐫 El camello te escupe. Y otra vez. Y otra. Aguantas sin decir nada. Al final resopla, se agacha y te deja subir: te llevará hasta el oasis **sin que el calor te haga daño**. (/escaleras)');
+    }
+    let txt = '🏜️ Arena hasta donde alcanza la vista. Un camello te mira con desprecio y te escupe en la cara. (Prueba /explorar que:aguantar al camello)';
+    if (!P.aguantaCalor(f.raza)) { M.cambiarVida(f, -Math.ceil(M.vidaMaxima(f) * 0.1)); await almacen.put(yo, f); txt += `\nEl calor te quema: ${V.teQueda(f.vida, M.vidaMaxima(f))}.`; }
+    else txt += '\nTu raza aguanta el calor sin problema.';
+    return decir(txt);
+  }
+  if (f.piso === 4) {
+    const nombre = ['Zombi', 'Murciélago de cueva', 'Esqueleto', 'Aventurero zombificado'][Math.floor(azar() * 4)];
+    const e = M.enemigo({ nombre, tipo: nombre === 'Aventurero zombificado' ? 'especial' : 'basico', piso: 4 });
+    if (nombre === 'Aventurero zombificado') e.arma = A.armaAlAzar(azar).nombre;
+    return await pelea(e, `🦇 La cueva gotea y se va cerrando. De la oscuridad sale un **${nombre}**${e.arma ? `: era un aventurero, y todavía trae ${e.arma}` : ''}. Para salir de aquí usa /camino.`);
+  }
+  if (f.piso === 11) return decir(`🎰 El reino esqueleto es pura fiesta: cartas, dados, carreras de caballos esqueleto y un coliseo. Juegos: ${P.JUEGOS.join(', ')}. Usa /apostar. Llevas ${f.esqueletos} de ${P.META_ESQUELETOS} ganadas.`);
+  return null;
 }
 
 async function darRolAventurero(almacen, discord, guildId, id) {
@@ -516,7 +704,7 @@ async function unir(almacen, f, id, enJuego, forma, ahora, discord, guildId) {
   if (piso > 10 && forma !== 'huevo') {
     for (const [o, c] of [['Espada gastada', 1], ['Armadura de cuero', 1], ['Poción', 3]]) { try { M.agregarObjeto(f, o, c); } catch { /* llena */ } }
     for (const e of f.elementos) e.afinidad = Math.min(100, e.afinidad + 10);
-    extra = '\nComo el grupo va avanzado, llega con algo de equipo y +10 de afinidad.';
+    extra = '\nComo el grupo va avanzado, llega con algo de equipo y más afinidad con sus elementos.';
   }
   await almacen.put(id, f);
   await anotar(almacen, ahora, `${f.nombre} se une al grupo en el piso ${piso} (${forma}).`, true);
@@ -536,7 +724,7 @@ export const nuevoCombate = () => ({ activo: false, unidos: [], enemigos: {}, si
 
 function textoOrden(c, fichas) {
   return c.orden
-    .map((p, k) => `${k === c.turno ? '▶' : '·'} ${fichas[p.id]?.nombre || p.nombre}${esEnemigo(p.id) ? ' 👹' : ''} (${fichas[p.id]?.vida ?? '?'} vida, velocidad ${p.ini})`)
+    .map((p, k) => { const f = fichas[p.id]; const estado = !f ? '' : esEnemigo(p.id) ? V.comoSeVe(f.vida, f.vidaMax) : V.cuantoQueda(f.vida, M.vidaMaxima(f)); return `${k === c.turno ? '▶' : '·'} ${f?.nombre || p.nombre}${esEnemigo(p.id) ? ' 👹' : ''} (${estado})`; })
     .join('\n');
 }
 
@@ -582,6 +770,8 @@ async function soltarBotin(e, c, almacen, azar) {
   const b = (await almacen.get(c.claveBotin || BOTIN)) || [];
   const jugadores = c.orden.filter((p) => !esEnemigo(p.id)).length;
   const todo = N.botin(e, n + 2, azar);
+  if (e.arma) todo.unshift(e.arma); // el aventurero zombificado suelta su arma
+  if (/tuerto de los mil ojos/i.test(e.nombre) && azar() < 1e-7) todo.unshift(V.OJO); // 1 en 10 millones
   const esMaterial = (o) => N.BOTIN.partes.some((pt) => o.startsWith(pt));
   const x = M.crearBotin(e, todo.filter((o) => !esMaterial(o)).slice(0, n).concat(todo.filter((o) => !esMaterial(o)).length ? [] : todo.slice(0, 1)), jugadores, todo.filter(esMaterial));
   b.push(x);
@@ -592,6 +782,13 @@ async function soltarBotin(e, c, almacen, azar) {
 async function cerrar(c, fichas, res, almacen, azar, ahora) {
   const js = c.orden.filter((p) => !esEnemigo(p.id));
   let txt = '';
+  if (res === 'victoria') {
+    for (const p of c.orden.filter((x) => esEnemigo(x.id))) {
+      const piso = fichas[p.id].desbloquea;
+      if (!piso) continue;
+      for (const j of js) { const f = fichas[j.id]; if (piso === 1) f.tutorial = true; else if (!f.jefes.includes(piso)) f.jefes.push(piso); }
+    }
+  }
   if (c.prueba) {
     // la prueba del reflejo no mata: enseña
     const f = fichas[c.prueba.id];
@@ -615,7 +812,7 @@ async function cerrar(c, fichas, res, almacen, azar, ahora) {
       const f = fichas[p.id];
       if (f.vida === 0) f.vida = 1; // sus compañeros lo levantan
       const r = M.darXp(f, xp);
-      return `· ${f.nombre}: ${xp} XP${r.subio ? ` — ¡sube a nivel ${r.nivel}!` : ''}`;
+      return `· ${f.nombre} gana experiencia${r.subio ? ' — ¡se siente más fuerte!' : ''}`;
     });
     txt = `🏆 **¡Victoria!**\n${lineas.join('\n')}\nRecuerden tomar su botín (/botin ver): si se van, se pierde.`;
     const enemigos = c.orden.filter((p) => esEnemigo(p.id)).map((p) => fichas[p.id]);
@@ -723,7 +920,7 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
       c.enemigos[id] = e;
       if (c.activo) c.orden.push({ id, nombre: e.nombre, ini: e.atributos.velocidad });
       await almacen.put(c.clave, c);
-      return decir(`👹 Aparece **${e.nombre}** (${e.tipo}, piso ${piso}): ${e.vida} de vida, atributos ${e.atributos.fuerza}.`);
+      return decir(`👹 Aparece **${e.nombre}** (${{ basico: 'enemigo común', especial: 'enemigo especial', jefe: 'jefe', gremio: 'cazador del Gremio' }[e.tipo] || e.tipo}).\n*${e.historia}*`);
     }
     if (sub === 'iniciar') {
       if (c.activo) return decir('Ya hay un combate en curso.', true);
@@ -758,18 +955,38 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
       if (!blanco) return decir('¿Con qué enemigo? Escribe su nombre.', true);
       const e = fichas[blanco];
       if (e.tipo === 'espejo') return decir('Tu reflejo sólo te contesta con tus mismas palabras.', true);
+      if (e.piso === 4 && !/murci[eé]lago/i.test(e.nombre)) return decir(`En esta cueva no hay forma de hacerte amigo de **${e.nombre}**. Sólo de los murciélagos.`, true);
       const creatividad = c.creatividad[yo] ?? M.creatividadDeTexto(op.como);
       delete c.creatividad[yo];
       const r = M.hablar(yoF, e, creatividad, azar);
       M.anotarEstilo(yoF, 'hablar');
       const como = op.como ? `*${String(op.como).replace(/[@`*]/g, '').slice(0, 400)}*\n` : '';
-      if (r.exito) {
+      const color = P.colorDeSlime(e.nombre);
+      const emocion = color && SLIME_TOCA.test(op.como || '') ? ` Al tocarlo sientes ${P.SLIMES[color].siente}.` : '';
+      if (r.exito && /slime negro/i.test(e.nombre)) {
+        e.vida = 0; e.botinDado = true; e.amigo = true;
+        try { M.hacerAliado(yoF, e, true, 'Libreta que piensa'); } catch { M.hacerAliado(yoF, e, true, null); }
+        txt = `${como}🖤 Contra todo pronóstico, el **slime negro** se detiene. No te ve ni te oye, pero algo entiende. Se encoge, se aplana... y se vuelve una **libreta** que piensa. Responde cualquier pregunta, pero sólo de los pisos cercanos (/libreta).`;
+        await anotar(almacen, ahora, `${yoF.nombre} se hace amigo de un slime negro: nadie lo había logrado.`, true);
+      } else if (r.exito && color && e.piso === 2) {
+        e.vida = 0; e.botinDado = true; e.amigo = true;
+        const S = P.SLIMES[color];
+        yoF.simbiosis += 1;
+        try { M.hacerAliado(yoF, e, true, S.objeto.split(' (')[0]); } catch { M.hacerAliado(yoF, e, true, null); }
+        const primera = yoF.simbiosis === 1;
+        const guia = azar() < 0.5 ? 'te guía por fuera, esquivando agujeros, hasta el hoyo bajo la nube gigante' : 'te mete al hoyito y te lleva por los túneles: es más rápido';
+        const sharkita = /sharkita/i.test(yoF.raza) ? ' Como eres sharkita, te **hundes** dentro de él y tienes que nadar para salir.' : '';
+        txt = `${como}🟢 El slime ${color} (${S.emocion}) se ríe bizco.${emocion} Le pides ${S.pide} y lo hacen juntos. Es **simbiosis**: el slime se vuelve parte de ti como **${S.objeto}**.` + (primera
+          ? `\nLe preguntas cómo bajar y ${guia}. Se avienta y tú detrás. Caes muchísimo tiempo... y te estampas contra el **rey slime**, grande como tres ciudades.${sharkita} Te deslizas al suelo. Se abre un ojo gigante que ilumina un reino de cuevas lleno de slimes leyendo, jugando y peleando.\n«¡Bienvenido, aventurero, al reino slime! Lo lograste: la teoría era cierta.» El rey slime mueve la **piedra gigante** de las escaleras. Unos slimes morados te ofrecen libros sobre la simbiosis en la biblioteca, por si quieres leer.`
+          : '');
+        await anotar(almacen, ahora, `${yoF.nombre} hace simbiosis con un slime ${color}.`, primera);
+      } else if (r.exito) {
         const g = N.regaloAmigo(e, r.deuda, azar);
         e.vida = 0; e.botinDado = true; e.amigo = true;
         try { M.hacerAliado(yoF, e, r.deuda, g.objeto); } catch { M.hacerAliado(yoF, e, r.deuda, null); }
-        txt = `${como}🤝 **${yoF.nombre}** habla con **${e.nombre}**: d20 (${r.dado}) = ${r.total} contra ${r.cd} → ¡se hacen amigos! ${e.nombre} ${g.texto}: **${g.objeto}**. Será tu aliado cuando vuelvas al piso ${e.piso}.`;
+        txt = `${como}🤝 **${yoF.nombre}** habla con **${e.nombre}**... ¡y se hacen amigos! ${e.nombre} ${g.texto}: **${g.objeto}**. Será tu aliado cuando vuelvas al piso ${e.piso}.`;
         await anotar(almacen, ahora, `${yoF.nombre} se hace amigo de ${e.nombre} en el piso ${e.piso}.`, r.deuda);
-      } else txt = `${como}**${yoF.nombre}** intenta hablar con **${e.nombre}**: d20 (${r.dado}) = ${r.total} contra ${r.cd} → no le convence.`;
+      } else txt = `${como}**${yoF.nombre}** intenta hablar con **${e.nombre}**... pero no le convence.${emocion}`;
     }
     if (sub === 'atacar') {
       let blanco = op.objetivo;
@@ -794,7 +1011,7 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
       if (/sigil|escond|sombra|por detr|espalda|robo|robar/i.test(op.como || '')) M.anotarEstilo(yoF, 'sigilo');
       const como = op.como ? `*${String(op.como).replace(/[@`*]/g, '').slice(0, 400)}*\n` : '';
       const hab = op.habilidad && yoF.habilidad ? `Usa «${yoF.habilidad.nombre}». ` : '';
-      txt = `${como}${hab}${M.textoGolpe(yoF, def, r)}\nCreatividad ${creatividad}/5.`;
+      txt = `${como}${hab}${M.textoGolpe(yoF, def, r)}${V.veNumeros(yoF) ? `\nCreatividad ${creatividad}/5.` : `\nFue un ataque ${V.comoVaCreatividad(creatividad)}.`}`;
       if (esEnemigo(blanco)) txt += await soltarBotin(def, c, almacen, azar);
     }
     if (M.zombiPasaTurno(yoF)) txt += `\n🧟 **${yoF.nombre}** se tardó demasiado: **se zombifica** y pierde el control.`;
@@ -867,7 +1084,7 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo, ahora }) {
   };
   if (sub === 'ver') {
     if (!m.abiertas.length) return decir('No hay misiones abiertas.', true);
-    return decir(`**Misiones**\n${m.abiertas.map((a) => `**${a.n}.** ${a.titulo} — ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''} (${a.grupo.length} apuntados)`).join('\n')}`);
+    return decir(`**Misiones**\n${m.abiertas.map((a) => `**${a.n}.** ${a.titulo} — experiencia${a.monedas ? ` y ${a.monedas} monedas` : ''} (${a.grupo.length} apuntados)`).join('\n')}`);
   }
   if (sub === 'unirse') {
     const f = await almacen.get(yo);
@@ -891,7 +1108,7 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo, ahora }) {
     const a = { n: m.siguiente++, titulo, xp: Math.max(0, Math.trunc(op.xp)), monedas: Math.max(0, Math.trunc(op.monedas || 0)), grupo: [], paga: op.paga ? M.claveRaza(op.paga) : 'humano', pueblo: pb?.nombre || null };
     m.abiertas.push(a);
     await almacen.put(MISIONES, m);
-    return decir(`📜 **Nueva misión ${a.n}:** ${a.titulo} — ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''}. Apúntate con /mision unirse ${a.n}.`);
+    return decir(`📜 **Nueva misión ${a.n}:** ${a.titulo} — experiencia${a.monedas ? ` y ${a.monedas} monedas` : ''}. Apúntate con /mision unirse ${a.n}.`);
   }
   if (sub === 'completar' || sub === 'cancelar') {
     const a = buscar();
@@ -924,7 +1141,7 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo, ahora }) {
       }
     }
     await almacen.put(MISIONES, m);
-    return decir(`🏆 **Misión cumplida: ${a.titulo}**\nCada quien recibe ${a.xp} XP${a.monedas ? ` y hasta ${a.monedas} monedas (según cómo los vea quien paga)` : ''}.\n${lineas.join('\n') || 'Nadie se había apuntado.'}${extraPueblo}`);
+    return decir(`🏆 **Misión cumplida: ${a.titulo}**\nCada quien gana experiencia${a.monedas ? ` y hasta ${a.monedas} monedas (según cómo los vea quien paga)` : ''}.\n${lineas.join('\n') || 'Nadie se había apuntado.'}${extraPueblo}`);
   }
   return decir('No conozco ese comando.', true);
 }
@@ -1024,7 +1241,7 @@ async function pueblo(i, sub, op, { almacen, rolNarrador, yo, ahora, azar }) {
     if (!p) return decir('Aquí no hay Gremio de Aventureros. Busca un pueblo grande (Villa).', true);
     const r = M.canjearEncargos(f);
     await almacen.put(yo, f);
-    return decir(`📜 **${f.nombre}** canjea en el Gremio de ${p.nombre} los encargos de los pisos ${r.canjeados.join(', ')}: ${r.monedas} monedas y ${r.xp} XP.`);
+    return decir(`📜 **${f.nombre}** canjea en el Gremio de ${p.nombre} los encargos de los pisos ${r.canjeados.join(', ')}: ${r.monedas} monedas y mucha experiencia.`);
   }
   if (sub === 'hospital') {
     const p = pueblos.find((x) => x.piso === f.piso);

@@ -171,6 +171,14 @@ Para cuando no puedes tomar el teléfono en el día. En un chat en automático:
 Lo mismo se hace con botones en **el panel** (una página para el teléfono, con contraseña):
 *Por mandar*, *Pendientes*, *Chats*, *Saludos* y *Platica*.
 
+## La Torre del Aventurero (18 de diciembre)
+Carlos autorizó usar a Secre para el rol de Discord: un **grupo de WhatsApp juega la misma partida** que el canal de
+Discord. Lo que se escribe en el grupo lo juega el bot de rol, y lo que pasa en Discord sale en el grupo.
+- El grupo va directo a `torre.mjs`: no usa IA, no toca los chats de Carlos y no importa el modo «sólo negocio».
+- Se prende con `TORRE_URL`, `TORRE_LLAVE`, `TORRE_GRUPO` y `TORRE_CUENTA` (opcional) en Render. Sin ellas no hace nada.
+- Los pasos completos están en `rol/LEEME.md` → «WhatsApp ↔ Discord».
+- Pruebas: `node secre/pruebas-torre.mjs`.
+
 ## Lo nuevo del 4 de noviembre
 
 - **Tus contactos con el nombre de tu agenda.** «Pregúntale a Beto Taller» encuentra a Beto aunque en WhatsApp se llame distinto; también entiende un apodo o un error de dedo.

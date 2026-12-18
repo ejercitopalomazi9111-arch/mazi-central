@@ -24,6 +24,7 @@ import { faltaParaLlamar } from './llamada.mjs';
 import { esMeta, enviarMeta, leerAviso, verificar, firmaValida, nombreMeta, canalesMeta } from './meta.mjs';
 import { conmutador, firmaValida as firmaTwilioValida } from './conmutador.mjs';
 import { twilioDe } from './llamada.mjs';
+import { crearTorre } from './torre.mjs';
 const FALSO = !!process.env.SECRE_FALSO;
 const { ia } = await import(FALSO ? './falso.mjs' : './ia.mjs');
 
@@ -80,13 +81,20 @@ async function prender(c){
     masViejo: (c2) => v.transporte ? v.transporte.masViejo(c2) : 0, ancla: (c2) => v.transporte ? v.transporte.ancla(c2) : null,
     existe: (t) => v.transporte.existe(t) };
   v.secre = new Secre({ cuenta: c.id, transporte: puente, ia, almacen, compartir: true });
+  /* La Torre del Aventurero (rol de Discord ↔ grupo de WhatsApp): sólo en una cuenta */
+  if(!FALSO && c.id === (process.env.TORRE_CUENTA || CUENTAS[0].id)) v.torre = crearTorre({ url: process.env.TORRE_URL, llave: process.env.TORRE_LLAVE, grupo: process.env.TORRE_GRUPO,
+    enviar: (j, t) => v.transporte.enviar(j, t), grupos: () => v.transporte.grupos(), yo: () => (v.transporte ? v.transporte.yo() : []) });
   /* con qué número se pide el código: el de SECRE_CUENTAS, o el que se eligió en el panel
      (en México WhatsApp puede tener la cuenta como 52… o como 521…) */
   v.almacen = almacen;
   const numero = () => (almacen.leer('vinculo', {}).tel) || c.telefono;
   const enchufar = async () => {
     v.transporte = await conectar({ dir: path.join(dir, 'sesion'), auth, telefono: numero,
-      alMensaje: (m) => v.secre.alMensaje(m).catch(e => console.error(`[${c.id}]`, e.message)),
+      alMensaje: (m) => {
+        /* el grupo de La Torre del Aventurero va directo al bot de rol, sin pasar por el núcleo */
+        if(v.torre && v.torre.esDeLaTorre(m)) return v.torre.recibir(m).catch(e => console.error('[torre]', e.message));
+        return v.secre.alMensaje(m).catch(e => console.error(`[${c.id}]`, e.message));
+      },
       alContactos: (l) => { try{ v.secre.cargarContactos(l); }catch(e){ console.error(`[${c.id}]`, e.message); } },
       alLlamada: (e) => v.secre && v.secre.alLlamada(e),
       alEstado: (e) => {
@@ -158,6 +166,16 @@ http.createServer(async (req, res) => {
     const segura = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
     res.writeHead(200, { 'content-type': 'application/json', 'set-cookie': `secre=${tok}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${segura}` });
     return res.end('{"bien":true}');
+  }
+  /* La Torre del Aventurero: lo que pasó en Discord llega aquí y sale en el grupo */
+  if(url.pathname === '/torre' && req.method === 'POST'){
+    const llave = process.env.TORRE_LLAVE || '';
+    const dada = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if(!llave || !igual(dada, llave)){ res.writeHead(401); return res.end(); }
+    const b = await cuerpo(req);
+    const v = Object.values(vivas).find(x => x.torre);
+    if(!v || !v.estado.conectado) return json(res, 503, { error: 'WhatsApp no está conectado' });
+    return json(res, 200, { bien: await v.torre.alAviso(String(b.texto || '').slice(0, 4000)).catch(() => false) });
   }
   /* el conmutador de llamadas (Twilio): contesta por Carlos, lo pone en espera y le marca */
   if(url.pathname.startsWith('/voz/') && req.method === 'POST'){

@@ -290,9 +290,23 @@ export const CLASES = [
   },
 ];
 
+import { claseGenerada, clasesPorConcepto, muestraDeClases, CLASES_GENERADAS } from './generador.js';
+
 const sinAcentos = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-export const buscarClasePorId = (id) => CLASES.find((c) => c.id === id) || null;
+// las de CLASES las escribí a mano; las «g-1234» salen del generador (miles)
+export const buscarClasePorId = (id) => {
+  const m = /^g-(\d+)$/.exec(String(id || '').trim());
+  if (m) return Number(m[1]) < CLASES_GENERADAS ? claseGenerada(Number(m[1])) : null;
+  return CLASES.find((c) => c.id === id) || null;
+};
 export const nombreClase = (c, rango = 1) => c.rangos[Math.min(rango, c.rangos.length) - 1];
+
+// Rangos de historia (como en Lector Omnisciente, reglas del día 4): histórico,
+// narrativo (fábula) y mítico, cada uno con recién ascendido y veterano. Arriba
+// de todo, «una sola historia».
+export const GRADOS = ['histórico (recién ascendido)', 'histórico (veterano)', 'narrativo (recién ascendido)', 'narrativo (veterano)', 'mítico (recién ascendido)', 'mítico (veterano)', 'una sola historia'];
+export const RANGO_MAX = GRADOS.length;
+export const gradoDe = (rango = 1) => GRADOS[Math.max(1, Math.min(RANGO_MAX, rango)) - 1];
 
 // Las 3 clases básicas que mejor encajan con cómo jugó (estilo) y sus atributos.
 export function ofrecerClases(f) {
@@ -301,7 +315,11 @@ export function ofrecerClases(f) {
   const at = f.atributos || {};
   const deAtributos = { fuerza: at.fuerza, velocidad: at.velocidad, magia: at.mana, defensa: at.resistencia, sigilo: at.destreza, hablar: at.suerte, objetos: at.destreza, creatividad: at.suerte };
   const puntaje = (c) => Object.entries(c.estilo).reduce((s, [k, w]) => s + w * ((e[k] || 0) / total * 3 + (deAtributos[k] || 0) / 50), 0);
-  return [...CLASES].sort((a, b) => puntaje(b) - puntaje(a) || a.id.localeCompare(b.id)).slice(0, 3);
+  const pool = [...CLASES, ...muestraDeClases(`${f.nombre}|${f.piso}`)];
+  const vistos = new Set();
+  return pool.sort((a, b) => puntaje(b) - puntaje(a) || a.id.localeCompare(b.id))
+    .filter((c) => { const base = c.rangos[1].split(' ')[0]; if (vistos.has(base)) return false; vistos.add(base); return true; })
+    .slice(0, 3);
 }
 
 // Si no le convencen: busca por arma o concepto (o lo más parecido).
@@ -312,12 +330,13 @@ export function buscarClases(concepto) {
     const texto = sinAcentos([c.id, ...c.rangos, ...c.armas, c.concepto, ...c.activas.flat(), ...c.pasiva, ...c.ultimate].join(' '));
     return palabras.reduce((s, p) => s + (texto.includes(p) ? 1 : texto.includes(p.slice(0, 4)) ? 0.5 : 0), 0);
   };
-  return CLASES.map((c) => [c, puntaje(c)]).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+  const hechas = CLASES.map((c) => [c, puntaje(c)]).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return [...hechas, ...clasesPorConcepto(concepto, 3)].slice(0, 3);
 }
 
 export function textoClase(c, rango = 1) {
   return [
-    `**${nombreClase(c, rango)}** (rango ${rango}/${c.rangos.length}) — armas: ${c.armas.join(', ')}`,
+    `**${nombreClase(c, rango)}** · grado ${gradoDe(rango)} · armas: ${c.armas.join(', ')}${c.inspiracion ? ` · inspirada en ${c.inspiracion}` : ''}`,
     ...c.activas.map(([n, d]) => `· ${n}: ${d}`),
     `Pasiva — ${c.pasiva[0]}: ${c.pasiva[1]}`,
     `Ultimate — ${c.ultimate[0]}: ${c.ultimate[1]}`,
