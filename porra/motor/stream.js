@@ -111,7 +111,7 @@ export class Stream {
   creditos() {
     const top = [...this.bitsTop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, b]) => `${n} · ${b} bits`);
     this.escena.creditos([
-      ['Top donadores', this.comunidad.mezcla?.creditosTop()?.length ? this.comunidad.mezcla.creditosTop() : this.conDinero === false ? [] : this.comunidad.topSim().map(([n], i) => `${i + 1}. ${n}`)], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
+      ['Top donadores', this.comunidad.mezcla?.creditosTop()?.length ? this.comunidad.mezcla.creditosTop() : this.conDinero === false ? [] : this.comunidad.topSim().map(([n], i) => `${i + 1}. ${n}`)], ['Gente de verdad que apoyó', this.comunidad.mezcla?.creditos() || []], ['Mods', this.soloReal ? ['MaziBot'] : ['MaziBot', 'Moderadora_Luz']], ['Nuevos seguidores', this.seguidores.slice(-12)], ['Subs', this.subs.slice(-12)], ['Los que donaron bits', top],
       ['Baneados (descansen en paz)', [...this.comunidad.baneados].slice(-8)], ['Los de siempre', this.comunidad.regulares.slice(0, 10).map((p) => p.nombre)],
     ].filter(([, l]) => l.length));
   }

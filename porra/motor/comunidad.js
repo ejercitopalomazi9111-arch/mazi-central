@@ -156,7 +156,8 @@ export class Comunidad {
   ponerTops() { for (const p of this.regulares) { const l = this.lugarSim(p); if (l) { if (!/^TOP/.test(p.insignia || '')) p.subIns = p.insignia; p.insignia = `TOP ${l}`; } else if (/^TOP/.test(p.insignia || '')) p.insignia = p.subIns || ''; } }
   vipDe(p) { const l = this.lugarSim(p); return l ? `vip-top vip-${l}` : /^(SUB|MIEMBRO)/.test(p.insignia || '') ? 'vip-sub' : ''; }
   sistema(es, en) { return this.escena.comentar({ texto: es, ingles: en, de: { nombre: '', color: '#bba8ff' }, clase: 'sis' }); }
-  mod(es, en) { return this.decir(uno(MODS), [es, en], { clase: 'mod' }); }
+  /* en modo Twitch (sin gente inventada) sólo habla MaziBot, que dice que es bot: nada de mods inventados */
+  mod(es, en) { return this.decir(this.callados ? MODS[0] : uno(MODS), [es, en], { clase: 'mod' }); }
 
   /** Cada segundo (lo llama el director). `vigia` dice si hay cara; `luz` la mide la escena de su propio lienzo. */
   tic(vigia) {

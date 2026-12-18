@@ -41,7 +41,7 @@ export class Subtitulos {
   al(f) { this.oyentes.push(f); }
   avisar() { for (const f of this.oyentes) f(this.es || '', this.en || '', this.provisional); }
   /** Lo que se dijo alrededor del instante t (o ''). */
-  en(t) { for (let i = this.lista.length - 1; i >= 0; i--) { const s = this.lista[i]; if (t >= s.t0 - .2 && t <= s.t1 + .8) return s.en || s.texto; } return ''; }
+  dichoEn(t) { for (let i = this.lista.length - 1; i >= 0; i--) { const s = this.lista[i]; if (t >= s.t0 - .2 && t <= s.t1 + .8) return s.en || s.texto; } return ''; }
   get disponible() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
   iniciar(idioma = 'es-MX') {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
