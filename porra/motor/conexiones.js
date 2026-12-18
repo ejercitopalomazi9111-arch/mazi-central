@@ -112,13 +112,16 @@ function twitch(o, dar) {
 /* ═════════════ TWITCH CON CUENTA: los puntos del canal de verdad y quién te sigue (EventSub por WebSocket) ═════════════
    El IRC no ve los canjes de puntos ni a los nuevos seguidores. Para eso se entra con Twitch una vez (Client ID de una
    app propia en dev.twitch.tv; el token se queda sólo en esta compu) y Twitch avisa por EventSub. */
-export const TWITCH_PERMISOS = ['channel:read:redemptions', 'moderator:read:followers'];
+export const TWITCH_PERMISOS = ['channel:read:redemptions', 'moderator:read:followers', 'user:write:chat'];
 export function urlEntrarTwitch(cliente, regreso) {
   return 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams({ response_type: 'token', client_id: cliente, redirect_uri: regreso, scope: TWITCH_PERMISOS.join(' '), state: 'porra' });
 }
-function twitchCuenta(o, dar) {
+function twitchCuenta(o, dar, ctl = {}) {
   const H = { Authorization: 'Bearer ' + o.token, 'Client-Id': o.cliente };
   let vivo = true, toma = null, yo = '';
+  /* el bot escribe en el chat de verdad como Carlos (17 dic: «un bot que cada cierto tiempo avise de los comandos»).
+     Pide el permiso user:write:chat: quien entró antes de esto tiene que volver a entrar con Twitch una vez. */
+  ctl.decir = (texto) => yo && fetch('https://api.twitch.tv/helix/chat/messages', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ broadcaster_id: yo, sender_id: yo, message: String(texto).slice(0, 490) }) }).catch(() => {});
   const mal = (txt) => dar({ tipo: 'estado', red: 'twitchcuenta', bien: false, texto: txt });
   const suscribir = async (sesion) => {
     const pedir = (type, version, condition) => fetch('https://api.twitch.tv/helix/eventsub/subscriptions', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, version, condition, transport: { method: 'websocket', session_id: sesion } }) });
@@ -342,14 +345,16 @@ export class Conexiones {
     const conectadas = Object.fromEntries(REDES.map((r) => [r, listo(r, c[r] || {})]));
     const dar = (e) => { if (e.tipo === 'estado') { this.estado[e.red] = { bien: e.bien, texto: e.texto }; this.alEstado?.(this.estado); } this.alEvento?.(e); };
     const F = { twitch, youtube, kick, tiktok, streamlabs, streamelements };
-    if (conectadas.twitch && c.twitch.token && c.twitch.cliente) { this.estado.twitchcuenta = { bien: false, texto: 'conectando…' }; this.paradas.push(twitchCuenta(c.twitch, dar)); }
+    if (conectadas.twitch && c.twitch.token && c.twitch.cliente) { this.estado.twitchcuenta = { bien: false, texto: 'conectando…' }; this.paradas.push(twitchCuenta(c.twitch, dar, this.twitchCtl = {})); }
     for (const red of Object.keys(F)) if (conectadas[red]) { this.estado[red] = { bien: false, texto: 'conectando…' }; try { this.paradas.push(F[red](c[red], dar, conectadas)); } catch (e) { dar({ tipo: 'estado', red, bien: false, texto: String(e.message || e) }); } }
     if (conectadas.obs) { this.obs = new OBS(c.obs, dar); this.paradas.push(() => this.obs.cerrar()); }
     this.discord = conectadas.discord ? c.discord.webhook : '';
     this.alEstado?.(this.estado);
     return Object.values(conectadas).some(Boolean);
   }
-  apagar() { for (const p of this.paradas) try { p(); } catch {} this.paradas = []; this.obs = null; this.estado = {}; }
+  apagar() { for (const p of this.paradas) try { p(); } catch {} this.paradas = []; this.obs = null; this.estado = {}; this.twitchCtl = null; }
+  /** Escribir en el chat de Twitch de verdad (sólo si Carlos entró con su cuenta); si no, no hace nada. */
+  decirTwitch(texto) { return this.twitchCtl?.decir?.(texto) || false; }
   clip(blob, titulo) { this.obs?.replay(); if (this.discord) mandarDiscord(this.discord, blob, titulo).catch((e) => this.alEvento?.({ tipo: 'estado', red: 'discord', bien: false, texto: e.message })); }
 }
 export { dinero };
