@@ -1,6 +1,7 @@
 // Los comandos «/» del bot de rol. Lo usan el Worker (para saber qué llegó)
 // y registrar.mjs (para darlos de alta en Discord). Un solo lugar.
 import { REGLAS } from './motor.js';
+import { ACCIONES_CASA } from './narrador.js';
 
 const T = { SUB: 1, TEXTO: 3, ENTERO: 4, BOOL: 5, USUARIO: 6 };
 const opcionesAtributo = REGLAS.atributos.map((a) => ({ name: a, value: a }));
@@ -35,6 +36,27 @@ export const COMANDOS = [
     ],
   },
   { name: 'empezar', description: 'Entra a la torre: te abre un chat privado para crear tu personaje' },
+  { name: 'entrar', description: 'Entra al juego (los primeros despiertan en la casa)' },
+  { name: 'casa', description: 'Haz algo en la casa del inicio', options: [
+    { type: T.TEXTO, name: 'accion', description: 'Qué haces', required: true, choices: lista(ACCIONES_CASA) },
+  ] },
+  { name: 'resumen', description: 'Ponte al día', options: [
+    { type: T.SUB, name: 'reciente', description: 'Lo que pasó desde la última vez que jugaste' },
+    { type: T.SUB, name: 'historia', description: 'Todo lo importante de la torre' },
+  ] },
+  { name: 'clase', description: 'Tu clase (se elige en el piso 0)', options: [
+    { type: T.SUB, name: 'ver', description: 'Tu clase, o las 3 que te ofrece la voz' },
+    { type: T.SUB, name: 'buscar', description: 'Pide otra arma o concepto', options: [{ type: T.TEXTO, name: 'concepto', description: 'Ej. guadaña, mascotas, música', required: true, max_length: 60 }] },
+    { type: T.SUB, name: 'elegir', description: 'Elige tu clase', options: [{ type: T.TEXTO, name: 'clase', description: 'Id de la clase (ej. rey-ladron)', required: true, max_length: 40 }] },
+    { type: T.SUB, name: 'mejorar', description: 'Pelea contra tu reflejo para subir de rango' },
+  ] },
+  { name: 'grupo', description: 'Divide el grupo: abre un canal aparte', options: [
+    { type: T.TEXTO, name: 'nombre', description: 'Nombre del canal', required: true, max_length: 30 },
+    { type: T.USUARIO, name: 'jugador1', description: 'Quién va contigo' },
+    { type: T.USUARIO, name: 'jugador2', description: 'Quién más' },
+    { type: T.USUARIO, name: 'jugador3', description: 'Quién más' },
+    { type: T.USUARIO, name: 'jugador4', description: 'Quién más' },
+  ] },
   {
     name: 'explorar', description: 'Explora tu piso: todo tiene algo',
     options: [{ type: T.TEXTO, name: 'que', description: 'Qué quieres revisar (opcional)', max_length: 120 }],
@@ -54,6 +76,7 @@ export const COMANDOS = [
       { type: T.SUB, name: 'visitar', description: 'Llega a un pueblo: te tratan según tu raza y tu fama', options: [{ type: T.TEXTO, name: 'nombre', description: 'Pueblo', required: true, max_length: 30 }] },
       { type: T.SUB, name: 'alcalde', description: 'Nombra al alcalde de tu pueblo (no puedes ser tú)', options: [{ type: T.TEXTO, name: 'nombre', description: 'Nombre del alcalde', required: true, max_length: 40 }] },
       { type: T.SUB, name: 'hospital', description: 'Cúrate (y quita la zombificación) si tu piso tiene hospital' },
+      { type: T.SUB, name: 'canjear', description: 'Canjea tus encargos de jefe cumplidos en el Gremio' },
       { type: T.SUB, name: 'coliseo', description: 'Reta a otro jugador en el coliseo de tu pueblo', options: [{ type: T.USUARIO, name: 'rival', description: 'A quién', required: true }] },
     ],
   },
@@ -109,6 +132,11 @@ export const COMANDOS = [
           { name: 'moverse', value: 'mover' }, { name: 'esquivar', value: 'esquivar' }, { name: 'defenderse', value: 'defender' },
           { name: 'prepararse', value: 'preparar' }, { name: 'cambiar arma o armadura', value: 'equipar' }, { name: 'cambiar objetos equipados', value: 'objetos' },
         ] },
+        { type: T.TEXTO, name: 'objeto', description: 'Qué arma o armadura te equipas', max_length: 40 },
+      ] },
+      { type: T.SUB, name: 'hablar', description: 'Intenta hacerte amigo de un enemigo (gasta tu turno)', options: [
+        { type: T.TEXTO, name: 'como', description: 'Qué le dices o haces', max_length: 1000 },
+        { type: T.TEXTO, name: 'enemigo', description: 'A qué enemigo (nombre)', max_length: 40 },
       ] },
       { type: T.SUB, name: 'pasar', description: 'Termina tu turno sin hacer nada' },
       { type: T.SUB, name: 'enemigo', description: '(Narrador) Agrega un enemigo', options: [
@@ -137,6 +165,10 @@ export const COMANDOS = [
       ] },
       { type: T.SUB, name: 'vendedor', description: '(Narrador) Raza de quien atiende (cambia precios)', options: [
         textoRaza('Raza de quien atiende'),
+      ] },
+      { type: T.SUB, name: 'modificar', description: `Cámbiale un modificador a tu objeto (${REGLAS.costoModificador} monedas)`, options: [
+        { type: T.TEXTO, name: 'objeto', description: 'Tu objeto', required: true, max_length: 40 },
+        { type: T.TEXTO, name: 'modificador', description: 'Ej. filo de fuego, ligera, +suerte', required: true, max_length: 40 },
       ] },
       { type: T.SUB, name: 'quitar', description: '(Narrador) Quita un objeto de la tienda', options: [
         { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
@@ -231,9 +263,20 @@ export const COMANDOS = [
       { type: T.SUB, name: 'masacre', description: 'Marca una masacre en su piso (puede traer enemigos especiales)', options: [
         { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
       ] },
-      { type: T.SUB, name: 'jefe', description: 'Venció al jefe de su piso: abre las escaleras', options: [
+      { type: T.SUB, name: 'jefe', description: 'Superó su piso de jefe, puzzle o exterminio', options: [
         { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
       ] },
+      { type: T.SUB, name: 'encargo', description: 'Cumplió su encargo de jefe (lo canjea en el Gremio)', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.ENTERO, name: 'piso', description: 'Piso del jefe', required: true, min_value: 10, max_value: REGLAS.pisos },
+      ] },
+      { type: T.SUB, name: 'unir', description: 'Mete a alguien al juego con un evento', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.TEXTO, name: 'forma', description: 'Cómo llega', required: true, choices: [
+          { name: 'sale de un huevo', value: 'huevo' }, { name: 'lo recluta el Gremio', value: 'gremio' }, { name: 'lo encuentran', value: 'aventura' }, { name: 'enemigo que se une', value: 'enemigo' },
+        ] },
+      ] },
+      { type: T.SUB, name: 'preparar', description: 'Crea los canales de la torre y el rol de aventurero' },
       { type: T.SUB, name: 'creatividad', description: 'Califica la creatividad de su próximo ataque', options: [
         { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
         { type: T.ENTERO, name: 'nivel', description: '1 bien chafa, 3 normal, 5 épico', required: true, min_value: 1, max_value: 5 },
