@@ -46,7 +46,7 @@ function respuesta(r) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/') return new Response('Bot de rol de Grupo Mazi: vivo.');
 
@@ -91,8 +91,14 @@ export default {
 
     // un objeto por servidor: las fichas de Grupo Mazi no se mezclan con otro
     const mesa = env.MESA.get(env.MESA.idFromName(i.guild_id));
-    const r = await mesa.fetch('https://mesa/', { method: 'POST', body: cuerpo });
-    return new Response(r.body, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json' } });
+    // Discord sólo espera 3 segundos. Si la jugada tarda más (crear canales,
+    // Discord lento), se contesta «pensando…» y la respuesta llega después.
+    const jugada = mesa.fetch('https://mesa/', { method: 'POST', body: cuerpo }).then(async (r) => ({ tipo: r.headers.get('Content-Type') || 'application/json', cuerpo: await r.arrayBuffer() }));
+    const pronto = await Promise.race([jugada, new Promise((ok) => setTimeout(() => ok(null), 2300))]);
+    if (pronto) return new Response(pronto.cuerpo, { headers: { 'Content-Type': pronto.tipo } });
+    if (i.type !== 2 || !ctx?.waitUntil) return new Response((await jugada).cuerpo, { headers: { 'Content-Type': (await jugada).tipo } });
+    ctx.waitUntil(terminarTarde(env, i, jugada));
+    return json({ type: 5, data: { flags: 64 } });
   },
 };
 
@@ -263,12 +269,50 @@ const VER = 1024n, ENVIAR = 2048n, HISTORIAL = 65536n, COMANDOS = 1n << 31n, GES
 // (los /comandos ya los tiene todo el servidor por defecto).
 const permitir = String(VER | ENVIAR | HISTORIAL);
 
-async function api(env, ruta, method = 'GET', cuerpo) {
+// La respuesta que tardó: se borra el «pensando…» (privado) y llega como mensaje
+// normal (o privado si era privado). Si algo falla, al menos se avisa.
+async function terminarTarde(env, i, jugada) {
+  const base = `https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}`;
+  try {
+    const { tipo, cuerpo } = await jugada;
+    let datos, archivo = null;
+    if (tipo.includes('json')) datos = JSON.parse(new TextDecoder().decode(cuerpo)).data || {};
+    else {
+      const fd = await new Response(cuerpo, { headers: { 'Content-Type': tipo } }).formData();
+      datos = JSON.parse(fd.get('payload_json') || '{}').data || {};
+      archivo = fd.get('files[0]');
+    }
+    const privado = (datos.flags || 0) & 64;
+    if (!privado) await fetch(`${base}/messages/@original`, { method: 'DELETE' }).catch(() => {});
+    const envio = { ...datos, flags: privado ? 64 : 0 };
+    const metodo = privado ? 'PATCH' : 'POST';
+    const destino = privado ? `${base}/messages/@original` : base;
+    let r;
+    if (archivo) {
+      const fd = new FormData();
+      fd.append('payload_json', JSON.stringify(envio));
+      fd.append('files[0]', archivo, archivo.name || 'archivo');
+      r = await fetch(destino, { method: metodo, body: fd });
+    } else r = await fetch(destino, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(envio) });
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  } catch (e) {
+    console.log('[tarde]', e.message);
+    await fetch(`${base}/messages/@original`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Algo falló al terminar tu jugada. Inténtalo otra vez.' }) }).catch(() => {});
+  }
+}
+
+async function api(env, ruta, method = 'GET', cuerpo, intento = 0) {
   const r = await fetch(`https://discord.com/api/v10${ruta}`, {
     method,
     headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json' },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
+  // Discord pide calma (429): se espera lo que diga, hasta 2 veces
+  if (r.status === 429 && intento < 2) {
+    const d = await r.json().catch(() => ({}));
+    await new Promise((ok) => setTimeout(ok, Math.min(5000, Math.ceil((d.retry_after || 1) * 1000))));
+    return api(env, ruta, method, cuerpo, intento + 1);
+  }
   if (!r.ok) {
     const det = await r.text().catch(() => '');
     console.log(`[discord] ${method} ${ruta} → ${r.status} ${det.slice(0, 300)}`);
