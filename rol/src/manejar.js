@@ -251,6 +251,12 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
           extra += `\n🏘️ ¡Un pueblo! **${p.nombre}** (${r.tipo.pueblo.nivel}), de ${p.razas.join(', ')}. Es rarísimo encontrar uno.`;
         }
       }
+      // quien termina el tutorial cuando ya hay una aventura en curso se une a ella
+      if (f.piso === 2 && !f.incorporado && almacen.fichas) {
+        const inc = await incorporar(f, yo, { almacen, ahora, azar, i, discord });
+        if (inc) { await almacen.put(yo, f); return decir(inc.texto); }
+        f.incorporado = true; // fue de los primeros: no hay a quién alcanzar
+      }
       const llegada = P.piso(f.piso).llegada;
       if (llegada) extra = `\n${llegada}` + extra;
       if (r.pisoCero) extra = `\n⬜ Antes de llegar, las escaleras te dejan en el **piso 0**: todo es blanco. Una voz aparece frente a ti como una interfaz.${f.pisoCero ? ' «Elige tu clase». Usa /clase ver.' : f.clase?.mejora ? ' «Es hora de mejorar tu clase». Usa /clase mejorar (puedes esperar hasta 10 pisos).' : ''}` + extra;
@@ -683,6 +689,54 @@ async function explorarFijo(i, f, yo, op, { almacen, azar, ahora }) {
   }
   if (f.piso === 11) return decir(`🎰 El reino esqueleto es pura fiesta: cartas, dados, carreras de caballos esqueleto y un coliseo. Juegos: ${P.JUEGOS.join(', ')}. Usa /apostar. Llevas ${f.esqueletos} de ${P.META_ESQUELETOS} ganadas.`);
   return null;
+}
+
+// ── Incorporarse a la aventura ────────────────────────────────────────────
+// Cuando alguien termina el tutorial y ya hay aventureros más arriba, la torre
+// lo lleva con ellos: le cuenta quiénes son los aventureros principales, qué ha
+// pasado en la historia principal, y lo deja en su escenario listo para jugar.
+const ENCUENTROS = [
+  (g, v) => `Las escaleras no terminan donde deberían. Siguen subiendo, y subiendo, hasta que el aire cambia. Cuando por fin pisas suelo firme, ${g} ${v('voltea', 'voltean')} a verte: no eres el primero que la torre trae así.`,
+  (g, v) => `Un escalón se hunde bajo tu pie y caes. Caes mucho tiempo. Aterrizas a unos metros de ${g}, que te ${v('mira', 'miran')} como quien ve llegar refuerzos... o un estorbo.`,
+  (g, v) => `Una puerta aparece donde no había nada. Del otro lado se oyen voces: ${v('es', 'son')} ${g}. La puerta se cierra detrás de ti y desaparece.`,
+  (g, v) => `La luz blanca del tutorial se apaga de golpe. Al abrir los ojos estás junto a una fogata, y del otro lado del fuego te ${v('observa', 'observan')} ${g}.`,
+];
+const listaNombres = (xs) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
+
+async function incorporar(f, yo, { almacen, ahora, azar, i, discord }) {
+  const otros = (await almacen.fichas()).map((x) => ({ id: x.id, f: M.normalizar(x.ficha) }))
+    .filter((x) => x.id !== yo && x.f.enJuego !== false && !x.f.muerto && !x.f.casa && x.f.piso > 2);
+  if (!otros.length) return null;
+  // donde está la mayoría (si empatan, el piso más alto)
+  const cuenta = {};
+  for (const x of otros) cuenta[x.f.piso] = (cuenta[x.f.piso] || 0) + 1;
+  const piso = Number(Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a] || b - a)[0]);
+  const grupo = otros.filter((x) => x.f.piso === piso);
+  const nombres = grupo.map((x) => `**${x.f.nombre}**`);
+  // los pisos que se salta cuentan como pasados (si no, se quedaría atorado en una puerta)
+  f.piso = piso; f.incorporado = true; f.tutorial = true;
+  f.simbiosis = Math.max(f.simbiosis, 1); f.cueva = P.CAMINO_CUEVA.length; f.esqueletos = Math.max(f.esqueletos, P.META_ESQUELETOS);
+  for (const j of [3, ...grupo.flatMap((x) => x.f.jefes)]) if (j < piso && !f.jefes.includes(j)) f.jefes.push(j);
+  const b = ((await almacen.get(BITACORA)) || []).filter((x) => x.imp).slice(-5);
+  const historia = b.length ? b.map((x) => `· ${x.texto}`).join('\n') : '· La historia apenas empieza: lo más grande está por pasar.';
+  const p = P.piso(piso);
+  const k = claves(i);
+  const c = await almacen.get(k.clave);
+  const pelea = c?.activo ? '\n⚔️ Llegas en plena pelea: entra con /combate unirse.' : '';
+  const texto = [
+    `📯 **Aventura en curso.** Mientras **${f.nombre}** aprendía en el piso blanco, otros ya escribían la historia de la torre.`,
+    `**Aventureros principales:** ${listaNombres(grupo.map((x) => `${x.f.nombre} (${x.f.raza}${x.f.clase ? `, ${M.claseTexto(x.f).split(' — ')[0]}` : ''})`))}, en el **piso ${piso}: ${p.nombre}**.`,
+    `**La historia principal hasta ahora:**\n${historia}`,
+    ENCUENTROS[Math.floor(azar() * ENCUENTROS.length)](listaNombres(nombres), (uno, varios) => (nombres.length > 1 ? varios : uno)),
+    `${p.descripcion} Desde ahora **${f.nombre}** es parte de la historia principal.${pelea}`,
+  ].join('\n\n');
+  await anotar(almacen, ahora, `${f.nombre} se incorpora a la aventura en el piso ${piso}, con ${listaNombres(grupo.map((x) => x.f.nombre))}.`, true);
+  // el canal principal se entera aunque haya bajado en otro lado
+  const canales = (await almacen.get(CANALES)) || {};
+  if (discord?.enviar && canales.principal && canales.principal !== i.channel_id) {
+    await discord.enviar(canales.principal, `📯 **${f.nombre}** terminó el tutorial y la torre lo trae al piso ${piso}. Denle la bienvenida.`).catch(() => {});
+  }
+  return { texto, piso };
 }
 
 async function darRolAventurero(almacen, discord, guildId, id) {
