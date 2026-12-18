@@ -29,7 +29,9 @@ export function esNarrador(i, rolNarrador) {
 
 // discord: { crearCanalPrivado(guildId, userId, nombre) → id } — lo pone el
 // Worker con el token del bot; en las pruebas es falso.
-export async function manejar(i, { almacen, azar = Math.random, rolNarrador = '', discord = null }) {
+export async function manejar(i, { almacen: crudo, azar = Math.random, rolNarrador = '', discord = null, ahora = Date.now() }) {
+  // las fichas viejas se completan con lo nuevo al leerlas
+  const almacen = { ...crudo, get: async (k) => { const v = await crudo.get(k); return v && !String(k).startsWith('__') ? M.normalizar(v) : v; } };
   const yo = i.member?.user?.id || i.user?.id;
   const nombreYo = i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || 'Alguien';
   const cmd = i.data?.name;
@@ -45,9 +47,9 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
       if (sub.name === 'crear') {
         const reparto = {};
         for (const x of M.REGLAS.atributos) reparto[x] = op[x] || 0;
-        const f = M.crearFicha({ nombre: op.nombre, raza: op.raza, animal: op.animal, elemento: op.elemento, oficio: op.oficio, reparto });
+        const f = M.crearFicha({ nombre: op.nombre, raza: op.raza, animal: op.animal, elemento: op.elemento, oficio: op.oficio, reparto }, azar);
         await almacen.put(yo, f);
-        return decir(`Personaje creado. Llegas al piso 1 de la torre.\n${M.textoFicha(f)}\n\nFalta: inventa tu habilidad con /ficha habilidad y cuenta a qué te dedicabas con /ficha trasfondo.`);
+        return decir(`Personaje creado. Despiertas en el piso 1 de la torre: te secuestraron.\n${M.textoFicha(f)}\n\nFalta: inventa tu habilidad con /ficha habilidad y cuenta a qué te dedicabas con /ficha trasfondo.`);
       }
       if (sub.name === 'habilidad') {
         const f = await almacen.get(yo);
@@ -67,7 +69,10 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
         const quien = op.jugador || yo;
         const f = await almacen.get(quien);
         if (!f) return decir(quien === yo ? 'Aún no tienes personaje. Usa /ficha crear.' : 'Esa persona no tiene personaje.', true);
-        return decir(M.textoFicha(f));
+        const d = M.revisarDeuda(f, ahora);
+        if (d.castigos) await almacen.put(quien, f);
+        const ultimas = f.hazanas.slice(-3).map((h) => `· ${h.texto} (${h.puntos > 0 ? '+' : ''}${h.puntos})`).join('\n');
+        return decir(M.textoFicha(f) + (ultimas ? `\nHazañas:\n${ultimas}` : ''));
       }
     }
 
@@ -97,6 +102,7 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
     if (cmd === 'explorar') {
       const f = await almacen.get(yo);
       if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (f.muerto) return decir(`**${f.nombre}** está muerto.`, true);
       if (f.vida === 0) return decir(`**${f.nombre}** está caído y no puede explorar.`);
       const mesa = (await almacen.get(MESA)) || { modo: 'solo' };
       if (mesa.modo === 'narrador') {
@@ -112,11 +118,63 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
       return decir(r.texto + extra);
     }
 
-    if (cmd === 'pueblo') return await pueblo(i, sub.name, op, { almacen, rolNarrador, yo });
+    if (cmd === 'escaleras') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      if (f.muerto) return decir(`**${f.nombre}** está muerto.`, true);
+      if (f.vida === 0) return decir(`**${f.nombre}** está caído y no puede moverse.`);
+      const mesa = (await almacen.get(MESA)) || { modo: 'solo' };
+      if (mesa.modo === 'narrador') return decir(`📖 **${f.nombre}** busca las escaleras al piso ${f.piso + 1}. El Narrador te dice qué encuentras.`);
+      const r = M.buscarEscaleras(f, azar);
+      if (r.tope) return decir('Ya estás en el último piso de la torre.', true);
+      if (r.jefe) return decir(`👹 Las escaleras del piso ${f.piso} están detrás del **jefe del piso**. Hay que vencerlo primero.`);
+      const pr = `Suerte: d20 (${r.prueba.dado}) + ${r.prueba.bono} = ${r.prueba.total} contra ${r.prueba.cd}`;
+      if (!r.encontro) return decir(`**${f.nombre}** busca las escaleras y no las encuentra. ${pr}.`);
+      if (r.especial) {
+        const c = (await almacen.get(COMBATE)) || nuevoCombate();
+        if (c.activo) return decir(`${r.especial.aviso}\nPero ya hay un combate en curso.`);
+        const e = M.enemigo({ nombre: r.especial.nombre, tipo: 'especial', piso: f.piso });
+        Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2 });
+        await almacen.put(BOTIN, []);
+        const txt = await arrancar(c, almacen, azar, ahora);
+        return decir(`**${f.nombre}** encuentra las escaleras... ${r.especial.aviso}\n🐺 **${e.nombre}**: ${r.especial.descripcion}.\n${txt.texto}`, false, txt.avisar);
+      }
+      await almacen.put(yo, f);
+      const extra = r.mercado ? '\n🏪 Es un **mercado**: zona segura, puras tiendas. Aquí no se construye, y los tenderos son muy fuertes: no te metas en problemas.'
+        : r.jefeAdelante ? '\n👹 Aquí vive un **jefe de piso**. Sus escaleras no se abren hasta vencerlo.' : '';
+      return decir(`🪜 **${f.nombre}** encuentra las escaleras y sube al **piso ${f.piso}**. ${pr}.${extra}`);
+    }
 
-    if (cmd === 'combate') return await combate(i, sub.name, op, { almacen, azar, rolNarrador, yo });
+    if (cmd === 'pagar') {
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      const c = M.pagarDeuda(f, op.cantidad ?? f.deuda);
+      await almacen.put(yo, f);
+      return decir(`**${f.nombre}** paga ${c} al hospital.${f.deuda ? ` Aún debe ${f.deuda}.` : ' Ya no debe nada.'}`);
+    }
+
+    if (cmd === 'botin') {
+      const b = (await almacen.get(BOTIN)) || [];
+      const vivos = b.filter((x) => x.objetos.length || x.orbes);
+      if (sub.name === 'ver') {
+        if (!vivos.length) return decir('No hay botín. Lo que nadie tomó ya desapareció.', true);
+        return decir(`**Botín** (cada quien toma UNA cosa por enemigo, diciéndolo con /botin tomar)\n${vivos.map((x) => `· ${x.enemigo}: ${[...x.objetos, ...(x.orbes ? [`orbe de habilidad${x.orbes > 1 ? ` ×${x.orbes}` : ''}`] : [])].join(', ')}`).join('\n')}`);
+      }
+      const f = await almacen.get(yo);
+      if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      const quien = op.enemigo ? vivos.find((x) => x.enemigo.toLowerCase() === String(op.enemigo).toLowerCase()) : vivos.find((x) => !x.tomaron.includes(yo) && (x.objetos.some((o) => o.toLowerCase() === String(op.objeto).toLowerCase()) || /^orbe/i.test(op.objeto)));
+      if (!quien) return decir('Eso no está en el botín (o ya tomaste de ese enemigo).', true);
+      const nombre = M.tomarBotin(quien, yo, f, op.objeto);
+      await almacen.put(yo, f);
+      await almacen.put(BOTIN, b);
+      return decir(`**${f.nombre}** toma ${nombre} de ${quien.enemigo}.`);
+    }
+
+    if (cmd === 'pueblo') return await pueblo(i, sub.name, op, { almacen, rolNarrador, yo, ahora, azar });
+
+    if (cmd === 'combate') return await combate(i, sub.name, op, { almacen, azar, rolNarrador, yo, ahora });
     if (cmd === 'tienda') return await tienda(i, sub.name, op, { almacen, rolNarrador, yo });
-    if (cmd === 'mision') return await mision(i, sub.name, op, { almacen, rolNarrador, yo });
+    if (cmd === 'mision') return await mision(i, sub.name, op, { almacen, rolNarrador, yo, ahora });
     if (cmd === 'ranking') {
       const todas = almacen.fichas ? await almacen.fichas() : [];
       if (!todas.length) return decir('Todavía no hay personajes.', true);
@@ -138,6 +196,18 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
       }
       if (sub.name === 'idea') {
         return decir(`**Ideas para narrar**\n🔎 ${N.hallazgo(azar).texto}\n🧍 ${N.personaje(azar)}`, true);
+      }
+      if (sub.name === 'guerra') {
+        const pueblos = (await almacen.get(PUEBLOS)) || [];
+        const a = pueblos.find((p) => p.nombre.toLowerCase() === String(op.pueblo).toLowerCase());
+        const b = pueblos.find((p) => p.nombre.toLowerCase() === String(op.contra).toLowerCase());
+        if (!a || !b || a === b) return decir('Necesito dos pueblos distintos que existan.', true);
+        M.normalizarPueblo(a); M.normalizarPueblo(b);
+        const ya = a.guerras.includes(b.nombre);
+        if (ya) { a.guerras = a.guerras.filter((x) => x !== b.nombre); b.guerras = b.guerras.filter((x) => x !== a.nombre); }
+        else { a.guerras.push(b.nombre); b.guerras.push(a.nombre); }
+        await almacen.put(PUEBLOS, pueblos);
+        return decir(ya ? `🕊️ ${a.nombre} y ${b.nombre} hacen las paces.` : `⚔️ **¡Guerra!** ${a.nombre} contra ${b.nombre}.`);
       }
       const f = await almacen.get(op.jugador);
       if (!f) return decir('Esa persona no tiene personaje.', true);
@@ -163,6 +233,33 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
       } else if (sub.name === 'piso') {
         f.piso = Math.max(1, Math.min(M.REGLAS.pisos, Math.trunc(op.numero)));
         txt = `**${f.nombre}** llega al piso ${f.piso}.`;
+      } else if (sub.name === 'fama') {
+        M.hazana(f, op.hazana, op.cantidad);
+        txt = `${op.cantidad >= 0 ? '🌟' : '🩸'} **${f.nombre}**: ${String(op.hazana).replace(/[@`*]/g, '')}. Fama ${op.cantidad >= 0 ? '+' : ''}${op.cantidad} (ahora ${f.fama}).`;
+      } else if (sub.name === 'pacto') {
+        const cond = op.condicion || N.condicionPacto(azar);
+        const r = M.pacto(f, op.elemento, cond);
+        txt = `🔱 **${f.nombre}** hace un pacto con el dios del ${op.elemento}${r.soltado ? ` (el dios del ${r.soltado} le quita su poder)` : ''}. A cambio: ${r.nuevo.condicion}.`;
+      } else if (sub.name === 'estado') {
+        if (op.estado === 'zombi') { M.morderZombi(f); txt = `🧟 A **${f.nombre}** lo muerde un zombi. Tiene 3 turnos para salir del combate y luego debe llegar a un hospital.`; }
+        else if (op.estado === 'zombificado') { M.morderZombi(f); f.zombi.convertido = true; txt = `🧟 **${f.nombre}** se zombifica: pierde el control y ataca a todos.`; }
+        else { f.zombi = null; txt = `**${f.nombre}** queda curado.`; }
+      } else if (sub.name === 'muerte') {
+        txt = textoMuerte(f, M.morir(f, (await almacen.get(PUEBLOS)) || [], azar, ahora));
+      } else if (sub.name === 'masacre') {
+        if (!f.masacres.includes(f.piso)) f.masacres.push(f.piso);
+        M.hazana(f, `cometió una masacre en el piso ${f.piso}`, -15);
+        txt = `🩸 **${f.nombre}** comete una masacre en el piso ${f.piso}. El piso lo recuerda.`;
+      } else if (sub.name === 'jefe') {
+        if (!M.esPisoJefe(f.piso)) return decir(`El piso ${f.piso} no es de jefe.`, true);
+        if (!f.jefes.includes(f.piso)) f.jefes.push(f.piso);
+        M.hazana(f, `venció al jefe del piso ${f.piso}`, 30);
+        txt = `👑 **${f.nombre}** vence al jefe del piso ${f.piso}. Se abren las escaleras... y las clases.`;
+      } else if (sub.name === 'creatividad') {
+        const c = (await almacen.get(COMBATE)) || nuevoCombate();
+        c.creatividad[op.jugador] = op.nivel;
+        await almacen.put(COMBATE, c);
+        return decir(`Creatividad del próximo ataque de **${f.nombre}**: ${op.nivel} (×${M.REGLAS.creatividad[op.nivel]}).`, true);
       } else if (sub.name === 'prueba') {
         const r = M.prueba(f, op.atributo, op.dificultad || 'normal', azar);
         return decir(M.textoPrueba(f.nombre, op.atributo, r));
@@ -185,34 +282,155 @@ const TIENDA = '__tienda';
 const VENDEDOR = '__vendedor';
 const MESA = '__mesa';
 const PUEBLOS = '__pueblos';
+const BOTIN = '__botin';
+
+function textoMuerte(f, r) {
+  if (r.definitiva) return `💀 **${f.nombre}** muere. No había ningún hospital en los pisos de abajo: es su final.`;
+  return `💀 **${f.nombre}** muere y despierta en el hospital del piso ${r.piso}.` +
+    (r.perdidos.length ? ` Perdió: ${r.perdidos.join(', ')}.` : '') +
+    ` El hospital cobra ${r.costo}.${r.deuda ? ` Queda debiendo **${r.deuda}**: paga con /pagar antes de ${M.REGLAS.plazoDeudaDias} días o baja su fama.` : ''}`;
+}
+
+const esEnemigo = (id) => String(id).startsWith('e');
+export const nuevoCombate = () => ({ activo: false, unidos: [], enemigos: {}, siguienteEnemigo: 1, orden: [], turno: 0, creatividad: {}, postura: {}, ronda: 0 });
 
 function textoOrden(c, fichas) {
   return c.orden
-    .map((p, k) => `${k === c.turno ? '▶' : '·'} ${fichas[p.id]?.nombre || p.nombre} (${fichas[p.id]?.vida ?? '?'} vida, ini ${p.ini})`)
+    .map((p, k) => `${k === c.turno ? '▶' : '·'} ${fichas[p.id]?.nombre || p.nombre}${esEnemigo(p.id) ? ' 👹' : ''} (${fichas[p.id]?.vida ?? '?'} vida, velocidad ${p.ini})`)
     .join('\n');
 }
 
-async function fichasDe(almacen, ids) {
+// jugadores desde el almacén; enemigos viven dentro del combate
+async function cargar(c, almacen) {
   const r = {};
-  for (const id of ids) r[id] = await almacen.get(id);
+  const ids = new Set([...c.unidos, ...c.orden.map((p) => p.id), ...Object.keys(c.enemigos)]);
+  for (const id of ids) r[id] = esEnemigo(id) ? c.enemigos[id] : await almacen.get(id);
   return r;
 }
 
+async function guardar(c, fichas, almacen) {
+  for (const [id, f] of Object.entries(fichas)) if (!esEnemigo(id) && f) await almacen.put(id, f);
+  await almacen.put(COMBATE, c);
+}
+
 function avanzar(c, fichas) {
-  // salta a quien ya está caído; si nadie queda en pie, se queda donde está
   for (let k = 0; k < c.orden.length; k++) {
     c.turno = (c.turno + 1) % c.orden.length;
+    if (c.turno === 0) c.ronda += 1;
     if ((fichas[c.orden[c.turno].id]?.vida ?? 0) > 0) return;
   }
 }
 
-async function combate(i, sub, op, { almacen, azar, rolNarrador, yo }) {
-  const c = (await almacen.get(COMBATE)) || { activo: false, unidos: [], orden: [], turno: 0 };
+const controla = (f) => !(f.zombi && f.zombi.convertido);
+
+function resultado(c, fichas) {
+  const js = c.orden.filter((p) => !esEnemigo(p.id)).map((p) => fichas[p.id]);
+  const es = c.orden.filter((p) => esEnemigo(p.id)).map((p) => fichas[p.id]);
+  if (es.length) {
+    if (es.every((e) => e.vida === 0)) return 'victoria';
+    if (js.every((f) => f.vida === 0 || !controla(f))) return 'derrota';
+    return null;
+  }
+  return js.filter((f) => f.vida > 0).length <= 1 ? 'pvp' : null;
+}
+
+async function soltarBotin(e, c, almacen, azar) {
+  if (e.vida > 0 || e.botinDado) return '';
+  e.botinDado = true;
+  const T = M.REGLAS.enemigos[e.tipo] || M.REGLAS.enemigos.basico;
+  const n = T.botin[0] + Math.floor(azar() * (T.botin[1] - T.botin[0] + 1));
+  const b = (await almacen.get(BOTIN)) || [];
+  const jugadores = c.orden.filter((p) => !esEnemigo(p.id)).length;
+  const x = M.crearBotin(e, N.botin(e, n, azar), jugadores);
+  b.push(x);
+  await almacen.put(BOTIN, b);
+  return `\n💰 ${e.nombre} suelta: ${x.objetos.join(', ')} y ${x.orbes > 1 ? `${x.orbes} orbes` : 'un orbe'} de habilidad. Cada quien toma UNA cosa con /botin tomar.`;
+}
+
+async function cerrar(c, fichas, res, almacen, azar, ahora) {
+  const js = c.orden.filter((p) => !esEnemigo(p.id));
+  let txt = '';
+  if (res === 'victoria') {
+    const xp = c.orden.filter((p) => esEnemigo(p.id)).reduce((t, p) => t + 10 * (M.REGLAS.enemigos[fichas[p.id].tipo]?.vida || 1), 0);
+    const lineas = js.map((p) => {
+      const f = fichas[p.id];
+      if (f.vida === 0) f.vida = 1; // sus compañeros lo levantan
+      const r = M.darXp(f, xp);
+      return `· ${f.nombre}: ${xp} XP${r.subio ? ` — ¡sube a nivel ${r.nivel}!` : ''}`;
+    });
+    txt = `🏆 **¡Victoria!**\n${lineas.join('\n')}\nRecuerden tomar su botín (/botin ver): si se van, se pierde.`;
+  } else if (res === 'derrota') {
+    const pueblos = (await almacen.get(PUEBLOS)) || [];
+    txt = `☠️ **Derrota.** Todo el equipo cae.\n${js.map((p) => textoMuerte(fichas[p.id], M.morir(fichas[p.id], pueblos, azar, ahora))).join('\n')}`;
+  } else {
+    const g = js.find((p) => fichas[p.id].vida > 0);
+    txt = `🏆 Gana **${g ? fichas[g.id].nombre : 'nadie'}**. Se acaba el combate.`;
+  }
+  Object.assign(c, nuevoCombate());
+  await guardar(c, fichas, almacen);
+  return txt;
+}
+
+// Turnos que juega el bot: enemigos (si no narra Carlos) y jugadores zombificados.
+async function automaticos(c, fichas, almacen, azar, ahora, modo) {
+  const lineas = [];
+  for (let vueltas = 0; vueltas < c.orden.length * 3; vueltas++) {
+    const res = resultado(c, fichas);
+    if (res) return { texto: [...lineas, await cerrar(c, fichas, res, almacen, azar, ahora)].join('\n'), avisar: [] };
+    const id = c.orden[c.turno].id;
+    const f = fichas[id];
+    const enemigo = esEnemigo(id);
+    if (!enemigo && controla(f)) {
+      await guardar(c, fichas, almacen);
+      return { texto: [...lineas, `Turno de <@${id}>.`].join('\n'), avisar: [id] };
+    }
+    if (enemigo && modo === 'narrador') {
+      await guardar(c, fichas, almacen);
+      return { texto: [...lineas, `Turno de **${f.nombre}** 👹: el Narrador lo narra (luego /combate siguiente).`].join('\n'), avisar: [] };
+    }
+    // el enemigo ataca a un jugador; el zombi, a cualquiera
+    const blancos = c.orden.map((p) => p.id).filter((x) => x !== id && fichas[x].vida > 0 && (enemigo ? !esEnemigo(x) : true));
+    if (blancos.length) {
+      const blanco = blancos[Math.floor(azar() * blancos.length)];
+      const r = M.golpe(f, fichas[blanco], { creatividad: 3, defendiendo: c.postura[blanco] === 'defender' }, azar);
+      lineas.push((enemigo ? '' : '🧟 ') + M.textoGolpe(f, fichas[blanco], r));
+      if (esEnemigo(blanco)) lineas.push(await soltarBotin(fichas[blanco], c, almacen, azar));
+      if (!enemigo) { const p = Math.floor(f.monedas * 0.1); f.monedas -= p; if (p) lineas.push(`${f.nombre} pierde ${p} monedas sin darse cuenta.`); }
+    }
+    avanzar(c, fichas);
+  }
+  await guardar(c, fichas, almacen);
+  return { texto: lineas.join('\n'), avisar: [] };
+}
+
+async function arrancar(c, almacen, azar, ahora) {
+  const fichas = await cargar(c, almacen);
+  const ids = [...c.unidos.filter((id) => fichas[id] && fichas[id].vida > 0 && !fichas[id].muerto), ...Object.keys(c.enemigos).filter((id) => c.enemigos[id].vida > 0)];
+  if (ids.length < 2) throw new Error('Hacen falta al menos 2 en pie (jugadores con /combate unirse o enemigos).');
+  for (const id of ids) if (!esEnemigo(id)) M.zombiEntraACombate(fichas[id]);
+  c.orden = M.iniciativa(ids.map((id) => ({ id, ficha: fichas[id] })), azar).map((p) => ({ id: p.id, nombre: p.ficha.nombre, ini: p.ini }));
+  c.turno = 0; c.ronda = 1; c.activo = true;
+  await almacen.put(BOTIN, []); // el botín viejo ya desapareció
+  const modo = ((await almacen.get(MESA)) || { modo: 'solo' }).modo;
+  const cab = `⚔️ **¡Empieza el combate!** El orden va por velocidad.\n${textoOrden(c, fichas)}`;
+  const r = await automaticos(c, fichas, almacen, azar, ahora, modo);
+  return { texto: `${cab}\n${r.texto}`, avisar: r.avisar };
+}
+
+const ACCIONES = {
+  mover: 'se mueve', esquivar: 'se prepara para esquivar', defender: 'se cubre y se defiende', preparar: 'se prepara para el siguiente ataque',
+  equipar: 'cambia de arma o armadura', objetos: 'cambia los objetos que lleva equipados',
+};
+
+async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
+  const c = { ...nuevoCombate(), ...((await almacen.get(COMBATE)) || {}) };
   const narra = esNarrador(i, rolNarrador);
+  const modo = ((await almacen.get(MESA)) || { modo: 'solo' }).modo;
 
   if (sub === 'unirse') {
     const f = await almacen.get(yo);
     if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+    if (f.muerto) return decir(`**${f.nombre}** está muerto.`, true);
     if (c.activo) return decir('Ya hay un combate en curso.', true);
     if (!c.unidos.includes(yo)) c.unidos.push(yo);
     await almacen.put(COMBATE, c);
@@ -220,61 +438,80 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo }) {
   }
 
   if (sub === 'ver') {
-    if (!c.activo) return decir(c.unidos.length ? `Esperando al narrador. Unidos: ${c.unidos.length}.` : 'No hay combate.', true);
-    return decir(`**Combate**\n${textoOrden(c, await fichasDe(almacen, c.orden.map((p) => p.id)))}`);
+    if (!c.activo) {
+      const es = Object.values(c.enemigos).map((e) => e.nombre);
+      return decir(c.unidos.length || es.length ? `Esperando al narrador. Jugadores: ${c.unidos.length}.${es.length ? ` Enemigos: ${es.join(', ')}.` : ''}` : 'No hay combate.', true);
+    }
+    return decir(`**Combate** (ronda ${c.ronda})\n${textoOrden(c, await cargar(c, almacen))}`);
   }
 
-  if (sub === 'iniciar' || sub === 'siguiente' || sub === 'terminar') {
+  if (['iniciar', 'siguiente', 'terminar', 'enemigo'].includes(sub)) {
     if (!narra) return decir('Solo el Maestro de Rol puede hacer eso.', true);
     if (sub === 'terminar') {
-      await almacen.put(COMBATE, { activo: false, unidos: [], orden: [], turno: 0 });
+      await almacen.put(COMBATE, nuevoCombate());
       return decir('⚔️ Se acaba el combate.');
+    }
+    if (sub === 'enemigo') {
+      if (Object.keys(c.enemigos).length >= 10) return decir('Ya hay 10 enemigos.', true);
+      const piso = op.piso || (c.unidos[0] ? (await almacen.get(c.unidos[0]))?.piso : null) || 1;
+      const e = M.enemigo({ nombre: op.nombre, tipo: op.tipo || 'basico', piso });
+      const id = `e${c.siguienteEnemigo++}`;
+      c.enemigos[id] = e;
+      if (c.activo) c.orden.push({ id, nombre: e.nombre, ini: e.atributos.velocidad });
+      await almacen.put(COMBATE, c);
+      return decir(`👹 Aparece **${e.nombre}** (${e.tipo}, piso ${piso}): ${e.vida} de vida, atributos ${e.atributos.fuerza}.`);
     }
     if (sub === 'iniciar') {
       if (c.activo) return decir('Ya hay un combate en curso.', true);
-      if (c.unidos.length < 2) return decir('Hacen falta al menos 2 con /combate unirse.', true);
-      const fichas = await fichasDe(almacen, c.unidos);
-      const vivos = c.unidos.filter((id) => fichas[id] && fichas[id].vida > 0);
-      if (vivos.length < 2) return decir('Hacen falta al menos 2 personajes en pie.', true);
-      c.orden = M.iniciativa(vivos.map((id) => ({ id, ficha: fichas[id] })), azar).map((p) => ({ id: p.id, nombre: p.ficha.nombre, ini: p.ini }));
-      c.turno = 0;
-      c.activo = true;
-      await almacen.put(COMBATE, c);
-      return decir(`⚔️ **¡Empieza el combate!**\n${textoOrden(c, fichas)}\nTurno de <@${c.orden[0].id}>.`, false, [c.orden[0].id]);
+      const r = await arrancar(c, almacen, azar, ahora);
+      return decir(r.texto, false, r.avisar);
     }
     if (!c.activo) return decir('No hay combate.', true);
-    const fichas = await fichasDe(almacen, c.orden.map((p) => p.id));
+    const fichas = await cargar(c, almacen);
     avanzar(c, fichas);
-    await almacen.put(COMBATE, c);
-    return decir(`Turno de <@${c.orden[c.turno].id}>.`, false, [c.orden[c.turno].id]);
+    const r = await automaticos(c, fichas, almacen, azar, ahora, modo);
+    return decir(r.texto, false, r.avisar);
   }
 
-  if (sub === 'atacar' || sub === 'pasar') {
+  if (['atacar', 'pasar', 'accion'].includes(sub)) {
     if (!c.activo) return decir('No hay combate.', true);
     if (c.orden[c.turno].id !== yo) return decir('No es tu turno.', true);
-    const ids = c.orden.map((p) => p.id);
-    const fichas = await fichasDe(almacen, ids);
-    let txt = `**${fichas[yo].nombre}** pasa.`;
+    const fichas = await cargar(c, almacen);
+    const yoF = fichas[yo];
+    if (!controla(yoF)) return decir('Estás zombificado: no controlas tu cuerpo.', true);
+    delete c.postura[yo];
+    let txt = `**${yoF.nombre}** pasa.`;
+    if (sub === 'accion') {
+      c.postura[yo] = op.tipo;
+      txt = `**${yoF.nombre}** ${ACCIONES[op.tipo] || 'hace algo'} (turno completo).`;
+    }
     if (sub === 'atacar') {
-      if (!ids.includes(op.objetivo)) return decir('Esa persona no está en el combate.', true);
-      if (op.objetivo === yo) return decir('No te puedes atacar a ti.', true);
-      const def = fichas[op.objetivo];
+      let blanco = op.objetivo;
+      if (op.enemigo) {
+        const q = String(op.enemigo).toLowerCase();
+        blanco = c.orden.find((p) => esEnemigo(p.id) && (p.id === q || p.id === `e${q}` || fichas[p.id].nombre.toLowerCase() === q))?.id;
+      }
+      if (!blanco) {
+        const vivos = c.orden.filter((p) => esEnemigo(p.id) && fichas[p.id].vida > 0);
+        if (vivos.length === 1) blanco = vivos[0].id;
+      }
+      if (!blanco || !c.orden.some((p) => p.id === blanco)) return decir('¿A quién? Elige un jugador del combate o escribe el nombre del enemigo.', true);
+      if (blanco === yo) return decir('No te puedes atacar a ti.', true);
+      const def = fichas[blanco];
       if (def.vida === 0) return decir(`${def.nombre} ya está caído.`, true);
-      const atr = op.atributo || 'fuerza';
-      const r = M.ataque(fichas[yo], def, atr, azar);
-      await almacen.put(op.objetivo, def);
-      await almacen.put(yo, fichas[yo]);
-      txt = `**${fichas[yo].nombre}** ataca a **${def.nombre}** con ${atr}: d20 (${r.dado}) = ${r.total} contra ${r.cd} → ` +
-        (r.acierta ? `${r.critico ? '¡CRÍTICO! ' : ''}${r.dano} de daño (queda en ${r.vida.despues}/${r.vida.max})${r.vida.caido ? ' — ¡cae!' : ''}` : 'falla.');
+      const creatividad = c.creatividad[yo] ?? M.creatividadDeTexto(op.como);
+      delete c.creatividad[yo];
+      const r = M.golpe(yoF, def, { creatividad, elemento: op.elemento, objetos: op.objetos || 0, extra: op.extra || 0, defendiendo: c.postura[blanco] === 'defender' }, azar);
+      const como = op.como ? `*${String(op.como).replace(/[@`*]/g, '').slice(0, 400)}*\n` : '';
+      const hab = op.habilidad && yoF.habilidad ? `Usa «${yoF.habilidad.nombre}». ` : '';
+      txt = `${como}${hab}${M.textoGolpe(yoF, def, r)}\nCreatividad ${creatividad}/5.`;
+      if (esEnemigo(blanco)) txt += await soltarBotin(def, c, almacen, azar);
     }
-    const enPie = ids.filter((id) => fichas[id].vida > 0);
-    if (enPie.length <= 1) {
-      await almacen.put(COMBATE, { activo: false, unidos: [], orden: [], turno: 0 });
-      return decir(`${txt}\n🏆 Gana **${fichas[enPie[0]]?.nombre || 'nadie'}**. Se acaba el combate.`);
-    }
+    if (M.zombiPasaTurno(yoF)) txt += `\n🧟 **${yoF.nombre}** se tardó demasiado: **se zombifica** y pierde el control.`;
+    else if (yoF.zombi && !yoF.zombi.convertido) txt += `\n🧟 Le quedan ${yoF.zombi.turnos} turnos antes de zombificarse.`;
     avanzar(c, fichas);
-    await almacen.put(COMBATE, c);
-    return decir(`${txt}\nTurno de <@${c.orden[c.turno].id}>.`, false, [c.orden[c.turno].id]);
+    const r = await automaticos(c, fichas, almacen, azar, ahora, modo);
+    return decir(`${txt}\n${r.texto}`, false, r.avisar);
   }
   return decir('No conozco ese comando.', true);
 }
@@ -287,8 +524,8 @@ async function tienda(i, sub, op, { almacen, rolNarrador, yo }) {
     if (!t.length) return decir('La tienda está vacía.', true);
     // cada quien ve SU precio: depende de cómo ve el vendedor a su raza
     const f = await almacen.get(yo);
-    const precio = (a) => (f ? M.precioPara(a.precio, f.raza, vendedor) : a.precio);
-    const op0 = f ? M.opinion(vendedor, f.raza) : 0;
+    const precio = (a) => (f ? M.precioPara(a.precio, f, vendedor) : a.precio);
+    const op0 = f ? M.opinionDe(vendedor, f) : 0;
     const nota = op0 < 0 ? '\n*El vendedor te mira mal: a ti te cobra más.*' : op0 > 0 ? '\n*Al vendedor le caes bien: te hace descuento.*' : '';
     return decir(`**Tienda** (atiende un ${vendedor})\n${t.map((a) => `· ${a.nombre} — ${precio(a)} monedas`).join('\n')}${nota}`, true);
   }
@@ -306,9 +543,10 @@ async function tienda(i, sub, op, { almacen, rolNarrador, yo }) {
     return decir(`En la tienda: ${op.objeto} a ${op.precio} monedas.`, true);
   }
   if (sub === 'vendedor') {
-    if (!M.REGLAS.razas[op.raza]) return decir('Raza desconocida.', true);
-    await almacen.put(VENDEDOR, op.raza);
-    return decir(`Ahora atiende la tienda un ${op.raza}.`, true);
+    const rz = M.claveRaza(op.raza);
+    if (!M.REGLAS.razas[rz]) return decir('Raza desconocida.', true);
+    await almacen.put(VENDEDOR, rz);
+    return decir(`Ahora atiende la tienda un ${rz}.`, true);
   }
   if (sub === 'quitar') {
     const k = t.findIndex((a) => a.nombre.toLowerCase() === String(op.objeto).toLowerCase());
@@ -323,7 +561,7 @@ async function tienda(i, sub, op, { almacen, rolNarrador, yo }) {
 // ── Misiones ──────────────────────────────────────────────────────────────
 const MISIONES = '__misiones';
 
-async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
+async function mision(i, sub, op, { almacen, rolNarrador, yo, ahora }) {
   const m = (await almacen.get(MISIONES)) || { siguiente: 1, abiertas: [] };
   const buscar = () => {
     const x = m.abiertas.find((a) => a.n === op.numero);
@@ -349,11 +587,11 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
     if (m.abiertas.length >= 10) return decir('Ya hay 10 misiones abiertas.', true);
     const titulo = String(op.titulo).replace(/[@#`*_~|<>]/g, '').trim().slice(0, 100);
     if (!titulo) return decir('¿De qué trata?', true);
-    if (op.paga && !M.REGLAS.razas[op.paga]) return decir('Raza desconocida.', true);
+    if (op.paga && !M.REGLAS.razas[M.claveRaza(op.paga)]) return decir('Raza desconocida.', true);
     const pueblos = (await almacen.get(PUEBLOS)) || [];
     const pb = op.pueblo ? pueblos.find((p) => p.nombre.toLowerCase() === String(op.pueblo).toLowerCase()) : null;
     if (op.pueblo && !pb) return decir('No hay un pueblo con ese nombre.', true);
-    const a = { n: m.siguiente++, titulo, xp: Math.max(0, Math.trunc(op.xp)), monedas: Math.max(0, Math.trunc(op.monedas || 0)), grupo: [], paga: op.paga || 'humano', pueblo: pb?.nombre || null };
+    const a = { n: m.siguiente++, titulo, xp: Math.max(0, Math.trunc(op.xp)), monedas: Math.max(0, Math.trunc(op.monedas || 0)), grupo: [], paga: op.paga ? M.claveRaza(op.paga) : 'humano', pueblo: pb?.nombre || null };
     m.abiertas.push(a);
     await almacen.put(MISIONES, m);
     return decir(`📜 **Nueva misión ${a.n}:** ${a.titulo} — ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''}. Apúntate con /mision unirse ${a.n}.`);
@@ -371,7 +609,7 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
       if (!f) continue;
       const r = M.darXp(f, a.xp);
       // la paga depende de cómo ve quien paga a la raza del aventurero
-      const paga = M.pagaPara(a.monedas, f.raza, a.paga || 'humano');
+      const paga = M.pagaPara(a.monedas, f, a.paga || 'humano');
       f.monedas += paga;
       await almacen.put(id, f);
       lineas.push(`· ${f.nombre}${a.monedas ? `: ${paga} monedas` : ''}${r.subio ? ` — ¡sube a nivel ${r.nivel}!` : ''}`);
@@ -381,11 +619,11 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
       const pueblos = (await almacen.get(PUEBLOS)) || [];
       const pb = pueblos.find((p) => p.nombre === a.pueblo);
       if (pb) {
-        const antes = M.nivelPueblo(pb.puntos);
-        pb.puntos += M.REGLAS.puntosPorMision;
-        const despues = M.nivelPueblo(pb.puntos);
+        M.normalizarPueblo(pb, ahora);
+        const r = M.sumarPuntos(pb, M.REGLAS.puntosPorMision);
+        for (const id of a.grupo) pb.reputacion[id] = Math.min(1000, (pb.reputacion[id] || 0) + M.REGLAS.puntosPorMision);
         await almacen.put(PUEBLOS, pueblos);
-        extraPueblo = `\n${pb.nombre} gana ${M.REGLAS.puntosPorMision} puntos.` + (despues > antes ? ` ¡Ahora es ${M.REGLAS.nivelesPueblo[despues].nombre}!` : '') + (antes < M.REGLAS.nivelGremio && despues >= M.REGLAS.nivelGremio ? ' 🏛️ ¡Abre una sede del Gremio de Aventureros!' : '');
+        extraPueblo = `\n${pb.nombre} gana ${M.REGLAS.puntosPorMision} puntos y quiere más a quienes ayudaron.` + avisoPueblo(r);
       }
     }
     await almacen.put(MISIONES, m);
@@ -395,27 +633,47 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
 }
 
 // ── Pueblos y Gremio ──────────────────────────────────────────────────────
-async function pueblo(i, sub, op, { almacen, yo }) {
+const avisoPueblo = (r) => (r.subio ? ` ¡Ahora es ${M.REGLAS.nivelesPueblo[r.nivel].nombre}!` : '') +
+  (r.gremio ? ' 🏛️ ¡Abre una sede del Gremio de Aventureros y un hospital!' : '') + (r.coliseo ? ' 🏟️ ¡Abre el coliseo!' : '');
+
+async function pueblo(i, sub, op, { almacen, rolNarrador, yo, ahora, azar }) {
   const pueblos = (await almacen.get(PUEBLOS)) || [];
+  // los pueblos crecen solos con el tiempo aunque nadie los visite
+  let crecio = false;
+  for (const p of pueblos) if (M.crecerSolo(p, ahora)) crecio = true;
+  if (crecio) await almacen.put(PUEBLOS, pueblos);
   const f = await almacen.get(yo);
   const buscar = (n) => pueblos.find((p) => p.nombre.toLowerCase() === String(n || '').toLowerCase());
   if (sub === 'lista') {
     if (!pueblos.length) return decir('Todavía no hay pueblos: sólo fogatas. Funda uno con /pueblo fundar.', true);
-    return decir(`**Pueblos**\n${pueblos.map((p) => `· ${p.nombre} — ${M.REGLAS.nivelesPueblo[M.nivelPueblo(p.puntos)].nombre}, piso ${p.piso}`).join('\n')}`);
+    return decir(`**Pueblos**\n${pueblos.map((p) => `· ${p.nombre} — ${M.REGLAS.nivelesPueblo[M.nivelPueblo(p.puntos)].nombre}, piso ${p.piso}${p.guerras?.length ? ' ⚔️' : ''}`).join('\n')}`);
   }
   if (sub === 'ver') {
     const p = buscar(op.nombre || f?.pueblo);
     if (!p) return decir(op.nombre ? 'No hay un pueblo con ese nombre.' : 'No vives en ningún pueblo. Ve /pueblo lista.', true);
     return decir(M.textoPueblo(p));
   }
+  if (sub === 'alcalde') {
+    const p = buscar(f?.pueblo);
+    if (!p) return decir('Primero funda o únete a un pueblo.', true);
+    if (p.fundador !== yo && !esNarrador(i, rolNarrador)) return decir('Sólo quien fundó el pueblo (o el narrador) designa al alcalde.', true);
+    const n = String(op.nombre || '').replace(/[@#`*_~|<>]/g, '').trim().slice(0, 40);
+    if (!n) return decir('¿Cómo se llama el alcalde?', true);
+    if (f && n.toLowerCase() === f.nombre.toLowerCase()) return decir('Tú eres aventurero y tienes que seguir tu camino: el alcalde debe ser otra persona.', true);
+    M.normalizarPueblo(p, ahora);
+    p.alcalde = n;
+    await almacen.put(PUEBLOS, pueblos);
+    return decir(`🎖️ **${n}** es el nuevo alcalde de ${p.nombre}. Con alcalde, el pueblo crece solo aunque no estés.`);
+  }
   if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+  if (f.muerto) return decir(`**${f.nombre}** está muerto.`, true);
   if (sub === 'fundar') {
     if (f.pueblo) return decir(`Ya vives en ${f.pueblo}.`, true);
-    const p = M.fundarPueblo(pueblos, op.nombre, yo, f.piso);
+    const p = M.fundarPueblo(pueblos, op.nombre, yo, f.piso, ahora);
     f.pueblo = p.nombre;
     await almacen.put(PUEBLOS, pueblos);
     await almacen.put(yo, f);
-    return decir(`🔥 **${f.nombre}** apaga la fogata del piso ${f.piso} y funda **${p.nombre}**. Por ahora es un campamento: llévale materiales y haz sus misiones para que crezca.`);
+    return decir(`🔥 **${f.nombre}** apaga la fogata del piso ${f.piso} y funda **${p.nombre}**. Por ahora es un campamento: llévale materiales, haz sus misiones y nombra un alcalde con /pueblo alcalde.`);
   }
   if (sub === 'unirse') {
     const p = buscar(op.nombre);
@@ -430,16 +688,28 @@ async function pueblo(i, sub, op, { almacen, yo }) {
     await almacen.put(yo, f);
     return decir(`**${f.nombre}** se muda a **${p.nombre}**.`);
   }
+  if (sub === 'visitar') {
+    const p = buscar(op.nombre);
+    if (!p) return decir('No hay un pueblo con ese nombre.', true);
+    M.normalizarPueblo(p, ahora);
+    // el pueblo es de la raza de su fundador
+    const fundador = await almacen.get(p.fundador);
+    const raza = fundador?.raza || 'humano';
+    const o = M.opinionDe(raza, f, p, yo);
+    const trato = { '-2': 'Te cierran las puertas en la cara y alguien escupe al suelo.', '-1': 'Te miran feo y los precios suben al verte.', 0: 'Nadie te presta mucha atención.', 1: 'Te reciben con una sonrisa.', 2: 'Hacen fiesta: te reciben como a un héroe.' }[o];
+    const socio = M.mayorSocio(p) === yo ? `\nEres el mayor socio de ${p.nombre}.` : '';
+    const guerra = f.pueblo && p.guerras.includes(f.pueblo) ? `\n⚔️ ${p.nombre} está en guerra con tu pueblo.` : '';
+    const ru = M.rumor(f, azar);
+    return decir(`**${f.nombre}** llega a ${p.nombre} (${M.REGLAS.nivelesPueblo[M.nivelPueblo(p.puntos)].nombre} de ${raza}s). ${trato}${socio}${guerra}${ru ? `\n🗣️ ${ru}` : ''}`);
+  }
   if (sub === 'aportar') {
     const p = buscar(f.pueblo);
     if (!p) return decir('Primero únete a un pueblo o funda uno.', true);
     const c = Math.max(1, Math.trunc(op.cantidad || 1));
-    const r = M.aportar(p, f, op.material, c);
+    const r = M.aportar(p, f, op.material, c, yo);
     await almacen.put(PUEBLOS, pueblos);
     await almacen.put(yo, f);
-    return decir(`**${f.nombre}** aporta ${c} × ${op.material} a ${p.nombre}.` +
-      (r.subio ? ` ¡Ahora es ${M.REGLAS.nivelesPueblo[r.nivel].nombre}!` : '') +
-      (r.gremio ? ' 🏛️ ¡Abre una sede del Gremio de Aventureros!' : ''));
+    return decir(`**${f.nombre}** aporta ${c} × ${op.material} a ${p.nombre}.${avisoPueblo(r)}${M.mayorSocio(p) === yo ? ' Es su mayor socio.' : ''}`);
   }
   if (sub === 'gremio') {
     const p = buscar(f.pueblo);
@@ -448,6 +718,30 @@ async function pueblo(i, sub, op, { almacen, yo }) {
     f.gremio = 'F';
     await almacen.put(yo, f);
     return decir(`🏛️ **${f.nombre}** se inscribe en el Gremio de Aventureros de ${p.nombre}. Rango F.`);
+  }
+  if (sub === 'hospital') {
+    const p = pueblos.find((x) => x.piso === f.piso);
+    const hay = M.esMercado(f.piso) || (p && M.nivelPueblo(p.puntos) >= M.REGLAS.nivelHospital);
+    if (!hay) return decir(`En el piso ${f.piso} no hay hospital. Sólo los pueblos grandes (Villa) y los mercados tienen.`, true);
+    const costo = M.REGLAS.hospitalPorNivel * M.nivelDe(f.xp);
+    if (f.monedas < costo) return decir(`El hospital cobra ${costo} y tienes ${f.monedas}.`, true);
+    f.monedas -= costo;
+    const eraZombi = !!f.zombi;
+    f.zombi = null;
+    M.descansar(f);
+    await almacen.put(yo, f);
+    return decir(`🏥 **${f.nombre}** se atiende en el hospital por ${costo}.${eraZombi ? ' Le quitan la zombificación.' : ''} Vida y maná al máximo.`);
+  }
+  if (sub === 'coliseo') {
+    const p = buscar(f.pueblo);
+    if (!p || M.nivelPueblo(p.puntos) < M.REGLAS.nivelColiseo) return decir('Tu pueblo todavía no tiene coliseo (abre al ser Ciudad).', true);
+    const rival = await almacen.get(op.rival);
+    if (!rival || op.rival === yo) return decir('Elige a otro jugador con personaje.', true);
+    const c = { ...nuevoCombate(), ...((await almacen.get(COMBATE)) || {}) };
+    if (c.activo) return decir('Ya hay un combate en curso.', true);
+    Object.assign(c, nuevoCombate(), { unidos: [yo, op.rival] });
+    const r = await arrancar(c, almacen, azar, ahora);
+    return decir(`🏟️ **${f.nombre}** reta a **${rival.nombre}** en el coliseo de ${p.nombre}.\n${r.texto}`, false, [op.rival, ...r.avisar]);
   }
   return decir('No conozco ese comando.', true);
 }

@@ -20,8 +20,9 @@ assert.throws(() => M.tirar('99d6'));
 const reparto = { fuerza: 4, resistencia: 3, mana: 3, suerte: 3, palomium: 2 };
 const f = M.crearFicha({ nombre: 'Kael @everyone', raza: 'sharkita', animal: 'lobo', elemento: 'agua', oficio: 'herrero', reparto });
 assert.equal(f.nombre, 'Kael everyone');
-assert.deepEqual(f.atributos, { fuerza: 6, resistencia: 4, mana: 3, suerte: 3, palomium: 2 }); // +1+1 sharkita, +1 herrero
-assert.equal(f.vida, 18); assert.equal(f.mana, 11);
+// base sharkita (velocidad 20, fuerza 7, resistencia 6, lo demás 5) + reparto + 1 herrero
+assert.deepEqual(f.atributos, { fuerza: 12, resistencia: 9, mana: 8, suerte: 8, palomium: 7, destreza: 5, velocidad: 20 });
+assert.equal(f.vida, 28); assert.equal(f.mana, 21);
 assert.throws(() => M.crearFicha({ nombre: 'X', raza: 'sharkita', animal: 'lobo', elemento: 'agua', reparto: { fuerza: 5 } }), /exactamente 15/);
 assert.throws(() => M.crearFicha({ nombre: 'X', raza: 'ninja', animal: 'lobo', elemento: 'agua', reparto }), /Raza/);
 assert.throws(() => M.crearFicha({ nombre: 'X', raza: 'elfo', animal: 'lobo', elemento: 'rayo', reparto }), /Elemento/);
@@ -33,23 +34,26 @@ assert.equal(M.REGLAS.elementos.length, 9);
 M.proponerHabilidad(f, 'Mordida abisal', 'Muerde y roba toda la vida del enemigo');
 assert.equal(f.habilidad.estado, 'por revisar');
 M.ajustarHabilidad(f, 'Muerde y recupera 2 de vida', 'resistencia');
-assert.equal(f.habilidad.estado, 'aprobada'); assert.equal(f.atributos.resistencia, 5);
-M.ajustarHabilidad(f, null, 'fuerza'); assert.equal(f.atributos.fuerza, 6); // el bono se da una sola vez
+assert.equal(f.habilidad.estado, 'aprobada'); assert.equal(f.atributos.resistencia, 10);
+M.ajustarHabilidad(f, null, 'fuerza'); assert.equal(f.atributos.fuerza, 12); // el bono se da una sola vez
 
 // reputación entre razas (reglas de Carlos)
 assert.equal(M.opinion('humano', 'darkita'), -1);
 assert.equal(M.opinion('humano', 'palomita'), 1);
 assert.equal(M.opinion('darkita', 'palomita'), -1);
 assert.equal(M.opinion('palomita', 'darkita'), 1);
-assert.equal(M.opinion('elfo', 'enano'), 0);
+assert.equal(M.opinion('elfo', 'humano'), 0);
+assert.equal(M.opinion('elfo', 'enano'), -1); assert.equal(M.opinion('enano', 'elfo'), -1);
+assert.equal(M.opinion('orco', M.claveRaza('Duende')), -1);
+assert.equal(M.opinion('humano', 'mediano'), 1);
 assert.equal(M.precioPara(10, 'darkita'), 15);
 assert.equal(M.precioPara(10, 'palomita'), 9);
 assert.equal(M.precioPara(10, 'darkita', 'palomita'), 9);
 assert.equal(M.pagaPara(100, 'darkita'), 70);
 
 // pruebas
-assert.equal(M.prueba(f, 'fuerza', 'normal', fijo(6)).exito, true);   // 6+6=12 ≥ 12
-assert.equal(M.prueba(f, 'fuerza', 'normal', fijo(5)).exito, false);
+assert.equal(M.prueba(f, 'fuerza', 20, fijo(8)).exito, true);   // 8+12=20 ≥ 20
+assert.equal(M.prueba(f, 'fuerza', 20, fijo(7)).exito, false);
 assert.equal(M.prueba(f, 'suerte', 'heroica', fijo(20)).critico, true);
 assert.equal(M.prueba(f, 'fuerza', 'facil', fijo(1)).exito, false);    // pifia
 
@@ -57,7 +61,7 @@ assert.equal(M.prueba(f, 'fuerza', 'facil', fijo(1)).exito, false);    // pifia
 assert.equal(M.cambiarVida(f, -100).caido, true);
 M.cambiarVida(f, 5); assert.equal(f.vida, 5);
 const x = M.darXp(f, 250); assert.equal(x.nivel, 3); assert.equal(x.subio, true);
-assert.equal(M.vidaMaxima(f), 24); assert.equal(f.vida, 9);
+assert.equal(M.vidaMaxima(f), 34); assert.equal(f.vida, 9);
 
 // inventario
 M.agregarObjeto(f, 'Poción', 2); M.agregarObjeto(f, 'poción');
@@ -75,7 +79,7 @@ const sub = (name, options) => [{ type: 1, name, options }];
 
 let res = await manejar({ member: jugador, data: { name: 'ficha', options: sub('crear', [{ name: 'nombre', value: 'Kael' }, { name: 'raza', value: 'elfo' }, { name: 'animal', value: 'búho' }, { name: 'elemento', value: 'luz' }, ...Object.entries(reparto).map(([name, value]) => ({ name, value })), { name: 'oficio', value: 'erudito' }]) } }, { almacen });
 assert.match(res.data.content, /Personaje creado/);
-assert.equal(db.get('1').atributos.mana, 6); // 3 + 2 elfo + 1 erudito
+assert.equal(db.get('1').atributos.mana, 12); // 8 elfo + 3 + 1 erudito
 
 res = await manejar({ member: jugador, data: { name: 'prueba', options: [{ name: 'atributo', value: 'mana' }] } }, { almacen, azar: fijo(6) });
 assert.match(res.data.content, /Lo logra/);
@@ -96,7 +100,10 @@ assert.equal(res.data.flags, 64);
 
 // combate: dos jugadores, el narrador arranca, se atacan por turnos
 const otro = { user: { id: '3', username: 'luis' }, roles: [], permissions: '0' };
-await manejar({ member: otro, data: { name: 'ficha', options: sub('crear', [{ name: 'nombre', value: 'Brea' }, { name: 'raza', value: 'darkita' }, { name: 'animal', value: 'búho' }, { name: 'elemento', value: 'luz' }, ...Object.entries(reparto).map(([name, value]) => ({ name, value }))]) } }, { almacen });
+const repartoD = { fuerza: 4, resistencia: 3, mana: 3, suerte: 3, destreza: 2 }; // los darkitas no usan palomium
+res = await manejar({ member: otro, data: { name: 'ficha', options: sub('crear', [{ name: 'nombre', value: 'Brea' }, { name: 'raza', value: 'darkita' }, { name: 'animal', value: 'búho' }, { name: 'elemento', value: 'luz' }, ...Object.entries(reparto).map(([name, value]) => ({ name, value }))]) } }, { almacen });
+assert.match(res.data.content, /no usan palomium/);
+await manejar({ member: otro, data: { name: 'ficha', options: sub('crear', [{ name: 'nombre', value: 'Brea' }, { name: 'raza', value: 'darkita' }, { name: 'animal', value: 'búho' }, { name: 'elemento', value: 'luz' }, ...Object.entries(repartoD).map(([name, value]) => ({ name, value }))]) } }, { almacen });
 assert.equal(db.get('3').raza, 'darkita');
 const cmb = (m, name, options = []) => manejar({ member: m, data: { name: 'combate', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(15) });
 res = await cmb(jugador, 'iniciar'); assert.equal(res.data.flags, 64); // sólo narrador
@@ -118,15 +125,29 @@ for (let k = 0; k < 40 && db.get('__combate').activo; k++) {
 assert.match(res.data.content, /Gana/);
 assert.equal(db.get('__combate').activo, false);
 
-// ataque directo: el crítico duplica el daño
-const nueva = (raza) => M.crearFicha({ nombre: 'A', raza, animal: 'oso', elemento: 'fuego', reparto });
+// golpe: crítico, creatividad, magia y destreza
+const nueva = (raza, r = reparto) => M.crearFicha({ nombre: 'A', raza, animal: 'oso', elemento: 'fuego', reparto: r });
 const a1 = nueva('orco'), d1 = nueva('elfo');
-const at = M.ataque(a1, d1, 'fuerza', () => 0.999); assert.equal(at.critico, true); assert.equal(at.dano, (6 + 3) * 2); // fuerza 6 → +3
-// magia de elemento: gasta maná y sin maná no se puede
+const g1 = M.golpe(a1, d1, { creatividad: 3 }, () => 0.999); assert.equal(g1.critico, true); assert.equal(g1.multiplicadores.critico, 2);
+const vidaD = d1.vida;
+const chafa = M.golpe(a1, M.crearFicha({ nombre: 'B', raza: 'elfo', animal: 'oso', elemento: 'fuego', reparto }), { creatividad: 1 }, fijo(15));
+const epico = M.golpe(a1, M.crearFicha({ nombre: 'B', raza: 'elfo', animal: 'oso', elemento: 'fuego', reparto }), { creatividad: 5 }, fijo(15));
+assert.ok(epico.dano >= chafa.dano * 6, `${epico.dano} vs ${chafa.dano}`); // creatividad 3 contra 0.25
+assert.equal(M.golpe(a1, d1, {}, fijo(1)).acierta, false); assert.equal(d1.vida, vidaD);
 const mago = nueva('elfo'); mago.mana = 3;
-M.ataque(mago, d1, 'mana', fijo(10)); assert.equal(mago.mana, 1);
-assert.throws(() => M.ataque(mago, d1, 'mana', fijo(10)), /maná/);
-assert.equal(M.ataque(a1, d1, 'fuerza', fijo(1)).acierta, false);
+M.golpe(mago, d1, { elemento: 'fuego' }, fijo(10)); assert.equal(mago.mana, 1); assert.equal(mago.elementos[0].afinidad, 1);
+assert.throws(() => M.golpe(mago, d1, { elemento: 'fuego' }, fijo(10)), /maná/);
+assert.throws(() => M.golpe(nueva('elfo'), d1, { elemento: 'agua' }, fijo(10)), /pacto/);
+const palo = nueva('palomita'); M.golpe(palo, d1, { elemento: 'agua' }, fijo(10)); assert.equal(palo.corrupcion, 1); // palomium: cualquier elemento
+// más de 2 objetos: dado × destreza
+const torpe = nueva('elfo'); torpe.atributos.destreza = 1;
+const t1 = M.golpe(torpe, d1, { objetos: 4 }, fijo(10)); assert.equal(t1.excedidas, 2); assert.equal(t1.destreza.res, 'desastre'); assert.ok(t1.autodano > 0);
+const enanoF = M.crearFicha({ nombre: 'Thor', raza: 'enano', animal: 'oso', elemento: 'tierra', reparto: { fuerza: 5, resistencia: 5, suerte: 5 } });
+assert.equal(enanoF.atributos.destreza, 50);
+assert.equal(M.golpe(enanoF, d1, { objetos: 5 }, fijo(5)).destreza.res, 'perfecto'); // 5 × 50 = 250
+assert.match(M.textoGolpe(enanoF, d1, M.golpe(enanoF, d1, { creatividad: 4 }, fijo(18))), /creatividad ×2/);
+assert.equal(M.creatividadDeTexto('lo mato'), 1);
+assert.equal(M.creatividadDeTexto('tomo mi hermosa espada mata demonios, salto por la izquierda, subo tres pisos, activo oscurecer para que no me vea, cargo la espada con las tres lunas de Saturno y me tomo una poción de fuerza'), 4);
 
 // tienda
 const tnd = (m, name, options = []) => manejar({ member: m, data: { name: 'tienda', options: sub(name, options) } }, { almacen, rolNarrador: '99' });
@@ -225,5 +246,138 @@ const revisar = (c) => {
   (c.options || []).forEach(revisar);
 };
 COMANDOS.forEach(revisar);
+// topes de Discord: 25 opciones y 25 choices
+const topes = (c) => { assert.ok((c.options || []).length <= 25, c.name); assert.ok((c.choices || []).length <= 25, c.name); (c.options || []).forEach(topes); };
+COMANDOS.forEach(topes);
+// las opciones obligatorias van antes que las opcionales
+const orden = (c) => { const o = c.options || []; const k = o.findIndex((x) => !x.required); if (k >= 0) assert.ok(o.slice(k).every((x) => !x.required), c.name); o.forEach(orden); };
+COMANDOS.forEach(orden);
+
+// ── Día 2 ──────────────────────────────────────────────────────────────────
+// razas con base propia
+const dk = M.crearFicha({ nombre: 'D', raza: 'darkita', animal: 'cuervo', elemento: 'oscuridad', reparto: repartoD }, () => 0.5);
+for (const [x, extra] of [['velocidad', 0], ['suerte', 3]]) assert.ok(dk.atributos[x] - extra >= 25 && dk.atributos[x] - extra <= 30, x);
+assert.equal(dk.atributos.palomium, 0);
+assert.throws(() => M.crearFicha({ nombre: 'E', raza: 'enano', animal: 'oso', elemento: 'tierra', reparto: { destreza: 5, fuerza: 10 } }), /máximo/);
+const trol = M.crearFicha({ nombre: 'T', raza: 'troll', animal: 'oso', elemento: 'tierra', reparto });
+const orc = M.crearFicha({ nombre: 'O', raza: 'orco', animal: 'oso', elemento: 'tierra', reparto });
+assert.ok(M.vidaMaxima(trol) > 2 * M.vidaMaxima({ ...trol, raza: 'humano' }));
+assert.equal(M.RAZAS.troll.dano, 2); assert.ok(orc.atributos.velocidad < 5);
+assert.equal(nueva('sharkita').atributos.velocidad, 20);
+assert.equal(M.claveRaza('Dracónido'), 'draconido'); assert.ok(M.RAZAS[M.claveRaza('Hombre lagarto')]);
+assert.ok(Object.keys(M.RAZAS).length > 40);
+// ficha vieja (antes del día 2) se completa
+const vieja = { nombre: 'V', raza: 'elfo', animal: 'x', elemento: 'luz', atributos: { fuerza: 1, resistencia: 1, mana: 1, suerte: 1, palomium: 1 }, xp: 0, inventario: [], monedas: 0, piso: 1, vida: 5, mana: 5 };
+M.normalizar(vieja); assert.equal(vieja.atributos.destreza, 8); assert.equal(vieja.elementos[0].nombre, 'luz'); assert.equal(vieja.fama, 0);
+
+// pacto: los darkitas llevan 3 elementos; los demás cambian el suyo
+M.pacto(dk, 'fuego'); M.pacto(dk, 'agua'); assert.equal(dk.elementos.length, 3);
+assert.equal(M.pacto(dk, 'luz').soltado, 'oscuridad');
+const hu = nueva('humano'); assert.equal(M.pacto(hu, 'agua', 'sacrificar su espada').soltado, 'fuego'); assert.equal(hu.elementos.length, 1);
+
+// fama: cambia precios y se cuenta en otros pueblos
+const heroe = nueva('humano');
+assert.equal(M.rumor(heroe), null);
+M.hazana(heroe, 'salvó a una niña en el bosque', 60);
+assert.equal(M.precioPara(100, heroe, 'humano'), 85);
+assert.match(M.rumor(heroe, () => 0), /salvó a una niña/);
+const malo = nueva('darkita', repartoD); M.hazana(malo, 'quemó una granja', -80);
+assert.equal(M.precioPara(10, malo, 'humano'), 20); assert.equal(M.pagaPara(100, malo, 'humano'), 50);
+
+// mochila: lo mismo apilado cuenta como 1; las mochilas dan espacio
+const carga = nueva('humano');
+for (let k = 0; k < 10; k++) M.agregarObjeto(carga, `cosa ${k}`);
+assert.throws(() => M.agregarObjeto(carga, 'otra'), /mochila/);
+M.agregarObjeto(carga, 'cosa 1', 99); M.quitarObjeto(carga, 'cosa 0'); M.agregarObjeto(carga, 'Mochila grande');
+assert.equal(M.espacio(carga), 30); M.agregarObjeto(carga, 'otra');
+
+// muerte: 35 % de objetos, hospital de un piso de abajo, deuda y precio por tu cabeza
+const muere = nueva('humano'); muere.piso = 12; muere.xp = 300; muere.monedas = 10;
+for (let k = 0; k < 9; k++) muere.inventario.push({ nombre: `obj ${k}`, cantidad: 1 });
+muere.inventario.push({ nombre: 'Carcaj', cantidad: 1 }, { nombre: 'Flechas', cantidad: 40 });
+const dia = 86400000;
+let m1 = M.morir(muere, [], fijo(3), 0);
+assert.equal(m1.definitiva, false); assert.equal(m1.piso, 5); // el mercado del piso 5
+assert.equal(m1.perdidos.length, 4); assert.ok(!m1.perdidos.includes('Flechas'));
+assert.equal(muere.xp, 270); assert.equal(muere.monedas, 0); assert.equal(m1.deuda, 25 * 3 - 10);
+assert.equal(M.revisarDeuda(muere, 5 * dia).castigos, 0);
+assert.equal(M.revisarDeuda(muere, 8 * dia).castigos, 1); assert.equal(muere.fama, -20);
+M.revisarDeuda(muere, 8 * dia); assert.equal(muere.fama, -20); // no castiga dos veces la misma semana
+M.revisarDeuda(muere, 22 * dia); assert.equal(muere.fama, -60); assert.ok(muere.titulos.includes('se busca'));
+muere.monedas = 1000; M.pagarDeuda(muere, 9999); assert.equal(muere.deuda, 0); assert.ok(!muere.titulos.includes('se busca'));
+const novato = nueva('humano'); assert.equal(M.morir(novato, []).definitiva, true); assert.equal(novato.muerto, true); // piso 1: sin hospital abajo
+const conPueblo = nueva('humano'); conPueblo.piso = 4;
+assert.equal(M.morir(conPueblo, [{ piso: 2, puntos: 500 }]).piso, 2);
+
+// zombi: 3 turnos, luego 2 en el siguiente combate, luego 1
+const zb = nueva('humano'); M.morderZombi(zb);
+assert.equal(M.zombiPasaTurno(zb), false); assert.equal(zb.zombi.turnos, 2);
+M.zombiEntraACombate(zb); assert.equal(zb.zombi.turnos, 2); M.zombiEntraACombate(zb); assert.equal(zb.zombi.turnos, 1);
+assert.equal(M.zombiPasaTurno(zb), true); assert.equal(M.destrezaEfectiva(zb), 0);
+
+// escaleras: jefe cada 10 pisos, lobos del piso 7 tras una masacre
+const sube = nueva('humano'); sube.piso = 10;
+assert.equal(M.buscarEscaleras(sube, fijo(20)).jefe, true);
+sube.jefes.push(10); assert.equal(M.buscarEscaleras(sube, fijo(20)).piso, 11);
+sube.piso = 4; assert.equal(M.buscarEscaleras(sube, fijo(20)).mercado, true);
+sube.piso = 7; sube.masacres.push(7);
+let k7 = 0; const lava = () => [0.999, 0.0005][k7++ % 2];
+assert.match(M.buscarEscaleras(sube, lava).especial.nombre, /lava/);
+k7 = 0; const nada = () => [0.999, 0.5][k7++ % 2];
+assert.equal(M.buscarEscaleras(sube, nada).piso, 8);
+
+// pueblos: uno por piso, no en mercados, alcalde, crece solo, coliseo
+const ps = [];
+M.fundarPueblo(ps, 'Alfa', 'a', 2, 0);
+assert.throws(() => M.fundarPueblo(ps, 'Beta', 'b', 2, 0), /un pueblo grande por piso/);
+assert.throws(() => M.fundarPueblo(ps, 'Beta', 'b', 15, 0), /mercado/);
+assert.equal(M.crecerSolo(ps[0], 3 * dia), 0); // sin alcalde no crece solo
+ps[0].alcalde = 'Don Pepe'; assert.equal(M.crecerSolo(ps[0], 5 * dia), 2); // 2 días × 1 punto de campamento
+assert.equal(M.sumarPuntos(ps[0], 2000, 'a').coliseo, true);
+assert.equal(M.mayorSocio(ps[0]), null);
+
+// el bot del día 2: pueblo con alcalde, visita, enemigo, botín, escaleras, narrador
+const p2 = (m, name, options = [], extra = {}) => manejar({ member: m, data: { name: 'pueblo', options: sub(name, options) } }, { almacen, rolNarrador: '99', ...extra });
+res = await p2(jugador, 'alcalde', [{ name: 'nombre', value: 'Kael' }]); assert.match(res.data.content, /otra persona/);
+res = await p2(jugador, 'alcalde', [{ name: 'nombre', value: 'Doña Rosa' }]); assert.match(res.data.content, /alcalde/);
+res = await p2(otro, 'alcalde', [{ name: 'nombre', value: 'Yo' }]); assert.match(res.data.content, /Sólo quien fundó/);
+res = await p2(otro, 'visitar', [{ name: 'nombre', value: 'Nueva Mazi' }]); assert.match(res.data.content, /Te miran feo/); // un elfo fundó el pueblo; Brea es darkita
+res = await p2(jugador, 'ver'); assert.match(res.data.content, /Mayor socio/); assert.match(res.data.content, /Doña Rosa/);
+const pts = db.get('__pueblos')[0].puntos;
+await p2(jugador, 'ver', [], { ahora: Date.now() + 3 * dia }); assert.ok(db.get('__pueblos')[0].puntos > pts); // creció solo
+res = await p2(jugador, 'coliseo', [{ name: 'rival', value: '3' }]); assert.match(res.data.content, /coliseo/);
+
+// combate contra enemigo con botín
+const c2 = (m, name, options = []) => manejar({ member: m, data: { name: 'combate', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(17) });
+await c2(narrador, 'terminar');
+db.get('1').vida = 1000; db.get('1').atributos.velocidad = 50;
+res = await c2(jugador, 'enemigo', [{ name: 'nombre', value: 'Slime' }]); assert.equal(res.data.flags, 64);
+res = await c2(narrador, 'enemigo', [{ name: 'nombre', value: 'Slime' }, { name: 'piso', value: 1 }]); assert.match(res.data.content, /Aparece \*\*Slime/);
+await c2(jugador, 'unirse');
+res = await c2(narrador, 'iniciar'); assert.match(res.data.content, /Turno de <@1>/);
+res = await c2(jugador, 'accion', [{ name: 'tipo', value: 'defender' }]); assert.match(res.data.content, /turno completo/);
+assert.match(res.data.content, /Slime/); // el enemigo juega solo
+for (let k = 0; k < 30 && db.get('__combate').activo; k++) {
+  res = await c2(jugador, 'atacar', [{ name: 'como', value: 'salto desde la roca, giro en el aire y le clavo la espada en el centro con todo mi peso' }]);
+}
+assert.match(res.data.content, /Victoria/); assert.match(res.data.content, /suelta/);
+const bt = (m, name, options = []) => manejar({ member: m, data: { name: 'botin', options: sub(name, options) } }, { almacen });
+res = await bt(jugador, 'ver'); assert.match(res.data.content, /orbe de habilidad/);
+res = await bt(jugador, 'tomar', [{ name: 'objeto', value: 'orbe' }]); assert.match(res.data.content, /Orbe de habilidad/);
+res = await bt(jugador, 'tomar', [{ name: 'objeto', value: db.get('__botin')[0].objetos[0] }]); assert.match(res.data.content, /ya tomaste/i);
+assert.ok(db.get('1').inventario.some((o) => /Orbe/.test(o.nombre)));
+
+// narrador: fama, pacto, masacre, jefe, guerra, muerte
+const nr = (name, options) => manejar({ member: narrador, data: { name: 'narrador', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(3) });
+res = await nr('fama', [{ name: 'jugador', value: '1' }, { name: 'cantidad', value: 40 }, { name: 'hazana', value: 'salvó a una niña de unos duendes' }]); assert.match(res.data.content, /Fama \+40/);
+res = await nr('pacto', [{ name: 'jugador', value: '3' }, { name: 'elemento', value: 'fuego' }]); assert.match(res.data.content, /pacto con el dios del fuego/);
+res = await nr('guerra', [{ name: 'pueblo', value: 'Nueva Mazi' }, { name: 'contra', value: 'nadie' }]); assert.equal(res.data.flags, 64);
+res = await nr('jefe', [{ name: 'jugador', value: '1' }]); assert.match(res.data.content, /no es de jefe/);
+res = await nr('estado', [{ name: 'jugador', value: '3' }, { name: 'estado', value: 'zombi' }]); assert.match(res.data.content, /muerde un zombi/);
+res = await nr('muerte', [{ name: 'jugador', value: '3' }]); assert.match(res.data.content, /hospital|final/);
+res = await manejar({ member: jugador, data: { name: 'ficha', options: sub('ver', []) } }, { almacen });
+assert.match(res.data.content, /salvó a una niña/);
+res = await manejar({ member: jugador, data: { name: 'escaleras' } }, { almacen, azar: fijo(20) });
+assert.match(res.data.content, /sube al \*\*piso|último piso/);
 
 console.log('Bot de rol: todas las pruebas pasan.');

@@ -6,12 +6,86 @@
 // Juego: La Torre del Aventurero (reglas de Carlos en rol/JUEGO.md). Los
 // números marcados PROPUESTA los ajusta Carlos aquí, sin tocar el bot.
 
+// atributos con base común (5) y cambios por raza: PROPUESTA salvo lo que dijo Carlos
+// (orco, troll, enano, sharkita y darkita vienen de sus reglas).
+const raza = (base = {}, extra = {}) => ({ base, ...extra });
+export const RAZAS = {
+  // las de la torre
+  sharkita: raza({ velocidad: 20, fuerza: 7, resistencia: 6 }, { rasgos: 'aletas, branquias, nada muy bien' }),
+  palomita: raza({ palomium: 15, mana: 8 }, { rasgos: 'como ángel, piel agrietada por palomium, halo roto', usaPalomium: true }),
+  darkita: raza({ palomium: 0 }, { rasgos: 'piel agrietada por palomium, cuernos, sin halo', aleatorio: [25, 30], sinPalomium: true, maxElementos: 3 }),
+  troll: raza({ fuerza: 15, resistencia: 1, velocidad: 2 }, { rasgos: 'enorme y regenera', vidaX: 3, dano: 2, tamano: 2 }),
+  // las de Dungeons and Dragons (todas las ediciones oficiales)
+  humano: raza({ suerte: 7 }),
+  elfo: raza({ destreza: 8, velocidad: 8, mana: 8, fuerza: 3, resistencia: 3 }, { rasgos: 'orejas largas' }),
+  semielfo: raza({ destreza: 6, mana: 6, suerte: 6 }),
+  enano: raza({ destreza: 50, resistencia: 9, fuerza: 7, velocidad: 3 }, { rasgos: 'bajo y fornido', fijos: ['destreza'] }),
+  mediano: raza({ suerte: 9, velocidad: 6, fuerza: 3 }, { rasgos: 'pequeño', tamano: 0.5 }),
+  gnomo: raza({ mana: 8, destreza: 7, fuerza: 2 }, { tamano: 0.5 }),
+  orco: raza({ fuerza: 15, resistencia: 8, velocidad: 2 }, { rasgos: 'colmillos, raza guerrera' }),
+  semiorco: raza({ fuerza: 10, resistencia: 6, velocidad: 4 }),
+  goblin: raza({ velocidad: 9, destreza: 7, suerte: 6, fuerza: 2, resistencia: 3 }, { rasgos: 'duende', tamano: 0.5 }),
+  hobgoblin: raza({ resistencia: 7, fuerza: 7 }),
+  bugbear: raza({ fuerza: 9, destreza: 6 }),
+  kobold: raza({ destreza: 6, velocidad: 7, fuerza: 2 }, { tamano: 0.5 }),
+  draconido: raza({ fuerza: 8, resistencia: 7 }, { rasgos: 'escamas, aliento' }),
+  tiefling: raza({ mana: 8, suerte: 6 }, { rasgos: 'cuernos y cola' }),
+  aasimar: raza({ mana: 7, resistencia: 6 }),
+  goliat: raza({ fuerza: 11, resistencia: 8, velocidad: 3 }, { tamano: 1.5 }),
+  firbolg: raza({ fuerza: 8, mana: 7 }),
+  genasi: raza({ mana: 8 }),
+  githyanki: raza({ fuerza: 7, destreza: 7 }),
+  githzerai: raza({ mana: 7, velocidad: 7 }),
+  tabaxi: raza({ velocidad: 12, destreza: 7 }, { rasgos: 'felino' }),
+  leonino: raza({ fuerza: 9, velocidad: 7 }),
+  aarakocra: raza({ velocidad: 10, fuerza: 3 }, { rasgos: 'alas, vuela' }),
+  kenku: raza({ destreza: 7, suerte: 6 }),
+  'hombre-lagarto': raza({ resistencia: 8, fuerza: 7 }),
+  triton: raza({ resistencia: 6, mana: 6 }, { rasgos: 'respira bajo el agua' }),
+  tortle: raza({ resistencia: 11, velocidad: 2 }, { rasgos: 'caparazón' }),
+  minotauro: raza({ fuerza: 11, resistencia: 6, velocidad: 4 }),
+  centauro: raza({ velocidad: 11, fuerza: 8 }, { tamano: 1.5 }),
+  satiro: raza({ velocidad: 8, suerte: 6 }),
+  changeling: raza({ suerte: 7, destreza: 6 }, { rasgos: 'cambia de cara' }),
+  shifter: raza({ velocidad: 7, fuerza: 7 }),
+  forjado: raza({ resistencia: 10, mana: 2 }, { rasgos: 'cuerpo de metal' }),
+  kalashtar: raza({ mana: 9, fuerza: 3 }),
+  'yuan-ti': raza({ mana: 7, resistencia: 6 }),
+  hada: raza({ mana: 9, suerte: 7, fuerza: 1, resistencia: 2 }, { rasgos: 'alas pequeñas', tamano: 0.3 }),
+  harengon: raza({ velocidad: 9, suerte: 6 }),
+  owlin: raza({ destreza: 6, velocidad: 6 }, { rasgos: 'plumas, vuela' }),
+  plasmoide: raza({ resistencia: 7 }),
+  'thri-kreen': raza({ velocidad: 8, destreza: 7 }, { rasgos: 'cuatro brazos' }),
+  hadozee: raza({ destreza: 7, velocidad: 7 }),
+  giff: raza({ fuerza: 9, resistencia: 7 }),
+  autognomo: raza({ resistencia: 7, destreza: 7 }, { tamano: 0.5 }),
+  loxodon: raza({ resistencia: 10, fuerza: 8, velocidad: 3 }, { tamano: 1.5 }),
+  vedalken: raza({ mana: 8, destreza: 6 }),
+  locathah: raza({ resistencia: 7, velocidad: 6 }),
+  grung: raza({ velocidad: 7, destreza: 6 }, { tamano: 0.5 }),
+  verdan: raza({ suerte: 7, resistencia: 6 }),
+};
+
+// Relaciones entre razas: -1 se odian, 1 se llevan bien, el resto neutral.
+// Valen para los dos lados salvo palomitas y darkitas (reglas de Carlos en opinion()).
+// PROPUESTA salvo enanos-elfos y orcos-duendes, que dijo Carlos.
+export const RELACIONES = [
+  ['enano', 'elfo', -1], ['orco', 'goblin', -1], ['orco', 'elfo', -1], ['orco', 'enano', -1], ['enano', 'goblin', -1],
+  ['gnomo', 'kobold', -1], ['gnomo', 'goblin', -1], ['aasimar', 'tiefling', -1], ['githyanki', 'githzerai', -1],
+  ['enano', 'gnomo', 1], ['humano', 'mediano', 1], ['elfo', 'semielfo', 1], ['humano', 'semielfo', 1], ['orco', 'semiorco', 1],
+  ['goblin', 'hobgoblin', 1], ['goblin', 'bugbear', 1], ['hobgoblin', 'bugbear', 1], ['elfo', 'hada', 1], ['firbolg', 'hada', 1],
+  ['kobold', 'draconido', 1], ['centauro', 'satiro', 1], ['tabaxi', 'leonino', 1], ['sharkita', 'triton', 1],
+  ['troll', 'orco', 1], ['troll', 'enano', -1], ['elfo', 'troll', -1], ['hombre-lagarto', 'tortle', -1],
+];
+
 export const REGLAS = {
-  // los 5 atributos de La Torre del Aventurero
-  atributos: ['fuerza', 'resistencia', 'mana', 'suerte', 'palomium'],
-  // al crear se reparten EXACTAMENTE estos puntos (luego se suman raza, oficio y habilidad)
+  // atributos de La Torre del Aventurero (destreza y velocidad, día 2)
+  atributos: ['fuerza', 'resistencia', 'mana', 'suerte', 'palomium', 'destreza', 'velocidad'],
+  baseComun: 5,
+  // al crear se reparten EXACTAMENTE estos puntos encima de la base de la raza
   puntosIniciales: 15,
   maxAtributoInicial: 10,
+  maxAtributo: 50,
   vidaBase: 10,
   vidaPorResistencia: 2,
   manaBase: 5,
@@ -20,51 +94,97 @@ export const REGLAS = {
   dadoPrueba: 20,
   dificultades: { facil: 8, normal: 12, dificil: 16, heroica: 20 },
   xpPorNivel: 100,
-  maxInventario: 30,
+  // mochila: lo mismo apilado cuenta como 1. Mochilas más grandes dan espacio (PROPUESTA)
+  espacioBase: 10,
+  mochilas: { 'mochila enorme': 40, 'mochila grande': 20, mochila: 10 },
   pisos: 9111,
-  // los 9 elementos que nacen del palomium
+  pisosMercado: [5, 15, 25, 35],
+  cadaJefe: 10,
   elementos: ['agua', 'fuego', 'tierra', 'planta', 'aire', 'sangre', 'luz', 'veneno', 'oscuridad'],
-  // bonos de raza: PROPUESTA, Carlos los ajusta
-  razas: {
-    sharkita: { bono: { fuerza: 1, resistencia: 1 }, rasgos: 'aletas, branquias, nada muy bien' },
-    palomita: { bono: { palomium: 2 }, rasgos: 'como ángel, piel agrietada por palomium, aureola rota' },
-    darkita: { bono: { fuerza: 2 }, rasgos: 'piel agrietada por palomium, cuernos' },
-    humano: { bono: { suerte: 2 }, rasgos: '' },
-    elfo: { bono: { mana: 2 }, rasgos: 'orejas largas' },
-    enano: { bono: { resistencia: 2 }, rasgos: 'bajo y fornido' },
-    mediano: { bono: { suerte: 1, resistencia: 1 }, rasgos: 'pequeño y ágil' },
-    orco: { bono: { fuerza: 2 }, rasgos: 'colmillos' },
-  },
-  // a qué se dedicaba antes de que la torre lo secuestrara: PROPUESTA (+1 a un atributo)
+  razas: RAZAS,
+  // a qué se dedicaba antes de la torre: +1 a un atributo (PROPUESTA)
   oficios: {
-    herrero: 'fuerza', cazador: 'fuerza', soldado: 'resistencia', granjero: 'resistencia', marinero: 'resistencia',
-    erudito: 'mana', alquimista: 'mana', apostador: 'suerte', ladron: 'suerte', comerciante: 'suerte',
-    sacerdote: 'palomium', curandero: 'palomium', otro: null,
+    herrero: 'fuerza', cazador: 'velocidad', soldado: 'resistencia', granjero: 'resistencia', marinero: 'resistencia',
+    erudito: 'mana', alquimista: 'mana', apostador: 'suerte', ladron: 'destreza', comerciante: 'suerte',
+    sacerdote: 'palomium', curandero: 'palomium', artesano: 'destreza', mensajero: 'velocidad', otro: null,
   },
-  // reputación: cómo ve una raza (quien) a otra (a quién): -1 odio, 0 neutral, +1 aprecio
-  // multiplicadores de precio y de paga según esa opinión: PROPUESTA
-  precioPorOpinion: { '-1': 1.5, 0: 1, 1: 0.85 },
-  pagaPorOpinion: { '-1': 0.7, 0: 1, 1: 1.15 },
-  // pueblos: puntos para cada nivel. Al llegar a Villa abre el Gremio.
+  // opinión total de -2 a 2 (raza + fama + lo que hiciste por ese pueblo): PROPUESTA
+  precioPorOpinion: { '-2': 2, '-1': 1.5, 0: 1, 1: 0.85, 2: 0.7 },
+  pagaPorOpinion: { '-2': 0.5, '-1': 0.7, 0: 1, 1: 1.15, 2: 1.3 },
+  famaParaNotarse: 30,
+  famaParaOpinion: 50,
+  // combate (día 2): 1 ataque + 2 objetos + 1 habilidad por turno
+  objetosPorTurno: 2,
+  suertePorPunto: 0.1,
+  fuerzaPorPunto: 0.05,
+  resistenciaPorPunto: 0.05,
+  // creatividad de 1 (bien chafa) a 5 (épico): el multiplicador más fuerte. PROPUESTA
+  creatividad: { 1: 0.25, 2: 0.5, 3: 1, 4: 2, 5: 3 },
+  // dado × destreza cuando te pasas de acciones: PROPUESTA
+  destreza: [{ hasta: 40, res: 'desastre', mult: 0 }, { hasta: 100, res: 'falla', mult: 0 }, { hasta: 200, res: 'a medias', mult: 0.5 }, { hasta: Infinity, res: 'perfecto', mult: 1 }],
+  // enemigos: Carlos dijo jefes 1000 veces más poderosos; en vida lo dejé en 50 para que se pueda matar en Discord
+  enemigos: {
+    basico: { atributos: 1, vida: 1, botin: [1, 2], orbes: 'uno' },
+    especial: { atributos: 2, vida: 5, botin: [2, 6], orbes: 'uno' },
+    jefe: { atributos: 3, vida: 50, botin: [5, 10], orbes: 'por jugador' },
+    gremio: { atributos: 5, vida: 3, botin: [1, 3], orbes: 'uno' },
+  },
+  // pueblos: puntos para cada nivel
   nivelesPueblo: [
     { nombre: 'Fogata', puntos: -1 }, { nombre: 'Campamento', puntos: 0 }, { nombre: 'Aldea', puntos: 50 },
     { nombre: 'Pueblo', puntos: 150 }, { nombre: 'Villa', puntos: 400 }, { nombre: 'Ciudad', puntos: 1000 },
   ],
   nivelGremio: 4,
+  nivelHospital: 4,
+  nivelColiseo: 5,
+  edificios: { 2: 'botica', 3: 'herrería y tienda', 4: 'Gremio de Aventureros y hospital', 5: 'coliseo' },
   puntosPorMaterial: 1,
   puntosPorMision: 10,
+  // crece solo cada día si tiene alcalde (PROPUESTA), según su nivel
+  crecimientoDiario: [0, 1, 3, 5, 8, 12],
+  // muerte y deudas (PROPUESTA salvo el 35 %)
+  pierdeObjetos: 0.35,
+  pierdeXp: 0.1,
+  pierdeAfinidad: 0.2,
+  hospitalPorNivel: 25,
+  plazoDeudaDias: 7,
+  famaPorSemanaDeuda: -20,
 };
 
-// Reglas de Carlos: todos odian a los darkitas; todos aman a las palomitas
-// menos los darkitas; las palomitas aman a todos pero no le agradan a los darkitas.
+const DIA = 86400000;
+const sinAcentos = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+export const claveRaza = (t) => {
+  const k = sinAcentos(t);
+  const alias = { duende: 'goblin', dragonborn: 'draconido', 'dracónido': 'draconido', warforged: 'forjado', 'lizardfolk': 'hombre-lagarto', lagarto: 'hombre-lagarto', tortuga: 'tortle', fairy: 'hada', yuanti: 'yuan-ti', 'thrikreen': 'thri-kreen' };
+  return alias[k] || k;
+};
+const deRaza = (r) => RAZAS[r] || {};
+export const esMercado = (piso) => REGLAS.pisosMercado.includes(piso);
+export const esPisoJefe = (piso) => piso % REGLAS.cadaJefe === 0;
+
+// Cómo ve una raza (quien) a otra (aQuien): -1, 0 o 1.
+// Carlos: todos odian a los darkitas; todos aman a las palomitas menos los
+// darkitas; las palomitas aman a todos pero no le agradan a los darkitas.
 export function opinion(quien, aQuien) {
   if (quien === 'palomita') return 1;
   if (aQuien === 'darkita') return quien === 'darkita' ? 0 : -1;
   if (aQuien === 'palomita') return quien === 'darkita' ? -1 : 1;
+  for (const [a, b, v] of RELACIONES) if ((a === quien && b === aQuien) || (b === quien && a === aQuien)) return v;
   return 0;
 }
-export const precioPara = (base, raza, vendedor = 'humano') => Math.ceil(base * REGLAS.precioPorOpinion[opinion(vendedor, raza)]);
-export const pagaPara = (base, raza, quienPaga = 'humano') => Math.floor(base * REGLAS.pagaPorOpinion[opinion(quienPaga, raza)]);
+
+// Opinión total (-2 a 2): la de la raza, más tu fama, más lo que has hecho por ese pueblo.
+export function opinionDe(observador, quien, pueblo = null, id = null) {
+  if (typeof quien === 'string') return opinion(observador, quien);
+  let o = opinion(observador, quien.raza);
+  const fama = quien.fama || 0;
+  if (fama >= REGLAS.famaParaOpinion) o += 1; else if (fama <= -REGLAS.famaParaOpinion) o -= 1;
+  const rep = pueblo && id ? (pueblo.reputacion?.[id] || 0) : 0;
+  if (rep >= REGLAS.famaParaOpinion) o += 1; else if (rep <= -REGLAS.famaParaOpinion) o -= 1;
+  return Math.max(-2, Math.min(2, o));
+}
+export const precioPara = (base, quien, vendedor = 'humano', pueblo = null, id = null) => Math.ceil(base * REGLAS.precioPorOpinion[opinionDe(vendedor, quien, pueblo, id)]);
+export const pagaPara = (base, quien, quienPaga = 'humano', pueblo = null, id = null) => Math.floor(base * REGLAS.pagaPorOpinion[opinionDe(quienPaga, quien, pueblo, id)]);
 
 const limpio = (t, max = 40) => String(t ?? '').replace(/[@#`*_~|<>]/g, '').trim().slice(0, max);
 
@@ -93,40 +213,65 @@ export function nivelDe(xp) {
 }
 
 export function vidaMaxima(f) {
-  return REGLAS.vidaBase + REGLAS.vidaPorResistencia * (f.atributos.resistencia || 0) + 2 * (nivelDe(f.xp) - 1);
+  if (f.vidaMax) return f.vidaMax; // enemigos
+  const v = REGLAS.vidaBase + REGLAS.vidaPorResistencia * (f.atributos.resistencia || 0) + 2 * (nivelDe(f.xp) - 1);
+  return Math.round(v * (deRaza(f.raza).vidaX || 1));
 }
 
 export function manaMaximo(f) {
   return REGLAS.manaBase + REGLAS.manaPorMana * (f.atributos.mana || 0);
 }
 
-export function crearFicha({ nombre, raza, animal, elemento, oficio = 'otro', reparto = {} }) {
+export const destrezaEfectiva = (f) => (f.zombi?.convertido ? 0 : f.atributos.destreza || 0);
+
+// Fichas viejas (de antes del día 2) se completan con lo nuevo.
+export function normalizar(f) {
+  if (!f || f.enemigo) return f;
+  const base = deRaza(f.raza).base || {};
+  for (const x of REGLAS.atributos) if (f.atributos[x] == null) f.atributos[x] = base[x] ?? REGLAS.baseComun;
+  if (!f.elementos) f.elementos = f.elemento ? [{ nombre: f.elemento, afinidad: 0, dios: null, condicion: '' }] : [];
+  f.fama ??= 0; f.hazanas ??= []; f.titulos ??= []; f.masacres ??= []; f.jefes ??= [];
+  f.deuda ??= 0; f.corrupcion ??= 0; f.zombi ??= null;
+  return f;
+}
+
+export function crearFicha({ nombre, raza: r0, animal, elemento, oficio = 'otro', reparto = {} }, azar = Math.random) {
   const n = limpio(nombre);
   if (!n) throw new Error('La ficha necesita nombre.');
-  const r = String(raza || '').toLowerCase();
-  if (!REGLAS.razas[r]) throw new Error(`Raza desconocida. Hay: ${Object.keys(REGLAS.razas).join(', ')}.`);
+  const r = claveRaza(r0);
+  if (!RAZAS[r]) throw new Error(`Raza desconocida. Hay: ${Object.keys(RAZAS).join(', ')}.`);
+  const R = RAZAS[r];
   const el = String(elemento || '').toLowerCase();
   if (!REGLAS.elementos.includes(el)) throw new Error(`Elemento desconocido. Hay: ${REGLAS.elementos.join(', ')}.`);
   const an = limpio(animal, 30);
   if (!an) throw new Error('Elige un animal.');
   const of = String(oficio || 'otro').toLowerCase();
   if (!(of in REGLAS.oficios)) throw new Error(`Oficio desconocido. Hay: ${Object.keys(REGLAS.oficios).join(', ')}.`);
-  const atributos = Object.fromEntries(REGLAS.atributos.map((x) => [x, 0]));
+  // base de la raza (los darkitas nacen con todo entre 25 y 30)
+  const atributos = {};
+  for (const x of REGLAS.atributos) {
+    if (R.base[x] != null) atributos[x] = R.base[x];
+    else if (R.aleatorio) atributos[x] = R.aleatorio[0] + Math.floor(azar() * (R.aleatorio[1] - R.aleatorio[0] + 1));
+    else atributos[x] = REGLAS.baseComun;
+  }
   let gastados = 0;
   for (const [x, v] of Object.entries(reparto)) {
     if (!REGLAS.atributos.includes(x)) throw new Error(`Atributo desconocido: ${x}.`);
     const p = Math.max(0, Math.floor(Number(v) || 0));
     if (p > REGLAS.maxAtributoInicial) throw new Error(`Máximo ${REGLAS.maxAtributoInicial} puntos en ${x}.`);
+    if (p && (R.fijos || []).includes(x)) throw new Error(`Un ${r} ya nace con ${x} al máximo: no le puedes poner puntos.`);
+    if (p && x === 'palomium' && R.sinPalomium) throw new Error('Los darkitas no usan palomium: pon esos puntos en otra cosa.');
     gastados += p;
     atributos[x] += p;
   }
   if (gastados !== REGLAS.puntosIniciales) throw new Error(`Reparte exactamente ${REGLAS.puntosIniciales} puntos (llevas ${gastados}).`);
-  for (const [x, v] of Object.entries(REGLAS.razas[r].bono)) atributos[x] += v;
-  if (REGLAS.oficios[of]) atributos[REGLAS.oficios[of]] += 1;
-  const f = {
+  const ofA = REGLAS.oficios[of];
+  if (ofA && !(R.fijos || []).includes(ofA) && !(ofA === 'palomium' && R.sinPalomium)) atributos[ofA] += 1;
+  for (const x of REGLAS.atributos) atributos[x] = Math.min(REGLAS.maxAtributo, atributos[x]);
+  const f = normalizar({
     nombre: n, raza: r, animal: an, elemento: el, oficio: of, atributos,
     habilidad: null, trasfondo: '', xp: 0, inventario: [], monedas: 10, piso: 1, pueblo: null, gremio: null,
-  };
+  });
   f.vida = vidaMaxima(f);
   f.mana = manaMaximo(f);
   return f;
@@ -147,7 +292,7 @@ export function ajustarHabilidad(f, descripcion, bono) {
   if (bono && !f.habilidad.bono) {
     if (!REGLAS.atributos.includes(bono)) throw new Error(`Atributo desconocido: ${bono}.`);
     f.habilidad.bono = bono;
-    f.atributos[bono] += 1;
+    f.atributos[bono] = Math.min(REGLAS.maxAtributo, f.atributos[bono] + 1);
   }
   f.habilidad.estado = 'aprobada';
   return f.habilidad;
@@ -158,6 +303,56 @@ export function descansar(f) {
   f.mana = manaMaximo(f);
 }
 
+// ── Elementos y pactos con los dioses ─────────────────────────────────────
+// Las palomitas usan palomium: cualquier elemento, pero se corrompen.
+// Los darkitas llevan hasta 3 elementos; los demás, uno. Cambiar = pacto.
+export function puedeUsar(f, el) {
+  if (deRaza(f.raza).usaPalomium) return true;
+  return (f.elementos || []).some((e) => e.nombre === el);
+}
+
+export function pacto(f, elemento, condicion = '') {
+  const el = String(elemento || '').toLowerCase();
+  if (!REGLAS.elementos.includes(el)) throw new Error(`Elemento desconocido. Hay: ${REGLAS.elementos.join(', ')}.`);
+  if (f.elementos.some((e) => e.nombre === el)) throw new Error(`Ya tiene ${el}.`);
+  const max = deRaza(f.raza).maxElementos || 1;
+  const nuevo = { nombre: el, afinidad: 0, dios: `dios del ${el}`, condicion: limpio(condicion, 200) };
+  let soltado = null;
+  if (f.elementos.length >= max) soltado = f.elementos.shift().nombre; // el dios anterior se lo quita
+  f.elementos.push(nuevo);
+  f.elemento = f.elementos[0].nombre;
+  return { soltado, nuevo };
+}
+
+// ── Fama ──────────────────────────────────────────────────────────────────
+export function hazana(f, texto, puntos, piso = f.piso) {
+  const t = limpio(texto, 200);
+  f.fama = Math.max(-1000, Math.min(1000, (f.fama || 0) + Math.trunc(puntos)));
+  if (t) {
+    f.hazanas.push({ texto: t, puntos: Math.trunc(puntos), piso });
+    f.hazanas = f.hazanas.slice(-10);
+  }
+  return f.fama;
+}
+
+export function ponerTitulo(f, t) {
+  if (!f.titulos.includes(t)) f.titulos.push(t);
+}
+
+// Lo que se cuenta de ti en otros pueblos: te reconocen por tu cuerpo y tu forma de pelear.
+export function rumor(f, azar = Math.random) {
+  if (Math.abs(f.fama || 0) < REGLAS.famaParaNotarse || !f.hazanas.length) return null;
+  const buena = f.fama > 0;
+  const cand = f.hazanas.filter((h) => (h.puntos >= 0) === buena);
+  const h = (cand.length ? cand : f.hazanas)[Math.floor(azar() * (cand.length || f.hazanas.length))];
+  const señas = [`un ${f.raza} con rasgos de ${f.animal}`, `alguien que pelea con ${f.elemento}`];
+  if (f.habilidad?.estado === 'aprobada') señas.push(`quien usa «${f.habilidad.nombre}»`);
+  const quien = señas[Math.floor(azar() * señas.length)];
+  return buena
+    ? `Dicen que ${quien}, **${f.nombre}**, ${h.texto}.`
+    : `Cuidado: dicen que ${quien}, **${f.nombre}**, ${h.texto}.`;
+}
+
 // Prueba: d20 + atributo contra una dificultad. 20 natural siempre pasa
 // (crítico), 1 natural siempre falla (pifia).
 export function prueba(ficha, atributo, dificultad = 'normal', azar = Math.random) {
@@ -165,7 +360,7 @@ export function prueba(ficha, atributo, dificultad = 'normal', azar = Math.rando
   const cd = typeof dificultad === 'number' ? dificultad : REGLAS.dificultades[dificultad];
   if (!cd) throw new Error(`Dificultad desconocida. Hay: ${Object.keys(REGLAS.dificultades).join(', ')}.`);
   const dado = tirarDado(REGLAS.dadoPrueba, azar);
-  const bono = ficha.atributos[atributo] || 0;
+  const bono = atributo === 'destreza' ? destrezaEfectiva(ficha) : ficha.atributos[atributo] || 0;
   const total = dado + bono;
   const critico = dado === REGLAS.dadoPrueba;
   const pifia = dado === 1;
@@ -185,26 +380,36 @@ export function darXp(ficha, xp) {
   const maxAntes = vidaMaxima(ficha);
   ficha.xp = Math.max(0, ficha.xp + Math.trunc(xp));
   const despues = nivelDe(ficha.xp);
-  // subir de nivel también sube la vida máxima: se suma la diferencia
   if (despues > antes) ficha.vida += vidaMaxima(ficha) - maxAntes;
   ficha.vida = Math.min(ficha.vida, vidaMaxima(ficha));
   return { nivelAntes: antes, nivel: despues, subio: despues > antes };
 }
 
+// ── Inventario ────────────────────────────────────────────────────────────
+// Un montón de lo mismo cuenta como 1. Las mochilas dan más espacio.
+export function espacio(f) {
+  let extra = 0;
+  for (const o of f.inventario) {
+    const k = Object.keys(REGLAS.mochilas).find((m) => o.nombre.toLowerCase().startsWith(m));
+    if (k) extra = Math.max(extra, REGLAS.mochilas[k]);
+  }
+  return REGLAS.espacioBase + extra;
+}
+
 export function agregarObjeto(ficha, objeto, cantidad = 1) {
-  const n = limpio(objeto, 30);
+  const n = limpio(objeto, 40);
   if (!n) throw new Error('¿Qué objeto?');
   const c = Math.max(1, Math.trunc(cantidad));
   const hay = ficha.inventario.find((o) => o.nombre.toLowerCase() === n.toLowerCase());
   if (hay) hay.cantidad += c;
   else {
-    if (ficha.inventario.length >= REGLAS.maxInventario) throw new Error('Inventario lleno.');
+    if (ficha.inventario.length >= espacio(ficha)) throw new Error('La mochila está llena. Consigue una más grande.');
     ficha.inventario.push({ nombre: n, cantidad: c });
   }
 }
 
 export function quitarObjeto(ficha, objeto, cantidad = 1) {
-  const n = limpio(objeto, 30).toLowerCase();
+  const n = limpio(objeto, 40).toLowerCase();
   const i = ficha.inventario.findIndex((o) => o.nombre.toLowerCase() === n);
   if (i < 0) throw new Error('No tienes eso.');
   const c = Math.max(1, Math.trunc(cantidad));
@@ -226,63 +431,273 @@ export function textoPrueba(nombre, atributo, r) {
 }
 
 export function textoFicha(f) {
+  normalizar(f);
   const attrs = REGLAS.atributos.map((x) => `${x} ${f.atributos[x]}`).join(' · ');
   const inv = f.inventario.length ? f.inventario.map((o) => `${o.nombre}${o.cantidad > 1 ? ' ×' + o.cantidad : ''}`).join(', ') : 'vacío';
   const hab = f.habilidad ? `${f.habilidad.nombre} (${f.habilidad.estado}): ${f.habilidad.descripcion}` : 'sin proponer (/ficha habilidad)';
+  const els = deRaza(f.raza).usaPalomium
+    ? `palomium: cualquier elemento (corrupción ${f.corrupcion})`
+    : f.elementos.map((e) => `${e.nombre} (afinidad ${e.afinidad})`).join(', ');
   return [
-    `**${f.nombre}** — ${f.raza} con rasgos de ${f.animal}, elemento ${f.elemento}. Nivel ${nivelDe(f.xp)} (${f.xp} XP)`,
+    `**${f.nombre}** — ${f.raza} con rasgos de ${f.animal}. Nivel ${nivelDe(f.xp)} (${f.xp} XP)${f.titulos.length ? ` · ${f.titulos.join(', ')}` : ''}`,
     `Antes de la torre: ${f.oficio}${f.trasfondo ? ` — ${f.trasfondo}` : ''}`,
-    `Vida ${f.vida}/${vidaMaxima(f)} · Maná ${f.mana}/${manaMaximo(f)} · Monedas ${f.monedas} · Piso ${f.piso}`,
+    `Vida ${f.vida}/${vidaMaxima(f)} · Maná ${f.mana}/${manaMaximo(f)} · Monedas ${f.monedas}${f.deuda ? ` · Debe ${f.deuda}` : ''} · Piso ${f.piso} · Fama ${f.fama}`,
     attrs,
+    `Elementos: ${els}`,
     `Habilidad: ${hab}`,
-    `Inventario: ${inv}`,
+    `Mochila (${f.inventario.length}/${espacio(f)}): ${inv}`,
+    f.zombi ? (f.zombi.convertido ? '🧟 Zombificado: no controla su cuerpo.' : `🧟 Mordido por zombi: ${f.zombi.turnos} turnos en combate antes de zombificarse. Ve a un hospital.`) : '',
     f.pueblo ? `Pueblo: ${f.pueblo}${f.gremio ? ` · Gremio, rango ${f.gremio}` : ''}` : '',
+    f.muerto ? '💀 Murió de verdad: no había ningún hospital en los pisos de abajo.' : '',
   ].filter(Boolean).join('\n');
 }
 
 // ── Combate ───────────────────────────────────────────────────────────────
-// Iniciativa: d20 + suerte, de mayor a menor. Ataque: d20 + atributo contra
-// la defensa del otro (10 + resistencia). Daño: d6 + la mitad del atributo.
-// Atacar con maná es magia de tu elemento y gasta maná.
-export function defensa(f) {
-  return 10 + (f.atributos.resistencia || 0);
+// Turno (Carlos): 1 ataque + 2 objetos + 1 habilidad, todo junto en un ataque.
+// Moverse, esquivar, defenderse, prepararse o cambiar equipo es turno completo.
+// Si te pasas de acciones: dado × destreza. Multiplicadores: creatividad,
+// suerte (0.1 por punto), fuerza, elemento; la resistencia del otro lo baja.
+// Todos se miden con la estadística y lo que salió en el dado.
+export function enemigo({ nombre, tipo = 'basico', piso = 1 }) {
+  const T = REGLAS.enemigos[tipo];
+  if (!T) throw new Error(`Tipo de enemigo desconocido. Hay: ${Object.keys(REGLAS.enemigos).join(', ')}.`);
+  const n = limpio(nombre, 40) || 'Criatura';
+  // los del Gremio que te cazan pelean como de 5 veces su piso
+  const base = Math.min(REGLAS.maxAtributo, Math.round((REGLAS.baseComun + Math.floor(piso / 2)) * T.atributos));
+  const atributos = Object.fromEntries(REGLAS.atributos.map((x) => [x, base]));
+  const vidaMax = Math.round((REGLAS.vidaBase + REGLAS.vidaPorResistencia * base) * T.vida);
+  return { nombre: n, raza: 'monstruo', tipo, piso, atributos, vidaMax, vida: vidaMax, mana: 0, xp: 0, enemigo: true, inventario: [] };
 }
 
 export function iniciativa(participantes, azar = Math.random) {
   return participantes
-    .map((p) => ({ ...p, ini: tirarDado(20, azar) + (p.ficha.atributos.suerte || 0) }))
-    .sort((a, b) => b.ini - a.ini);
+    .map((p) => ({ ...p, ini: p.ficha.atributos.velocidad || 0, desempate: tirarDado(20, azar) }))
+    .sort((a, b) => b.ini - a.ini || b.desempate - a.desempate);
 }
 
-export function ataque(atacante, defensor, atributo = 'fuerza', azar = Math.random) {
-  if (!REGLAS.atributos.includes(atributo)) throw new Error(`Atributo desconocido: ${atributo}.`);
-  if (atributo === 'mana') {
-    if ((atacante.mana ?? 0) < REGLAS.costoMagia) throw new Error(`No te alcanza el maná (cuesta ${REGLAS.costoMagia}).`);
-    atacante.mana -= REGLAS.costoMagia;
-  }
+// Sin narrador, el bot calcula la creatividad por lo detallado del ataque (PROPUESTA).
+export function creatividadDeTexto(t) {
+  const palabras = String(t || '').trim().split(/\s+/).filter(Boolean).length;
+  return palabras < 6 ? 1 : palabras < 15 ? 2 : palabras < 35 ? 3 : palabras < 70 ? 4 : 5;
+}
+
+export function chequeoDestreza(f, azar = Math.random) {
   const dado = tirarDado(20, azar);
-  const total = dado + (atacante.atributos[atributo] || 0);
-  const cd = defensa(defensor);
-  const critico = dado === 20;
-  const acierta = critico || (dado !== 1 && total >= cd);
-  let dano = 0;
-  if (acierta) {
-    dano = tirarDado(6, azar) + Math.floor((atacante.atributos[atributo] || 0) / 2);
-    if (critico) dano *= 2;
-    dano = Math.max(1, dano);
+  const valor = dado * destrezaEfectiva(f);
+  const fila = REGLAS.destreza.find((d) => valor < d.hasta);
+  return { dado, valor, ...fila };
+}
+
+export function golpe(atacante, defensor, { creatividad = 3, elemento = null, objetos = 0, extra = 0, defendiendo = false } = {}, azar = Math.random) {
+  if (elemento) {
+    if (!REGLAS.elementos.includes(elemento)) throw new Error('Elemento desconocido.');
+    if (!atacante.enemigo && !puedeUsar(atacante, elemento)) throw new Error(`No controlas ${elemento}: haz un pacto con su dios.`);
+    if (!atacante.enemigo && (atacante.mana ?? 0) < REGLAS.costoMagia) throw new Error(`No te alcanza el maná (cuesta ${REGLAS.costoMagia}).`);
   }
-  const vida = acierta ? cambiarVida(defensor, -dano) : null;
-  return { dado, total, cd, acierta, critico, dano, vida };
+  const excedidas = atacante.enemigo ? 0 : Math.max(0, objetos - REGLAS.objetosPorTurno) + Math.max(0, extra);
+  const destreza = excedidas ? chequeoDestreza(atacante, azar) : null;
+  if (elemento && !atacante.enemigo) {
+    atacante.mana -= REGLAS.costoMagia;
+    // usar palomium corrompe aunque falles
+    if (deRaza(atacante.raza).usaPalomium) atacante.corrupcion = (atacante.corrupcion || 0) + 1;
+  }
+  const r = { excedidas, destreza, acierta: false, critico: false, dano: 0, autodano: 0, creatividad, multiplicadores: {} };
+  if (destreza && destreza.mult === 0) {
+    if (destreza.res === 'desastre') { r.autodano = tirarDado(6, azar); cambiarVida(atacante, -r.autodano); }
+    return r;
+  }
+  const A = atacante.atributos, D = defensor.atributos;
+  const dado = tirarDado(20, azar);
+  r.dado = dado;
+  r.critico = dado === 20;
+  const cd = 10 + Math.floor((D.resistencia || 0) / 2) + (defendiendo ? 5 : 0);
+  r.cd = cd;
+  r.total = dado + Math.floor(destrezaEfectiva(atacante) / 2);
+  r.acierta = r.critico || (dado !== 1 && r.total >= cd);
+  if (!r.acierta) return r;
+  const k = dado / 20;
+  const m = r.multiplicadores;
+  m.creatividad = REGLAS.creatividad[creatividad] ?? 1;
+  m.suerte = 1 + REGLAS.suertePorPunto * (A.suerte || 0) * k;
+  m.fuerza = 1 + REGLAS.fuerzaPorPunto * (A.fuerza || 0) * k;
+  if (elemento && !atacante.enemigo) {
+    const e = atacante.elementos.find((x) => x.nombre === elemento);
+    m.elemento = 1 + (e ? e.afinidad : 0) / 100;
+  }
+  if (deRaza(atacante.raza).dano) m.raza = deRaza(atacante.raza).dano;
+  if (destreza) m.destreza = destreza.mult;
+  if (r.critico) m.critico = 2;
+  const res = 1 + REGLAS.resistenciaPorPunto * (D.resistencia || 0) * (defendiendo ? 2 : 1);
+  const base = tirarDado(6, azar);
+  r.dano = Math.max(1, Math.round(base * Object.values(m).reduce((a, b) => a * b, 1) / res));
+  r.vida = cambiarVida(defensor, -r.dano);
+  // la afinidad sube al usar el elemento, más con creatividad
+  if (elemento && !atacante.enemigo) {
+    let e = atacante.elementos.find((x) => x.nombre === elemento);
+    if (!e && deRaza(atacante.raza).usaPalomium) { e = { nombre: elemento, afinidad: 0, dios: null, condicion: '' }; atacante.elementos.push(e); }
+    if (e) e.afinidad = Math.min(100, e.afinidad + 1 + Math.max(0, creatividad - 3));
+  }
+  return r;
+}
+
+export function textoGolpe(a, d, r) {
+  const partes = [];
+  if (r.destreza) partes.push(`Hace ${r.excedidas} acciones de más: destreza d20 (${r.destreza.dado}) × ${destrezaEfectiva(a)} = ${r.destreza.valor} → ${r.destreza.res}.`);
+  if (r.autodano) return `${partes.join(' ')} **${a.nombre}** se tropieza y se lastima: ${r.autodano} de daño.`;
+  if (r.destreza && r.destreza.mult === 0) return `${partes.join(' ')} **${a.nombre}** no logra hacer el ataque.`;
+  if (!r.acierta) return `${partes.join(' ')} **${a.nombre}** ataca a **${d.nombre}**: d20 (${r.dado}) = ${r.total} contra ${r.cd} → falla.`.trim();
+  const mult = Object.entries(r.multiplicadores).map(([k, v]) => `${k} ×${Math.round(v * 100) / 100}`).join(', ');
+  return `${partes.join(' ')} **${a.nombre}** ataca a **${d.nombre}**: d20 (${r.dado}) = ${r.total} contra ${r.cd} → ${r.critico ? '¡CRÍTICO! ' : ''}**${r.dano}** de daño (${mult}). Queda en ${r.vida.despues}/${r.vida.max}${r.vida.caido ? ' — ¡cae!' : ''}`.trim();
+}
+
+// Botín: cada jugador toma UN objeto (o el orbe) por enemigo, diciéndolo. Lo demás desaparece.
+export function crearBotin(e, objetos, jugadores) {
+  const T = REGLAS.enemigos[e.tipo] || REGLAS.enemigos.basico;
+  return { enemigo: e.nombre, objetos: [...objetos], orbes: T.orbes === 'por jugador' ? jugadores : 1, tomaron: [] };
+}
+
+export function tomarBotin(b, id, f, objeto) {
+  if (b.tomaron.includes(id)) throw new Error(`Ya tomaste algo de ${b.enemigo}.`);
+  const n = limpio(objeto, 40).toLowerCase();
+  let nombre;
+  if (n.startsWith('orbe')) {
+    if (b.orbes < 1) throw new Error('Ya no queda orbe.');
+    nombre = `Orbe de habilidad (${b.enemigo})`;
+    agregarObjeto(f, nombre);
+    b.orbes -= 1;
+  } else {
+    const k = b.objetos.findIndex((o) => o.toLowerCase() === n);
+    if (k < 0) throw new Error(`${b.enemigo} no soltó eso.`);
+    nombre = b.objetos[k];
+    agregarObjeto(f, nombre);
+    b.objetos.splice(k, 1);
+  }
+  b.tomaron.push(id);
+  return nombre;
+}
+
+// ── Zombificación ─────────────────────────────────────────────────────────
+// Mordida: 3 turnos para salir del combate. En el siguiente combate, 2; luego 1.
+export function morderZombi(f) {
+  f.zombi = { turnos: 3, combates: 1, convertido: false };
+}
+export function zombiEntraACombate(f) {
+  if (!f.zombi || f.zombi.convertido) return;
+  f.zombi.combates += 1;
+  f.zombi.turnos = Math.max(1, 4 - f.zombi.combates);
+}
+export function zombiPasaTurno(f) {
+  if (!f.zombi || f.zombi.convertido) return false;
+  f.zombi.turnos -= 1;
+  if (f.zombi.turnos <= 0) { f.zombi.convertido = true; return true; }
+  return false;
+}
+
+// ── Muerte, hospital y deudas ─────────────────────────────────────────────
+export function hospitales(pueblos) {
+  return [...REGLAS.pisosMercado, ...pueblos.filter((p) => nivelPueblo(p.puntos) >= REGLAS.nivelHospital).map((p) => p.piso)];
+}
+
+export function morir(f, pueblos = [], azar = Math.random, ahora = Date.now()) {
+  normalizar(f);
+  // pierde el 35 % de sus objetos al azar; con carcaj no pierde las flechas
+  const conCarcaj = f.inventario.some((o) => /carcaj/i.test(o.nombre));
+  const candidatos = f.inventario.filter((o) => !(conCarcaj && /^flecha/i.test(o.nombre)));
+  const n = Math.round(candidatos.length * REGLAS.pierdeObjetos);
+  const perdidos = [];
+  for (let k = 0; k < n; k++) {
+    const o = candidatos.splice(Math.floor(azar() * candidatos.length), 1)[0];
+    perdidos.push(o.nombre);
+    f.inventario = f.inventario.filter((x) => x !== o);
+  }
+  f.xp = Math.floor(f.xp * (1 - REGLAS.pierdeXp));
+  for (const e of f.elementos) e.afinidad = Math.floor(e.afinidad * (1 - REGLAS.pierdeAfinidad));
+  f.zombi = null;
+  const abajo = hospitales(pueblos).filter((p) => p < f.piso);
+  if (!abajo.length) {
+    f.muerto = true;
+    f.vida = 0;
+    return { definitiva: true, perdidos };
+  }
+  f.piso = Math.max(...abajo);
+  const costo = REGLAS.hospitalPorNivel * nivelDe(f.xp);
+  const paga = Math.min(f.monedas, costo);
+  f.monedas -= paga;
+  if (costo > paga) {
+    if (!f.deuda) { f.deudaDesde = ahora; f.deudaCastigos = 0; }
+    f.deuda += costo - paga;
+  }
+  f.vida = Math.max(1, Math.floor(vidaMaxima(f) / 2));
+  f.mana = manaMaximo(f);
+  return { definitiva: false, perdidos, piso: f.piso, costo, deuda: f.deuda };
+}
+
+// Si tardas en pagar, baja tu fama; con mala fama ponen precio por tu cabeza.
+export function revisarDeuda(f, ahora = Date.now()) {
+  if (!f.deuda || f.deudaDesde == null) return { castigos: 0, seBusca: false };
+  const pasado = ahora - f.deudaDesde - REGLAS.plazoDeudaDias * DIA;
+  if (pasado < 0) return { castigos: 0, seBusca: false };
+  const semanas = 1 + Math.floor(pasado / (7 * DIA));
+  const nuevas = semanas - (f.deudaCastigos || 0);
+  if (nuevas > 0) {
+    f.deudaCastigos = semanas;
+    hazana(f, `no le pagó al hospital (${f.deuda} monedas)`, REGLAS.famaPorSemanaDeuda * nuevas);
+  }
+  const seBusca = f.fama <= -REGLAS.famaParaOpinion;
+  if (seBusca) ponerTitulo(f, 'se busca');
+  return { castigos: Math.max(0, nuevas), seBusca };
+}
+
+export function pagarDeuda(f, cantidad) {
+  if (!f.deuda) throw new Error('No debes nada.');
+  const c = Math.min(f.deuda, Math.max(1, Math.trunc(cantidad)), f.monedas);
+  if (c < 1) throw new Error('No tienes monedas.');
+  f.monedas -= c;
+  f.deuda -= c;
+  if (!f.deuda) { f.deudaDesde = null; f.deudaCastigos = 0; f.titulos = f.titulos.filter((t) => t !== 'se busca'); }
+  return c;
+}
+
+// ── Escaleras y encuentros especiales ─────────────────────────────────────
+// Piso 7 (bosque): si hiciste una masacre, al acercarte a las escaleras se oye
+// un aullido. 1 de 10 lobos blancos, 1 de 100 oscuros, 1 de 1000 de lava.
+export const ESPECIALES = {
+  7: {
+    aviso: 'Se escucha un aullido a lo lejos...',
+    tabla: [
+      { prob: 0.001, nombre: 'Manada de lobos de lava', descripcion: 'sangre de lava y garras de magma: cortan, queman y hacen sangrar' },
+      { prob: 0.01, nombre: 'Manada de lobos oscuros', descripcion: 'tres veces más grandes, mordida venenosa y siempre sangrado' },
+      { prob: 0.1, nombre: 'Manada de lobos blancos', descripcion: 'son 4 y cuentan como 1: se reparten para atacar e inmovilizar' },
+    ],
+  },
+};
+
+export function encuentroEspecial(f, azar = Math.random) {
+  const E = ESPECIALES[f.piso];
+  if (!E || !f.masacres.includes(f.piso)) return null;
+  const x = azar();
+  const t = E.tabla.find((e) => x < e.prob);
+  return t ? { aviso: E.aviso, ...t } : null;
+}
+
+export function buscarEscaleras(f, azar = Math.random) {
+  if (f.piso >= REGLAS.pisos) return { tope: true };
+  if (esPisoJefe(f.piso) && !f.jefes.includes(f.piso)) return { jefe: true };
+  const r = prueba(f, 'suerte', 'normal', azar);
+  if (!r.exito) return { encontro: false, prueba: r };
+  const especial = encuentroEspecial(f, azar);
+  if (especial) return { encontro: true, especial, prueba: r };
+  f.piso += 1;
+  return { encontro: true, piso: f.piso, mercado: esMercado(f.piso), jefeAdelante: esPisoJefe(f.piso), prueba: r };
 }
 
 // ── Tienda ────────────────────────────────────────────────────────────────
-// el precio depende de cómo ve la raza del vendedor a la del comprador
 export function comprar(ficha, tienda, objeto, cantidad = 1, vendedor = 'humano') {
-  const n = limpio(objeto, 30).toLowerCase();
+  const n = limpio(objeto, 40).toLowerCase();
   const art = tienda.find((a) => a.nombre.toLowerCase() === n);
   if (!art) throw new Error('Eso no se vende aquí.');
   const c = Math.max(1, Math.trunc(cantidad));
-  const costo = precioPara(art.precio, ficha.raza, vendedor) * c;
+  const costo = precioPara(art.precio, ficha, vendedor) * c;
   if (ficha.monedas < costo) throw new Error(`Cuesta ${costo} y tienes ${ficha.monedas}.`);
   agregarObjeto(ficha, art.nombre, c);
   ficha.monedas -= costo;
@@ -290,7 +705,7 @@ export function comprar(ficha, tienda, objeto, cantidad = 1, vendedor = 'humano'
 }
 
 export function ponerEnTienda(tienda, objeto, precio) {
-  const n = limpio(objeto, 30);
+  const n = limpio(objeto, 40);
   if (!n) throw new Error('¿Qué objeto?');
   const p = Math.max(0, Math.trunc(precio));
   const hay = tienda.find((a) => a.nombre.toLowerCase() === n.toLowerCase());
@@ -303,41 +718,78 @@ export function ponerEnTienda(tienda, objeto, precio) {
 }
 
 // ── Pueblos ───────────────────────────────────────────────────────────────
-// Llegas y hay una fogata. Al fundar, la destruyes y nace tu pueblo; crece con
-// materiales y misiones hasta que abre una sede del Gremio de Aventureros.
+// Fogata → tu pueblo. Uno grande por piso. Crece con materiales, misiones y
+// solo con el tiempo. Tú no eres el alcalde (eres aventurero), pero puedes
+// ser el mayor socio. En lo más grande abre el coliseo.
 export function nivelPueblo(puntos) {
   let k = 0;
   REGLAS.nivelesPueblo.forEach((n, i) => { if (puntos >= n.puntos) k = i; });
   return k;
 }
 
-export function fundarPueblo(pueblos, nombre, fundador, piso) {
+export function normalizarPueblo(p, ahora = Date.now()) {
+  p.alcalde ??= null; p.aportes ??= {}; p.reputacion ??= {}; p.guerras ??= [];
+  p.actualizado ??= ahora;
+  return p;
+}
+
+export function fundarPueblo(pueblos, nombre, fundador, piso, ahora = Date.now()) {
   const n = limpio(nombre, 30);
   if (!n) throw new Error('¿Cómo se llama tu pueblo?');
+  if (esMercado(piso)) throw new Error(`El piso ${piso} es un mercado: ahí no se puede construir.`);
+  const hay = pueblos.find((p) => p.piso === piso);
+  if (hay) throw new Error(`En el piso ${piso} ya está ${hay.nombre}: sólo hay un pueblo grande por piso.`);
   if (pueblos.some((p) => p.nombre.toLowerCase() === n.toLowerCase())) throw new Error('Ya hay un pueblo con ese nombre.');
-  if (pueblos.length >= 50) throw new Error('Ya hay demasiados pueblos.');
-  const p = { nombre: n, fundador, piso, puntos: 0, habitantes: [fundador], materiales: {} };
+  const p = normalizarPueblo({ nombre: n, fundador, piso, puntos: 0, habitantes: [fundador], materiales: {} }, ahora);
   pueblos.push(p);
   return p;
 }
 
-export function aportar(pueblo, ficha, material, cantidad) {
-  quitarObjeto(ficha, material, cantidad);
-  const antes = nivelPueblo(pueblo.puntos);
-  const m = limpio(material, 30).toLowerCase();
-  pueblo.materiales[m] = (pueblo.materiales[m] || 0) + cantidad;
-  pueblo.puntos += cantidad * REGLAS.puntosPorMaterial;
-  const despues = nivelPueblo(pueblo.puntos);
-  return { subio: despues > antes, nivel: despues, gremio: antes < REGLAS.nivelGremio && despues >= REGLAS.nivelGremio };
+export function crecerSolo(p, ahora = Date.now()) {
+  normalizarPueblo(p, ahora);
+  const dias = Math.floor((ahora - p.actualizado) / DIA);
+  if (dias < 1) return 0;
+  p.actualizado += dias * DIA;
+  if (!p.alcalde) return 0;
+  const gano = dias * REGLAS.crecimientoDiario[nivelPueblo(p.puntos)];
+  p.puntos += gano;
+  return gano;
 }
 
-export function textoPueblo(p) {
+export function sumarPuntos(p, puntos, id = null) {
+  const antes = nivelPueblo(p.puntos);
+  p.puntos += puntos;
+  if (id) p.reputacion[id] = Math.min(1000, (p.reputacion[id] || 0) + puntos);
+  const despues = nivelPueblo(p.puntos);
+  return { subio: despues > antes, nivel: despues, gremio: antes < REGLAS.nivelGremio && despues >= REGLAS.nivelGremio, coliseo: antes < REGLAS.nivelColiseo && despues >= REGLAS.nivelColiseo };
+}
+
+export function aportar(pueblo, ficha, material, cantidad, id = null) {
+  normalizarPueblo(pueblo);
+  quitarObjeto(ficha, material, cantidad);
+  const m = limpio(material, 40).toLowerCase();
+  pueblo.materiales[m] = (pueblo.materiales[m] || 0) + cantidad;
+  if (id) pueblo.aportes[id] = (pueblo.aportes[id] || 0) + cantidad;
+  return sumarPuntos(pueblo, cantidad * REGLAS.puntosPorMaterial, id);
+}
+
+export function mayorSocio(p) {
+  const e = Object.entries(p.aportes || {}).sort((a, b) => b[1] - a[1]);
+  return e.length ? e[0][0] : null;
+}
+
+export function textoPueblo(p, nombres = {}) {
+  normalizarPueblo(p);
   const k = nivelPueblo(p.puntos);
   const sig = REGLAS.nivelesPueblo[k + 1];
   const mats = Object.entries(p.materiales).map(([m, c]) => `${m} ×${c}`).join(', ') || 'nada aún';
+  const eds = Object.entries(REGLAS.edificios).filter(([n]) => k >= Number(n)).map(([, e]) => e).join(', ') || 'sólo tiendas de campaña';
+  const socio = mayorSocio(p);
   return [
     `**${p.nombre}** — ${REGLAS.nivelesPueblo[k].nombre} del piso ${p.piso} (${p.puntos} puntos${sig ? `, ${sig.nombre} a los ${sig.puntos}` : ''})`,
-    `Habitantes: ${p.habitantes.length} · Gremio de Aventureros: ${k >= REGLAS.nivelGremio ? 'abierto' : 'todavía no'}`,
+    `Alcalde: ${p.alcalde || 'nadie todavía (sin alcalde no crece solo)'}${socio ? ` · Mayor socio: ${nombres[socio] || `<@${socio}>`}` : ''}`,
+    `Habitantes: ${p.habitantes.length} · Edificios: ${eds}`,
+    p.guerras.length ? `⚔️ En guerra con: ${p.guerras.join(', ')}` : '',
     `Materiales: ${mats}`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
