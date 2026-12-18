@@ -248,7 +248,7 @@ export class Comunidad {
     const a = uno(APUESTAS), dur = /1 minuto/.test(a.q) ? 60 : /3 minutos/.test(a.q) ? 180 : 120;
     this.apuesta = { ...a, hasta: ahora() + dur, si: Math.round(entre(2000, 60000)), no: Math.round(entre(2000, 60000)) };
     this.sistema(`APUESTA: ${a.q}`, `PREDICTION: ${a.q}`);
-    if (this.mezcla?.activos().length) this.sistema('Apuesta tus puntos Porra: !si 100 o !no 100', 'Bet your Porra points: !si 100 or !no 100');
+    if (this.mezcla?.activos().length) this.sistema('Apuesta tus Migajas Z: !si 100 o !no 100', 'Bet your Z Crumbs: !si 100 or !no 100');
     const pinta = () => { if (!this.apuesta) return; const b = this.apuesta; this.escena.tarjeta?.({ titulo: 'Apuesta', q: b.q, ops: [a.si, a.no], votos: [b.si, b.no], resta: Math.ceil(b.hasta - ahora()), puntos: true });
       if (azar() < .5) b[azar() < .5 ? 'si' : 'no'] += Math.round(entre(100, 5000)); setTimeout(pinta, 1000); };
     pinta();

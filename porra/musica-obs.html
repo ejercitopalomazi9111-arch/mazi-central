@@ -9,9 +9,10 @@
      Se pone en OBS como fuente «Navegador» con «Controlar audio mediante OBS»: así la música es su propia fuente,
      va sólo en la pista 1 (el directo) y no en la pista 2 (la del VOD de Twitch, «Twitch VOD Track»).
      Uso: .../porra/musica-obs.html?canal=palomazi
-       !sr <link de YouTube>  cualquiera pide una canción (una a la vez por persona, máx. 8 min, cola de 20)
-       !cancion               muestra la tarjeta otra vez
-       !skip · !pausa · !play · !vol 0-100 · !limpiar   sólo Carlos y los mods
+       !sr <link de YouTube>  cualquiera pide canciones; se forman en la cola (hasta 3 por persona, máx. 8 min, cola de 20)
+       !cancion · !cola       enseñan lo que suena y cuántas faltan
+       !siguiente · !pausa · !play · !subir · !bajar   todo el chat (espera corta; Carlos y los mods sin espera)
+       !vol 0-100 · !limpiar  sólo Carlos y los mods
      Si no hay nada en la cola, la tarjeta enseña lo que suena en la PC (Spotify, Brave…) con el ayudante de
      MAZI HUB (127.0.0.1:47777). Ojo: eso que suena en la PC sale por «Audio del escritorio», que SÍ va al VOD. -->
 <style>
@@ -82,7 +83,7 @@ function siguiente() {
 }
 function pedir(id, quien, mod) {
   if (cola.length >= MAX_COLA) return avisar('La cola está llena');
-  if (!mod && (cola.some((c) => c.quien === quien) || actual?.quien === quien)) return avisar(`@${quien} ya tienes una en la cola`);
+  if (!mod && cola.filter((c) => c.quien === quien).length >= 3) return avisar(`@${quien} ya tienes 3 en la cola`);
   cola.push({ id, quien, mod }); guardarCola(); avisar(`@${quien} agregó una canción (#${cola.length})`);
   if (!actual && listo) siguiente();
 }
@@ -100,16 +101,25 @@ function chat() {
   } };
   ws.onclose = () => setTimeout(chat, 5000);
 }
+/* El chat manda la música (Carlos, 17 dic: «que el chat pueda elegir la música y que si ponen varias se pongan en
+   la cola… play, pausa, subir y bajar volumen y siguiente canción»). Cualquiera puede; para que nadie la trolee,
+   cada control tiene una espera corta para todo el chat (Carlos y los mods no esperan). */
+const espera = {}, ESPERA = { siguiente: 8, pausa: 4, play: 4, subir: 2, bajar: 2 };
+const libre = (k, mod) => { if (mod) return true; const t = Date.now() / 1000; if (t - (espera[k] || 0) < ESPERA[k]) return false; espera[k] = t; return true; };
+const ponerVol = (v) => { vol = Math.max(0, Math.min(100, v)); player?.setVolume(vol); guardar('musica.vol', vol); avisar(`Volumen de la música: ${vol}`); };
 function comando(txt, quien, mod) {
   if (txt[0] !== '!') return; const [cmd, ...resto] = txt.slice(1).split(/\s+/), arg = resto.join(' ');
   switch (cmd.toLowerCase()) {
-    case 'sr': case 'cancion': case 'canción': case 'song':
+    case 'sr': case 'pedir': case 'cancion': case 'canción': case 'song':
       if (!arg) { if (actual) pintar({ titulo: actual.titulo, quien: actual.quien ? `pedida por ${actual.quien}` : '', portada: `https://i.ytimg.com/vi/${actual.id}/mqdefault.jpg` }); return; }
       { const id = idDe(arg); if (!id) return avisar(`@${quien} manda el link de YouTube: !sr https://youtu.be/…`); return pedir(id, quien, mod); }
-    case 'skip': if (mod) siguiente(); return;
-    case 'pausa': if (mod && player) player.pauseVideo(); return;
-    case 'play': if (mod && player) player.playVideo(); return;
-    case 'vol': if (mod && player) { vol = Math.max(0, Math.min(100, parseInt(arg) || 0)); player.setVolume(vol); guardar('musica.vol', vol); avisar(`Volumen de la música: ${vol}`); } return;
+    case 'cola': return avisar(cola.length ? `En la cola: ${cola.length} · sigue la de ${cola[0].quien}` : 'La cola está vacía: pide con !sr');
+    case 'siguiente': case 'skip': case 'next': if (libre('siguiente', mod)) { avisar(`@${quien} pasó a la siguiente`); siguiente(); } return;
+    case 'pausa': case 'pause': if (player && libre('pausa', mod)) player.pauseVideo(); return;
+    case 'play': if (player && libre('play', mod)) player.playVideo(); return;
+    case 'subir': case 'volup': if (libre('subir', mod)) ponerVol(vol + 10); return;
+    case 'bajar': case 'voldown': if (libre('bajar', mod)) ponerVol(vol - 10); return;
+    case 'vol': if (mod) ponerVol(parseInt(arg) || 0); return;
     case 'limpiar': if (mod) { cola = []; guardarCola(); avisar('Cola vacía'); } return;
   }
 }
