@@ -77,7 +77,7 @@ export class Mezcla {
     const q = ev.quien || {}, nombre = String(q.nombre || 'anónimo').slice(0, 40), k = `${ev.red}:${nombre.toLowerCase()}`;
     let p = this.reales.get(k);
     if (!p) { p = { nombre, color: q.color, red: ev.red, real: true, marca: MARCA[ev.red] || ['LIVE', '#888'], insignia: (q.insignias || [])[0] || '', msgs: [], nuevo: true }; this.reales.set(k, p); }
-    p.color = q.color || p.color; if (q.insignias?.length) { p.insignia = q.insignias.find((x) => /SUB|MIEMBRO/.test(x)) || q.insignias[0]; }
+    p.color = q.color || p.color; p.mod = (q.insignias || []).some((x) => /^(moderator|broadcaster)$/.test(x)); if (q.insignias?.length) { p.insignia = q.insignias.find((x) => /SUB|MIEMBRO/.test(x)) || q.insignias[0]; }
     return this.vestir(p);
   }
   /** Los de verdad que han hablado en los últimos 5 minutos. */
@@ -186,8 +186,11 @@ export class Mezcla {
 
   comando(p, txt) {
     const c = this.comunidad, [cmd, arg] = txt.slice(1).toLowerCase().split(/\s+/), bot = (es, en) => c.mod(es, en);
+    /* !s (Carlos, 17 dic: «un texto a voz con !s para que se pueda escuchar la voz del chat mientras se juega») */
+    if (cmd === 's' || cmd === 'tts') return this.leerEnVoz(p, txt.replace(/^!\S+\s*/, ''));
+    if (cmd === 'callar' && p.mod) { try { speechSynthesis.cancel(); } catch {} this.enVoz = 0; return; }
     if (cmd === 'puntos') return bot(`@${p.nombre} tienes ${this.saldo(p).toLocaleString('es-MX')} puntos Porra`, `@${p.nombre} you have ${this.saldo(p)} Porra points`);
-    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !puntos · !top · !donadores · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
+    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !s texto (voz) · !sr link (música) · !puntos · !top · !donadores · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
     if (cmd === 'top') { const top = Object.entries(this.puntos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v], i) => `${i + 1}. ${k.split(':').slice(1).join(':')} ${v.toLocaleString('es-MX')}`); return bot(top.length ? 'Top de puntos: ' + top.join(' · ') : 'Nadie tiene puntos todavía', 'Points leaderboard'); }
     if (cmd === 'donadores' || cmd === 'vip') { const l = this.topDonadores().map(([, v], i) => `${i + 1}. ${v.n}`); return bot(l.length ? 'Top donadores: ' + l.join(' · ') + ' · los subs y el top pagan la mitad en los comandos' : 'Todavía no hay top donadores', 'Top donors: ' + l.join(' · ')); }
     /* con la gente de verdad no se finge: quien pregunte, sabe quién es inventado */
@@ -211,6 +214,21 @@ export class Mezcla {
     if (t - this.ultEfecto < (p.vip ? 3 : 6) || (cmd === 'clip' && (this.escena.ocupado || this.director.armando))) return bot(`@${p.nombre} espérate tantito, va otro`, `@${p.nombre} hold on, one at a time`);
     p.ultCmd = t; this.ultEfecto = t; this.sumar(p, -costo);
     this.stream.canjeDe(p, canje, costo);
+  }
+  /** !s: lee en voz alta lo que escribe la gente de verdad. Sin ligas, 150 letras, cada quien cada 15 s (subs y mods 8),
+      y a lo mucho 4 en fila para que no tape el juego. Un mod lo calla con !callar. */
+  leerEnVoz(p, texto) {
+    const e = this.escena; if (!('speechSynthesis' in window) || e?.sinVoz || !(e?.volumen > 0)) return;
+    let t = String(texto || '').replace(/https?:\/\/\S+|www\.\S+|\S+\.(com|net|tv|gg|ly|mx)\S*/gi, ' ').replace(/(.)\1{3,}/g, '$1$1$1').replace(/\s+/g, ' ').trim().slice(0, 150);
+    if (t.length < 2) return;
+    const ya = ahora(), espera = p.mod || p.vip ? 8 : 15; if (ya - (p.ultVoz ?? -1e9) < espera) return; if ((this.enVoz || 0) >= 4) return;
+    p.ultVoz = ya; this.enVoz = (this.enVoz || 0) + 1;
+    try {
+      const u = new SpeechSynthesisUtterance(`${p.nombre} dice: ${t}`); u.lang = 'es-MX'; u.volume = Math.min(1, e.volumen); u.rate = 1.05;
+      const v = speechSynthesis.getVoices().find((x) => /^es[-_]MX/i.test(x.lang)) || speechSynthesis.getVoices().find((x) => /^es/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => { this.enVoz = Math.max(0, (this.enVoz || 1) - 1); };
+      speechSynthesis.speak(u);
+    } catch { this.enVoz = Math.max(0, this.enVoz - 1); }
   }
   /** Una petición para Carlos: alerta grande, se lee en voz alta y le llega al teléfono como pendiente. */
   pedido(p, que, texto = '', costo = '') {

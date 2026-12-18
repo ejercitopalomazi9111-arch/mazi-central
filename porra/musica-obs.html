@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porra · Música para OBS</title>
+<!-- LA MÚSICA DEL STREAM (Carlos, 17 dic: «separar el canal de la música de los videos que se guardan… comandos que
+     permitan poner la música y un overlay que muestre la canción que está sonando»).
+     Se pone en OBS como fuente «Navegador» con «Controlar audio mediante OBS»: así la música es su propia fuente,
+     va sólo en la pista 1 (el directo) y no en la pista 2 (la del VOD de Twitch, «Twitch VOD Track»).
+     Uso: .../porra/musica-obs.html?canal=palomazi
+       !sr <link de YouTube>  cualquiera pide una canción (una a la vez por persona, máx. 8 min, cola de 20)
+       !cancion               muestra la tarjeta otra vez
+       !skip · !pausa · !play · !vol 0-100 · !limpiar   sólo Carlos y los mods
+     Si no hay nada en la cola, la tarjeta enseña lo que suena en la PC (Spotify, Brave…) con el ayudante de
+     MAZI HUB (127.0.0.1:47777). Ojo: eso que suena en la PC sale por «Audio del escritorio», que SÍ va al VOD. -->
+<style>
+:root{--fondo:#170A26;--texto:#f2eff7;--suave:#c9bfdc;--acento:#FFD23F;--morado:#9146ff}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color:var(--texto);font:16px/1.3 "Segoe UI",Arial,sans-serif}
+#yt{position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none}
+.tarjeta{position:fixed;left:24px;bottom:24px;display:flex;align-items:center;gap:14px;max-width:460px;padding:10px 18px 10px 10px;
+  background:linear-gradient(135deg,rgba(23,10,38,.92),rgba(58,22,92,.92));border:2px solid rgba(145,70,255,.85);border-radius:16px;
+  box-shadow:0 0 18px rgba(145,70,255,.55),inset 0 0 12px rgba(255,210,63,.12);transform:translateX(-120%);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.tarjeta.ver{transform:none}
+.tarjeta img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#2a1640;flex:none}
+.eti{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--acento);display:flex;align-items:center;gap:8px}
+.barras{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.barras i{width:3px;background:var(--acento);animation:sube 0.9s ease-in-out infinite}
+.barras i:nth-child(2){animation-delay:.2s}.barras i:nth-child(3){animation-delay:.4s}
+@keyframes sube{0%,100%{height:3px}50%{height:12px}}
+.pausa .barras i{animation:none;height:3px}
+.titulo{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.quien{font-size:14px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.aviso{position:fixed;left:24px;bottom:118px;padding:8px 14px;border-radius:12px;background:rgba(23,10,38,.92);border:1px solid var(--acento);
+  font-size:15px;opacity:0;transform:translateY(10px);transition:.4s}
+.aviso.ver{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="yt"></div>
+<div class="tarjeta" id="tarjeta"><img id="portada" alt=""><div><div class="eti"><span class="barras"><i></i><i></i><i></i></span>SONANDO</div>
+<div class="titulo" id="titulo"></div><div class="quien" id="quien"></div></div></div>
+<div class="aviso" id="aviso"></div>
+<script>
+const q = new URLSearchParams(location.search), CANAL = (q.get('canal') || 'palomazi').toLowerCase().replace(/^#/, '');
+const MAX_SEG = +(q.get('max') || 480), MAX_COLA = 20, $ = (s) => document.querySelector(s);
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let cola = leer('musica.cola', []), actual = null, vol = leer('musica.vol', 40), player = null, listo = false, pausado = false;
+const guardarCola = () => guardar('musica.cola', cola);
+
+/* ── la tarjeta ── */
+let avisoT = 0;
+function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('ver'), 5000); }
+function pintar(c) {
+  const t = $('#tarjeta'); if (!c) { t.classList.remove('ver'); return; }
+  $('#titulo').textContent = c.titulo || 'Canción'; $('#quien').textContent = c.quien || '';
+  if (c.portada) $('#portada').src = c.portada; else $('#portada').removeAttribute('src');
+  t.classList.toggle('pausa', !!c.pausa); t.classList.add('ver');
+}
+
+/* ── YouTube ── */
+const idDe = (s) => { s = String(s || '').trim(); const m = s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : null; };
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player('yt', { width: 1, height: 1, playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1 },
+    events: { onReady: () => { listo = true; player.setVolume(vol); siguiente(); },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.ENDED) siguiente();
+        if (e.data === YT.PlayerState.PLAYING && actual) {
+          const d = player.getVideoData?.() || {}; actual.titulo = d.title || actual.titulo; actual.autor = d.author || '';
+          if (!actual.mod && player.getDuration() > MAX_SEG) { avisar(`Muy larga (más de ${Math.round(MAX_SEG / 60)} min): se salta`); return siguiente(); }
+          pausado = false; pintar({ titulo: actual.titulo, quien: actual.quien ? `pedida por ${actual.quien}` : actual.autor, portada: `https://i.ytimg.com/vi/${actual.id}/mqdefault.jpg` });
+        }
+        if (e.data === YT.PlayerState.PAUSED && actual) { pausado = true; pintar({ titulo: actual.titulo, quien: 'En pausa', portada: `https://i.ytimg.com/vi/${actual.id}/mqdefault.jpg`, pausa: true }); }
+      },
+      onError: () => { avisar('Esa canción no se puede poner aquí: se salta'); siguiente(); } } });
+};
+function siguiente() {
+  if (!listo) return; actual = cola.shift() || null; guardarCola();
+  if (actual) { actual.titulo = actual.titulo || 'Cargando…'; player.loadVideoById(actual.id); }
+  else { player.stopVideo(); pintar(null); }
+}
+function pedir(id, quien, mod) {
+  if (cola.length >= MAX_COLA) return avisar('La cola está llena');
+  if (!mod && (cola.some((c) => c.quien === quien) || actual?.quien === quien)) return avisar(`@${quien} ya tienes una en la cola`);
+  cola.push({ id, quien, mod }); guardarCola(); avisar(`@${quien} agregó una canción (#${cola.length})`);
+  if (!actual && listo) siguiente();
+}
+const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+
+/* ── el chat de Twitch, sólo para leer (sin contraseña) ── */
+function chat() {
+  const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + CANAL); };
+  ws.onmessage = (e) => { for (const linea of String(e.data).split('\r\n')) {
+    if (linea.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
+    const m = linea.match(/^@(\S+) :(\S+?)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
+    const tags = Object.fromEntries(m[1].split(';').map((x) => x.split('='))), quien = tags['display-name'] || m[2];
+    const mod = /(^|,)(broadcaster|moderator)\//.test(tags.badges || ''); comando(m[3].trim(), quien, mod);
+  } };
+  ws.onclose = () => setTimeout(chat, 5000);
+}
+function comando(txt, quien, mod) {
+  if (txt[0] !== '!') return; const [cmd, ...resto] = txt.slice(1).split(/\s+/), arg = resto.join(' ');
+  switch (cmd.toLowerCase()) {
+    case 'sr': case 'cancion': case 'canción': case 'song':
+      if (!arg) { if (actual) pintar({ titulo: actual.titulo, quien: actual.quien ? `pedida por ${actual.quien}` : '', portada: `https://i.ytimg.com/vi/${actual.id}/mqdefault.jpg` }); return; }
+      { const id = idDe(arg); if (!id) return avisar(`@${quien} manda el link de YouTube: !sr https://youtu.be/…`); return pedir(id, quien, mod); }
+    case 'skip': if (mod) siguiente(); return;
+    case 'pausa': if (mod && player) player.pauseVideo(); return;
+    case 'play': if (mod && player) player.playVideo(); return;
+    case 'vol': if (mod && player) { vol = Math.max(0, Math.min(100, parseInt(arg) || 0)); player.setVolume(vol); guardar('musica.vol', vol); avisar(`Volumen de la música: ${vol}`); } return;
+    case 'limpiar': if (mod) { cola = []; guardarCola(); avisar('Cola vacía'); } return;
+  }
+}
+chat();
+
+/* ── si no hay cola: lo que suena en la PC (MAZI HUB) ── */
+let hub = null;
+function ayudante() {
+  if (q.get('sistema') === '0') return;
+  try { hub = new WebSocket('ws://127.0.0.1:47777'); } catch { return; }
+  hub.onmessage = (e) => { if (actual) return; let v; try { v = JSON.parse(e.data); } catch { return; } if (v.t !== 'estado') return;
+    const s = v.suena; if (s?.tocando && s.titulo) pintar({ titulo: s.titulo, quien: s.artista || s.app || '', portada: s.portada ? (s.portada.startsWith('data:') ? s.portada : 'data:image/jpeg;base64,' + s.portada) : '' }); else pintar(null); };
+  hub.onopen = () => { const pide = () => { if (hub.readyState === 1) { hub.send('{"t":"estado"}'); setTimeout(pide, 3000); } }; pide(); };
+  hub.onclose = () => setTimeout(ayudante, 10000);
+}
+ayudante();
+</script>
+</body>
+</html>
