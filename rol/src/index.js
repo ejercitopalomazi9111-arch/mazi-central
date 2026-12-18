@@ -62,6 +62,9 @@ export class Mesa {
       put: async (u, f) => {
         this.sql.exec('INSERT OR REPLACE INTO fichas (usuario, datos, cambio) VALUES (?, ?, ?)', String(u), JSON.stringify(f), Date.now());
       },
+      // sólo personajes: las llaves internas empiezan con "__"
+      fichas: async () => this.sql.exec("SELECT usuario, datos FROM fichas WHERE usuario NOT LIKE '\\_\\_%' ESCAPE '\\'").toArray()
+        .map((r) => ({ id: r.usuario, ficha: JSON.parse(r.datos) })),
     };
     return json(await manejar(i, { almacen, rolNarrador: this.env.ROL_NARRADOR || '' }));
   }

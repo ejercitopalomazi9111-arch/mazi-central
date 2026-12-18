@@ -43,7 +43,8 @@ assert.throws(() => M.quitarObjeto(f, 'espada'));
 
 // el bot completo con un almacén en memoria
 const db = new Map();
-const almacen = { get: async (u) => db.get(u) ?? null, put: async (u, v) => db.set(u, structuredClone(v)) };
+const almacen = { get: async (u) => db.get(u) ?? null, put: async (u, v) => db.set(u, structuredClone(v)),
+  fichas: async () => [...db].filter(([k]) => !k.startsWith('__')).map(([id, ficha]) => ({ id, ficha })) };
 const jugador = { user: { id: '1', username: 'carlos' }, roles: [], permissions: '0' };
 const narrador = { user: { id: '2', username: 'mazi' }, roles: ['99'], permissions: '0' };
 const sub = (name, options) => [{ type: 1, name, options }];
@@ -106,6 +107,25 @@ res = await tnd(jugador, 'comprar', [{ name: 'objeto', value: 'poción' }, { nam
 assert.match(res.data.content, /Le quedan 2 monedas/);
 res = await tnd(jugador, 'comprar', [{ name: 'objeto', value: 'poción' }]); assert.match(res.data.content, /Cuesta 4 y tienes 2/);
 res = await tnd(jugador, 'ver'); assert.match(res.data.content, /Poción — 4/);
+
+
+// misiones
+const mis = (m, name, options = []) => manejar({ member: m, data: { name: 'mision', options: sub(name, options) } }, { almacen, rolNarrador: '99' });
+res = await mis(jugador, 'publicar', [{ name: 'titulo', value: 'x' }, { name: 'xp', value: 5 }]); assert.equal(res.data.flags, 64);
+res = await mis(narrador, 'publicar', [{ name: 'titulo', value: 'Rescatar al @herrero' }, { name: 'xp', value: 150 }, { name: 'monedas', value: 10 }]);
+assert.match(res.data.content, /Nueva misión 1:\*\* Rescatar al herrero/);
+await mis(jugador, 'unirse', [{ name: 'numero', value: 1 }]);
+res = await mis(jugador, 'unirse', [{ name: 'numero', value: 1 }]); assert.match(res.data.content, /Ya estás/);
+const xpAntes = db.get('1').xp, monAntes = db.get('1').monedas;
+res = await mis(narrador, 'completar', [{ name: 'numero', value: 1 }]);
+assert.match(res.data.content, /Misión cumplida/);
+assert.equal(db.get('1').xp, xpAntes + 150); assert.equal(db.get('1').monedas, monAntes + 10);
+res = await mis(jugador, 'ver'); assert.match(res.data.content, /No hay misiones/);
+
+// ranking
+res = await manejar({ member: jugador, data: { name: 'ranking' } }, { almacen });
+assert.match(res.data.content, /^\*\*Ranking\*\*\n1\. /);
+assert.doesNotMatch(res.data.content, /__/);
 
 // los comandos son válidos para Discord: nombres en minúscula y ≤ 32, descripciones ≤ 100
 const revisar = (c) => {

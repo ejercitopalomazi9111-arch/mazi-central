@@ -75,6 +75,27 @@ export const COMANDOS = [
       ] },
     ],
   },
+  { name: 'ranking', description: 'Los 10 personajes con más experiencia' },
+  {
+    name: 'mision', description: 'Tablón de misiones',
+    options: [
+      { type: T.SUB, name: 'ver', description: 'Misiones abiertas' },
+      { type: T.SUB, name: 'unirse', description: 'Apúntate a una misión', options: [
+        { type: T.ENTERO, name: 'numero', description: 'Número de misión', required: true, min_value: 1 },
+      ] },
+      { type: T.SUB, name: 'publicar', description: '(Narrador) Publica una misión', options: [
+        { type: T.TEXTO, name: 'titulo', description: 'De qué trata', required: true, max_length: 100 },
+        { type: T.ENTERO, name: 'xp', description: 'XP de recompensa', required: true, min_value: 0, max_value: 10000 },
+        { type: T.ENTERO, name: 'monedas', description: 'Monedas de recompensa', min_value: 0, max_value: 100000 },
+      ] },
+      { type: T.SUB, name: 'completar', description: '(Narrador) Da la recompensa a quienes se apuntaron', options: [
+        { type: T.ENTERO, name: 'numero', description: 'Número de misión', required: true, min_value: 1 },
+      ] },
+      { type: T.SUB, name: 'cancelar', description: '(Narrador) Quita una misión sin recompensa', options: [
+        { type: T.ENTERO, name: 'numero', description: 'Número de misión', required: true, min_value: 1 },
+      ] },
+    ],
+  },
   {
     name: 'narrador', description: 'Herramientas del Maestro de Rol',
     default_member_permissions: '32', // «Gestionar servidor» lo ve por defecto; se puede abrir al rol en Integraciones

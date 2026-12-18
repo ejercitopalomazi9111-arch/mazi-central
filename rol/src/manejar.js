@@ -80,6 +80,13 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
 
     if (cmd === 'combate') return await combate(i, sub.name, op, { almacen, azar, rolNarrador, yo });
     if (cmd === 'tienda') return await tienda(i, sub.name, op, { almacen, rolNarrador, yo });
+    if (cmd === 'mision') return await mision(i, sub.name, op, { almacen, rolNarrador, yo });
+    if (cmd === 'ranking') {
+      const todas = almacen.fichas ? await almacen.fichas() : [];
+      if (!todas.length) return decir('Todavía no hay personajes.', true);
+      const top = todas.sort((a, b) => b.ficha.xp - a.ficha.xp).slice(0, 10);
+      return decir(`**Ranking**\n${top.map((r, k) => `${k + 1}. ${r.ficha.nombre} — nivel ${M.nivelDe(r.ficha.xp)} (${r.ficha.xp} XP)`).join('\n')}`);
+    }
 
     if (cmd === 'narrador') {
       if (!esNarrador(i, rolNarrador)) return decir('Solo el Maestro de Rol puede usar esto.', true);
@@ -239,6 +246,62 @@ async function tienda(i, sub, op, { almacen, rolNarrador, yo }) {
     t.splice(k, 1);
     await almacen.put(TIENDA, t);
     return decir('Quitado.', true);
+  }
+  return decir('No conozco ese comando.', true);
+}
+
+// ── Misiones ──────────────────────────────────────────────────────────────
+const MISIONES = '__misiones';
+
+async function mision(i, sub, op, { almacen, rolNarrador, yo }) {
+  const m = (await almacen.get(MISIONES)) || { siguiente: 1, abiertas: [] };
+  const buscar = () => {
+    const x = m.abiertas.find((a) => a.n === op.numero);
+    if (!x) throw new Error(`No hay misión ${op.numero} abierta.`);
+    return x;
+  };
+  if (sub === 'ver') {
+    if (!m.abiertas.length) return decir('No hay misiones abiertas.', true);
+    return decir(`**Misiones**\n${m.abiertas.map((a) => `**${a.n}.** ${a.titulo} — ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''} (${a.grupo.length} apuntados)`).join('\n')}`);
+  }
+  if (sub === 'unirse') {
+    const f = await almacen.get(yo);
+    if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+    const a = buscar();
+    if (a.grupo.includes(yo)) return decir('Ya estás en esa misión.', true);
+    if (a.grupo.length >= 10) return decir('Esa misión ya está llena (10).', true);
+    a.grupo.push(yo);
+    await almacen.put(MISIONES, m);
+    return decir(`**${f.nombre}** se apunta a «${a.titulo}».`);
+  }
+  if (!esNarrador(i, rolNarrador)) return decir('Solo el Maestro de Rol puede hacer eso.', true);
+  if (sub === 'publicar') {
+    if (m.abiertas.length >= 10) return decir('Ya hay 10 misiones abiertas.', true);
+    const titulo = String(op.titulo).replace(/[@#`*_~|<>]/g, '').trim().slice(0, 100);
+    if (!titulo) return decir('¿De qué trata?', true);
+    const a = { n: m.siguiente++, titulo, xp: Math.max(0, Math.trunc(op.xp)), monedas: Math.max(0, Math.trunc(op.monedas || 0)), grupo: [] };
+    m.abiertas.push(a);
+    await almacen.put(MISIONES, m);
+    return decir(`📜 **Nueva misión ${a.n}:** ${a.titulo} — ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''}. Apúntate con /mision unirse ${a.n}.`);
+  }
+  if (sub === 'completar' || sub === 'cancelar') {
+    const a = buscar();
+    m.abiertas = m.abiertas.filter((x) => x !== a);
+    if (sub === 'cancelar') {
+      await almacen.put(MISIONES, m);
+      return decir(`Se cancela la misión ${a.n}.`, true);
+    }
+    const lineas = [];
+    for (const id of a.grupo) {
+      const f = await almacen.get(id);
+      if (!f) continue;
+      const r = M.darXp(f, a.xp);
+      f.monedas += a.monedas;
+      await almacen.put(id, f);
+      lineas.push(`· ${f.nombre}${r.subio ? ` — ¡sube a nivel ${r.nivel}!` : ''}`);
+    }
+    await almacen.put(MISIONES, m);
+    return decir(`🏆 **Misión cumplida: ${a.titulo}**\nCada quien recibe ${a.xp} XP${a.monedas ? ` y ${a.monedas} monedas` : ''}.\n${lineas.join('\n') || 'Nadie se había apuntado.'}`);
   }
   return decir('No conozco ese comando.', true);
 }

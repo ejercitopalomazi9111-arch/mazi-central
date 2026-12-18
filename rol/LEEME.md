@@ -28,6 +28,14 @@ Tienda (`/tienda …`):
 - Cualquiera puede `ver` y `comprar` con sus monedas.
 - El narrador usa `poner` para agregar un objeto o cambiar su precio, y `quitar` para sacarlo.
 
+Misiones (`/mision …`):
+- El narrador usa `publicar` con título, XP y monedas (hasta 10 abiertas).
+- Los jugadores se apuntan con `unirse <número>` (hasta 10 por misión).
+- `completar` reparte la recompensa a cada apuntado y avisa si alguien sube de nivel.
+- `cancelar` la quita sin dar recompensa.
+
+`/ranking`: los 10 personajes con más XP.
+
 Maestro de Rol (`/narrador …`):
 - `escena` — narra.
 - `vida` — daño o curación.
