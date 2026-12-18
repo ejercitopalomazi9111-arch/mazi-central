@@ -2,10 +2,11 @@
 // y registrar.mjs (para darlos de alta en Discord). Un solo lugar.
 import { REGLAS } from './motor.js';
 
-const T = { SUB: 1, TEXTO: 3, ENTERO: 4, USUARIO: 6 };
+const T = { SUB: 1, TEXTO: 3, ENTERO: 4, BOOL: 5, USUARIO: 6 };
 const opcionesAtributo = REGLAS.atributos.map((a) => ({ name: a, value: a }));
 const lista = (xs) => xs.map((x) => ({ name: x, value: x }));
-const opcionesRaza = lista(Object.keys(REGLAS.razas));
+// hay más de 25 razas (el tope de Discord para opciones): se escribe y el bot la revisa
+const textoRaza = (description, required = true) => ({ type: T.TEXTO, name: 'raza', description, required, max_length: 20 });
 
 export const COMANDOS = [
   {
@@ -16,7 +17,7 @@ export const COMANDOS = [
         type: T.SUB, name: 'crear', description: `Crea tu personaje: reparte ${REGLAS.puntosIniciales} puntos (reemplaza el anterior)`,
         options: [
           { type: T.TEXTO, name: 'nombre', description: 'Nombre del personaje', required: true, max_length: 40 },
-          { type: T.TEXTO, name: 'raza', description: 'Raza', required: true, choices: opcionesRaza },
+          textoRaza('Raza: sharkita, palomita, darkita, troll o cualquiera de DyD (elfo, enano, orco...)'),
           { type: T.TEXTO, name: 'animal', description: 'Animal del que tomas rasgos (ej. lobo, búho)', required: true, max_length: 30 },
           { type: T.TEXTO, name: 'elemento', description: 'Elemento que controlas con maná', required: true, choices: lista(REGLAS.elementos) },
           ...REGLAS.atributos.map((a) => ({ type: T.ENTERO, name: a, description: `Puntos en ${a} (entre todos suman ${REGLAS.puntosIniciales})`, required: true, min_value: 0, max_value: REGLAS.maxAtributoInicial })),
@@ -50,6 +51,22 @@ export const COMANDOS = [
         { type: T.ENTERO, name: 'cantidad', description: 'Cuántos', min_value: 1, max_value: 999 },
       ] },
       { type: T.SUB, name: 'gremio', description: 'Inscríbete en el Gremio de Aventureros de tu pueblo' },
+      { type: T.SUB, name: 'visitar', description: 'Llega a un pueblo: te tratan según tu raza y tu fama', options: [{ type: T.TEXTO, name: 'nombre', description: 'Pueblo', required: true, max_length: 30 }] },
+      { type: T.SUB, name: 'alcalde', description: 'Nombra al alcalde de tu pueblo (no puedes ser tú)', options: [{ type: T.TEXTO, name: 'nombre', description: 'Nombre del alcalde', required: true, max_length: 40 }] },
+      { type: T.SUB, name: 'hospital', description: 'Cúrate (y quita la zombificación) si tu piso tiene hospital' },
+      { type: T.SUB, name: 'coliseo', description: 'Reta a otro jugador en el coliseo de tu pueblo', options: [{ type: T.USUARIO, name: 'rival', description: 'A quién', required: true }] },
+    ],
+  },
+  { name: 'escaleras', description: 'Busca las escaleras al siguiente piso' },
+  { name: 'pagar', description: 'Paga tu deuda del hospital', options: [{ type: T.ENTERO, name: 'cantidad', description: 'Cuánto (todo si no dices)', min_value: 1 }] },
+  {
+    name: 'botin', description: 'Lo que soltaron los enemigos: una cosa por enemigo',
+    options: [
+      { type: T.SUB, name: 'ver', description: 'Qué hay' },
+      { type: T.SUB, name: 'tomar', description: 'Toma un objeto o el orbe (hay que decirlo o se pierde)', options: [
+        { type: T.TEXTO, name: 'objeto', description: 'Objeto, u «orbe»', required: true, max_length: 40 },
+        { type: T.TEXTO, name: 'enemigo', description: 'De qué enemigo', max_length: 40 },
+      ] },
     ],
   },
   {
@@ -78,12 +95,30 @@ export const COMANDOS = [
     options: [
       { type: T.SUB, name: 'unirse', description: 'Entra al próximo combate' },
       { type: T.SUB, name: 'ver', description: 'Orden de turnos y vida' },
-      { type: T.SUB, name: 'atacar', description: 'Ataca en tu turno', options: [
-        { type: T.USUARIO, name: 'objetivo', description: 'A quién', required: true },
-        { type: T.TEXTO, name: 'atributo', description: 'Con qué (fuerza si no dices)', choices: opcionesAtributo },
+      { type: T.SUB, name: 'atacar', description: 'Tu ataque del turno: 1 ataque + 2 objetos + 1 habilidad', options: [
+        { type: T.TEXTO, name: 'como', description: 'Descríbelo: entre más creativo, más daño', max_length: 1000 },
+        { type: T.TEXTO, name: 'enemigo', description: 'A qué enemigo (nombre)', max_length: 40 },
+        { type: T.USUARIO, name: 'objetivo', description: 'O a qué jugador' },
+        { type: T.TEXTO, name: 'elemento', description: 'Magia de elemento (gasta maná)', choices: lista(REGLAS.elementos) },
+        { type: T.ENTERO, name: 'objetos', description: 'Objetos que usas en el ataque (más de 2 = prueba de destreza)', min_value: 0, max_value: 20 },
+        { type: T.BOOL, name: 'habilidad', description: 'Usas tu habilidad' },
+        { type: T.ENTERO, name: 'extra', description: 'Acciones de más (prueba de destreza)', min_value: 0, max_value: 20 },
       ] },
-      { type: T.SUB, name: 'pasar', description: 'Termina tu turno sin atacar' },
-      { type: T.SUB, name: 'iniciar', description: '(Narrador) Tira iniciativa y empieza' },
+      { type: T.SUB, name: 'accion', description: 'Algo que gasta el turno completo', options: [
+        { type: T.TEXTO, name: 'tipo', description: 'Qué haces', required: true, choices: [
+          { name: 'moverse', value: 'mover' }, { name: 'esquivar', value: 'esquivar' }, { name: 'defenderse', value: 'defender' },
+          { name: 'prepararse', value: 'preparar' }, { name: 'cambiar arma o armadura', value: 'equipar' }, { name: 'cambiar objetos equipados', value: 'objetos' },
+        ] },
+      ] },
+      { type: T.SUB, name: 'pasar', description: 'Termina tu turno sin hacer nada' },
+      { type: T.SUB, name: 'enemigo', description: '(Narrador) Agrega un enemigo', options: [
+        { type: T.TEXTO, name: 'nombre', description: 'Nombre', required: true, max_length: 40 },
+        { type: T.TEXTO, name: 'tipo', description: 'Tipo (básico si no dices)', choices: [
+          { name: 'básico', value: 'basico' }, { name: 'especial', value: 'especial' }, { name: 'jefe', value: 'jefe' }, { name: 'cazador del Gremio', value: 'gremio' },
+        ] },
+        { type: T.ENTERO, name: 'piso', description: 'Piso del que es (el del grupo si no dices)', min_value: 1, max_value: REGLAS.pisos },
+      ] },
+      { type: T.SUB, name: 'iniciar', description: '(Narrador) Empieza: el orden va por velocidad' },
       { type: T.SUB, name: 'siguiente', description: '(Narrador) Salta al siguiente turno' },
       { type: T.SUB, name: 'terminar', description: '(Narrador) Acaba el combate' },
     ],
@@ -101,7 +136,7 @@ export const COMANDOS = [
         { type: T.ENTERO, name: 'precio', description: 'Monedas', required: true, min_value: 0, max_value: 100000 },
       ] },
       { type: T.SUB, name: 'vendedor', description: '(Narrador) Raza de quien atiende (cambia precios)', options: [
-        { type: T.TEXTO, name: 'raza', description: 'Raza', required: true, choices: opcionesRaza },
+        textoRaza('Raza de quien atiende'),
       ] },
       { type: T.SUB, name: 'quitar', description: '(Narrador) Quita un objeto de la tienda', options: [
         { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
@@ -120,7 +155,7 @@ export const COMANDOS = [
         { type: T.TEXTO, name: 'titulo', description: 'De qué trata', required: true, max_length: 100 },
         { type: T.ENTERO, name: 'xp', description: 'XP de recompensa', required: true, min_value: 0, max_value: 10000 },
         { type: T.ENTERO, name: 'monedas', description: 'Monedas de recompensa', min_value: 0, max_value: 100000 },
-        { type: T.TEXTO, name: 'paga', description: 'Raza de quien paga (cambia la paga)', choices: opcionesRaza },
+        { type: T.TEXTO, name: 'paga', description: 'Raza de quien paga (cambia la paga)', max_length: 20 },
         { type: T.TEXTO, name: 'pueblo', description: 'Pueblo que gana puntos al cumplirla', max_length: 30 },
       ] },
       { type: T.SUB, name: 'completar', description: '(Narrador) Da la recompensa a quienes se apuntaron', options: [
@@ -173,6 +208,39 @@ export const COMANDOS = [
       { type: T.SUB, name: 'monedas', description: 'Dar o quitar monedas', options: [
         { type: T.USUARIO, name: 'jugador', description: 'A quién', required: true },
         { type: T.ENTERO, name: 'cantidad', description: 'Ej. -5 o 20', required: true, min_value: -100000, max_value: 100000 },
+      ] },
+      { type: T.SUB, name: 'fama', description: 'Anota una hazaña (o fechoría) y cambia la fama', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.ENTERO, name: 'cantidad', description: 'Fama (+ buena, - mala)', required: true, min_value: -500, max_value: 500 },
+        { type: T.TEXTO, name: 'hazana', description: 'Qué hizo (así se contará en otros pueblos)', required: true, max_length: 200 },
+      ] },
+      { type: T.SUB, name: 'pacto', description: 'Pacto con el dios de un elemento', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.TEXTO, name: 'elemento', description: 'Elemento nuevo', required: true, choices: lista(REGLAS.elementos) },
+        { type: T.TEXTO, name: 'condicion', description: 'Qué pide el dios (al azar si no dices)', max_length: 200 },
+      ] },
+      { type: T.SUB, name: 'estado', description: 'Zombificación', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.TEXTO, name: 'estado', description: 'Qué le pasa', required: true, choices: [
+          { name: 'mordido por zombi', value: 'zombi' }, { name: 'zombificado', value: 'zombificado' }, { name: 'curado', value: 'curar' },
+        ] },
+      ] },
+      { type: T.SUB, name: 'muerte', description: 'Muere: pierde objetos y despierta en un hospital', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+      ] },
+      { type: T.SUB, name: 'masacre', description: 'Marca una masacre en su piso (puede traer enemigos especiales)', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+      ] },
+      { type: T.SUB, name: 'jefe', description: 'Venció al jefe de su piso: abre las escaleras', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+      ] },
+      { type: T.SUB, name: 'creatividad', description: 'Califica la creatividad de su próximo ataque', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.ENTERO, name: 'nivel', description: '1 bien chafa, 3 normal, 5 épico', required: true, min_value: 1, max_value: 5 },
+      ] },
+      { type: T.SUB, name: 'guerra', description: 'Declara (o termina) una guerra entre pueblos', options: [
+        { type: T.TEXTO, name: 'pueblo', description: 'Un pueblo', required: true, max_length: 30 },
+        { type: T.TEXTO, name: 'contra', description: 'El otro', required: true, max_length: 30 },
       ] },
       { type: T.SUB, name: 'prueba', description: 'Pide una prueba a un jugador', options: [
         { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },

@@ -106,3 +106,28 @@ export function explorar(ficha, azar = Math.random) {
   if (h) lineas.push(`🔎 ${h.texto}`);
   return { texto: lineas.join('\n'), objeto: h?.objeto || null };
 }
+
+// ── Botín y pactos ────────────────────────────────────────────────────────
+// Lo que suelta un enemigo depende de él: sus partes y lo que traía encima.
+export const BOTIN = {
+  partes: ['Colmillo', 'Garra', 'Piel', 'Hueso', 'Escama', 'Ojo', 'Corazón', 'Cuerno', 'Pluma', 'Sangre'],
+  cosas: ['Monedas viejas', 'Poción rota', 'Daga oxidada', 'Mapa rasgado', 'Anillo sin piedra', 'Fragmento de palomium', 'Pergamino ilegible', 'Madera', 'Hierro', 'Cuerda'],
+};
+
+export function botin(enemigo, cantidad, azar = Math.random) {
+  const sale = new Set();
+  const base = String(enemigo.nombre).replace(/^Manada de /i, '').split(' ').slice(0, 3).join(' ');
+  for (let k = 0; k < cantidad * 3 && sale.size < cantidad; k++) {
+    sale.add(azar() < 0.6 ? `${uno(BOTIN.partes, azar)} de ${base}` : uno(BOTIN.cosas, azar));
+  }
+  return [...sale].map((x) => x.slice(0, 40));
+}
+
+// Lo que piden los dioses de los elementos por un pacto (reglas de Carlos).
+export const CONDICIONES_PACTO = [
+  'ser su encarnación: a veces usará tu cuerpo',
+  'cumplir las misiones que te mande para seguir usando su elemento',
+  'sacrificar tu mejor arma',
+  'infundir el elemento en una herramienta que debes cargar siempre',
+];
+export const condicionPacto = (azar = Math.random) => uno(CONDICIONES_PACTO, azar);
