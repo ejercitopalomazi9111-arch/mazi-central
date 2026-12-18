@@ -63,10 +63,49 @@ assert.match(res.data.content, /nivel 2/);
 
 res = await manejar({ member: narrador, data: { name: 'narrador', options: sub('escena', [{ name: 'texto', value: 'Llueve @everyone' }]) } }, { almacen, rolNarrador: '99' });
 assert.ok(!res.data.content.includes('@everyone'));
-assert.deepEqual(res.data.allowed_mentions, { parse: [] });
+assert.deepEqual(res.data.allowed_mentions, { parse: [], users: [] });
 
 res = await manejar({ member: jugador, data: { name: 'tirar', options: [{ name: 'dados', value: 'xyz' }] } }, { almacen });
 assert.equal(res.data.flags, 64);
+
+
+// combate: dos jugadores, el narrador arranca, se atacan por turnos
+const otro = { user: { id: '3', username: 'luis' }, roles: [], permissions: '0' };
+await manejar({ member: otro, data: { name: 'ficha', options: sub('crear', [{ name: 'nombre', value: 'Brea' }, { name: 'clase', value: 'guerrero' }]) } }, { almacen });
+const cmb = (m, name, options = []) => manejar({ member: m, data: { name: 'combate', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(15) });
+res = await cmb(jugador, 'iniciar'); assert.equal(res.data.flags, 64); // sólo narrador
+await cmb(jugador, 'unirse'); await cmb(otro, 'unirse');
+res = await cmb(narrador, 'iniciar'); assert.match(res.data.content, /Empieza el combate/);
+const c0 = db.get('__combate'); assert.equal(c0.activo, true); assert.equal(c0.orden.length, 2);
+const primero = c0.orden[0].id === '1' ? jugador : otro;
+const segundo = primero === jugador ? otro : jugador;
+res = await cmb(segundo, 'atacar', [{ name: 'objetivo', value: primero.user.id }]); assert.match(res.data.content, /No es tu turno/);
+res = await cmb(primero, 'atacar', [{ name: 'objetivo', value: segundo.user.id }]);
+assert.match(res.data.content, /ataca a/);
+assert.deepEqual(res.data.allowed_mentions.users, [segundo.user.id]); // sólo avisa a quien sigue
+assert.equal(db.get('__combate').orden[db.get('__combate').turno].id, segundo.user.id);
+// a golpes hasta que alguien caiga
+for (let k = 0; k < 40 && db.get('__combate').activo; k++) {
+  const c = db.get('__combate'); const toca = c.orden[c.turno].id === '1' ? jugador : otro;
+  res = await cmb(toca, 'atacar', [{ name: 'objetivo', value: toca === jugador ? '3' : '1' }]);
+}
+assert.match(res.data.content, /Gana/);
+assert.equal(db.get('__combate').activo, false);
+
+// ataque directo: el crítico duplica el daño
+const a1 = M.crearFicha({ nombre: 'A', clase: 'guerrero' }), d1 = M.crearFicha({ nombre: 'D', clase: 'mago' });
+const at = M.ataque(a1, d1, 'fuerza', () => 0.999); assert.equal(at.critico, true); assert.equal(at.dano, (6 + 1) * 2);
+assert.equal(M.ataque(a1, d1, 'fuerza', fijo(1)).acierta, false);
+
+// tienda
+const tnd = (m, name, options = []) => manejar({ member: m, data: { name: 'tienda', options: sub(name, options) } }, { almacen, rolNarrador: '99' });
+res = await tnd(jugador, 'poner', [{ name: 'objeto', value: 'Poción' }, { name: 'precio', value: 4 }]); assert.equal(res.data.flags, 64);
+assert.equal(db.get('__tienda'), undefined);
+await tnd(narrador, 'poner', [{ name: 'objeto', value: 'Poción' }, { name: 'precio', value: 4 }]);
+res = await tnd(jugador, 'comprar', [{ name: 'objeto', value: 'poción' }, { name: 'cantidad', value: 2 }]);
+assert.match(res.data.content, /Le quedan 2 monedas/);
+res = await tnd(jugador, 'comprar', [{ name: 'objeto', value: 'poción' }]); assert.match(res.data.content, /Cuesta 4 y tienes 2/);
+res = await tnd(jugador, 'ver'); assert.match(res.data.content, /Poción — 4/);
 
 // los comandos son válidos para Discord: nombres en minúscula y ≤ 32, descripciones ≤ 100
 const revisar = (c) => {

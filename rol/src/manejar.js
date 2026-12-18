@@ -7,9 +7,10 @@ const RESPUESTA = 4; // CHANNEL_MESSAGE_WITH_SOURCE
 const EFIMERO = 64;
 const GESTIONAR_SERVIDOR = 1n << 5n;
 
-const decir = (content, privado = false) => ({
+// menciona sólo a quien se pasa en `avisar` (p. ej. a quien le toca turno)
+const decir = (content, privado = false, avisar = []) => ({
   type: RESPUESTA,
-  data: { content, flags: privado ? EFIMERO : 0, allowed_mentions: { parse: [] } },
+  data: { content, flags: privado ? EFIMERO : 0, allowed_mentions: { parse: [], users: avisar } },
 });
 
 function opciones(lista = []) {
@@ -77,6 +78,9 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
       return decir(`**${f.nombre}** usa ${op.cantidad || 1} × ${op.nombre}.`);
     }
 
+    if (cmd === 'combate') return await combate(i, sub.name, op, { almacen, azar, rolNarrador, yo });
+    if (cmd === 'tienda') return await tienda(i, sub.name, op, { almacen, rolNarrador, yo });
+
     if (cmd === 'narrador') {
       if (!esNarrador(i, rolNarrador)) return decir('Solo el Maestro de Rol puede usar esto.', true);
       if (sub.name === 'escena') {
@@ -109,4 +113,132 @@ export async function manejar(i, { almacen, azar = Math.random, rolNarrador = ''
   } catch (e) {
     return decir(e.message || 'Algo salió mal.', true);
   }
+}
+
+// ── Combate por turnos ────────────────────────────────────────────────────
+// El estado del combate se guarda junto a las fichas, con una llave que no
+// puede ser un id de Discord.
+const COMBATE = '__combate';
+const TIENDA = '__tienda';
+
+function textoOrden(c, fichas) {
+  return c.orden
+    .map((p, k) => `${k === c.turno ? '▶' : '·'} ${fichas[p.id]?.nombre || p.nombre} (${fichas[p.id]?.vida ?? '?'} vida, ini ${p.ini})`)
+    .join('\n');
+}
+
+async function fichasDe(almacen, ids) {
+  const r = {};
+  for (const id of ids) r[id] = await almacen.get(id);
+  return r;
+}
+
+function avanzar(c, fichas) {
+  // salta a quien ya está caído; si nadie queda en pie, se queda donde está
+  for (let k = 0; k < c.orden.length; k++) {
+    c.turno = (c.turno + 1) % c.orden.length;
+    if ((fichas[c.orden[c.turno].id]?.vida ?? 0) > 0) return;
+  }
+}
+
+async function combate(i, sub, op, { almacen, azar, rolNarrador, yo }) {
+  const c = (await almacen.get(COMBATE)) || { activo: false, unidos: [], orden: [], turno: 0 };
+  const narra = esNarrador(i, rolNarrador);
+
+  if (sub === 'unirse') {
+    const f = await almacen.get(yo);
+    if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+    if (c.activo) return decir('Ya hay un combate en curso.', true);
+    if (!c.unidos.includes(yo)) c.unidos.push(yo);
+    await almacen.put(COMBATE, c);
+    return decir(`**${f.nombre}** entra al combate. Van ${c.unidos.length}.`);
+  }
+
+  if (sub === 'ver') {
+    if (!c.activo) return decir(c.unidos.length ? `Esperando al narrador. Unidos: ${c.unidos.length}.` : 'No hay combate.', true);
+    return decir(`**Combate**\n${textoOrden(c, await fichasDe(almacen, c.orden.map((p) => p.id)))}`);
+  }
+
+  if (sub === 'iniciar' || sub === 'siguiente' || sub === 'terminar') {
+    if (!narra) return decir('Solo el Maestro de Rol puede hacer eso.', true);
+    if (sub === 'terminar') {
+      await almacen.put(COMBATE, { activo: false, unidos: [], orden: [], turno: 0 });
+      return decir('⚔️ Se acaba el combate.');
+    }
+    if (sub === 'iniciar') {
+      if (c.activo) return decir('Ya hay un combate en curso.', true);
+      if (c.unidos.length < 2) return decir('Hacen falta al menos 2 con /combate unirse.', true);
+      const fichas = await fichasDe(almacen, c.unidos);
+      const vivos = c.unidos.filter((id) => fichas[id] && fichas[id].vida > 0);
+      if (vivos.length < 2) return decir('Hacen falta al menos 2 personajes en pie.', true);
+      c.orden = M.iniciativa(vivos.map((id) => ({ id, ficha: fichas[id] })), azar).map((p) => ({ id: p.id, nombre: p.ficha.nombre, ini: p.ini }));
+      c.turno = 0;
+      c.activo = true;
+      await almacen.put(COMBATE, c);
+      return decir(`⚔️ **¡Empieza el combate!**\n${textoOrden(c, fichas)}\nTurno de <@${c.orden[0].id}>.`, false, [c.orden[0].id]);
+    }
+    if (!c.activo) return decir('No hay combate.', true);
+    const fichas = await fichasDe(almacen, c.orden.map((p) => p.id));
+    avanzar(c, fichas);
+    await almacen.put(COMBATE, c);
+    return decir(`Turno de <@${c.orden[c.turno].id}>.`, false, [c.orden[c.turno].id]);
+  }
+
+  if (sub === 'atacar' || sub === 'pasar') {
+    if (!c.activo) return decir('No hay combate.', true);
+    if (c.orden[c.turno].id !== yo) return decir('No es tu turno.', true);
+    const ids = c.orden.map((p) => p.id);
+    const fichas = await fichasDe(almacen, ids);
+    let txt = `**${fichas[yo].nombre}** pasa.`;
+    if (sub === 'atacar') {
+      if (!ids.includes(op.objetivo)) return decir('Esa persona no está en el combate.', true);
+      if (op.objetivo === yo) return decir('No te puedes atacar a ti.', true);
+      const def = fichas[op.objetivo];
+      if (def.vida === 0) return decir(`${def.nombre} ya está caído.`, true);
+      const atr = op.atributo || 'fuerza';
+      const r = M.ataque(fichas[yo], def, atr, azar);
+      await almacen.put(op.objetivo, def);
+      txt = `**${fichas[yo].nombre}** ataca a **${def.nombre}** con ${atr}: d20 (${r.dado}) = ${r.total} contra ${r.cd} → ` +
+        (r.acierta ? `${r.critico ? '¡CRÍTICO! ' : ''}${r.dano} de daño (queda en ${r.vida.despues}/${r.vida.max})${r.vida.caido ? ' — ¡cae!' : ''}` : 'falla.');
+    }
+    const enPie = ids.filter((id) => fichas[id].vida > 0);
+    if (enPie.length <= 1) {
+      await almacen.put(COMBATE, { activo: false, unidos: [], orden: [], turno: 0 });
+      return decir(`${txt}\n🏆 Gana **${fichas[enPie[0]]?.nombre || 'nadie'}**. Se acaba el combate.`);
+    }
+    avanzar(c, fichas);
+    await almacen.put(COMBATE, c);
+    return decir(`${txt}\nTurno de <@${c.orden[c.turno].id}>.`, false, [c.orden[c.turno].id]);
+  }
+  return decir('No conozco ese comando.', true);
+}
+
+// ── Tienda ────────────────────────────────────────────────────────────────
+async function tienda(i, sub, op, { almacen, rolNarrador, yo }) {
+  const t = (await almacen.get(TIENDA)) || [];
+  if (sub === 'ver') {
+    if (!t.length) return decir('La tienda está vacía.', true);
+    return decir(`**Tienda**\n${t.map((a) => `· ${a.nombre} — ${a.precio} monedas`).join('\n')}`);
+  }
+  if (sub === 'comprar') {
+    const f = await almacen.get(yo);
+    if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+    const r = M.comprar(f, t, op.objeto, op.cantidad || 1);
+    await almacen.put(yo, f);
+    return decir(`**${f.nombre}** compra ${op.cantidad || 1} × ${r.nombre} por ${r.costo}. Le quedan ${f.monedas} monedas.`);
+  }
+  if (!esNarrador(i, rolNarrador)) return decir('Solo el Maestro de Rol puede hacer eso.', true);
+  if (sub === 'poner') {
+    M.ponerEnTienda(t, op.objeto, op.precio);
+    await almacen.put(TIENDA, t);
+    return decir(`En la tienda: ${op.objeto} a ${op.precio} monedas.`, true);
+  }
+  if (sub === 'quitar') {
+    const k = t.findIndex((a) => a.nombre.toLowerCase() === String(op.objeto).toLowerCase());
+    if (k < 0) return decir('Eso no está en la tienda.', true);
+    t.splice(k, 1);
+    await almacen.put(TIENDA, t);
+    return decir('Quitado.', true);
+  }
+  return decir('No conozco ese comando.', true);
 }
