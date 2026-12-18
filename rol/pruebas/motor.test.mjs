@@ -648,6 +648,23 @@ res = await j4('escaleras'); assert.match(res.data.content, /piso 12/);
 res = await j4('mapa'); assert.equal(res.data.flags, 64); assert.match(res.data.content, /Piso 12/);
 res = await j4('libreta', [{ name: 'pregunta', value: 'hola' }]); assert.match(res.data.content, /No tienes/);
 
+// alguien nuevo termina el tutorial con la aventura ya empezada: la torre lo lleva con los principales
+const beto = M.crearFicha({ nombre: 'Beto', raza: 'elfo', animal: 'búho', elemento: 'agua', reparto });
+beto.enJuego = true; beto.piso = 1; beto.tutorial = true; d4.set('41', beto);
+const yo41 = { user: { id: '41', username: 'Beto' }, roles: [], permissions: '0' };
+const avisosPrincipal = [];
+d4.set('__canales', { principal: 'cp' });
+res = await manejar({ member: yo41, channel_id: 'c1', data: { name: 'escaleras', options: [] } }, { almacen: alm4, azar: fijo(20), ahora: 2000, discord: { enviar: async (c, t) => avisosPrincipal.push([c, t]) } });
+assert.match(res.data.content, /Aventura en curso/); assert.match(res.data.content, /Aventureros principales:.*Ana/);
+assert.match(res.data.content, /historia principal/); assert.match(res.data.content, /piso 12/);
+assert.equal(d4.get('41').piso, 12); assert.equal(d4.get('41').incorporado, true); assert.equal(d4.get('41').simbiosis, 1);
+assert.equal(avisosPrincipal[0][0], 'cp'); assert.match(avisosPrincipal[0][1], /Beto/);
+// el primero de todos no tiene a quién alcanzar: sube normal al 2
+const d5 = new Map([['50', Object.assign(M.crearFicha({ nombre: 'Uno', raza: 'elfo', animal: 'búho', elemento: 'agua', reparto }), { enJuego: true, piso: 1, tutorial: true })]]);
+const alm5 = { get: async (k) => (d5.has(k) ? structuredClone(d5.get(k)) : null), put: async (k, v) => { d5.set(k, structuredClone(v)); }, fichas: async () => [...d5].filter(([k]) => !k.startsWith('__')).map(([id, ficha]) => ({ id, ficha })) };
+res = await manejar({ member: { user: { id: '50' } }, data: { name: 'escaleras', options: [] } }, { almacen: alm5, azar: fijo(20) });
+assert.match(res.data.content, /piso 2/); assert.equal(d5.get('50').piso, 2);
+
 // rol, novela y PDF
 res = await j4('rol', sub('decir', [{ name: 'texto', value: 'Nadie se queda atrás' }])); assert.match(res.data.content, /«Nadie se queda atrás»/);
 res = await j4('rol', sub('hacer', [{ name: 'texto', value: 'Toma su sartén y salta' }])); assert.match(res.data.content, /Ana toma su sartén/);
