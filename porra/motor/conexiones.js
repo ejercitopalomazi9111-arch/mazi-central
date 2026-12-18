@@ -112,7 +112,7 @@ function twitch(o, dar) {
 /* ═════════════ TWITCH CON CUENTA: los puntos del canal de verdad y quién te sigue (EventSub por WebSocket) ═════════════
    El IRC no ve los canjes de puntos ni a los nuevos seguidores. Para eso se entra con Twitch una vez (Client ID de una
    app propia en dev.twitch.tv; el token se queda sólo en esta compu) y Twitch avisa por EventSub. */
-export const TWITCH_PERMISOS = ['channel:read:redemptions', 'moderator:read:followers', 'user:write:chat'];
+export const TWITCH_PERMISOS = ['channel:read:redemptions', 'moderator:read:followers', 'user:write:chat', 'moderator:manage:banned_users'];
 export function urlEntrarTwitch(cliente, regreso) {
   return 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams({ response_type: 'token', client_id: cliente, redirect_uri: regreso, scope: TWITCH_PERMISOS.join(' '), state: 'porra' });
 }
@@ -122,6 +122,8 @@ function twitchCuenta(o, dar, ctl = {}) {
   /* el bot escribe en el chat de verdad como Carlos (17 dic: «un bot que cada cierto tiempo avise de los comandos»).
      Pide el permiso user:write:chat: quien entró antes de esto tiene que volver a entrar con Twitch una vez. */
   ctl.decir = (texto) => yo && fetch('https://api.twitch.tv/helix/chat/messages', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ broadcaster_id: yo, sender_id: yo, message: String(texto).slice(0, 490) }) }).catch(() => {});
+  /* banear a quien vende bots de views (Carlos, 17 dic). Pide moderator:manage:banned_users: hay que volver a entrar con Twitch una vez */
+  ctl.banear = (id, razon) => yo && id && fetch('https://api.twitch.tv/helix/moderation/bans?' + new URLSearchParams({ broadcaster_id: yo, moderator_id: yo }), { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { user_id: String(id), reason: String(razon || 'spam').slice(0, 400) } }) }).catch(() => {});
   const mal = (txt) => dar({ tipo: 'estado', red: 'twitchcuenta', bien: false, texto: txt });
   const suscribir = async (sesion) => {
     const pedir = (type, version, condition) => fetch('https://api.twitch.tv/helix/eventsub/subscriptions', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, version, condition, transport: { method: 'websocket', session_id: sesion } }) });
@@ -355,6 +357,7 @@ export class Conexiones {
   apagar() { for (const p of this.paradas) try { p(); } catch {} this.paradas = []; this.obs = null; this.estado = {}; this.twitchCtl = null; }
   /** Escribir en el chat de Twitch de verdad (sólo si Carlos entró con su cuenta); si no, no hace nada. */
   decirTwitch(texto) { return this.twitchCtl?.decir?.(texto) || false; }
+  banearTwitch(id, razon) { return this.twitchCtl?.banear?.(id, razon) || false; }
   clip(blob, titulo) { this.obs?.replay(); if (this.discord) mandarDiscord(this.discord, blob, titulo).catch((e) => this.alEvento?.({ tipo: 'estado', red: 'discord', bien: false, texto: e.message })); }
 }
 export { dinero };

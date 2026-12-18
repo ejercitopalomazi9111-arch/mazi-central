@@ -110,6 +110,14 @@ const ESTILO = `
 .p-vivo.completa .p-cam canvas{width:100%;height:100%}
 .p-vivo.completa .p-badge{left:12px;top:12px}
 .p-vivo.completa .p-sub{position:fixed;top:auto;bottom:22vh;left:8%;right:8%;max-height:24vh;font-size:22px}
+/* Carlos, 17 dic: «el chat y la VTuber cubren media pantalla»: los dos más chicos, la VTuber pegada a la esquina,
+   las burbujas más oscuras, y los subtítulos arriba, centrados y sólo en inglés (él habla en español) */
+.p-vivo:not(.completa){left:0;bottom:0;gap:8px} .p-vivo.sinmarco .p-cam{width:160px} .p-vivo:not(.sinmarco):not(.completa) .p-cam{width:200px}
+.p-vivo:not(.completa) .p-col{padding-bottom:8px} .p-chat{width:215px;max-height:220px;gap:4px}
+.p-msg{font-size:12px;line-height:1.22;padding:4px 8px 5px;border-radius:10px;border-width:1.5px;background:linear-gradient(180deg,color-mix(in srgb,var(--c,#6a5a8a) 10%,rgba(14,11,20,.97)),rgba(8,6,12,.97))}
+.p-msg i{font-size:10px} .p-msg .red{width:16px;height:16px;margin-right:4px} .p-msg img.emo{width:18px;height:18px} .p-msg img.stk{width:40px;height:40px}
+.p-msg.mod{background:linear-gradient(180deg,rgba(10,34,24,.97),rgba(5,18,12,.97))} .p-msg.sis{background:linear-gradient(180deg,rgba(40,24,74,.97),rgba(20,10,44,.97))}
+.p-subs{top:10px;bottom:auto;grid-template-columns:minmax(0,1fr);padding:0 14vw} .p-subs .es{display:none} .p-subs>div{align-self:start}
 @media (max-width:640px){.p-vivo:not(.completa){flex-direction:column;align-items:flex-start}.p-chat,.p-encuesta{width:min(230px,calc(100vw - 36px))}.p-chat{max-height:30vh;gap:3px}.p-msg{font-size:11.5px;padding:4px 8px;border-radius:8px}.p-msg i{font-size:9.5px}.p-msg img.stk{width:38px;height:38px}.p-encuesta{font-size:11px;padding:7px 9px}}
 .p-gag{position:fixed;z-index:7;pointer-events:none;will-change:transform}
 .p-gagtxt{position:fixed;z-index:8;pointer-events:none;font:900 34px Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 3px 0 #000;text-align:center}
@@ -238,7 +246,8 @@ export class Escena {
     if (!this.barraSubs) { const b = document.createElement('div'); b.className = 'p-subs'; b.innerHTML = '<div class="es"></div><div class="en"></div>'; this.raiz.appendChild(b); this.barraSubs = b; }
     const [ces, cen] = this.barraSubs.children, poner = (el, t, prov) => { t = (t || '').slice(-160); if (el.textContent !== t) el.textContent = t; el.classList.toggle('prov', !!prov); };
     poner(ces, es, provisional); poner(cen, en, false);
-    this.barraSubs.classList.toggle('vacia', !es && !en);
+    /* sólo se ve el inglés: sin traducción todavía, no se enseña nada */
+    this.barraSubs.classList.toggle('vacia', !en);
     /* sin inglés, el español va solo y al centro (antes se quedaba en la mitad izquierda) */
     this.barraSubs.classList.toggle('solo', !en);
   }
