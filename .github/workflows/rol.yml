@@ -1,0 +1,79 @@
+# ══════════════════════════════════════════════════════════════════════════
+# PUBLICAR EL BOT DE ROL (La Torre del Aventurero) EN CLOUDFLARE
+# ──────────────────────────────────────────────────────────────────────────
+# Cada que cambia rol/ en main (o con el botón «Run workflow»):
+#   1. publica el Worker mazi-rol con la llave de Cloudflare que ya usa el sitio;
+#   2. guarda como secretos del Worker lo que haya en GitHub:
+#        DISCORD_TOKEN  → el token del bot (lo pega Carlos en Settings → Secrets)
+#        MAZI_LLAVE     → la llave del puente con Secre (SECRE_LLAVE), la misma de La Sala
+#   3. registra los /comandos en el servidor de Grupo Mazi;
+#   4. comprueba que el bot conteste.
+# Ninguna llave pasa por el código ni por una persona: van de secreto a secreto.
+name: Bot de rol
+
+on:
+  push:
+    branches: [main]
+    paths: ['rol/**', '.github/workflows/rol.yml']
+  workflow_dispatch:
+
+concurrency: { group: bot-de-rol, cancel-in-progress: false }
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: faa3f1c20e5962a4e225cc9015b6d78c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: Pruebas
+        run: node rol/pruebas/motor.test.mjs
+
+      - name: Publicar el Worker
+        working-directory: rol
+        env:
+          FICHA: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$FICHA" ]; then echo "::error::Falta el secreto CLOUDFLARE_API_TOKEN."; exit 1; fi
+          limpia=$(printf '%s' "$FICHA" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^Bearer[[:space:]]*//' -e 's/^"//' -e 's/"$//' | tr -d '\r\n ')
+          echo "::add-mask::$limpia"
+          echo "CLOUDFLARE_API_TOKEN=$limpia" >> "$GITHUB_ENV"
+          CLOUDFLARE_API_TOKEN="$limpia" npx --yes wrangler@4 deploy
+
+      - name: Guardar los secretos del Worker
+        working-directory: rol
+        env:
+          TOKEN_BOT: ${{ secrets.DISCORD_TOKEN }}
+          LLAVE_PUENTE: ${{ secrets.MAZI_LLAVE }}
+        run: |
+          limpio() { printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^Bot[[:space:]]*//' | tr -d '\r\n'; }
+          if [ -n "$TOKEN_BOT" ]; then limpio "$TOKEN_BOT" | npx --yes wrangler@4 secret put DISCORD_TOKEN; else echo "::warning::Falta el secreto DISCORD_TOKEN: /empezar y el puente a Discord no funcionan hasta ponerlo."; fi
+          if [ -n "$LLAVE_PUENTE" ]; then limpio "$LLAVE_PUENTE" | npx --yes wrangler@4 secret put SECRE_LLAVE; fi
+
+      - name: Registrar los /comandos
+        env:
+          TOKEN_BOT: ${{ secrets.DISCORD_TOKEN }}
+        run: |
+          if [ -z "$TOKEN_BOT" ]; then echo "Sin DISCORD_TOKEN: no se registran comandos."; exit 0; fi
+          app=$(node -e "const t=require('fs').readFileSync('rol/wrangler.jsonc','utf8');console.log((t.match(/\"DISCORD_APP_ID\":\s*\"(\d*)\"/)||[])[1]||'')")
+          if [ -z "$app" ]; then echo "::warning::Falta DISCORD_APP_ID en rol/wrangler.jsonc."; exit 0; fi
+          DISCORD_TOKEN=$(printf '%s' "$TOKEN_BOT" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^Bot[[:space:]]*//' | tr -d '\r\n') DISCORD_APP_ID="$app" node rol/registrar.mjs
+
+      - name: Comprobar que contesta
+        env:
+          LLAVE_PUENTE: ${{ secrets.MAZI_LLAVE }}
+        run: |
+          sleep 5
+          curl -sf https://mazi-rol.palomazi9111.workers.dev/ | tee /dev/stderr | grep -q vivo
+          # el puente con Secre: sin llave → 401; con la llave → 200
+          [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -d '{}')" = "401" ]
+          if [ -n "$LLAVE_PUENTE" ]; then
+            limpia=$(printf '%s' "$LLAVE_PUENTE" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+            echo "::add-mask::$limpia"
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://mazi-rol.palomazi9111.workers.dev/puente -H "Authorization: Bearer $limpia" -H 'content-type: application/json' -d '{"mensajes":[]}')
+            echo "Puente con la llave: $codigo"; [ "$codigo" = "200" ]
+          fi
+          echo "El bot de rol está vivo."

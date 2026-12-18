@@ -82,7 +82,9 @@ async function prender(c){
     existe: (t) => v.transporte.existe(t) };
   v.secre = new Secre({ cuenta: c.id, transporte: puente, ia, almacen, compartir: true });
   /* La Torre del Aventurero (rol de Discord ↔ grupo de WhatsApp): sólo en una cuenta */
-  if(!FALSO && c.id === (process.env.TORRE_CUENTA || CUENTAS[0].id)) v.torre = crearTorre({ url: process.env.TORRE_URL, llave: process.env.TORRE_LLAVE, grupo: process.env.TORRE_GRUPO,
+  if(!FALSO && c.id === (process.env.TORRE_CUENTA || CUENTAS[0].id)) v.torre = crearTorre({ url: process.env.TORRE_URL || 'https://mazi-rol.palomazi9111.workers.dev',
+    /* la llave del puente es la misma de La Sala (GitHub la copia al Worker); TORRE_LLAVE la cambia */
+    llave: process.env.TORRE_LLAVE || process.env.SECRE_SALA_LLAVE || process.env.MAZI_LLAVE, grupo: process.env.TORRE_GRUPO || 'Torre del Aventurero',
     enviar: (j, t) => v.transporte.enviar(j, t), grupos: () => v.transporte.grupos(), yo: () => (v.transporte ? v.transporte.yo() : []) });
   /* con qué número se pide el código: el de SECRE_CUENTAS, o el que se eligió en el panel
      (en México WhatsApp puede tener la cuenta como 52… o como 521…) */
@@ -169,7 +171,7 @@ http.createServer(async (req, res) => {
   }
   /* La Torre del Aventurero: lo que pasó en Discord llega aquí y sale en el grupo */
   if(url.pathname === '/torre' && req.method === 'POST'){
-    const llave = process.env.TORRE_LLAVE || '';
+    const llave = process.env.TORRE_LLAVE || process.env.SECRE_SALA_LLAVE || process.env.MAZI_LLAVE || '';
     const dada = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if(!llave || !igual(dada, llave)){ res.writeHead(401); return res.end(); }
     const b = await cuerpo(req);
@@ -299,6 +301,12 @@ http.createServer(async (req, res) => {
       fetch(`${salaL}/api/sala/${process.env.SECRE_SALA || 'GRUPAZ'}/secre`, { method: 'POST', headers: { 'X-Llave': llaveL, 'content-type': 'application/json' }, body: JSON.stringify({ k: 'latido-' + id, datos: JSON.stringify(d) }), signal: AbortSignal.timeout(20_000) }).catch(() => {});
     }
   }, 2 * 60_000).unref();
+}
+/* La Torre: Secre le avisa al bot de rol su dirección al arrancar y cada 30 min */
+{
+  const miUrl = process.env.SECRE_URL || process.env.RENDER_EXTERNAL_URL;
+  const anunciar = () => { for(const v of Object.values(vivas)) if(v.torre) v.torre.anunciar(miUrl).then(ok => ok || console.log('[torre] el bot de rol no aceptó el aviso')).catch(() => {}); };
+  if(miUrl){ setTimeout(anunciar, 30_000).unref(); setInterval(anunciar, 30 * 60_000).unref(); }
 }
 if(process.env.RENDER_EXTERNAL_URL) setInterval(() => fetch(process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '') + '/salud').catch(() => {}), 10 * 60_000).unref();
 /* al apagarse (reinicio del servidor), subir lo último antes de irse */

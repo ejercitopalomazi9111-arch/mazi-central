@@ -72,9 +72,10 @@ export default {
       const dada = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.SECRE_LLAVE || !(await mismaLlave(dada, env.SECRE_LLAVE))) return new Response('No.', { status: 401 });
       if (!env.ROL_SERVIDOR) return json({ envios: [{ privado: true, texto: 'El bot de rol todavía no sabe en qué servidor de Discord se juega (falta ROL_SERVIDOR).' }] });
-      const { mensajes = [] } = await req.json();
+      const { mensajes = [], secreUrl = '' } = await req.json();
       const mesa = env.MESA.get(env.MESA.idFromName(env.ROL_SERVIDOR));
-      const r = await mesa.fetch('https://mesa/puente', { method: 'POST', body: JSON.stringify({ guildId: env.ROL_SERVIDOR, mensajes: mensajes.slice(0, 5) }) });
+      const limpia = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(secreUrl) ? secreUrl : '';
+      const r = await mesa.fetch('https://mesa/puente', { method: 'POST', body: JSON.stringify({ guildId: env.ROL_SERVIDOR, mensajes: mensajes.slice(0, 5), secreUrl: limpia }) });
       return new Response(r.body, { headers: { 'Content-Type': 'application/json' } });
     }
 
@@ -139,6 +140,8 @@ export class Mesa {
     }
     // Secre (grupo de WhatsApp): lo público al grupo, lo privado a esa persona
     if (ruta === '/puente') {
+      // Secre avisa dónde vive (su dirección en Render), así no hay que configurarla
+      if (datos.secreUrl) await almacen.put('__secre_url', datos.secreUrl);
       const envios = [];
       for (const m of datos.mensajes) {
         const r = await this.desdeWhatsApp({ ...m, via: 'secre' }, datos.guildId, deps);
@@ -171,8 +174,9 @@ export class Mesa {
   async aWhatsApp(texto, { almacen, esperar, excepto = null, tel = null, suyo = null, soloMeta = false }) {
     const env = this.env;
     const envios = [];
-    if (!soloMeta && env.SECRE_URL && env.SECRE_LLAVE) {
-      envios.push(fetch(`${env.SECRE_URL.replace(/\/+$/, '')}/torre`, {
+    const secre = env.SECRE_URL || (await almacen.get('__secre_url'));
+    if (!soloMeta && secre && env.SECRE_LLAVE) {
+      envios.push(fetch(`${secre.replace(/\/+$/, '')}/torre`, {
         method: 'POST', headers: { Authorization: `Bearer ${env.SECRE_LLAVE}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ texto: W.aWhatsApp(texto) }),
       }).catch(() => {}));

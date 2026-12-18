@@ -65,6 +65,13 @@ export function crearTorre({ url, llave, grupo, enviar, grupos, yo = () => [], b
       }
     },
 
+    /* le dice al bot de rol dónde vive Secre, para que le mande lo de Discord (sin configurar nada a mano) */
+    async anunciar(miUrl) {
+      if (!miUrl) return false;
+      const r = await buscar(`${base}/puente`, { method: 'POST', headers: { Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mensajes: [], secreUrl: String(miUrl).replace(/\/+$/, '') }) }).catch(() => null);
+      return !!(r && r.ok);
+    },
+
     /* lo que pasó en Discord: al grupo */
     async alAviso(texto) {
       if (!texto || !(await encontrarGrupo())) return false;
