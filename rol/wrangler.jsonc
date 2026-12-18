@@ -1,0 +1,23 @@
+{
+  // ── El bot de rol de Grupo Mazi ─────────────────────────────────────────
+  // Proyecto APARTE del sitio, como servidor/. build.mjs no lo publica.
+  // Un Durable Object (SQLite, plan gratis) por servidor de Discord guarda las
+  // fichas. Cómo ponerlo en marcha: LEEME.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mazi-rol",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "MESA", "class_name": "Mesa" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mesa"] }],
+  "vars": {
+    // La llave PÚBLICA de la app de Discord (Developer Portal → General
+    // Information → Public Key). No es secreta: sólo sirve para comprobar que
+    // quien llama es Discord. Se llena cuando Carlos cree la app.
+    "DISCORD_LLAVE_PUBLICA": "",
+    // id del rol «📜 Maestro de Rol» (clic derecho al rol → Copiar ID). Vacío:
+    // sólo quien puede gestionar el servidor narra.
+    "ROL_NARRADOR": ""
+  }
+}
