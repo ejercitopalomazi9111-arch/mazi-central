@@ -76,8 +76,8 @@ export class Stream {
     this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${c.c.toLocaleString('es-MX')} puntos del canal`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
     setTimeout(() => { try { c.hace(); } catch {} }, 1200); return c.n;
   }
-  /** Un canje de alguien de verdad (con sus puntos Porra). */
-  canjeDe(p, nombre, costo, unidad = 'puntos Porra') {
+  /** Un canje de alguien de verdad (con sus Migajas Z). */
+  canjeDe(p, nombre, costo, unidad = 'Migajas Z') {
     const c = this.CANJES.find((x) => x.n === nombre); if (!c) return;
     this.escena.alerta({ arriba: `${p.nombre} canjeó «${c.n}»`, abajo: `${Number(costo || 0).toLocaleString('es-MX')} ${unidad}`, ingles: `redeemed "${c.n}"`, sonido: 'canje', chico: true });
     setTimeout(() => { try { c.hace(); } catch {} }, 1200);

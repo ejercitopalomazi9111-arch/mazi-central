@@ -1,5 +1,5 @@
 /* LA MEZCLA: la gente de verdad (Twitch, YouTube, Kick, TikTok y las donaciones) entra al mismo chat que la inventada.
-   Los de verdad llevan la marca de su red (TW, YT, KICK, TT) y juntan «puntos Porra» con los que mueven la pantalla
+   Los de verdad llevan la marca de su red (TW, YT, KICK, TT) y juntan «Migajas Z» con los que mueven la pantalla
    (!bonk, !fuego, !meme…); votan en las encuestas, entran a los sorteos, apuestan, y los inventados los saludan, les
    contestan y los arroban. Lo que un mod de verdad borra, se borra aquí también. A los de verdad nadie inventado los
    castiga: los time outs de mentira son sólo entre inventados. */
@@ -11,7 +11,7 @@ import { sticker } from './stream.js';
 const P = (es, en) => [es, en];
 const ahora = () => performance.now() / 1000;
 const CLAVE = 'porra.puntos';
-/* los comandos que la gente de verdad puede usar: el canje que dispara y lo que cuesta en puntos Porra */
+/* los comandos que la gente de verdad puede usar: el canje que dispara y lo que cuesta en Migajas Z */
 export const COMANDOS = {
   bonk: ['Bonk', 50], pat: ['Pat pat', 30], cara: ['Algo en la cara', 80], meme: ['Meme en pantalla', 100], fuego: ['Fondo en llamas', 300],
   espacio: ['Mándalo al espacio', 300], nada: ['Desaparece el fondo', 250], matrix: ['Modo Matrix', 250], fiesta: ['Fiesta', 200],
@@ -189,28 +189,28 @@ export class Mezcla {
     /* !s (Carlos, 17 dic: «un texto a voz con !s para que se pueda escuchar la voz del chat mientras se juega») */
     if (cmd === 's' || cmd === 'tts') return this.leerEnVoz(p, txt.replace(/^!\S+\s*/, ''));
     if (cmd === 'callar' && p.mod) { try { speechSynthesis.cancel(); } catch {} this.enVoz = 0; return; }
-    if (cmd === 'puntos') return bot(`@${p.nombre} tienes ${this.saldo(p).toLocaleString('es-MX')} puntos Porra`, `@${p.nombre} you have ${this.saldo(p)} Porra points`);
-    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !s texto (voz) · !sr link (música) · !puntos · !top · !donadores · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
-    if (cmd === 'top') { const top = Object.entries(this.puntos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v], i) => `${i + 1}. ${k.split(':').slice(1).join(':')} ${v.toLocaleString('es-MX')}`); return bot(top.length ? 'Top de puntos: ' + top.join(' · ') : 'Nadie tiene puntos todavía', 'Points leaderboard'); }
+    if (cmd === 'puntos' || cmd === 'migajas') return bot(`@${p.nombre} tienes ${this.saldo(p).toLocaleString('es-MX')} Migajas Z`, `@${p.nombre} you have ${this.saldo(p)} Z Crumbs`);
+    if (cmd === 'comandos' || cmd === 'ayuda') return bot(`Comandos: ${Object.entries(COMANDOS).map(([k, [, n]]) => `!${k} (${n})`).join(' · ')} ${leerPeticiones().map((x) => ` · !${x.k} (${x.c})`).join('')} · !s texto (voz) · !sr link (música) · !siguiente · !pausa · !play · !subir · !bajar · !migajas · !top · !donadores · !sorteo · !si/!no 100 · !bots`, 'Commands: ' + Object.keys(COMANDOS).map((k) => '!' + k).join(' '));
+    if (cmd === 'top') { const top = Object.entries(this.puntos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v], i) => `${i + 1}. ${k.split(':').slice(1).join(':')} ${v.toLocaleString('es-MX')}`); return bot(top.length ? 'Top de Migajas Z: ' + top.join(' · ') : 'Nadie tiene Migajas Z todavía', 'Points leaderboard'); }
     if (cmd === 'donadores' || cmd === 'vip') { const l = this.topDonadores().map(([, v], i) => `${i + 1}. ${v.n}`); return bot(l.length ? 'Top donadores: ' + l.join(' · ') + ' · los subs y el top pagan la mitad en los comandos' : 'Todavía no hay top donadores', 'Top donors: ' + l.join(' · ')); }
     /* con la gente de verdad no se finge: quien pregunte, sabe quién es inventado */
     if (cmd === 'bots' || cmd === 'npc') return bot('Los que traen marca (TW, YT, KICK, TT) son gente de verdad; los demás son el chat de Porra, inventado', 'Tagged users (TW, YT, KICK, TT) are real; the rest is Porra\'s simulated chat');
     if (cmd === 'sorteo') { if (c.ronda === 'sorteo') (c.entrantesReales ||= []).push(p); return; }
     if ((cmd === 'si' || cmd === 'sí' || cmd === 'no') && c.apuesta) {
-      const n = Math.min(this.saldo(p), Math.max(10, parseInt(arg) || 100)); if (n < 10) return bot(`@${p.nombre} no te alcanzan los puntos`, `@${p.nombre} not enough points`);
+      const n = Math.min(this.saldo(p), Math.max(10, parseInt(arg) || 100)); if (n < 10) return bot(`@${p.nombre} no te alcanzan las Migajas Z`, `@${p.nombre} not enough points`);
       this.sumar(p, -n); const lado = cmd === 'no' ? 'no' : 'si'; c.apuesta[lado] += n; (c.apuesta.reales ||= []).push({ p, lado, n }); return;
     }
     /* las peticiones de Carlos: !sentadillas, o !pedir sentadillas */
     const pets = leerPeticiones(), pet = pets.find((x) => x.k === cmd) || (cmd === 'pedir' && pets.find((x) => x.k === norma(arg)));
     if (pet) {
       const t = ahora(), cuesta = Math.round(pet.c * this.descuento(p)); if (t - (p.ultCmd ?? -1e9) < (p.vip ? 10 : 20)) return;
-      if (this.saldo(p) < cuesta) return bot(`@${p.nombre} te faltan ${cuesta - this.saldo(p)} puntos (tienes ${this.saldo(p)})`, `@${p.nombre} you need ${cuesta - this.saldo(p)} more points`);
-      p.ultCmd = t; this.sumar(p, -cuesta); this.pedido(p, pet.n, txt.split(/\s+/).slice(cmd === 'pedir' ? 2 : 1).join(' ').slice(0, 140), `${cuesta} puntos Porra`); return;
+      if (this.saldo(p) < cuesta) return bot(`@${p.nombre} te faltan ${cuesta - this.saldo(p)} Migajas Z (tienes ${this.saldo(p)})`, `@${p.nombre} you need ${cuesta - this.saldo(p)} more points`);
+      p.ultCmd = t; this.sumar(p, -cuesta); this.pedido(p, pet.n, txt.split(/\s+/).slice(cmd === 'pedir' ? 2 : 1).join(' ').slice(0, 140), `${cuesta} Migajas Z`); return;
     }
     const def = COMANDOS[cmd]; if (!def) return;
     const [canje, base] = def, t = ahora(), costo = Math.round(base * this.descuento(p));
     if (t - (p.ultCmd ?? -1e9) < (p.vip ? 10 : 20)) return;   /* cada quien, un comando cada 20 s */
-    if (this.saldo(p) < costo) return bot(`@${p.nombre} te faltan ${costo - this.saldo(p)} puntos (tienes ${this.saldo(p)})`, `@${p.nombre} you need ${costo - this.saldo(p)} more points`);
+    if (this.saldo(p) < costo) return bot(`@${p.nombre} te faltan ${costo - this.saldo(p)} Migajas Z (tienes ${this.saldo(p)})`, `@${p.nombre} you need ${costo - this.saldo(p)} more points`);
     if (t - this.ultEfecto < (p.vip ? 3 : 6) || (cmd === 'clip' && (this.escena.ocupado || this.director.armando))) return bot(`@${p.nombre} espérate tantito, va otro`, `@${p.nombre} hold on, one at a time`);
     p.ultCmd = t; this.ultEfecto = t; this.sumar(p, -costo);
     this.stream.canjeDe(p, canje, costo);
