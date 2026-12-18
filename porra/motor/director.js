@@ -276,9 +276,11 @@ export class Director {
       /* «Canciones»: un pedazo de una canción real (las de la casa y las tuyas); «Para stream»: la hecha al momento */
       const planDado = this.aj.licencia !== 'stream' ? await planCancion(9.5).catch(() => null) : null;
       const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado, avatar: this.aj.avatar === 'vtuber' });
-      if (!clip) return false;
+      /* si le dieron «Apagar» mientras se armaba, ya no sale */
+      if (!clip || !this.encendido) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
-      if (this.comunidad) { const q = this.comunidad.clipero(); clip.clipero = q.nombre; clip.cliperoColor = q.color; }
+      /* «Clip de Fulano» sólo con gente inventada prendida: en modo Twitch no se inventa quién lo clipeó */
+      if (this.comunidad && !this.comunidad.callados) { const q = this.comunidad.clipero(); clip.clipero = q.nombre; clip.cliperoColor = q.color; }
       await this.escena.mostrar(clip);
       this.ultimoClip = ahora();
       return true;
