@@ -88,6 +88,18 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
   const op = opciones(sub ? sub.options : i.data?.options);
   const fuera = (f) => (f && f.enJuego === false ? 'Todavía no entras al juego: usa /entrar.' : null);
 
+  // ── Dónde está cada quien ── (18 dic, Carlos: «si estás en el piso 1, ¿cómo
+  // vas a apostar con el esqueleto?»). Lo que pasa dentro de la torre sólo lo
+  // hace quien ya entró, salió de la casa y sigue vivo; y los combates y el
+  // botín son de cada piso: dos jugadores en pisos distintos nunca se cruzan.
+  const narra = esNarrador(i, rolNarrador);
+  const fLugar = yo ? await crudo.get(yo) : null;
+  const soloVer = ['ver', 'lista'].includes(sub?.name);
+  if (EN_LA_TORRE.has(cmd) && !soloVer && !(narra && !fLugar)) {
+    const no = lugarNoDeja(fLugar, narra);
+    if (no) return decir(no, true);
+  }
+
   try {
     // para el resumen «desde la última vez que jugaste»
     const f0 = yo ? await almacen.get(yo) : null;
@@ -221,7 +233,7 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
         if (!f.camello && !P.aguantaCalor(f.raza)) { M.cambiarVida(f, -Math.ceil(M.vidaMaxima(f) * 0.2)); calor = 'Caminas sin ayuda bajo el sol y la arena te quema. '; await almacen.put(yo, f); }
         const e = { ...M.enemigo({ nombre: 'Pez gigante del oasis', tipo: 'especial', piso: 3 }), desbloquea: 3 };
         e.vidaMax *= 3; e.vida = e.vidaMax;
-        Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2 });
+        Object.assign(c, nuevoCombate(), { unidos: [yo], enemigos: { e1: e }, siguienteEnemigo: 2, piso: f.piso });
         const ar = await arrancar(c, almacen, azar, ahora);
         return decir(`🐫 ${calor}Llegas al **oasis**. Escorpiones gigantes, arañas y bestias de todo tipo beben en paz. De pronto el agua estalla: un **pez gigantesco** sale y se traga de un bocado a un escorpión. Te mira a ti.\n${ar.texto}`, false, ar.avisar);
       }
@@ -285,6 +297,9 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       }
       const f = await almacen.get(yo);
       if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
+      const lejos = vivos.filter((x) => x.piso != null && x.piso !== f.piso);
+      for (const x of lejos) vivos.splice(vivos.indexOf(x), 1);
+      if (!vivos.length && lejos.length) return decir(`Ese botín quedó en el piso ${lejos[0].piso}.`, true);
       if (/^materiales?$/i.test(String(op.objeto).trim())) {
         const lista = vivos.filter((x) => x.materiales?.length && !x.materialesDe.includes(yo) && (!op.enemigo || x.enemigo.toLowerCase() === String(op.enemigo).toLowerCase()));
         if (!lista.length) return decir('No quedan materiales para ti.', true);
@@ -476,6 +491,14 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
     if (cmd === 'grupo') {
       if (!discord?.crearCanalGrupo) return decir('Este servidor todavía no deja crear canales.', true);
       const ids = [yo, op.jugador1, op.jugador2, op.jugador3, op.jugador4].filter(Boolean);
+      const fYo = await almacen.get(yo);
+      for (const otro of new Set(ids)) {
+        if (otro === yo) continue;
+        const fo = await almacen.get(otro);
+        if (!fo || fo.enJuego === false || fo.casa) return decir(`<@${otro}> todavía no anda en la torre.`, true);
+        if (fo.muerto) return decir(`**${fo.nombre}** está muerto.`, true);
+        if (fo.piso !== fYo.piso) return decir(`**${fo.nombre}** está en el piso ${fo.piso} y tú en el ${fYo.piso}: sólo se separan los que van juntos.`, true);
+      }
       const id = await discord.crearCanalGrupo(i.guild_id, [...new Set(ids)], op.nombre, ((await almacen.get(CANALES)) || {}).categoria);
       await anotar(almacen, ahora, `El grupo se divide: ${ids.length} aventureros se van por su lado.`);
       return decir(`🧭 El grupo se divide. Su canal: <#${id}>. Ahí pueden pelear y explorar aparte.`);
@@ -627,6 +650,16 @@ const SLIME_TOCA = /toc|acarici|abraz|agarr|sob|mano/i;
 const CANALES = '__canales';
 // cada canal tiene su propio combate: si el grupo se divide, cada parte pelea aparte
 const claves = (i) => ({ clave: i.channel_id ? `${COMBATE}:${i.channel_id}` : COMBATE, claveBotin: i.channel_id ? `${BOTIN}:${i.channel_id}` : BOTIN });
+
+// lo que sólo se puede hacer estando dentro de la torre (no en la casa, no muerto)
+const EN_LA_TORRE = new Set(['explorar', 'escaleras', 'camino', 'apostar', 'combate', 'botin', 'pueblo', 'tienda', 'mision', 'grupo', 'prueba']);
+function lugarNoDeja(f, narra) {
+  if (!f) return narra ? null : 'Primero crea tu personaje con /ficha crear.';
+  if (f.enJuego === false) return 'Todavía no entras al juego: usa /entrar.';
+  if (f.muerto) return `**${f.nombre}** está muerto.`;
+  if (f.casa) return 'Sigues encerrado en la casa del principio: usa /casa para salir de ahí.';
+  return null;
+}
 
 async function anotar(almacen, ahora, texto, importante = false) {
   const b = (await almacen.get(BITACORA)) || [];
@@ -829,6 +862,7 @@ async function soltarBotin(e, c, almacen, azar) {
   if (/tuerto de los mil ojos/i.test(e.nombre) && azar() < 1e-7) todo.unshift(V.OJO); // 1 en 10 millones
   const esMaterial = (o) => N.BOTIN.partes.some((pt) => o.startsWith(pt));
   const x = M.crearBotin(e, todo.filter((o) => !esMaterial(o)).slice(0, n).concat(todo.filter((o) => !esMaterial(o)).length ? [] : todo.slice(0, 1)), jugadores, todo.filter(esMaterial));
+  x.piso = c.piso ?? null; // sólo lo recoge quien está en ese piso
   b.push(x);
   await almacen.put(c.claveBotin || BOTIN, b);
   return `\n💰 ${e.nombre} suelta: ${[...x.objetos, `${x.orbes > 1 ? `${x.orbes} orbes` : 'un orbe'} de habilidad`].join(', ')}${x.materiales.length ? ` · materiales: ${x.materiales.join(', ')}` : ''}. Cada quien toma UNA cosa con /botin tomar (los materiales, todos).`;
@@ -948,6 +982,9 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
     if (f.muerto) return decir(`**${f.nombre}** está muerto.`, true);
     if (f.enJuego === false) return decir('Todavía no entras al juego: usa /entrar.', true);
     if (c.activo) return decir('Ya hay un combate en curso.', true);
+    // el combate es del piso del primero que llega: los de otros pisos no se meten
+    if (c.piso == null) c.piso = c.unidos.length ? (await almacen.get(c.unidos[0]))?.piso ?? f.piso : f.piso;
+    if (c.piso !== f.piso) return decir(`Ese combate es en el piso ${c.piso} y tú estás en el ${f.piso}.`, true);
     if (!c.unidos.includes(yo)) c.unidos.push(yo);
     await almacen.put(c.clave, c);
     return decir(`**${f.nombre}** entra al combate. Van ${c.unidos.length}.`);
@@ -969,7 +1006,7 @@ async function combate(i, sub, op, { almacen, azar, rolNarrador, yo, ahora }) {
     }
     if (sub === 'enemigo') {
       if (Object.keys(c.enemigos).length >= 10) return decir('Ya hay 10 enemigos.', true);
-      const piso = op.piso || (c.unidos[0] ? (await almacen.get(c.unidos[0]))?.piso : null) || 1;
+      const piso = op.piso || c.piso || (c.unidos[0] ? (await almacen.get(c.unidos[0]))?.piso : null) || 1;
       const e = M.enemigo({ nombre: op.nombre, tipo: op.tipo || 'basico', piso });
       const id = `e${c.siguienteEnemigo++}`;
       c.enemigos[id] = e;
@@ -1146,6 +1183,8 @@ async function mision(i, sub, op, { almacen, rolNarrador, yo, ahora }) {
     if (!f) return decir('Primero crea tu personaje con /ficha crear.', true);
     const a = buscar();
     if (a.grupo.includes(yo)) return decir('Ya estás en esa misión.', true);
+    const pb = a.pueblo ? ((await almacen.get(PUEBLOS)) || []).find((p) => p.nombre === a.pueblo) : null;
+    if (pb && pb.piso !== f.piso) return decir(`Esa misión la piden en ${pb.nombre}, en el piso ${pb.piso}. Tú estás en el ${f.piso}.`, true);
     if (a.grupo.length >= 10) return decir('Esa misión ya está llena (10).', true);
     a.grupo.push(yo);
     await almacen.put(MISIONES, m);
@@ -1249,6 +1288,7 @@ async function pueblo(i, sub, op, { almacen, rolNarrador, yo, ahora, azar }) {
   if (sub === 'unirse') {
     const p = buscar(op.nombre);
     if (!p) return decir('No hay un pueblo con ese nombre.', true);
+    if (p.piso !== f.piso) return decir(`${p.nombre} está en el piso ${p.piso} y tú en el ${f.piso}.`, true);
     if (f.pueblo === p.nombre) return decir('Ya vives ahí.', true);
     const viejo = buscar(f.pueblo);
     if (viejo) viejo.habitantes = viejo.habitantes.filter((h) => h !== yo);
@@ -1262,6 +1302,7 @@ async function pueblo(i, sub, op, { almacen, rolNarrador, yo, ahora, azar }) {
   if (sub === 'visitar') {
     const p = buscar(op.nombre);
     if (!p) return decir('No hay un pueblo con ese nombre.', true);
+    if (p.piso !== f.piso) return decir(`${p.nombre} está en el piso ${p.piso} y tú en el ${f.piso}.`, true);
     M.normalizarPueblo(p, ahora);
     // el pueblo es de la raza de su fundador
     const fundador = p.fundador === 'npc' ? null : await almacen.get(p.fundador);
