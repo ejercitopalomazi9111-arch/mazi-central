@@ -262,6 +262,8 @@ db.get('1').inventario.push({ nombre: 'Madera', cantidad: 500 });
 res = await pb(jugador, 'aportar', [{ name: 'material', value: 'madera' }, { name: 'cantidad', value: 400 }]);
 assert.match(res.data.content, /Villa/); assert.match(res.data.content, /Gremio/);
 res = await pb(jugador, 'gremio'); assert.match(res.data.content, /Rango F/);
+res = await pb(otro, 'unirse', [{ name: 'nombre', value: 'nueva mazi' }]); assert.match(res.data.content, /está en el piso/); // desde otro piso, no
+db.get('3').piso = db.get('1').piso;
 res = await pb(otro, 'unirse', [{ name: 'nombre', value: 'nueva mazi' }]); assert.match(res.data.content, /se muda/);
 res = await pb(otro, 'ver'); assert.match(res.data.content, /Habitantes: 2/);
 assert.throws(() => M.aportar(db.get('__pueblos')[0], db.get('3'), 'oro', 1), /No tienes/);
@@ -396,7 +398,11 @@ await c2(narrador, 'terminar');
 db.get('1').vida = 1000; db.get('1').atributos.velocidad = 50;
 res = await c2(jugador, 'enemigo', [{ name: 'nombre', value: 'Slime' }]); assert.equal(res.data.flags, 64);
 res = await c2(narrador, 'enemigo', [{ name: 'nombre', value: 'Slime' }, { name: 'piso', value: 1 }]); assert.match(res.data.content, /Aparece \*\*Slime/);
+const pisoAntes = db.get('1').piso;
 await c2(jugador, 'unirse');
+const pisoOtro = db.get('3').piso; db.get('3').piso = pisoAntes + 1;
+res = await c2(otro, 'unirse'); assert.match(res.data.content, /Ese combate es en el piso/); // otro piso: no se mete
+db.get('3').piso = pisoOtro;
 res = await c2(narrador, 'iniciar'); assert.match(res.data.content, /Turno de <@1>/);
 res = await c2(jugador, 'accion', [{ name: 'tipo', value: 'defender' }]); assert.match(res.data.content, /turno completo/);
 assert.match(res.data.content, /Slime/); // el enemigo juega solo
@@ -409,6 +415,9 @@ res = await bt(jugador, 'ver'); assert.match(res.data.content, /orbe de habilida
 res = await bt(jugador, 'tomar', [{ name: 'objeto', value: 'orbe' }]); assert.match(res.data.content, /Orbe de habilidad/);
 res = await bt(jugador, 'tomar', [{ name: 'objeto', value: db.get('__botin')[0].objetos[0] }]); assert.match(res.data.content, /ya tomaste/i);
 assert.ok(db.get('1').inventario.some((o) => /Orbe/.test(o.nombre)));
+db.get('1').piso = pisoAntes + 1; // en otro piso el botín ya no se alcanza
+res = await bt(jugador, 'tomar', [{ name: 'objeto', value: 'materiales' }]); assert.match(res.data.content, /quedó en el piso/);
+db.get('1').piso = pisoAntes;
 
 // narrador: fama, pacto, masacre, jefe, guerra, muerte
 const nr = (name, options) => manejar({ member: narrador, data: { name: 'narrador', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(3) });
@@ -664,6 +673,25 @@ const d5 = new Map([['50', Object.assign(M.crearFicha({ nombre: 'Uno', raza: 'el
 const alm5 = { get: async (k) => (d5.has(k) ? structuredClone(d5.get(k)) : null), put: async (k, v) => { d5.set(k, structuredClone(v)); }, fichas: async () => [...d5].filter(([k]) => !k.startsWith('__')).map(([id, ficha]) => ({ id, ficha })) };
 res = await manejar({ member: { user: { id: '50' } }, data: { name: 'escaleras', options: [] } }, { almacen: alm5, azar: fijo(20) });
 assert.match(res.data.content, /piso 2/); assert.equal(d5.get('50').piso, 2);
+
+// nadie se salta pisos (18 dic): desde la casa del principio no se apuesta, ni se funda, ni se pelea
+{
+  const d = new Map();
+  const al = { get: async (k) => (d.has(k) ? structuredClone(d.get(k)) : null), put: async (k, v) => { d.set(k, structuredClone(v)); }, fichas: async () => [...d].filter(([k]) => !k.startsWith('__')).map(([id, ficha]) => ({ id, ficha })) };
+  const yo = { user: { id: '70', username: 'nuevo' }, roles: [], permissions: '0' };
+  const jugar = (name, options = []) => manejar({ channel_id: 'p', member: yo, data: { name, options } }, { almacen: al, azar: () => 0.5 });
+  const s1 = (n, o = []) => [{ type: 1, name: n, options: o }];
+  await jugar('ficha', s1('crear', [{ name: 'nombre', value: 'Nuevo' }, { name: 'raza', value: 'humano' }, { name: 'animal', value: 'lobo' }, { name: 'elemento', value: 'agua' }, ...Object.entries({ fuerza: 3, resistencia: 3, mana: 3, suerte: 2, destreza: 2, velocidad: 2 }).map(([name, value]) => ({ name, value }))]));
+  for (const [n, o] of [['apostar', [{ name: 'juego', value: 'dados' }, { name: 'cantidad', value: 1 }]], ['prueba', [{ name: 'atributo', value: 'fuerza' }]], ['combate', s1('unirse')], ['pueblo', s1('fundar', [{ name: 'nombre', value: 'Trampa' }])], ['explorar', []]]) {
+    const r = await jugar(n, o); assert.equal(r.data.flags, 64, n); assert.match(r.data.content, /entras al juego/, n);
+  }
+  await jugar('entrar');
+  assert.ok(d.get('70').casa);
+  for (const [n, o] of [['apostar', [{ name: 'juego', value: 'dados' }, { name: 'cantidad', value: 1 }]], ['combate', s1('unirse')], ['pueblo', s1('fundar', [{ name: 'nombre', value: 'Trampa' }])], ['escaleras', []]]) {
+    const r = await jugar(n, o); assert.equal(r.data.flags, 64, n); assert.match(r.data.content, /casa/, n);
+  }
+  assert.equal(d.get('__pueblos'), undefined);
+}
 
 // bienvenida del chat privado (18 dic)
 {
