@@ -44,6 +44,38 @@ export const COMANDOS = [
     ],
   },
   {
+    name: 'combate', description: 'Combate por turnos',
+    options: [
+      { type: T.SUB, name: 'unirse', description: 'Entra al próximo combate' },
+      { type: T.SUB, name: 'ver', description: 'Orden de turnos y vida' },
+      { type: T.SUB, name: 'atacar', description: 'Ataca en tu turno', options: [
+        { type: T.USUARIO, name: 'objetivo', description: 'A quién', required: true },
+        { type: T.TEXTO, name: 'atributo', description: 'Con qué (fuerza si no dices)', choices: opcionesAtributo },
+      ] },
+      { type: T.SUB, name: 'pasar', description: 'Termina tu turno sin atacar' },
+      { type: T.SUB, name: 'iniciar', description: '(Narrador) Tira iniciativa y empieza' },
+      { type: T.SUB, name: 'siguiente', description: '(Narrador) Salta al siguiente turno' },
+      { type: T.SUB, name: 'terminar', description: '(Narrador) Acaba el combate' },
+    ],
+  },
+  {
+    name: 'tienda', description: 'La tienda del pueblo',
+    options: [
+      { type: T.SUB, name: 'ver', description: 'Qué hay a la venta' },
+      { type: T.SUB, name: 'comprar', description: 'Compra algo', options: [
+        { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
+        { type: T.ENTERO, name: 'cantidad', description: 'Cuántos', min_value: 1, max_value: 99 },
+      ] },
+      { type: T.SUB, name: 'poner', description: '(Narrador) Pone o cambia un precio', options: [
+        { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
+        { type: T.ENTERO, name: 'precio', description: 'Monedas', required: true, min_value: 0, max_value: 100000 },
+      ] },
+      { type: T.SUB, name: 'quitar', description: '(Narrador) Quita un objeto de la tienda', options: [
+        { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
+      ] },
+    ],
+  },
+  {
     name: 'narrador', description: 'Herramientas del Maestro de Rol',
     default_member_permissions: '32', // «Gestionar servidor» lo ve por defecto; se puede abrir al rol en Integraciones
     options: [

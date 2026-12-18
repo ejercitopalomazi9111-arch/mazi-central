@@ -15,6 +15,19 @@ Jugadores:
 - `/prueba atributo [dificultad] [qué intentas]` — d20 + atributo contra fácil 8, normal 12, difícil 16 o heroica 20. Un 20 natural siempre sale (crítico) y un 1 siempre falla (pifia). Si tu vida está en 0, no puedes actuar.
 - `/objeto usar` — gasta algo del inventario.
 
+Combate por turnos (`/combate …`):
+- Los jugadores entran con `unirse`.
+- El narrador arranca con `iniciar`, que tira iniciativa (d20 + agilidad).
+- En tu turno: `atacar @objetivo`. Es d20 + atributo contra 10 + agilidad del otro; el daño es d6 + la mitad del atributo, y el crítico hace el doble.
+- `pasar` termina tu turno; `ver` muestra el orden y la vida.
+- El narrador también tiene `siguiente` (salta un turno) y `terminar`.
+- Se salta a quien está caído, y el combate acaba solo cuando queda uno en pie.
+- El bot sólo menciona a quien le toca.
+
+Tienda (`/tienda …`):
+- Cualquiera puede `ver` y `comprar` con sus monedas.
+- El narrador usa `poner` para agregar un objeto o cambiar su precio, y `quitar` para sacarlo.
+
 Maestro de Rol (`/narrador …`):
 - `escena` — narra.
 - `vida` — daño o curación.

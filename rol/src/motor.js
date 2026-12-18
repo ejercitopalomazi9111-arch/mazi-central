@@ -156,3 +156,59 @@ export function textoFicha(f) {
     `Inventario: ${inv}`,
   ].join('\n');
 }
+
+// ── Combate ───────────────────────────────────────────────────────────────
+// Iniciativa: d20 + agilidad, de mayor a menor. Ataque: d20 + atributo contra
+// la defensa del otro (10 + agilidad). Daño: d6 + la mitad del atributo.
+export function defensa(f) {
+  return 10 + (f.atributos.agilidad || 0);
+}
+
+export function iniciativa(participantes, azar = Math.random) {
+  return participantes
+    .map((p) => ({ ...p, ini: tirarDado(20, azar) + (p.ficha.atributos.agilidad || 0) }))
+    .sort((a, b) => b.ini - a.ini);
+}
+
+export function ataque(atacante, defensor, atributo = 'fuerza', azar = Math.random) {
+  if (!REGLAS.atributos.includes(atributo)) throw new Error(`Atributo desconocido: ${atributo}.`);
+  const dado = tirarDado(20, azar);
+  const total = dado + (atacante.atributos[atributo] || 0);
+  const cd = defensa(defensor);
+  const critico = dado === 20;
+  const acierta = critico || (dado !== 1 && total >= cd);
+  let dano = 0;
+  if (acierta) {
+    dano = tirarDado(6, azar) + Math.floor((atacante.atributos[atributo] || 0) / 2);
+    if (critico) dano *= 2;
+    dano = Math.max(1, dano);
+  }
+  const vida = acierta ? cambiarVida(defensor, -dano) : null;
+  return { dado, total, cd, acierta, critico, dano, vida };
+}
+
+// ── Tienda ────────────────────────────────────────────────────────────────
+export function comprar(ficha, tienda, objeto, cantidad = 1) {
+  const n = limpio(objeto, 30).toLowerCase();
+  const art = tienda.find((a) => a.nombre.toLowerCase() === n);
+  if (!art) throw new Error('Eso no se vende aquí.');
+  const c = Math.max(1, Math.trunc(cantidad));
+  const costo = art.precio * c;
+  if (ficha.monedas < costo) throw new Error(`Cuesta ${costo} y tienes ${ficha.monedas}.`);
+  agregarObjeto(ficha, art.nombre, c);
+  ficha.monedas -= costo;
+  return { costo, nombre: art.nombre };
+}
+
+export function ponerEnTienda(tienda, objeto, precio) {
+  const n = limpio(objeto, 30);
+  if (!n) throw new Error('¿Qué objeto?');
+  const p = Math.max(0, Math.trunc(precio));
+  const hay = tienda.find((a) => a.nombre.toLowerCase() === n.toLowerCase());
+  if (hay) hay.precio = p;
+  else {
+    if (tienda.length >= 25) throw new Error('La tienda está llena (25).');
+    tienda.push({ nombre: n, precio: p });
+  }
+  return tienda;
+}
