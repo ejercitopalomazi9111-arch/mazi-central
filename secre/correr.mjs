@@ -173,9 +173,10 @@ http.createServer(async (req, res) => {
   if(url.pathname === '/torre' && req.method === 'POST'){
     const llave = process.env.TORRE_LLAVE || process.env.SECRE_SALA_LLAVE || process.env.MAZI_LLAVE || '';
     const dada = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if(!llave || !igual(dada, llave)){ res.writeHead(401); return res.end(); }
-    const b = await cuerpo(req);
     const v = Object.values(vivas).find(x => x.torre);
+    const ficha = v && v.torre.ficha ? v.torre.ficha() : '';
+    if(!((llave && igual(dada, llave)) || (ficha && igual(dada, ficha)))){ res.writeHead(401); return res.end(); }
+    const b = await cuerpo(req);
     if(!v || !v.estado.conectado) return json(res, 503, { error: 'WhatsApp no está conectado' });
     return json(res, 200, { bien: await v.torre.alAviso(String(b.texto || '').slice(0, 4000)).catch(() => false) });
   }

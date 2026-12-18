@@ -18,6 +18,7 @@
 const normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 export function crearTorre({ url, llave, grupo, enviar, grupos, yo = () => [], buscar = fetch, registro = console }) {
+  let fichaDelBot = '';
   if (!url || !llave || !grupo) return null;
   const base = String(url).replace(/\/+$/, '');
   let jid = '';
@@ -69,8 +70,14 @@ export function crearTorre({ url, llave, grupo, enviar, grupos, yo = () => [], b
     async anunciar(miUrl) {
       if (!miUrl) return false;
       const r = await buscar(`${base}/puente`, { method: 'POST', headers: { Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mensajes: [], secreUrl: String(miUrl).replace(/\/+$/, '') }) }).catch(() => null);
-      return !!(r && r.ok);
+      if (!r || !r.ok) return false;
+      const d = await r.json().catch(() => ({}));
+      if (typeof d.ficha === 'string' && d.ficha.length >= 32) fichaDelBot = d.ficha;
+      return true;
     },
+
+    /* la ficha que el bot dio al presentarse: con ella toca a la puerta de /torre */
+    ficha() { return fichaDelBot; },
 
     /* lo que pasó en Discord: al grupo */
     async alAviso(texto) {

@@ -70,7 +70,8 @@ export default {
     // ── Secre: el grupo de WhatsApp de la torre (Baileys, en Render) ──
     if (url.pathname === '/puente' && req.method === 'POST') {
       const dada = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-      if (!env.SECRE_LLAVE || !(await mismaLlave(dada, env.SECRE_LLAVE))) return new Response('No.', { status: 401 });
+      const ok = (env.SECRE_LLAVE && (await mismaLlave(dada, env.SECRE_LLAVE))) || (await salaLaConoce(dada));
+      if (!ok) return new Response('No.', { status: 401 });
       if (!env.ROL_SERVIDOR) return json({ envios: [{ privado: true, texto: 'El bot de rol todavía no sabe en qué servidor de Discord se juega (falta ROL_SERVIDOR).' }] });
       const { mensajes = [], secreUrl = '' } = await req.json();
       const mesa = env.MESA.get(env.MESA.idFromName(env.ROL_SERVIDOR));
@@ -141,7 +142,13 @@ export class Mesa {
     // Secre (grupo de WhatsApp): lo público al grupo, lo privado a esa persona
     if (ruta === '/puente') {
       // Secre avisa dónde vive (su dirección en Render), así no hay que configurarla
-      if (datos.secreUrl) await almacen.put('__secre_url', datos.secreUrl);
+      // y le da una ficha nueva con la que el bot le habla de regreso (POST /torre)
+      let ficha;
+      if (datos.secreUrl) {
+        ficha = crypto.randomUUID() + crypto.randomUUID();
+        await almacen.put('__secre_url', datos.secreUrl);
+        await almacen.put('__secre_ficha', ficha);
+      }
       const envios = [];
       for (const m of datos.mensajes) {
         const r = await this.desdeWhatsApp({ ...m, via: 'secre' }, datos.guildId, deps);
@@ -151,7 +158,7 @@ export class Mesa {
           await this.aWhatsApp(r.publico, { almacen, esperar, soloMeta: true });
         }
       }
-      return json({ envios });
+      return json(ficha ? { envios, ficha } : { envios });
     }
 
     const i = datos;
@@ -175,9 +182,10 @@ export class Mesa {
     const env = this.env;
     const envios = [];
     const secre = env.SECRE_URL || (await almacen.get('__secre_url'));
-    if (!soloMeta && secre && env.SECRE_LLAVE) {
+    const ficha = (await almacen.get('__secre_ficha')) || env.SECRE_LLAVE;
+    if (!soloMeta && secre && ficha) {
       envios.push(fetch(`${secre.replace(/\/+$/, '')}/torre`, {
-        method: 'POST', headers: { Authorization: `Bearer ${env.SECRE_LLAVE}`, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { Authorization: `Bearer ${ficha}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ texto: W.aWhatsApp(texto) }),
       }).catch(() => {}));
     }
@@ -227,6 +235,21 @@ export class Mesa {
     if (discord && canales.principal) await discord.enviar(canales.principal, cabeza + contenido).catch(() => {});
     return { publico: cabeza + contenido, suyo: comando.name === 'rol' ? null : contenido };
   }
+}
+
+// ── Secre se presenta con la llave de La Sala ────────────────────────────────
+// Así no hay que copiar ninguna llave entre Render y Cloudflare: si La Sala
+// reconoce la llave como de su dueño, es Secre. Se recuerda 10 min por llave.
+const conocidas = new Map();
+async function salaLaConoce(llave) {
+  if (!llave || llave.length < 8) return false;
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(llave)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const ya = conocidas.get(h);
+  if (ya && ya.hasta > Date.now()) return ya.ok;
+  const r = await fetch('https://sala.palomazi9111.workers.dev/api/sala/GRUPAZ/secre?k=torre', { headers: { 'X-Llave': llave } }).catch(() => null);
+  const ok = !!(r && r.status === 200);
+  conocidas.set(h, { ok, hasta: Date.now() + (ok ? 600_000 : 60_000) });
+  return ok;
 }
 
 // ── Discord ───────────────────────────────────────────────────────────────
