@@ -167,7 +167,8 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       if (!discord || !i.guild_id) return decir('Este servidor todavía no deja crear chats privados. Usa /ficha crear aquí.', true);
       const id = await discord.crearCanalPrivado(i.guild_id, yo, nombreYo, ((await almacen.get(CANALES)) || {}).categoria);
       await almacen.put(`__registro:${yo}`, id);
-      return decir(`Te abrí un chat privado para crear tu personaje: <#${id}>. Ahí usa /ficha crear.`, true);
+      if (discord.enviar) await discord.enviar(id, bienvenidaPrivada(yo, nombreYo)).catch(() => {});
+      return decir(`Te abrí un chat privado para crear tu personaje: <#${id}>. Ahí te explico cómo.`, true);
     }
 
     if (cmd === 'explorar') {
@@ -1323,4 +1324,27 @@ async function pueblo(i, sub, op, { almacen, rolNarrador, yo, ahora, azar }) {
     return decir(`🏟️ **${f.nombre}** reta a **${rival.nombre}** en el coliseo de ${p.nombre}.\n${r.texto}`, false, [op.rival, ...r.avisar]);
   }
   return decir('No conozco ese comando.', true);
+}
+
+// Lo primero que ve alguien en su chat privado (18 dic, Carlos: «si yo fuera un
+// usuario nuevo te quedas con cara de qué hago»): qué es esto y cómo se usa /ficha crear.
+export function bienvenidaPrivada(yo, nombre) {
+  const R = M.REGLAS;
+  return [
+    `🗼 **Bienvenido a la torre, ${nombre}** (<@${yo}>).`,
+    'Este chat es sólo tuyo: aquí nace tu personaje y aquí te llega tu inventario.',
+    '',
+    '**1. Crea tu personaje.** Escribe **/ficha crear** y llena lo que te pide:',
+    '· **nombre**: cómo te llamas en la torre.',
+    `· **raza**: ${Object.keys(M.RAZAS).join(', ')}.`,
+    '· **animal**: del que tomas rasgos (lobo, búho, zorro…).',
+    `· **elemento**: ${R.elementos.join(', ')}.`,
+    `· **${R.atributos.join(', ')}**: reparte **${R.puntosIniciales} puntos** entre todos (máximo ${R.maxAtributoInicial} en uno). Pon más en lo que quieres que tu personaje sea bueno.`,
+    '· **oficio** (opcional): a qué te dedicabas antes. Te da un poquito más en algo.',
+    '',
+    '**2. Dale vida (opcional).** **/ficha trasfondo** para contar tu historia y **/ficha habilidad** para inventar tu habilidad.',
+    '**3. Entra.** Usa **/entrar** y a jugar en #rol-principal.',
+    '',
+    '¿Perdido? **/resumen historia** te cuenta lo que ha pasado en la torre.',
+  ].join('\n');
 }

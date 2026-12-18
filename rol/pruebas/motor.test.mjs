@@ -665,6 +665,14 @@ const alm5 = { get: async (k) => (d5.has(k) ? structuredClone(d5.get(k)) : null)
 res = await manejar({ member: { user: { id: '50' } }, data: { name: 'escaleras', options: [] } }, { almacen: alm5, azar: fijo(20) });
 assert.match(res.data.content, /piso 2/); assert.equal(d5.get('50').piso, 2);
 
+// bienvenida del chat privado (18 dic)
+{
+  const { bienvenidaPrivada } = await import('../src/manejar.js');
+  const t = bienvenidaPrivada('5', 'Ana');
+  assert.match(t, /\/ficha crear/); assert.match(t, /15 puntos/); assert.match(t, /\/entrar/);
+  assert.ok(t.length < 1990, 'cabe en un mensaje');
+}
+
 // rol, novela y PDF
 res = await j4('rol', sub('decir', [{ name: 'texto', value: 'Nadie se queda atrás' }])); assert.match(res.data.content, /«Nadie se queda atrás»/);
 res = await j4('rol', sub('hacer', [{ name: 'texto', value: 'Toma su sartén y salta' }])); assert.match(res.data.content, /Ana toma su sartén/);
