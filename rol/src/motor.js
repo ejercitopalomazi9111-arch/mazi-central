@@ -3,7 +3,11 @@
 // generador de azar, regresa datos. Así se prueba en Node con dados fijos y
 // se cambian las reglas sin tocar lo demás.
 //
-import { buscarClasePorId, nombreClase } from './clases.js';
+import { buscarClasePorId, nombreClase, gradoDe, RANGO_MAX } from './clases.js';
+import * as V from './vago.js';
+import { historiaEnemigo } from './historias.js';
+import { CAMINO_CUEVA, META_ESQUELETOS } from './pisos.js';
+export { OJO, veNumeros } from './vago.js';
 
 // Juego: La Torre del Aventurero (reglas de Carlos en rol/JUEGO.md). Los
 // números marcados PROPUESTA los ajusta Carlos aquí, sin tocar el bot.
@@ -256,6 +260,7 @@ export function normalizar(f) {
   if (!f.elementos) f.elementos = f.elemento ? [{ nombre: f.elemento, afinidad: 0, dios: null, condicion: '' }] : [];
   f.fama ??= 0; f.hazanas ??= []; f.titulos ??= []; f.masacres ??= []; f.jefes ??= [];
   f.deuda ??= 0; f.corrupcion ??= 0; f.zombi ??= null;
+  f.tutorial ??= false; f.simbiosis ??= 0; f.cueva ??= 0; f.esqueletos ??= 0;
   f.estilo ??= {}; f.aliados ??= []; f.encargos ??= {}; f.equipo ??= {}; f.clase ??= null;
   return f;
 }
@@ -454,13 +459,15 @@ export function textoTirada(r, quien = '') {
   return `${quien ? quien + ' tira ' : ''}${det}${mod} = **${r.total}**`;
 }
 
-export function textoPrueba(nombre, atributo, r) {
-  const res = r.critico ? '¡CRÍTICO!' : r.pifia ? '¡Pifia!' : r.exito ? 'Lo logra.' : 'Falla.';
+export function textoPrueba(nombre, atributo, r, ver = false) {
+  const res = r.critico ? '¡Le sale perfecto!' : r.pifia ? '¡Le sale fatal!' : r.exito ? 'Lo logra.' : 'Falla.';
+  if (!ver) return `**${nombre}** lo intenta (${atributo}) → ${res}`;
   return `**${nombre}** prueba ${atributo}: d20 (${r.dado}) + ${r.bono} = **${r.total}** contra ${r.cd} → ${res}`;
 }
 
-export function textoFicha(f) {
+export function textoFicha(f, ver = V.veNumeros(f)) {
   normalizar(f);
+  if (!ver) return textoFichaVaga(f);
   const attrs = REGLAS.atributos.map((x) => `${x} ${f.atributos[x]}`).join(' · ');
   const inv = f.inventario.length ? f.inventario.map((o) => `${o.nombre}${o.cantidad > 1 ? ' ×' + o.cantidad : ''}`).join(', ') : 'vacío';
   const hab = f.habilidad ? `${f.habilidad.nombre} (${f.habilidad.estado}): ${f.habilidad.descripcion}` : 'sin proponer (/ficha habilidad)';
@@ -481,6 +488,29 @@ export function textoFicha(f) {
   ].filter(Boolean).join('\n');
 }
 
+// Lo que ve el jugador de sí mismo: sólo palabras (reglas del día 4).
+function textoFichaVaga(f) {
+  const attrs = REGLAS.atributos.map((x) => `${x} ${V.nivelAtributo(f.atributos[x])}`).join(' · ');
+  const inv = f.inventario.length ? f.inventario.map((o) => `${o.nombre}${o.cantidad > 1 ? ' ×' + o.cantidad : ''}`).join(', ') : 'vacío';
+  const hab = f.habilidad ? `${f.habilidad.nombre} (${f.habilidad.estado}): ${f.habilidad.descripcion}` : 'sin proponer (/ficha habilidad)';
+  const els = deRaza(f.raza).usaPalomium
+    ? `palomium: cualquier elemento (${V.comoVaCorrupcion(f.corrupcion)})`
+    : f.elementos.map((e) => `${e.nombre} (${V.comoVaAfinidad(e.afinidad)})`).join(', ');
+  return [
+    `**${f.nombre}** — ${f.raza} con rasgos de ${f.animal}. ${V.comoVaXp(nivelDe(f.xp))}${f.titulos.length ? ` · ${f.titulos.join(', ')}` : ''}`,
+    `Antes de la torre: ${f.oficio}${f.trasfondo ? ` — ${f.trasfondo}` : ''}`,
+    `${V.cuantoQueda(f.vida, vidaMaxima(f))} · ${V.cuantoQueda(f.mana, manaMaximo(f), 'maná')} · Monedas ${f.monedas}${f.deuda ? ` · Debe ${f.deuda}` : ''} · Piso ${f.piso} · Fama: ${V.comoVaFama(f.fama)}`,
+    attrs,
+    `Elementos: ${els}`,
+    `Habilidad: ${hab}`,
+    f.clase ? `Clase: ${claseTexto(f)}` : '',
+    `Mochila: ${inv}`,
+    f.zombi ? (f.zombi.convertido ? '🧟 Zombificado: no controla su cuerpo.' : '🧟 Mordido por zombi: le queda poco antes de zombificarse. Ve a un hospital.') : '',
+    f.pueblo ? `Pueblo: ${f.pueblo}${f.gremio ? ` · Gremio, rango ${f.gremio}` : ''}` : '',
+    f.muerto ? '💀 Murió de verdad: no había ningún hospital en los pisos de abajo.' : '',
+  ].filter(Boolean).join('\n');
+}
+
 // ── Combate ───────────────────────────────────────────────────────────────
 // Turno (Carlos): 1 ataque + 2 objetos + 1 habilidad, todo junto en un ataque.
 // Moverse, esquivar, defenderse, prepararse o cambiar equipo es turno completo.
@@ -495,7 +525,7 @@ export function enemigo({ nombre, tipo = 'basico', piso = 1 }) {
   const base = Math.min(REGLAS.maxAtributo, Math.round((REGLAS.baseComun + Math.floor(piso / 2)) * T.atributos));
   const atributos = Object.fromEntries(REGLAS.atributos.map((x) => [x, base]));
   const vidaMax = Math.round((REGLAS.vidaBase + REGLAS.vidaPorResistencia * base) * T.vida);
-  return { nombre: n, raza: 'monstruo', tipo, piso, atributos, vidaMax, vida: vidaMax, mana: 0, xp: 0, enemigo: true, inventario: [] };
+  return { nombre: n, raza: 'monstruo', tipo, piso, atributos, vidaMax, vida: vidaMax, mana: 0, xp: 0, enemigo: true, inventario: [], historia: historiaEnemigo(n, piso) };
 }
 
 export function iniciativa(participantes, azar = Math.random) {
@@ -577,7 +607,8 @@ export function golpe(atacante, defensor, { creatividad = 3, elemento = null, ob
   return r;
 }
 
-export function textoGolpe(a, d, r) {
+export function textoGolpe(a, d, r, ver = V.veNumeros(a)) {
+  if (!ver) return textoGolpeVago(a, d, r);
   const partes = [];
   if (r.destreza) partes.push(`Hace ${r.excedidas} acciones de más: destreza d20 (${r.destreza.dado}) × ${destrezaEfectiva(a)} = ${r.destreza.valor} → ${r.destreza.res}.`);
   if (r.autodano) return `${partes.join(' ')} **${a.nombre}** se tropieza y se lastima: ${r.autodano} de daño.`;
@@ -586,6 +617,17 @@ export function textoGolpe(a, d, r) {
   const mult = Object.entries(r.multiplicadores).map(([k, v]) => `${k} ×${Math.round(v * 100) / 100}`).join(', ');
   const rotos = r.rotos?.length ? ` 💥 Se rompe: ${r.rotos.join(', ')}.` : '';
   return `${partes.join(' ')} **${a.nombre}** ataca a **${d.nombre}**: d20 (${r.dado}) = ${r.total} contra ${r.cd} → ${r.critico ? '¡CRÍTICO! ' : ''}**${r.dano}** de daño (${mult}). Queda en ${r.vida.despues}/${r.vida.max}${r.vida.caido ? ' — ¡cae!' : ''}${rotos}`.trim();
+}
+
+function textoGolpeVago(a, d, r) {
+  const partes = [];
+  if (r.destreza) partes.push({ desastre: 'Intenta hacer demasiado y le sale un desastre.', falla: 'Intenta hacer demasiado y no le sale.', 'a medias': 'Intenta hacer de más y le sale a medias.', perfecto: 'Hace de más y le sale perfecto.' }[r.destreza.res] || '');
+  if (r.autodano) return `${partes.join(' ')} **${a.nombre}** se tropieza y se lastima.`.trim();
+  if (r.destreza && r.destreza.mult === 0) return `${partes.join(' ')} **${a.nombre}** no logra hacer el ataque.`.trim();
+  if (!r.acierta) return `${partes.join(' ')} **${a.nombre}** ataca a **${d.nombre}**... y falla.`.trim();
+  const rotos = r.rotos?.length ? ` 💥 Se rompe: ${r.rotos.join(', ')}.` : '';
+  const estado = d.enemigo ? `**${d.nombre}** ${V.comoSeVe(r.vida.despues, r.vida.max)}` : `A **${d.nombre}** ${V.cuantoQueda(r.vida.despues, r.vida.max)}`;
+  return `${partes.join(' ')} **${a.nombre}** le da a **${d.nombre}**${r.critico ? ' de lleno: ¡golpe perfecto!' : '.'} ${V.cuantoDano(r.dano, r.vida.max).replace(/^h/, 'H')}. ${estado}${r.vida.caido && !d.enemigo ? ' — ¡cae!' : '.'}${rotos}`.trim();
 }
 
 // Botín: cada jugador toma UN objeto (o el orbe) por enemigo, diciéndolo. Lo demás desaparece.
@@ -732,7 +774,10 @@ export function buscarEscaleras(f, azar = Math.random) {
   const tipo = tipoPiso(f.piso).tipo;
   if (['jefe', 'puzzle', 'exterminio'].includes(tipo) && !f.jefes.includes(f.piso)) return { bloqueado: tipo, jefe: tipo === 'jefe' };
   if (f.clase?.mejora && f.piso >= f.clase.mejora.limite) return { mejoraPendiente: true };
-  const r = prueba(f, 'suerte', 'normal', azar);
+  const puerta = puertaFija(f);
+  if (puerta) return { puerta };
+  const fijo = ['tutorial', 'slimes', 'desierto', 'cueva', 'esqueletos'].includes(tipo);
+  const r = fijo ? { exito: true, dado: 20, bono: 0, total: 20, cd: 0 } : prueba(f, 'suerte', 'normal', azar);
   if (!r.exito) return { encontro: false, prueba: r };
   const especial = encuentroEspecial(f, azar);
   if (especial) return { encontro: true, especial, prueba: r };
@@ -740,6 +785,16 @@ export function buscarEscaleras(f, azar = Math.random) {
   f.piso += 1;
   const t = tipoPiso(f.piso);
   return { encontro: true, piso: f.piso, tipo: t, mercado: t.tipo === 'mercado', jefeAdelante: t.tipo === 'jefe', pisoCero: desdeJefe, prueba: r };
+}
+
+// Lo que pide cada piso de Carlos para dejarte bajar.
+export function puertaFija(f) {
+  if (f.piso === 1 && !f.tutorial) return 'tutorial';
+  if (f.piso === 2 && f.simbiosis < 1) return 'simbiosis';
+  if (f.piso === 3 && !f.jefes.includes(3)) return 'pez';
+  if (f.piso === 4 && f.cueva < CAMINO_CUEVA.length) return 'cueva';
+  if (f.piso === 11 && f.esqueletos < META_ESQUELETOS) return 'esqueletos';
+  return null;
 }
 
 // ── Tienda ────────────────────────────────────────────────────────────────
@@ -851,7 +906,10 @@ export function textoPueblo(p, nombres = {}) {
 // Fijos por número de piso: todos ven la misma torre.
 const azarDePiso = (piso, sal) => { const x = Math.sin(piso * 12.9898 + sal * 78.233) * 43758.5453; return x - Math.floor(x); };
 const RAZAS_NPC = () => Object.keys(RAZAS).filter((r) => r !== 'darkita');
+// Del 1 al 11 son los pisos de Carlos; el 99 es el del jefe especial.
+const FIJOS_TIPO = { 1: 'tutorial', 2: 'slimes', 3: 'desierto', 4: 'cueva', 6: 'normal', 7: 'normal', 8: 'normal', 9: 'normal', 11: 'esqueletos', 99: 'jefe' };
 export function tipoPiso(piso) {
+  if (FIJOS_TIPO[piso]) return { tipo: FIJOS_TIPO[piso], pueblo: null };
   if (esMercado(piso)) return { tipo: 'mercado', pueblo: null };
   if (esPisoJefe(piso)) return { tipo: 'jefe', pueblo: null };
   if (piso > 1 && azarDePiso(piso, 1) < REGLAS.probPuzzle) return { tipo: 'puzzle', pueblo: null };
@@ -907,16 +965,18 @@ export function modificar(f, objeto, mod) {
   return o;
 }
 
-export function textoInventario(f) {
+export function textoInventario(f, ver = V.veNumeros(f)) {
   normalizar(f);
   const lineas = f.inventario.map((o) => {
     const eq = Object.entries(f.equipo || {}).find(([, v]) => v === o.nombre);
-    return `· ${o.nombre}${o.cantidad > 1 ? ` ×${o.cantidad}` : ''}${o.dur != null ? ` — durabilidad ${o.dur}/${REGLAS.durabilidad}` : ''}${o.mods?.length ? ` [${o.mods.join(', ')}]` : ''}${eq ? ` (equipado: ${eq[0]})` : ''}`;
+    const dur = o.dur == null ? '' : ver ? ` — durabilidad ${o.dur}/${REGLAS.durabilidad}` : ` — ${V.comoVaDurabilidad(o.dur, REGLAS.durabilidad)}`;
+    return `· ${o.nombre}${o.cantidad > 1 ? ` ×${o.cantidad}` : ''}${dur}${o.mods?.length ? ` [${o.mods.join(', ')}]` : ''}${eq ? ` (equipado: ${eq[0]})` : ''}`;
   });
+  const estado = ver ? `vida ${f.vida}/${vidaMaxima(f)} · maná ${f.mana}/${manaMaximo(f)}` : `${V.teQueda(f.vida, vidaMaxima(f))} · ${V.teQueda(f.mana, manaMaximo(f), 'maná')}`;
   return [
-    `📦 **Inventario de ${f.nombre}** — vida ${f.vida}/${vidaMaxima(f)} · maná ${f.mana}/${manaMaximo(f)} · monedas ${f.monedas}${f.deuda ? ` · debe ${f.deuda}` : ''} · piso ${f.piso}`,
+    `📦 **Inventario de ${f.nombre}** — ${estado} · monedas ${f.monedas}${f.deuda ? ` · debe ${f.deuda}` : ''} · piso ${f.piso}`,
     f.clase ? `Clase: ${claseTexto(f)}` : '',
-    `Mochila ${f.inventario.length}/${espacio(f)}`,
+    ver ? `Mochila ${f.inventario.length}/${espacio(f)}` : `Mochila: ${f.inventario.length >= espacio(f) ? 'llena' : f.inventario.length >= espacio(f) * 0.7 ? 'casi llena' : 'con espacio'}`,
     ...(lineas.length ? lineas : ['· vacía']),
     f.aliados.length ? `Aliados: ${f.aliados.map((a) => `${a.nombre} (piso ${a.piso})`).join(', ')}` : '',
   ].filter(Boolean).join('\n');
@@ -944,7 +1004,7 @@ export function hacerAliado(f, e, deuda, regalo) {
 // ── Clases ────────────────────────────────────────────────────────────────
 export const claseTexto = (f) => {
   const c = f.clase && buscarClasePorId(f.clase.id);
-  return c ? `${nombreClase(c, f.clase.rango)} (rango ${f.clase.rango}/${c.rangos.length})` : 'sin clase';
+  return c ? `${nombreClase(c, f.clase.rango)} — grado ${gradoDe(f.clase.rango)}` : 'sin clase';
 };
 
 // Al vencer a un jefe: la primera vez se ofrecen clases; luego la mejora es
@@ -980,7 +1040,7 @@ export function mejorarClase(f) {
   const c = buscarClasePorId(f.clase?.id);
   if (!c) throw new Error('No tienes clase.');
   const capitulo = c.historia[Math.min(f.clase.rango - 1, c.historia.length - 1)];
-  if (f.clase.rango < c.rangos.length) f.clase.rango += 1;
+  if (f.clase.rango < RANGO_MAX) f.clase.rango += 1;
   f.clase.desde = f.clase.mejora?.desde ?? f.clase.desde;
   f.clase.mejora = null;
   return { clase: c, rango: f.clase.rango, capitulo, regalo: regalarArma(f, c) };

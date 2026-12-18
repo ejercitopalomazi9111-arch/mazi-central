@@ -9,6 +9,8 @@
   "compatibility_date": "2026-08-01",
   "workers_dev": true,
   "observability": { "enabled": true },
+  // lo que Carlos ponga en el panel de Cloudflare no se borra al publicar
+  "keep_vars": true,
   "durable_objects": { "bindings": [{ "name": "MESA", "class_name": "Mesa" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mesa"] }],
   "vars": {
@@ -23,7 +25,15 @@
     // chats privados que crea con /empezar.
     "DISCORD_APP_ID": "",
     // id de la categoría donde caen esos chats (opcional).
-    "ROL_CATEGORIA": ""
+    "ROL_CATEGORIA": "",
+    // servidor de Discord donde se juega (para lo que llega de WhatsApp)
+    "ROL_SERVIDOR": "1583318381497421927",
+    // dirección de Secre en Render (puente al grupo de WhatsApp). La llave del
+    // puente es secreta: npx wrangler secret put SECRE_LLAVE
+    "SECRE_URL": "",
+    // API oficial de WhatsApp (opcional): id del número. El token y la app
+    // secret van con wrangler secret put WHATSAPP_TOKEN / WHATSAPP_APP_SECRET / WHATSAPP_VERIFICAR
+    "WHATSAPP_NUMERO_ID": ""
     // El token del bot NO va aquí: es secreto. Se guarda con
     //   npx wrangler secret put DISCORD_TOKEN
     // y sólo hace falta para /empezar.

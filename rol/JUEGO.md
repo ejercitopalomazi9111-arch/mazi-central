@@ -217,6 +217,76 @@ Al entrar se te crea un chat aparte para hacer tu personaje. Ahí eliges:
   - Si no traes ninguna de sus armas, te regala una básica.
 - Hay infinitas clases, enemigos y todo. Los rangos de historia son como los de *Lector Omnisciente* (Carlos los pasa luego).
 
+## Día 4 (18 dic 2026): pisos 1 al 11, estadísticas ocultas, novela y WhatsApp
+
+### Nadie ve números **[bot]**
+- El jugador **no sabe ninguna estadística**: ni daño, ni vida, ni maná, ni atributos, ni dados.
+  - Sólo palabras: «te queda mucha vida», «hiciste poco daño», «hiciste un chingo de daño».
+- La única forma de verlas es el **Ojo de la Verdad**: 1 en 10 millones, y sólo lo suelta un jefe especial.
+- El narrador sí ve todo, en privado (`/narrador ficha`).
+
+### Rangos de historia (como en Lector Omnisciente) **[bot]**
+Las clases suben por grados según el peso de su historia, de menor a mayor:
+1. **Histórico:** figuras históricas, deidades menores, demonios nobles de bajo nivel, ángeles.
+2. **Narrativo (fábula):** la mayoría de dioses, demonios y arcángeles; mitos consolidados.
+3. **Mítico:** quienes encabezan panteones o cargan relatos colosales. Arriba de todo, **una sola historia**.
+- Dentro de cada grado hay una brecha entre el **recién ascendido** y el **veterano**.
+- Se sube participando en historias de más peso (el reflejo, los jefes, las hazañas).
+- Los grados altos tienen más restricciones para bajar a pisos bajos.
+
+### Clases y armas: infinitas y procedurales **[bot]**
+- Las clases se basan en miles de personajes de videojuegos, mitología, series, películas, libros, religiones y mitos, más unas de mi cosecha.
+- Las armas y las habilidades se generan solas. Mínimo **5000 por cada tipo de arma**: reales, de ficción y cualquier cosa que sirva de arma.
+  - Desde un sartén hasta el **Destructor de Planetas Universales**: un látigo martillo de 35 cabezas, 2 escopetas, 3 pistones y motor a diésel.
+- **Todo tiene historia**: enemigos, libros, armas, pisos. Todo existe por algo.
+
+### Los pisos de Carlos **[bot]**
+- **Piso 0, la casa** (día 3).
+- **Piso 1, tutorial:** un piso todo blanco. Ahora sí se oyen tus pasos y el ambiente.
+  - Un NPC te da la bienvenida y te enseña de forma didáctica a conseguir objetos con enemigos de muestra.
+- **Piso 2, reino slime:**
+  - Una pradera inmensa sin árboles. Cada 1.5 a 2 m hay un agujero del tamaño de un perro grande, con una nubecita encima.
+  - Si metes la pierna sale un slime bizco que te saluda.
+  - Cada color es una emoción, y tocarlo te la contagia: naranja destrucción, morado miedo y conocimiento, rojo ira, verde asco, amarillo felicidad.
+  - Pelearlo da objetos. Si te haces su amigo y le preguntas cómo bajar, te lleva a la **nube gigante**:
+    - a veces por fuera, esquivando hoyos;
+    - a veces por los túneles, que es más rápido.
+  - Se avienta al hoyo gigante. Caes muchísimo y te estampas contra el **rey slime**, del tamaño de tres ciudades. Los sharkitas se hunden en él.
+  - Abre un ojo que ilumina un reino de cuevas lleno de slimes leyendo, jugando y peleando.
+  - El rey pide hacer **simbiosis** con al menos un slime antes de irte: probar una teoría de que algunos aventureros pueden.
+    - Simbiosis: hacerte tan amigo de un slime (salvarlo o similar) que se vuelve un objeto tuyo.
+    - Cada color pide algo distinto: el rojo, pelear a su lado; el naranja, destruir cosas juntos; el morado, huir juntos...
+  - Los slimes morados te llevan a la **biblioteca** y te enseñan la simbiosis. Hablan todos los idiomas; son estudiosos y miedosos.
+    - Si el jugador decide leer el libro, se le da escrito.
+  - En las **catacumbas** están los morados oscuros, los guardias más fuertes. Más adentro, los **slimes negros**: ciegos, sordos, tontos y casi dioses.
+    - Matan lo que se les acerque.
+    - Si se encuentran dos, pelean hasta el fin de los tiempos.
+  - Hacerte amigo de un negro puede dar un **objeto pensante**: una libreta que responde cualquier pregunta, pero sólo de los 10 pisos alrededor. Si preguntas más lejos: «esa pregunta está muy lejana a tu curso actual».
+  - Al hacer simbiosis, el rey slime quita la piedra gigante que tapa las escaleras.
+- **Piso 3, desierto:**
+  - Caminar hace daño, salvo a las razas que aguantan el calor.
+  - Un camello te escupe sin parar. Si lo aguantas, te lleva sano al **oasis**, donde beben animales de todo tipo.
+  - Sale un **pez gigante** que se come a uno de golpe y empieza el combate.
+  - Al matarlo puedes bajar al fondo del agua: ahí están las escaleras.
+- **Piso 4, cueva:**
+  - Zombis, murciélagos y a veces esqueletos. Todo es enemigo; sólo los murciélagos pueden ser amigos.
+  - A veces hay aventureros zombificados con armas chetas.
+  - La cueva se va haciendo angosta. La salida es: adelante, adelante, derecha, izquierda, adelante, adelante, subir, derecha, derecha, adelante, adelante, adelante, subir, adelante.
+- **Piso 5, el primer pueblo:** una luz cegadora y «Bienvenido a la Torre del Aventurero». Tiendas, venta de equipo, curación y **hospital**.
+- **Piso 7, los lobos** (día 2).
+- **Piso 11, reino esqueleto:** el primer y único reino pacífico de enemigos al inicio.
+  - Son apostadores: cartas, blackjack, dados, carreras de caballos o apostar en el coliseo, incluso por tu compañero.
+  - No te dejan irte hasta juntar cierta cantidad de dinero. Ganar está cabrón, pero se puede.
+- El resto de los pisos los hago yo: mínimo 500 con mapa, enemigos base e historia.
+
+### La novela y el anime **[bot]**
+- Todo el rol se transcribe solo a un **PDF escrito como novela**: «En ese momento Asgard saltó y atacó...», no como acta.
+- Si ganan el juego, de ahí sale el anime.
+
+### WhatsApp **[bot]**
+- Sólo la parte del rol se conecta a WhatsApp.
+- Unos juegan en WhatsApp y otros en Discord, con los mensajes pasando de inmediato a los dos lados y diciendo quién dijo qué.
+
 ## Propuestas mías (cambiables)
 - **Bonos de raza** (`REGLAS.razas`):
   - sharkita: +1 fuerza, +1 resistencia;
@@ -238,8 +308,6 @@ Al entrar se te crea un chat aparte para hacer tu personaje. Ahí eliges:
   - Cada misión del pueblo cumplida vale 10.
 
 ## Falta que Carlos cuente
-- Los **rangos de historia** (como en Lector Omnisciente).
-- Qué pasa al bajar de la casa.
 - Qué le hace la corrupción del palomium a las palomitas.
 - Qué hay en el Gremio: rangos y eventos.
 - Los jefes de cada 10 pisos.

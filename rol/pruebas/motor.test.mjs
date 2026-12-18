@@ -118,7 +118,7 @@ res = await manejar({ member: jugador, data: { name: 'narrador', options: sub('x
 assert.equal(res.data.flags, 64); // el jugador no puede narrar
 
 res = await manejar({ member: narrador, data: { name: 'narrador', options: sub('xp', [{ name: 'jugador', value: '1' }, { name: 'cantidad', value: 100 }]) } }, { almacen, rolNarrador: '99' });
-assert.match(res.data.content, /nivel 2/);
+assert.match(res.data.content, /más fuerte/);
 
 res = await manejar({ member: narrador, data: { name: 'narrador', options: sub('escena', [{ name: 'texto', value: 'Llueve @everyone' }]) } }, { almacen, rolNarrador: '99' });
 assert.ok(!res.data.content.includes('@everyone'));
@@ -147,7 +147,7 @@ const primero = c0.orden[0].id === '1' ? jugador : otro;
 const segundo = primero === jugador ? otro : jugador;
 res = await cmb(segundo, 'atacar', [{ name: 'objetivo', value: primero.user.id }]); assert.match(res.data.content, /No es tu turno/);
 res = await cmb(primero, 'atacar', [{ name: 'objetivo', value: segundo.user.id }]);
-assert.match(res.data.content, /ataca a/);
+assert.match(res.data.content, /le da a|falla|ataca/);
 assert.deepEqual(res.data.allowed_mentions.users, [segundo.user.id]); // sólo avisa a quien sigue
 assert.equal(db.get('__combate').orden[db.get('__combate').turno].id, segundo.user.id);
 // a golpes hasta que alguien caiga
@@ -178,7 +178,8 @@ const t1 = M.golpe(torpe, d1, { objetos: 4 }, fijo(10)); assert.equal(t1.excedid
 const enanoF = M.crearFicha({ nombre: 'Thor', raza: 'enano', animal: 'oso', elemento: 'tierra', reparto: { fuerza: 5, resistencia: 5, suerte: 5 } });
 assert.equal(enanoF.atributos.destreza, 50);
 assert.equal(M.golpe(enanoF, d1, { objetos: 5 }, fijo(5)).destreza.res, 'perfecto'); // 5 × 50 = 250
-assert.match(M.textoGolpe(enanoF, d1, M.golpe(enanoF, d1, { creatividad: 4 }, fijo(18))), /creatividad ×2/);
+assert.match(M.textoGolpe(enanoF, d1, M.golpe(enanoF, d1, { creatividad: 4 }, fijo(18)), true), /creatividad ×2/); // con el Ojo de la Verdad
+assert.doesNotMatch(M.textoGolpe(enanoF, d1, M.golpe(enanoF, d1, { creatividad: 4 }, fijo(18))), /\d/); // sin él: sólo palabras
 assert.equal(M.creatividadDeTexto('lo mato'), 1);
 assert.equal(M.creatividadDeTexto('tomo mi hermosa espada mata demonios, salto por la izquierda, subo tres pisos, activo oscurecer para que no me vea, cargo la espada con las tres lunas de Saturno y me tomo una poción de fuerza'), 4);
 
@@ -224,8 +225,14 @@ assert.doesNotMatch(res.data.content, /__/);
 
 // narración: modo solo y modo narrador
 const cmd = (m, name, options) => manejar({ member: m, data: { name, options } }, { almacen, rolNarrador: '99', azar: fijo(18, 3, 15, 7, 2, 4) });
+// el piso 1 es el tutorial de Carlos: el NPC enseña
+db.get('1').piso = 1;
 res = await cmd(jugador, 'explorar', []);
-assert.match(res.data.content, /explora el piso 1/);
+assert.match(res.data.content, /piso totalmente blanco/); assert.match(res.data.content, /se oyen tus pasos/);
+res = await cmd(jugador, 'escaleras', []); assert.match(res.data.content, /no terminas el tutorial/);
+db.get('1').piso = 6; // un piso normal
+res = await cmd(jugador, 'explorar', []);
+assert.match(res.data.content, /explora el piso 6/);
 assert.match(res.data.content, /encuentra algo/); assert.match(res.data.content, /🔎/);
 assert.ok(db.get('1').inventario.length >= 1);
 res = await cmd(jugador, 'narrador', sub('modo', [{ name: 'modo', value: 'narrador' }])); assert.equal(res.data.flags, 64);
@@ -352,7 +359,7 @@ assert.equal(M.zombiPasaTurno(zb), true); assert.equal(M.destrezaEfectiva(zb), 0
 const sube = nueva('humano'); sube.piso = 10;
 assert.equal(M.buscarEscaleras(sube, fijo(20)).jefe, true);
 sube.jefes.push(10); assert.equal(M.buscarEscaleras(sube, fijo(20)).piso, 11);
-sube.piso = 4; assert.equal(M.buscarEscaleras(sube, fijo(20)).mercado, true);
+sube.piso = 4; assert.equal(M.buscarEscaleras(sube, fijo(20)).puerta, "cueva"); sube.cueva = 99; assert.equal(M.buscarEscaleras(sube, fijo(20)).mercado, true);
 sube.piso = 7; sube.masacres.push(7);
 let k7 = 0; const lava = () => [0.999, 0.0005][k7++ % 2];
 assert.match(M.buscarEscaleras(sube, lava).especial.nombre, /lava/);
@@ -405,7 +412,7 @@ assert.ok(db.get('1').inventario.some((o) => /Orbe/.test(o.nombre)));
 
 // narrador: fama, pacto, masacre, jefe, guerra, muerte
 const nr = (name, options) => manejar({ member: narrador, data: { name: 'narrador', options: sub(name, options) } }, { almacen, rolNarrador: '99', azar: fijo(3) });
-res = await nr('fama', [{ name: 'jugador', value: '1' }, { name: 'cantidad', value: 40 }, { name: 'hazana', value: 'salvó a una niña de unos duendes' }]); assert.match(res.data.content, /Fama \+40/);
+res = await nr('fama', [{ name: 'jugador', value: '1' }, { name: 'cantidad', value: 40 }, { name: 'hazana', value: 'salvó a una niña de unos duendes' }]); assert.match(res.data.content, /fama crece/);
 res = await nr('pacto', [{ name: 'jugador', value: '3' }, { name: 'elemento', value: 'fuego' }]); assert.match(res.data.content, /pacto con el dios del fuego/);
 res = await nr('guerra', [{ name: 'pueblo', value: 'Nueva Mazi' }, { name: 'contra', value: 'nadie' }]); assert.equal(res.data.flags, 64);
 res = await nr('jefe', [{ name: 'jugador', value: '1' }]); assert.match(res.data.content, /no es de jefe/);
@@ -445,7 +452,8 @@ assert.ok(rompe.rotos.length === 1 && guerrero.equipo.arma === null);
 assert.match(M.textoGolpe(guerrero, rival, rompe), /Se rompe/);
 assert.throws(() => M.modificar(guerrero, 'Armadura de cuero', 'ligera'), /cuesta/);
 guerrero.monedas = 50; M.modificar(guerrero, 'Armadura de cuero', 'ligera');
-assert.match(M.textoInventario(guerrero), /Armadura de cuero — durabilidad \d+\/100 \[ligera\] \(equipado: armadura\)/);
+assert.match(M.textoInventario(guerrero, true), /Armadura de cuero — durabilidad \d+\/100 \[ligera\] \(equipado: armadura\)/);
+assert.match(M.textoInventario(guerrero), /Armadura de cuero/); assert.match(M.textoInventario(guerrero), /todo tu maná/);
 
 // amistad: a veces te dan un objeto, a veces se vuelven uno (deuda moral)
 const slime = M.enemigo({ nombre: 'Slime', tipo: 'basico', piso: 3 });
@@ -479,7 +487,7 @@ let jv = M.jefeVencido(ladron, 10);
 assert.equal(jv.ofrecer, true); assert.equal(ladron.pisoCero, true);
 assert.ok(ladron.inventario.some((o) => o.nombre === 'Encargo de jefe (piso 10)'));
 const el = M.elegirClase(ladron, 'rey-ladron');
-assert.equal(el.regalo, 'Daga de bandido'); assert.match(M.claseTexto(ladron), /Bandido \(rango 1\/5\)/);
+assert.equal(el.regalo, 'Daga de bandido'); assert.match(M.claseTexto(ladron), /Bandido — grado histórico \(recién ascendido\)/);
 assert.throws(() => M.elegirClase(ladron, 'bardo-ultima-cancion'), /se mejora/);
 // el del 20 obliga a mejorar en 10 pisos
 jv = M.jefeVencido(ladron, 20);
@@ -552,5 +560,125 @@ assert.ok(prep.some(([c, t]) => c === 'pe' && /Nuevo personaje/.test(t)));
 res = await manejar({ guild_id: 'g', member: narrador, data: { name: 'narrador', options: sub('unir', [{ name: 'jugador', value: '4' }, { name: 'forma', value: 'huevo' }]) } }, { almacen, rolNarrador: '99', discord: dsc2 });
 assert.match(res.data.content, /huevo/); assert.equal(db.get('4').enJuego, true);
 assert.ok(prep.some(([c, u, r]) => c === 'rol' && u === '4' && r === 'ra'));
+
+
+// ── Día 4 ─────────────────────────────────────────────────────────────────
+const A = await import('../src/armas.js');
+const G = await import('../src/generador.js');
+const P = await import('../src/pisos.js');
+const V = await import('../src/vago.js');
+const NV = await import('../src/novela.js');
+const { crearPdf } = await import('../src/pdf.js');
+const W = await import('../src/whatsapp.js');
+
+// armas: más de 5000 por tipo, siempre las mismas, del sartén al destructor
+assert.ok(A.ARMAS_POR_TIPO >= 5000, `${A.ARMAS_POR_TIPO}`);
+assert.ok(A.TIPOS.length >= 200);
+assert.deepEqual(A.arma('sartén', 4521), A.arma('sartén', 4521));
+assert.notEqual(A.arma('sartén', 1).nombre, A.arma('sartén', 2).nombre);
+const nombresSarten = new Set(Array.from({ length: A.ARMAS_POR_TIPO }, (_, n) => A.arma('sartén', n).nombre));
+assert.equal(nombresSarten.size, A.ARMAS_POR_TIPO); // todas distintas
+assert.ok(A.UNICAS.some((u) => /Destructor de Planetas Universales/.test(u.nombre) && /35 cabezas/.test(u.rasgo) && /diésel/.test(u.rasgo)));
+assert.match(A.textoArma(A.armaAlAzar(() => 0.3)), /\*\*.+\*\*/);
+
+// clases: miles, con historia de 4 capítulos y sin números
+assert.ok(G.CLASES_GENERADAS > 10000);
+const g5 = G.claseGenerada(5);
+assert.equal(g5.activas.length, 5); assert.equal(g5.historia.length, 4); assert.equal(g5.rangos.length, 5);
+assert.deepEqual(C.buscarClasePorId('g-5'), g5);
+assert.equal(C.buscarClasePorId(`g-${G.CLASES_GENERADAS + 1}`), null);
+assert.equal(C.ofrecerClases(M.crearFicha({ nombre: 'Z', raza: 'elfo', animal: 'gato', elemento: 'luz', reparto })).length, 3);
+assert.ok(C.buscarClases('sartén cocina').length >= 1);
+assert.ok(C.buscarClases('vaquero revólver').some((c) => /Pistolero/.test(c.rangos[1])));
+assert.equal(C.gradoDe(1), 'histórico (recién ascendido)'); assert.equal(C.gradoDe(5), 'mítico (recién ascendido)');
+
+// nadie ve números, salvo con el Ojo de la Verdad
+const ojo = M.crearFicha({ nombre: 'O', raza: 'elfo', animal: 'gato', elemento: 'luz', reparto });
+assert.doesNotMatch(M.textoFicha(ojo), /\d+\/\d+/);
+assert.equal(V.veNumeros(ojo), false); ojo.inventario.push({ nombre: V.OJO, cantidad: 1 });
+assert.equal(V.veNumeros(ojo), true); assert.match(M.textoFicha(ojo), /\d+\/\d+/);
+assert.equal(V.cuantoDano(1, 100), 'hizo poco daño'); assert.equal(V.cuantoDano(60, 100), 'hizo un daño brutal');
+
+// pisos: los de Carlos y 500+ procedurales con mapa
+assert.match(P.piso(2).nombre, /Slime/); assert.match(P.piso(5).llegada, /Bienvenido a la Torre del Aventurero/);
+assert.match(P.piso(11).salida, /monedas/);
+for (let n = 1; n <= 520; n++) {
+  const p = P.piso(n);
+  assert.ok(p.nombre && p.mapa.includes('E') && p.mapa.includes('@') && p.enemigos.every((e) => e.historia), `piso ${n}`);
+  if (n % 10 === 0 && ![10, 11].includes(n) && n !== 99) assert.ok(p.enemigos.some((e) => e.tipo === 'jefe') || n === 10, `jefe ${n}`);
+}
+assert.deepEqual(P.piso(333), P.piso(333));
+assert.match(P.preguntarLibreta(3, 'cómo salgo del piso 3'), /oasis|pez/i);
+assert.match(P.preguntarLibreta(3, 'qué hay en el piso 40'), /muy lejana a tu curso actual/);
+const ap = P.apostar('dados', 10, fijo(20)); assert.equal(typeof ap.neto, 'number');
+assert.throws(() => P.apostar('ruleta', 5), /Juegos/);
+assert.equal(P.aguantaCalor('dracónido'), true); assert.equal(P.aguantaCalor('humano'), false);
+
+// el bot en los pisos de Carlos
+const d4 = new Map();
+const alm4 = { get: async (k) => (d4.has(k) ? structuredClone(d4.get(k)) : null), put: async (k, v) => { d4.set(k, structuredClone(v)); }, fichas: async () => [...d4].filter(([k]) => !k.startsWith('__')).map(([id, ficha]) => ({ id, ficha })) };
+const yo4 = { user: { id: '40', username: 'Ana' }, roles: [], permissions: '0' };
+const ficha4 = M.crearFicha({ nombre: 'Ana', raza: 'humano', animal: 'zorro', elemento: 'luz', reparto });
+ficha4.enJuego = true; ficha4.piso = 2; d4.set('40', ficha4);
+const j4 = (name, options = [], azar = fijo(20)) => manejar({ member: yo4, channel_id: 'c1', data: { name, options } }, { almacen: alm4, azar, ahora: 1000 });
+res = await j4('escaleras'); assert.match(res.data.content, /piedra gigante/);
+res = await j4('explorar', [{ name: 'que', value: 'meto la pierna en un hoyo' }], () => 0.1);
+assert.match(res.data.content, /slime naranja/i); assert.match(res.data.content, /bizco/);
+res = await j4('combate', sub('hablar', [{ name: 'como', value: 'lo acaricio con la mano' }]), fijo(20));
+assert.match(res.data.content, /simbiosis/); assert.match(res.data.content, /rey slime/);
+assert.equal(d4.get('40').simbiosis, 1);
+assert.ok(d4.get('40').inventario.some((o) => /Slime naranja/.test(o.nombre)));
+res = await j4('escaleras'); assert.match(res.data.content, /piso 3/);
+// piso 3: el camello y el pez
+res = await j4('explorar', [{ name: 'que', value: 'aguanto al camello' }]); assert.match(res.data.content, /sin que el calor/);
+res = await j4('escaleras', [], fijo(2)); assert.match(res.data.content, /pez gigantesco/);
+assert.ok(d4.get('__combate:c1')?.activo || d4.get('__combate')?.activo);
+// piso 4: el camino de la cueva
+const f4 = d4.get('40'); f4.piso = 4; f4.jefes.push(3); d4.delete('__combate:c1'); d4.delete('__combate'); d4.set('40', f4);
+for (const dir of P.CAMINO_CUEVA) res = await j4('camino', [{ name: 'direccion', value: dir }]);
+assert.match(res.data.content, /salida de la cueva/);
+res = await j4('escaleras'); assert.match(res.data.content, /Bienvenido a la Torre del Aventurero/);
+// piso 11: los esqueletos
+const f11 = d4.get('40'); f11.piso = 11; f11.monedas = 1000; d4.set('40', f11);
+res = await j4('escaleras'); assert.match(res.data.content, /sombrero/);
+res = await j4('apostar', [{ name: 'juego', value: 'caballos' }, { name: 'cantidad', value: 100 }], () => 0.1);
+assert.match(res.data.content, /Pagan 4 a 1/); assert.equal(d4.get('40').esqueletos, 400);
+res = await j4('escaleras'); assert.match(res.data.content, /piso 12/);
+// mapa y libreta
+res = await j4('mapa'); assert.equal(res.data.flags, 64); assert.match(res.data.content, /Piso 12/);
+res = await j4('libreta', [{ name: 'pregunta', value: 'hola' }]); assert.match(res.data.content, /No tienes/);
+
+// rol, novela y PDF
+res = await j4('rol', sub('decir', [{ name: 'texto', value: 'Nadie se queda atrás' }])); assert.match(res.data.content, /«Nadie se queda atrás»/);
+res = await j4('rol', sub('hacer', [{ name: 'texto', value: 'Toma su sartén y salta' }])); assert.match(res.data.content, /Ana toma su sartén/);
+const momentos = await NV.leerNovela(alm4);
+assert.ok(momentos.length >= 10);
+assert.ok(momentos.some((m) => m.tipo === 'decir' && m.texto === 'Nadie se queda atrás'));
+const bloques = NV.escribirNovela(momentos);
+const prosa = NV.novelaEnTexto(bloques);
+assert.match(prosa, /—Nadie se queda atrás —\w+ Ana\./); assert.match(prosa, /CAPÍTULO/);
+assert.doesNotMatch(prosa, /[\u{1F300}-\u{1FAFF}]/u); assert.doesNotMatch(prosa, /\*\*/);
+const pdf = crearPdf(bloques, { titulo: 'La Torre del Aventurero' });
+assert.equal(String.fromCharCode(...pdf.slice(0, 5)), '%PDF-'); assert.ok(pdf.length > 1500);
+res = await j4('novela'); assert.equal(res.archivo.tipo, 'application/pdf'); assert.equal(res.data.attachments[0].filename, 'la-torre-del-aventurero.pdf');
+
+// WhatsApp: código para vincular y textos que se vuelven comandos
+res = await j4('whatsapp', sub('vincular')); assert.match(res.data.content, /vincular [A-Z0-9]{6}/); assert.equal(res.data.flags, 64);
+assert.equal(Object.keys(d4.get('__whatsapp').codigos).length, 1);
+assert.deepEqual(W.comandoDe('explorar el cofre'), { name: 'explorar', options: [{ name: 'que', value: 'el cofre' }] });
+assert.equal(W.comandoDe('hola a todos').options[0].name, 'decir');
+assert.equal(W.comandoDe('*desenvaina*').options[0].name, 'hacer');
+assert.equal(W.comandoDe('ayuda'), null);
+assert.equal(W.aWhatsApp('**Ana** ataca *fuerte*'), '*Ana* ataca _fuerte_');
+const aviso = { entry: [{ changes: [{ value: { contacts: [{ wa_id: '52', profile: { name: 'Luis' } }], messages: [{ from: '52', type: 'text', text: { body: 'explorar' } }] } }] }] };
+assert.deepEqual(W.mensajesDe(aviso), [{ tel: '52', nombre: 'Luis', texto: 'explorar' }]);
+const llaveW = 'secreto-de-prueba';
+const cuerpoW = JSON.stringify(aviso);
+const { createHmac } = await import('node:crypto');
+assert.equal(await W.firmaWhatsAppValida(cuerpoW, 'sha256=' + createHmac('sha256', llaveW).update(cuerpoW).digest('hex'), llaveW), true);
+assert.equal(await W.firmaWhatsAppValida(cuerpoW, 'sha256=00', llaveW), false);
+// una jugada desde WhatsApp entra a manejar() igual que una de Discord
+res = await manejar(W.interaccionDe('40', 'Ana', 'g', 'c1', W.comandoDe('hola desde el teléfono')), { almacen: alm4, azar: fijo(10) });
+assert.match(res.data.content, /hola desde el teléfono/);
 
 console.log('Bot de rol: todas las pruebas pasan.');

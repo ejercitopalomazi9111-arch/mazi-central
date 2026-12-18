@@ -81,6 +81,25 @@ export const COMANDOS = [
     ],
   },
   { name: 'escaleras', description: 'Busca las escaleras al siguiente piso' },
+  { name: 'mapa', description: 'El mapa y la historia de tu piso' },
+  { name: 'camino', description: 'Avanza por los túneles de la cueva', options: [
+    { type: T.TEXTO, name: 'direccion', description: 'Hacia dónde', required: true, choices: lista(['adelante', 'derecha', 'izquierda', 'subir', 'bajar']) },
+  ] },
+  { name: 'apostar', description: 'Apuesta con los esqueletos', options: [
+    { type: T.TEXTO, name: 'juego', description: 'A qué', required: true, choices: lista(['blackjack', 'dados', 'caballos', 'cartas', 'coliseo']) },
+    { type: T.ENTERO, name: 'cantidad', description: 'Cuántas monedas', required: true, min_value: 1, max_value: 100000 },
+  ] },
+  { name: 'libreta', description: 'Pregúntale a la libreta que piensa', options: [
+    { type: T.TEXTO, name: 'pregunta', description: 'Qué quieres saber', required: true, max_length: 200 },
+  ] },
+  { name: 'rol', description: 'Habla o actúa como tu personaje', options: [
+    { type: T.SUB, name: 'decir', description: 'Lo que dice tu personaje', options: [{ type: T.TEXTO, name: 'texto', description: 'Qué dice', required: true, max_length: 1000 }] },
+    { type: T.SUB, name: 'hacer', description: 'Lo que hace tu personaje', options: [{ type: T.TEXTO, name: 'texto', description: 'Qué hace', required: true, max_length: 1000 }] },
+  ] },
+  { name: 'novela', description: 'Descarga la historia como novela (PDF)' },
+  { name: 'whatsapp', description: 'Juega también desde WhatsApp', options: [
+    { type: T.SUB, name: 'vincular', description: 'Te da un código para mandar al WhatsApp del juego' },
+  ] },
   { name: 'pagar', description: 'Paga tu deuda del hospital', options: [{ type: T.ENTERO, name: 'cantidad', description: 'Cuánto (todo si no dices)', min_value: 1 }] },
   {
     name: 'botin', description: 'Lo que soltaron los enemigos: una cosa por enemigo',
@@ -97,7 +116,7 @@ export const COMANDOS = [
     options: [{ type: T.TEXTO, name: 'dados', description: 'Expresión de dados', required: true, max_length: 20 }],
   },
   {
-    name: 'prueba', description: 'Intenta algo: d20 + atributo contra la dificultad',
+    name: 'prueba', description: 'Intenta algo arriesgado',
     options: [
       { type: T.TEXTO, name: 'atributo', description: 'Atributo', required: true, choices: opcionesAtributo },
       { type: T.TEXTO, name: 'dificultad', description: 'Dificultad (normal si no dices)', choices: Object.keys(REGLAS.dificultades).map((d) => ({ name: d, value: d })) },
@@ -277,6 +296,7 @@ export const COMANDOS = [
         ] },
       ] },
       { type: T.SUB, name: 'preparar', description: 'Crea los canales de la torre y el rol de aventurero' },
+      { type: T.SUB, name: 'ficha', description: 'Ve los números de un jugador (sólo tú)', options: [{ type: T.USUARIO, name: 'jugador', description: 'Quién', required: true }] },
       { type: T.SUB, name: 'creatividad', description: 'Califica la creatividad de su próximo ataque', options: [
         { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
         { type: T.ENTERO, name: 'nivel', description: '1 bien chafa, 3 normal, 5 épico', required: true, min_value: 1, max_value: 5 },

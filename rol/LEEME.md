@@ -123,6 +123,80 @@ Los textos van sin menciones: nadie puede hacer `@everyone` con el bot.
 - **Encargos de jefe:** cada jefe da un pergamino. El narrador lo da por cumplido con `/narrador encargo` y se canjea en el Gremio con `/pueblo canjear`.
 - **Grupos:** `/grupo` abre un canal aparte. Cada canal tiene su propio combate.
 
+## Día 4: nadie ve números, pisos, armas infinitas, novela y WhatsApp
+- **Nadie ve estadísticas.** Vida, maná, daño, dados, XP, fama: todo sale en palabras («te queda poca vida»,
+  «hizo un chingo de daño»). Los números sólo los ve:
+  - quien tenga el **Ojo de la Verdad**: 1 en 10 millones, sólo lo suelta El Tuerto de los Mil Ojos (piso 99);
+  - el narrador, en privado, con `/narrador ficha @jugador`.
+  - Lo que manda esto está en `src/vago.js`.
+- **Rangos de historia** (como Lector Omnisciente): histórico, narrativo y mítico. Cada uno tiene recién ascendido
+  y veterano, y arriba de todo está «una sola historia» (`GRADOS` en `src/clases.js`).
+- **Clases:** las 12 hechas a mano y más de 18,000 generadas (`src/generador.js`):
+  - 90 arquetipos inspirados en mitologías, religiones, videojuegos, anime, series, libros y folclor mexicano,
+    más unos propios de la torre, × 50 orígenes × variantes;
+  - cada una con 5 activas, pasiva, ultimate, historia de 4 capítulos y 5 rangos;
+  - `/clase buscar` encuentra la que encaje con cualquier arma o idea; su id es `g-1234`.
+- **Armas:** 243 tipos × 60 materiales × 104 epítetos = **6,240 por tipo**, cada una con rasgo e historia (`src/armas.js`).
+  - Van desde el sartén hasta el **Destructor de Planetas Universales** (látigo-martillo de 35 cabezas, 2 escopetas,
+    3 pistones y motor a diésel).
+  - Los aventureros zombificados del piso 4 traen una al azar, y la sueltan.
+- **Pisos** (`src/pisos.js`; la lista de los primeros 500 con su mapa está en [`PISOS.md`](PISOS.md)):
+  - 1, tutorial: el NPC enseña con un muñeco de muestra.
+  - 2, reino slime: emociones por color y simbiosis. El rey quita la piedra cuando haces simbiosis con un slime.
+    En las catacumbas están los morados oscuros y los negros; el negro da la libreta que piensa.
+  - 3, desierto: el calor quema salvo a razas que lo aguantan; el camello te lleva si le aguantas los escupitajos;
+    el pez gigante del oasis tapa las escaleras.
+  - 4, cueva: `/camino` con la ruta exacta; si te equivocas, retrocedes y a veces sale algo.
+  - 5, primer pueblo: «Bienvenido a la Torre del Aventurero», tiendas y hospital.
+  - 7, lobos.
+  - 11, reino esqueleto: `/apostar` (blackjack, dados, caballos, cartas, coliseo). No te dejan ir sin ganar 300.
+  - El resto sale solo con semilla: bioma, historia, enemigos de base, salida, peligro, secreto y mapa.
+    Hay jefe cada 10 pisos y grandes reinos cerca del 50.
+- **Comandos nuevos:**
+  - `/mapa`, `/camino`, `/apostar`;
+  - `/libreta` (sólo responde de los 10 pisos donde estás);
+  - `/rol decir|hacer` (hablar y actuar en personaje);
+  - `/novela`, `/whatsapp vincular`, `/narrador ficha`.
+- **La novela:** todo lo público del rol se guarda y `/novela` lo entrega como **PDF escrito como novela**, con capítulos
+  por piso y diálogos con raya (`src/novela.js` y `src/pdf.js`). La prosa sale de plantillas, sin IA: escribirla con IA
+  necesitaría una llave de pago, y eso sólo si Carlos lo autoriza.
+
+## WhatsApp ↔ Discord (sólo el rol)
+Unos juegan en WhatsApp y otros en Discord, y todo se ve en los dos lados al momento, diciendo quién dijo qué.
+En WhatsApp se juega escribiendo normal:
+- lo que escribas, tu personaje lo dice; `hago …` o `*…*` es lo que hace;
+- también `explorar`, `escaleras`, `atacar …`, `hablar …`, `camino …`, `apostar …`, `ficha`, `mapa`, `ayuda`.
+- Lo privado (ficha, mapa) te llega por mensaje directo.
+- Cada jugador se vincula una vez: en Discord `/whatsapp vincular`, y manda `vincular ABC123` por WhatsApp.
+
+**Camino principal: Secre en un grupo de WhatsApp.** Secre ya está conectada a WhatsApp, maneja grupos y es gratis.
+El código está en `secre/torre.mjs`. Lo pone Carlos:
+1. Crear un grupo de WhatsApp para el rol (por ejemplo «Torre del Aventurero») con la cuenta de Secre dentro.
+2. Inventar una palabra larga, que será la llave del puente.
+3. En Cloudflare:
+   ```powershell
+   cd rol; npx wrangler secret put SECRE_LLAVE
+   ```
+   Te pide la llave y la pegas.
+4. En `rol/wrangler.jsonc`, `SECRE_URL` = la dirección de Secre en Render (`https://<tu-secre>.onrender.com`).
+   Después, `npx wrangler deploy`.
+5. En Render → servicio de Secre → Environment, agregar:
+   - `TORRE_URL` = `https://mazi-rol.palomazi9111.workers.dev`;
+   - `TORRE_LLAVE` = la misma palabra del paso 2;
+   - `TORRE_GRUPO` = el nombre del grupo;
+   - `TORRE_CUENTA` (opcional) = qué cuenta de Secre está en el grupo.
+6. Desplegar Secre de nuevo.
+   - Ese grupo va directo al bot de rol: no pasa por la IA de Secre ni toca los chats de Carlos.
+
+**Camino opcional: API oficial de Meta (1 a 1, sin grupos).** Requiere app de Meta. Sólo se puede contestar libre
+24 h después del último mensaje de cada persona; fuera de eso son plantillas pagadas.
+- Webhook: `https://mazi-rol.palomazi9111.workers.dev/whatsapp`.
+- Secretos: `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFICAR`.
+- Variable: `WHATSAPP_NUMERO_ID`.
+
+**Ojo:** en Discord se juega con `/comandos` (`/rol decir` para hablar). Para que el texto libre del canal también pase
+a WhatsApp haría falta un bot con conexión abierta 24/7 (gateway). Eso no cabe en el Worker gratis.
+
 ## Ponerlo en marcha (lo hace Carlos: son su cuenta y su token)
 1. En https://discord.com/developers/applications, «New Application», con nombre «La Torre» o como quieras.
 2. En **General Information**:

@@ -7,7 +7,8 @@
 // incluido gratis). Nada de llaves en el código: la llave pública de la app
 // de Discord va en una variable (no es secreta) y el token de bot sólo lo usa
 // registrar.mjs desde la compu de Carlos.
-import { manejar } from './manejar.js';
+import { manejar, WHATSAPP } from './manejar.js';
+import * as W from './whatsapp.js';
 
 const hex = (s) => new Uint8Array((s.match(/../g) || []).map((h) => parseInt(h, 16)));
 
@@ -23,12 +24,60 @@ async function firmaValida(req, cuerpo, llavePublica) {
   }
 }
 
+// compara llaves sin dar pistas por el tiempo que tarda
+async function mismaLlave(a, b) {
+  const h = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t))));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  let d = 0;
+  for (let k = 0; k < x.length; k++) d |= x[k] ^ y[k];
+  return d === 0;
+}
+
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+
+// respuesta con archivo adjunto (la novela en PDF): multipart como pide Discord
+function respuesta(r) {
+  if (!r?.archivo) return json(r);
+  const { archivo, ...resto } = r;
+  const fd = new FormData();
+  fd.append('payload_json', JSON.stringify(resto));
+  fd.append('files[0]', new Blob([archivo.bytes], { type: archivo.tipo }), archivo.nombre);
+  return new Response(fd);
+}
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/') return new Response('Bot de rol de Grupo Mazi: vivo.');
+
+    // ── WhatsApp (Meta) ──
+    if (url.pathname === '/whatsapp') {
+      if (req.method === 'GET') {
+        // alta del webhook: Meta pregunta con la palabra que Carlos inventó
+        const ok = env.WHATSAPP_VERIFICAR && url.searchParams.get('hub.mode') === 'subscribe' && url.searchParams.get('hub.verify_token') === env.WHATSAPP_VERIFICAR;
+        return ok ? new Response(url.searchParams.get('hub.challenge') || '') : new Response('No.', { status: 403 });
+      }
+      const cuerpo = await req.text();
+      if (!(await W.firmaWhatsAppValida(cuerpo, req.headers.get('X-Hub-Signature-256'), env.WHATSAPP_APP_SECRET))) return new Response('Firma inválida.', { status: 401 });
+      const mensajes = W.mensajesDe(JSON.parse(cuerpo));
+      if (mensajes.length && env.ROL_SERVIDOR) {
+        const mesa = env.MESA.get(env.MESA.idFromName(env.ROL_SERVIDOR));
+        await mesa.fetch('https://mesa/whatsapp', { method: 'POST', body: JSON.stringify({ guildId: env.ROL_SERVIDOR, mensajes }) });
+      }
+      return new Response('ok'); // Meta sólo quiere un 200
+    }
+
+    // ── Secre: el grupo de WhatsApp de la torre (Baileys, en Render) ──
+    if (url.pathname === '/puente' && req.method === 'POST') {
+      const dada = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      if (!env.SECRE_LLAVE || !(await mismaLlave(dada, env.SECRE_LLAVE))) return new Response('No.', { status: 401 });
+      if (!env.ROL_SERVIDOR) return json({ envios: [{ privado: true, texto: 'El bot de rol todavía no sabe en qué servidor de Discord se juega (falta ROL_SERVIDOR).' }] });
+      const { mensajes = [] } = await req.json();
+      const mesa = env.MESA.get(env.MESA.idFromName(env.ROL_SERVIDOR));
+      const r = await mesa.fetch('https://mesa/puente', { method: 'POST', body: JSON.stringify({ guildId: env.ROL_SERVIDOR, mensajes: mensajes.slice(0, 5) }) });
+      return new Response(r.body, { headers: { 'Content-Type': 'application/json' } });
+    }
+
     if (req.method !== 'POST' || url.pathname !== '/interacciones') return new Response('No.', { status: 404 });
 
     const cuerpo = await req.text();
@@ -41,7 +90,7 @@ export default {
     // un objeto por servidor: las fichas de Grupo Mazi no se mezclan con otro
     const mesa = env.MESA.get(env.MESA.idFromName(i.guild_id));
     const r = await mesa.fetch('https://mesa/', { method: 'POST', body: cuerpo });
-    return new Response(r.body, { headers: { 'Content-Type': 'application/json' } });
+    return new Response(r.body, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json' } });
   },
 };
 
@@ -54,7 +103,7 @@ export class Mesa {
   }
 
   async fetch(req) {
-    const i = await req.json();
+    const datos = await req.json();
     const almacen = {
       get: async (u) => {
         const fila = this.sql.exec('SELECT datos FROM fichas WHERE usuario = ?', String(u)).toArray()[0];
@@ -76,7 +125,103 @@ export class Mesa {
       preparar: (g, rolNarrador) => preparar(env, g, rolNarrador),
     } : null;
     const esperar = (p) => this.state.waitUntil?.(p);
-    return json(await manejar(i, { almacen, rolNarrador: env.ROL_NARRADOR || '', discord, esperar }));
+    const deps = { almacen, rolNarrador: env.ROL_NARRADOR || '', discord, esperar };
+
+    const ruta = new URL(req.url).pathname;
+    // API oficial de Meta (1 a 1): cada quien recibe por su número
+    if (ruta === '/whatsapp') {
+      for (const m of datos.mensajes) {
+        const r = await this.desdeWhatsApp({ ...m, via: 'meta' }, datos.guildId, deps);
+        if (r.privado) await W.enviarWhatsApp(env, m.tel, r.privado).catch(() => {});
+        if (r.publico) await this.aWhatsApp(r.publico, { almacen, esperar: (p) => p, excepto: null, tel: m.tel, suyo: r.suyo });
+      }
+      return json({ ok: true });
+    }
+    // Secre (grupo de WhatsApp): lo público al grupo, lo privado a esa persona
+    if (ruta === '/puente') {
+      const envios = [];
+      for (const m of datos.mensajes) {
+        const r = await this.desdeWhatsApp({ ...m, via: 'secre' }, datos.guildId, deps);
+        if (r.privado) envios.push({ privado: true, texto: W.aWhatsApp(r.privado) });
+        if (r.publico) {
+          envios.push({ texto: W.aWhatsApp(r.suyo || r.publico) });
+          await this.aWhatsApp(r.publico, { almacen, esperar, soloMeta: true });
+        }
+      }
+      return json({ envios });
+    }
+
+    const i = datos;
+    const r = await manejar(i, deps);
+    // lo público del canal principal también llega a quienes juegan por WhatsApp
+    try {
+      const canales = (await almacen.get('__canales')) || {};
+      if (r?.data?.content && !(r.data.flags & 64) && i.channel_id === canales.principal) {
+        const yo = i.member?.user?.id;
+        const f = yo ? await almacen.get(yo) : null;
+        const cabeza = i.data?.name === 'rol' ? '' : `_${f?.nombre || 'Alguien'} (Discord) · /${i.data?.name}_\n`;
+        await this.aWhatsApp(cabeza + r.data.content, { almacen, esperar, excepto: yo });
+      }
+    } catch { /* el puente nunca rompe la jugada */ }
+    return respuesta(r);
+  }
+
+  // Manda algo a todo WhatsApp: al grupo de Secre (si hay) y a los números de
+  // la API de Meta (menos a quien ya lo vio). soloMeta: el grupo ya lo recibe.
+  async aWhatsApp(texto, { almacen, esperar, excepto = null, tel = null, suyo = null, soloMeta = false }) {
+    const env = this.env;
+    const envios = [];
+    if (!soloMeta && env.SECRE_URL && env.SECRE_LLAVE) {
+      envios.push(fetch(`${env.SECRE_URL.replace(/\/+$/, '')}/torre`, {
+        method: 'POST', headers: { Authorization: `Bearer ${env.SECRE_LLAVE}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto: W.aWhatsApp(texto) }),
+      }).catch(() => {}));
+    }
+    const w = (await almacen.get(WHATSAPP)) || { telefonos: {} };
+    for (const [t, v] of Object.entries(w.telefonos || {})) {
+      if (v.via !== 'meta' || v.usuario === excepto) continue;
+      envios.push(W.enviarWhatsApp(env, t, t === tel && suyo ? suyo : texto).catch(() => {}));
+    }
+    if (envios.length) await esperar(Promise.all(envios));
+  }
+
+  // Un mensaje de WhatsApp se juega como si fuera un /comando de Discord.
+  // Regresa { privado, publico, suyo }: lo público ya salió en Discord.
+  async desdeWhatsApp({ tel, nombre, texto, via }, guildId, deps) {
+    const { almacen, discord } = deps;
+    const w = (await almacen.get(WHATSAPP)) || { codigos: {}, telefonos: {} };
+    w.codigos ||= {}; w.telefonos ||= {};
+    const v = /^\s*vincular\s+([a-z0-9]{6})\s*$/i.exec(String(texto));
+    if (v) {
+      const c = w.codigos[v[1].toUpperCase()];
+      if (!c || Date.now() - c.t > 3600000) return { privado: 'Ese código no sirve o ya venció. Pide otro en Discord con /whatsapp vincular.' };
+      for (const [t, x] of Object.entries(w.telefonos)) if (x.usuario === c.usuario && x.via === via) delete w.telefonos[t];
+      w.telefonos[tel] = { usuario: c.usuario, via };
+      delete w.codigos[v[1].toUpperCase()];
+      await almacen.put(WHATSAPP, w);
+      const f = await almacen.get(c.usuario);
+      return { privado: `Listo: ya juegas como *${f?.nombre || 'tu personaje'}* desde WhatsApp. Lo que pase en Discord también te llega.\n\n${W.textoAyuda()}` };
+    }
+    const usuario = w.telefonos[tel]?.usuario;
+    if (!usuario) {
+      // en el grupo, a quien no se ha vinculado sólo se le explica una vez cada tanto
+      if (via === 'secre' && Date.now() - (w.avisados?.[tel] || 0) < 6 * 3600000) return {};
+      w.avisados = { ...(w.avisados || {}), [tel]: Date.now() };
+      await almacen.put(WHATSAPP, w);
+      return { privado: 'Hola. Para jugar La Torre del Aventurero desde WhatsApp: en Discord usa /whatsapp vincular y mándame aquí el código que te dé (vincular ABC123).' };
+    }
+    const comando = W.comandoDe(texto);
+    if (!comando) return { privado: W.textoAyuda() };
+    const canales = (await almacen.get('__canales')) || {};
+    const f = await almacen.get(usuario);
+    const quien = f?.nombre || nombre;
+    const r = await manejar(W.interaccionDe(usuario, quien, guildId, canales.principal || '', comando), deps);
+    const contenido = r?.data?.content;
+    if (!contenido) return {};
+    if (r.data.flags & 64) return { privado: contenido };
+    const cabeza = comando.name === 'rol' ? '' : `📱 *${quien}* (WhatsApp): ${String(texto).replace(/[@`]/g, '').slice(0, 200)}\n`;
+    if (discord && canales.principal) await discord.enviar(canales.principal, cabeza + contenido).catch(() => {});
+    return { publico: cabeza + contenido, suyo: comando.name === 'rol' ? null : contenido };
   }
 }
 
