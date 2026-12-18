@@ -154,7 +154,9 @@ export class Escena {
   /* ── EL LIVE: tu cámara, EN VIVO, espectadores y el chat ── */
   montarVivo(video, vigia, { completa = false } = {}) {
     /* la cámara se puede cambiar en caliente (la del teléfono): el lienzo lee siempre la de ahora */
-    this.videoVivo = video;
+    /* al volver a empezar: un clip que se quedó a medias al apagar no deja a Porra «ocupada» para siempre */
+    if (this.apagada) this.ocupado = false;
+    this.videoVivo = video; this.apagada = false;
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
     p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-aviso" hidden>Parte del chat es del show: hay bots</div><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
@@ -200,7 +202,16 @@ export class Escena {
     this.ponerVivo(this.vivo);
   }
   ponerVivo(si) { this.vivo = si; if (this.panel) this.panel.style.display = si ? '' : 'none'; }
-  quitarVivo() { cancelAnimationFrame(this.rafVivo); this.panel?.remove(); this.panel = null; }
+  /* APAGAR de verdad (Carlos, 17 dic: «le doy a apagar y siguen saliendo los clips, los subtítulos, y lo que se quedó
+     en la pantalla se queda»): se quita todo lo que Porra puso encima y, mientras siga apagada, lo que llegue tarde
+     (un clip que se estaba armando, un meme, un subtítulo) se quita en cuanto aparece. */
+  quitarVivo() {
+    cancelAnimationFrame(this.rafVivo); this.panel?.remove(); this.panel = null; this.apagada = true;
+    this.barraSubs?.remove(); this.barraSubs = null; this.escaneo = null; this.caraGag = null; this.fx = null; this.memeVisible = false;
+    const limpiar = () => { for (const n of [...this.raiz.children]) if (/(^|\s)p-/.test(typeof n.className === 'string' ? n.className : '')) n.remove(); };
+    limpiar();
+    if (!this.vigilaApagado) { this.vigilaApagado = new MutationObserver(() => { if (this.apagada) limpiar(); }); this.vigilaApagado.observe(this.raiz, { childList: true }); }
+  }
 
   /** El escáner: esquinas alrededor de tu cara que la siguen, y una línea que sube y baja dos veces (≈1.6 s). */
   escanear() { this.escaneo = { desde: performance.now() / 1000 }; return new Promise((r) => setTimeout(r, 1700)); }
@@ -223,6 +234,7 @@ export class Escena {
   /* SUBTÍTULOS DE PELÍCULA (Carlos: «siempre abajo en toda la pantalla, a la izquierda en español y a la derecha en
      inglés»). Se crean una vez y sólo cambia el texto (cero parpadeo). */
   subtitulo(es, en = '', provisional = false) {
+    if (this.apagada) return;
     if (!this.barraSubs) { const b = document.createElement('div'); b.className = 'p-subs'; b.innerHTML = '<div class="es"></div><div class="en"></div>'; this.raiz.appendChild(b); this.barraSubs = b; }
     const [ces, cen] = this.barraSubs.children, poner = (el, t, prov) => { t = (t || '').slice(-160); if (el.textContent !== t) el.textContent = t; el.classList.toggle('prov', !!prov); };
     poner(ces, es, provisional); poner(cen, en, false);
@@ -602,7 +614,7 @@ export class Escena {
 
   /* ── LOS CLIPS: se asoman desde una orilla ── */
   async mostrar(clip) {
-    if (this.ocupado || !clip) return false; this.ocupado = true;
+    if (this.ocupado || !clip || this.apagada) return false; this.ocupado = true;
     try {
       const W = clip.ancho, H = clip.alto, vw = innerWidth, vh = innerHeight;
       /* el tamaño de la carta según el formato: horizontal ancho, vertical alto (que quepa en la pantalla) */
