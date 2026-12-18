@@ -308,6 +308,25 @@ export const GRADOS = ['histórico (recién ascendido)', 'histórico (veterano)'
 export const RANGO_MAX = GRADOS.length;
 export const gradoDe = (rango = 1) => GRADOS[Math.max(1, Math.min(RANGO_MAX, rango)) - 1];
 
+// 18 dic (Carlos): el grado sale del PESO de tu historia, no sólo de subir de
+// rango. Para cruzar de un grado al siguiente (histórico → narrativo → mítico →
+// una sola historia) tu historia tiene que pesar lo suficiente: jefes vencidos,
+// hazañas que el narrador reconoce, encargos cumplidos. Si no pesa, te quedas
+// como veterano de tu grado aunque mejores.
+export const PESO_PARA = { 3: 150, 5: 600, 7: 2000 };
+// 0 histórico, 1 narrativo, 2 mítico, 3 una sola historia
+export const nivelGrado = (rango = 1) => (rango >= 7 ? 3 : rango >= 5 ? 2 : rango >= 3 ? 1 : 0);
+// Un grado alto pesa demasiado para los pisos bajos: ahí sólo baja una forma
+// reducida de su poder.
+export const PISO_PLENO = [0, 20, 50, 100];
+export const PODER_GRADO = [1, 1.15, 1.35, 1.6];
+export const FORMA_REDUCIDA = 0.8;
+export function poderDeGrado(rango, piso) {
+  const n = nivelGrado(rango);
+  if (n === 0) return { mult: 1, reducida: false };
+  return piso < PISO_PLENO[n] ? { mult: FORMA_REDUCIDA, reducida: true } : { mult: PODER_GRADO[n], reducida: false };
+}
+
 // Las 3 clases básicas que mejor encajan con cómo jugó (estilo) y sus atributos.
 export function ofrecerClases(f) {
   const e = f.estilo || {};

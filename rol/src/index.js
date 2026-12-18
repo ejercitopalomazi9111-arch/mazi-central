@@ -129,6 +129,8 @@ export class Mesa {
       crearCanalPrivado: (g, u, n, cat) => crearCanalPrivado(env, g, u, n, cat),
       crearCanalGrupo: (g, us, n, cat) => crearCanalGrupo(env, g, us, n, cat),
       enviar: (canal, texto) => enviar(env, canal, texto),
+      // si lo borraron, se puede abrir otro; cualquier otro error cuenta como que existe
+      existeCanal: (canal) => api(env, `/channels/${canal}`).then(() => true, (e) => !/\(404/.test(e.message)),
       darRol: (g, u, rol) => api(env, `/guilds/${g}/members/${u}/roles/${rol}`, 'PUT'),
       preparar: (g, rolNarrador) => preparar(env, g, rolNarrador),
     } : null;

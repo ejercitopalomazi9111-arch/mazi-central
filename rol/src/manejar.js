@@ -177,6 +177,11 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
 
     if (cmd === 'empezar') {
       if (!discord || !i.guild_id) return decir('Este servidor todavía no deja crear chats privados. Usa /ficha crear aquí.', true);
+      // uno por persona: si ya tiene su chat (y sigue existiendo), se le manda ahí
+      const yaTiene = (await almacen.get(`__registro:${yo}`)) || (await almacen.get(yo))?.canal;
+      if (yaTiene && (!discord.existeCanal || await discord.existeCanal(yaTiene).catch(() => true))) {
+        return decir(`Ya tienes tu chat privado: <#${yaTiene}>. Ahí sigue todo.`, true);
+      }
       const id = await discord.crearCanalPrivado(i.guild_id, yo, nombreYo, ((await almacen.get(CANALES)) || {}).categoria);
       await almacen.put(`__registro:${yo}`, id);
       if (discord.enviar) await discord.enviar(id, bienvenidaPrivada(yo, nombreYo)).catch(() => {});
@@ -884,7 +889,9 @@ async function cerrar(c, fichas, res, almacen, azar, ahora) {
     if (res === 'victoria') {
       const r = M.mejorarClase(f);
       M.descansar(f);
-      txt = `⬜ Vences a tu reflejo. La voz: «Ahora entiendes». Tu clase sube: **${C.nombreClase(r.clase, r.rango)}**.${r.regalo ? ` Recibes ${r.regalo}.` : ''}\n\n*Un recuerdo que no es tuyo te atraviesa...*\n> ${r.capitulo}`;
+      txt = r.estancado
+        ? `⬜ Vences a tu reflejo. La voz: «Tu fuerza alcanza... pero tu historia todavía no pesa lo suficiente para el siguiente grado». Sigues como **${C.nombreClase(r.clase, r.rango)}**, veterano de tu grado. Haz cosas que se cuenten: jefes, hazañas, encargos.`
+        : `⬜ Vences a tu reflejo. La voz: «Ahora entiendes». Tu clase sube: **${C.nombreClase(r.clase, r.rango)}** (grado ${C.gradoDe(r.rango)}).${r.regalo ? ` Recibes ${r.regalo}.` : ''}\n\n*Un recuerdo que no es tuyo te atraviesa...*\n> ${r.capitulo}`;
       await anotar(almacen, ahora, `${f.nombre} vence a su reflejo y su clase sube a ${C.nombreClase(r.clase, r.rango)}.`, true);
     } else {
       M.descansar(f);
