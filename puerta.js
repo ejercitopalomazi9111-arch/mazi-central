@@ -70,9 +70,37 @@ export async function transcribir(pedido, env, url){
   }catch(e){ return error(502, 'La nube no pudo transcribir: ' + (e.message || e)); }
 }
 
+/* BUSCAR CANCIÓN (17 dic 2026, para !sr de la música del stream): Carlos quiere que el chat pida por nombre, sin link
+   («si ponen nombre ponga la primera que salga con ese nombre»). Se busca en la página de resultados de YouTube (sólo
+   videos) y se devuelve el primero. Sin llaves. Candado: el mismo tope por minuto del Apuntador, y lo ya buscado se
+   guarda una hora en la caché de Cloudflare. */
+export async function buscarCancion(pedido, env, url){
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+  if(q.length < 2) return error(400, 'Falta el nombre.');
+  const llave = new Request('https://cache.mazi/buscar?q=' + encodeURIComponent(q.toLowerCase()));
+  const guardada = await caches.default.match(llave); if(guardada) return guardada;
+  const ip = pedido.headers.get('CF-Connecting-IP') || 'x';
+  for(const [lim, k] of [[env.LIMITE, 'yt:' + ip], [env.LIMITE_TODO, 'yt']]){
+    if(lim && !(await lim.limit({ key: k })).success) return error(429, 'Muchas búsquedas seguidas; espera un minuto.');
+  }
+  let html;
+  try{
+    const r = await fetch('https://www.youtube.com/results?sp=EgIQAQ%253D%253D&search_query=' + encodeURIComponent(q),
+      { headers: { 'Accept-Language': 'es-MX,es;q=0.9', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', Cookie: 'CONSENT=YES+1' } });
+    html = await r.text();
+  }catch(e){ return error(502, 'YouTube no contestó.'); }
+  const m = html.match(/"videoRenderer":\{"videoId":"([\w-]{11})"[\s\S]{0,1500}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/);
+  if(!m) return error(404, 'No encontré esa canción.');
+  let titulo = m[2]; try{ titulo = JSON.parse('"' + m[2] + '"'); }catch{}
+  const resp = Response.json({ bien: true, id: m[1], titulo }, { headers: { 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': url.origin } });
+  await caches.default.put(llave, resp.clone());
+  return resp;
+}
+
 export default {
   async fetch(pedido, env){
     const url = new URL(pedido.url);
+    if(url.pathname === '/api/buscar-cancion') return buscarCancion(pedido, env, url);
     if(/\.(mp4|webm|mov)$/i.test(url.pathname) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return video(pedido, env);
     if(url.pathname === '/api/transcribir') return transcribir(pedido, env, url);
     if(url.pathname.startsWith('/api/sala/')){
