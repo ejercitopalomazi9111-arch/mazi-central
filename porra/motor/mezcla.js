@@ -45,6 +45,12 @@ export function accionDe(titulo) {
 /* El bot de avisos (Carlos, 17 dic: «un bot que cada cierto tiempo avise de los comandos disponibles y un !? … y el
    link al discord»). Cada 10 min dice uno, turnándose; !? los da todos. */
 const DISCORD = 'https://discord.gg/RmssbPEDUU', AVISO_CADA = 600;
+/* el spam de siempre: «Best viewers on streamboo .com», «Cheap followers, primes and viewers on …», «vendo views».
+   Un sitio conocido basta; si no, tiene que ofrecer (comprar/barato/vendo…) views o seguidores Y traer una página. */
+const SITIOS_BOTS = /stre?amboo|dogehype|smmfollows|bigfollows|twitchviewers?\b|viewerboost|followerz|streamrise|socialboost/i;
+const OFRECE = /\b(cheap|best|buy|get|boost|promot\w*|grow|vendo|compra\w*|barat\w*|consigue|gratis|free)\b[\s\S]{0,60}\b(view(er)?s|follow(er)?s|primes?|seguidores|espectadores|vistas)\b|\b(view|viewer|follow)[\s-]?bots?\b|\bbots? de (views|vistas|viewers|seguidores)\b/i;
+const PAGINA = /\b[\w-]{3,}\s?\.\s?(com|net|org|ru|xyz|shop|store|top|io|pro|online|site|club|me|gg|cc)\b|remove (the )?space|https?:\/\//i;
+export const esVendeBots = (txt = '') => { const s = String(txt); return SITIOS_BOTS.test(s) || (OFRECE.test(s) && PAGINA.test(s)); };
 const DISCORD_TXT = `Únete al Discord de Grupo Mazi: ${DISCORD} (clips, anuncios y pide música)`;
 const AYUDA_TXT = `Comandos: !sr nombre de canción (música) · !siguiente !pausa !play !subir !bajar !cola · !s texto (te leo en voz) · !migajas · !top · !bonk !fuego !meme · !comandos (todos) · Discord: ${DISCORD}`;
 const AVISOS = [
@@ -107,6 +113,11 @@ export class Mezcla {
     }
     if (ev.tipo === 'borrar') { const el = this.porId.get(`${ev.red}:${ev.id}`); if (el) e.tachar(el); return; }
     if (ev.tipo === 'borrarUsuario') { const p = this.reales.get(`${ev.red}:${String(ev.nombre || '').toLowerCase()}`); if (p) p.msgs.forEach((el) => e.tachar(el)); return; }
+    /* los que venden bots de views/seguidores: ni se enseñan ni cuentan, y si Porra entró con Twitch, ban (Carlos, 17 dic) */
+    if (ev.tipo === 'chat' && esVendeBots(ev.texto)) {
+      if (ev.red === 'twitch' && ev.quien?.id) this.director.conexiones?.banearTwitch(ev.quien.id, 'Vende bots de views/seguidores (automático)');
+      return;
+    }
     const p = this.real(ev), t = ahora();
     if (ev.tipo === 'chat') return this.chat(p, ev);
     /* lo que da dinero o apoyo: alerta grande, el chat agradece y suma puntos */
