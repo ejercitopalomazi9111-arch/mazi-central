@@ -1,84 +1,100 @@
-# Bot de rol de Grupo Mazi
+# Bot de rol de Grupo Mazi: La Torre del Aventurero
 
-Bases del bot que va a llevar el juego de rol de Carlos en Discord. Ya juega
-con reglas genéricas (atributos, d20, vida, XP, inventario). Cuando Carlos
-cuente cómo es SU juego, se cambia `src/motor.js` (las `REGLAS` de arriba y
-las funciones) y lo demás sigue igual.
+Lleva el juego de rol de Carlos en Discord. Las reglas del juego, tal como él las contó, están en
+[`JUEGO.md`](JUEGO.md). Los números que puse yo de propuesta (bonos de raza, oficios, precios) están en
+`src/motor.js` → `REGLAS` y se cambian ahí, sin tocar lo demás.
 
-## Qué hace hoy
+## Quién narra
+- **Se narra solo** (de inicio): `/explorar` describe un lugar del piso y un evento, y tira suerte.
+  Si sale, encuentras algo con trasfondo, porque en la torre todo tiene algo, y se guarda en tu inventario.
+- **Narra Carlos**: con `/narrador modo` → «yo narro», el bot pasa a segundo plano.
+  `/explorar` ya no inventa nada y le avisa al narrador. Los dados, fichas, combate, tienda y misiones siguen.
+- `/narrador idea` le da a Carlos, sólo a él, un objeto con trasfondo y un personaje con secreto para inspirarse.
+- El contenido del narrador automático está en `src/narrador.js`. Cada línea que se agrega se combina con las demás.
 
-Jugadores:
-- `/ficha crear` — nombre, clase (guerrero, pícaro, mago, bardo) y 4 puntos extra para repartir.
-- `/ficha ver [jugador]` — la ficha propia o de otro.
-- `/ficha nota` — historia del personaje.
-- `/tirar 2d6+1` — cualquier tirada.
-- `/prueba atributo [dificultad] [qué intentas]` — d20 + atributo contra fácil 8, normal 12, difícil 16 o heroica 20. Un 20 natural siempre sale (crítico) y un 1 siempre falla (pifia). Si tu vida está en 0, no puedes actuar.
-- `/objeto usar` — gasta algo del inventario.
+## Jugadores
+- `/empezar`: abre un chat privado (sólo tú y el bot) para crear tu personaje.
+- `/ficha crear`:
+  - nombre, raza, animal y elemento;
+  - los 15 puntos repartidos entre fuerza, resistencia, maná, suerte y palomium (exactos, máximo 10 en uno);
+  - oficio (opcional).
+  - Se suman el bono de raza y +1 del oficio.
+- `/ficha habilidad`: inventas tu habilidad. Queda «por revisar» hasta que el narrador la ajusta.
+- `/ficha trasfondo`: tu vida antes de que la torre te secuestrara.
+- `/ficha ver [jugador]`.
+- `/explorar [qué revisas]`.
+- `/tirar 2d6+1`.
+- `/prueba atributo [dificultad] [qué intentas]`: d20 + atributo contra fácil 8, normal 12, difícil 16 o heroica 20.
+  - El 20 natural siempre sale; el 1 siempre falla.
+- `/objeto usar`.
+- `/pueblo …`:
+  - `lista` y `ver`;
+  - `fundar`: apaga la fogata y nace tu pueblo;
+  - `unirse`;
+  - `aportar`: materiales de tu inventario;
+  - `gremio`: inscribirte cuando tu pueblo ya es Villa.
+- `/combate …`: `unirse`, `atacar @objetivo [atributo]`, `pasar`, `ver`.
+  - Iniciativa: d20 + suerte. Defensa: 10 + resistencia.
+  - Atacar con maná es magia de tu elemento y cuesta 2 de maná.
+- `/tienda ver` (cada quien ve su precio según su raza) y `/tienda comprar`.
+- `/mision ver`, `/mision unirse`, `/ranking`.
 
-Combate por turnos (`/combate …`):
-- Los jugadores entran con `unirse`.
-- El narrador arranca con `iniciar`, que tira iniciativa (d20 + agilidad).
-- En tu turno: `atacar @objetivo`. Es d20 + atributo contra 10 + agilidad del otro; el daño es d6 + la mitad del atributo, y el crítico hace el doble.
-- `pasar` termina tu turno; `ver` muestra el orden y la vida.
-- El narrador también tiene `siguiente` (salta un turno) y `terminar`.
-- Se salta a quien está caído, y el combate acaba solo cuando queda uno en pie.
-- El bot sólo menciona a quien le toca.
+## Reputación entre razas
+- Todos odian a los darkitas: pagan ×1.5 en tienda y les pagan ×0.7 en misiones.
+- Todos aman a las palomitas menos los darkitas: ×0.85 y ×1.15.
+- Las palomitas aman a todos, así que si una palomita atiende la tienda nadie paga de más.
 
-Tienda (`/tienda …`):
-- Cualquiera puede `ver` y `comprar` con sus monedas.
-- El narrador usa `poner` para agregar un objeto o cambiar su precio, y `quitar` para sacarlo.
-
-Misiones (`/mision …`):
-- El narrador usa `publicar` con título, XP y monedas (hasta 10 abiertas).
-- Los jugadores se apuntan con `unirse <número>` (hasta 10 por misión).
-- `completar` reparte la recompensa a cada apuntado y avisa si alguien sube de nivel.
-- `cancelar` la quita sin dar recompensa.
-
-`/ranking`: los 10 personajes con más XP.
-
-Maestro de Rol (`/narrador …`):
-- `escena` — narra.
-- `vida` — daño o curación.
-- `xp` — experiencia; cada 100 sube un nivel y la vida máxima.
-- `dar` — objetos.
-- `monedas` — dinero.
-- `prueba` — pedirle una prueba a un jugador.
+## Maestro de Rol (`/narrador …`)
+- `modo`: yo narro, o se narra solo.
+- `idea`.
+- `escena`: narra.
+- `habilidad @jugador [ajuste] [bono]`: aprueba la habilidad. Puede dar +1 a un atributo una vez.
+- `vida`, `xp`, `dar`, `monedas`.
+- `descanso`: vida y maná al máximo.
+- `piso`: mueve a alguien de piso (1 a 9111).
+- `prueba`.
+- `/combate iniciar | siguiente | terminar`.
+- `/tienda poner | quitar | vendedor`: la raza de quien atiende cambia los precios.
+- `/mision publicar`: título, XP, monedas, raza de quien paga y pueblo que gana puntos. Luego `completar` o `cancelar`.
 
 Los textos van sin menciones: nadie puede hacer `@everyone` con el bot.
 
 ## Cómo funciona
-
-- Es un Worker de Cloudflare que Discord llama por HTTP en cada comando. No hay nada encendido en la compu de Carlos, y entra en el plan gratis.
-- Las fichas se guardan en un Durable Object con SQLite, uno por servidor.
+- Es un Worker de Cloudflare que Discord llama en cada comando. No usa la compu de Carlos y entra en el plan gratis.
+- Fichas, pueblos, tienda y misiones se guardan en un Durable Object con SQLite, uno por servidor.
 - Las piezas:
-  - `src/motor.js`: las reglas puras.
-  - `src/manejar.js`: lo que responde a cada comando.
-  - `src/comandos.js`: la lista de comandos.
-  - `src/index.js`: comprueba la firma de Discord y guarda.
+  - `src/motor.js`: reglas.
+  - `src/narrador.js`: narración automática.
+  - `src/manejar.js`: respuestas.
+  - `src/comandos.js`: comandos.
+  - `src/index.js`: firma de Discord, guardado y chats privados.
 - Pruebas: `node rol/pruebas/motor.test.mjs`.
 
 ## Ponerlo en marcha (lo hace Carlos: son su cuenta y su token)
-
-1. En https://discord.com/developers/applications, «New Application», con nombre «Mazi Rol».
-2. En **General Information**, copiar la **Public Key** y pegarla en `rol/wrangler.jsonc` → `DISCORD_LLAVE_PUBLICA`. Esa llave no es secreta.
-3. Publicar el Worker:
+1. En https://discord.com/developers/applications, «New Application», con nombre «La Torre» o como quieras.
+2. En **General Information**:
+   - copiar la **Public Key** a `rol/wrangler.jsonc` → `DISCORD_LLAVE_PUBLICA`;
+   - copiar el **Application ID** a `DISCORD_APP_ID`.
+   - Ninguno de los dos es secreto.
+3. Publicar:
    ```powershell
    cd rol; npx wrangler deploy
    ```
-   La dirección queda en `https://mazi-rol.palomazi9111.workers.dev`.
-4. En **General Information** → **Interactions Endpoint URL**, poner `https://mazi-rol.palomazi9111.workers.dev/interacciones` y guardar. Discord lo prueba solo.
-5. En **Bot**, «Reset Token» y copiarlo. **No se guarda en ningún archivo.** Luego, en PowerShell:
+4. En **Interactions Endpoint URL** poner `https://mazi-rol.palomazi9111.workers.dev/interacciones`.
+5. En **Bot**, «Reset Token». **No se guarda en ningún archivo.** Con ese token:
+   ```powershell
+   npx wrangler secret put DISCORD_TOKEN
+   ```
+   Te lo pide y lo pegas; sirve para `/empezar`. Luego:
    ```powershell
    $env:DISCORD_TOKEN = "<pega aquí>"; $env:DISCORD_APP_ID = "<Application ID>"; node rol/registrar.mjs
    ```
-6. Invitar el bot: en **OAuth2** → URL Generator, marcar `bot` y `applications.commands`. No hace falta ningún permiso extra.
-7. Opcional: copiar el ID del rol «📜 Maestro de Rol» y ponerlo en `ROL_NARRADOR`. Así ese rol narra sin ser admin. Para que vea `/narrador`, en Ajustes del servidor → Integraciones → Mazi Rol, abrirle el comando a ese rol.
+6. Invitar el bot con `bot` y `applications.commands`, y el permiso **Gestionar canales**, que necesita para los chats privados.
+7. Opcional:
+   - `ROL_NARRADOR`: id del rol que narra sin ser admin.
+   - `ROL_CATEGORIA`: id de la categoría donde caen los chats de crear personaje (por ejemplo «ROL»).
 
-## Lo que falta: las reglas de Carlos
-
-Preguntas para cuando las cuente:
-- ¿Cómo se juega una partida?
-- ¿Qué tiene cada personaje?
-- ¿Cómo se decide si una acción sale?
-- ¿Qué hace el bot y qué hace el narrador?
-- ¿Hay combate por turnos, magia, tiendas, misiones?
+## Siguiente
+- Narración con IA (que el narrador automático escriba libre en vez de combinar tablas). Necesita una llave de API de pago:
+  sólo si Carlos la autoriza.
+- Lo que falta que cuente Carlos está en `JUEGO.md` → «Falta que Carlos cuente».

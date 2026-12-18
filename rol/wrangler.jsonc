@@ -18,6 +18,14 @@
     "DISCORD_LLAVE_PUBLICA": "",
     // id del rol «📜 Maestro de Rol» (clic derecho al rol → Copiar ID). Vacío:
     // sólo quien puede gestionar el servidor narra.
-    "ROL_NARRADOR": ""
+    "ROL_NARRADOR": "",
+    // id de la app (Application ID, no es secreto): deja que el bot vea los
+    // chats privados que crea con /empezar.
+    "DISCORD_APP_ID": "",
+    // id de la categoría donde caen esos chats (opcional).
+    "ROL_CATEGORIA": ""
+    // El token del bot NO va aquí: es secreto. Se guarda con
+    //   npx wrangler secret put DISCORD_TOKEN
+    // y sólo hace falta para /empezar.
   }
 }
