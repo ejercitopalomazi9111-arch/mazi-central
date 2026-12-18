@@ -66,6 +66,33 @@ export class Mesa {
       fichas: async () => this.sql.exec("SELECT usuario, datos FROM fichas WHERE usuario NOT LIKE '\\_\\_%' ESCAPE '\\'").toArray()
         .map((r) => ({ id: r.usuario, ficha: JSON.parse(r.datos) })),
     };
-    return json(await manejar(i, { almacen, rolNarrador: this.env.ROL_NARRADOR || '' }));
+    const discord = this.env.DISCORD_TOKEN ? { crearCanalPrivado: (g, u, n) => crearCanalPrivado(this.env, g, u, n) } : null;
+    return json(await manejar(i, { almacen, rolNarrador: this.env.ROL_NARRADOR || '', discord }));
   }
+}
+
+// Chat privado para crear el personaje: sólo lo ven el jugador y el bot.
+// El token va en un secreto de Cloudflare (npx wrangler secret put DISCORD_TOKEN),
+// nunca en el código. ROL_CATEGORIA (opcional) es la categoría donde se crean.
+const VER = 1024n, ENVIAR = 2048n, HISTORIAL = 65536n, COMANDOS = 1n << 31n;
+export async function crearCanalPrivado(env, guildId, userId, nombre) {
+  const permitir = String(VER | ENVIAR | HISTORIAL | COMANDOS);
+  const cuerpo = {
+    name: `personaje-${String(nombre).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'nuevo'}`,
+    type: 0,
+    topic: 'Crea aquí tu personaje de La Torre del Aventurero con /ficha crear.',
+    permission_overwrites: [
+      { id: guildId, type: 0, deny: String(VER) }, // @everyone tiene el mismo id que el servidor
+      { id: userId, type: 1, allow: permitir },
+      ...(env.DISCORD_APP_ID ? [{ id: env.DISCORD_APP_ID, type: 1, allow: permitir }] : []),
+    ],
+    ...(env.ROL_CATEGORIA ? { parent_id: env.ROL_CATEGORIA } : {}),
+  };
+  const r = await fetch(`https://discord.com/api/v10/guilds/${guildId}/channels`, {
+    method: 'POST',
+    headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) throw new Error('No pude crear tu chat privado. Avisa al narrador.');
+  return (await r.json()).id;
 }

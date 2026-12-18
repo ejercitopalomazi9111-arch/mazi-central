@@ -4,6 +4,8 @@ import { REGLAS } from './motor.js';
 
 const T = { SUB: 1, TEXTO: 3, ENTERO: 4, USUARIO: 6 };
 const opcionesAtributo = REGLAS.atributos.map((a) => ({ name: a, value: a }));
+const lista = (xs) => xs.map((x) => ({ name: x, value: x }));
+const opcionesRaza = lista(Object.keys(REGLAS.razas));
 
 export const COMANDOS = [
   {
@@ -11,15 +13,43 @@ export const COMANDOS = [
     description: 'Tu personaje',
     options: [
       {
-        type: T.SUB, name: 'crear', description: 'Crea tu personaje (reemplaza el anterior)',
+        type: T.SUB, name: 'crear', description: `Crea tu personaje: reparte ${REGLAS.puntosIniciales} puntos (reemplaza el anterior)`,
         options: [
           { type: T.TEXTO, name: 'nombre', description: 'Nombre del personaje', required: true, max_length: 40 },
-          { type: T.TEXTO, name: 'clase', description: 'Clase', required: true, choices: Object.keys(REGLAS.clases).map((c) => ({ name: c, value: c })) },
-          ...REGLAS.atributos.map((a) => ({ type: T.ENTERO, name: a, description: `Puntos extra en ${a}`, min_value: 0, max_value: REGLAS.puntosIniciales })),
+          { type: T.TEXTO, name: 'raza', description: 'Raza', required: true, choices: opcionesRaza },
+          { type: T.TEXTO, name: 'animal', description: 'Animal del que tomas rasgos (ej. lobo, búho)', required: true, max_length: 30 },
+          { type: T.TEXTO, name: 'elemento', description: 'Elemento que controlas con maná', required: true, choices: lista(REGLAS.elementos) },
+          ...REGLAS.atributos.map((a) => ({ type: T.ENTERO, name: a, description: `Puntos en ${a} (entre todos suman ${REGLAS.puntosIniciales})`, required: true, min_value: 0, max_value: REGLAS.maxAtributoInicial })),
+          { type: T.TEXTO, name: 'oficio', description: 'A qué te dedicabas antes de la torre (+1 a un atributo)', choices: lista(Object.keys(REGLAS.oficios)) },
         ],
       },
+      { type: T.SUB, name: 'habilidad', description: 'Inventa tu habilidad (el narrador la ajusta)', options: [
+        { type: T.TEXTO, name: 'nombre', description: 'Nombre de la habilidad', required: true, max_length: 40 },
+        { type: T.TEXTO, name: 'descripcion', description: 'Qué hace', required: true, max_length: 300 },
+      ] },
+      { type: T.SUB, name: 'trasfondo', description: 'Tu vida antes de que la torre te secuestrara', options: [
+        { type: T.TEXTO, name: 'texto', description: 'Trasfondo', required: true, max_length: 300 },
+      ] },
       { type: T.SUB, name: 'ver', description: 'Ver una ficha', options: [{ type: T.USUARIO, name: 'jugador', description: 'De quién (vacío = tuya)' }] },
-      { type: T.SUB, name: 'nota', description: 'Escribe la historia o notas de tu personaje', options: [{ type: T.TEXTO, name: 'texto', description: 'Nota', required: true, max_length: 300 }] },
+    ],
+  },
+  { name: 'empezar', description: 'Entra a la torre: te abre un chat privado para crear tu personaje' },
+  {
+    name: 'explorar', description: 'Explora tu piso: todo tiene algo',
+    options: [{ type: T.TEXTO, name: 'que', description: 'Qué quieres revisar (opcional)', max_length: 120 }],
+  },
+  {
+    name: 'pueblo', description: 'Pueblos de la torre',
+    options: [
+      { type: T.SUB, name: 'lista', description: 'Todos los pueblos' },
+      { type: T.SUB, name: 'ver', description: 'Cómo va un pueblo', options: [{ type: T.TEXTO, name: 'nombre', description: 'Pueblo (vacío = el tuyo)', max_length: 30 }] },
+      { type: T.SUB, name: 'fundar', description: 'Apaga la fogata y funda tu pueblo', options: [{ type: T.TEXTO, name: 'nombre', description: 'Nombre del pueblo', required: true, max_length: 30 }] },
+      { type: T.SUB, name: 'unirse', description: 'Múdate a un pueblo', options: [{ type: T.TEXTO, name: 'nombre', description: 'Pueblo', required: true, max_length: 30 }] },
+      { type: T.SUB, name: 'aportar', description: 'Dale materiales a tu pueblo para que crezca', options: [
+        { type: T.TEXTO, name: 'material', description: 'Objeto de tu inventario', required: true, max_length: 30 },
+        { type: T.ENTERO, name: 'cantidad', description: 'Cuántos', min_value: 1, max_value: 999 },
+      ] },
+      { type: T.SUB, name: 'gremio', description: 'Inscríbete en el Gremio de Aventureros de tu pueblo' },
     ],
   },
   {
@@ -70,6 +100,9 @@ export const COMANDOS = [
         { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
         { type: T.ENTERO, name: 'precio', description: 'Monedas', required: true, min_value: 0, max_value: 100000 },
       ] },
+      { type: T.SUB, name: 'vendedor', description: '(Narrador) Raza de quien atiende (cambia precios)', options: [
+        { type: T.TEXTO, name: 'raza', description: 'Raza', required: true, choices: opcionesRaza },
+      ] },
       { type: T.SUB, name: 'quitar', description: '(Narrador) Quita un objeto de la tienda', options: [
         { type: T.TEXTO, name: 'objeto', description: 'Objeto', required: true, max_length: 30 },
       ] },
@@ -87,6 +120,8 @@ export const COMANDOS = [
         { type: T.TEXTO, name: 'titulo', description: 'De qué trata', required: true, max_length: 100 },
         { type: T.ENTERO, name: 'xp', description: 'XP de recompensa', required: true, min_value: 0, max_value: 10000 },
         { type: T.ENTERO, name: 'monedas', description: 'Monedas de recompensa', min_value: 0, max_value: 100000 },
+        { type: T.TEXTO, name: 'paga', description: 'Raza de quien paga (cambia la paga)', choices: opcionesRaza },
+        { type: T.TEXTO, name: 'pueblo', description: 'Pueblo que gana puntos al cumplirla', max_length: 30 },
       ] },
       { type: T.SUB, name: 'completar', description: '(Narrador) Da la recompensa a quienes se apuntaron', options: [
         { type: T.ENTERO, name: 'numero', description: 'Número de misión', required: true, min_value: 1 },
@@ -102,6 +137,25 @@ export const COMANDOS = [
     options: [
       { type: T.SUB, name: 'escena', description: 'Narra una escena', options: [
         { type: T.TEXTO, name: 'texto', description: 'Lo que pasa', required: true, max_length: 1500 },
+      ] },
+      { type: T.SUB, name: 'modo', description: 'Tú narras, o la torre se narra sola', options: [
+        { type: T.TEXTO, name: 'modo', description: 'Quién narra', required: true, choices: [
+          { name: 'yo narro (el bot a segundo plano)', value: 'narrador' },
+          { name: 'se narra solo', value: 'solo' },
+        ] },
+      ] },
+      { type: T.SUB, name: 'idea', description: 'Te da un objeto con trasfondo y un personaje (sólo tú lo ves)' },
+      { type: T.SUB, name: 'habilidad', description: 'Ajusta y aprueba la habilidad de un jugador', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'De quién', required: true },
+        { type: T.TEXTO, name: 'ajuste', description: 'Cómo queda (vacío = como la propuso)', max_length: 300 },
+        { type: T.TEXTO, name: 'bono', description: '+1 a un atributo por la habilidad', choices: opcionesAtributo },
+      ] },
+      { type: T.SUB, name: 'descanso', description: 'Recupera toda la vida y el maná de un jugador', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+      ] },
+      { type: T.SUB, name: 'piso', description: 'Mueve a un jugador a otro piso', options: [
+        { type: T.USUARIO, name: 'jugador', description: 'Quién', required: true },
+        { type: T.ENTERO, name: 'numero', description: 'Piso', required: true, min_value: 1, max_value: REGLAS.pisos },
       ] },
       { type: T.SUB, name: 'vida', description: 'Daño (negativo) o curación (positivo)', options: [
         { type: T.USUARIO, name: 'jugador', description: 'A quién', required: true },
