@@ -9,7 +9,7 @@
      Se pone en OBS como fuente «Navegador» con «Controlar audio mediante OBS»: así la música es su propia fuente,
      va sólo en la pista 1 (el directo) y no en la pista 2 (la del VOD de Twitch, «Twitch VOD Track»).
      Uso: .../porra/musica-obs.html?canal=palomazi
-       !sr <link de YouTube>  cualquiera pide canciones; se forman en la cola (hasta 3 por persona, máx. 8 min, cola de 20)
+       !sr <nombre o link>    cualquiera pide canciones (con nombre pone la primera que salga en YouTube); se forman en la cola (hasta 3 por persona, máx. 8 min, cola de 20)
        !cancion · !cola       enseñan lo que suena y cuántas faltan
        !siguiente · !pausa · !play · !subir · !bajar   todo el chat (espera corta; Carlos y los mods sin espera)
        !vol 0-100 · !limpiar  sólo Carlos y los mods
@@ -81,11 +81,20 @@ function siguiente() {
   if (actual) { actual.titulo = actual.titulo || 'Cargando…'; player.loadVideoById(actual.id); }
   else { player.stopVideo(); pintar(null); }
 }
-function pedir(id, quien, mod) {
+function pedir(id, quien, mod, titulo = '') {
   if (cola.length >= MAX_COLA) return avisar('La cola está llena');
   if (!mod && cola.filter((c) => c.quien === quien).length >= 3) return avisar(`@${quien} ya tienes 3 en la cola`);
-  cola.push({ id, quien, mod }); guardarCola(); avisar(`@${quien} agregó una canción (#${cola.length})`);
+  cola.push({ id, quien, mod, titulo }); guardarCola(); avisar(titulo ? `@${quien} agregó «${titulo}» (#${cola.length})` : `@${quien} agregó una canción (#${cola.length})`);
   if (!actual && listo) siguiente();
+}
+/* !sr con nombre: la primera que salga en YouTube con ese nombre (la busca la puerta de la Central, sin llaves) */
+const BUSCAR = new URL('/api/buscar-cancion', location.origin.startsWith('http') ? location.origin : 'https://mazi-central.palomazi9111.workers.dev');
+async function buscar(nombre, quien, mod) {
+  try {
+    BUSCAR.searchParams.set('q', nombre); const r = await fetch(BUSCAR); const d = await r.json();
+    if (!d.bien) return avisar(`@${quien} no encontré «${nombre.slice(0, 40)}»`);
+    pedir(d.id, quien, mod, d.titulo);
+  } catch { avisar(`@${quien} no pude buscar esa canción, intenta con el link`); }
 }
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 
@@ -112,7 +121,7 @@ function comando(txt, quien, mod) {
   switch (cmd.toLowerCase()) {
     case 'sr': case 'pedir': case 'cancion': case 'canción': case 'song':
       if (!arg) { if (actual) pintar({ titulo: actual.titulo, quien: actual.quien ? `pedida por ${actual.quien}` : '', portada: `https://i.ytimg.com/vi/${actual.id}/mqdefault.jpg` }); return; }
-      { const id = idDe(arg); if (!id) return avisar(`@${quien} manda el link de YouTube: !sr https://youtu.be/…`); return pedir(id, quien, mod); }
+      { const id = idDe(arg); if (id) return pedir(id, quien, mod); return buscar(arg, quien, mod); }
     case 'cola': return avisar(cola.length ? `En la cola: ${cola.length} · sigue la de ${cola[0].quien}` : 'La cola está vacía: pide con !sr');
     case 'siguiente': case 'skip': case 'next': if (libre('siguiente', mod)) { avisar(`@${quien} pasó a la siguiente`); siguiente(); } return;
     case 'pausa': case 'pause': if (player && libre('pausa', mod)) player.pauseVideo(); return;
