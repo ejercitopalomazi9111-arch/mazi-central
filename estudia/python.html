@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3776AB">
+<meta name="robots" content="noindex">
+<title>Python sin miedo</title>
+<link rel="icon" href="icono-py.svg">
+<link rel="stylesheet" href="comun.css">
+<style>
+:root{--a:#3776AB;--a2:#24527A;--fondo:#FFFBEA}
+body{background-image:radial-gradient(rgba(55,118,171,.12) 1.4px,transparent 1.6px)}
+.portada{background:linear-gradient(160deg,#3776AB 0%,#24527A 100%);box-shadow:0 8px 0 #183B59,var(--sombra)}
+.portada h1 span{color:#FFD43B}
+.btn{background:linear-gradient(180deg,#4B8BC7,var(--a2));box-shadow:0 6px 0 #183B59,0 10px 18px rgba(36,82,122,.25)}
+.btn:active{box-shadow:0 1px 0 #183B59}
+.avance i{background:linear-gradient(90deg,#FFD43B,#3776AB)}
+
+/* el editor */
+.py{margin-top:12px;border-radius:18px;background:#0F1A2E;padding:12px;box-shadow:0 6px 0 #0A1220}
+.py-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.py-tag{display:inline-flex;align-items:center;gap:6px;color:#FFD43B;font-weight:900;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+.py-tag svg{width:18px;height:18px}
+.py-xp{background:#FFD43B;color:#3D2E00;font-weight:900;font-size:13px;border-radius:99px;padding:3px 10px}
+.py-tarea{color:#E7EEF9;font-weight:700;font-size:15.5px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#17243E;border-left:4px solid #FFD43B}
+.py-ed{display:flex;border-radius:12px;background:#0B1220;border:2px solid #22314F;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.py-ed:focus-within{border-color:#4B8BC7}
+.py-num{flex:none;margin:0;padding:10px 8px 10px 10px;color:#4A5B7C;font:15px/1.55 var(--mono);text-align:right;user-select:none;border-right:1px solid #22314F;background:#0D1526;white-space:pre}
+.py-ed textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#F1F6FF;font:15px/1.55 var(--mono);padding:10px 12px;white-space:pre;overflow:hidden;tab-size:4;caret-color:#FFD43B;min-height:60px}
+.py-teclas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.py-teclas button{min-width:44px;height:44px;padding:0 12px;border-radius:11px;border:0;background:#1B2A47;color:#CFE0FA;font:800 15px var(--mono);box-shadow:0 3px 0 #0A1220;cursor:pointer}
+.py-teclas button:active{transform:translateY(2px);box-shadow:0 1px 0 #0A1220}
+.py-ent{margin-top:10px}
+.py-ent span{color:#AFC2E2}
+.py-ent textarea{border-radius:12px;border:2px solid #22314F;background:#0B1220;color:#FFD43B;font:15px/1.5 var(--mono);padding:8px 12px;resize:vertical;width:100%}
+.py .fila-btn{margin-top:12px}
+.py .btn.gris{color:#E7EEF9;background:linear-gradient(180deg,#2A3B5E,#1B2A47);box-shadow:0 6px 0 #0A1220}
+.py .btn.gris:active{box-shadow:0 1px 0 #0A1220}
+.btn.cargando svg{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.75;cursor:wait}
+.py-sal{margin-top:12px;border-radius:12px;background:#000;border:2px solid #22314F;overflow:hidden}
+.py-sal-t{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#111C31;color:#8FA6CC;font-weight:900;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+.py-sal-t svg{width:16px;height:16px}
+.py-sal pre{margin:0;padding:10px 12px;color:#E8FFE9;font:14.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow-y:auto}
+.py-sal pre.vacia{color:#8FA6CC;font-style:italic}
+.py-err{margin-top:10px;border-radius:12px;background:#FDECEC;padding:10px 12px;color:#7F1D1D}
+.py-err-t{display:flex;align-items:center;gap:8px;font-size:16px}
+.py-err-t svg{width:22px;height:22px;flex:none}
+.py-err code{display:block;font:13.5px/1.45 var(--mono);background:#fff;border-radius:8px;padding:6px 8px;margin:6px 0;overflow-wrap:anywhere}
+.py-err p{font-weight:700;font-size:15px}
+.py-reto{margin-top:10px}
+
+/* paso a paso */
+.py-paso{margin-top:12px;border-radius:14px;background:#FFFBEA;padding:12px;color:var(--tinta)}
+.pp-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.pp-cab b{display:flex;align-items:center;gap:6px;font-size:16px}.pp-cab b svg{width:20px;height:20px}
+.pp-n{font-weight:900;font-size:13px;color:var(--suave);font-variant-numeric:tabular-nums}
+.pp-cod{max-height:240px;overflow:auto;border-radius:10px;background:#0F1A2E;padding:6px 0;font:14px/1.6 var(--mono);color:#E7EEF9}
+.pp-li{display:flex;gap:10px;padding:0 10px;white-space:pre;border-left:4px solid transparent;transition:background .2s}
+.pp-li .pp-ln{color:#4A5B7C;min-width:20px;text-align:right;flex:none}
+.pp-li.ahora{background:rgba(255,212,59,.18);border-left-color:#FFD43B}
+.pp-li.ahora .pp-ln{color:#FFD43B;font-weight:900}
+.pp-li.ya{background:rgba(75,139,199,.14);border-left-color:#4B8BC7}
+.pp-li .pr{color:#7DD3FC}.pp-li .cm{color:#7A8BA6}.pp-li .kw{color:#FFC93C}.pp-li .st{color:#86EFAC}.pp-li .nu{color:#FDBA74}
+.pp-que{margin-top:8px;font-weight:800;font-size:15px;padding:8px 10px;border-radius:10px;background:#E3F1FC;color:#0B4A75}
+.pp-que.fin{background:#E6F8EE;color:#14532D}.pp-que.mal{background:#FDECEC;color:#7F1D1D}
+.pp-t{font-size:12.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--suave);margin:10px 0 6px}
+.pp-g,.pp-l{display:flex;flex-wrap:wrap;gap:8px}
+.pp-caja{--c:#55617A;display:grid;min-width:76px;max-width:100%;border-radius:12px;border:3px solid var(--c);background:#fff;padding:4px 10px 6px;box-shadow:0 4px 0 var(--c)}
+.pp-caja small{font:800 12.5px var(--letra);color:var(--c)}
+.pp-caja b{font:800 16px var(--mono);overflow-wrap:anywhere}
+.pp-caja em{font:700 11px var(--letra);font-style:normal;color:var(--suave)}
+.pp-vacio{color:var(--suave);font-weight:700;font-size:14px}
+.pp-fn{margin-top:4px;padding:8px;border-radius:12px;border:2px dashed #C3CEDD}
+.pp-fn .pp-t{margin-top:0}
+.pp-out pre{margin:0;min-height:38px;border-radius:10px;background:#000;color:#E8FFE9;font:14px/1.5 var(--mono);padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow-y:auto}
+.pp-r{width:100%;height:44px;accent-color:#3776AB;margin-top:6px}
+.pp-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.pp-ctl .btn{flex:1 1 auto}
+
+/* dibujos que explican */
+.cajitas{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.cajitas .pp-caja{min-width:110px}
+.lista-vis{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lista-vis div{display:grid;justify-items:center;gap:2px}
+.lista-vis b{min-width:58px;padding:10px 8px;border-radius:12px;background:#fff;border:3px solid #7C5CFF;box-shadow:0 4px 0 #7C5CFF;text-align:center;font:800 15px var(--mono)}
+.lista-vis small{font:800 12.5px var(--mono);color:#7C5CFF}
+.lista-vis small.neg{color:var(--d2)}
+.flujo{display:grid;justify-items:center;gap:6px;margin-top:12px;text-align:center;font-weight:800}
+.flujo .f-paso{padding:10px 16px;border-radius:14px;background:#E3F1FC;border:2px solid #A6D6FA;max-width:100%}
+.flujo .f-rombo{padding:14px 22px;background:#FFF2CC;border:2px solid #F2C14E;border-radius:14px;transform:rotate(-1.5deg);max-width:100%}
+.flujo .f-flecha{width:3px;height:16px;background:#C3CEDD;border-radius:2px}
+.flujo .f-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+.flujo .f-si{padding:10px;border-radius:14px;background:#E6F8EE;border:2px solid #9FE0BB}
+.flujo .f-no{padding:10px;border-radius:14px;background:#FDECEC;border:2px solid #F5B4B6}
+.flujo small{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--suave)}
+.maquina{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr) auto minmax(0,1fr);align-items:center;gap:6px;margin-top:12px;text-align:center;font-weight:800;font-size:14px}
+.maquina .m-e,.maquina .m-s{padding:10px 6px;border-radius:14px;background:#FFF2CC;border:2px solid #F2C14E;font-family:var(--mono)}
+.maquina .m-f{padding:14px 8px;border-radius:16px;background:#3776AB;color:#fff;box-shadow:0 5px 0 #24527A}
+.maquina .m-f code{display:block;font-family:var(--mono);font-size:13px;color:#FFD43B}
+.maquina svg{width:22px;height:22px;color:var(--suave)}
+.dic-vis{display:grid;gap:8px;margin-top:12px}
+.dic-vis div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.dic-vis b{padding:8px 10px;border-radius:12px;background:#fff;border:3px solid #9A5B13;box-shadow:0 3px 0 #9A5B13;font:800 14.5px var(--mono);text-align:center;overflow-wrap:anywhere}
+.dic-vis b.v{border-color:#1593E6;box-shadow:0 3px 0 #1593E6}
+.dic-vis span{font-weight:900;color:var(--suave)}
+
+/* range */
+.rg-fila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:18px}
+.rg-fila code{font:800 18px var(--mono);color:var(--a2)}
+.rg-fila input{width:64px;height:48px;border-radius:12px;border:2px solid var(--linea);text-align:center;font:800 18px var(--mono)}
+.rg-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:44px}
+.rg-n span{min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#FFD43B;color:#3D2E00;font:900 16px var(--mono);box-shadow:0 4px 0 #D9A900;animation:entra .3s both}
+.rg-t{margin-top:8px;font-weight:700}
+
+#py-estado{display:inline-flex}
+#py-estado[data-e=listo]{background:#E6F8EE;color:#1E8B4D}
+#py-estado[data-e=despierta]{background:#FFF2CC;color:#8A5A00}
+#py-estado[data-e=fallo]{background:#FDECEC;color:#B4262B}
+@media (max-width:420px){ #py-estado{display:none} }
+.tabla{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:8px;font-size:15.5px;overflow-wrap:normal}
+.tabla th{text-align:left;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--suave);padding:0 10px;white-space:nowrap}
+.tabla td{background:#FFF8DC;padding:10px;vertical-align:top}
+.tabla td:first-child{border-radius:12px 0 0 12px;font-weight:900}
+.tabla td:last-child{border-radius:0 12px 12px 0}
+.tabla code{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--a2);white-space:nowrap}
+.tabla-caja{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:440px){ .maquina{grid-template-columns:minmax(0,1fr);justify-items:center} .maquina > *{width:100%} .maquina svg{width:22px;transform:rotate(90deg)} }
+@media (max-width:359px){ .tabla{font-size:14px} .tabla code{font-size:12.5px} .tabla td{padding:8px 7px} .py-ed textarea,.py-num{font-size:14px} }
+</style>
+</head>
+<body data-guia="py">
+<header class="barra">
+  <div class="fila">
+    <a class="casa" href="./" aria-label="Volver a las guías"><i data-i="house"></i></a>
+    <span class="nom">Python sin miedo</span>
+    <span class="pill" id="py-estado" data-e="dormido"><i data-i="cpu"></i><span>Python dormido</span></span>
+    <span class="pill rango"><i data-i="star"></i><span id="rango">Novato</span></span>
+    <span class="pill xp"><i data-i="zap"></i><span id="xp">0</span></span>
+  </div>
+  <div class="avance" aria-hidden="true"><i id="avance"></i></div>
+</header>
+
+<main>
+  <section class="portada">
+    <span class="burbuja"><i data-i="code-xml"></i></span>
+    <h1>Python<br><span>sin miedo</span></h1>
+    <p>Desde «¿qué es programar?» hasta funciones, listas, diccionarios y errores. El código corre AQUÍ, en tu teléfono.</p>
+    <div class="chips"><span>13 niveles</span><span>Retos que se revisan solos</span><span>Paso a paso</span><span>2 videos</span></div>
+  </section>
+
+  <nav class="mapa" aria-label="Niveles">
+    <h2>Tu camino</h2>
+    <div class="camino" id="camino"></div>
+  </nav>
+
+  <!-- ═══════════ NIVEL 0 ═══════════ -->
+  <section class="nivel" id="py0" data-titulo="¿Qué es programar?" data-sub="Tu primer print()" data-ico="rocket">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><b>Programar</b> es darle a la compu una <mark>receta paso a paso</mark>. Ella no adivina: hace EXACTO lo que dices.</li>
+        <li>Python lee <b>de arriba hacia abajo</b>, un renglón a la vez.</li>
+        <li><code class="k">print()</code> muestra algo en pantalla. El texto va <b>entre comillas</b>: <code class="k">print("Hola")</code></li>
+        <li>Los números van sin comillas: <code class="k">print(5 + 3)</code> imprime <b>8</b>.</li>
+      </ul>
+      <div class="truco"><i data-i="lightbulb"></i><span>En tu compu se programa en <b>Thonny</b> o <b>VS Code</b>. Aquí no necesitas instalar nada: toca <b>Ejecutar</b>.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="play"></i> Toca Ejecutar</h3>
+      <div class="py" id="e-hola" data-paso><script type="text/plain" class="codigo">
+print("¡Hola, mundo!")
+print("Estoy aprendiendo Python")
+print(5 + 3)
+print("5 + 3")
+</script></div>
+      <div class="ojo"><i data-i="lightbulb"></i><span>Fíjate: <code class="k">print(5 + 3)</code> hace la cuenta, pero <code class="k">print("5 + 3")</code> lo escribe tal cual, porque entre comillas es <b>texto</b>.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Tu primer reto</h3>
+      <div class="py" id="r-hola" data-tarea="Haz que salgan 2 renglones: tu nombre en el primero y «Me gusta programar» en el segundo."><script type="text/plain" class="codigo">
+print("Escribe tu nombre aquí")
+</script><script type="text/plain" class="prueba">
+renglones = [l for l in _salida.splitlines() if l.strip()]
+assert len(renglones) >= 2, 'Necesitas 2 renglones: usa 2 print().'
+assert 'Escribe tu nombre' not in _salida, 'Cambia el texto de ejemplo por tu nombre.'
+assert 'programar' in _salida.lower(), 'Falta el renglón «Me gusta programar».'
+</script></div>
+    </div>
+    <div class="tarjeta">
+      <h3><i data-i="video"></i> Video: Python en 10 minutos</h3>
+      <div class="video" data-id="_6N18g3ewnw" data-titulo="Aprende Python en 10 minutos" data-canal="Programador X" data-dur="13:59"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py0">
+        <div class="p" data-bien="1" data-porque="Entre comillas es texto: se escribe tal cual.">
+          <b>¿Qué sale con <code class="k">print("2 + 2")</code>?</b>
+          <button>4</button><button>2 + 2</button><button>Un error</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Python va renglón por renglón, de arriba a abajo.">
+          <b>¿En qué orden lee Python tu código?</b>
+          <button>De arriba hacia abajo</button><button>De abajo hacia arriba</button><button>Como quiera</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="El texto siempre va entre comillas.">
+          <b>¿Cuál está bien escrito?</b>
+          <button>print(Hola)</button><button>Print("Hola")</button><button>print("Hola")</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 1 ═══════════ -->
+  <section class="nivel" id="py1" data-titulo="Variables" data-sub="Cajitas que guardan datos" data-ico="box" data-color="#1593E6" data-color2="#0B6FB3">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Una <b>variable</b> es una <mark>cajita con etiqueta</mark>. <code class="k">edad = 17</code> mete el 17 en la caja «edad».</li>
+        <li>El <b>=</b> NO es «igual» de mate: es «<b>guarda esto aquí</b>». Lo de la derecha se guarda en lo de la izquierda.</li>
+        <li>Si vuelves a guardar, <b>se reemplaza</b> lo de antes.</li>
+        <li>Nombres: sin espacios, sin empezar con número, mejor sin acentos. Se usa <code class="k">mi_nombre</code> (con guion bajo).</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Los 4 tipos que más vas a usar</h3>
+      <div class="cajitas">
+        <div class="pp-caja" style="--c:#1593E6"><small>edad</small><b>17</b><em>int · número entero</em></div>
+        <div class="pp-caja" style="--c:#0E9F9A"><small>estatura</small><b>1.72</b><em>float · con punto</em></div>
+        <div class="pp-caja" style="--c:#1E8B4D"><small>nombre</small><b>'Carlos'</b><em>str · texto</em></div>
+        <div class="pp-caja" style="--c:#D6531A"><small>estudia</small><b>True</b><em>bool · sí o no</em></div>
+      </div>
+      <div class="truco"><i data-i="lightbulb"></i><span><code class="k">type(x)</code> te dice de qué tipo es algo. Y ojo: <code class="k">"17"</code> con comillas es <b>texto</b>, no número.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Ejecútalo y luego dale «Paso a paso»</h3>
+      <div class="py" id="e-vars" data-paso><script type="text/plain" class="codigo">
+nombre = "Carlos"
+edad = 17
+estatura = 1.72
+estudia = True
+print(nombre, "tiene", edad, "años")
+edad = edad + 1
+print("El otro año tendrá", edad)
+print(type(estatura))
+</script></div>
+      <div class="ojo"><i data-i="lightbulb"></i><span>En el paso a paso mira cómo la cajita <b>edad</b> cambia de 17 a 18 en el renglón 6.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto</h3>
+      <div class="py" id="r-vars" data-tarea="Crea una variable nombre (con tu nombre, entre comillas) y otra edad (un número sin comillas). Luego imprime las dos."><script type="text/plain" class="codigo">
+# crea tus variables aquí abajo
+
+</script><script type="text/plain" class="prueba">
+assert isinstance(nombre, str) and nombre.strip(), 'nombre debe ser texto (entre comillas).'
+assert isinstance(edad, int), 'edad debe ser un número entero, SIN comillas.'
+assert nombre in _salida and str(edad) in _salida, 'Falta imprimir las dos con print().'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py1">
+        <div class="p" data-bien="2" data-porque="No se puede empezar con número ni llevar espacios.">
+          <b>¿Cuál nombre de variable SÍ sirve?</b>
+          <button>2nombre</button><button>mi nombre</button><button>mi_nombre</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="Con comillas, cualquier cosa es texto.">
+          <b>¿De qué tipo es <code class="k">"17"</code>?</b>
+          <button>int</button><button>str</button><button>float</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="x = 5 y luego x = 8: se reemplaza.">
+          <b><code class="k">x = 5</code> y luego <code class="k">x = 8</code>. ¿Cuánto vale x?</b>
+          <button>8</button><button>5</button><button>13</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 2 ═══════════ -->
+  <section class="nivel" id="py2" data-titulo="Hablar con el usuario" data-sub="input(), int() y f-strings" data-ico="message-square" data-color="#FF7A3D" data-color2="#D6531A">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><code class="k">input("¿Cómo te llamas? ")</code> le pregunta algo a la persona y <b>espera</b> lo que escriba.</li>
+        <li>OJO: <code class="k">input()</code> <mark>siempre regresa TEXTO</mark>, aunque escriban un número.</li>
+        <li>Para hacer cuentas lo conviertes: <code class="k">int(input())</code> (entero) o <code class="k">float(input())</code> (con punto).</li>
+        <li><b>f-string</b>: pon una <b>f</b> antes de las comillas y mete variables entre llaves: <code class="k">f"Hola {nombre}"</code></li>
+      </ul>
+      <div class="ojo"><i data-i="triangle-alert"></i><span>Sin convertir: <code class="k">"5" + "5"</code> da <b>"55"</b> (pega texto). Convertido: <code class="k">5 + 5</code> da <b>10</b>.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="message-square"></i> Pruébalo (cambia las Entradas)</h3>
+      <div class="py" id="e-input" data-entradas="Lorena|19" data-paso><script type="text/plain" class="codigo">
+nombre = input("¿Cómo te llamas? ")
+edad = int(input("¿Cuántos años tienes? "))
+print(f"Hola {nombre}, el próximo año tendrás {edad + 1} años")
+</script></div>
+      <div class="truco"><i data-i="lightbulb"></i><span>Aquí no sale una ventanita: lo que «escribiría» la persona va en la cajita <b>Entradas</b>, un dato por renglón. En Thonny o VS Code sí te lo pregunta.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: la sumadora</h3>
+      <div class="py" id="r-suma" data-entradas="8|5" data-tarea="Pide dos números con input(), conviértelos con int() e imprime la suma. Con 8 y 5 debe salir 13 (y se va a probar con otros números)."><script type="text/plain" class="codigo">
+a = input("Primer número: ")
+b = input("Segundo número: ")
+print(a + b)
+</script><script type="text/plain" class="prueba">
+assert '13' in _probar('8', '5'), 'Con 8 y 5 sale «85»: estás pegando texto. Convierte con int().'
+assert '100' in _probar('60', '40') and '0' in _probar('-3', '3'), 'Con otros números no da la suma correcta.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py2">
+        <div class="p" data-bien="1" data-porque="input() siempre da texto.">
+          <b>¿De qué tipo es lo que regresa <code class="k">input()</code>?</b>
+          <button>int</button><button>str (texto)</button><button>Depende de lo que escriban</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Texto + texto se pega.">
+          <b>Si escriben 4 y 2, ¿qué da <code class="k">input() + input()</code>?</b>
+          <button>42</button><button>6</button><button>Error</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="La f antes de las comillas y la variable entre llaves.">
+          <b>¿Cuál es una f-string bien escrita?</b>
+          <button>"Hola {nombre}"</button><button>f(Hola nombre)</button><button>f"Hola {nombre}"</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 3 ═══════════ -->
+  <section class="nivel" id="py3" data-titulo="Operaciones" data-sub="Cuentas, comparaciones y lógica" data-ico="calculator" data-color="#2EBD6B" data-color2="#1E8B4D">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Signo</th><th>Qué hace</th><th>Ejemplo</th></tr>
+        <tr><td><code>+ - *</code></td><td>Suma, resta, multiplica</td><td><code>3 * 4</code> → 12</td></tr>
+        <tr><td><code>/</code></td><td>Divide (siempre da con punto)</td><td><code>7 / 2</code> → 3.5</td></tr>
+        <tr><td><code>//</code></td><td>Divide y quita lo de después del punto</td><td><code>7 // 2</code> → 3</td></tr>
+        <tr><td><code>%</code></td><td>Lo que SOBRA de dividir</td><td><code>7 % 2</code> → 1</td></tr>
+        <tr><td><code>**</code></td><td>Potencia</td><td><code>2 ** 3</code> → 8</td></tr>
+      </table></div>
+      <ul class="puntos" style="margin-top:12px">
+        <li><b>Comparar</b> da <code class="k">True</code> o <code class="k">False</code>: <code class="k">==</code> igual, <code class="k">!=</code> diferente, <code class="k">&gt;</code> <code class="k">&lt;</code> <code class="k">&gt;=</code> <code class="k">&lt;=</code></li>
+        <li><b>Lógica</b>: <code class="k">and</code> (las dos), <code class="k">or</code> (alguna), <code class="k">not</code> (al revés).</li>
+      </ul>
+      <div class="ojo"><i data-i="triangle-alert"></i><span><b>=</b> guarda. <b>==</b> pregunta «¿son iguales?». Confundirlos es el error #1.</span></div>
+      <div class="truco"><i data-i="lightbulb"></i><span>Truco famoso: un número es <b>par</b> si <code class="k">numero % 2 == 0</code>.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="play"></i> Juega con las cuentas</h3>
+      <div class="py" id="e-ops"><script type="text/plain" class="codigo">
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(2 ** 10)
+print(10 > 3)
+print(5 == 5.0)
+print(10 > 3 and 2 > 8)
+print(10 > 3 or 2 > 8)
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: minutos a horas</h3>
+      <div class="py" id="r-horas" data-tarea="minutos = 135. Usa // y % para imprimir «2 h 15 min». Se va a probar cambiando el número."><script type="text/plain" class="codigo">
+minutos = 135
+horas = 0
+resto = 0
+print(horas, "h", resto, "min")
+</script><script type="text/plain" class="prueba">
+assert '//' in _codigo and '%' in _codigo, 'Usa // para las horas y % para los minutos que sobran.'
+assert '2 h 15 min' in _salida, 'Con 135 debe salir «2 h 15 min».'
+assert '1 h 40 min' in _probar_con('minutos = 100'), 'Con 100 minutos debe salir «1 h 40 min».'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py3">
+        <div class="p" data-bien="0" data-porque="10 entre 3 da 3 y sobra 1.">
+          <b>¿Cuánto da <code class="k">10 % 3</code>?</b>
+          <button>1</button><button>3</button><button>3.33</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="// quita los decimales.">
+          <b>¿Cuánto da <code class="k">10 // 3</code>?</b>
+          <button>3.33</button><button>1</button><button>3</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="and pide que las dos sean verdad, y 2 > 8 no lo es.">
+          <b>¿Qué da <code class="k">5 > 1 and 2 > 8</code>?</b>
+          <button>True</button><button>False</button><button>Error</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 4 ═══════════ -->
+  <section class="nivel" id="py4" data-titulo="Decisiones: if" data-sub="Si pasa esto, haz aquello" data-ico="git-branch" data-color="#F5B400" data-color2="#A87A00">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><code class="k">if</code> = «si». Si la condición es <b>True</b>, corre lo que tiene adentro.</li>
+        <li>Lleva <b>dos puntos</b> al final y lo de adentro va con <mark>4 espacios</mark> de sangría.</li>
+        <li><code class="k">elif</code> = «si no, pero si…». <code class="k">else</code> = «si nada de lo anterior».</li>
+        <li>Python revisa de arriba hacia abajo y entra <b>sólo al primero</b> que se cumpla.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así decide</h3>
+      <div class="flujo">
+        <div class="f-paso">calificacion = 8</div><div class="f-flecha"></div>
+        <div class="f-rombo">¿calificacion &gt;= 6?</div><div class="f-flecha"></div>
+        <div class="f-dos"><div class="f-si"><small>True</small>«Pasaste»</div><div class="f-no"><small>False</small>«Reprobaste»</div></div>
+      </div>
+<pre class="cod" data-lang="py">calificacion = 8
+if calificacion >= 6:
+    print("Pasaste")      # 4 espacios adentro
+else:
+    print("Reprobaste")</pre>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="play"></i> Cambia la Entrada y mira qué sale</h3>
+      <div class="py" id="e-if" data-entradas="9" data-paso><script type="text/plain" class="codigo">
+cal = int(input("Calificación: "))
+if cal == 10:
+    print("¡Perfecto!")
+elif cal >= 8:
+    print("Muy bien")
+elif cal >= 6:
+    print("Pasaste")
+else:
+    print("Reprobaste")
+print("Fin")
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: ¿mayor de edad?</h3>
+      <div class="py" id="r-edad" data-entradas="20" data-tarea="Pide la edad. Si es 18 o más imprime «Mayor de edad», si no, «Menor de edad». Se prueba con 20, 12 y 18."><script type="text/plain" class="codigo">
+edad = int(input("Edad: "))
+
+</script><script type="text/plain" class="prueba">
+assert 'Mayor' in _probar('20'), 'Con 20 debe decir «Mayor de edad».'
+assert 'Menor' in _probar('12') and 'Mayor' not in _probar('12'), 'Con 12 debe decir «Menor de edad» (y sólo eso).'
+assert 'Mayor' in _probar('18'), 'Con 18 justo debe decir «Mayor de edad»: usa >= , no >.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py4">
+        <div class="p" data-bien="1" data-porque="if, elif, else y def terminan con dos puntos.">
+          <b>¿Qué le falta? <code class="k">if edad >= 18</code></b>
+          <button>Un punto y coma</button><button>Los dos puntos :</button><button>Nada</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Entra al primero que se cumple: 9 >= 8.">
+          <b>Con <code class="k">cal = 9</code> en el ejemplo de arriba, ¿qué imprime?</b>
+          <button>Muy bien</button><button>Pasaste</button><button>Muy bien y Pasaste</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Lo de adentro va con sangría de 4 espacios.">
+          <b>Lo que va DENTRO de un if se reconoce porque…</b>
+          <button>Va entre llaves { }</button><button>Va en mayúsculas</button><button>Va con 4 espacios al inicio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 5 ═══════════ -->
+  <section class="nivel" id="py5" data-titulo="Repetir: while" data-sub="Mientras se cumpla, repite" data-ico="repeat" data-color="#E5484D" data-color2="#B4262B">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><code class="k">while</code> = «mientras». Repite lo de adentro <b>mientras</b> la condición sea True.</li>
+        <li>Adentro tienes que <mark>cambiar algo</mark> para que un día se vuelva False. Si no: <b>ciclo infinito</b>.</li>
+        <li>Úsalo cuando NO sabes cuántas vueltas van a ser (ej. «pregunta hasta que atine»).</li>
+      </ul>
+      <div class="ojo"><i data-i="triangle-alert"></i><span>Si tu programa nunca termina, aquí se corta solo a los 6 segundos. En Thonny se detiene con el botón rojo <b>Stop</b>.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Dale «Paso a paso» y mira la vuelta</h3>
+      <div class="py" id="e-while" data-paso><script type="text/plain" class="codigo">
+contador = 1
+while contador <= 3:
+    print("Vuelta", contador)
+    contador = contador + 1
+print("Ya salí del ciclo")
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: cuenta regresiva</h3>
+      <div class="py" id="r-cuenta" data-tarea="Con while, imprime del 10 al 1 (cada número en su renglón) y al final «¡Despegue!»."><script type="text/plain" class="codigo">
+n = 10
+
+</script><script type="text/plain" class="prueba">
+r = [l.strip() for l in _salida.splitlines() if l.strip()]
+assert 'while' in _codigo, 'Hazlo con while.'
+assert r[:10] == [str(x) for x in range(10, 0, -1)], 'Deben salir 10, 9, 8 … 1, uno por renglón.'
+assert len(r) >= 11 and 'despegue' in r[10].lower(), 'Al final falta «¡Despegue!».'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py5">
+        <div class="p" data-bien="2" data-porque="x nunca cambia: 1 siempre es menor que 5.">
+          <b><code class="k">x = 1</code> y luego <code class="k">while x &lt; 5: print(x)</code>. ¿Qué pasa?</b>
+          <button>Imprime 1, 2, 3, 4</button><button>Imprime 1 una vez</button><button>Ciclo infinito: x nunca cambia</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Cuando contador llega a 4, 4 <= 3 es False.">
+          <b>En el ejemplo de arriba, ¿cuántas veces imprime «Vuelta»?</b>
+          <button>3</button><button>4</button><button>Infinitas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 6 ═══════════ -->
+  <section class="nivel" id="py6" data-titulo="Repetir: for y range" data-sub="Un número exacto de vueltas" data-ico="repeat-2" data-color="#0E9F9A" data-color2="#08706C">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><code class="k">for</code> repite <b>una vez por cada cosa</b>: cada número, cada letra, cada elemento de una lista.</li>
+        <li><code class="k">range(5)</code> da 0, 1, 2, 3, 4. <mark>Empieza en 0 y NO llega al 5.</mark></li>
+        <li><code class="k">range(1, 6)</code> da 1 a 5. <code class="k">range(0, 10, 2)</code> va de 2 en 2.</li>
+        <li>Úsalo cuando SÍ sabes cuántas vueltas son.</li>
+      </ul>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="list-ordered"></i> Juega con range</h3>
+      <div class="ver-range"></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Paso a paso del for</h3>
+      <div class="py" id="e-for" data-paso><script type="text/plain" class="codigo">
+for i in range(1, 4):
+    print("Número", i)
+
+for letra in "Hola":
+    print(letra)
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: la tabla del 7</h3>
+      <div class="py" id="r-tabla" data-tarea="Con for y range imprime la tabla del 7, del 1 al 10, así: «7 x 1 = 7» … «7 x 10 = 70»."><script type="text/plain" class="codigo">
+for i in range(1, 11):
+    print("aquí va la tabla")
+</script><script type="text/plain" class="prueba">
+for i in range(1, 11):
+    assert f'7 x {i} = {7 * i}' in _salida, f'Falta el renglón «7 x {i} = {7 * i}». Tip: print(f"7 x {{i}} = {{7 * i}}")'
+assert 'for' in _codigo, 'Hazlo con for.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py6">
+        <div class="p" data-bien="1" data-porque="range(3) = 0, 1, 2.">
+          <b>¿Qué números da <code class="k">range(3)</code>?</b>
+          <button>1, 2, 3</button><button>0, 1, 2</button><button>0, 1, 2, 3</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Empieza en 2, de 2 en 2, sin llegar a 10.">
+          <b>¿Y <code class="k">range(2, 10, 2)</code>?</b>
+          <button>2, 4, 6, 8</button><button>2, 4, 6, 8, 10</button><button>2, 10</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 7 ═══════════ -->
+  <section class="nivel" id="py7" data-titulo="Listas" data-sub="Muchos datos en una sola variable" data-ico="list" data-color="#7C5CFF" data-color2="#5A3FD1">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Una <b>lista</b> guarda varios datos en orden, entre corchetes: <code class="k">frutas = ["mango", "uva", "kiwi"]</code></li>
+        <li>Cada uno tiene su <b>posición</b> (índice) y <mark>se cuenta desde 0</mark>. <code class="k">frutas[0]</code> es «mango». <code class="k">frutas[-1]</code> es el último.</li>
+        <li><code class="k">len(frutas)</code> cuántos hay · <code class="k">.append(x)</code> agrega al final · <code class="k">.remove(x)</code> quita · <code class="k">x in frutas</code> pregunta si está.</li>
+        <li><code class="k">frutas[0:2]</code> es un pedazo: del 0 al 1 (sin el 2).</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así se acomoda</h3>
+      <div class="lista-vis">
+        <div><b>"mango"</b><small>[0]</small><small class="neg">[-3]</small></div>
+        <div><b>"uva"</b><small>[1]</small><small class="neg">[-2]</small></div>
+        <div><b>"kiwi"</b><small>[2]</small><small class="neg">[-1]</small></div>
+      </div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Pruébalo paso a paso</h3>
+      <div class="py" id="e-listas" data-paso><script type="text/plain" class="codigo">
+frutas = ["mango", "uva", "kiwi"]
+print(frutas[0])
+print(frutas[-1])
+frutas.append("piña")
+print(len(frutas))
+for f in frutas:
+    print("Me gusta el", f)
+print("uva" in frutas)
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: el promedio</h3>
+      <div class="py" id="r-prom" data-tarea="Con las calificaciones de la lista, calcula el promedio (suma entre cuántas son) e imprímelo. Tip: sum() suma una lista y len() te dice cuántas hay."><script type="text/plain" class="codigo">
+calif = [9, 8, 10, 7, 6]
+promedio = 0
+print("Promedio:", promedio)
+</script><script type="text/plain" class="prueba">
+assert abs(promedio - 8) < 1e-9, 'Con [9, 8, 10, 7, 6] el promedio es 8.'
+assert '8' in _salida, 'Falta imprimir el promedio.'
+assert '40' not in _codigo and '/ 5' not in _codigo and '/5' not in _codigo, 'No lo escribas a mano: usa sum(calif) / len(calif) para que sirva con cualquier lista.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py7">
+        <div class="p" data-bien="1" data-porque="Se cuenta desde 0: la posición 1 es la segunda.">
+          <b><code class="k">x = [10, 20, 30]</code>. ¿Cuánto es <code class="k">x[1]</code>?</b>
+          <button>10</button><button>20</button><button>30</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Hay 3: posiciones 0, 1 y 2. La 3 no existe.">
+          <b>¿Qué pasa con <code class="k">x[3]</code>?</b>
+          <button>Da 30</button><button>Da 0</button><button>IndexError: no existe</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="append agrega al final.">
+          <b>¿Cómo agregas 40 al final?</b>
+          <button>x.append(40)</button><button>x + 40</button><button>x[4] = 40</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 8 ═══════════ -->
+  <section class="nivel" id="py8" data-titulo="Texto (strings)" data-sub="Cortar, voltear y cambiar texto" data-ico="type" data-color="#1E8B4D" data-color2="#146B3A">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Un texto es como una lista de letras: <code class="k">"Hola"[0]</code> es «H» y <code class="k">len("Hola")</code> es 4.</li>
+        <li><code class="k">.upper()</code> MAYÚSCULAS · <code class="k">.lower()</code> minúsculas · <code class="k">.title()</code> Cada Palabra · <code class="k">.strip()</code> quita espacios de las orillas.</li>
+        <li><code class="k">.replace("a", "o")</code> cambia · <code class="k">.split()</code> parte en palabras (da una lista).</li>
+        <li><code class="k">texto[::-1]</code> lo <mark>voltea</mark>. <code class="k">f"{precio:.2f}"</code> pone 2 decimales.</li>
+      </ul>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="play"></i> Pruébalo</h3>
+      <div class="py" id="e-str" data-entradas="  hola mundo de python  "><script type="text/plain" class="codigo">
+frase = input("Escribe una frase: ").strip()
+print(frase.upper())
+print(frase.title())
+print(len(frase), "caracteres")
+print(frase.split())
+print(frase[::-1])
+precio = 49.5
+print(f"Total: ${precio:.2f}")
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: ¿es palíndromo?</h3>
+      <div class="py" id="r-pali" data-entradas="Oso" data-tarea="Pide una palabra. Si se lee igual al derecho y al revés (sin importar mayúsculas) imprime «Sí es palíndromo», si no «No es palíndromo». Se prueba con Oso, Reconocer y Python."><script type="text/plain" class="codigo">
+palabra = input("Palabra: ")
+
+</script><script type="text/plain" class="prueba">
+assert 'Sí' in _probar('Oso') or 'Si ' in _probar('Oso'), 'Con «Oso» debe decir que SÍ (ojo: compara en minúsculas con .lower()).'
+assert 'No' in _probar('Python'), 'Con «Python» debe decir que No.'
+assert 'No' not in _probar('Reconocer'), '«Reconocer» sí es palíndromo.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py8">
+        <div class="p" data-bien="2" data-porque="upper = mayúsculas.">
+          <b>¿Qué da <code class="k">"hola".upper()</code>?</b>
+          <button>Hola</button><button>hola</button><button>HOLA</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="[::-1] lo voltea.">
+          <b>¿Qué da <code class="k">"abc"[::-1]</code>?</b>
+          <button>cba</button><button>abc</button><button>a</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 9 ═══════════ -->
+  <section class="nivel" id="py9" data-titulo="Funciones" data-sub="Tus propios comandos" data-ico="braces" data-color="#3776AB" data-color2="#24527A">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Una <b>función</b> es un pedazo de código con nombre que <mark>usas las veces que quieras</mark>. Ya usaste algunas: print(), len(), input().</li>
+        <li>Se crea con <code class="k">def nombre(datos):</code> y lo de adentro va con sangría.</li>
+        <li><code class="k">return</code> <b>regresa</b> el resultado para que lo guardes o lo uses.</li>
+        <li>Crearla no la corre: hay que <b>llamarla</b>: <code class="k">nombre(5)</code>.</li>
+      </ul>
+      <div class="ojo"><i data-i="triangle-alert"></i><span><b>print</b> sólo enseña en pantalla. <b>return</b> te da el valor para seguir usándolo. No son lo mismo.</span></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Es una máquina</h3>
+      <div class="maquina"><div class="m-e">3, 4</div><i data-i="arrow-right"></i><div class="m-f">area(base, altura)<code>return base * altura</code></div><i data-i="arrow-right"></i><div class="m-s">12</div></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Paso a paso: mira cómo entra y sale</h3>
+      <div class="py" id="e-def" data-paso><script type="text/plain" class="codigo">
+def saludar(nombre):
+    return f"¡Hola, {nombre}!"
+
+def doble(n):
+    return n * 2
+
+mensaje = saludar("Lore")
+print(mensaje)
+print(doble(21))
+print(doble(doble(3)))
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: el área</h3>
+      <div class="py" id="r-area" data-tarea="Crea la función area_rectangulo(base, altura) que REGRESE (return) base por altura. Se prueba con varios números."><script type="text/plain" class="codigo">
+def area_rectangulo(base, altura):
+    pass   # cambia esto
+
+print(area_rectangulo(3, 4))
+</script><script type="text/plain" class="prueba">
+assert area_rectangulo(3, 4) == 12, 'area_rectangulo(3, 4) debe regresar 12. ¿Pusiste return?'
+assert area_rectangulo(2.5, 2) == 5 and area_rectangulo(10, 0) == 0, 'Con otros números no da bien.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py9">
+        <div class="p" data-bien="1" data-porque="def crea la función.">
+          <b>¿Con qué palabra se crea una función?</b>
+          <button>function</button><button>def</button><button>func</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="doble(3) = 6 y doble(6) = 12.">
+          <b>En el ejemplo, ¿cuánto da <code class="k">doble(doble(3))</code>?</b>
+          <button>6</button><button>9</button><button>12</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="return te regresa el valor para usarlo.">
+          <b>¿Qué hace <code class="k">return</code>?</b>
+          <button>Regresa el resultado de la función</button><button>Imprime en pantalla</button><button>Repite la función</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 10 ═══════════ -->
+  <section class="nivel" id="py10" data-titulo="Diccionarios" data-sub="Datos con nombre (llave: valor)" data-ico="book-key" data-color="#9A5B13" data-color2="#6E3F0B">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Un <b>diccionario</b> guarda pares <mark>llave: valor</mark> entre llaves <code class="k">{ }</code>. Como una agenda: buscas por el nombre, no por la posición.</li>
+        <li>Leer: <code class="k">alumno["nombre"]</code> · cambiar o agregar: <code class="k">alumno["edad"] = 18</code></li>
+        <li><code class="k">.get("x", 0)</code> lee sin tronar si no existe · <code class="k">for llave, valor in d.items():</code> recorre todo.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así se ve</h3>
+      <div class="dic-vis">
+        <div><b>"nombre"</b><span>→</span><b class="v">"Carlos"</b></div>
+        <div><b>"grupo"</b><span>→</span><b class="v">"3.1"</b></div>
+        <div><b>"promedio"</b><span>→</span><b class="v">9.1</b></div>
+      </div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="eye"></i> Pruébalo paso a paso</h3>
+      <div class="py" id="e-dic" data-paso><script type="text/plain" class="codigo">
+alumno = {"nombre": "Carlos", "grupo": "3.1", "promedio": 9.1}
+print(alumno["nombre"])
+alumno["promedio"] = 9.4
+alumno["materia"] = "Programación"
+for llave, valor in alumno.items():
+    print(llave, "→", valor)
+print(alumno.get("edad", "no la sé"))
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto: la cuenta de la cooperativa</h3>
+      <div class="py" id="r-dic" data-tarea="Con el diccionario de precios, calcula el total de comprar una de cada cosa y guárdalo en total. Hazlo con un for, sin escribir los números a mano."><script type="text/plain" class="codigo">
+precios = {"torta": 45, "agua": 15, "papas": 20}
+total = 0
+
+print("Total:", total)
+</script><script type="text/plain" class="prueba">
+assert total == 80, 'Una torta, un agua y unas papas suman 80.'
+assert 'for' in _codigo or 'sum(' in _codigo, 'Recorre el diccionario con for (o usa sum(precios.values())).'
+assert '80' in _salida, 'Falta imprimir el total.'
+</script></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py10">
+        <div class="p" data-bien="0" data-porque="Se busca por la llave.">
+          <b><code class="k">d = {"a": 1, "b": 2}</code>. ¿Cuánto es <code class="k">d["b"]</code>?</b>
+          <button>2</button><button>1</button><button>"b"</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Esa llave no existe: KeyError.">
+          <b>¿Qué pasa con <code class="k">d["z"]</code>?</b>
+          <button>Da 0</button><button>Da None</button><button>KeyError</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 11 ═══════════ -->
+  <section class="nivel" id="py11" data-titulo="Errores y try" data-sub="Leer el error y que no truene" data-ico="bug" data-color="#E5484D" data-color2="#B4262B">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Un error NO es el fin: Python te dice <b>qué pasó</b> y <b>en qué renglón</b> («line 3»). <mark>Lee la ÚLTIMA línea del error.</mark></li>
+        <li><code class="k">try:</code> intenta algo; si truena, en vez de detenerse corre lo de <code class="k">except:</code>.</li>
+      </ul>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Error</th><th>Qué significa</th></tr>
+        <tr><td>SyntaxError</td><td>Algo mal escrito: paréntesis, comillas o los dos puntos.</td></tr>
+        <tr><td>IndentationError</td><td>La sangría (espacios) está mal.</td></tr>
+        <tr><td>NameError</td><td>Usaste un nombre que no existe (o mal escrito).</td></tr>
+        <tr><td>TypeError</td><td>Mezclaste tipos: texto + número.</td></tr>
+        <tr><td>ValueError</td><td>int("hola"): no se puede convertir.</td></tr>
+        <tr><td>ZeroDivisionError</td><td>Dividiste entre cero.</td></tr>
+        <tr><td>IndexError</td><td>Posición de lista que no existe.</td></tr>
+      </table></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="bug"></i> Reto: arregla este programa</h3>
+      <div class="py" id="r-arregla" data-entradas="Ana|17" data-tarea="Este programa truena. Ejecútalo, lee el error y arréglalo para que con Ana y 17 diga «En 10 años tendrás 27»."><script type="text/plain" class="codigo">
+nombre = input("Nombre: ")
+edad = input("Edad: ")
+print("En 10 años tendrás " + edad + 10)
+</script><script type="text/plain" class="prueba">
+assert 'tendrás 27' in _probar('Ana', '17'), 'Con 17 debe decir «En 10 años tendrás 27». Convierte la edad con int() y usa una f-string o str().'
+assert 'tendrás 30' in _probar('Luis', '20'), 'Con 20 debe salir 30.'
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="shield-check"></i> try: que no truene aunque escriban mal</h3>
+      <div class="py" id="e-try" data-entradas="diecisiete" data-paso><script type="text/plain" class="codigo">
+try:
+    edad = int(input("Edad: "))
+    print("En 10 años tendrás", edad + 10)
+except ValueError:
+    print("Eso no es un número. Escríbelo con dígitos, ej. 17")
+</script></div>
+      <div class="truco"><i data-i="lightbulb"></i><span>Cambia la Entrada a <b>17</b> y vuelve a ejecutar: ahora sí entra al try completo.</span></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-py11">
+        <div class="p" data-bien="1" data-porque="Texto + número = TypeError.">
+          <b><code class="k">"Tengo " + 17</code> da…</b>
+          <button>Tengo 17</button><button>TypeError</button><button>SyntaxError</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Ahí dice qué tipo de error fue.">
+          <b>¿Qué parte del error lees primero?</b>
+          <button>La última línea</button><button>La primera palabra</button><button>Ninguna, se borra todo</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Escribiste Print con mayúscula: Python no lo conoce.">
+          <b><code class="k">Print("hola")</code> da…</b>
+          <button>hola</button><button>IndentationError</button><button>NameError</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 12 ═══════════ -->
+  <section class="nivel" id="py12" data-titulo="Proyecto final" data-sub="Junta todo: un juego y una calculadora" data-ico="trophy" data-color="#F5B400" data-color2="#A87A00">
+    <div class="tarjeta hazlo">
+      <h3><i data-i="dices"></i> Juego: adivina el número</h3>
+      <p>Usa todo: variables, input, while, if y un número al azar con <code class="k">random</code>. Cambia las Entradas para jugar.</p>
+      <div class="py" id="e-adivina" data-entradas="50|25|37|43|40|41|42"><script type="text/plain" class="codigo">
+import random
+random.seed(7)            # quita este renglón para que cambie cada vez
+secreto = random.randint(1, 100)
+intentos = 0
+adivinado = False
+while not adivinado:
+    n = int(input("Adivina (1 a 100): "))
+    intentos = intentos + 1
+    if n < secreto:
+        print("Más arriba")
+    elif n > secreto:
+        print("Más abajo")
+    else:
+        adivinado = True
+print(f"¡Le atinaste en {intentos} intentos! Era el {secreto}")
+</script></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="target"></i> Reto final: la calculadora</h3>
+      <div class="py" id="r-calc" data-tarea="Completa calcular(a, op, b): con op «+», «-», «*» o «/» regresa el resultado. Si es «/» y b es 0, regresa el texto «No se puede dividir entre 0»."><script type="text/plain" class="codigo">
+def calcular(a, op, b):
+    if op == "+":
+        return a + b
+    # termina las otras operaciones
+
+print(calcular(6, "+", 2))
+print(calcular(6, "/", 0))
+</script><script type="text/plain" class="prueba">
+assert calcular(6, '+', 2) == 8, '6 + 2 debe dar 8.'
+assert calcular(6, '-', 2) == 4, 'Falta la resta.'
+assert calcular(6, '*', 2) == 12, 'Falta la multiplicación.'
+assert calcular(6, '/', 2) == 3, 'Falta la división.'
+assert calcular(6, '/', 0) == 'No se puede dividir entre 0', 'Si dividen entre 0 debe regresar «No se puede dividir entre 0».'
+</script></div>
+    </div>
+    <div class="tarjeta">
+      <h3><i data-i="video"></i> Video: Python desde cero en una hora</h3>
+      <div class="video" data-id="IimBRwHhW54" data-titulo="Python desde cero en una hora para principiantes" data-canal="HolaMundo" data-dur="1:01:34"></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="scroll-text"></i> La chuleta</h3>
+<pre class="cod" data-lang="py"># mostrar y preguntar
+print("Hola", nombre)
+nombre = input("¿Nombre? ")
+edad = int(input("¿Edad? "))
+print(f"Tienes {edad} años")
+# decidir
+if edad >= 18:
+    print("Mayor")
+elif edad >= 13:
+    print("Adolescente")
+else:
+    print("Niño")
+# repetir
+for i in range(1, 11):
+    print(i)
+while edad < 18:
+    edad = edad + 1
+# listas y diccionarios
+lista = [1, 2, 3]
+lista.append(4)
+datos = {"nombre": "Lore"}
+datos["edad"] = 19
+# funciones
+def doble(n):
+    return n * 2
+# que no truene
+try:
+    x = int("hola")
+except ValueError:
+    print("No es número")</pre>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> El jefe final</h3>
+      <div class="examen" id="q-py12">
+        <div class="p" data-bien="1" data-porque="Sin int() serían textos pegados.">
+          <b>1. Para sumar dos números que escribe la persona…</b>
+          <button>input() + input()</button><button>int(input()) + int(input())</button><button>print(input() + input())</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="range(1, 6) = 1, 2, 3, 4, 5.">
+          <b>2. ¿Cuántas veces imprime? <code class="k">for i in range(1, 6): print(i)</code></b>
+          <button>6</button><button>4</button><button>5</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="La posición 0 es el primero.">
+          <b>3. <code class="k">nombres = ["Ana", "Leo"]</code>. ¿Qué es <code class="k">nombres[0]</code>?</b>
+          <button>"Ana"</button><button>"Leo"</button><button>0</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="== compara; = guarda.">
+          <b>4. ¿Cuál compara si x vale 5?</b>
+          <button>if x = 5:</button><button>if x == 5:</button><button>if x is 5</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="El while necesita que algo cambie adentro.">
+          <b>5. Un while que nunca termina es porque…</b>
+          <button>Le falta un print</button><button>Tiene sangría</button><button>Su condición nunca se vuelve False</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="return regresa; print sólo enseña.">
+          <b>6. Para usar el resultado de una función en otra cuenta, la función debe…</b>
+          <button>Tener return</button><button>Tener print</button><button>Llamarse main</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="El except atrapa el error.">
+          <b>7. ¿Qué hace except ValueError?</b>
+          <button>Causa un error</button><button>Atrapa ese error para que no truene</button><button>Repite el código</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="La llave «nombre» da su valor.">
+          <b>8. <code class="k">p = {"nombre": "Lore"}</code>. ¿Qué da <code class="k">p["nombre"]</code>?</b>
+          <button>"nombre"</button><button>KeyError</button><button>"Lore"</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fila-btn" style="justify-content:center;margin-top:30px"><button class="btn gris chico" id="borrar" type="button"><i data-i="rotate-ccw"></i><span>Empezar de cero</span></button></div>
+  <p class="pie">Grupo Mazi · Python corre aquí con Pyodide (CPython 3.12). Tu avance y tu código se guardan en este teléfono.</p>
+</main>
+<script src="iconos.js"></script>
+<script src="comun.js"></script>
+<script src="py.js"></script>
+</body>
+</html>
