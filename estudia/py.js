@@ -160,10 +160,11 @@
         : p.ev === 'return' ? `La función ${p.f}() termina y regresa: ${p.ret}` : `Ahora va a correr el renglón ${p.l}${p.f ? ` (dentro de ${p.f}())` : ''}.`;
       que.className = 'pp-que' + (p.ev === 'fin' ? (r.error ? ' mal' : ' fin') : '');
       const g = $('.pp-g', caja), l = $('.pp-l', caja);
-      [...g.children, ...l.children].forEach(c => c.dataset.vivo = '');
+      const todas = [...g.querySelectorAll('.pp-caja'), ...l.querySelectorAll('.pp-caja')];
+      todas.forEach(c => c.dataset.vivo = '');
       for (const [n, v] of Object.entries(p.g)) cajita(g, n, v, ant?.g[n]);
       for (const [n, v] of Object.entries(p.loc)) cajita(l, n, v, ant?.loc?.[n]);
-      [...g.children, ...l.children].forEach(c => { if (!c.dataset.vivo) c.hidden = true; });
+      todas.forEach(c => { if (!c.dataset.vivo) c.hidden = true; });
       if (!g.querySelector('.pp-caja:not([hidden])')) { if (!g.querySelector('.pp-vacio')) g.insertAdjacentHTML('afterbegin', '<span class="pp-vacio">Todavía no hay cajitas.</span>'); } else g.querySelector('.pp-vacio')?.remove();
       $('.pp-fn', caja).hidden = !p.f; if (p.f) $('.pp-tf', caja).textContent = `Dentro de ${p.f}()`;
       const o = $('.pp-out pre', caja); if (o.textContent !== p.out) o.textContent = p.out;
