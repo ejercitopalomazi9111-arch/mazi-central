@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<meta name="robots" content="noindex">
+<title>Estudia sin miedo</title>
+<link rel="icon" href="icono.svg">
+<link rel="stylesheet" href="comun.css">
+<style>
+.hola{padding:calc(26px + env(safe-area-inset-top)) 0 6px}
+.hola h1{font-size:clamp(36px,11vw,60px);line-height:.95;font-weight:900;letter-spacing:-1.5px}
+.hola h1 span{background:linear-gradient(90deg,#1593E6,#3776AB 50%,#F5B400);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hola p{margin-top:10px;font-weight:700;color:var(--suave);font-size:18px}
+.guias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.guia{position:relative;display:block;text-decoration:none;color:#fff;border-radius:28px;padding:22px 20px 20px;overflow:hidden;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s;-webkit-tap-highlight-color:transparent;animation:entra .5s cubic-bezier(.2,1.2,.4,1) both}
+.guia:nth-child(2){animation-delay:.08s}
+.guia:active{transform:translateY(6px)}
+.guia.pt{background:linear-gradient(160deg,#1593E6,#0B6FB3);box-shadow:0 8px 0 #085585,var(--sombra)}
+.guia.pt:active{box-shadow:0 2px 0 #085585}
+.guia.py{background:linear-gradient(160deg,#3776AB,#24527A);box-shadow:0 8px 0 #183B59,var(--sombra)}
+.guia.py:active{box-shadow:0 2px 0 #183B59}
+.guia .ico{width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.guia .ico svg{width:36px;height:36px}
+.guia h2{font-size:30px;line-height:1;font-weight:900;margin-top:14px;letter-spacing:-.5px}
+.guia.py h2 span{color:#FFD43B}
+.guia p{font-weight:700;opacity:.95;margin-top:8px}
+.guia ul{list-style:none;padding:0;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.guia li{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;font-weight:800;font-size:13.5px}
+.guia .ir{display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:900;font-size:17px}
+.guia .ir svg{width:22px;height:22px;transition:transform .2s}
+.guia:hover .ir svg{transform:translateX(4px)}
+.guia .av{margin-top:14px;height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.guia .av i{display:block;height:100%;width:0;background:#FFD43B;border-radius:99px;transition:width .6s}
+.guia .cuanto{font-size:13px;font-weight:800;opacity:.9;margin-top:6px}
+.tips{margin-top:26px}
+</style>
+</head>
+<body data-guia="inicio">
+<main>
+  <header class="hola">
+    <h1>Estudia<br><span>sin miedo</span></h1>
+    <p>Dos guías para aprender a hacerlo tú, a mano. Cortitas, con juegos y videos.</p>
+  </header>
+  <div class="guias">
+    <a class="guia pt" href="packet-tracer.html">
+      <span class="ico"><i data-i="network"></i></span>
+      <h2>Packet Tracer</h2>
+      <p>Cables, IP, consola, VLAN, router, IPv6, FTP, correo y DNS.</p>
+      <ul><li>13 niveles</li><li>Consola de práctica</li><li>2 videos</li></ul>
+      <div class="av"><i data-av="pt"></i></div><div class="cuanto" data-cu="pt">Sin empezar</div>
+      <span class="ir">Entrar <i data-i="arrow-right"></i></span>
+    </a>
+    <a class="guia py" href="python.html">
+      <span class="ico"><i data-i="code-xml"></i></span>
+      <h2>Python <span>(Progra)</span></h2>
+      <p>De print() a funciones, listas, diccionarios y errores.</p>
+      <ul><li>13 niveles</li><li>Código que corre aquí</li><li>2 videos</li></ul>
+      <div class="av"><i data-av="py"></i></div><div class="cuanto" data-cu="py">Sin empezar</div>
+      <span class="ir">Entrar <i data-i="arrow-right"></i></span>
+    </a>
+  </div>
+  <div class="tarjeta tips">
+    <h3><i data-i="lightbulb"></i> Cómo usarla sin aburrirte</h3>
+    <ul class="puntos">
+      <li>Un nivel a la vez. Cada uno tarda de 5 a 10 minutos.</li>
+      <li>Primero «En corto», luego lo haces tú, y al final el examen rapidito.</li>
+      <li>Tu avance se guarda en este teléfono: puedes dejarlo y seguir otro día.</li>
+    </ul>
+  </div>
+  <p class="pie">Grupo Mazi</p>
+</main>
+<script src="iconos.js"></script>
+<script src="comun.js"></script>
+<script>
+E.arrancar();
+for (const g of ['pt', 'py']) {
+  let h = {}; try { h = JSON.parse(localStorage.getItem(`estudia-${g}-hechos`) || '{}'); } catch (e) {}
+  const n = Object.keys(h).length;
+  document.querySelector(`[data-av="${g}"]`).style.width = (n / 13 * 100) + '%';
+  document.querySelector(`[data-cu="${g}"]`).textContent = n ? `${n} de 13 niveles` : 'Sin empezar';
+}
+</script>
+</body>
+</html>

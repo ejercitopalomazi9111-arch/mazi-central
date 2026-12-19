@@ -233,7 +233,7 @@
     niveles.forEach(armarNivel);
     $$('div.examen[id]').forEach(armarExamen);
     armarMapa(); pintarXP();
-    ir(actual, false);
+    if (niveles.length) ir(actual, false);
     const reset = $('#borrar');
     if (reset) {
       let seguro = false;

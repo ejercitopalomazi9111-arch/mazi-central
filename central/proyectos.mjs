@@ -40,6 +40,11 @@ export const NUEVOS = {
     resumen: 'La pantalla de tu PC en el teléfono (VRChat, un juego o lo que sea), derecho o acostado.',
     detalle: 'Tu PC en el bolsillo. Emparejas el teléfono una vez y luego sólo tocas <b>Mi PC</b>, desde donde estés. Modos: <b>Normal</b>, <b>VR</b>, <b>Tocar</b> (tu dedo es el mouse) y <b>Deck</b> con tableros de General, Streaming (OBS), Gaming, Edición, Equipo (volumen, limpiar RAM, apagar…) y Macros. Teclado del teléfono o uno conectado, Matzi por voz con la voz de Jorge y un <b>cuarto 3D</b> en VR (tu PC en una pantalla curva, tus manos, el índice es el mouse). Desde otra red, si no conecta directo, la imagen se va por La Sala (gratis). <b>Dormir</b> y <b>Prender</b> la PC desde el teléfono, o suspenderla y que despierte sola a una hora. Necesita <b>MAZI HUB</b> 0.11 y, para que arranque sola, «Puente al encender» del Kit. <a href="puente/telefono.html">Abrir en el teléfono</a>.',
   },
+  'estudia/': {
+    desde: '2026-12-19',
+    resumen: 'Guías para aprender a mano Packet Tracer y Python: niveles cortos, juegos, retos y videos.',
+    detalle: 'Dos guías de 13 niveles cada una. <b>Packet Tracer</b>: cables, IP, consola de práctica que se porta como la de Cisco (misiones de switch, VLAN, router e IPv6), TCP/UDP, FTP, correo y DNS. <b>Python</b>: el código corre en el teléfono, con «paso a paso» que enseña cada variable y retos que se revisan solos. El avance se guarda en el teléfono. <a href="estudia/packet-tracer.html">Packet Tracer</a> · <a href="estudia/python.html">Python</a>.',
+  },
   'habilidades/': {
     desde: '2026-12-08',
     resumen: 'El video de Educación Física de Carlos, editado y en partes que se pasan solas.',
@@ -69,6 +74,7 @@ export const NUEVOS = {
 
 export const P = {
   /* ── lo último ── */
+  'estudia/':                 { n: 'Estudia', q: 'Packet Tracer y Python', s: 'nuevo', img: 'estudia/icono.svg', dest: 1 },
   'habilidades/':             { n: 'Habilidades', q: 'Video de E.F.', s: 'nuevo', img: 'habilidades/escudo.png' },
   'porra/':                   { n: 'Porra', q: 'Tu live de todo el día', s: 'nuevo', img: 'porra/logo.svg', dest: 1 },
   'teleprompter/':            { n: 'Apuntador', q: 'Teleprompter por voz', s: 'nuevo', img: 'teleprompter/icono.svg', dest: 1 },
