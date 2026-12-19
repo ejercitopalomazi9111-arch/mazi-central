@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1593E6">
+<meta name="robots" content="noindex">
+<title>Packet Tracer sin miedo</title>
+<link rel="icon" href="icono-pt.svg">
+<link rel="stylesheet" href="comun.css">
+<style>
+/* ── piezas sólo de esta guía ── */
+.red-dib{margin-top:12px;background:#F6FAFF;border:2px solid var(--linea);border-radius:18px;padding:6px}
+.red-dib svg{width:100%;height:auto}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-weight:800;font-size:14px}
+.leyenda span{display:flex;align-items:center;gap:6px;background:#F6FAFF;border:2px solid var(--linea);border-radius:99px;padding:4px 10px}
+.leyenda i{width:14px;height:14px;border-radius:50%;display:inline-block}
+
+.tabla{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:8px;font-size:15.5px;overflow-wrap:normal}
+.tabla th{white-space:nowrap}
+.tabla .llega{display:block;color:var(--suave);font-weight:700;margin-top:2px}
+.tabla th{text-align:left;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--suave);padding:0 10px}
+.tabla td{background:#F6FAFF;padding:10px;vertical-align:top}
+.tabla td:first-child{border-radius:12px 0 0 12px;font-weight:900}
+.tabla td:last-child{border-radius:0 12px 12px 0}
+.tabla code{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--a2);white-space:nowrap}
+.tabla-caja{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* la pantalla de Packet Tracer por zonas */
+.pt-ventana{display:grid;gap:6px;background:#DDE6F1;border-radius:16px;padding:8px;border:2px solid #B9C7DA}
+.pt-ventana .z{border:2px solid transparent;border-radius:10px;background:#fff;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;font-weight:800;font-size:13px;color:var(--suave);cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.pt-ventana .z svg{width:20px;height:20px;color:var(--tinta)}
+.pt-ventana .z:active{transform:scale(.97)}
+.pt-ventana .z.activo{border-color:var(--d);background:#FFF1E8;box-shadow:0 0 0 4px rgba(255,122,61,.25)}
+.pt-ventana .z-menu{justify-content:flex-start;font-size:12px;overflow:hidden;white-space:nowrap}
+.pt-ventana .z-area{min-height:130px;flex-wrap:wrap;background:#fff;position:relative}
+.pt-ventana .z-area svg{width:30px;height:30px}
+.pt-ventana .z-area .lin{width:34px;height:3px;background:#14213D;border-radius:2px}
+.pt-ventana .z-area span{position:absolute;bottom:6px;right:10px;font-size:12px}
+.z-abajo{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+.pt-ventana .z-modelos b,.pt-ventana .z-modo b{font-size:11px;background:#EEF3FA;border-radius:6px;padding:2px 5px;color:var(--tinta)}
+.pt-ventana .z-modelos,.pt-ventana .z-modo,.pt-ventana .z-tipos{flex-wrap:wrap;gap:4px}
+
+/* ¿qué cable? */
+.jc-esc{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.jc-ap{display:grid;justify-items:center;gap:4px;width:96px;flex:none;text-align:center}
+.jc-ap b{font-size:13px;line-height:1.15}
+.jc-c{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--a);color:#fff;box-shadow:0 5px 0 var(--a2)}
+.jc-c svg{width:32px;height:32px}
+.jc-linea{flex:1;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#C3CEDD 0 8px,transparent 8px 14px);position:relative;overflow:hidden}
+.jc-linea i{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.jc-linea i[class]{transform:scaleX(1)}
+.jc-linea .jc-directo{background:#14213D}.jc-linea .jc-cruzado{background:repeating-linear-gradient(90deg,#14213D 0 9px,transparent 9px 15px)}
+.jc-linea .jc-consola{background:#5BC0F8}.jc-linea .jc-serial{background:#E5484D}
+.jc-preg{font-weight:700}
+.jc-ops{display:grid;gap:8px;margin-top:8px}
+.jc-op{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid var(--linea);border-bottom-width:5px;background:#fff;text-align:left;cursor:pointer;transition:transform .12s}
+.jc-op:active{transform:translateY(3px)}
+.jc-op i{width:46px;height:6px;border-radius:3px;flex:none}
+.jc-op.jc-directo i{background:#14213D}.jc-op.jc-cruzado i{background:repeating-linear-gradient(90deg,#14213D 0 7px,transparent 7px 12px)}.jc-op.jc-consola i{background:#5BC0F8}.jc-op.jc-serial i{background:#E5484D}
+.jc-op b{display:block;font-size:16px}.jc-op small{color:var(--suave);font-weight:700;font-size:13px}
+.jc-op.bien{border-color:var(--bien);background:#E6F8EE}.jc-op.mal{border-color:var(--mal);background:#FDECEC;animation:sacude .35s}
+.jc-fb{margin-top:10px}
+
+/* calculadora de IP */
+.ci-bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px;font-family:var(--mono);font-weight:800;font-size:12px}
+.ci-bits .oct{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px}
+.ci-bits i{font-style:normal;text-align:center;border-radius:3px;padding:4px 0;transition:background .25s,color .25s}
+.ci-bits i.r{background:#D6ECFC;color:var(--a2)}.ci-bits i.h{background:#FFF0C2;color:#8A5A00}
+.ci-bits em{font-style:normal;width:6px;text-align:center;color:var(--suave)}
+.ci-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
+.ci-c{background:#F6FAFF;border:2px solid var(--linea);border-radius:14px;padding:8px 12px}
+.ci-c small{display:block;color:var(--suave);font-weight:800;font-size:12.5px}
+.ci-c b{font-family:var(--mono);font-size:16px}
+.ci-red{border-color:#A6D6FA}.ci-bc{border-color:#FFD98A}
+.leyenda-bits{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px;font-weight:800;margin-top:4px}
+.leyenda-bits span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.leyenda-bits .r::before{background:#D6ECFC;border:2px solid #7CC0F3}.leyenda-bits .h::before{background:#FFF0C2;border:2px solid #F2C14E}
+input[type=range]{width:100%;height:44px;accent-color:var(--a)}
+.mr-r{margin-top:10px}
+
+/* IPv6 */
+.v6-c{margin-top:10px;background:#F6FAFF;border:2px solid var(--linea);border-radius:14px;padding:8px 12px}
+.v6-c small{display:block;color:var(--suave);font-weight:800;font-size:12.5px}
+.v6-c b{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}
+.v6-r{margin-top:10px}
+
+/* OSI */
+.osi-ins{font-size:16px}
+.osi-sueltas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.osi-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:8px 12px;border-radius:14px;border:2px solid var(--linea);border-bottom-width:5px;background:#fff;cursor:pointer;text-align:left;transition:transform .12s}
+.osi-b:active{transform:translateY(3px)}
+.osi-b b{font-size:15.5px}.osi-b small{font-size:12.5px;color:var(--suave);font-weight:700}
+.osi-pila{list-style:none;padding:0;display:grid;gap:6px;margin-top:12px}
+.osi-b.puesta{width:100%;flex-direction:row;align-items:center;gap:10px;border-color:#9FE0BB;background:#E6F8EE;cursor:default;animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
+.osi-b.puesta em{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.osi-b.puesta small{display:block}
+.osi-b.sacude,.pu-b.sacude{animation:sacude .35s;border-color:var(--mal)}
+.osi-r{margin-top:10px}
+
+/* TCP / UDP */
+.tc-esc{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tc-ap{display:grid;justify-items:center;gap:4px;width:76px;flex:none}
+.tc-ap span{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--a);color:#fff;box-shadow:0 5px 0 var(--a2)}
+.tc-ap span svg{width:28px;height:28px}
+.tc-ap b{font-size:13px}
+.tc-via{flex:1;position:relative;height:44px;border-bottom:4px dotted #C3CEDD}
+.tc-paq{position:absolute;left:0;top:4px;font-style:normal}
+.tc-paq span{display:block;background:var(--b);color:#4A3200;font-weight:900;font-size:12px;border-radius:9px;padding:6px 8px;box-shadow:0 3px 0 var(--b2);white-space:nowrap}
+.udp .tc-paq span{background:var(--d);color:#fff;box-shadow:0 3px 0 var(--d2)}
+.tc-log{margin-top:12px;padding-left:22px;display:grid;gap:6px}
+.tc-log li{animation:entra .3s both}
+.tc-log b{font-family:var(--mono);background:#FFF2CC;border-radius:6px;padding:0 6px}
+.tc-log li.perdido{color:var(--mal2)}
+.tc-log li.perdido b{background:#FDECEC;text-decoration:line-through}
+
+/* puertos */
+.pu-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}
+.pu-s,.pu-p{display:grid;gap:8px;align-content:start}
+.pu-b{min-height:52px;padding:6px 10px;border-radius:14px;border:2px solid var(--linea);border-bottom-width:5px;background:#fff;cursor:pointer;text-align:left;transition:transform .12s,border-color .2s}
+.pu-b b{display:block;font-size:15.5px}.pu-b small{font-size:12.5px;color:var(--suave);font-weight:700}
+.pu-num{text-align:center}.pu-num b{font-family:var(--mono);font-size:18px}
+.pu-b.elegido{border-color:var(--a);background:#E3F1FC;transform:translateY(-2px)}
+.pu-b.junto{border-color:#9FE0BB;background:#E6F8EE;opacity:.75;cursor:default}
+.pu-r{margin-top:10px}
+
+/* el simulador de consola */
+.tm-obj{background:#F6FAFF;border:2px solid var(--linea);border-radius:16px;padding:12px 14px}
+.tm-tit{display:block;font-size:16px;margin-bottom:6px}
+.tm-lista{padding-left:0;list-style:none;display:grid;gap:6px;counter-reset:ob}
+.tm-lista li{counter-increment:ob;display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px;transition:color .2s}
+.tm-lista li::before{content:counter(ob);flex:none;width:26px;height:26px;border-radius:8px;background:#DCE5F2;display:grid;place-items:center;font-weight:900;font-size:13px;transition:background .2s}
+.tm-lista li.listo{color:#14532D}
+.tm-lista li.listo::before{content:"";background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;animation:salta .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes salta{0%{transform:scale(.5)}100%{transform:scale(1)}}
+.tm{margin-top:12px;border-radius:16px;overflow:hidden;background:#0B1220;border:2px solid #1E2A44;box-shadow:0 6px 0 #1E2A44}
+.tm-barra{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#1B2742;color:#9FB2D6;font:800 12.5px var(--letra)}
+.tm-barra i{width:11px;height:11px;border-radius:50%;background:#FF5F57}.tm-barra i:nth-child(2){background:#FEBC2E}.tm-barra i:nth-child(3){background:#28C840;margin-right:6px}
+.tm-pant{height:300px;overflow-y:auto;padding:10px 12px;font:13.5px/1.5 var(--mono);color:#D7E3F4;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
+.tm-pant .tm-yo{color:#FFFFFF;font-weight:700}
+.tm-pant .tm-error{color:#FF8A8F}
+.tm-pant .tm-nota{color:#FFD166}
+.tm-pant .tm-gana{color:#7CF0A8;font-weight:800;margin-top:6px}
+.tm-fila{display:flex;align-items:center;gap:6px;padding:8px 12px 10px;border-top:1px solid #1E2A44;background:#0F182B}
+.tm-pr{font:700 14px var(--mono);color:#7DD3FC;white-space:nowrap;flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.tm-in{flex:1;min-width:0;height:44px;background:#16223A;border:2px solid #2A3A5E;border-radius:10px;color:#fff;font:700 16px var(--mono);padding:0 10px}
+.tm-in:focus{outline:none;border-color:#7DD3FC}
+.tm-ayuda{margin-top:10px}.tm-ayuda code{white-space:normal}
+
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:6px}
+.vs-c{display:grid;gap:6px;align-content:start;border-radius:16px;padding:12px;border:2px solid}
+.vs-c b{font-size:16px}.vs-c code{font-family:var(--mono);font-weight:800;font-size:14px}
+.vs-c span{font-size:14.5px;font-weight:700;padding-left:12px;position:relative}
+.vs-c span::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.vs-ip{background:#E3F1FC;border-color:#A6D6FA;color:#0B4A75}.vs-mac{background:#E6F8EE;border-color:#9FE0BB;color:#14532D}
+@media (min-width:760px){ .tm-pant{height:360px} }
+@media (max-width:359px){ .tabla{font-size:14px} .tabla code{font-size:12px} .tabla td{padding:8px 7px} .tm-pant{font-size:12.5px} }
+</style>
+</head>
+<body data-guia="pt">
+<header class="barra">
+  <div class="fila">
+    <a class="casa" href="./" aria-label="Volver a las guías"><i data-i="house"></i></a>
+    <span class="nom">Packet Tracer sin miedo</span>
+    <span class="pill rango"><i data-i="star"></i><span id="rango">Novato</span></span>
+    <span class="pill xp"><i data-i="zap"></i><span id="xp">0</span></span>
+  </div>
+  <div class="avance" aria-hidden="true"><i id="avance"></i></div>
+</header>
+
+<main>
+  <section class="portada">
+    <span class="burbuja"><i data-i="network"></i></span>
+    <h1>Packet Tracer<br>sin miedo</h1>
+    <p>De «¿qué es esto?» a configurar routers, VLAN, IPv6, FTP, correo y DNS. A mano.</p>
+    <div class="chips"><span>13 niveles</span><span>Consola de práctica</span><span>2 videos</span></div>
+  </section>
+
+  <nav class="mapa" aria-label="Niveles">
+    <h2>Tu camino</h2>
+    <div class="camino" id="camino"></div>
+  </nav>
+
+  <!-- ═══════════ NIVEL 0 ═══════════ -->
+  <section class="nivel" id="pt0" data-titulo="Conoce Packet Tracer" data-sub="La pantalla y para qué sirve" data-ico="monitor">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><b>Packet Tracer</b> es un simulador de redes de Cisco: armas redes con aparatos de mentiritas que se portan <mark>como los de verdad</mark>.</li>
+        <li>Es <b>gratis</b>: se baja de <b>netacad.com</b> con tu cuenta de Cisco Networking Academy.</li>
+        <li>Lo que haces se guarda en un archivo <code class="k">.pkt</code>. Ése es el que entregas.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Míralo</h3>
+      <div class="interfaz"></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer</h3>
+      <ol class="pasos" id="p-pt0">
+        <li><div>Abre Packet Tracer y entra con tu cuenta (o «Guest» si te deja).</div></li>
+        <li><div><b>File › New</b> para una práctica nueva.</div></li>
+        <li><div>Abajo a la izquierda toca <b>End Devices</b> y arrastra una <b>PC</b> al área blanca.</div></li>
+        <li><div>Dale <b>un clic</b> a la PC: se abre su ventana con las pestañas <b>Physical, Config, Desktop</b>. Casi todo lo harás en <b>Desktop</b>.</div></li>
+        <li><div>Guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>. Ponle nombre como pide tu profe (ej. <code class="k">AVS.01.09.01_Nombre_Apellidos.pkt</code>).</div></li>
+      </ol>
+      <div class="truco"><i data-i="lightbulb"></i><span>Si algo se movió y no lo encuentras: tecla <kbd>Esc</kbd> y vuelve a tocar. Y guarda seguido: Packet Tracer a veces se cierra solo.</span></div>
+    </div>
+    <div class="tarjeta">
+      <h3><i data-i="video"></i> Video: tu primera red en 9 minutos</h3>
+      <div class="video" data-id="EmyjMG4nN_4" data-titulo="Cómo crear una red, configurar router y switch de manera fácil" data-canal="InicioNG" data-dur="8:54"></div>
+    </div>
+    <div class="tarjeta examen" >
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt0">
+        <div class="p" data-bien="1" data-porque="Exacto: el .pkt es tu práctica completa.">
+          <b>¿Qué archivo entregas de Packet Tracer?</b>
+          <button>Un .docx</button><button>Un .pkt</button><button>Un .exe</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Ahí está «Simulation»: la red en cámara lenta.">
+          <b>¿Dónde cambias a modo «Simulation» para ver los paquetes?</b>
+          <button>En el menú File</button><button>En la ventana de la PC</button><button>Abajo a la derecha</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Sí: Desktop es el «escritorio» de la PC.">
+          <b>Para ponerle IP a una PC entras a la pestaña…</b>
+          <button>Desktop</button><button>Physical</button><button>Attributes</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 1 ═══════════ -->
+  <section class="nivel" id="pt1" data-titulo="Aparatos y cables" data-sub="Quién es quién y qué cable va" data-ico="cable">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Aparato</th><th>Para qué</th></tr>
+        <tr><td>Switch</td><td>Junta las PCs de <b>una misma red</b>. Es como una regleta de enchufes, pero de red. (El 2960 es el de siempre.)</td></tr>
+        <tr><td>Router</td><td>Une <b>redes distintas</b> (la 192.168.1 con la 192.168.2). Es la «puerta» para salir. (El 1941 o el 2911.)</td></tr>
+        <tr><td>PC / Laptop</td><td>Las computadoras de los usuarios. Están en <b>End Devices</b>.</td></tr>
+        <tr><td>Server</td><td>Una compu que da servicios: páginas web, correo, archivos (FTP), DNS.</td></tr>
+      </table></div>
+      <div class="ojo"><i data-i="lightbulb"></i><span><b>La regla de oro del cable:</b> aparatos DIFERENTES → <b>directo</b>. Aparatos IGUALES → <b>cruzado</b>. Excepción famosa: PC con router también va cruzado.</span></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Los focos del cable</h3>
+      <div class="leyenda"><span><i style="background:#2EBD6B"></i>Verde: conectado y funcionando</span><span><i style="background:#FF9F1C"></i>Naranja: esperando (el switch tarda ~30 s)</span><span><i style="background:#E5484D"></i>Rojo: apagado o cable equivocado</span></div>
+      <div class="ojo"><i data-i="triangle-alert"></i><span>En un <b>router</b> los focos salen ROJOS hasta que le escribes <code class="k">no shutdown</code> a la interfaz. No está roto: viene apagado de fábrica.</span></div>
+      <div class="truco"><i data-i="zap"></i><span>El cable con forma de <b>rayo</b> (Automatically Choose Connection Type) elige solo. Úsalo para ir rápido, pero apréndete la regla: en el examen te preguntan.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="gamepad-2"></i> Juego: ¿qué cable va?</h3>
+      <div class="juego-cables"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt1">
+        <div class="p" data-bien="1" data-porque="Switch con switch son iguales: cruzado.">
+          <b>Switch con switch, ¿qué cable?</b>
+          <button>Directo</button><button>Cruzado</button><button>Consola</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="El router une redes distintas.">
+          <b>¿Quién une la red 192.168.1.0 con la 192.168.2.0?</b>
+          <button>El router</button><button>El switch</button><button>El cable</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Viene apagado: falta no shutdown.">
+          <b>Conectaste un router y el foco sale rojo. ¿Qué le falta?</b>
+          <button>Otro cable</button><button>Reiniciar Packet Tracer</button><button>Prender la interfaz con no shutdown</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 2 ═══════════ -->
+  <section class="nivel" id="pt2" data-titulo="Direcciones IP" data-sub="La dirección de cada aparato" data-ico="calculator" data-color="#FF7A3D" data-color2="#D6531A">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>La <b>IP</b> es la dirección de cada aparato: <b>4 números del 0 al 255</b> con puntos. Ej. <code class="k">192.168.1.10</code></li>
+        <li>La <b>máscara</b> dice qué parte es el «apellido» (la red) y qué parte el «nombre» (la PC). Con <code class="k">255.255.255.0</code> (o <b>/24</b>): los <mark>primeros 3 números son la red</mark> y el último es la PC.</li>
+        <li>Para hablarse <b>sin router</b>, dos PCs necesitan <b>el mismo apellido</b> (la misma red).</li>
+        <li>El <b>gateway</b> (puerta de enlace) es la IP del <b>router</b> de tu red: por ahí sales a otras redes.</li>
+        <li>En una /24 <b>no se usan</b> el <code class="k">.0</code> (es la red) ni el <code class="k">.255</code> (broadcast: «a todos»). Quedan 254 para PCs.</li>
+      </ul>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="calculator"></i> Calculadora: mueve la barra</h3>
+      <div class="calc-ip"></div>
+      <div class="leyenda-bits"><span class="r">Bits de la red</span><span class="h">Bits de las PCs</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="network"></i> ¿Se pueden hablar?</h3>
+      <div class="misma-red"></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="monitor"></i> Práctica: configura una PC</h3>
+      <div class="form-pc" id="pc-a" data-pc="PC2" data-red="192.168.10.0" data-p="24" data-gw="192.168.10.1" data-ocupadas="192.168.10.10"
+        data-tarea="La red es 192.168.10.0 con máscara 255.255.255.0. El router es 192.168.10.1 y la PC1 ya tiene la 192.168.10.10. Configura la PC2."></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer</h3>
+      <ol class="pasos" id="p-pt2">
+        <li><div>Clic a la PC › <b>Desktop</b> › <b>IP Configuration</b>.</div></li>
+        <li><div>Deja marcado <b>Static</b> y escribe <b>IPv4 Address</b>, <b>Subnet Mask</b> y <b>Default Gateway</b>. Se guarda solo, no hay botón.</div></li>
+        <li><div>Para probar: <b>Desktop › Command Prompt</b> y escribe:
+<pre class="cod" data-lang="pc">C:\>ping 192.168.10.11</pre></div></li>
+        <li><div><b>Reply from…</b> = ¡sí llega! &nbsp; <b>Request timed out</b> = no llega. El primer ping a veces se pierde (está preguntando quién es quién): es normal.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt2">
+        <div class="p" data-bien="1" data-porque="Con /24 manda el tercer número: 1 y 2 son redes distintas.">
+          <b>192.168.1.5 y 192.168.2.5 con máscara 255.255.255.0, ¿se hacen ping sin router?</b>
+          <button>Sí</button><button>No</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="El .255 es broadcast y el .0 es la red.">
+          <b>¿Cuál SÍ le puedes poner a una PC en la red 192.168.1.0/24?</b>
+          <button>192.168.1.0</button><button>192.168.1.255</button><button>192.168.1.33</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="El gateway siempre es el router de tu red.">
+          <b>El «Default Gateway» de una PC es…</b>
+          <button>La IP del router de su red</button><button>La IP de la otra PC</button><button>La máscara</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 3 ═══════════ -->
+  <section class="nivel" id="pt3" data-titulo="Tu primera red (estrella)" data-sub="Un switch y 5 PCs" data-ico="network">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Topología de <b>estrella</b>: todas las PCs van a <mark>un aparato en el centro</mark> (el switch). Es la más usada.</li>
+        <li>Todas en la <b>misma red</b> (192.168.1.x), así que <b>no necesitas router</b> ni gateway.</li>
+        <li>Si se cae un cable, sólo esa PC se queda sin red; las demás siguen.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así se ve</h3>
+      <div class="red-dib" data-red='{"titulo":"Red en estrella: un switch con 5 PCs","alto":250,"nodos":[{"x":50,"y":44,"ico":"ethernet-port","t":"Switch 2960","color":"#14213D","r":26},{"x":12,"y":14,"ico":"monitor","t":"PC0","t2":".10"},{"x":88,"y":14,"ico":"monitor","t":"PC1","t2":".11"},{"x":9,"y":72,"ico":"monitor","t":"PC2","t2":".12"},{"x":91,"y":72,"ico":"monitor","t":"PC3","t2":".13"},{"x":50,"y":84,"ico":"monitor","t":"PC4","t2":".14"}],"cables":[[0,1],[0,2],[0,3],[0,4],[0,5]]}'></div>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Topología</th><th>Cómo es</th></tr>
+        <tr><td>Estrella</td><td>Todos a un centro (switch). La de las escuelas y oficinas.</td></tr>
+        <tr><td>Bus</td><td>Todos colgados de un solo cable. Si se rompe, se cae todo.</td></tr>
+        <tr><td>Anillo</td><td>Cada uno con el de al lado, en círculo.</td></tr>
+        <tr><td>Malla</td><td>Todos con todos. Carísima pero casi nunca se cae.</td></tr>
+        <tr><td>Árbol</td><td>Estrellas colgadas de otras estrellas (varios switches).</td></tr>
+      </table></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer (como la AVS.01.09.01)</h3>
+      <ol class="pasos" id="p-pt3">
+        <li><div><b>Network Devices › Switches</b> › arrastra un <b>2960</b> al centro.</div></li>
+        <li><div><b>End Devices</b> › arrastra <b>5 PCs</b> alrededor.</div></li>
+        <li><div><b>Connections</b> › <b>Copper Straight-Through</b> (raya negra). Clic en la PC › <b>FastEthernet0</b>, luego clic en el switch › <b>FastEthernet0/1</b>. Repite: PC1 a Fa0/2, PC2 a Fa0/3…</div></li>
+        <li><div>Espera a que los focos se pongan <b>verdes</b> (unos 30 segundos). Truco: <b>Fast Forward Time</b>, abajo, lo adelanta.</div></li>
+        <li><div>A cada PC: <b>Desktop › IP Configuration</b>: 192.168.1.10, .11, .12, .13 y .14, máscara <b>255.255.255.0</b>.</div></li>
+        <li><div>Prueba: en PC0 › Command Prompt › <code class="k">ping 192.168.1.14</code>. Saca captura del <b>Reply</b>.</div></li>
+        <li><div>Ponle nombre a cada aparato (clic › <b>Config</b> › Display Name) y etiquetas con la herramienta <b>Note</b> (tecla <kbd>N</kbd>): la rúbrica premia el orden.</div></li>
+        <li><div>Guarda el .pkt.</div></li>
+      </ol>
+      <div class="truco"><i data-i="mail"></i><span>Prueba rápida sin escribir: el <b>sobre cerrado</b> de arriba (Add Simple PDU). Clic en PC0, clic en PC4 y abajo a la derecha debe decir <b>Successful</b>.</span></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt3">
+        <div class="p" data-bien="1" data-porque="Todos al centro: estrella.">
+          <b>5 PCs conectadas a un switch en el centro es topología de…</b>
+          <button>Anillo</button><button>Estrella</button><button>Bus</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="PC y switch son diferentes: directo.">
+          <b>¿Qué cable usas de cada PC al switch?</b>
+          <button>Copper Straight-Through</button><button>Copper Cross-Over</button><button>Console</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Todas son de la misma red: el switch basta.">
+          <b>En esta red, ¿hace falta gateway?</b>
+          <button>Sí, siempre</button><button>Sí, el del switch</button><button>No: no hay router y todas son de la misma red</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 4 ═══════════ -->
+  <section class="nivel" id="pt4" data-titulo="Modelo OSI y capa 2" data-sub="Las 7 capas, la MAC y el switch" data-ico="layers" data-color="#2EBD6B" data-color2="#1E8B4D">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>El <b>modelo OSI</b> parte la comunicación en <b>7 capas</b>, como los pisos de un edificio. Cada piso hace una sola chamba.</li>
+        <li>El modelo <b>TCP/IP</b> es el que se usa de verdad y tiene <b>4</b>: Aplicación (junta 7, 6 y 5), Transporte (4), Internet (3) y Acceso a la red (2 y 1).</li>
+        <li>La <b>capa 2</b> (Enlace) es la del <b>switch</b>: usa la <b>MAC</b>, una dirección que viene grabada en cada tarjeta de red (ej. <code class="k">0001.4295.A3B7</code>).</li>
+        <li>El switch se va aprendiendo qué MAC está en cada puerto: eso es su <b>tabla MAC</b> (<code class="k">show mac address-table</code>).</li>
+      </ul>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="gamepad-2"></i> Juego: arma el edificio OSI</h3>
+      <div class="osi-juego"></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> IP contra MAC</h3>
+      <div class="vs">
+        <div class="vs-c vs-ip"><b>IP · capa 3</b><code>192.168.1.10</code><span>La pones tú (o el DHCP)</span><span>La lee el router</span><span>Como tu dirección de casa: cambia si te mudas</span></div>
+        <div class="vs-c vs-mac"><b>MAC · capa 2</b><code>0001.4295.A3B7</code><span>Viene de fábrica</span><span>La lee el switch</span><span>Como tu CURP: no cambia</span></div>
+      </div>
+      <div class="truco"><i data-i="lightbulb"></i><span>Estándares de Ethernet (capa 2): <b>FastEthernet</b> = 100 Mbps (los puertos Fa0/1…), <b>GigabitEthernet</b> = 1000 Mbps (los Gig0/1…). La norma se llama <b>IEEE 802.3</b>.</span></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt4">
+        <div class="p" data-bien="2" data-porque="Capa 3 = Red = IP = router.">
+          <b>¿En qué capa del OSI trabaja el router (las IP)?</b>
+          <button>1 · Física</button><button>2 · Enlace</button><button>3 · Red</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="El switch es capa 2 y lee MAC.">
+          <b>El switch decide a qué puerto mandar con…</b>
+          <button>La dirección MAC</button><button>La IP</button><button>El nombre de la PC</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="TCP y UDP son de Transporte, la 4.">
+          <b>TCP y UDP son de la capa…</b>
+          <button>3 · Red</button><button>4 · Transporte</button><button>7 · Aplicación</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 5 ═══════════ -->
+  <section class="nivel" id="pt5" data-titulo="La consola (CLI)" data-sub="Configurar escribiendo comandos" data-ico="square-terminal" data-color="#14213D" data-color2="#000">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>A switches y routers se les configura <b>escribiendo</b>: clic al aparato › pestaña <b>CLI</b>.</li>
+        <li>Hay <b>pisos</b> (modos). El final del renglón te dice en cuál estás:</li>
+      </ul>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Ves</th><th>Modo</th></tr>
+        <tr><td><code>Switch&gt;</code></td><td>Usuario: sólo ver poquito<br><small class="llega">Es donde empiezas</small></td></tr>
+        <tr><td><code>Switch#</code></td><td>Privilegiado: ver todo y guardar<br><small class="llega">Llegas con <code>enable</code></small></td></tr>
+        <tr><td><code>Switch<wbr>(config)#</code></td><td>Configuración del equipo<br><small class="llega">Llegas con <code>configure terminal</code></small></td></tr>
+        <tr><td><code>Switch<wbr>(config-if)#</code></td><td>Un puerto<br><small class="llega">Llegas con <code>interface fa0/1</code></small></td></tr>
+        <tr><td><code>Switch<wbr>(config-line)#</code></td><td>La consola o el acceso remoto<br><small class="llega">Llegas con <code>line console 0</code></small></td></tr>
+        <tr><td><code>Switch<wbr>(config-vlan)#</code></td><td>Una VLAN<br><small class="llega">Llegas con <code>vlan 10</code></small></td></tr>
+      </table></div>
+      <div class="truco"><i data-i="lightbulb"></i><span><code class="k">exit</code> baja UN piso. <code class="k">end</code> te regresa directo al <b>#</b>. Puedes abreviar (<code class="k">conf t</code>, <code class="k">sh run</code>) y <code class="k">?</code> te dice qué puedes escribir.</span></div>
+      <div class="ojo"><i data-i="triangle-alert"></i><span><b>% Invalid input detected at '^' marker</b> = escribiste algo mal. La flechita <b>^</b> señala dónde. Revisa la letra y en qué modo estás.</span></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> La configuración básica de cualquier switch</h3>
+<pre class="cod" data-lang="ios">Switch>enable
+Switch#configure terminal
+! el nombre del equipo
+Switch(config)#hostname SW-PISO1
+! contraseña cifrada para entrar al #
+SW-PISO1(config)#enable secret cisco123
+! contraseña de la consola
+SW-PISO1(config)#line console 0
+SW-PISO1(config-line)#password cisco
+SW-PISO1(config-line)#login
+SW-PISO1(config-line)#exit
+! el aviso que sale al entrar
+SW-PISO1(config)#banner motd #Solo personal autorizado#
+SW-PISO1(config)#end
+! ver todo y guardar
+SW-PISO1#show running-config
+SW-PISO1#copy running-config startup-config</pre>
+      <div class="truco"><i data-i="copy"></i><span>«Copiar» copia sólo los comandos (sin el <code class="k">Switch#</code> ni los comentarios con <b>!</b>), listos para pegar en la CLI.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="square-terminal"></i> Practica aquí (es como la CLI de Packet Tracer)</h3>
+      <div class="terminal" data-mision="basico"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt5">
+        <div class="p" data-bien="1" data-porque="El # es el modo privilegiado.">
+          <b>Ves <code class="k">Switch#</code>. ¿En qué modo estás?</b>
+          <button>Usuario</button><button>Privilegiado</button><button>Configuración</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="hostname va en (config)#.">
+          <b>¿Dónde escribes <code class="k">hostname</code>?</b>
+          <button>Switch&gt;</button><button>Switch#</button><button>Switch(config)#</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Si no guardas, al reiniciar se pierde.">
+          <b>¿Qué hace <code class="k">copy running-config startup-config</code>?</b>
+          <button>Guarda la configuración</button><button>Borra todo</button><button>Reinicia el switch</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 6 ═══════════ -->
+  <section class="nivel" id="pt6" data-titulo="VLANs" data-sub="Un switch partido en varios" data-ico="split" data-color="#7C5CFF" data-color2="#5A3FD1">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Una <b>VLAN</b> parte un switch en varios <b>switches de mentiritas</b>.</li>
+        <li>Las PCs de la VLAN 10 <mark>no ven</mark> a las de la VLAN 20, aunque estén en el mismo switch. Así Ventas no se mete con Administración.</li>
+        <li>Cada puerto se pone en <b>modo access</b> y se le dice a qué VLAN pertenece.</li>
+        <li>Para que dos VLAN se hablen hace falta un <b>router</b> (eso es otro tema: «router on a stick»).</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así se ve (como la AVS.01.05.01)</h3>
+      <div class="red-dib" data-red='{"titulo":"Un switch con VLAN 10 Administración y VLAN 20 Ventas","alto":240,"focos":false,"nodos":[{"x":50,"y":42,"ico":"ethernet-port","t":"SW-EMPRESA","color":"#14213D","r":26},{"x":10,"y":14,"ico":"monitor","t":"Fa0/1","color":"#1593E6"},{"x":10,"y":46,"ico":"monitor","t":"Fa0/2","color":"#1593E6"},{"x":10,"y":78,"ico":"monitor","t":"…Fa0/5","color":"#1593E6"},{"x":90,"y":14,"ico":"monitor","t":"Fa0/6","color":"#FF7A3D"},{"x":90,"y":46,"ico":"monitor","t":"Fa0/7","color":"#FF7A3D"},{"x":90,"y":78,"ico":"monitor","t":"…Fa0/10","color":"#FF7A3D"}],"cables":[[0,1,"#1593E6"],[0,2,"#1593E6"],[0,3,"#1593E6"],[0,4,"#FF7A3D"],[0,5,"#FF7A3D"],[0,6,"#FF7A3D"]]}'></div>
+      <div class="leyenda"><span><i style="background:#1593E6"></i>VLAN 10 ADMIN · 192.168.10.x</span><span><i style="background:#FF7A3D"></i>VLAN 20 VENTAS · 192.168.20.x</span></div>
+<pre class="cod" data-lang="ios">Switch>enable
+Switch#configure terminal
+Switch(config)#hostname SW-EMPRESA
+! crear las VLAN con su nombre
+SW-EMPRESA(config)#vlan 10
+SW-EMPRESA(config-vlan)#name ADMIN
+SW-EMPRESA(config-vlan)#exit
+SW-EMPRESA(config)#vlan 20
+SW-EMPRESA(config-vlan)#name VENTAS
+SW-EMPRESA(config-vlan)#exit
+! los puertos 1 a 5 a la VLAN 10
+SW-EMPRESA(config)#interface range fa0/1 - 5
+SW-EMPRESA(config-if-range)#switchport mode access
+SW-EMPRESA(config-if-range)#switchport access vlan 10
+SW-EMPRESA(config-if-range)#exit
+! los puertos 6 a 10 a la VLAN 20
+SW-EMPRESA(config)#interface range fa0/6 - 10
+SW-EMPRESA(config-if-range)#switchport mode access
+SW-EMPRESA(config-if-range)#switchport access vlan 20
+SW-EMPRESA(config-if-range)#end
+SW-EMPRESA#show vlan brief
+SW-EMPRESA#show mac address-table
+SW-EMPRESA#write</pre>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="square-terminal"></i> Practica la misión de las VLAN</h3>
+      <div class="terminal" data-mision="vlans"></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer</h3>
+      <ol class="pasos" id="p-pt6">
+        <li><div>Un switch 2960 y 10 PCs. Cable directo: PC0 a Fa0/1, PC1 a Fa0/2… PC9 a Fa0/10.</div></li>
+        <li><div>Escribe en la CLI del switch lo de arriba (o pégalo con «Copiar»).</div></li>
+        <li><div>IPs: PCs de Administración <b>192.168.10.1 a .5</b> y de Ventas <b>192.168.20.1 a .5</b>, máscara 255.255.255.0.</div></li>
+        <li><div>Ping entre dos de la <b>misma</b> VLAN: debe llegar. Entre VLAN <b>distintas</b>: NO debe llegar (y eso está bien, es la idea).</div></li>
+        <li><div>Capturas para la tarea: los pings, <code class="k">show mac address-table</code> y el comando <code class="k">hostname</code>.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt6">
+        <div class="p" data-bien="1" data-porque="Están separadas: no se ven sin router.">
+          <b>Una PC de la VLAN 10 hace ping a una de la VLAN 20 (mismo switch, sin router). ¿Llega?</b>
+          <button>Sí</button><button>No</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="range = varios puertos de un jalón.">
+          <b>¿Qué comando entra a los puertos 1 al 5 de un jalón?</b>
+          <button>interface range fa0/1 - 5</button><button>interface fa0/1-5 todos</button><button>vlan 1 - 5</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="show vlan brief enseña cada VLAN y sus puertos.">
+          <b>¿Con qué compruebas qué puertos tiene cada VLAN?</b>
+          <button>show running</button><button>ping</button><button>show vlan brief</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 7 ═══════════ -->
+  <section class="nivel" id="pt7" data-titulo="Router con dos redes" data-sub="Que la red 1 hable con la red 2" data-ico="router" data-color="#FF7A3D" data-color2="#D6531A">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>Cada <b>puerto del router</b> (interfaz) va a una red distinta y lleva <b>su propia IP</b>.</li>
+        <li>Esa IP es el <b>gateway</b> de las PCs de esa red.</li>
+        <li>Las interfaces del router vienen <mark>apagadas</mark>: siempre <code class="k">no shutdown</code>.</li>
+        <li>Al abrir la CLI te pregunta «initial configuration dialog?»: contesta <b>no</b>.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así se ve (como la AVS.02.04.01)</h3>
+      <div class="red-dib" data-red='{"titulo":"PC1 en la red 1, router R1 en medio y PC2 en la red 2","alto":200,"nodos":[{"x":12,"y":40,"ico":"monitor","t":"PC1","t2":"192.168.1.10"},{"x":50,"y":40,"ico":"router","t":"R1","color":"#FF7A3D","r":26},{"x":88,"y":40,"ico":"monitor","t":"PC2","t2":"192.168.2.10"}],"cables":[[0,1,"#14213D","cruzado"],[1,2,"#14213D","cruzado"]]}'></div>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>Equipo</th><th>IP</th><th>Gateway</th></tr>
+        <tr><td>R1 G0/0</td><td><code>192.168.1.1</code></td><td>—</td></tr>
+        <tr><td>R1 G0/1</td><td><code>192.168.2.1</code></td><td>—</td></tr>
+        <tr><td>PC1</td><td><code>192.168.1.10</code></td><td><code>192.168.1.1</code></td></tr>
+        <tr><td>PC2</td><td><code>192.168.2.10</code></td><td><code>192.168.2.1</code></td></tr>
+      </table></div>
+      <p style="margin-top:6px"><b>Máscara de todos:</b> <code class="k">255.255.255.0</code></p>
+<pre class="cod" data-lang="ios">Would you like to enter the initial configuration dialog? [yes/no]: no
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+! la puerta de la red 1
+R1(config)#interface gigabitEthernet 0/0
+R1(config-if)#description Red 1 de la PC1
+R1(config-if)#ip address 192.168.1.1 255.255.255.0
+R1(config-if)#no shutdown
+R1(config-if)#exit
+! la puerta de la red 2
+R1(config)#interface gigabitEthernet 0/1
+R1(config-if)#description Red 2 de la PC2
+R1(config-if)#ip address 192.168.2.1 255.255.255.0
+R1(config-if)#no shutdown
+R1(config-if)#end
+R1#show ip interface brief
+R1#copy running-config startup-config</pre>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="square-terminal"></i> Practica la misión del router</h3>
+      <div class="terminal" data-mision="router"></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="monitor"></i> Configura la PC2</h3>
+      <div class="form-pc" id="pc-b" data-pc="PC2" data-red="192.168.2.0" data-p="24" data-gw="192.168.2.1" data-tarea="La PC2 está en la red 2 (192.168.2.0 /24). El router de esa red es la G0/1 del R1. Ponle IP, máscara y gateway."></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer</h3>
+      <ol class="pasos" id="p-pt7">
+        <li><div>Arrastra un router <b>1941</b> (Network Devices › Routers) y 2 PCs.</div></li>
+        <li><div>PC1 a la <b>GigabitEthernet0/0</b> y PC2 a la <b>GigabitEthernet0/1</b> con <b>Copper Cross-Over</b> (PC con router = cruzado). Si pones un switch en medio, PC‑switch y switch‑router van con directo.</div></li>
+        <li><div>CLI del router: los comandos de arriba.</div></li>
+        <li><div>IP, máscara y <b>gateway</b> en cada PC (la tabla de arriba).</div></li>
+        <li><div>Ping de PC1 a PC2 <b>y</b> de PC2 a PC1 (la rúbrica pide los dos sentidos). Captura.</div></li>
+        <li><div>Captura de <code class="k">show ip interface brief</code>: las dos deben decir <b>up / up</b>.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt7">
+        <div class="p" data-bien="0" data-porque="El gateway de PC2 es la IP del router en su red.">
+          <b>¿Cuál es el gateway de la PC2 (192.168.2.10)?</b>
+          <button>192.168.2.1</button><button>192.168.1.1</button><button>192.168.2.10</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Sin no shutdown la interfaz sigue apagada.">
+          <b>Pusiste la IP en la G0/0 pero sigue en rojo. ¿Qué falta?</b>
+          <button>write</button><button>Otro hostname</button><button>no shutdown</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="«up up» = prendida y funcionando.">
+          <b>En <code class="k">show ip interface brief</code>, ¿qué quieres ver en Status y Protocol?</b>
+          <button>down / down</button><button>up / up</button><button>administratively down</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 8 ═══════════ -->
+  <section class="nivel" id="pt8" data-titulo="IPv6" data-sub="Las direcciones nuevas, más largas" data-ico="hash" data-color="#0E9F9A" data-color2="#08706C">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li>IPv4 tiene ~4,300 millones de direcciones y <b>ya no alcanzan</b>. IPv6 tiene muchísimas más.</li>
+        <li>Es de <b>128 bits</b>: <mark>8 bloques de 4 caracteres</mark> (0-9 y A-F) separados por <b>:</b> Ej. <code class="k">2001:DB8:1::1</code></li>
+        <li>La «máscara» se escribe con diagonal: casi siempre <b>/64</b>.</li>
+        <li>Cada interfaz también se pone sola una dirección que empieza con <b>FE80</b> (link-local): sólo sirve dentro de su red.</li>
+        <li>El router necesita <code class="k">ipv6 unicast-routing</code> para pasar IPv6 de una red a otra.</li>
+      </ul>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="hash"></i> Abrevia (y desabrevia) IPv6</h3>
+      <div class="ipv6-calc"></div>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> El router con IPv4 e IPv6 (como la AVS.02.06.01)</h3>
+<pre class="cod" data-lang="ios">Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+! deja que el router pase IPv6 entre redes
+R1(config)#ipv6 unicast-routing
+R1(config)#interface gigabitEthernet 0/0
+R1(config-if)#ip address 192.168.1.1 255.255.255.0
+R1(config-if)#ipv6 address 2001:DB8:1::1/64
+R1(config-if)#no shutdown
+R1(config-if)#exit
+R1(config)#interface gigabitEthernet 0/1
+R1(config-if)#ip address 192.168.2.1 255.255.255.0
+R1(config-if)#ipv6 address 2001:DB8:2::1/64
+R1(config-if)#no shutdown
+R1(config-if)#end
+R1#show ipv6 interface brief</pre>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th>PC</th><th>IPv6 y gateway</th></tr>
+        <tr><td>PC1</td><td><code>2001:DB8:1::10</code><small class="llega">Gateway <code>2001:DB8:1::1</code></small></td></tr>
+        <tr><td>PC2</td><td><code>2001:DB8:2::10</code><small class="llega">Gateway <code>2001:DB8:2::1</code></small></td></tr>
+      </table></div>
+      <p style="margin-top:6px"><b>Prefijo de todas:</b> <code class="k">64</code></p>
+      <div class="truco"><i data-i="lightbulb"></i><span>En la PC: <b>Desktop › IP Configuration</b>, más abajo viene <b>IPv6 Configuration</b>: elige <b>Static</b> y llena IPv6 Address, el /64 y el gateway. Para probar: <code class="k">ping 2001:DB8:2::10</code> en el Command Prompt.</span></div>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="square-terminal"></i> Practica la misión IPv6</h3>
+      <div class="terminal" data-mision="ipv6"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt8">
+        <div class="p" data-bien="1" data-porque="Se quitan ceros de adelante y los bloques en cero se vuelven ::">
+          <b>¿Cómo se abrevia 2001:0DB8:0000:0000:0000:0000:0000:0001?</b>
+          <button>2001:DB8:0:1</button><button>2001:DB8::1</button><button>2001::DB8::1</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Sin ese comando el router no pasa IPv6.">
+          <b>¿Qué comando deja que el router pase IPv6 entre redes?</b>
+          <button>ipv6 unicast-routing</button><button>ipv6 enable all</button><button>no shutdown</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="FE80 = link-local, se pone sola.">
+          <b>Una dirección que empieza con FE80 es…</b>
+          <button>La del gateway de internet</button><button>Un error</button><button>Link-local: sólo vale dentro de su red</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 9 ═══════════ -->
+  <section class="nivel" id="pt9" data-titulo="TCP, UDP y FTP" data-sub="Cómo viajan los datos y un servidor de archivos" data-ico="folder-up" data-color="#1593E6" data-color2="#0B6FB3">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <div class="tabla-caja"><table class="tabla">
+        <tr><th></th><th>TCP</th><th>UDP</th></tr>
+        <tr><td>Antes de mandar</td><td>Saluda (3 pasos)</td><td>No saluda</td></tr>
+        <tr><td>¿Avisa si llegó?</td><td>Sí (ACK) y reenvía lo perdido</td><td>No</td></tr>
+        <tr><td>Velocidad</td><td>Más lento, seguro</td><td>Más rápido</td></tr>
+        <tr><td>Lo usan</td><td>Web, correo, <b>FTP</b></td><td>Video en vivo, llamadas, juegos, DNS</td></tr>
+      </table></div>
+      <ul class="puntos" style="margin-top:12px">
+        <li><b>FTP</b> sirve para subir y bajar archivos de un servidor. Usa <b>TCP</b>, puerto <b>21</b>.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Míralo en cámara lenta</h3>
+      <div class="saludo-tcp"></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> FTP en Packet Tracer (como la AVS.03.01.01)</h3>
+      <ol class="pasos" id="p-pt9">
+        <li><div>Un <b>Server</b> y una PC conectados a un switch. Server: 192.168.1.100 /24. PC: 192.168.1.10 /24.</div></li>
+        <li><div>Ping de la PC al server (captura).</div></li>
+        <li><div>Server › <b>Services</b> › <b>FTP</b>: que diga <b>On</b>. Ya trae el usuario <b>cisco</b> / <b>cisco</b>. Para uno tuyo: escribe Username y Password, palomea Write, Read, Delete, Rename y List, y <b>Add</b>.</div></li>
+        <li><div>En la PC › <b>Command Prompt</b>:
+<pre class="cod" data-lang="pc">C:\>ftp 192.168.1.100
+Trying to connect...192.168.1.100
+Connected to 192.168.1.100
+220- Welcome to PT Ftp server
+Username:cisco
+331- Username ok, need password
+Password:
+230- Logged in
+(passive mode On)
+ftp>dir
+ftp>quit</pre></div></li>
+        <li><div>Para subir un archivo: en la PC abre <b>Desktop › Text Editor</b>, escribe algo y guárdalo como <code class="k">tarea.txt</code>. Luego en ftp: <code class="k">put tarea.txt</code>. Para bajar uno del server: <code class="k">get</code> + el nombre de uno de la lista de <code class="k">dir</code>.</div></li>
+        <li><div><b>Para demostrar TCP</b>: abajo a la derecha pasa a <b>Simulation</b> › <b>Edit Filters</b> › deja sólo <b>FTP</b> y <b>TCP</b> › repite el ftp › dale <b>Play</b>. Toca un sobrecito de la lista: verás la capa de TCP con <b>SYN</b>, <b>ACK</b>… Captura eso.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt9">
+        <div class="p" data-bien="1" data-porque="SYN, SYN-ACK, ACK: el saludo de 3 pasos.">
+          <b>¿Cómo se llama el saludo que hace TCP antes de mandar?</b>
+          <button>Ping de 5 pasos</button><button>Saludo de 3 pasos (SYN, SYN-ACK, ACK)</button><button>Broadcast</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="FTP = puerto 21.">
+          <b>¿Qué puerto usa FTP?</b>
+          <button>21</button><button>80</button><button>53</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Para lo que no puede esperar, se usa UDP.">
+          <b>Una videollamada prefiere…</b>
+          <button>TCP, porque es seguro</button><button>FTP</button><button>UDP, porque es más rápido</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 10 ═══════════ -->
+  <section class="nivel" id="pt10" data-titulo="Correo: SMTP y POP3" data-sub="Mandar y recibir mails en tu red" data-ico="mail" data-color="#E5484D" data-color2="#B4262B">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><b>SMTP</b> (puerto <b>25</b>) <mark>manda</mark> el correo al servidor.</li>
+        <li><b>POP3</b> (puerto <b>110</b>) <mark>baja</mark> el correo del servidor a tu PC.</li>
+        <li>Truco para acordarte: <b>S</b>MTP = <b>S</b>ale. <b>P</b>OP3 = te lo <b>P</b>asan.</li>
+      </ul>
+    </div>
+    <div class="tarjeta mira">
+      <h3><i data-i="eye"></i> Así viaja</h3>
+      <div class="red-dib" data-red='{"titulo":"PC0 manda con SMTP al servidor y PC1 baja con POP3","alto":190,"nodos":[{"x":12,"y":40,"ico":"monitor","t":"PC0 (manda)","t2":"SMTP 25"},{"x":50,"y":40,"ico":"server","t":"Server de correo","t2":"192.168.1.100","color":"#E5484D","r":26},{"x":88,"y":40,"ico":"monitor","t":"PC1 (recibe)","t2":"POP3 110"}],"cables":[[0,1,"#E5484D"],[1,2,"#1593E6"]]}'></div>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer (como la AVS.03.02.01)</h3>
+      <ol class="pasos" id="p-pt10">
+        <li><div>Server (192.168.1.100) y 2 PCs (.10 y .11) en un switch. Ping de prueba.</div></li>
+        <li><div>Server › <b>Services</b> › <b>EMAIL</b>: <b>SMTP Service On</b> y <b>POP3 Service On</b>.</div></li>
+        <li><div><b>Domain Name</b>: <code class="k">mazi.com</code> y botón <b>Set</b>.</div></li>
+        <li><div>Usuarios: User <code class="k">lorena</code>, Password <code class="k">123</code>, botón <b>+</b>. Otro: <code class="k">carlos</code> / <code class="k">123</code>, <b>+</b>.</div></li>
+        <li><div>PC0 › <b>Desktop › Email</b>: llénalo como en la práctica de abajo y <b>Save</b>.</div></li>
+        <li><div><b>Compose</b>: To <code class="k">carlos@mazi.com</code>, Subject y mensaje › <b>Send</b>. Abajo debe decir <b>Send Success</b>.</div></li>
+        <li><div>PC1: configura su Email con el usuario carlos › <b>Receive</b>. Ahí está el correo. Captura las dos pantallas.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="mail"></i> Práctica: la configuración del correo de PC0</h3>
+      <div class="form-servidor" id="mail-a" data-titulo="PC0 · Desktop › Email › Configure Mail" data-tarea="El servidor es 192.168.1.100, el dominio es mazi.com y el usuario de PC0 es lorena con contraseña 123."
+        data-campos='[{"n":"Your Name","re":"\\S","ayuda":"Your Name: cualquier nombre"},{"n":"Email Address","v":"lorena@mazi.com","ayuda":"Email Address: usuario@dominio"},{"n":"Incoming Mail Server","v":"192.168.1.100","ayuda":"Incoming (POP3): la IP del server"},{"n":"Outgoing Mail Server","v":"192.168.1.100","ayuda":"Outgoing (SMTP): la IP del server"},{"n":"User Name","v":"lorena","ayuda":"User Name: lorena"},{"n":"Password","v":"123","ayuda":"Password: 123"}]'></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt10">
+        <div class="p" data-bien="0" data-porque="SMTP sale, POP3 te lo pasan.">
+          <b>¿Qué protocolo MANDA el correo?</b>
+          <button>SMTP</button><button>POP3</button><button>DNS</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="POP3 = 110.">
+          <b>¿Qué puerto usa POP3?</b>
+          <button>25</button><button>80</button><button>110</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="Sin Set el dominio no se guarda.">
+          <b>Escribiste el Domain Name en el server. ¿Qué botón lo guarda?</b>
+          <button>Save</button><button>Set</button><button>Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 11 ═══════════ -->
+  <section class="nivel" id="pt11" data-titulo="DNS y página web" data-sub="Escribir www.algo.com en vez de una IP" data-ico="globe" data-color="#2EBD6B" data-color2="#1E8B4D">
+    <div class="tarjeta corto">
+      <h3><i data-i="sparkles"></i> En corto</h3>
+      <ul class="puntos">
+        <li><b>DNS</b> es la <mark>agenda de contactos</mark> de la red: traduce <code class="k">www.mazi.com</code> a <code class="k">192.168.1.100</code>. Puerto <b>53</b>.</li>
+        <li><b>HTTP</b> (puerto <b>80</b>) entrega páginas web. <b>HTTPS</b> (443) es la versión segura.</li>
+        <li>En Packet Tracer un mismo <b>Server</b> puede ser DNS, web, FTP y correo al mismo tiempo (así es la AVS.03.03.01).</li>
+      </ul>
+    </div>
+    <div class="tarjeta pasos-pt">
+      <h3><i data-i="list-checks"></i> Hazlo en Packet Tracer</h3>
+      <ol class="pasos" id="p-pt11">
+        <li><div>Server › <b>Services › HTTP</b>: HTTP <b>On</b>. Ahí mismo puedes <b>edit</b> el <code class="k">index.html</code> y escribir tu nombre en la página.</div></li>
+        <li><div>Server › <b>Services › DNS</b>: DNS Service <b>On</b>.</div></li>
+        <li><div>Name <code class="k">www.mazi.com</code>, Type <b>A Record</b>, Address <code class="k">192.168.1.100</code> › <b>Add</b>.</div></li>
+        <li><div>En cada PC › IP Configuration › <b>DNS Server</b>: <code class="k">192.168.1.100</code>. (¡El que más se olvida!)</div></li>
+        <li><div>PC › <b>Desktop › Web Browser</b> › escribe <code class="k">www.mazi.com</code> › <b>Go</b>. Debe salir tu página. Captura.</div></li>
+        <li><div>Extra: <code class="k">ping www.mazi.com</code> en el Command Prompt también funciona gracias al DNS.</div></li>
+      </ol>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="globe"></i> Práctica: el registro del DNS</h3>
+      <div class="form-servidor" id="dns-a" data-titulo="Server · Services › DNS" data-tarea="Quieres que www.mazi.com abra el servidor 192.168.1.100."
+        data-campos='[{"n":"Name","v":"www.mazi.com","ayuda":"Name: www.mazi.com"},{"n":"Type","ops":["A Record","AAAA Record","CNAME","NS Record","SOA"],"v":"A Record","ayuda":"Type: A Record (nombre a IPv4)"},{"n":"Address","v":"192.168.1.100","ayuda":"Address: la IP del server"}]'></div>
+    </div>
+    <div class="tarjeta">
+      <h3><i data-i="video"></i> Video: servidor de correo, DNS y web paso a paso</h3>
+      <div class="video" data-id="pE7cgTTYNrs" data-titulo="Cómo configurar servidor de correo, DNS y web en Cisco Packet Tracer" data-canal="Telecom Tips" data-dur="8:26"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> Examen rapidito</h3>
+      <div class="examen" id="q-pt11">
+        <div class="p" data-bien="1" data-porque="DNS = nombre → IP.">
+          <b>¿Qué hace el DNS?</b>
+          <button>Manda correos</button><button>Traduce nombres (www…) a IP</button><button>Le pone IP a las PCs</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Sin DNS Server en la PC, no sabe a quién preguntar.">
+          <b>El server está bien pero la PC no abre www.mazi.com. ¿Qué se te olvidó?</b>
+          <button>El cable de consola</button><button>no shutdown en la PC</button><button>Poner el DNS Server en la IP Configuration de la PC</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="HTTP = 80.">
+          <b>¿Qué puerto usa HTTP?</b>
+          <button>80</button><button>443</button><button>21</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NIVEL 12 ═══════════ -->
+  <section class="nivel" id="pt12" data-titulo="Resumen y examen final" data-sub="La chuleta y el jefe final" data-ico="trophy" data-color="#F5B400" data-color2="#A87A00">
+    <div class="tarjeta mira">
+      <h3><i data-i="scroll-text"></i> La chuleta de comandos</h3>
+<pre class="cod" data-lang="ios">! entrar
+enable
+configure terminal
+! lo básico
+hostname NOMBRE
+enable secret CONTRASEÑA
+line console 0
+ password CONTRASEÑA
+ login
+banner motd #Mensaje#
+! VLAN (switch)
+vlan 10
+ name ADMIN
+interface range fa0/1 - 5
+ switchport mode access
+ switchport access vlan 10
+! router
+interface g0/0
+ description TEXTO
+ ip address 192.168.1.1 255.255.255.0
+ ipv6 address 2001:DB8:1::1/64
+ no shutdown
+ipv6 unicast-routing
+! ver y guardar (desde el #)
+show running-config
+show vlan brief
+show mac address-table
+show ip interface brief
+show ipv6 interface brief
+copy running-config startup-config</pre>
+    </div>
+    <div class="tarjeta hazlo">
+      <h3><i data-i="gamepad-2"></i> Juego: cada servicio con su puerto</h3>
+      <div class="puertos-juego"></div>
+    </div>
+    <div class="tarjeta examen">
+      <h3><i data-i="target"></i> El jefe final</h3>
+      <div class="examen" id="q-pt12">
+        <div class="p" data-bien="2" data-porque="PC y switch: diferentes, directo.">
+          <b>1. PC con switch va con cable…</b>
+          <button>Cruzado</button><button>Consola</button><button>Directo</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="/24 = 255.255.255.0.">
+          <b>2. /24 es la misma máscara que…</b>
+          <button>255.255.255.0</button><button>255.255.0.0</button><button>255.0.0.0</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="enable te sube al #.">
+          <b>3. Para pasar de <code class="k">Switch&gt;</code> a <code class="k">Switch#</code> escribes…</b>
+          <button>configure terminal</button><button>enable</button><button>login</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="Para eso son las VLAN: separar.">
+          <b>4. Dos PCs en VLAN distintas del mismo switch, sin router…</b>
+          <button>Se ven perfecto</button><button>No se ven</button><button>Se ven sólo con ping</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="Interfaces del router: apagadas de fábrica.">
+          <b>5. Lo que SIEMPRE hay que escribirle a una interfaz de router es…</b>
+          <button>switchport mode access</button><button>banner motd</button><button>no shutdown</button>
+        </div>
+        <div class="p" data-bien="0" data-porque="Una IPv6 lleva 8 bloques.">
+          <b>6. Una IPv6 completa tiene…</b>
+          <button>8 bloques de 4 caracteres</button><button>4 números del 0 al 255</button><button>6 pares como la MAC</button>
+        </div>
+        <div class="p" data-bien="1" data-porque="TCP confirma; UDP no.">
+          <b>7. ¿Cuál confirma que los datos llegaron?</b>
+          <button>UDP</button><button>TCP</button><button>Los dos</button>
+        </div>
+        <div class="p" data-bien="2" data-porque="DNS 53, HTTP 80, SMTP 25.">
+          <b>8. DNS, HTTP y SMTP usan los puertos…</b>
+          <button>21, 22, 23</button><button>110, 80, 25</button><button>53, 80, 25</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fila-btn" style="justify-content:center;margin-top:30px"><button class="btn gris chico" id="borrar" type="button"><i data-i="rotate-ccw"></i><span>Empezar de cero</span></button></div>
+  <p class="pie">Grupo Mazi · Tu avance se guarda en este teléfono.</p>
+</main>
+<script src="iconos.js"></script>
+<script src="comun.js"></script>
+<script src="pt.js"></script>
+</body>
+</html>
