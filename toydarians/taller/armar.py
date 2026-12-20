@@ -2091,6 +2091,13 @@ WHATSAPP = '5215522516663'
 TEL_HUMANO = '+52 1 55 2251 6663'
 CORREO = 'ventas@toydarians.com'
 
+# ══ DONDE VIVE EL SITIO ═══════════════════════════════════════════════════
+# Medido el 20 de diciembre: https://www.toydarians.com/ sirve ESTE sitio
+# (byte por byte el index.html de aqui). Hace falta la direccion completa
+# porque WhatsApp y Facebook no entienden una imagen de vista previa con ruta
+# relativa: sin dominio, el enlace se comparte sin foto.
+SITIO = 'https://www.toydarians.com/'
+
 def wa(texto):
     """Un enlace de WhatsApp con el mensaje YA REDACTADO.
 
@@ -2934,7 +2941,18 @@ JS += r"""
     intro.style.opacity = '0';
     setTimeout(function(){ intro.hidden = true; document.body.style.overflow = ''; }, 520);
   }
-  if (intro && !quieto) {
+  /* LA INTRO ES UNA BIENVENIDA, NO UN PEAJE.
+     Se veia cinco segundos con el scroll bloqueado EN CADA PAGINA: ir de la
+     vitrina a Funko y volver eran quince segundos de logo. Y quien abria una
+     figura que le mandaron por WhatsApp —toydarians.com/#vc-357— esperaba
+     cinco segundos con la ficha ya abierta DEBAJO del logo, sin poder verla.
+     Ahora se ve una vez por pestaña y nunca al llegar por el enlace de una
+     pieza. La decision se toma en el <head>, antes de pintar (`g-sin-intro`),
+     para que el logo no alcance a asomarse; aqui solo se respeta. */
+  if (intro && document.documentElement.classList.contains('g-sin-intro'))
+    intro.hidden = true;
+  try { sessionStorage.setItem('toy.intro', '1'); } catch (_) {}
+  if (intro && !intro.hidden && !quieto) {
     document.body.style.overflow = 'hidden';
     var lets = [].slice.call(intro.querySelectorAll('.let'));
     var au = document.getElementById('g-au');
@@ -4128,6 +4146,34 @@ def escribir_idioma():
     (RAIZ / 'idioma.js').write_text(js, encoding='utf-8')
     return len(dicc)
 
+def g_cabeza_compartir(pag):
+    """Icono, vista previa al compartir y la decision de la intro.
+
+    Pendiente 19 de Sylcred: al mandar el link por WhatsApp no salia nada, ni
+    foto ni titulo, y es lo primero que ve quien lo recibe. La imagen y los
+    iconos los hace `taller/g-compartir.mjs` con las piezas de la marca.
+
+    El <script> va aqui, en linea y antes de pintar, por una sola razon: si la
+    intro se decidiera en `motor.js` —que va con `defer`— el logo alcanzaria a
+    asomarse un instante antes de esconderse. Son dos comprobaciones y nada
+    mas; si el navegador no deja leer `sessionStorage`, la intro se ve.
+    """
+    url = SITIO if pag['archivo'] == 'index.html' else SITIO + pag['archivo']
+    return (
+        '<link rel="icon" href="marca/icono-32.png" sizes="32x32" type="image/png">\n'
+        '<link rel="apple-touch-icon" href="marca/icono-180.png">\n'
+        '<meta property="og:type" content="website">\n'
+        '<meta property="og:site_name" content="Toydarians">\n'
+        f'<meta property="og:title" content="{esc(pag["titulo"])}">\n'
+        f'<meta property="og:description" content="{esc(pag["descripcion"])}">\n'
+        f'<meta property="og:url" content="{url}">\n'
+        f'<meta property="og:image" content="{SITIO}marca/compartir.jpg">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        "<script>try{if(sessionStorage.getItem('toy.intro')||/^#vc-/i.test(location.hash))"
+        "document.documentElement.classList.add('g-sin-intro')}catch(e){}</script>\n")
+
 def escribir(pag):
     datos = f'datos-{pag["slug"]}.js'
     # El catalogo de ESTA pagina, en su propio archivo y con defer ANTES del
@@ -4153,9 +4199,10 @@ def escribir(pag):
         '<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         f'<meta name="description" content="{esc(pag["descripcion"])}">\n'
-        '<meta name="color-scheme" content="dark">\n' + cabeza +
+        '<meta name="color-scheme" content="dark">\n' + g_cabeza_compartir(pag) + cabeza +
         '\n<style>*{box-sizing:border-box}html{background:#0A0A0B}body{margin:0}'
-        'img{display:block;max-width:100%;height:auto}</style>\n</head>\n<body>\n'
+        'img{display:block;max-width:100%;height:auto}'
+        '.g-sin-intro .g-intro{display:none}</style>\n</head>\n<body>\n'
         '<div class="barra">' + cuerpo + '\n</body>\n</html>\n', encoding='utf-8')
     return len((RAIZ / pag['archivo']).read_bytes())
 

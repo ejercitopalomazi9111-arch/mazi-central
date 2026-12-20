@@ -321,7 +321,18 @@
     intro.style.opacity = '0';
     setTimeout(function(){ intro.hidden = true; document.body.style.overflow = ''; }, 520);
   }
-  if (intro && !quieto) {
+  /* LA INTRO ES UNA BIENVENIDA, NO UN PEAJE.
+     Se veia cinco segundos con el scroll bloqueado EN CADA PAGINA: ir de la
+     vitrina a Funko y volver eran quince segundos de logo. Y quien abria una
+     figura que le mandaron por WhatsApp —toydarians.com/#vc-357— esperaba
+     cinco segundos con la ficha ya abierta DEBAJO del logo, sin poder verla.
+     Ahora se ve una vez por pestaña y nunca al llegar por el enlace de una
+     pieza. La decision se toma en el <head>, antes de pintar (`g-sin-intro`),
+     para que el logo no alcance a asomarse; aqui solo se respeta. */
+  if (intro && document.documentElement.classList.contains('g-sin-intro'))
+    intro.hidden = true;
+  try { sessionStorage.setItem('toy.intro', '1'); } catch (_) {}
+  if (intro && !intro.hidden && !quieto) {
     document.body.style.overflow = 'hidden';
     var lets = [].slice.call(intro.querySelectorAll('.let'));
     var au = document.getElementById('g-au');
