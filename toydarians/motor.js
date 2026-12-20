@@ -835,7 +835,17 @@
       iAct = Math.max(0, Math.min(fotosAct.length - 1, k));
       gTira.style.transition = animado
         ? 'transform .34s cubic-bezier(.22,.9,.28,1)' : 'none';
-      gTira.style.transform = 'translate3d(' + (-iAct * 100) + '%,0,0)';
+      /* ⚠ AQUI ESTABA EL «SE PONE NEGRA» AL CAMBIAR DE FOTO.
+         Decia `-iAct * 100 + '%'`, y el porcentaje de un `translate` se mide
+         contra la caja QUE SE MUEVE, no contra la ventana. La tira mide
+         `fotos × 100 %` del cuadro, asi que pasar a la foto 2 la corria la
+         tira ENTERA —las cinco fotos— y el cuadro quedaba vacio: se veia su
+         fondo, que es negro. Con el dedo funcionaba porque ese camino mide en
+         pixeles contra el ancho del cuadro; sólo la miniatura y la flecha
+         usaban esta linea. Medido en 390 px: la foto 2 quedaba en -1371 px en
+         vez de 0. Un paso es UNA hoja: 100 % dividido entre las fotos. */
+      gTira.style.transform = 'translate3d(' +
+        (-iAct * 100 / fotosAct.length) + '%,0,0)';
       marcarTiras(iAct);
     }
     function marcarTiras(k){
@@ -878,11 +888,9 @@
         colocar(iAct + salto, true);
       });
     });
-    addEventListener('keydown', function(e){
-      if (cuadro.hidden) return;
-      if (e.key === 'ArrowRight') colocar(iAct + 1, true);
-      if (e.key === 'ArrowLeft')  colocar(iAct - 1, true);
-    });
+    /* (Aqui habia un SEGUNDO oyente de flechas, copia del de arriba junto al
+       Escape. Con los dos, cada flecha avanzaba dos fotos: de la 2 saltaba a la
+       4. Se queda uno solo, el de arriba.) */
     addEventListener('resize', function(){ if (!cuadro.hidden) colocar(iAct, false); },
                      { passive: true });
 

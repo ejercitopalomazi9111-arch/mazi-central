@@ -208,8 +208,33 @@ h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;
    se mira esto. Sube a 44 de suelo y 12vw de pendiente: 46.8 px reales en 390.
    El `min(...,16cqw)` se queda: es el freno que impide que Bungee, que es muy
    ancha, se salga de su columna. */
+/* ⚠ Y EL FRENO ESTABA PUESTO PERO NO FRENABA. Decia `16cqw` «para que Bungee
+   no se salga de su columna», y medido no impedia nada: el titular de la
+   portada se salia por la derecha EN TODOS LOS ANCHOS hasta 1440.
+
+     ancho   fuente   «coleccionistas»   cabe en   se sale
+      360     44 px       384 px          324 px    60 px
+      390     46.8        404             354       50
+      430     51.6        448             394       54
+      768     92.2        799             703       96
+     1440    106          918            1152       ✓
+
+   La causa: `16cqw` sólo gana cuando el contenedor es angosto, y a 390 daba
+   56.6 px — mas que los 46.8 del clamp, asi que nunca entraba. El freno
+   existia y estaba flojo.
+
+   El numero bueno se mide, no se estima. «COLECCIONISTAS» mide 8.67 veces su
+   tamano de fuente (comprobado en los cinco anchos: 384/44, 404/46.8, 448/51.6,
+   799/92.2, 918/106 — todos dan 8.66-8.73). Para que quepa:
+       fuente <= 100cqw / 8.67 = 11.53cqw
+   Se deja en 11.3 por margen: la tipografia puede cargar tarde y medir distinto
+   un instante, y un titular cortado medio segundo tambien se ve.
+
+   El precio es honesto y hay que decirlo: en un telefono el titular baja de
+   46.8 a 40 px. Es mas chico, pero antes NO SE LEIA la ultima palabra, y una
+   portada a la que le falta una letra no se ve grande, se ve rota. */
 h1{font-size:clamp(44px,12vw,106px)}
-h1{font-size:min(clamp(44px,12vw,106px),16cqw)}
+h1{font-size:min(clamp(44px,12vw,106px),11.3cqw)}
 h2{font-size:clamp(21px,3.4vw,44px)}
 h2{font-size:min(clamp(21px,3.4vw,44px),10cqw)}
 h3{font-size:clamp(14px,1.6vw,18px);letter-spacing:-.035em}
@@ -344,7 +369,16 @@ CSS += r"""
   height:clamp(260px,38vw,520px);object-fit:contain;object-position:bottom;
   filter:drop-shadow(0 24px 30px rgba(0,0,0,.75))}
 .figura{transform:translate3d(calc((var(--px) - .5) * -20px),calc((var(--py) - .5) * -9px),0)}
+/* ⚠ `flex-shrink:0` NO SOBRA. Sin él, en un teléfono de 390 los dos botones se
+   APRETABAN en vez de bajar uno debajo del otro, y el segundo se comía su
+   propia palabra: la caja medía 58 px y el texto «Categorías» 79. Se leía
+   «Categorí». Tiene `flex-wrap:wrap`, sí — pero envolver es lo último que hace
+   un flex: primero encoge lo que puede, y `white-space:nowrap` de `.b` impedía
+   que el texto se partiera, así que lo que se partió fue lo visible.
+   Con esto no encogen, así que cuando no caben se van al renglón de abajo, que
+   es lo que el `wrap` prometía desde el principio. */
 .acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.acciones>.b{flex:0 0 auto}
 .b{display:inline-flex;align-items:center;gap:9px;text-decoration:none;
   font:700 11.5px/1 var(--dato);letter-spacing:.16em;text-transform:uppercase;
   padding:15px 22px;border:2px solid var(--amarillo);color:#0A0A0B;white-space:nowrap;
@@ -478,11 +512,26 @@ CSS += r"""
 .reng .t{font:700 clamp(13.5px,1.4vw,15px)/1.2 var(--texto);text-transform:uppercase;
   overflow-wrap:anywhere}
 .reng .s{font:400 11px/1.3 var(--dato);color:var(--gris-tenue);overflow-wrap:anywhere}
-.hueco{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;
+/* ⚠ DOS COSAS DISTINTAS SE LLAMABAN IGUAL, y la de abajo se comía a la otra.
+   Esto es un renglón de tres columnas. Pero `.b.hueco` —la variante fantasma
+   del botón de la portada— también lleva `hueco`, así que ESTA regla le caía
+   encima: le ponía `display:grid` con una primera columna de **58 px**, y el
+   botón, que mide 100, encerraba un texto de 79. Se leía «Categorí».
+
+   Cómo se vio: midiendo `scrollWidth` contra `clientWidth` del <span>. Leyendo
+   el CSS no aparece — hay que tener las dos reglas enfrente a la vez y caer en
+   que comparten palabra. Y hay 1 232 líneas entre una y otra.
+
+   Comprobado en las tres páginas (index, funko, 3d-print) recorriendo el DOM ya
+   montado: **el único elemento con la clase `hueco` es el botón.** O sea que
+   este renglón de tres columnas no lo usa nadie y su único efecto real era
+   romper lo otro. Se deja —por si el componente se construye algún día— pero
+   se le prohíbe tocar botones. Si alguien lo estrena, que le ponga otro nombre. */
+.hueco:not(.b){display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;
   align-items:center;break-inside:avoid;padding:8px 7px;
   border-bottom:1px solid var(--linea);font:400 9.5px/1 var(--dato);
   letter-spacing:.2em;text-transform:uppercase;color:var(--gris-tenue)}
-.hueco .raya{height:1px;opacity:.55;
+.hueco:not(.b) .raya{height:1px;opacity:.55;
   background:repeating-linear-gradient(90deg,var(--amarillo-hondo) 0 4px,transparent 4px 10px)}
 """
 
@@ -1241,14 +1290,30 @@ footer{background:transparent;border-top:1px solid var(--linea);
      contraste roto mientras dura. La opacidad se reserva para cajas con foto.
      ⚠ EL TOPE DEL ESCALONADO ES A PROPOSITO: sin el, 47 fichas pondrian la
      ultima tres segundos despues de entrar en pantalla. Se corta en 8. */
+  /* ⚠ TODO SE MULTIPLICA POR `--ritmo`, y ahi estaba el defecto que reporto
+     Carlos. La ficha tardaba hasta 960 ms en existir: 400 de fundido MAS
+     hasta 560 de escalon (8 × 70). Bajando rapido una ficha esta en pantalla
+     unos 100 ms — nunca le daba tiempo, y medido salieron 48 fichas en
+     opacidad 0 yendo rapido contra 1 yendo despacio.
+
+     `--ritmo` lo publica el motor: 1 cuando vas leyendo, 0.06 cuando vienes
+     en caida libre. El ESCALON tambien se multiplica, no solo la duracion: a
+     toda velocidad las fichas de un renglon no entran una tras otra, entran
+     juntas. Escalonar cuesta tiempo y el tiempo es lo que no hay.
+
+     Nace en 1: si el JavaScript no corre, esto se comporta como siempre. */
   .s-rev{transform:translate3d(0,34px,0);
-    transition:transform 640ms cubic-bezier(.2,1.3,.32,1);
-    transition-delay:calc(var(--s-i,0) * 70ms)}
+    transition:transform calc(640ms * var(--ritmo,1)) cubic-bezier(.2,1.3,.32,1);
+    transition-delay:calc(var(--s-i,0) * 70ms * var(--ritmo,1))}
   .s-rev.s-dentro{transform:none}
   .s-rev.s-caja{opacity:.001;transform:translate3d(0,34px,0) scale(.975);
-    transition:transform 640ms cubic-bezier(.2,1.3,.32,1),opacity 400ms ease-out;
-    transition-delay:calc(var(--s-i,0) * 70ms)}
+    transition:transform calc(640ms * var(--ritmo,1)) cubic-bezier(.2,1.3,.32,1),
+               opacity calc(400ms * var(--ritmo,1)) ease-out;
+    transition-delay:calc(var(--s-i,0) * 70ms * var(--ritmo,1))}
   .s-rev.s-caja.s-dentro{opacity:1;transform:none}
+  /* A toda velocidad el empujon de 34 px sobra: no se lee como entrada, se lee
+     como que la vitrina tiembla. Se queda solo el fundido. */
+  .prisa .s-rev,.prisa .s-rev.s-caja{transform:none}
   /* ══════════════════ /S ══════════════════ */
   .revelar.dentro{transform:none}
   .pieza-eje{transform:translateX(-1px) scaleY(0);transform-origin:bottom}
@@ -1276,6 +1341,67 @@ footer{background:transparent;border-top:1px solid var(--linea);
   .pieza:active,.b:active,.pieza:hover .foto img,
   .pieza:hover .mas,.pieza:focus-visible .mas{transform:none!important}
   /* ══════ /S ══════ */
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   EL PULGAR · objetivos tactiles de 44 px
+   ----------------------------------------------------------------------------
+   Carlos ve esta pagina en un iPhone, y medido a 390x844 habia DIECISEIS
+   controles por debajo del minimo de 44 px:
+
+     .saltar        78x32      .g-abrir       59x31
+     .logo         119x20      .g-carro-btn   45x41
+     .g-idioma      35x28      .g-chapa (x11) ~28 de alto
+
+   44 px no es un capricho de norma: es el ancho real de la yema de un pulgar.
+   Por debajo de eso el dedo tapa el boton antes de tocarlo y se falla el tiro —
+   y en la tira de categorias, que son once seguidos, fallar significa filtrar
+   por la serie equivocada.
+
+   LA TECNICA, y por que no es «hacer los botones mas grandes»: los controles de
+   la cabecera son chicos A PROPOSITO — una barra compacta es parte del diseno,
+   y estirarla a 44 px de alto empujaria la portada hacia abajo. Asi que se
+   separan las dos cosas: **el dibujo se queda igual y el AREA QUE RECIBE EL
+   TOQUE crece por debajo**, con un pseudo-elemento centrado que no pinta nada.
+   El boton se ve idéntico y se deja tocar el doble de bien.
+
+   Las chapas de categoria SI crecen de verdad a 44: ahi no hay barra que
+   apretar, son el filtro principal de la vitrina y se usan con el pulgar en
+   movimiento sobre un carrusel. Es el unico sitio donde el tamano real importa
+   mas que la compacidad. */
+.saltar, .barra .logo, .g-idioma, .g-abrir, .g-carro-btn,
+.fila-pie a { position:relative; }
+.saltar::after, .barra .logo::after, .g-idioma::after,
+.g-abrir::after, .g-carro-btn::after, .fila-pie a::after {
+  content:''; position:absolute; left:50%; top:50%;
+  translate:-50% -50%;
+  width:max(100%, 44px); height:max(100%, 44px);
+  /* No pinta ni estorba al de al lado: sólo recibe el toque. */
+  background:transparent; pointer-events:auto;
+  /* ⚠ SIN ESTE `z-index` EL AREA EXISTE Y NO SIRVE, que es la peor clase de
+     arreglo: el medidor dice 44x44 y el dedo se sigue perdiendo.
+
+     Se cazó tocando, no leyendo. Picando 3 px arriba del borde del botón, quien
+     recibía el toque era `canvas.cielo` — el fondo estrellado, que va DESPUES en
+     el documento y tambien es `position:absolute` con `z-index:auto`. Entre dos
+     posicionados sin z-index gana el ultimo del documento, asi que el cielo se
+     pintaba encima justo en el pedazo que le crecio al boton. El dibujo del
+     boton si respondia; el area nueva, no.
+
+     Leyendo el CSS todo se veia bien: 44x44, `pointer-events:auto`, sin
+     `overflow:hidden` en ningun padre. Sólo salió al tocar. */
+  z-index:3;
+}
+/* La tira de categorias si crece. `align-items:center` mantiene el texto donde
+   estaba, asi que crece el area y no se mueve el dibujo. */
+.g-chapa { min-height:44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Acuse de recibo al toque. Un control de 44 px que no responde se siente
+     roto aunque haya funcionado: el dedo TAPA el boton, asi que la unica
+     confirmacion posible es la que se ve cuando lo levantas. */
+  .g-chapa { transition:transform .12s ease; }
+  .g-chapa:active { transform:scale(.96); }
 }
 """
 
@@ -2536,27 +2662,126 @@ JS = r"""
       n.classList.remove('s-rev', 's-caja', 's-dentro');
       n.style.removeProperty('--s-i');
     };
-    var ojoS = new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if (!e.isIntersecting) return;
-        var n = e.target;
-        n.classList.add('s-dentro');
-        ojoS.unobserve(n);
-        var listo = false;
-        var fin = function(ev){
-          if (listo || (ev && ev.target !== n)) return;
-          listo = true;
-          n.removeEventListener('transitionend', fin);
-          soltar(n);
-        };
-        n.addEventListener('transitionend', fin);
-        /* El plazo existe porque `transitionend` NO dispara si el elemento ya
-           entro en su posicion final. Sin el, justo esos quedarian clavados. */
-        setTimeout(fin, 1400);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-    document.querySelectorAll('.s-rev').forEach(function(n){ ojoS.observe(n); });
+    /* ══ EL RITMO DEL SCROLL ══════════════════════════════════════════════
+       ⚠ AQUI HABIA UN INTERSECTIONOBSERVER Y ERA EL DEFECTO QUE REPORTO
+       CARLOS: «si bajo rapido no carga en el momento en el que bajo… el
+       chiste es que carguen las opciones al mismo ritmo que el scroll.
+       Basate mas que nada en telefono, porque es donde la gente mas suele
+       bajar rapido.»
+
+       MEDIDO a 390×844, comparando el MISMO punto del scroll bajando rapido
+       y bajando despacio: **48 fichas de la vitrina estaban en opacidad 0
+       yendo rapido y en 1 yendo despacio.** O sea el catalogo entero.
+
+       Son dos latencias que se suman, y ninguna se ve leyendo:
+
+       1 · LA ENTRADA TARDA HASTA 960 ms. La ficha se funde en 400 ms, pero
+           antes espera su escalon: hasta 8 × 70 = 560 ms. Bajando rapido una
+           ficha esta en pantalla unos 100 ms. Nunca le da tiempo de existir.
+
+       2 · EL AVISO LLEGA TARDE. IntersectionObserver no entrega en el cuadro,
+           entrega «cuando el navegador pueda» — y en un telefono a media
+           inercia eso es varios cuadros despues de que la ficha ya paso.
+
+       EL ARREGLO son las dos cosas juntas:
+
+       · Se REVELA POR POSICION, aqui dentro del rAF, contra una linea al 92 %
+         de la pantalla. Es el «pequeño limite» que pidio Carlos y no puede
+         llegar tarde porque corre en el mismo cuadro que lo mide.
+
+       · Se MIDE LA PRISA y se publica como `--ritmo`: 1 cuando vas leyendo,
+         0.06 cuando vienes en caida libre. El CSS multiplica por el la
+         duracion Y el escalon, asi que a toda velocidad las fichas no entran
+         «mas rapido»: entran YA, y todas juntas. Escalonar cuesta tiempo, y
+         el tiempo es justo lo que no hay bajando rapido.
+
+       · El ritmo se SELLA en cada ficha al entrar. Si se dejara leer la
+         variable global, frenar el dedo a media transicion le cambiaria la
+         duracion en pleno vuelo y el navegador reinicia el tiempo: se ve un
+         tiron. Sellada al entrar, cada una termina como empezo.
+
+       El `soltar()` de arriba se conserva TAL CUAL y no es un detalle: sin el,
+       `.s-rev.s-dentro{transform:none}` empata con `.pieza:hover` y la mata. */
+    var raizH = document.documentElement;
+    var CALMA = 700, RAPIDO = 2400, PISO = 0.06, LINEA = 0.92;
+    var pend = [].slice.call(document.querySelectorAll('.s-rev'));
+    var yAnt = window.scrollY, tAnt = performance.now(), vel = 0, prisa = 0, ritmo = 1;
+
+    var entra = function(n, r){
+      /* El sello. Ver el comentario de arriba. */
+      n.style.setProperty('--ritmo', r.toFixed(3));
+      n.classList.add('s-dentro');
+      var listo = false;
+      var fin = function(ev){
+        if (listo || (ev && ev.target !== n)) return;
+        listo = true;
+        n.removeEventListener('transitionend', fin);
+        soltar(n);
+      };
+      n.addEventListener('transitionend', fin);
+      /* El plazo existe porque `transitionend` NO dispara si el elemento ya
+         entro en su posicion final. Sin el, justo esos quedarian clavados.
+         Se acorta con el ritmo: a toda velocidad la transicion dura un
+         parpadeo, y esperar 1.4 s para soltarla dejaria el hover muerto todo
+         ese rato sobre fichas que el visitante ya tiene enfrente. */
+      setTimeout(fin, 200 + 1200 * r);
+    };
+
+    var barrer = function(r){
+      if (!pend.length) return;
+      var linea = window.innerHeight * LINEA, quedan = [];
+      for (var i = 0; i < pend.length; i++) {
+        if (pend[i].getBoundingClientRect().top < linea) entra(pend[i], r);
+        else quedan.push(pend[i]);
+      }
+      pend = quedan;
+    };
+
+    /* La PRIMERA pasada es instantanea: lo que ya quedo arriba de la pantalla
+       —porque alguien llego con un enlace o recargo a media vitrina— nunca se
+       vio entrar, y animar algo que el visitante ya se perdio es puro retraso. */
+    barrer(0);
+
+    (function pulso(ahora){
+      var dt = ahora - tAnt;
+      /* Cada ~8 ms y no cada cuadro: a 120 Hz el delta es tan chico que el
+         redondeo de `scrollY` se vuelve velocidad inventada. */
+      if (dt >= 8) {
+        var y = window.scrollY;
+        vel += (Math.abs(y - yAnt) / (dt / 1000) - vel) * 0.35;
+        yAnt = y; tAnt = ahora;
+        var quiere = vel <= CALMA ? 0
+                   : Math.min(1, (vel - CALMA) / (RAPIDO - CALMA));
+        /* Sube de golpe, baja despacio: al soltar el dedo el scroll sigue por
+           inercia, y si la calma volviera de inmediato las fichas que entran
+           durante la inercia se tomarian medio segundo cada una mientras
+           todavia vuelan. */
+        prisa = quiere > prisa ? quiere : prisa + (quiere - prisa) * 0.10;
+        var r = 1 - prisa * (1 - PISO);
+        /* Solo se escribe cuando de verdad cambio: tocar una custom property
+           invalida estilo en todo el arbol, y hacerlo sesenta veces por segundo
+           con el dedo quieto es bateria tirada. */
+        if (Math.abs(r - ritmo) > 0.004) {
+          ritmo = r;
+          raizH.style.setProperty('--ritmo', r.toFixed(3));
+        }
+        /* La clase es para lo que no se puede expresar multiplicando una
+           duracion: el empujon de 34 px, que a toda velocidad se lee como que
+           la vitrina tiembla. */
+        raizH.classList.toggle('prisa', prisa > 0.5);
+        barrer(r);
+      }
+      requestAnimationFrame(pulso);
+    })(performance.now());
+
+    /* Imagenes y tipografias cambian el alto despues de cargar: una ficha que
+       estaba debajo de la linea puede quedar encima sin que nadie haya hecho
+       scroll, y sin esto se quedaria escondida para siempre. */
+    addEventListener('load', function(){ barrer(0); }, { once: true });
+    addEventListener('resize', function(){ barrer(ritmo); }, { passive: true });
+
     TOY.s.revelados = vistos.size;
+    TOY.s.ritmo = function(){ return ritmo; };   // para poder medirlo desde fuera
   }
   /* ══════════════════ /S ══════════════════ */
 
@@ -3231,7 +3456,17 @@ JS += r"""
       iAct = Math.max(0, Math.min(fotosAct.length - 1, k));
       gTira.style.transition = animado
         ? 'transform .34s cubic-bezier(.22,.9,.28,1)' : 'none';
-      gTira.style.transform = 'translate3d(' + (-iAct * 100) + '%,0,0)';
+      /* ⚠ AQUI ESTABA EL «SE PONE NEGRA» AL CAMBIAR DE FOTO.
+         Decia `-iAct * 100 + '%'`, y el porcentaje de un `translate` se mide
+         contra la caja QUE SE MUEVE, no contra la ventana. La tira mide
+         `fotos × 100 %` del cuadro, asi que pasar a la foto 2 la corria la
+         tira ENTERA —las cinco fotos— y el cuadro quedaba vacio: se veia su
+         fondo, que es negro. Con el dedo funcionaba porque ese camino mide en
+         pixeles contra el ancho del cuadro; sólo la miniatura y la flecha
+         usaban esta linea. Medido en 390 px: la foto 2 quedaba en -1371 px en
+         vez de 0. Un paso es UNA hoja: 100 % dividido entre las fotos. */
+      gTira.style.transform = 'translate3d(' +
+        (-iAct * 100 / fotosAct.length) + '%,0,0)';
       marcarTiras(iAct);
     }
     function marcarTiras(k){
@@ -3274,11 +3509,9 @@ JS += r"""
         colocar(iAct + salto, true);
       });
     });
-    addEventListener('keydown', function(e){
-      if (cuadro.hidden) return;
-      if (e.key === 'ArrowRight') colocar(iAct + 1, true);
-      if (e.key === 'ArrowLeft')  colocar(iAct - 1, true);
-    });
+    /* (Aqui habia un SEGUNDO oyente de flechas, copia del de arriba junto al
+       Escape. Con los dos, cada flecha avanzaba dos fotos: de la 2 saltaba a la
+       4. Se queda uno solo, el de arriba.) */
     addEventListener('resize', function(){ if (!cuadro.hidden) colocar(iAct, false); },
                      { passive: true });
 
