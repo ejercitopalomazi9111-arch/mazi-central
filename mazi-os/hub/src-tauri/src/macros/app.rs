@@ -233,8 +233,24 @@ pub fn a_atajo(t: &str) -> Result<tauri_plugin_global_shortcut::Shortcut, String
     partes.join("+").parse::<tauri_plugin_global_shortcut::Shortcut>().map_err(|_| format!("No entiendo el atajo «{t}»."))
 }
 
+/// Ctrl+Alt+Q es AltGr+Q: con ese atajo tomado no se puede escribir la @ en el teclado latinoamericano.
+const ARROBA: &str = "Ctrl+Alt+Q";
+fn es_arroba(t: &str) -> bool { matches!((a_atajo(t), a_atajo(ARROBA)), (Ok(a), Ok(b)) if a.id() == b.id()) }
+/// Quien ya tenía guardado el freno de antes (Ctrl+Alt+Q) pasa al nuevo; si el nuevo ya lo usa otra cosa, se queda sin atajo.
+fn soltar_arroba(d: &mut Datos) {
+    if es_arroba(&d.ajustes.grabar) { d.ajustes.grabar.clear(); }
+    for m in &mut d.macros { if es_arroba(&m.atajo) { m.atajo.clear(); } }
+    if es_arroba(&d.ajustes.parar) {
+        let nuevo = super::a_parar();
+        let id = a_atajo(&nuevo).ok().map(|s| s.id());
+        let usado = std::iter::once(&d.ajustes.grabar).chain(d.macros.iter().map(|m| &m.atajo)).any(|t| a_atajo(t).ok().map(|s| s.id()) == id);
+        d.ajustes.parar = if usado { String::new() } else { nuevo };
+    }
+}
+
 pub fn cargar(ruta: std::path::PathBuf) {
-    let d: Datos = std::fs::read_to_string(&ruta).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    let mut d: Datos = std::fs::read_to_string(&ruta).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    soltar_arroba(&mut d);
     *ARCHIVO.lock().unwrap() = Some(ruta);
     *DATOS.lock().unwrap() = Some(d);
 }
@@ -246,6 +262,7 @@ pub fn guardar(app: &tauri::AppHandle, d: Datos) -> Result<(), String> {
     let mut checar = |t: &str, quien: String| -> Result<(), String> {
         if t.trim().is_empty() { return Ok(()); }
         let s = a_atajo(t)?;
+        if es_arroba(t) { return Err(format!("{t} es la @ del teclado; usa otro atajo.")); }
         if let Some((_, otro)) = vistos.iter().find(|(id, _)| *id == s.id()) { return Err(format!("{t} ya lo usa {otro}.")); }
         vistos.push((s.id(), quien)); Ok(())
     };
@@ -498,5 +515,21 @@ mod pruebas {
         assert!(a_atajo("Ctrl+Alt+1").is_ok() && a_atajo("Mayús+F5").is_ok() && a_atajo("F8").is_ok());
         assert!(a_atajo("A").is_err(), "una letra sola estorbaría al escribir");
         assert_eq!(a_atajo("ctrl+alt+q").unwrap().id(), a_atajo("Ctrl+Alt+Q").unwrap().id());
+    }
+    #[test]
+    fn la_arroba_queda_libre() {
+        assert!(!es_arroba(&Datos::default().ajustes.parar));
+        let mut d = Datos::default();
+        d.ajustes.parar = "ctrl+alt+q".into();
+        soltar_arroba(&mut d);
+        assert_eq!(d.ajustes.parar, "Ctrl+Alt+P", "el freno guardado de antes se cambia");
+        let mut m = mac(vec![]); m.atajo = "Ctrl+Alt+P".into();
+        let mut d = Datos { macros: vec![m], ..Datos::default() };
+        d.ajustes.parar = "Ctrl+Alt+Q".into();
+        soltar_arroba(&mut d);
+        assert_eq!((d.ajustes.parar.as_str(), d.macros[0].atajo.as_str()), ("", "Ctrl+Alt+P"), "no le quita el atajo a una macro");
+        d.ajustes.parar = "Ctrl+Alt+F9".into();
+        soltar_arroba(&mut d);
+        assert_eq!(d.ajustes.parar, "Ctrl+Alt+F9", "uno elegido no se toca");
     }
 }

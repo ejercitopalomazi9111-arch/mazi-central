@@ -13,7 +13,7 @@ await ctx.addInitScript(() => {
   const apuntar = (n, r = null) => (a) => { window.__llamadas.push([n, a]); return r; };
   window.__falso = {
     macros_leer: () => ({ macros: [{ id: 'm1', nombre: 'Farmear', pasos: [{ t: 'clic', boton: 'izq', x: 100, y: 200, veces: 1 }, { t: 'esperar', ms: 500, azar: 0 }], repetir: 1, entre: 0, velocidad: 1, humano: true, azar: 10, atajo: 'Ctrl+Alt+1', horario: { activo: false, hora: '', dias: [], fecha: '' } }],
-      ajustes: { parar: 'Ctrl+Alt+Q', grabar: 'Ctrl+Alt+R', esquina: true } }),
+      ajustes: { parar: 'Ctrl+Alt+P', grabar: 'Ctrl+Alt+R', esquina: true } }),
     macros_guardar: async (a) => { window.__llamadas.push(['macros_guardar', a]); window.__guardado = JSON.parse(JSON.stringify(a.datos));
       const at = a.datos.macros.map((m) => m.atajo).filter(Boolean); if(new Set(at).size !== at.length) throw 'Ese atajo ya lo usa otra macro.'; return null; },
     macro_correr: apuntar('macro_correr'), macro_parar: apuntar('macro_parar'), macro_corriendo: () => null,

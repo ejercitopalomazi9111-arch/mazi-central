@@ -186,7 +186,7 @@ const TIPOS = {
   grabacion: { n: 'Grabación', nuevo: () => ({ t: 'grabacion', eventos: [] }) },
 };
 
-let datos = { macros: [], ajustes: { parar: 'Ctrl+Alt+Q', grabar: 'Ctrl+Alt+R', esquina: true } };
+let datos = { macros: [], ajustes: { parar: 'Ctrl+Alt+P', grabar: 'Ctrl+Alt+R', esquina: true } };
 let sel = null, corriendo = null, grabando = false;
 const actual = () => datos.macros.find((m) => m.id === sel) || null;
 
@@ -452,7 +452,7 @@ $('#dCerrar').onclick = () => $('#dAjustes').close();
 /* ── arranque ── */
 (async () => {
   const d = await invoke('macros_leer');
-  if(d){ datos = { macros: d.macros || [], ajustes: { parar: 'Ctrl+Alt+Q', grabar: 'Ctrl+Alt+R', esquina: true, ...(d.ajustes || {}) } }; }
+  if(d){ datos = { macros: d.macros || [], ajustes: { parar: 'Ctrl+Alt+P', grabar: 'Ctrl+Alt+R', esquina: true, ...(d.ajustes || {}) } }; }
   datos.macros.forEach((m) => { m.horario = m.horario || { activo: false, hora: '', dias: [], fecha: '' }; });
   corriendo = await invoke('macro_corriendo') || null;
   sel = datos.macros[0]?.id || null;

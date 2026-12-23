@@ -96,7 +96,7 @@ Centro → **Macros** (o Buscar «macros»). Una ventana para armar, grabar y co
 - **Cómo corre**: vueltas o **sin fin**, pausa entre vueltas, velocidad (0.25× a 4×), **mouse humano** (curvas, acelera y
   frena, a veces se pasa y corrige, tarda más mientras más lejos) y variación de tiempos.
 - **Arranque**: atajo propio (apretarlo otra vez la para), **a una hora** (días de la semana o un día).
-- **Frenar**: Ctrl+Alt+Q (se cambia), el botón Parar, o llevar el mouse a la esquina de arriba a la izquierda.
+- **Frenar**: Ctrl+Alt+P (se cambia; Ctrl+Alt+Q no se puede porque es la @), el botón Parar, o llevar el mouse a la esquina de arriba a la izquierda.
 - Se guardan solas en `%APPDATA%\mx.grupomazi.hub\macros.json`; Exportar / Importar en `.json`.
 
 ## Novedades de la 0.5 · Matzi con voz
