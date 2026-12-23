@@ -15,7 +15,7 @@ Persistent
 SetWorkingDir A_ScriptDir
 A_IconTip := "Teclas Mazi (Ctrl+Alt+K apaga · Ctrl+Alt+J sonar jugando)"
 
-global activo := true, sonar := true
+global activo := true, sonidoOn := true
 global ajustes := A_ScriptDir "\ajustes.ini"
 global enJuegos := IniRead(ajustes, "teclas", "sonar_en_juegos", "0") = "1"
 global abajo := Map()
@@ -102,16 +102,18 @@ Jugando() {
 }
 
 AlternarSonido(*) {
-    global sonar
-    sonar := !sonar
-    if sonar
+    global sonidoOn
+    sonidoOn := !sonidoOn
+    if sonidoOn
         A_TrayMenu.Check("Sonido de teclas")
     else
         A_TrayMenu.Uncheck("Sonido de teclas")
 }
 
 AlSubir(ih, vk, sc) {
-    abajo.Delete(vk "-" sc)
+    llave := vk "-" sc
+    if abajo.Has(llave)          ; AltGr suelta un Ctrl que nunca bajo
+        abajo.Delete(llave)
 }
 
 AlBajar(ih, vk, sc) {
@@ -122,8 +124,8 @@ AlBajar(ih, vk, sc) {
     if abajo.Has(llave)          ; tecla sostenida: no repite
         return
     abajo[llave] := true
-    nombre := Nombre(vk, sc)
-    if sonar && (enJuegos || !Jugando())
+    nombre := NombreTecla(vk, sc)
+    if sonidoOn && (enJuegos || !Jugando())
         Sonar(nombre)
     ; combinaciones: Ctrl, Alt y Win se anteponen; Shift no (es escribir normal)
     pre := ""
@@ -143,7 +145,7 @@ AlBajar(ih, vk, sc) {
     SetTimer(Animar, 15)
 }
 
-Nombre(vk, sc) {
+NombreTecla(vk, sc) {
     static mapa := Map("Space","Espacio","Enter","Enter","NumpadEnter","Enter","Backspace","Borrar","Delete","Supr"
         ,"Escape","Esc","Tab","Tab","CapsLock","Mayus","LShift","Shift","RShift","Shift","LControl","Ctrl","RControl","Ctrl"
         ,"LAlt","Alt","RAlt","AltGr","LWin","Win","RWin","Win","Left","←","Right","→","Up","↑","Down","↓"
