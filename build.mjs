@@ -30,6 +30,9 @@ const VA = [
   'sala', 'carymo', 'campana', 'cerebro', 'entorno', 'bodega', 'demo', 'laboratorio',
   'jabonera', 'cv',
   'web',                                        // la página nueva de Grupo Mazi (29 de octubre)
+  /* Visor de la propuesta de Consultoría Libra y GERALDMED a la UTEQ (23 dic: «un link que cualquiera pueda abrir
+     desde cualquier computadora»). Páginas como imágenes y el PDF de cada documento. */
+  'libra-uteq',
   'vitalia',                                    // VITALIA 360: demo de app de salud para un cliente (1 de diciembre)
   'pastorela',                                  // Rúbrica digital de pastorela, navideña, sobre 100 (3 de diciembre)
   'vitalia2',                                   // VITALIA 360 v2: todos los módulos funcionando (1 de diciembre)

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentos para la UTEQ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Visor de documentos de la propuesta de Consultoría Libra y GERALDMED para la Universidad Tecnológica de Querétaro. Se elige un documento de la lista y se ven todas sus páginas en el navegador, sin descargar. Incluye presentaciones, planes de estudio, convenio, carpeta de negociación y documentos de protección civil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0e1220);--panel:light-dark(#ffffff,#161b2e);--ink:light-dark(#1b1f2e,#e7ebf5);--soft:light-dark(#5a6275,#9aa3b8);--navy:light-dark(#1F2A5C,#9fb4ff);--blue:#1C7ED6;--line:light-dark(#dfe5ef,#262d45);--sel:light-dark(#e8f0fb,#1d2747)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:#1F2A5C;color:#fff;padding:22px 20px 20px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.08;font-weight:700}
+header p{margin:6px 0 0;color:#c9d3ee;font-size:16px}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px 40px;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}
+nav h2{font-size:13px;color:var(--soft);font-weight:600;margin:16px 10px 6px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;padding:10px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+nav button small{display:block;color:var(--soft);font-size:13px}
+nav button:hover{background:var(--sel)}
+nav button[aria-current=true]{background:var(--sel);color:var(--navy);font-weight:600}
+nav button:focus-visible,.bar button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px clamp(12px,3vw,36px) 80px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;color:var(--navy)}
+.bar span{color:var(--soft);font-size:14px}
+.acc{display:flex;gap:8px;flex-wrap:wrap}.acc a{display:inline-flex;align-items:center;font-size:14px;background:#1F2A5C;color:#fff;border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none}.bar button{font:inherit;font-size:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.pages{display:grid;gap:18px;justify-items:center}
+.pages img{display:block;width:100%;height:auto;background:#fff;border-radius:4px}
+.doc img{max-width:860px}.slide img{max-width:1200px}
+.num{font-size:12px;color:var(--soft);margin-top:-12px}
+#menu{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}nav.cerrado{display:none}#menu{display:inline-block}}
+</style>
+</head>
+<body>
+<header><h1>Documentos para la UTEQ</h1><p>Consultoría Libra · GERALDMED · Elige un documento para verlo completo</p></header>
+<div class="wrap">
+<nav id="lista" aria-label="Documentos"></nav>
+<main><div class="bar"><div><h2 id="titulo">Cargando…</h2><span id="info"></span></div><div class="acc"><a id="pdf" href="#" download>Descargar PDF</a><button id="menu" type="button">Ver lista de documentos</button></div></div><div id="pags" class="pages"></div></main>
+</div>
+<script>
+{
+const lista=document.getElementById('lista'),pags=document.getElementById('pags'),titulo=document.getElementById('titulo'),info=document.getElementById('info'),menu=document.getElementById('menu'),pdf=document.getElementById('pdf');
+let docs=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pinta(id){
+  const d=docs.find(x=>x.id===id)||docs[0];
+  titulo.textContent=d.t;
+  pdf.href=d.pdf||'#';pdf.style.display=d.pdf?'':'none';
+  info.textContent=d.g+' · '+d.n+(d.slide?' láminas':' páginas');
+  pags.className='pages '+(d.slide?'slide':'doc');
+  pags.innerHTML=d.t2.map(([src,w,h,a,b],i)=>`<img src="${esc(src)}" width="${w}" height="${h}" loading="${i<1?'eager':'lazy'}" alt="${esc(d.t)}, ${d.slide?'láminas':'páginas'} ${a} a ${b}"><div class="num">${d.slide?'Láminas':'Páginas'} ${a} a ${b} de ${d.n}</div>`).join('');
+  for(const b of lista.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.id===d.id?'true':'false');
+  if(matchMedia('(max-width:860px)').matches)lista.classList.add('cerrado');
+  scrollTo({top:0});
+}
+function lee(){pinta(location.hash.slice(1))}
+fetch('docs.json').then(r=>r.json()).then(j=>{
+  docs=j;
+  const grupos=[...new Set(docs.map(d=>d.g))];
+  lista.innerHTML=grupos.map(g=>`<h2>${esc(g)}</h2>`+docs.filter(d=>d.g===g).map(d=>`<button type="button" data-id="${esc(d.id)}">${esc(d.t)}<small>${d.n} ${d.slide?'láminas':'páginas'}</small></button>`).join('')).join('');
+  lista.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){if(location.hash==='#'+b.dataset.id)pinta(b.dataset.id);else location.hash=b.dataset.id}});
+  addEventListener('hashchange',lee);lee();
+}).catch(()=>{titulo.textContent='No se pudieron cargar los documentos';});
+menu.addEventListener('click',()=>lista.classList.toggle('cerrado'));
+}
+</script>
+</body>
+</html>

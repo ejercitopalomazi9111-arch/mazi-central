@@ -1,0 +1,11 @@
+# salidas que se regeneran
+*.html
+*.pdf
+/png/
+/pcpng/
+/cupng/
+/shpng/
+/combopng/
+/ver/
+/wout/
+*.jpg.tmp
