@@ -9,6 +9,8 @@
 // registrar.mjs desde la compu de Carlos.
 import { manejar, WHATSAPP } from './manejar.js';
 import * as W from './whatsapp.js';
+import * as IA from './ia.js';
+import { anotarNovela } from './novela.js';
 
 const hex = (s) => new Uint8Array((s.match(/../g) || []).map((h) => parseInt(h, 16)));
 
@@ -110,9 +112,8 @@ export class Mesa {
     this.sql.exec('CREATE TABLE IF NOT EXISTS fichas (usuario TEXT PRIMARY KEY, datos TEXT NOT NULL, cambio INTEGER NOT NULL)');
   }
 
-  async fetch(req) {
-    const datos = await req.json();
-    const almacen = {
+  almacen() {
+    return {
       get: async (u) => {
         const fila = this.sql.exec('SELECT datos FROM fichas WHERE usuario = ?', String(u)).toArray()[0];
         return fila ? JSON.parse(fila.datos) : null;
@@ -124,6 +125,43 @@ export class Mesa {
       fichas: async () => this.sql.exec("SELECT usuario, datos FROM fichas WHERE usuario NOT LIKE '\\_\\_%' ESCAPE '\\'").toArray()
         .map((r) => ({ id: r.usuario, ficha: JSON.parse(r.datos) })),
     };
+  }
+
+  // El narrador con IA: cada /rol hacer deja su turno en la cola y la alarma lo
+  // narra aparte (la rotación entera puede tardar ~7 min; una alarma aguanta 15).
+  async encolarIA(trabajo) {
+    const almacen = this.almacen();
+    const cola = (await almacen.get(IA.COLA)) || [];
+    cola.push(trabajo);
+    await almacen.put(IA.COLA, cola.slice(-20));
+    if (!(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + 50);
+  }
+
+  async alarm() {
+    const almacen = this.almacen();
+    const cola = (await almacen.get(IA.COLA)) || [];
+    const trabajo = cola.shift();
+    await almacen.put(IA.COLA, cola);
+    if (trabajo && this.env.DISCORD_TOKEN) {
+      const env = this.env;
+      const rol = env.ROL_NARRADOR;
+      await IA.narrarTurno(trabajo, {
+        almacen,
+        proveedores: IA.proveedores(env),
+        enviar: (canal, texto) => enviar(env, canal, texto),
+        avisar: async (canal, texto) => {
+          const content = `${rol ? `<@&${rol}> ` : ''}${texto}`.slice(0, 1990);
+          await api(env, `/channels/${canal}/messages`, 'POST', { content, allowed_mentions: { parse: [], roles: rol ? [rol] : [] } });
+        },
+        anotar: (m) => anotarNovela(almacen, Date.now(), m),
+      }).catch((e) => console.log('[ia]', e.message));
+    }
+    if (cola.length) await this.state.storage.setAlarm(Date.now() + 50);
+  }
+
+  async fetch(req) {
+    const datos = await req.json();
+    const almacen = this.almacen();
     const env = this.env;
     const discord = env.DISCORD_TOKEN ? {
       crearCanalPrivado: (g, u, n, cat) => crearCanalPrivado(env, g, u, n, cat),
@@ -135,7 +173,8 @@ export class Mesa {
       preparar: (g, rolNarrador) => preparar(env, g, rolNarrador),
     } : null;
     const esperar = (p) => this.state.waitUntil?.(p);
-    const deps = { almacen, rolNarrador: env.ROL_NARRADOR || '', discord, esperar };
+    const usaIA = discord && ((env.SALA && env.SECRE_LLAVE) || env.AI);
+    const deps = { almacen, rolNarrador: env.ROL_NARRADOR || '', discord, esperar, narradorIA: usaIA ? (t) => this.encolarIA(t) : null };
 
     const ruta = new URL(req.url).pathname;
     // API oficial de Meta (1 a 1): cada quien recibe por su número

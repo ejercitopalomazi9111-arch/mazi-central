@@ -231,6 +231,12 @@ export const COMANDOS = [
         ] },
       ] },
       { type: T.SUB, name: 'idea', description: 'Te da un objeto con trasfondo y un personaje (sólo tú lo ves)' },
+      { type: T.SUB, name: 'ia', description: 'Cómo va el narrador con IA', options: [
+        { type: T.TEXTO, name: 'accion', description: 'Qué hacer', choices: [
+          { name: 'ver', value: 'ver' },
+          { name: 'prender', value: 'prender' },
+        ] },
+      ] },
       { type: T.SUB, name: 'habilidad', description: 'Ajusta y aprueba la habilidad de un jugador', options: [
         { type: T.USUARIO, name: 'jugador', description: 'De quién', required: true },
         { type: T.TEXTO, name: 'ajuste', description: 'Cómo queda (vacío = como la propuso)', max_length: 300 },

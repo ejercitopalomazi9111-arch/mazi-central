@@ -30,7 +30,7 @@ jobs:
         with: { node-version: '22' }
 
       - name: Pruebas
-        run: node rol/pruebas/motor.test.mjs && node rol/pruebas/tarde.test.mjs && node rol/pruebas/simulador.mjs 3000 7
+        run: node rol/pruebas/motor.test.mjs && node rol/pruebas/tarde.test.mjs && node rol/pruebas/ia.test.mjs && node rol/pruebas/simulador.mjs 3000 7
 
       - name: Publicar el Worker
         working-directory: rol
