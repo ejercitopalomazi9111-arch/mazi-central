@@ -10,6 +10,7 @@ import * as A from './armas.js';
 import { libro } from './historias.js';
 import { anotarNovela, leerNovela, escribirNovela } from './novela.js';
 import { crearPdf } from './pdf.js';
+import * as IA from './ia.js';
 
 const RESPUESTA = 4; // CHANNEL_MESSAGE_WITH_SOURCE
 const EFIMERO = 64;
@@ -78,7 +79,7 @@ export async function manejar(i, deps) {
   return r;
 }
 
-async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador = '', discord = null, ahora = Date.now() }) {
+async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador = '', discord = null, ahora = Date.now(), narradorIA = null }) {
   // las fichas viejas se completan con lo nuevo al leerlas
   const almacen = { ...crudo, get: async (k) => { const v = await crudo.get(k); return v && !String(k).startsWith('__') ? M.normalizar(v) : v; } };
   const yo = i.member?.user?.id || i.user?.id;
@@ -415,8 +416,16 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
       if (fuera(f)) return decir(fuera(f), true);
       const texto = String(op.texto || '').replace(/[@`]/g, '').trim().slice(0, 1000);
       if (!texto) return decir('¿Qué dice o hace tu personaje?', true);
-      if (sub.name === 'hacer') return decir(`*${f.nombre} ${texto.charAt(0).toLowerCase()}${texto.slice(1)}*`);
-      return decir(`🗨️ **${f.nombre}**: «${texto}»`);
+      const dicho = sub.name === 'hacer' ? `🎭 **${f.nombre}**: *${texto}*` : `🗨️ **${f.nombre}**: «${texto}»`;
+      // con el narrador humano en la mesa, o sin IA disponible, sólo queda la acción escrita
+      const mesa = (await almacen.get(MESA)) || { modo: 'solo' };
+      const estadoIA = (await almacen.get(IA.ESTADO)) || {};
+      if (!narradorIA || mesa.modo === 'narrador' || !i.channel_id) return decir(dicho);
+      if (IA.sinUso(estadoIA, ahora)) return decir(`${dicho}
+-# El narrador con IA descansa hasta las ${IA.horaMx(estadoIA.sinUsoHasta)}: un narrador continúa la historia.`);
+      await narradorIA({ usuario: yo, nombre: f.nombre, tipo: sub.name === 'hacer' ? 'hacer' : 'decir', texto, canal: i.channel_id, piso: f.casa ? 0 : f.piso, t: ahora });
+      return decir(`${dicho}
+-# El narrador piensa…`);
     }
 
     if (cmd === 'novela') {
@@ -532,6 +541,18 @@ async function manejarTurno(i, { almacen: crudo, azar = Math.random, rolNarrador
         return decir(modo === 'narrador'
           ? '📖 El Narrador llegó a la mesa. El bot pasa a segundo plano: sólo tira dados y lleva las fichas.'
           : '🌙 El Narrador se fue. La torre se narra sola: usa /explorar.');
+      }
+      if (sub.name === 'ia') {
+        const e = (await almacen.get(IA.ESTADO)) || {};
+        if (op.accion === 'prender') {
+          await almacen.put(IA.ESTADO, { ...e, sinUsoHasta: 0, veces: 0 });
+          return decir('🔮 El narrador con IA vuelve a la mesa.', true);
+        }
+        const cola = (await almacen.get(IA.COLA)) || [];
+        const estado = IA.sinUso(e, ahora) ? `descansa hasta las ${IA.horaMx(e.sinUsoHasta)} (hora de México)` : 'encendido';
+        const ult = e.ultima ? `\nÚltima que contestó: ${e.ultima} a las ${IA.horaMx(e.ultimaVez)}.` : '';
+        const fallos = e.intentos?.length ? `\nÚltimo fallo: ${e.intentos.map((x) => `${x.id} (${String(x.error).slice(0, 60)})`).join(' · ')}` : '';
+        return decir(`🔮 **Narrador con IA**: ${estado}. Turnos esperando: ${cola.length}.${ult}${fallos}\nRotación: Gemini → Groq → Cloudflare (90 s cada una) y otra vez Gemini con 150 s.`, true);
       }
       if (sub.name === 'idea') {
         return decir(`**Ideas para narrar**\n🔎 ${N.hallazgo(azar).texto}\n🧍 ${N.personaje(azar)}`, true);

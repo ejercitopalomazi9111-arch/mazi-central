@@ -15,6 +15,8 @@
   // La Sala, por dentro: un Worker no puede llamar a otro de la misma cuenta por
   // su dirección workers.dev (error 1042). Con esto el bot pregunta si una llave es de Secre.
   "services": [{ "binding": "SALA", "service": "sala" }],
+  // el narrador con IA: Cloudflare Workers AI, la tercera de la rotación (sin llave)
+  "ai": { "binding": "AI" },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mesa"] }],
   "vars": {
     // La llave PÚBLICA de la app de Discord (Developer Portal → General

@@ -728,7 +728,7 @@ assert.match(res.data.content, /piso 2/); assert.equal(d5.get('50').piso, 2);
 
 // rol, novela y PDF
 res = await j4('rol', sub('decir', [{ name: 'texto', value: 'Nadie se queda atrás' }])); assert.match(res.data.content, /«Nadie se queda atrás»/);
-res = await j4('rol', sub('hacer', [{ name: 'texto', value: 'Toma su sartén y salta' }])); assert.match(res.data.content, /Ana toma su sartén/);
+res = await j4('rol', sub('hacer', [{ name: 'texto', value: 'Toma su sartén y salta' }])); assert.match(res.data.content, /🎭 \*\*Ana\*\*: \*Toma su sartén y salta\*/);
 const momentos = await NV.leerNovela(alm4);
 assert.ok(momentos.length >= 10);
 assert.ok(momentos.some((m) => m.tipo === 'decir' && m.texto === 'Nadie se queda atrás'));
