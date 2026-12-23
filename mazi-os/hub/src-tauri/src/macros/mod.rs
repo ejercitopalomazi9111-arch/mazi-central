@@ -101,7 +101,8 @@ pub struct Ajustes {
     /// llevar el mouse a la esquina de arriba a la izquierda para frenar todo
     #[serde(default = "verdad")] pub esquina: bool,
 }
-fn a_parar() -> String { "Ctrl+Alt+Q".into() }
+/// No puede ser Ctrl+Alt+Q: para Windows es AltGr+Q, que es la @ del teclado latinoamericano.
+pub fn a_parar() -> String { "Ctrl+Alt+P".into() }
 fn a_grabar() -> String { "Ctrl+Alt+R".into() }
 impl Default for Ajustes { fn default() -> Self { Ajustes { parar: a_parar(), grabar: a_grabar(), esquina: true } } }
 
