@@ -10,17 +10,21 @@ async function abrir(ajustes, alClic) {
   const ctx = await b.newContext({ viewport: { width: 1100, height: 680 }, permissions: ['camera','microphone'] }); const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message));
   await p.goto('http://127.0.0.1:8761/porra/index.html'); await p.evaluate((a) => localStorage.setItem('porra.ajustes', JSON.stringify({ fuente: 'camara', ia: false, avatar: 'cara', v: 2, ...a })), ajustes); await p.reload();
   if (alClic) await alClic(p);
-  await p.click('#empezar'); await p.waitForFunction(() => window.porra?.stream, null, { timeout: 20000 }); await p.waitForTimeout(800);
+  await p.click('#empezar');
+  /* desde el primer cuadro: los espectadores inventados no se pueden asomar ni un instante */
+  const asomo = await p.evaluate(async () => { let vio = ''; const t0 = performance.now(); while (performance.now() - t0 < 7000) { const v = document.querySelector('.p-badge .ver'); if (v && !v.hidden && /viendo/.test(v.textContent)) vio = v.textContent; await new Promise((r) => requestAnimationFrame(r)); } return vio; });
+  await p.waitForFunction(() => window.porra?.stream, null, { timeout: 20000 }); await p.waitForTimeout(800);
   /* las alertas inventadas, a la fuerza y contadas */
   const al = await p.evaluate(async () => { const tipos = []; const e = window.porra.escena, o = e.alerta.bind(e); e.alerta = (x) => { tipos.push(x.tipo || (/seguir/.test(x.abajo) ? 'seguir' : 'otra')); return Promise.resolve(); };
     const s = window.porra.stream; for (let i = 0; i < 60; i++) if (s.conAlertas || s.conDinero) s.alertaAzar(); e.alerta = o; return tipos; });
   await p.waitForTimeout(7000);
   const r = await p.evaluate(() => { const v = document.querySelector('.p-badge .ver'), a = document.querySelector('.p-aviso');
     return { ver: !!v && !v.hidden, aviso: !!a && !a.hidden, msgs: document.querySelectorAll('.p-msg').length, lic: window.porra.aj.licencia, perfil: window.porra.aj.perfil }; });
-  return { p, ctx, r, al };
+  return { p, ctx, r, al, asomo };
 }
 /* 1. de fábrica: Twitch */
-let { p, ctx, r, al } = await abrir({ npc: 'mucho', licencia: 'canciones' });
+let { p, ctx, r, al, asomo } = await abrir({ npc: 'mucho', licencia: 'canciones' });
+ok(!asomo, 'en Twitch los espectadores inventados no se asoman ni al arrancar ' + (asomo || ''));
 ok(r.perfil === 'twitch', 'de fábrica abre en Twitch');
 ok(!r.ver && r.msgs === 0 && !al.length && r.lic === 'stream', `Twitch: sin espectadores, chat ni alertas inventadas y con música propia (${r.msgs} msgs, ${al.length} alertas)`);
 await p.evaluate(() => window.porra.escena.brb('arte/chicas/kiki-1.webp', 'Fui por unas papas, no te vayas')); await p.waitForTimeout(1200);

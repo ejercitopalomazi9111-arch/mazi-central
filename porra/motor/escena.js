@@ -167,7 +167,7 @@ export class Escena {
     this.videoVivo = video; this.apagada = false;
     if (this.panel) return;
     const p = document.createElement('div'); p.className = 'p-vivo' + (completa ? ' completa' : '');
-    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver">0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-aviso" hidden>Parte del chat es del show: hay bots</div><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
+    p.innerHTML = '<div class="p-cam"><canvas></canvas><div class="p-badge"><span class="rojo">EN VIVO</span><span class="ver" hidden>0</span></div><div class="p-sub"></div></div><div class="p-col"><div class="p-aviso" hidden>Parte del chat es del show: hay bots</div><div class="p-encuesta" hidden></div><div class="p-chat"></div></div>';
     this.raiz.appendChild(p); this.panel = p; this.chatCaja = p.querySelector('.p-chat'); this.cvVivo = p.querySelector('canvas');
     const cv = p.querySelector('canvas'), g = cv.getContext('2d'), ver = p.querySelector('.ver'), av = p.querySelector('.p-aviso');
     let gente = 300 + Math.floor(azar() * 900), sig = 0;

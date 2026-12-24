@@ -59,6 +59,8 @@ export async function editorPNG(dlg, { alGuardar } = {}) {
   const $ = (s) => dlg.querySelector(s);
   let p = (await leerPaquete()) || paqueteCasa(); p.partes ||= []; p.efectos ||= []; p.base ||= {};
   const pt = new PNGTuber({ ancho: 360, alto: 480 }); await pt.cargar(p); pt.fuente(); dlg._pt = pt;
+  /* la vista previa ES el lienzo del PNGTuber (si no, se pinta en uno que no está en pantalla) */
+  { const v = dlg.querySelector('.pe-vista canvas'); pt.lienzo.setAttribute('aria-label', v.getAttribute('aria-label')); v.replaceWith(pt.lienzo); }
   const vigiaMic = { estado: { db: -90 } }; pt.seguir(vigiaMic);
   let elegido = null, espera = null, mic = null;
   const guardar = () => { clearTimeout(espera); espera = setTimeout(async () => { await guardarPaquete(p).catch(() => {}); alGuardar?.(p); }, 250); };

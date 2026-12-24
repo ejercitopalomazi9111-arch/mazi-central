@@ -64,6 +64,8 @@ export class Director {
     this.remoto = new Remoto(this);
   }
   ponerAjustes(a) {
+    /* lo inventado se decide ANTES de pintar el live: si no, los espectadores de mentira se asomaban 2 segundos en el modo Twitch */
+    this.escena.conGente = a.gente !== false; this.escena.avisoShow = a.npc !== 'nada' && a.aviso !== false;
     const reinicia = a.fuente !== this.aj.fuente || a.ligero !== this.aj.ligero || a.mic !== this.aj.mic || a.completa !== this.aj.completa; this.aj = a;
     Object.assign(this.escena, { volumen: a.volumen, chat: a.chat, guardar: a.guardar });
     /* modo Twitch («Nada» de gente inventada) desde el primer segundo: antes se ponía hasta el primer tic y en ese
