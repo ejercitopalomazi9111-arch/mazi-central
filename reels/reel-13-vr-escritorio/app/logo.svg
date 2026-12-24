@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- AIRE: tres ventanas que flotan una delante de otra, con su sombra. Compuesto a mano. -->
+  <rect width="512" height="512" rx="112" fill="#2A1E17"/>
+  <g id="v3"><rect x="70" y="96" width="232" height="170" rx="30" fill="#000" opacity=".28" transform="translate(10 16)"/><rect x="70" y="96" width="232" height="170" rx="30" fill="#6E4426"/><rect x="70" y="96" width="232" height="40" rx="20" fill="#8A5A36"/></g>
+  <g id="v2"><rect x="210" y="150" width="232" height="170" rx="30" fill="#000" opacity=".3" transform="translate(10 16)"/><rect x="210" y="150" width="232" height="170" rx="30" fill="#F7F0E4"/><rect x="210" y="150" width="232" height="40" rx="20" fill="#E9DCC6"/><circle cx="414" cy="170" r="9" fill="#E2661A"/></g>
+  <g id="v1"><rect x="118" y="246" width="250" height="184" rx="32" fill="#000" opacity=".32" transform="translate(12 18)"/><rect x="118" y="246" width="250" height="184" rx="32" fill="#E2661A"/><rect x="118" y="246" width="250" height="44" rx="22" fill="#F07A2E"/><rect x="150" y="318" width="120" height="16" rx="8" fill="#F7F0E4" opacity=".9"/><rect x="150" y="350" width="180" height="16" rx="8" fill="#F7F0E4" opacity=".6"/><rect x="150" y="382" width="90" height="16" rx="8" fill="#F7F0E4" opacity=".6"/></g>
+</svg>
