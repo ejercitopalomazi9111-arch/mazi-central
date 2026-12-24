@@ -92,9 +92,12 @@ export class Director {
         }
       } catch (e) { console.warn('Porra: sin cámara', e); this.sinCamara = String(e?.message || e); }
     }
+    /* el PNGTuber no necesita cámara: sin ella (o grabando sólo la pantalla) sale igual, nada más con el micrófono */
+    if (this.aj.avatar === 'png' && !this.video && !this.aj.camTel) this.ponerPNG(null, false);
     /* Porra completa en el teléfono: lo hecho se le manda a la compu de OBS (salida.js) */
     if (codigoSalida()) { if (this.salida?.vivo) this.salida.refrescar(); else { this.salida = new Salida(this); this.salida.alEstado = (s) => this.alEstadoSalida?.(s); } }
-    if (this.aj.mic) {
+    /* el PNGTuber abre la boca con tu micrófono: con él, el micrófono va aunque esté apagado en Extras */
+    if (this.aj.mic || this.aj.avatar === 'png') {
       try { const m = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
         this.vigia.oirMicrofono(m, this.escena.ctx()); this.paradas.push(() => m.getTracks().forEach((t) => t.stop())); } catch (e) { console.warn('Porra: sin micrófono', e); }
     }
@@ -119,7 +122,7 @@ export class Director {
     for (const p of this.paradasCam || []) try { p(); } catch {}
     this.paradasCam = [];
     this.video = v; this.rollos.cam = new Rollo({ nombre: 'cam', fps: this.aj.ligero ? 10 : 15, segundos: 25 });
-    const avatar = this.aj.avatar === 'vtuber';
+    const avatar = this.aj.avatar === 'vtuber' || this.aj.avatar === 'png';
     if (!avatar) this.paradasCam.push(grabarVideo(v, this.rollos.cam, { espejo }));
     /* la webcam de la compu se apaga al soltarla; la del teléfono NO (se reusa si vuelves a empezar) */
     if (!ajena) this.paradasCam.push(() => v.srcObject?.getTracks().forEach((t) => t.stop()));
@@ -133,7 +136,7 @@ export class Director {
     }
     /* app VTuber por la cámara virtual: se quita el fondo verde */
     this.escena.croma = this.aj.avatar === 'croma'; this.escena.panel?.classList.toggle('croma', this.escena.croma);
-    if (avatar) { this.ponerAvatar(v, espejo); return; }
+    if (avatar) { if (this.aj.avatar === 'png') this.ponerPNG(v, espejo); else this.ponerAvatar(v, espejo); return; }
     this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(v, this.vigia, { completa: !!this.aj.completa });
     this.escena.panel?.classList.toggle('croma', this.escena.croma);
   }
@@ -156,6 +159,29 @@ export class Director {
       /* sin WebGL o sin modelo: se queda tu cámara, para que el live no se caiga */
       console.warn('Porra: sin modo VTuber', e); if (gen !== this.genAvatar) return;
       this.paradasCam.push(grabarVideo(real, this.rollos.cam, { espejo })); this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(real, this.vigia, { completa });
+    }
+  }
+  /** EL MODO PNGTUBER (pngtuber.js): tu micrófono le abre la boca; con cámara, además parpadea y se ladea contigo.
+      Sin cámara (`real` null) también sale: el vigía no ve cara y parpadea solo. */
+  async ponerPNG(real, espejo) {
+    const gen = (this.genAvatar = (this.genAvatar || 0) + 1), completa = !!this.aj.completa;
+    if (!real) { for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.rollos.cam = new Rollo({ nombre: 'cam', fps: this.aj.ligero ? 10 : 15, segundos: 25 }); }
+    this.paradasCam.push(() => { this.escena.sinMarco = false; this.escena.panel?.classList.remove('sinmarco'); });
+    this.escena.espejo = false; this.escena.avisoCam = 'Cargando tu PNGTuber'; this.escena.montarVivo(null, this.vigia, { completa });
+    try {
+      const { PNGTuber, leerPaquete } = await import('./pngtuber.js');
+      const pt = new PNGTuber({ ancho: 360, alto: 480 }).seguir(this.vigia);
+      const propio = await leerPaquete();
+      try { await pt.cargar(propio); } catch (e) { if (!propio) throw e; console.warn('Porra: tu PNGTuber no cargó, va el de fábrica', e); await pt.cargar(); }
+      if (gen !== this.genAvatar || (real && this.video !== real)) { pt.parar(); return; }
+      const av = pt.fuente();
+      this.avatar = pt; this.paradasCam.push(() => { pt.parar(); if (this.avatar === pt) this.avatar = null; });
+      this.paradasCam.push(grabarVideo(av, this.rollos.cam, { espejo: false }));
+      this.escena.avisoCam = ''; this.escena.sinMarco = true; this.escena.montarVivo(av, this.vigia, { completa }); this.escena.panel?.classList.add('sinmarco');
+    } catch (e) {
+      console.warn('Porra: sin PNGTuber', e); if (gen !== this.genAvatar) return;
+      if (real) { this.paradasCam.push(grabarVideo(real, this.rollos.cam, { espejo })); this.escena.espejo = espejo; this.escena.avisoCam = ''; this.escena.montarVivo(real, this.vigia, { completa }); }
+      else this.escena.avisoCam = 'Sin PNGTuber';
     }
   }
   /** La cámara del teléfono (Carlos, 17 dic: «que pueda usar mi teléfono como la cámara directamente, en horizontal o
@@ -193,7 +219,7 @@ export class Director {
     this.conexiones.encender();
     this.escena.alClipGuardado = (b, clip) => this.conexiones?.clip(b, clip.titulo || clip.ia?.titulo || clip.tipo);
   }
-  apagar() { this.salida?.cerrar(); this.salida = null; for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
+  apagar() { this.video = null; this.salida?.cerrar(); this.salida = null; for (const p of this.paradasCam || []) try { p(); } catch {} this.paradasCam = []; this.conexiones?.apagar(); this.conexiones = null; this.encendido = false; for (const p of this.paradas) try { p(); } catch {} this.paradas = []; clearInterval(this.reloj); this.escena.quitarVivo(); }
 
   /** Pura cámara, pura pantalla o mezclado (la pantalla grande y tu cámara abajo a la izquierda). */
   elegirVista(ev) {
@@ -280,7 +306,7 @@ export class Director {
       const iaFinal = ev.ia || ia;
       /* «Canciones»: un pedazo de una canción real (las de la casa y las tuyas); «Para stream»: la hecha al momento */
       const planDado = this.aj.licencia !== 'stream' ? await planCancion(9.5).catch(() => null) : null;
-      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado, avatar: this.aj.avatar === 'vtuber' });
+      const clip = await armarClip({ ev, vigia: this.vigia, rollos: this.rollos, estiloMusica: musica, ia: ev._pl ? { ...(iaFinal || {}), plantilla: ev._pl } : iaFinal, vista: this.elegirVista(ev), subs: this.subs, plan: planDado, avatar: this.aj.avatar === 'vtuber' || this.aj.avatar === 'png' });
       /* si le dieron «Apagar» mientras se armaba, ya no sale */
       if (!clip || !this.encendido) return false;
       this.ultimoClip = ahora(); this.ultimo = clip; this.armando = false;
