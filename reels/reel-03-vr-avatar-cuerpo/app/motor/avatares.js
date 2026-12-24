@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../../../vr/vendor/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '../../../../porra/vendor/three-vrm-3.4.4.module.min.js';
 
-const V = () => new THREE.Vector3();
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const aqui = (r) => new URL('../avatares/' + r, import.meta.url).href;
 
 export const AVATARES = [
@@ -29,7 +29,9 @@ const VRM_HIJOS = { lUpperArm: 'leftLowerArm', lLowerArm: 'leftHand', lHand: 'le
   lUpperLeg: 'leftLowerLeg', lLowerLeg: 'leftFoot', lFoot: 'leftToes', rUpperLeg: 'rightLowerLeg', rLowerLeg: 'rightFoot', rFoot: 'rightToes' };
 const DEDOS = ['Thumb', 'Index', 'Middle', 'Ring', 'Little'], FALANGES = { Thumb: ['Metacarpal', 'Proximal', 'Distal'], otro: ['Proximal', 'Intermediate', 'Distal'] };
 
-function huesoPorNombre(raiz, n) { let r = null; raiz.traverse((o) => { if (!r && o.name === n && (o.isBone || !o.isMesh)) r = o; }); return r; }
+/* GLTFLoader limpia los nombres (quita «.», «:», «/», «[» y «]»): «LowerLeg.L» llega como «LowerLegL» */
+function huesoPorNombre(raiz, n) { const k = n.replace(/[[\].:/]/g, ''); let r = null;
+  raiz.traverse((o) => { if (!r && (o.name === n || o.name === k) && (o.isBone || !o.isMesh)) r = o; }); return r; }
 function caja(obj) { obj.updateMatrixWorld(true); return new THREE.Box3().setFromObject(obj, true); }
 
 /* pinta los materiales a la paleta de la app (naranja, crema, café). Cambia colores, no dibuja nada */
@@ -101,13 +103,18 @@ export async function cargarAvatar(fuente) {
         lUpperLeg: b('UpperLeg.L'), lLowerLeg: b('LowerLeg.L'), rUpperLeg: b('UpperLeg.R'), rLowerLeg: b('LowerLeg.R') });
       /* el pecho del robot se llama «Torso», igual que una malla: se busca el hueso hijo de Abdomen */
       av.huesos.chest = av.huesos.spine?.children.find((o) => o.isBone && o.name === 'Torso') || null;
+      /* la pierna no trae hueso final: se pone una marca dentro de cada espinilla, donde el pie está en reposo */
+      escena.updateMatrixWorld(true);
+      const finPierna = (lado) => { const pie = b('Foot.' + lado), pierna = b('LowerLeg.' + lado), m = new THREE.Object3D();
+        m.name = 'LowerLeg.' + lado + '_end'; pierna.add(m); const W0 = pie.getWorldPosition(V()); pierna.worldToLocal(W0); m.position.copy(W0); m.updateMatrixWorld(true); return m; };
+      const finL = finPierna('L'), finR = finPierna('R');
       Object.assign(av.hijos, { lUpperArm: b('LowerArm.L'), lLowerArm: b('Palm2.L'), rUpperArm: b('LowerArm.R'), rLowerArm: b('Palm2.R'),
-        lUpperLeg: b('LowerLeg.L'), lLowerLeg: b('LowerLeg.L_end'), rUpperLeg: b('LowerLeg.R'), rLowerLeg: b('LowerLeg.R_end') });
+        lUpperLeg: b('LowerLeg.L'), lLowerLeg: finL, rUpperLeg: b('LowerLeg.R'), rLowerLeg: finR });
       /* los pies del robot son «objetivos» sueltos (venían de Blender con IK): se pegan al final de cada pierna */
-      const pies = { l: [b('Foot.L'), b('LowerLeg.L_end')], r: [b('Foot.R'), b('LowerLeg.R_end')] }, W = V(), Wq = new THREE.Quaternion();
+      const pies = { l: [b('Foot.L'), finL], r: [b('Foot.R'), finR] }, W = V(), Wq = new THREE.Quaternion();
       av.despuesDePose = () => { for (const [pie, fin] of Object.values(pies)) { if (!pie || !fin) continue;
         fin.getWorldPosition(W); pie.parent.worldToLocal(W); pie.position.copy(W); pie.updateMatrixWorld(true); } };
-      av.pieNodo = { l: b('LowerLeg.L_end'), r: b('LowerLeg.R_end') };
+      av.pieNodo = { l: finL, r: finR };
       const caraM = []; escena.traverse((o) => { if (o.morphTargetDictionary) caraM.push(o); });
       av.gestos = ({ boca = 0 } = {}) => { for (const m of caraM) { const i = m.morphTargetDictionary.Surprised; if (i !== undefined) m.morphTargetInfluences[i] = boca; } };
     } else if (def.id === 'bloque') {
@@ -132,7 +139,9 @@ export async function cargarAvatar(fuente) {
   const H = av.huesos, pos = (o) => o.getWorldPosition(V());
   av.centroCadera = (v = V()) => { const a = H.lUpperLeg, b = H.rUpperLeg; return a && b ? v.copy(pos(a)).add(pos(b)).multiplyScalar(.5) : v.copy(pos(H.hips || H.chest)); };
   const hombros = () => pos(H.lUpperArm).add(pos(H.rUpperArm)).multiplyScalar(.5);
-  av.torso = hombros().distanceTo(av.centroCadera()) / (av.ajusteTam || 1);
+  /* para el tamaño se usa el torso de una persona de 1.65 (29 % del alto), no el del muñeco: así el avatar mide lo
+     mismo que tú aunque tenga cabezota o piernas cortas. El torso real queda en torsoReal */
+  av.torsoReal = hombros().distanceTo(av.centroCadera()); av.torso = .29 * 1.65;
   av.pie = (lado, v = V()) => { const n = av.pieNodo?.[lado] || H[lado + 'Foot'] || H[lado + 'LowerLeg'] || H[lado + 'UpperLeg']; if (!n) return null;
     n.getWorldPosition(v); if (!H[lado + 'Foot'] && !av.pieNodo && !H[lado + 'LowerLeg']) v.y -= 0; return v; };
   if (def.id === 'bloque') { const piernaL = .176 * ajuste.scale.x; av.pie = (lado, v = V()) => { const n = H[lado + 'UpperLeg']; n.getWorldPosition(v);

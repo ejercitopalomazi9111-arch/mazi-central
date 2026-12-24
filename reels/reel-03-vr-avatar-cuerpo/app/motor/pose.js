@@ -23,6 +23,14 @@ function curvas(m) {
   return [ (ang(1, 2, 3) + ang(2, 3, 4)) / 1.6, dedo(0, 5, 6, 7, 8), dedo(0, 9, 10, 11, 12), dedo(0, 13, 14, 15, 16), dedo(0, 17, 18, 19, 20) ].map((x) => Math.max(0, Math.min(1, x)));
 }
 
+/* MediaPipe intenta mandar a Google un registro de uso (odml.pa.googleapis.com) cada minuto. No lleva el video,
+   pero aquí NADA sale del teléfono: se contesta en casa, vacío, antes de que salga (y la CSP lo bloquearía igual). */
+if (!globalThis.__dobleSinRegistro) {
+  globalThis.__dobleSinRegistro = true;
+  const fetchOriginal = globalThis.fetch.bind(globalThis);
+  globalThis.fetch = (u, o) => /^https:\/\/[^/]*googleapis\.com\//.test(typeof u === 'string' ? u : u?.url || '') ? Promise.resolve(new Response(null, { status: 204 })) : fetchOriginal(u, o);
+}
+
 export class Ojos {
   constructor({ manos = true, cara = true, ligero = false } = {}) { this.quiere = { manos, cara }; this.ligero = ligero; this.n = 0; this.tUlt = -1; }
   async iniciar(alAvanzar = () => {}) {

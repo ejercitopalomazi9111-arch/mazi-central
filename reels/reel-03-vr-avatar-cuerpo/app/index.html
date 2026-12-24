@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- El video de tu cámara NO sale del teléfono: sólo se permite hablar con este mismo sitio y con el puente local de sensores -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pcq22PmoLuBGxRoiejrHZXmerL/NfEf3foPmNummzvk='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#140E0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DOBLE">
+<meta name="description" content="Un avatar que copia todo tu cuerpo con la cámara del teléfono.">
+<title>DOBLE</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">{ "imports": { "three": "../../../vr/vendor/three.module.min.js", "three/addons/": "../../../vr/vendor/addons/" } }</script>
+</head>
+<body>
+<!-- entrada: el logo se arma -->
+<div id="entrada" aria-hidden="true"><img src="logo.svg" alt=""><b>DOBLE</b></div>
+
+<!-- inicio -->
+<main id="inicio" class="vista">
+  <div class="marca"><img src="logo.svg" alt="" width="96" height="96"><h1>DOBLE</h1><p>Tu cuerpo, en otro cuerpo.</p></div>
+  <div class="avatares" id="elegir" role="radiogroup" aria-label="Avatar"></div>
+  <div class="acciones">
+    <button class="btn grande" id="bCamara" data-i="camara">Cámara</button>
+    <label class="btn sec" id="bVideo"><span data-i="video"></span>Video<input type="file" accept="video/*" hidden id="archivo"></label>
+  </div>
+  <p class="nota"><span data-i="escudo"></span>El video no sale de tu teléfono</p>
+</main>
+
+<!-- en vivo -->
+<section id="vivo" class="vista" hidden>
+  <canvas id="salida"></canvas>
+  <video id="video" playsinline muted></video>
+  <div class="arriba">
+    <span class="chip" id="estado" role="status">Cargando</span>
+    <span class="chip rec" id="rec" hidden>REC 0:00</span>
+    <button class="btn icono" id="bCerrar" aria-label="Cerrar" data-i="cerrar"></button>
+  </div>
+  <div class="muelle">
+    <button class="btn icono" id="bAvatar" aria-label="Avatar" data-i="avatar"><small>Avatar</small></button>
+    <button class="btn icono" id="bVista" aria-label="Vista" data-i="vista"><small>Juntos</small></button>
+    <button class="btn icono grabar" id="bGrabar" aria-label="Grabar" data-i="grabar"><small>Grabar</small></button>
+    <button class="btn icono" id="bGirar" aria-label="Cambiar cámara" data-i="cambiar"><small>Girar</small></button>
+    <button class="btn icono" id="bAjustes" aria-label="Ajustes" data-i="capas"><small>Ajustes</small></button>
+  </div>
+</section>
+
+<!-- ajustes -->
+<dialog id="hoja" class="hoja">
+  <h2>Ajustes</h2>
+  <label class="fila">Mezcla<input type="range" id="aMezcla" min="0.2" max="1" step="0.05" value="0.85"></label>
+  <label class="fila">Espejo<input type="checkbox" id="aEspejo" checked class="sw"></label>
+  <label class="fila">Manos<input type="checkbox" id="aManos" checked class="sw"></label>
+  <label class="fila">Cara<input type="checkbox" id="aCara" checked class="sw"></label>
+  <label class="fila">Ligero<input type="checkbox" id="aLigero" class="sw"></label>
+  <label class="fila">Tu avatar<span class="btn mini">.vrm<input type="file" accept=".vrm,.glb" hidden id="aVrm"></span></label>
+  <div class="fila col">Sensores
+    <div class="linea"><input id="aWs" value="ws://localhost:21111" spellcheck="false" aria-label="Dirección del puente"><button class="btn mini" id="aConectar">Conectar</button></div>
+    <small id="aWsEstado">Apagado</small>
+  </div>
+  <button class="btn" id="hListo">Listo</button>
+</dialog>
+
+<a id="bajar" hidden></a>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -17,14 +17,14 @@ const salida = document.getElementById('salida'), g = salida.getContext('2d');
 const cargar = (i) => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = `${carpeta}/${String(i).padStart(4, '0')}.jpg`; });
 window.estado = { listo: false };
 const ojos = await new Ojos({ manos: q.get('manos') !== '0', cara: q.get('cara') !== '0' }).iniciar();
-const esc = new Escenario(); await esc.ponerAvatar(avatar);
+const esc = new Escenario(); await esc.ponerAvatar(avatar); window.__esc = esc;
 const lienzo = document.createElement('canvas');
 const H = esc.av.huesos, roles = Object.keys(H).filter((r) => H[r]);
 const prevQ = new Map(), giros = Object.fromEntries(roles.map((r) => [r, []])), pies = [], poses = [];
-let detectados = 0, nan = 0;
+let detectados = 0, nan = 0, sig = desde;
 window.estado = { listo: true, total: 0 };
 window.correr = async (hasta) => {
-  for (let i = desde; i <= Math.min(n, hasta); i += cada) {
+  for (let i = sig; i <= Math.min(n, hasta); i += cada) { sig = i + cada;
     const im = await cargar(i); if (lienzo.width !== im.width) { lienzo.width = im.width; lienzo.height = im.height; esc.medir(im.width, im.height, 960); }
     lienzo.getContext('2d').drawImage(im, 0, 0);
     const t = (i - 1) / fps * 1000, r = ojos.leer(lienzo, t);

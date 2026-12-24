@@ -27,7 +27,7 @@ const fallas = [], ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
 
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const pg = await br.newPage({ viewport: { width: 960, height: 540 } });
-const errores = []; pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+const errores = []; pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error' && !/^INFO:|^W\d{4} /.test(m.text())) errores.push(m.text()); });
 await pg.goto(`${BASE}/reels/reel-03-vr-avatar-cuerpo/pruebas/banco.html?cuadros=/${rel}&n=${N}&avatar=${avatar}&desde=${desde}&modo=lado`);
 await pg.waitForFunction(() => window.estado?.listo, null, { timeout: 180000 });
 const hoja = [], sal = path.resolve(AQUI, '../salida/pruebas'); fs.mkdirSync(sal, { recursive: true });
@@ -45,11 +45,11 @@ ok(errores.length === 0, 'sin errores de consola' + (errores.length ? ': ' + err
 ok(R.detectados / cuadros > .9, `ve a la persona en ${(R.detectados / cuadros * 100).toFixed(1)} % de los cuadros`);
 ok(R.nan === 0, `ningún hueso NaN (${R.nan})`);
 /* tirones: giros de más de 50° entre dos cuadros seguidos */
-let tirones = 0, peor = ['', 0]; const p95 = [];
-for (const [rol, gs] of Object.entries(R.giros)) { for (const g of gs) { if (g > 50) tirones++; if (g > peor[1]) peor = [rol, g]; }
+let tirones = 0, peor = ['', 0]; const p95 = [], porRol = {};
+for (const [rol, gs] of Object.entries(R.giros)) { for (const g of gs) { if (g > 50) { tirones++; porRol[rol] = (porRol[rol] || 0) + 1; } if (g > peor[1]) peor = [rol, g]; }
   const s = [...gs].sort((a, b) => a - b); p95.push(`${rol} ${s[Math.floor(s.length * .95)]?.toFixed(1)}°`); }
 console.log('  giro por cuadro (percentil 95):', p95.join(' · '));
-ok(tirones <= 2, `tirones de más de 50° en un cuadro: ${tirones} (el peor: ${peor[0]} ${peor[1].toFixed(1)}°)`);
+ok(tirones <= 2, `tirones de más de 50° en un cuadro: ${tirones} (el peor: ${peor[0]} ${peor[1].toFixed(1)}°)` + (tirones ? ' · ' + Object.entries(porRol).map(([r, n]) => r + ' ' + n).join(', ') : ''));
 /* pies: mientras un pie está anclado, cuánto se mueve en pantalla */
 let desliz = 0, anclados = 0;
 for (let i = 1; i < R.pies.length; i++) for (const l of ['l', 'r']) { const a = R.pies[i - 1], b = R.pies[i];

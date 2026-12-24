@@ -22,7 +22,7 @@ import { FiltroPuntos, UnEuro } from './filtro.js';
 export const P = { nariz: 0, orejaI: 7, orejaD: 8, hombroI: 11, hombroD: 12, codoI: 13, codoD: 14, munecaI: 15, munecaD: 16,
   menI: 17, menD: 18, indI: 19, indD: 20, caderaI: 23, caderaD: 24, rodI: 25, rodD: 26, tobI: 27, tobD: 28, talI: 29, talD: 30, puntaI: 31, puntaD: 32 };
 
-const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const paso = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const a3 = (p) => new THREE.Vector3(p.x, -p.y, -(p.z || 0));       // MediaPipe → three.js
@@ -55,7 +55,7 @@ function base(lado, arriba, q = Q()) {
 export class Cuerpo {
   /** @param av el avatar cargado (avatares.js): { raiz, huesos: {rol: Object3D}, hijos: {rol: Object3D|Vector3} } */
   constructor(av) {
-    this.av = av; this.reposo = new Map(); this.dirLocal = new Map(); this.dir = new Map();
+    this.av = av; this.reposo = new Map(); this.dirLocal = new Map(); this.dir = new Map(); this.qAntes = new Map();
     this.fMundo = new FiltroPuntos(33, { minimo: 1.0, beta: 1.2 });
     this.fImg = new FiltroPuntos(33, { minimo: 1.4, beta: 2.0 });
     this.fEsc = new UnEuro({ minimo: .25, beta: .02 }); this.fTam = 1;
@@ -84,9 +84,17 @@ export class Cuerpo {
   /** Gira un hueso lo mínimo para que apunte a `dir` (en el mundo). */
   apuntar(rol, dir) {
     const h = this.av.huesos[rol], dl = this.dirLocal.get(rol); if (!h || !dl) return;
-    const qW = h.getWorldQuaternion(Q()), ahora = dl.clone().applyQuaternion(qW);
-    const qd = Q().setFromUnitVectors(ahora.normalize(), dir.clone().normalize());
-    this.ponerMundo(h, qd.multiply(qW));
+    const qW = h.getWorldQuaternion(Q()), ahora = dl.clone().applyQuaternion(qW), d = dir.clone().normalize();
+    /* qA: desde el reposo. Si el brazo apunta al revés de como está en reposo, el eje de giro queda al azar y el codo
+       da la vuelta entera (se medían saltos de 176°). qB: desde el cuadro anterior, siempre un paso chico. Se usa qB
+       y se jala poquito hacia qA para que el hueso no se vaya torciendo sobre sí mismo con el tiempo. */
+    const qA = Q().setFromUnitVectors(ahora.normalize(), d).multiply(qW), prev = this.qAntes.get(rol);
+    let q = qA;
+    if (prev) {
+      const qB = Q().setFromUnitVectors(dl.clone().applyQuaternion(prev).normalize(), d).multiply(prev);
+      q = qB.angleTo(qA) < 1.6 ? qB.slerp(qA, .12) : qB;
+    }
+    this.ponerMundo(h, q); this.qAntes.set(rol, q.clone());
   }
   reposar() { for (const [rol, r] of this.reposo) this.av.huesos[rol].quaternion.copy(r.local); this.av.raiz.updateMatrixWorld(true); }
 
@@ -179,21 +187,26 @@ export class Cuerpo {
     const { raiz } = this.av, kSoltar = 1 - Math.exp(-dt * 5);
     const lados = [['l', P.tobI, P.talI], ['r', P.tobD, P.talD]];
     const piso = Math.max(img[P.tobI].y, img[P.tobD].y, img[P.talI]?.y ?? 0, img[P.talD]?.y ?? 0);
-    const corr = V(); let n = 0;
+    const corr = V();
     for (const [lado, it, ital] of lados) {
       const p = this.pies[lado], ahora = img[it], antes = this.prevTob[lado]; this.prevTob[lado] = { x: ahora.x, y: ahora.y };
       const vel = antes ? Math.hypot(ahora.x - antes.x, ahora.y - antes.y) / Math.max(dt, 1e-3) : 1;
       const abajo = (img[ital]?.y ?? ahora.y) > piso - .035, visible = (ahora.visibility ?? 1) > .55;
       p.quieto = vel < .09 && abajo && visible ? p.quieto + dt : 0;
       const pos = this.av.pie(lado, V()); if (!pos) continue;
-      if (p.quieto > .06) {
-        if (!p.anclado) { p.anclado = true; p.punto.copy(pos).add(this.corr); }
-        corr.add(p.punto.clone().sub(pos)); n++;
-      } else p.anclado = false;
+      if (p.quieto > .06) { if (!p.anclado) { p.anclado = true; p.punto.copy(pos).add(this.corr); } p.pos = pos; }
+      else p.anclado = false;
     }
-    if (n) this.corr.copy(corr.divideScalar(n)); else this.corr.multiplyScalar(1 - kSoltar);
-    /* tope: el ancla corrige deslices, no puede separar al avatar de la persona */
-    const tope = .18 * this.fTam; if (this.corr.length() > tope) this.corr.setLength(tope);
+    /* con los dos pies apoyados manda el que lleva más tiempo parado: promediar dejaba que los dos patinaran */
+    const firme = ['l', 'r'].map((l) => this.pies[l]).filter((p) => p.anclado).sort((a, b) => b.quieto - a.quieto)[0];
+    const tope = .18 * this.fTam;
+    if (firme) {
+      corr.copy(firme.punto).sub(firme.pos);
+      /* tope: el ancla corrige deslices, no puede separar al avatar de la persona. Si se pasa, el pie se suelta */
+      if (corr.length() > tope) { firme.anclado = false; firme.quieto = 0; this.corr.multiplyScalar(1 - kSoltar); }
+      else this.corr.copy(corr);
+    } else this.corr.multiplyScalar(1 - kSoltar);
+    for (const l of ['l', 'r']) { const p = this.pies[l]; if (p !== firme) p.anclado = false; }
     raiz.position.add(this.corr); raiz.updateMatrixWorld(true);
   }
 }
