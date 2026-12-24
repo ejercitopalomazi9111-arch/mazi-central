@@ -10,7 +10,7 @@ const SALA = 'https://sala.palomazi9111.workers.dev';
 const hechas = fs.existsSync(path.join(VD, 'hechas.json')) ? JSON.parse(fs.readFileSync(path.join(VD, 'hechas.json'))) : {};
 const dur = {};
 for (const l of g.lineas) {
-  const voz = l.voz || g.voz, firma = crypto.createHash('sha1').update(voz + l.dice + (l.toma || '')).digest('hex');
+  const voz = l.voz || g.voz, firma = crypto.createHash('sha1').update(voz + l.dice + (l.toma || '') + (l.tempo || g.tempo || 1)).digest('hex');
   const mp3 = path.join(VD, l.id + '.mp3');
   if (hechas[l.id] !== firma || !fs.existsSync(mp3) || process.argv.includes(l.id)) {
     let j = null;
@@ -23,9 +23,9 @@ for (const l of g.lineas) {
     const wav = mp3.replace('.mp3', '.wav'), crudo = Buffer.from(j.data, 'base64'); fs.writeFileSync(wav, crudo);
     const sin = crudo.subarray(0, 4).toString('latin1') !== 'RIFF', tasa = String((/rate=(\d+)/.exec(j.mime || '') || [])[1] || 24000);
     execFileSync('ffmpeg', ['-v', 'error', '-y', ...(sin ? ['-f', 's16le', '-ar', tasa, '-ac', '1'] : []), '-i', wav, '-af',
-      (l.esfuerzo ? 'atempo=1.35,' : '') + 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=70,acompressor=threshold=0.12:ratio=2.5:attack=8:release=120,aresample=44100',
+      (l.esfuerzo ? 'atempo=1.35,' : 'atempo=' + (l.tempo || g.tempo || 1) + ',') + 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=70,acompressor=threshold=0.12:ratio=2.5:attack=8:release=120,aresample=44100',
       '-ac', '2', '-b:a', '160k', mp3]);
-    fs.rmSync(wav); hechas[l.id] = firma; fs.writeFileSync(path.join(VD, 'hechas.json'), JSON.stringify(hechas, null, 1)); console.log('✓', l.id);
+    fs.renameSync(wav, wav.replace('.wav', '.crudo.wav')); hechas[l.id] = firma; fs.writeFileSync(path.join(VD, 'hechas.json'), JSON.stringify(hechas, null, 1)); console.log('✓', l.id);
   }
   dur[l.id] = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3]).toString().trim();
   /* envolvente a 30 por segundo, de 0 a 1 */
