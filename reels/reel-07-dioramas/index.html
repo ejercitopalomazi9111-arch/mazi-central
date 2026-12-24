@@ -72,7 +72,7 @@ const VOZ = { '01': .2, '02': 4.65, '03': 9.85, '04': 13.55, '05': 18.35, '06': 
 const HUSS = [[8.75, 9.65], [12.55, 13.4], [21.95, 22.8]];      // [empieza, termina]: 4 «huss» repartidos
 const hussT = (h) => [0, 1, 2, 3].map((i) => h[0] + i * (h[1] - h[0]) / 4);
 const D2 = 3.4, D3 = 6.8;
-const ARMA = { d1: 0, d2: 9.1, d3: 17.45 };                    // cuándo empieza a armarse cada maqueta
+const ARMA = { d1: 0, d2: 8.85, d3: 17.2 };                    // cuándo empieza a armarse cada maqueta
 
 /* las palabras con su tiempo absoluto: la boca del narrador se mueve sólo mientras dice una */
 const PALABRAS = [];
@@ -306,14 +306,14 @@ const CAM = [
   [3.75, [0.1, .58, 1.36], [0.06, .45, .34], io],
   [4.85, [0.12, .58, 1.34], [0.06, .45, .34], io],
   [5.5, [0.6, .62, 1.75], [-.18, .32, .28], io],
-  [8.7, [0.5, .56, 1.5], [-.15, .33, .3], io],
+  [8.7, [0.5, .56, 1.5], [-.15, .33, .3], (u) => sale(u)],
   [9.2, [D2 * .55, .82, 2.05], [D2 - .15, .26, 0], io],
   [9.72, [D2 - .05, .64, 1.7], [D2 - .05, .3, 0], io],
   [12.5, [D2 - .1, .6, 1.55], [D2 - .1, .3, .02], io],
   [12.7, [D2 - .42, .58, 1.55], [D2 - .52, .3, .3], io],
   [13.45, [D2 - .42, .58, 1.55], [D2 - .52, .3, .3], io],
   [14.3, [D2 + .05, .55, 1.4], [D2 - .2, .3, .12], io],
-  [17.15, [D2 + .02, .52, 1.25], [D2 - .2, .3, .12], io],
+  [17.15, [D2 + .02, .52, 1.25], [D2 - .2, .3, .12], (u) => sale(u)],
   [17.75, [D2 + (D3 - D2) * .55, .82, 2.05], [D3 - .1, .26, 0], io],
   [18.25, [D3 + .1, .66, 1.75], [D3 + .05, .3, -.02], io],
   [21.85, [D3 + .05, .6, 1.55], [D3 + .05, .3, 0], io],
@@ -472,6 +472,10 @@ function pintarMunecos(t){
   if(S >= 22.85 && S < 23.2){ cli3.parte('brazoI').rotation.z = 2.3; cli3.parte('brazoD').rotation.z = -2.3; }
   if(S >= 24.9 && S < 26.5){ const f = Math.round(S * PASO) % 2; cli3.parte('brazoI').rotation.set(-1.3, 0, -.5 + f * .4); cli3.parte('brazoD').rotation.set(-1.3, 0, .5 - f * .4); }   // aplaude
   hervir(cli3, S);
+  /* los del pueblo de cada maqueta salen con ella, de un brinco, no antes */
+  for(const [q, k, t0] of [[comp, 1.15, ARMA.d2 + .3], [cli2, 1.1, ARMA.d2 + .4], [cli3, 1.1, ARMA.d3 + .45]]){
+    const u = resorte(tramo(S, t0, t0 + .35)); q.visible = S >= t0; q.scale.set(k * lerp(1.3, 1, u), k * Math.max(.001, u), k * lerp(1.3, 1, u));
+  }
 }
 const conoSuelto = new THREE.Mesh(new THREE.ConeGeometry(.046, .15, 14, 1, true), papel('papel', { tinte: 0xF2C230 })); conoSuelto.material.side = THREE.DoubleSide; conoSuelto.castShadow = true; E.add(conoSuelto);
 
