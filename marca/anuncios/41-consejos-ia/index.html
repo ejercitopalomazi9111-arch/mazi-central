@@ -44,7 +44,7 @@ html, body{ background:var(--cafe) }
 #huss span{ display:block }
 #cierre{ top:1150px } #cierre .wa{ background:#25D36622 }
 #lema{ position:absolute; left:0; right:0; top:1300px; text-align:center; font:700 44px/1.2 var(--t); color:var(--crema); opacity:0 }
-#practi{ position:absolute; left:120px; top:1180px; font:900 50px/1 var(--s); padding:16px 26px; border-radius:20px; background:var(--naranja); color:#fff; opacity:0; transform-origin:0 50%; box-shadow:0 20px 50px -18px #000 }
+#practi{ position:absolute; left:110px; top:860px; font:900 50px/1 var(--s); padding:16px 26px; border-radius:20px; background:var(--naranja); color:#fff; opacity:0; transform-origin:0 50%; box-shadow:0 20px 50px -18px #000 }
 #destello{ position:absolute; inset:0; background:#fff; opacity:0; z-index:30; pointer-events:none }
 </style>
 </head>
@@ -70,13 +70,13 @@ const $ = (s) => document.querySelector(s);
 const G = await guion('.'), L = (id) => G.de(id);
 const R = await (await fetch('resultados.json')).json();
 const res = (tip, cual) => R.find(r => r.tip === tip && r.cual === cual);
-const FIN = L('09').t1 + 1.6, A = (n) => `audio/${n}.wav`;
+const FIN = L('09').t1 + 1.25, A = (n) => `audio/${n}.wav`;
 /* los tres «huss»: el personaje hace algo rapidísimo y sale el letrero, con su sonido y un corte */
 const HUSS = [[L('02').t1 + .05, 'sprint'], [L('05').t0 - .9, 'jump'], [L('08').t0 - .9, 'giro']];
 /* los cinco bloques de consejo: desde que empieza su renglón hasta antes del siguiente renglón o «huss» */
 const IDS = ['03', '04', '05', '06', '07'];
 const BLOQ = IDS.map((id, k) => { const a = L(id).t0 - .15, sig = k < 4 ? L(IDS[k + 1]).t0 : L('08').t0; const h = HUSS.find(([x]) => x > a && x < sig);
-  return [a, (h ? h[0] : sig) - .1]; });
+  return [a, h ? h[0] : sig - .1]; });
 /* ── lo que se enseña de cada consejo: los pedidos tal cual se mandaron y un pedazo literal de cada respuesta ── */
 const sinEmoji = (s) => s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/ +\n/g, '\n');
 const trozo = (txt, desde, largo) => { const i = txt.indexOf(desde); if(i < 0) throw new Error('No está en el resultado: ' + desde); return sinEmoji(txt.slice(i, i + largo)); };
@@ -168,7 +168,7 @@ window.pintar = async (t) => {
     /* zoom: al ~45 % del tiempo, la cámara se acerca a lo marcado */
     const mk = card.querySelector('mark'), uz = sale(tramo(t, fa + d * .42, fa + d * .72)) * (f === 0 ? 0 : 1);
     let tx = 0, ty = 0, s = 1;
-    if(mk && uz > 0){ const z = 1 + .38 * uz, cx = mk.offsetLeft + mk.offsetWidth / 2, cy = mk.offsetTop + mk.offsetHeight / 2;
+    if(mk && uz > 0){ const z = 1 + (f === 2 ? .18 : .38) * uz, cx = mk.offsetLeft + mk.offsetWidth / 2, cy = mk.offsetTop + mk.offsetHeight / 2;
       const mx = mk.offsetParent === card ? 0 : 0; s = z; tx = (460 - cx * z) * uz + 0 * mx; ty = (360 - cy * z) * uz; tx = Math.min(0, Math.max(920 - 920 * z, tx)); ty = Math.min(0, Math.max(720 - card.scrollHeight * z, ty)); }
     card.style.transform = `translate(${tx}px, ${ty + (1 - ue) * 40}px) scale(${s})`;
     marco.style.opacity = Math.min(vk, .2 + .8 * ue); marco.style.transform = `translateY(${(1 - sale(tramo(t, a, a + .25))) * 160}px)`;
@@ -182,7 +182,7 @@ window.pintar = async (t) => {
   $('#destello').style.opacity = HUSS.some(([x]) => t >= x && t < x + .08) ? .5 : 0;
   /* subtítulos (no salen durante el «huss»: ahí manda el letrero) */
   const z = h ? null : TROZOS.find(([a, b]) => t >= a && t < b + .06);
-  poner($('#sub'), z ? z[2] : ''); $('#sub').style.opacity = z ? 1 : 0; if(z) $('#sub').style.transform = `scale(${.86 + .14 * sale(tramo(t, z[0], z[0] + .1))})`;
+  poner($('#sub'), z ? z[2] : ''); $('#sub').style.opacity = z ? 1 : 0; $('#sub').style.top = t >= L('08').t0 ? '640px' : '1205px'; if(z) $('#sub').style.transform = `scale(${.86 + .14 * sale(tramo(t, z[0], z[0] + .1))})`;
   /* ── el narrador ── */
   const enCierre = t >= L('09').t0 - .2;
   let x = .78, y = -2.05, rotY = -.35, esc3 = 1, plan;
@@ -192,6 +192,7 @@ window.pintar = async (t) => {
     if(h[1] === 'sprint'){ x = mezcla(-1.6, 1.6, u / .82); rotY = Math.PI / 2; }
     if(h[1] === 'jump'){ x = mezcla(.6, -.6, u / .82); y += Math.sin(Math.min(1, u / .6) * Math.PI) * .9; rotY = -.3; }
     if(h[1] === 'giro'){ x = 0; rotY = u * Math.PI * 5.5; y += Math.sin(Math.min(1, u / .7) * Math.PI) * .35; } }
+  if(t >= L('08').t0 - .05 && !h) x = mezcla(.78, .42, sale(tramo(t, L('08').t0 - .05, L('08').t0 + .5)));
   yo.obj.visible = !enCierre; yo.obj.position.set(x, y, 0); yo.obj.rotation.set(0, rotY, 0); yo.obj.scale.setScalar(esc3);
   const planes = [[0, 'walk'], [L('02').t0 + 1.3, 'idle'], [L('02').t0 + 1.6, 'emote-yes', { una: true }], [L('02').t1, 'idle']];
   HUSS.forEach(([hh, q]) => planes.push([hh, q === 'sprint' ? 'sprint' : q === 'jump' ? 'jump' : 'attack-kick-right', { vel: 1.6, una: q !== 'sprint' }], [hh + .82, 'idle']));
@@ -203,12 +204,13 @@ window.pintar = async (t) => {
     p.obj.rotation.set(0, Math.PI * .85, 0); actuar(p, t + i * .3, [[0, 'crouch'], [1.5 + i * .2, 'emote-yes']]); });
   /* el adivino, ahora practicante: entra cargando la caja */
   const ua = tramo(t, L('08').t0 + .9, L('08').t0 + 2.1); adivino.obj.visible = t > L('08').t0 + .9 && !enCierre;
-  adivino.obj.position.set(mezcla(-2.2, -.45, sale(ua)), -2.05, -.3); adivino.obj.rotation.set(0, mezcla(Math.PI / 2, .4, tramo(ua, .7, 1)), 0);
+  adivino.obj.position.set(mezcla(-2.2, -.3, sale(ua)), -2.05, -.3); adivino.obj.rotation.set(0, mezcla(Math.PI / 2, .4, tramo(ua, .7, 1)), 0);
   actuar(adivino, t, [[0, 'holding-both']]);
   { const up = tramo(t, L('08').t1 - .9, L('08').t1 - .6); $('#practi').style.opacity = enCierre ? 0 : up; $('#practi').style.transform = `scale(${resorte(tramo(t, L('08').t1 - .9, L('08').t1 - .3))}) rotate(-5deg)`; }
   /* la cámara: sacudida en los «huss», respira el resto */
   const sac = h ? Math.sin(t * 90) * .05 * (1 - (t - h[0]) / .82) : 0;
-  E.cam.position.set(sac, Math.sin(t * .8) * .03, 9); E.cam.lookAt(sac * .5, 0, 0);
+  const ug = sale(tramo(t, L('08').t0, L('08').t0 + .6)) * (1 - tramo(t, L('09').t0 - .4, L('09').t0 - .2));
+  E.cam.position.set(sac + mezcla(0, .15, ug), Math.sin(t * .8) * .03 + mezcla(0, -.8, ug), mezcla(9, 6.2, ug)); E.cam.lookAt(sac * .5 + mezcla(0, .15, ug), mezcla(0, -.9, ug), 0);
   rejilla.position.z = (t * (t < L('02').t1 || h ? 1.4 : .25)) % .5;
   E.pintar();
   /* cierre: el logo de Grupo Mazi */
