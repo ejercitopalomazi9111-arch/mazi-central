@@ -23,6 +23,12 @@ html, body{ width:1080px; height:1920px; overflow:hidden; background:#1d130c }
 #sub{ position:absolute; left:0; right:0; top:1230px; text-align:center; font:800 108px/1 "Baloo 2"; color:#fff; letter-spacing:-.01em;
   -webkit-text-stroke:16px #000; paint-order:stroke fill; text-shadow:0 10px 0 #000; transform-origin:50% 60%; white-space:nowrap }
 #sub.huss{ font-size:124px; color:#FFE9A8; top:1180px }
+#sub.remate{ color:#FFD34D; top:1170px }
+/* MEJORA 1 · la lección en una etiqueta de papel real (ambientCG, CC0), arriba, para quien lo ve sin sonido */
+#lec{ position:absolute; left:50%; top:210px; padding:18px 46px 14px; font:800 88px/1 "Baloo 2"; color:#2E1E12; white-space:nowrap;
+  background:url(texturas/papel/color.jpg) center/420px; box-shadow:0 10px 0 #0004, 0 18px 30px #0005; opacity:0; transform-origin:50% 0 }
+#lec::before{ content:''; position:absolute; left:50%; top:-22px; width:120px; height:40px; margin-left:-60px; background:#E9D9A8cc; transform:rotate(-4deg) }
+#lec b{ color:#E2661A; font-weight:800 }
 /* el cierre */
 #fin{ position:absolute; inset:0; opacity:0; background:radial-gradient(90% 60% at 50% 42%, #2b1c12 0%, #140c07 70%) }
 #logo{ position:absolute; left:50%; top:470px; width:760px; margin-left:-380px }
@@ -35,6 +41,7 @@ html, body{ width:1080px; height:1920px; overflow:hidden; background:#1d130c }
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="vin"></div>
 <div id="sub"></div>
+<div id="lec"></div>
 <div id="fin"><div id="logo"></div><div id="lema"><span>Pregunta.</span> <span>Una oferta.</span><br><span><b>Acompaña.</b></span></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -92,6 +99,7 @@ SUBS.forEach((s, i) => { s.txt = s.txt.replace(/\.\.\.$/, '…').replace(/[.,:]$
 /* la última palabra de cada renglón se queda hasta que termina de oírse */
 for(const s of SUBS){ const fin = PALABRAS.filter((p) => p.a >= s.a - .01 && p.a < s.b).pop(); if(fin) s.b = Math.max(s.b, Math.min(fin.b + .25, s.b + .5)); }
 
+const REM = SUBS[SUBS.length - 1].a;   // cuándo cae el remate
 /* ───────────── EL SONIDO ───────────── */
 const sonidos = [];
 for(const [id, t] of Object.entries(VOZ)) sonidos.push(['voz/' + id + '.mp3', t, 1, 'voz']);
@@ -100,6 +108,7 @@ for(const [id, t] of Object.entries(VOZ)) sonidos.push(['voz/' + id + '.mp3', t,
 for(const h of HUSS) hussT(h).forEach((t, i) => sonidos.push(['sonido/huss.wav', t, .95 - i * .05, 'fx']));
 sonidos.push(['sonido/zum.wav', HUSS[0][0] + .15, .7, 'fx'], ['sonido/zum.wav', 17.25, .55, 'fx'], ['sonido/zum.wav', 26.1, .5, 'fx']);
 sonidos.push(['sonido/ronco.wav', 23.2, .5, 'fx'], ['../../herramientas/video/efectos/ding.wav', 15.85, .35, 'fx'], ['../../herramientas/video/efectos/ding.wav', 25.1, .3, 'fx']);
+sonidos.push(['../../herramientas/video/efectos/golpe.wav', REM, .5, 'fx']);
 sonidos.push(['../../herramientas/video/efectos/subida.wav', 26.9, .35, 'fx'], ['../../herramientas/video/efectos/golpe.wav', 27.75, .45, 'fx']);
 
 window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: 30, musica: { archivo: 'sonido/fluffing-a-duck.mp3', desde: 0, vol: .3, fin: 2.2 }, sonidos };
@@ -323,6 +332,8 @@ function camara(t){
   const u = f(tramo(t, ta, tb));
   _p.set(lerp(pa[0], pb[0], u), lerp(pa[1], pb[1], u), lerp(pa[2], pb[2], u));
   _m.set(lerp(ma[0], mb[0], u), lerp(ma[1], mb[1], u), lerp(ma[2], mb[2], u));
+  /* MEJORA 2 · en «cliente» la cámara da un empujón seco hacia el apretón de manos */
+  if(REM){ const k = Math.min(1, Math.max(0, (t - REM) / .12)) * (1 - Math.min(1, Math.max(0, (t - REM - 1.2) / .5))); _p.lerp(_m, .22 * k); }
   /* la mano del camarógrafo: casi nada */
   _p.x += Math.sin(t * .9) * .006; _p.y += Math.sin(t * 1.3 + 1) * .004;
   cam.position.copy(_p); cam.lookAt(_m);
@@ -479,12 +490,25 @@ function subtitulos(t){
   }
   const s = SUBS.find((s) => t >= s.a && t < s.b);
   if(!s){ el.style.opacity = 0; return; }
-  if(el.textContent !== s.txt || el.className){ el.textContent = s.txt.toUpperCase(); el.className = ''; }
+  const rem = s === SUBS[SUBS.length - 1];   /* MEJORA 2 · el remate cae como sello */
+  if(el.textContent !== s.txt.toUpperCase() || el.className !== (rem ? 'remate' : '')){ el.textContent = s.txt.toUpperCase(); el.className = rem ? 'remate' : ''; }
+  if(rem){ const u = tramo(t, s.a, s.a + .14); el.style.fontSize = '150px'; el.style.opacity = 1; el.style.transform = `scale(${lerp(1.9, 1, sale(u))}) rotate(${lerp(-9, -3, sale(u))}deg)`; return; }
   const u = tramo(t, s.a, s.a + .1);
   el.style.fontSize = s.txt.length > 12 ? '92px' : '108px';
   el.style.opacity = 1; el.style.transform = `scale(${lerp(.7, 1, resorte(u))})`;
 }
 
+const LECCIONES = [[VOZ['02'] + .3, 8.75, '1', 'Pregunta'], [VOZ['04'] + .35, 17.3, '2', 'Una sola cosa'], [VOZ['05'] + .25, 23.0, '3', 'Acompaña']];
+function leccion(t){
+  const el = $('#lec'), L = LECCIONES.find((l) => t >= l[0] && t < l[1]);
+  if(!L){ el.style.opacity = 0; return; }
+  const html = `<b>${L[2]}</b> · ${L[3]}`; if(el.innerHTML !== html) el.innerHTML = html;
+  /* cae como recorte: a saltos de 12 por segundo, con su rebote, y se va igual */
+  const S = pasos(t), ent = resorte(tramo(S, L[0], L[0] + .4)), sal = tramo(S, L[1] - .25, L[1]);
+  const gir = (L[2] === '2' ? 2.5 : -2.5) + (hash(Math.round(S * PASO) + +L[2]) - .5) * .8;
+  el.style.opacity = 1 - sal;
+  el.style.transform = `translateX(-50%) translateY(${(1 - ent) * -260 + sal * -260}px) rotate(${gir * (2 - ent)}deg)`;
+}
 window.pintar = async (t) => {
   const S = pasos(t);
   armar(S);
@@ -500,6 +524,7 @@ window.pintar = async (t) => {
   bokeh.uniforms.focus.value = foco; bokeh.uniforms.aperture.value = lejos ? .006 : .013;
   comp_.render();
   subtitulos(t);
+  leccion(t);
   /* el cierre: oscurece, entra el logo vivo y el lema */
   const f = tramo(t, 26.95, 27.45);
   $('#fin').style.opacity = f; $('#vin').style.opacity = 1 - f * .5;
