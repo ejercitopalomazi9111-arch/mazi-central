@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- DOBLE · tú (crema, contorno) y tu doble (naranja) un paso adelante. Compuesto con el ícono «person-standing» de Lucide (ISC). -->
+  <defs>
+    <linearGradient id="dbFondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1D15"/><stop offset="1" stop-color="#140E0B"/></linearGradient>
+    <linearGradient id="dbNar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA053"/><stop offset="1" stop-color="#E2561A"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#dbFondo)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(96 104) scale(12)" stroke="#F4E9D8" stroke-width="1.6" opacity=".55">
+      <circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>
+    </g>
+    <g transform="translate(152 116) scale(12)" stroke="url(#dbNar)" stroke-width="2.4">
+      <circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>
+    </g>
+  </g>
+</svg>

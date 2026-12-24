@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Banco de baile</title>
+<script type="importmap">{ "imports": { "three": "../../../vr/vendor/three.module.min.js" } }</script>
+<style>body{margin:0;background:#111;color:#eee;font:14px system-ui} canvas{display:block}</style></head>
+<body><canvas id="salida" width="960" height="540"></canvas>
+<script type="module">
+/* EL BANCO: corre la app de verdad (MediaPipe + cuerpo + avatar) sobre los cuadros de un video, uno por uno, y
+   apunta todo lo que hace falta para decir si «se descompone»: cuánto gira cada hueso por cuadro, si un pie anclado
+   se desliza, si sale un NaN. Lo maneja pruebas-baile.mjs. Los cuadros viven en .cache/ (no van al repo). */
+import * as THREE from 'three';
+import { Ojos } from '../app/motor/pose.js';
+import { Escenario } from '../app/motor/escena.js';
+const q = new URLSearchParams(location.search);
+const carpeta = q.get('cuadros'), n = +q.get('n'), fps = +(q.get('fps') || 23.976), avatar = q.get('avatar') || 'robo', modo = q.get('modo') || 'lado';
+const desde = +(q.get('desde') || 1), cada = +(q.get('cada') || 1);
+const salida = document.getElementById('salida'), g = salida.getContext('2d');
+const cargar = (i) => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = `${carpeta}/${String(i).padStart(4, '0')}.jpg`; });
+window.estado = { listo: false };
+const ojos = await new Ojos({ manos: q.get('manos') !== '0', cara: q.get('cara') !== '0' }).iniciar();
+const esc = new Escenario(); await esc.ponerAvatar(avatar);
+const lienzo = document.createElement('canvas');
+const H = esc.av.huesos, roles = Object.keys(H).filter((r) => H[r]);
+const prevQ = new Map(), giros = Object.fromEntries(roles.map((r) => [r, []])), pies = [], poses = [];
+let detectados = 0, nan = 0;
+window.estado = { listo: true, total: 0 };
+window.correr = async (hasta) => {
+  for (let i = desde; i <= Math.min(n, hasta); i += cada) {
+    const im = await cargar(i); if (lienzo.width !== im.width) { lienzo.width = im.width; lienzo.height = im.height; esc.medir(im.width, im.height, 960); }
+    lienzo.getContext('2d').drawImage(im, 0, 0);
+    const t = (i - 1) / fps * 1000, r = ojos.leer(lienzo, t);
+    if (r?.imagen) detectados++;
+    poses.push(r?.imagen ? { i, img: r.imagen.map((p) => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.z || 0).toFixed(4), +(p.visibility ?? 1).toFixed(3)]),
+      mundo: r.mundo.map((p) => [+p.x.toFixed(4), +p.y.toFixed(4), +p.z.toFixed(4)]), manos: r.manos, cara: r.cara } : { i });
+    esc.paso(r, cada / fps);
+    /* cuánto giró cada hueso desde el cuadro anterior (en grados) */
+    for (const rol of roles) { const qn = H[rol].quaternion; if (!isFinite(qn.x + qn.y + qn.z + qn.w)) nan++;
+      const p = prevQ.get(rol); if (p) giros[rol].push(THREE.MathUtils.radToDeg(p.angleTo(qn))); prevQ.set(rol, qn.clone()); }
+    /* dónde cae cada pie en pantalla y si está anclado */
+    const c = esc.cuerpo, proy = (v) => { const p = v.clone().project(esc.camara); return [(p.x + 1) / 2 * esc.lienzo.width, (1 - p.y) / 2 * esc.lienzo.height]; };
+    pies.push({ i, l: proy(esc.av.pie('l', new THREE.Vector3())), r: proy(esc.av.pie('r', new THREE.Vector3())), al: c.pies.l.anclado, ar: c.pies.r.anclado });
+    esc.componer(g, lienzo, { modo, opacidad: .85 });
+    window.estado.total = i;
+  }
+  return window.estado.total;
+};
+window.resultado = () => ({ detectados, nan, giros, pies, poses, roles, avatar });
+</script></body></html>
