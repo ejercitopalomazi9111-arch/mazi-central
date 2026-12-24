@@ -63,7 +63,7 @@ export const HORAS = {
   late_afternoon: { sol: [7, 5, 5],   color: 0xffd09a, int: 2.6, env: .85, fondo: 1.0, exp: 1.0 },
   sunset:         { sol: [9, 2.6, 4], color: 0xff9a55, int: 2.8, env: .8,  fondo: 1.0, exp: 1.08 },
   dusk_2:         { sol: [9, 1.4, 3], color: 0xff7a50, int: 1.2, env: .9,  fondo: 1.0, exp: 1.35 },
-  night:          { sol: [-4, 8, 6],  color: 0x8fa8ff, int: .3, env: .35, fondo: 1.0, exp: .85 },
+  night:          { sol: [-4, 8, 6],  color: 0x8fa8ff, int: .22, env: .22, fondo: .7, exp: .7 },
 };
 export async function cielos(renderer){
   const pm = new THREE.PMREMGenerator(renderer), hl = new HDRLoader(), out = {};

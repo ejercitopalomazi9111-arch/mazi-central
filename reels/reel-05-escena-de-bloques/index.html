@@ -299,7 +299,7 @@ const TOMAS = {
     const b = vozEn(t);
     posar(tacho, P({ x: 11.5, z: .4, giro: -.45, aplasta: .05, brazos: [[.5, .9 * oBack(tramo(u, 0, .3))], [.5, .9 * oBack(tramo(u, 0, .3))]], cabezaLado: .15,
       cara: { boca: b, sonrisa: .35, cejas: .6, cejaAng: -.7, parpadeo: parpadea(t, 1) } }));
-    camara([lerp(12.1, 12.3, u), 1.25, lerp(4.4, 4.0, u)], [12.1, .85, -.4], 40);
+    camara([lerp(12.0, 12.2, u), 1.35, lerp(5.6, 5.1, u)], [12.0, .95, -.4], 40);
   },
   camina(t, u){
     const d = T.camina.b - T.camina.a, s = u / d;
@@ -371,7 +371,7 @@ const TOMAS = {
       cara: { boca: vozEn(t), ojos: .9, sonrisa: -.4, cejas: .3, cejaAng: -.6, mira: [Math.sin(u * 9) * .6 * (1 - tramo(u, .8, 1.6)), Math.cos(u * 9) * .5 * (1 - tramo(u, .8, 1.6))] } }));
     const risa = tramo(u, .35, .6) * (1 - tramo(u, 2.0, 2.4));
     posarCubin(cubin, { x: 7.7, z: 1.9, giro: .5, risa, salto: Math.abs(Math.sin(u * 16)) * .12 * risa, t });
-    camara([lerp(8.7, 9.0, u / 2.6), 1.75, lerp(5.2, 4.5, u / 2.6)], [9.3, 1.35, .5], 40);
+    camara([lerp(7.6, 8.0, u / 2.6), 2.1, lerp(6.4, 5.7, u / 2.6)], [8.9, 1.3, .7], 40);
   },
   decide(t, u){
     hora('sunset', TACHO_CAE);
@@ -441,7 +441,7 @@ const TOMAS = {
     if(golpe){
       const v = tramo(t, pr, pr + .38); tacho.cab.scale.set(1.25, 1.12, lerp(.42, 1, oElastic(tramo(v, .35, 1)))); tacho.cab.rotation.set(0, 0, 0);
       tacho.brazos.forEach(b => b.rotation.set(-2.4, 0, 0));
-      camara([13.0, 2.0, -.4], [11.4, 1.3, -2.6], 44);
+      camara([13.9, 2.1, .3], [11.4, 1.2, -2.6], 50);
     } else {
       camara([lerp(10.2, 10.6, tramo(t, T.portazo.a, pr)), 2.3, lerp(4.4, 2.6, ioCubic(tramo(t, T.portazo.a, pr)))], [11.4, 1.5, -2.6], 46);
     }
@@ -456,7 +456,7 @@ const TOMAS = {
     tacho.cuerpo.position.y = tacho.P.pierna * .3;
     posarCubin(cubin, { x: 11.95, z: .75, giro: -.3, t, aplasta: .2 });
     if(t < V.v11 - .15) camara([lerp(11.4, 11.3, u / 2.3), 2.0, lerp(7.6, 6.8, u / 2.3)], [11.3, 1.6, -1.6], 42);
-    else camara([11.15, 1.02, 2.75], [11.05, 1.05, .2], 32);
+    else camara([11.2, 1.1, 3.6], [11.05, 1.05, .2], 34);
   },
   logo(){ }
 };
