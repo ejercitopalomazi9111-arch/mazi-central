@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Reel 05 · Escena de bloques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  #sub{position:absolute;left:40px;right:40px;top:1470px;text-align:center;font-family:'Lilita One',sans-serif;font-size:124px;line-height:1.02;
+    color:#fff;-webkit-text-stroke:18px #000;paint-order:stroke fill;letter-spacing:1px;transform-origin:50% 60%;white-space:pre-line}
+  #sub .w{display:inline-block;margin:0 26px;transform-origin:50% 70%}
+  #cartel{position:absolute;inset:0;background:#170A26;opacity:0;display:none}
+  #logo{position:absolute;left:90px;top:430px;width:900px;height:900px}
+  #logo svg{width:100%;height:100%}
+  #lema{position:absolute;left:60px;right:60px;top:1380px;text-align:center;font-family:'Lilita One',sans-serif;font-size:84px;line-height:1.08;color:#fff}
+  #lema span{display:inline-block}
+</style>
+<script type="importmap">{"imports":{"three":"../../marca/anuncios/vendor/three.module.min.js"}}</script>
+</head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="sub"></div>
+<div id="cartel"><div id="logo"></div><div id="lema"></div></div>
+<script type="module">
+/* REEL 05 · «Escena original de bloques». Todo se calcula con t: el mismo t da siempre el mismo cuadro.
+   Historia: en el pueblo todos se arman su casa en un segundo, menos Tacho. Le echa ganas, la torre le cae encima,
+   se construye la herramienta… y la herramienta se queda con la casa. */
+import * as THREE from 'three';
+import { cl, lerp, tramo, suave, ioCubic, oCubic, iCubic, oBack, oElastic, azar, caja, M, materiales, HORAS, cielos, suelo, arbol,
+  planoCasa, casa, armarCasa, luzVentanas, nubePolvo, moverPolvo } from './mundo.js';
+import { PALETAS, crearMuneco, posar, bocaVoz, parpadea, crearCubin, posarCubin, crearMaquina } from './muneco.js';
+import { armarLinea, golpes } from './linea.js';
+import { crearPaloma } from '../../marca/paloma-2026/vivo.js';
+
+const J = async (f) => (await fetch(f)).json();
+const D = await J('voz/duraciones.json');
+const IDS = Object.keys(D), ENV = {};
+for(const id of IDS) ENV[id] = await J(`voz/${id}.env.json`);
+const H = { h1: golpes(ENV.h1), h2: golpes(ENV.h2), h3: golpes(ENV.h3) };
+const { T, V, E, dur } = armarLinea(D, H);
+window.LINEA = { T, V, E, dur };
+
+/* ── escena ──────────────────────────────────────────────────────────── */
+const lienzo = document.getElementById('gl');
+const rd = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, preserveDrawingBuffer: true });
+rd.setSize(1080, 1920, false); rd.setPixelRatio(1);
+rd.toneMapping = THREE.ACESFilmicToneMapping; rd.outputColorSpace = THREE.SRGBColorSpace;
+rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFShadowMap;
+const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1080 / 1920, .1, 400);
+materiales();
+const CIELO = await cielos(rd);
+const sol = new THREE.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: .5, far: 60 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
+esc.add(sol, sol.target);
+const foco = new THREE.PointLight(0xffb060, 0, 9, 1.6); foco.position.set(11.2, 1.6, -2.2); esc.add(foco);   // la luz de la casa de noche
+
+suelo(esc);
+for(const [x, z, a, s] of [[-15, -8, 2, 1], [-9, -8.5, 3, 2], [-3, -8, 2, 3], [3.5, -8.5, 3, 4], [7.5, -8, 2, 5], [15, -7, 3, 6], [17, -2, 2, 7], [-17, -2, 3, 8], [20, -9, 3, 9], [4, -13, 3, 10], [-12, -13, 2, 11]]) arbol(esc, x, z, a, s);
+/* casas del fondo, ya hechas */
+for(const [x, z, p, te, s] of [[-14, -12, 'aplanado', 'teja', 21], [-6, -12.5, 'madera', 'tejaV', 22], [2, -12, 'aplanadoR', 'teja', 23], [10, -12.5, 'madera', 'teja', 24], [18, -12, 'aplanado', 'tejaV', 25]]){
+  const c = casa(esc, planoCasa(x, z, { pared: p, techo: te }), s); armarCasa(c, 99, 0, 1); }
+const cA = casa(esc, planoCasa(-12, -4.5, { pared: 'madera', techo: 'teja' }), 3);
+const cV = casa(esc, planoCasa(-6, -4.5, { pared: 'aplanado', techo: 'tejaV' }), 4);
+const cP = casa(esc, planoCasa(0, -4.5, { pared: 'aplanadoR', techo: 'teja' }), 5);
+const cT = casa(esc, planoCasa(11, -4.5, { pared: 'aplanado', techo: 'tejaV' }), 6);
+/* cada casa con su propio vidrio (para prender sólo sus ventanas) */
+for(const c of [cA, cV, cP, cT]){ const v = M.vidrio.clone(); c.piezas.forEach(p => { if(p.ventana) p.m.material = v; }); }
+
+/* el «terreno» de Tacho: un bloque chueco con su puertita */
+const viejo = new THREE.Group(); esc.add(viejo);
+const vb = new THREE.Mesh(caja(1, 1, 1, .09), M.madera); vb.castShadow = vb.receiveShadow = true; vb.position.y = .5; viejo.add(vb);
+const puertita = new THREE.Mesh(caja(.3, .5, .06, .03), M.maderaO); puertita.castShadow = true; viejo.add(puertita);
+const VIEJO = new THREE.Vector3(12.6, 0, -.9);
+
+/* los 8 bloques de la torre: primero un montón, luego torre, luego escombro, luego la máquina */
+const az = azar(55);
+const TB = Array.from({ length: 8 }, (_, i) => {
+  const m = new THREE.Mesh(caja(1, 1, 1, .09), i % 3 === 1 ? M.piedra : M.madera); m.castShadow = m.receiveShadow = true; esc.add(m);
+  return { m,
+    monton: new THREE.Vector3(7.2 + (i % 3) * 1.02 - (i > 5 ? .5 : 0), .5 + (i > 5 ? 1 : 0), -.4 + (i % 2) * .3 - (i > 2 && i < 6 ? 1.05 : 0)),
+    giroM: (az() - .5) * .5,
+    torre: new THREE.Vector3([0, .06, -.1, .14, -.12, .22, .04, .34][i], i + .5, [0, .05, -.04, .08, 0, .1, .14, .08][i]),
+    giroT: (az() - .5) * .7,
+    pila: new THREE.Vector3(...[[-.98, .5, .3], [.98, .5, .4], [.05, .5, 1.0], [-.45, .5, -.62], [.65, .5, -.7], [-1.15, 1.5, -.05], [.06, 2.22, .42], [1.95, .5, 1.6]][i]),
+    giroP: i === 6 ? [.05, .3, -.12] : [(az() - .5) * .3, (az() - .5) * 1.2, (az() - .5) * .3] };
+});
+const TORRE = new THREE.Vector3(9.4, 0, -1.6), TACHO_CAE = new THREE.Vector3(9.4, 0, .4);
+
+/* personajes */
+const tacho = crearMuneco(PALETAS.tacho), vecina = crearMuneco(PALETAS.vecina), panadero = crearMuneco(PALETAS.panadero);
+const cubin = crearCubin(), maq = crearMaquina(M);
+esc.add(tacho.raiz, vecina.raiz, panadero.raiz, cubin.raiz, maq.raiz);
+const MAQ = new THREE.Vector3(6.4, 0, -1.6);
+/* qué bloque de escombro se vuelve cada pieza de la máquina, y en qué «huss» */
+const GRUPO = [0, 0, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3], ORIGEN = [0, 1, 2, 3, 4, null, null, null, null, 5, 6, null, 7, null];
+
+/* polvo */
+const polvoCae = nubePolvo(esc, 26, 7, M.tierra), polvoPuerta = nubePolvo(esc, 14, 9, M.madera), polvoViejo = nubePolvo(esc, 12, 11, M.madera);
+const polvoMaq = nubePolvo(esc, 14, 13, M.piedra), polvoV = nubePolvo(esc, 10, 15, M.aplanado), polvoP = nubePolvo(esc, 10, 17, M.aplanadoR);
+
+/* ── utilidades ─────────────────────────────────────────────────────── */
+const ruido = (t, s = 0) => Math.sin(t * 37.1 + s) * .5 + Math.sin(t * 23.7 + s * 2.3) * .35 + Math.sin(t * 51.3 + s * 4.1) * .15;
+let sac = 0;   // sacudida de cámara del cuadro
+function camara(p, m, fov = 40){
+  cam.fov = fov; cam.updateProjectionMatrix();
+  cam.position.set(p[0] + ruido(TT, 1) * sac * .12, p[1] + ruido(TT, 2) * sac * .12, p[2]);
+  cam.lookAt(m[0] + ruido(TT, 3) * sac * .08, m[1] + ruido(TT, 4) * sac * .08, m[2]);
+}
+const mezcla = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+function hora(h, centro){
+  const c = CIELO[h], d = HORAS[h];
+  esc.background = c.fondo; esc.environment = c.env; esc.environmentIntensity = d.env; esc.backgroundIntensity = d.fondo;
+  rd.toneMappingExposure = d.exp; sol.color.setHex(d.color); sol.intensity = d.int;
+  const v = new THREE.Vector3(...d.sol).normalize().multiplyScalar(24);
+  sol.target.position.copy(centro); sol.position.copy(centro).add(v);
+}
+/* lo que dice el narrador en el segundo t (para la boca) */
+function vozEn(t){ for(const id of IDS){ if(t >= V[id] && t < V[id] + D[id]) return bocaVoz(ENV[id], t, V[id]); } return 0; }
+const P = (o) => Object.assign({ x: 0, z: 0, giro: 0, salto: 0, aplasta: 0, brazos: [[0, 0], [0, 0]], piernas: [0, 0], cara: {} }, o);
+
+/* ── la torre en cualquier segundo ─────────────────────────────────── */
+/* tiempo físico de la caída con cámara lenta alrededor del golpe */
+function fisica(tc){ return tc < .4 ? tc : tc < 1.2 ? .4 + (tc - .4) * .28 : .624 + (tc - 1.2); }
+const P_GOLPE = .55;
+const angCae = (p) => Math.min(1.45, 1.45 * Math.pow(p / P_GOLPE, 2));
+const tmp = new THREE.Vector3(), eje = new THREE.Vector3(1, 0, 0);
+function torre(t){
+  const a1 = T.huss1.a, beats = E.h1;
+  TB.forEach((b, i) => {
+    const m = b.m; m.visible = true; m.scale.setScalar(1);
+    const tl = beats[i >> 1] + (i & 1) * .17, llega = tl + .16;
+    if(t < tl){ m.position.copy(b.monton); m.rotation.set(0, b.giroM, 0); return; }
+    if(t < T.tambalea.a){
+      const u = tramo(t, tl, llega), dest = tmp.copy(TORRE).add(b.torre);
+      m.position.lerpVectors(b.monton, dest, oCubic(u)); m.position.y += Math.sin(u * Math.PI) * 2.2;
+      m.rotation.set(0, lerp(b.giroM, b.giroT, u) + (1 - u) * 6, (1 - u) * 3);
+      const sq = Math.sin(tramo(t, llega, llega + .18) * Math.PI) * .16; m.scale.set(1 + sq, 1 - sq, 1 + sq);
+      return;
+    }
+    /* tambalea: se mece sobre su base cada vez más */
+    let th = 0, ladeo = 0;
+    if(t < T.cae.a){ const u = tramo(t, T.tambalea.a, T.tambalea.b); ladeo = Math.sin(u * 15) * .05 * (.3 + u) * (1 + b.torre.y * .05); th = Math.sin(u * 11) * .03 * u; }
+    const tc = t - T.cae.a, p = tc > 0 ? fisica(tc) : 0;
+    if(tc > 0) th = angCae(Math.min(p, P_GOLPE));
+    const local = new THREE.Vector3(b.torre.x, b.torre.y, b.torre.z + .5);
+    const rigido = local.clone().applyAxisAngle(eje, th).applyAxisAngle(new THREE.Vector3(0, 0, 1), ladeo).add(TORRE).add(new THREE.Vector3(0, 0, -.5));
+    if(p <= P_GOLPE){ m.position.copy(rigido); m.rotation.set(th, b.giroT, ladeo); return; }
+    /* después del golpe: cada bloque rebota a su lugar en el montón que tapa a Tacho */
+    const u = cl((p - P_GOLPE) / (.22 + i * .025)), dest = tmp.copy(TACHO_CAE).add(b.pila);
+    if(t >= T.decide.a){
+      m.position.copy(dest); m.rotation.set(...b.giroP);
+      if(i === 6){ const v = tramo(t, T.decide.a, T.decide.a + .7); m.position.add(new THREE.Vector3(-v * 2.2, Math.sin(v * Math.PI) * 1.6 - v * 1.7, v * 1.2)); m.rotation.z += v * 4; }
+      return; }
+    m.position.lerpVectors(rigido, dest, oCubic(u)); m.position.y += Math.sin(u * Math.PI) * (.8 + (i % 3) * .3) * (1 - u);
+    m.rotation.set(lerp(th, b.giroP[0], u), lerp(b.giroT, b.giroP[1], u), lerp(ladeo, b.giroP[2], u));
+  });
+}
+const tGolpe = () => T.cae.a + .4 + (P_GOLPE - .4) / .28;
+
+/* ── la máquina ───────────────────────────────────────────────────── */
+const wp = new THREE.Vector3();
+function maquina(t){
+  const r = maq.raiz; r.visible = t >= E.h2[0] - .05 && t < E.portazo - .3;
+  ORIGEN.forEach((k, i) => { if(k != null && t >= E.h2[GRUPO[i]] + (i % 5) * .035 + .02) TB[k].m.visible = false; });
+  if(!r.visible) return;
+  r.position.copy(MAQ); r.rotation.set(0, 0, 0); r.scale.setScalar(1); maq.cuerpo.scale.set(1, 1, 1);
+  maq.cab.rotation.set(0, 0, 0); maq.hombro.rotation.set(0, 0, 0); maq.hombroI.rotation.set(0, 0, 0); maq.foco.emissiveIntensity = 0;
+  /* armado: cada pieza vuela desde su bloque de escombro (o cae del cielo) en su «huss» */
+  maq.partes.forEach((o, i) => {
+    const tg = E.h2[GRUPO[i]] + (i % 5) * .035, u = tramo(t, tg, tg + .2);
+    o.visible = t >= tg;
+    if(!o.visible || u >= 1){ o.position.copy(o.userData.fin); o.rotation.set(0, 0, 0); return; }
+    const k = ORIGEN[i];
+    let desde;
+    if(k != null){ desde = TB[k].m.getWorldPosition(new THREE.Vector3()); o.parent.worldToLocal(desde); }
+    else desde = o.userData.fin.clone().add(new THREE.Vector3(0, 4, 1.5));
+    o.position.lerpVectors(desde, o.userData.fin, oCubic(u)); o.position.y += Math.sin(u * Math.PI) * 1.2;
+    o.rotation.set((1 - u) * 5, (1 - u) * 4, 0);
+  });
+  /* los bloques que se volvieron máquina desaparecen del escombro */
+  ORIGEN.forEach((k, i) => { if(k != null && t >= E.h2[GRUPO[i]] + (i % 5) * .035 + .02) TB[k].m.visible = false; });
+  /* despierta */
+  const td = V.v08 + .15;
+  if(t > td){
+    maq.foco.emissiveIntensity = 3.2 * oCubic(tramo(t, td, td + .25)) * (t > E.portazo - 1 ? 1 : 1);
+    const u = tramo(t, td, td + .6); maq.cab.rotation.z = Math.sin(u * Math.PI * 2) * .15 * (1 - u);
+    const sq = Math.sin(tramo(t, td, td + .35) * Math.PI) * .12; maq.cuerpo.scale.set(1 + sq, 1 - sq, 1 + sq);
+  }
+  /* la obra: gira y apunta a la casa; cada tiro le da un jalón */
+  if(t >= T.obra.a && t < T.portazo.a + 1.2){
+    const u = oCubic(tramo(t, T.obra.a, T.obra.a + .15));
+    r.rotation.y = u * .95; maq.hombro.rotation.x = -u * .35;
+    if(t < T.obra.b){ const k = Math.abs(Math.sin((t - T.obra.a) * 42)); maq.cuerpo.scale.set(1 + k * .05, 1 - k * .06, 1 + k * .05); maq.hombro.position.z = -k * .1; }
+    else maq.hombro.position.z = 0;
+  }
+  /* el portazo: se le adelanta a Tacho y se mete apretada por la puerta */
+  const z0 = E.h3[2];
+  if(t >= z0){
+    const u = tramo(t, z0, z0 + .3), u2 = tramo(t, z0 + .3, z0 + .6), d = new THREE.Vector3(11.5, 0, -2.1);
+    r.position.lerpVectors(MAQ, d, ioCubic(u)); r.rotation.y = lerp(.95, Math.PI, oCubic(u));
+    r.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * .3 * (1 - u2);
+    r.position.z = lerp(d.z, -4.2, iCubic(u2)); r.scale.set(lerp(1, .3, oCubic(u2)), lerp(1, .62, oCubic(u2)), lerp(1, 1.3, u2));
+    r.visible = u2 < 1;
+  }
+}
+const bocaCanon = () => maq.partes[11].getWorldPosition(wp).clone();
+
+/* ── subtítulos ───────────────────────────────────────────────────── */
+const SUB = { v01: ['En este pueblo', 'todos construyen', 'su casa', 'en un segundo...'], v02: ['excepto yo.'],
+  v03: ['Mi vecina:', 'un segundo.', 'El panadero:', 'un segundo.'], v04: ['Yo llevo', 'tres años.'], v05: ['Así que hoy', 'le eché ganas.'],
+  v06: ['Y la casa...', 'me construyó', 'a mí.'], v07: ['Pero si', 'no existe', 'la herramienta...'], v08: ['se construye', 'la herramienta.'],
+  v09: ['¡Por fin,', 'mi casa!'], v10: ['Ahora', 'la máquina', 'tiene casa.'], v11: ['Yo no.'] };
+const TROZOS = [];
+for(const [id, partes] of Object.entries(SUB)){
+  /* la parte con voz: de la primera a la última subida de la envolvente */
+  const e = ENV[id], i0 = e.findIndex(v => v > .12), i1 = e.length - 1 - [...e].reverse().findIndex(v => v > .12);
+  const a0 = V[id] + i0 / 30, d = Math.max(.25, (i1 - i0 + 1) / 30), tot = partes.reduce((s, p) => s + p.length + 3, 0);
+  let a = a0; for(const p of partes){ const du = d * (p.length + 3) / tot; TROZOS.push({ txt: p, a: a - .04, b: a + du }); a += du; }
+}
+TROZOS.sort((x, y) => x.a - y.a);
+TROZOS.forEach((s, i) => { const sig = TROZOS[i + 1]; s.b = Math.min(sig ? sig.a : 99, s.b + .3); });
+const subEl = document.getElementById('sub');
+let subAntes = '';
+function subtitulos(t){
+  let html = '', esc = 1;
+  for(const h of ['h1', 'h2', 'h3']){
+    const bs = E[h]; if(t < bs[0] - .02 || t > V[h] + D[h] + .2) continue;
+    const ws = bs.map((b, k) => { if(t < b - .02) return ''; const u = tramo(t, b - .02, b + .12); return `<span class="w" style="transform:scale(${(oBack(u, 2.6) * 1.15).toFixed(3)}) rotate(${((k % 2 ? 1 : -1) * 4 * (1 - u)).toFixed(1)}deg)">huss</span>`; });
+    html = ws[0] + ws[1] + '\n' + ws[2] + ws[3];
+  }
+  if(!html){ const s = TROZOS.find(s => t >= s.a && t < s.b); if(s){ html = s.txt; esc = .55 + .45 * oBack(tramo(t, s.a, s.a + .14), 2.2); } }
+  if(html !== subAntes){ subEl.innerHTML = html; subAntes = html; }
+  subEl.style.transform = `scale(${esc.toFixed(3)})`;
+}
+
+/* ── el cartel final ──────────────────────────────────────────────── */
+const cartel = document.getElementById('cartel'), lema = document.getElementById('lema');
+const paloma = await crearPaloma(document.getElementById('logo'), { reloj: 'manual', puntero: false });
+lema.innerHTML = ['Si', 'no', 'existe', 'la', 'herramienta,', '<br>', 'se', 'construye.'].map(w => w === '<br>' ? '<br>' : `<span>${w}</span>`).join(' ');
+const palabras = [...lema.querySelectorAll('span')];
+function logo(t){
+  const u = t - T.logo.a;
+  if(u < -.25){ cartel.style.display = 'none'; return false; }
+  cartel.style.display = 'block'; cartel.style.opacity = cl((u + .25) / .25).toFixed(3);
+  paloma.abrir(u < .9 ? lerp(1, 0, oBack(tramo(u, .1, .9), 1.4)) : 0);
+  paloma.paso(Math.max(0, u) + 10);
+  const lg = document.getElementById('logo'), s = .6 + .4 * oElastic(tramo(u, 0, .9));
+  lg.style.transform = `scale(${s.toFixed(3)})`;
+  palabras.forEach((w, k) => { const v = tramo(u, .55 + k * .07, .75 + k * .07); w.style.opacity = v.toFixed(2); w.style.transform = `translateY(${((1 - oBack(v, 2)) * 40).toFixed(1)}px)`; });
+  return u > 0;
+}
+
+/* ── las tomas ────────────────────────────────────────────────────── */
+let TT = 0;
+function base(t){
+  sac = 0; foco.intensity = 0; tacho.raiz.visible = vecina.raiz.visible = panadero.raiz.visible = cubin.raiz.visible = true;
+  armarCasa(cA, t, .2, 1.3);
+  const tv = V.v03 + .05, tp = V.v03 + D.v03 * .52;
+  armarCasa(cV, t, tv, tv + 1.0); armarCasa(cP, t, tp, tp + 1.0);
+  torre(t); maquina(t);
+  /* la casa de Tacho: la arma la máquina a cañonazos */
+  const ta = T.obra.a + .2;
+  if(t < ta) cT.piezas.forEach(p => p.m.visible = false), cT.bis.visible = false;
+  else armarCasa(cT, t, ta, T.obra.b + .05, { desde: bocaCanon() });
+  cT.bis.rotation.y = 0;
+  [cA, cV, cP].forEach(c => luzVentanas(c, 0)); luzVentanas(cT, 0);
+  /* el bloque viejo: chueco hasta que lo vuela el primer cañonazo */
+  viejo.position.copy(VIEJO); viejo.rotation.set(0, .35, .1); viejo.visible = true; viejo.scale.setScalar(1);
+  const caeP = V.v04 + D.v04 - .1;
+  puertita.position.set(0, .32, .53); puertita.rotation.set(0, 0, 0);
+  if(t > caeP){ const u = tramo(t, caeP, caeP + .35); puertita.position.set(.05 * u, lerp(.32, .03, u * u), lerp(.53, .9, u)); puertita.rotation.set(lerp(0, Math.PI / 2, u * u), 0, .3 * u); }
+  const tb = T.obra.a + .1;
+  if(t > tb){ const u = tramo(t, tb, tb + .7); viejo.position.add(new THREE.Vector3(u * 9, Math.sin(u * Math.PI) * 6 + u * 2, -u * 7)); viejo.rotation.set(u * 12, u * 9, u * 7); viejo.visible = u < 1; }
+  /* polvos */
+  moverPolvo(polvoCae, t, tGolpe(), new THREE.Vector3(9.4, .6, 1.0), { lento: t < T.cae.a + 1.2 ? .35 : 1 });
+  moverPolvo(polvoViejo, t, tb, VIEJO.clone().add(new THREE.Vector3(0, .5, 0)));
+  moverPolvo(polvoPuerta, t, E.portazo, new THREE.Vector3(11.5, 1.2, -2.6), { grav: 5 });
+  moverPolvo(polvoMaq, t, V.v08 + .15, MAQ.clone().add(new THREE.Vector3(0, .2, .6)), { grav: 6 });
+  moverPolvo(polvoV, t, tv + .9, new THREE.Vector3(-6, .2, -2.6)); moverPolvo(polvoP, t, tp + .9, new THREE.Vector3(0, .2, -2.6));
+  /* extras de fondo */
+  posar(vecina, P({ x: -7.6, z: -1.2, giro: .25, brazos: [[0, 0], [2.6, .2 + Math.sin(t * 9) * .35]], cara: { sonrisa: .9, parpadeo: parpadea(t, 2) } }));
+  posar(panadero, P({ x: 1.7, z: -1.2, giro: -.2, brazos: [[.6, .1], [.6, .1]], cara: { sonrisa: .7, parpadeo: parpadea(t, 5) } }));
+  posarCubin(cubin, { x: 8.0, z: 1.7, giro: -.4, t });
+}
+const cabeza = (m, dy = 0) => [m.raiz.position.x, m.alto * .78 + dy + m.raiz.position.y, m.raiz.position.z];
+
+const TOMAS = {
+  gancho(t, u){
+    hora('morning', new THREE.Vector3(-12, 0, -2));
+    const anda = 0, b = vozEn(t);
+    posar(tacho, P({ x: -12, z: 1.2, giro: .05, brazos: [[.3, .2 + Math.max(0, Math.sin(u * 5)) * .3], [1.0 + Math.sin(u * 3) * .2, .4]],
+      cara: { boca: b, sonrisa: .6, cejas: .4, parpadeo: parpadea(t, 1) }, cabezaLado: Math.sin(u * 2.3) * .06 }));
+    /* a los 1.3 s mira de reojo la casa que se armó atrás */
+    tacho.cab.rotation.y = .5 * suave(tramo(u, 1.25, 1.5)) * (1 - suave(tramo(u, 2.1, 2.35)));
+    const z = lerp(6.2, 5.2, ioCubic(u / 2.9));
+    camara([-12.3, 1.75, z], [-12.1, 1.75, 0], 42);
+  },
+  excepto(t, u){
+    hora('morning', VIEJO);
+    const b = vozEn(t);
+    posar(tacho, P({ x: 11.5, z: .4, giro: -.45, aplasta: .05, brazos: [[.5, .9 * oBack(tramo(u, 0, .3))], [.5, .9 * oBack(tramo(u, 0, .3))]], cabezaLado: .15,
+      cara: { boca: b, sonrisa: .35, cejas: .6, cejaAng: -.7, parpadeo: parpadea(t, 1) } }));
+    camara([lerp(12.1, 12.3, u), 1.25, lerp(4.4, 4.0, u)], [12.1, .85, -.4], 40);
+  },
+  camina(t, u){
+    const d = T.camina.b - T.camina.a, s = u / d;
+    const x = lerp(-6.8, 9.6, ioCubic(Math.min(1, s / .86)));
+    hora('morning', new THREE.Vector3(x, 0, -2));
+    const b = vozEn(t), quieto = suave(tramo(s, .8, .88));
+    /* mira hacia la casa que se está armando */
+    const tv = V.v03 + .05, tp = V.v03 + D.v03 * .52;
+    const mira = (t > tv && t < tv + 1.3) || (t > tp && t < tp + 1.3) ? -.7 : 0;
+    posar(tacho, P({ x, z: 1.5, giro: lerp(Math.PI / 2 * .78, -.35, quieto), anda: 1 - quieto, paso: x / 1.35,
+      cara: { boca: b, sonrisa: lerp(.4, -.2, quieto), cejas: lerp(.3, .5, quieto), cejaAng: -.5 * quieto, parpadeo: parpadea(t, 1) } }));
+    tacho.cab.rotation.y += mira * (1 - quieto);
+    const cx = lerp(-6.2, 10.6, ioCubic(Math.min(1, s / .9)));
+    camara([cx - .4, 2.6, 8.6], [cx + .3, 1.4, -1.6], 44);
+  },
+  ganas(t, u){
+    hora('morning', new THREE.Vector3(9, 0, -1));
+    const b = vozEn(t), d = T.ganas.b - T.ganas.a, ant = tramo(u, d - .55, d);
+    posar(tacho, P({ x: 9.6, z: 1.3, giro: -.2, aplasta: .35 * suave(ant), inclina: .15 * ant,
+      brazos: [[1.3 + Math.sin(u * 14) * .3 * (1 - ant), .3], [1.3 - Math.sin(u * 14) * .3 * (1 - ant), .3]].map(a => ant > 0 ? [lerp(a[0], -.6, ant), lerp(a[1], .9, ant)] : a),
+      cara: { boca: b, sonrisa: .3, cejas: -.4, cejaAng: .9, ojos: lerp(1, .8, ant), parpadeo: parpadea(t, 1) } }));
+    const z = lerp(5.4, 4.3, ioCubic(u / d));
+    camara([9.2, 1.35, z], [9.5, 1.15, 1.3], 38);
+  },
+  huss1(t, u){
+    hora('noon', TORRE);
+    /* va y viene del montón a la torre en cada «huss», cada vez más alto */
+    const bs = E.h1; let k = bs.findIndex((b, i) => t < (bs[i + 1] ?? 99)); if(k < 0) k = 3;
+    const tl = bs[k], v = tramo(t, tl - .05, tl + .17), vuelta = tramo(t, tl + .17, tl + .36);
+    const lejos = new THREE.Vector3(8.0, 0, .9), cerca = new THREE.Vector3(9.4, 0, -.4);
+    const px = lerp(lerp(lejos.x, cerca.x, oCubic(v)), lejos.x, oCubic(vuelta)), pz = lerp(lerp(lejos.z, cerca.z, oCubic(v)), lejos.z, oCubic(vuelta));
+    const alto = (k + 1) * 1.6 * Math.sin(v * Math.PI);
+    const corre = v > 0 && v < 1 || (vuelta > 0 && vuelta < 1);
+    posar(tacho, P({ x: px, z: pz, giro: v < 1 ? -2.5 : .7, salto: alto, aplasta: corre ? -.45 : .2,
+      brazos: [[2.8, .3], [2.8, .3]], piernas: [-.6, .6], cara: { boca: vozEn(t), sonrisa: .2, cejas: -.6, cejaAng: 1 } }));
+    sac = .25;
+    const altura = 1.6 + Math.min(8, (k + v) * 1.25);
+    camara([5.6, lerp(2.2, 3.6, u / 1.9), 7.6], [9.1, altura * .62, -.8], 46);
+  },
+  tambalea(t, u){
+    hora('noon', TORRE);
+    posar(tacho, P({ x: 8.9, z: .4, giro: -.15, brazos: [[.4, 1.1], [.4, 1.1]], cabezaInclina: -.75, aplasta: -.1,
+      cara: { ojos: 1.2 + u * .25, cejas: 1, boca: .3 + u * .3, sonrisa: -.3, mira: [0, 1] } }));
+    tacho.raiz.position.y += Math.sin(u * 60) * .01;
+    sac = u * .6;
+    camara([8.2, .45, 3.2], [9.3, 4.6, -1.4], 52);
+  },
+  cae(t, u){
+    hora('noon', TORRE);
+    const p = fisica(u), golpe = p >= P_GOLPE;
+    TACHO_CAE.x = 9.4;
+    if(!golpe){
+      posar(tacho, P({ x: TACHO_CAE.x, z: TACHO_CAE.z, giro: .1, brazos: [[2.9, .4], [2.9, .4]], cabezaInclina: -.6, aplasta: -.3,
+        cara: { ojos: 1.5, cejas: 1.2, boca: 1, sonrisa: -.6, mira: [0, 1] } }));
+    } else {
+      const v = tramo(p, P_GOLPE, P_GOLPE + .12);
+      posar(tacho, P({ x: TACHO_CAE.x, z: TACHO_CAE.z, aplasta: .6 * (1 - v), cabezaAplasta: .35 + .3 * (1 - v),
+        brazos: [[2.9, .4], [2.9, .4]], cara: { ojos: .7, cejas: -.2, boca: .2, sonrisa: -.5 } }));
+    }
+    if(golpe) sac = 1.4 * (1 - tramo(p, P_GOLPE, P_GOLPE + .5));
+    /* de lado, para ver el arco de la caída; se acerca en la parte lenta */
+    const z = ioCubic(tramo(u, .3, 1.2));
+    camara([lerp(16.5, 14.2, z), lerp(4.2, 2.4, z), lerp(3.2, 2.4, z)], [9.3, lerp(4, 1.4, z), lerp(1, .8, z)], 48);
+  },
+  enterrado(t, u){
+    hora('late_afternoon', TACHO_CAE);
+    const ap = .35 + .08 * Math.sin(u * 14) * (1 - tramo(u, 0, 1.2));
+    posar(tacho, P({ x: TACHO_CAE.x, z: TACHO_CAE.z, cabezaAplasta: ap, cabezaLado: Math.sin(u * 7) * .12 * (1 - tramo(u, 1, 2)),
+      cara: { boca: vozEn(t), ojos: .9, sonrisa: -.4, cejas: .3, cejaAng: -.6, mira: [Math.sin(u * 9) * .6 * (1 - tramo(u, .8, 1.6)), Math.cos(u * 9) * .5 * (1 - tramo(u, .8, 1.6))] } }));
+    const risa = tramo(u, .35, .6) * (1 - tramo(u, 2.0, 2.4));
+    posarCubin(cubin, { x: 7.7, z: 1.9, giro: .5, risa, salto: Math.abs(Math.sin(u * 16)) * .12 * risa, t });
+    camara([lerp(8.7, 9.0, u / 2.6), 1.75, lerp(5.2, 4.5, u / 2.6)], [9.3, 1.35, .5], 40);
+  },
+  decide(t, u){
+    hora('sunset', TACHO_CAE);
+    const sale = oBack(tramo(u, 0, .35), 2), b = vozEn(t), firme = tramo(u, .5, .8);
+    posar(tacho, P({ x: TACHO_CAE.x, z: TACHO_CAE.z + 1.5 * sale, salto: Math.sin(tramo(u, 0, .35) * Math.PI) * 1.4,
+      aplasta: Math.sin(tramo(u, .35, .55) * Math.PI) * .3, giro: -.15,
+      brazos: [[lerp(2.8, .4, firme), .3], [lerp(2.8, 2.2, firme), lerp(.3, -.1, firme)]],
+      cara: { boca: b, cejas: lerp(.6, -.5, firme), cejaAng: lerp(0, 1.1, firme), sonrisa: lerp(0, .5, firme), ojos: 1, parpadeo: parpadea(t, 3) } }));
+    const z = lerp(4.6, 3.0, ioCubic(u / 1.55));
+    camara([9.1, 1.55, TACHO_CAE.z + 1.0 + z], [9.4, 1.4, TACHO_CAE.z + 1.4], 36);
+  },
+  huss2(t, u){
+    hora('sunset', MAQ);
+    const bs = E.h2; let k = bs.findIndex((b, i) => t < (bs[i + 1] ?? 99)); if(k < 0) k = 3;
+    const ang = [-.9, .6, 2.0, 3.6][k] + tramo(t, bs[k] - .05, bs[k] + .1) * .5;
+    const pos = MAQ.clone().add(new THREE.Vector3(Math.sin(ang) * 1.9, 0, Math.cos(ang) * 1.9));
+    const v = tramo(t, bs[k] - .05, bs[k] + .1);
+    posar(tacho, P({ x: pos.x, z: pos.z, giro: ang + Math.PI, salto: Math.sin(v * Math.PI) * (.4 + k * .35), aplasta: v < 1 ? -.4 : .15,
+      brazos: [[2.2 + Math.sin(t * 60) * .5, .3], [2.2 - Math.sin(t * 60) * .5, .3]], cara: { boca: vozEn(t), cejas: -.6, cejaAng: 1, sonrisa: .3 } }));
+    posarCubin(cubin, { x: 8.4, z: 1.6, giro: -.6, t, orejas: 1, salto: Math.abs(Math.sin(t * 12)) * .1 });
+    sac = .2;
+    /* la cámara le da la vuelta a la máquina mientras se arma */
+    const a = lerp(-.7, .9, ioCubic(u / 1.64)), R = 6.4;
+    camara([MAQ.x + Math.sin(a) * R, 2.6, MAQ.z + Math.cos(a) * R], [MAQ.x, 1.7, MAQ.z], 44);
+  },
+  revela(t, u){
+    hora('sunset', MAQ);
+    const b = vozEn(t), orgullo = tramo(u, .2, .5);
+    posar(tacho, P({ x: 8.3, z: .2, giro: -.75, brazos: [[lerp(.3, 1.2, orgullo), lerp(.2, 1.4, orgullo)], [lerp(.3, -.5, orgullo), lerp(.2, 1.2, orgullo)]],
+      cara: { boca: b, sonrisa: .9, cejas: .5, parpadeo: parpadea(t, 4) } }));
+    posarCubin(cubin, { x: 8.9, z: 1.3, giro: -.9, t, orejas: 1.2 });
+    const z = ioCubic(u / 1.8);
+    camara([lerp(8.8, 9.6, z), lerp(.35, .55, z), lerp(5.2, 4.4, z)], [7.0, 2.2, -1.4], 46);
+  },
+  obra(t, u){
+    hora('dusk_2', new THREE.Vector3(10, 0, -3));
+    posar(tacho, P({ x: 8.3, z: .7, giro: .8, brazos: [[.6, .8], [.6, .8]], aplasta: -.05,
+      cara: { ojos: 1.35, cejas: 1, boca: .9, sonrisa: .2 } }));
+    tacho.cab.rotation.y = .3;
+    posarCubin(cubin, { x: 9.0, z: 1.6, giro: .9, t, orejas: 1.5, salto: Math.abs(Math.sin(t * 20)) * .15 });
+    sac = .35;
+    camara([lerp(5.0, 5.6, u), 4.4, lerp(10.5, 9.9, u)], [9.9, 1.7, -2.4], 46);
+  },
+  festeja(t, u){
+    hora('dusk_2', new THREE.Vector3(11, 0, -2));
+    luzVentanas(cT, 2.2 * tramo(u, .1, .4));
+    const b = vozEn(t), brinco = Math.abs(Math.sin(u * 7.2));
+    posar(tacho, P({ x: 11.2, z: .6, giro: .1, salto: brinco * .55, aplasta: brinco < .25 ? .3 : -.2,
+      brazos: [[2.9, .5], [2.9, .5]], piernas: [-.4 * brinco, .4 * brinco], cara: { boca: b, sonrisa: 1, cejas: .8, ojos: 1.1 } }));
+    posarCubin(cubin, { x: 12.3, z: .9, giro: -.4, t, salto: Math.abs(Math.sin(u * 7.2 + 1)) * .4, orejas: 1 });
+    camara([11.3, 1.4, lerp(5.6, 4.8, u / 1.7)], [11.3, 1.85, -1.2], 44);
+  },
+  portazo(t, u){
+    hora('dusk_2', new THREE.Vector3(11.3, 0, -2));
+    luzVentanas(cT, 2.2);
+    const bs = E.h3, pr = E.portazo;
+    /* puerta: la abre la máquina en el tercer «huss» y se azota en el portazo */
+    if(t >= bs[2] + .2) cT.bis.rotation.y = t < pr ? -1.7 * oBack(tramo(t, bs[2] + .2, bs[2] + .35)) : -1.7 * (1 - oCubic(tramo(t, pr - .08, pr))) + Math.sin(tramo(t, pr, pr + .4) * Math.PI * 3) * .06 * (1 - tramo(t, pr, pr + .4));
+    const w = [[11.2, .6], [11.0, -.3], [11.6, -.9], [11.4, -1.3], [11.5, -2.5]];
+    let x = w[0][0], z = w[0][1], corre = false, giro = Math.PI, salto = 0, aplasta = 0, cara = { cejas: -.5, cejaAng: 1, sonrisa: .5, boca: vozEn(t) };
+    const tramos = [[bs[0], bs[0] + .16, 0], [bs[1], bs[1] + .16, 1], [bs[2] - .05, bs[2] + .08, 2], [bs[3], pr, 3]];
+    for(const [a, b2, i] of tramos){ if(t >= a){ const v = oCubic(tramo(t, a, b2)); x = lerp(w[i][0], w[i + 1][0], v); z = lerp(w[i][1], w[i + 1][1], v); corre = v < 1; } }
+    if(t >= bs[2] && t < bs[3]){ giro = Math.PI + Math.sin(tramo(t, bs[2], bs[2] + .5) * Math.PI * 2) * 1.2; cara = { ojos: 1.5, cejas: 1.2, boca: .7, sonrisa: -.3 }; }
+    let golpe = false;
+    if(t >= pr){ golpe = true; const v = tramo(t, pr, pr + .38); z = lerp(-2.48, -1.6, oCubic(tramo(v, .35, 1))); salto = -lerp(0, .25, tramo(v, .35, 1)); sac = 1.2 * (1 - v); }
+    posar(tacho, P({ x, z, giro, salto, aplasta: corre ? -.45 : aplasta, brazos: corre ? [[-1.0, .2], [1.2, .2]] : [[.3, .5], [.3, .5]], anda: corre ? 1 : 0, paso: t * 6, cara }));
+    if(golpe){
+      const v = tramo(t, pr, pr + .38); tacho.cab.scale.set(1.25, 1.12, lerp(.42, 1, oElastic(tramo(v, .35, 1)))); tacho.cab.rotation.set(0, 0, 0);
+      tacho.brazos.forEach(b => b.rotation.set(-2.4, 0, 0));
+      camara([13.0, 2.0, -.4], [11.4, 1.3, -2.6], 44);
+    } else {
+      camara([lerp(10.2, 10.6, tramo(t, T.portazo.a, pr)), 2.3, lerp(4.4, 2.6, ioCubic(tramo(t, T.portazo.a, pr)))], [11.4, 1.5, -2.6], 46);
+    }
+    posarCubin(cubin, { x: 12.6, z: .8, giro: -.6, t, orejas: golpe ? 1.6 : .3 });
+  },
+  noche(t, u){
+    hora('night', new THREE.Vector3(11.3, 0, -1));
+    const apaga = V.v11 + D.v11 + .35, prendida = t < apaga ? 1 : 0;
+    luzVentanas(cT, 2.6 * prendida); foco.intensity = 4.5 * prendida;
+    posar(tacho, P({ x: 11.0, z: .4, giro: 0, salto: -.18, piernas: [-1.45, -1.45], brazos: [[1.1, .15], [1.1, .15]], inclina: .12,
+      cara: { boca: vozEn(t), sonrisa: -.25, cejas: .2, cejaAng: -.8, ojos: .9, parpadeo: prendida ? parpadea(t, 6) * 0 + .35 : .35 } }));
+    tacho.cuerpo.position.y = tacho.P.pierna * .3;
+    posarCubin(cubin, { x: 11.95, z: .75, giro: -.3, t, aplasta: .2 });
+    if(t < V.v11 - .15) camara([lerp(11.4, 11.3, u / 2.3), 2.0, lerp(7.6, 6.8, u / 2.3)], [11.3, 1.6, -1.6], 42);
+    else camara([11.15, 1.02, 2.75], [11.05, 1.05, .2], 32);
+  },
+  logo(){ }
+};
+const ORDEN = Object.keys(T);
+
+/* ── sonido: un efecto por cada cosa que pasa ─────────────────────── */
+const S = [], fx = (n, t, v = .7) => S.push([`recursos/sfx/${n}.mp3`, Math.max(0, +t.toFixed(3)), v, 'fx']);
+for(const id of IDS) S.push([`voz/${id}.mp3`, +V[id].toFixed(3), 1, 'voz']);
+fx('pajaros', 0, .3);
+[.35, .55, .75, .95, 1.15, 1.32].forEach((d, i) => fx(i % 2 ? 'madera' : 'pop', d, .45));
+fx('trombon', T.excepto.a + .25, .32);
+fx('pasos', T.camina.a + .05, .45);
+{ const tv = V.v03 + .05, tp = V.v03 + D.v03 * .52; for(const a of [tv, tp]) for(let k = 0; k < 4; k++) fx(k % 2 ? 'madera' : 'pop', a + .2 + k * .2, .4); }
+fx('boing', V.v04 + D.v04 - .1, .35); fx('madera', V.v04 + D.v04 + .2, .5);
+fx('whoosh2', T.ganas.b - .5, .5);
+E.h1.forEach(b => { fx('whoosh', b - .03, .55); fx('madera', b + .14, .65); fx('madera', b + .31, .55); });
+fx('cruje', T.tambalea.a, .9);
+fx('silbido', T.cae.a + .05, .6); fx('impacto', tGolpe() - .02, 1); fx('escombro', tGolpe() + .05, .8); fx('boing', tGolpe() + .1, .6);
+fx('pajaros', T.enterrado.a + .1, .35); fx('risa', T.enterrado.a + .5, .6);
+fx('aire', T.decide.a, .6);
+E.h2.forEach((b, i) => { fx('whoosh', b - .03, .55); fx(i % 2 ? 'tablas' : 'madera', b + .18, .65); });
+fx('maquina', V.v08 + .1, .55); fx('magia', V.v08 + .15, .55);
+fx('impacto', T.obra.a + .1, .55); fx('domino', T.obra.a + .2, .8); fx('maquina', T.obra.a, .5);
+[.25, .45, .65, .85].forEach(d => fx('pop', T.obra.a + d, .45));
+fx('magia', T.festeja.a + .15, .4); fx('boing', T.festeja.a + .3, .35);
+E.h3.forEach((b, i) => fx(i === 2 ? 'whoosh2' : 'whoosh', b - .03, .55));
+fx('punch', E.portazo - .02, 1); fx('splat', E.portazo, .7); fx('boing', E.portazo + .25, .45);
+fx('grillos', T.noche.a, .55); fx('pop', V.v11 + D.v11 + .35, .5);
+fx('whoosh', T.logo.a - .1, .5); fx('magia', T.logo.a + .1, .55);
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur, sonidos: S,
+  musica: { archivo: 'recursos/musica-reel.wav', desde: 0, vol: .32, fin: .4, entrada: .02 } };
+async function pintar(t){
+  TT = t;
+  const id = ORDEN.find(k => t >= T[k].a && t < T[k].b) || ORDEN[ORDEN.length - 1];
+  const tapa = logo(t);
+  subtitulos(t);
+  if(tapa && t > T.logo.a + .05) return;
+  base(t);
+  TOMAS[id](t, t - T[id].a);
+  rd.render(esc, cam);
+}
+window.pintar = pintar;
+window.listo = (async () => { await document.fonts.ready; await document.fonts.load('124px "Lilita One"'); await pintar(0); })();
+</script>
+</body></html>

@@ -42,7 +42,7 @@ export function armarLinea(D, H){
   // 13 · HUSS 3: corre a la puerta… y la máquina se la cierra en la cara
   V.h3 = t + 0.05; E.h3 = H.h3.map(g => V.h3 + g); E.portazo = V.h3 + D.h3 + 0.12; toma('portazo', D.h3 + 0.55);
   // 14 · de noche, afuera
-  f = voz('v10', t + 0.3); f = voz('v11', f + 0.32); toma('noche', f - T.portazo.b + 0.35);
+  f = voz('v10', t + 0.3); f = voz('v11', f + 0.32); toma('noche', f - T.portazo.b + 0.8);
   // 15 · el logo
   toma('logo', 2.1);
   return { T, V, E, dur: +t.toFixed(3) };
