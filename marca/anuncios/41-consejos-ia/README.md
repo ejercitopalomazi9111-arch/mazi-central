@@ -5,7 +5,7 @@ demuestra cada consejo con resultados **reales** de una IA (pedido malo → resp
 respuesta buena). Cierra con el logo de Grupo Mazi.
 
 ## Cómo se abre
-- El video: `marca/anuncios/salida/41-consejos-ia.mp4` (completo) y `41-consejos-ia-ligero.mp4` (< 15 MB, para el celular).
+- El video ligero (6 MB, H.264, abre en el celular) va aquí mismo: `reel-10-consejos-ia-ligero.mp4`. El completo (45 MB) se rearma con el comando de abajo y sale en `marca/anuncios/salida/` (no se sube al repo por peso).
 - La composición en el navegador: `python3 -m http.server 8765` en la raíz del repo y abrir
   `http://localhost:8765/marca/anuncios/41-consejos-ia/index.html`.
 
