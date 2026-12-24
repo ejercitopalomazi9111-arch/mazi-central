@@ -9,6 +9,7 @@
   #sub{position:absolute;left:40px;right:40px;top:1470px;text-align:center;font-family:'Lilita One',sans-serif;font-size:124px;line-height:1.02;
     color:#fff;-webkit-text-stroke:18px #000;paint-order:stroke fill;letter-spacing:1px;transform-origin:50% 60%;white-space:pre-line}
   #sub .w{display:inline-block;margin:0 26px;transform-origin:50% 70%}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   #cartel{position:absolute;inset:0;background:#170A26;opacity:0;display:none}
   #logo{position:absolute;left:90px;top:430px;width:900px;height:900px}
   #logo svg{width:100%;height:100%}
@@ -18,7 +19,7 @@
 <script type="importmap">{"imports":{"three":"../../marca/anuncios/vendor/three.module.min.js"}}</script>
 </head><body>
 <canvas id="gl" width="1080" height="1920"></canvas>
-<div id="sub"></div>
+<div id="flash"></div><div id="sub"></div>
 <div id="cartel"><div id="logo"></div><div id="lema"></div></div>
 <script type="module">
 /* REEL 05 · «Escena original de bloques». Todo se calcula con t: el mismo t da siempre el mismo cuadro.
@@ -70,6 +71,9 @@ const viejo = new THREE.Group(); esc.add(viejo);
 const vb = new THREE.Mesh(caja(1, 1, 1, .09), M.madera); vb.castShadow = vb.receiveShadow = true; vb.position.y = .5; viejo.add(vb);
 const puertita = new THREE.Mesh(caja(.3, .5, .06, .03), M.maderaO); puertita.castShadow = true; viejo.add(puertita);
 const VIEJO = new THREE.Vector3(12.6, 0, -.9);
+/* el remate: con la luz apagada, los dos focos de la máquina se asoman por la ventana */
+const ojosV = new THREE.MeshStandardMaterial({ color: 0x3a2a10, emissive: 0xffc060, emissiveIntensity: 0 });
+const ojosVentana = [-1, 1].map(s => { const o = new THREE.Mesh(caja(.17, .17, .04, .06, 2), ojosV); o.position.set(12.5 + s * .17, 1.55, -2.97); o.visible = false; esc.add(o); return o; });
 
 /* los 8 bloques de la torre: primero un montón, luego torre, luego escombro, luego la máquina */
 const az = azar(55);
@@ -100,8 +104,10 @@ const polvoMaq = nubePolvo(esc, 14, 13, M.piedra), polvoV = nubePolvo(esc, 10, 1
 /* ── utilidades ─────────────────────────────────────────────────────── */
 const ruido = (t, s = 0) => Math.sin(t * 37.1 + s) * .5 + Math.sin(t * 23.7 + s * 2.3) * .35 + Math.sin(t * 51.3 + s * 4.1) * .15;
 let sac = 0;   // sacudida de cámara del cuadro
+const flashEl = document.getElementById('flash');
+function golpeVisual(t){ let f = 0; for(const g of [tGolpe(), E.portazo]){ const d = t - g; if(d >= 0 && d < .25) f = Math.max(f, 1 - d / .25); } return f; }
 function camara(p, m, fov = 40){
-  cam.fov = fov; cam.updateProjectionMatrix();
+  cam.fov = fov * (1 - .1 * golpeVisual(TT)); cam.updateProjectionMatrix();
   cam.position.set(p[0] + ruido(TT, 1) * sac * .12, p[1] + ruido(TT, 2) * sac * .12, p[2]);
   cam.lookAt(m[0] + ruido(TT, 3) * sac * .08, m[1] + ruido(TT, 4) * sac * .08, m[2]);
 }
@@ -223,7 +229,7 @@ let subAntes = '';
 function subtitulos(t){
   let html = '', esc = 1;
   for(const h of ['h1', 'h2', 'h3']){
-    const bs = E[h]; if(t < bs[0] - .02 || t > V[h] + D[h] + .2) continue;
+    const bs = E[h]; if(t < bs[0] - .02 || t > Math.min(V[h] + D[h] + .2, h === 'h3' ? E.portazo : 99)) continue;
     const ws = bs.map((b, k) => { if(t < b - .02) return ''; const u = tramo(t, b - .02, b + .12); return `<span class="w" style="transform:scale(${(oBack(u, 2.6) * 1.15).toFixed(3)}) rotate(${((k % 2 ? 1 : -1) * 4 * (1 - u)).toFixed(1)}deg)">huss</span>`; });
     html = ws[0] + ws[1] + '\n' + ws[2] + ws[3];
   }
@@ -252,7 +258,7 @@ function logo(t){
 /* ── las tomas ────────────────────────────────────────────────────── */
 let TT = 0;
 function base(t){
-  sac = 0; foco.intensity = 0; tacho.raiz.visible = vecina.raiz.visible = panadero.raiz.visible = cubin.raiz.visible = true;
+  sac = 0; foco.intensity = 0; ojosVentana.forEach(o => o.visible = false); tacho.raiz.visible = vecina.raiz.visible = panadero.raiz.visible = cubin.raiz.visible = true;
   armarCasa(cA, t, .2, 1.3);
   const tv = V.v03 + .05, tp = V.v03 + D.v03 * .52;
   armarCasa(cV, t, tv, tv + 1.0); armarCasa(cP, t, tp, tp + 1.0);
@@ -436,12 +442,12 @@ const TOMAS = {
     for(const [a, b2, i] of tramos){ if(t >= a){ const v = oCubic(tramo(t, a, b2)); x = lerp(w[i][0], w[i + 1][0], v); z = lerp(w[i][1], w[i + 1][1], v); corre = v < 1; } }
     if(t >= bs[2] && t < bs[3]){ giro = Math.PI + Math.sin(tramo(t, bs[2], bs[2] + .5) * Math.PI * 2) * 1.2; cara = { ojos: 1.5, cejas: 1.2, boca: .7, sonrisa: -.3 }; }
     let golpe = false;
-    if(t >= pr){ golpe = true; const v = tramo(t, pr, pr + .38); z = lerp(-2.48, -1.6, oCubic(tramo(v, .35, 1))); salto = -lerp(0, .25, tramo(v, .35, 1)); sac = 1.2 * (1 - v); }
+    if(t >= pr){ golpe = true; const v = tramo(t, pr, pr + .78); z = lerp(-2.48, -1.5, oCubic(tramo(v, .2, .6))); salto = -lerp(0, .2, tramo(v, .2, .6)); giro = lerp(Math.PI, 0, oBack(tramo(v, .3, .62), 1.4)); sac = 1.2 * (1 - tramo(v, 0, .4)); cara = { ojos: .8, cejas: .6, cejaAng: -.6, boca: .15, sonrisa: -.3, mira: [Math.sin(t * 18) * .5, Math.cos(t * 18) * .4] }; }
     posar(tacho, P({ x, z, giro, salto, aplasta: corre ? -.45 : aplasta, brazos: corre ? [[-1.0, .2], [1.2, .2]] : [[.3, .5], [.3, .5]], anda: corre ? 1 : 0, paso: t * 6, cara }));
     if(golpe){
-      const v = tramo(t, pr, pr + .38); tacho.cab.scale.set(1.25, 1.12, lerp(.42, 1, oElastic(tramo(v, .35, 1)))); tacho.cab.rotation.set(0, 0, 0);
-      tacho.brazos.forEach(b => b.rotation.set(-2.4, 0, 0));
-      camara([13.9, 2.1, .3], [11.4, 1.2, -2.6], 50);
+      const v = tramo(t, pr, pr + .78); tacho.cab.scale.set(1.25, 1.12, lerp(.42, 1, oElastic(tramo(v, .75, 1)))); tacho.cab.rotation.set(0, 0, Math.sin(t * 9) * .12 * tramo(v, .5, .7));
+      if(tramo(t, pr, pr + .78) < .35) tacho.brazos.forEach(b => b.rotation.set(-2.4, 0, 0));
+      camara([12.3, 1.45, 1.4], [11.5, 1.15, -2.2], 42);
     } else {
       camara([lerp(10.2, 10.6, tramo(t, T.portazo.a, pr)), 2.3, lerp(4.4, 2.6, ioCubic(tramo(t, T.portazo.a, pr)))], [11.4, 1.5, -2.6], 46);
     }
@@ -449,14 +455,16 @@ const TOMAS = {
   },
   noche(t, u){
     hora('night', new THREE.Vector3(11.3, 0, -1));
-    const apaga = V.v11 + D.v11 + .35, prendida = t < apaga ? 1 : 0;
+    const apaga = V.v11 + D.v11 + .2, prendida = t < apaga ? 1 : 0;
     luzVentanas(cT, 2.6 * prendida); foco.intensity = 4.5 * prendida;
+    const asoma = tramo(t, apaga + .22, apaga + .3) * (1 - Math.max(0, Math.sin(tramo(t, apaga + .55, apaga + .68) * Math.PI)));
+    ojosVentana.forEach(o => { o.visible = t > apaga + .2; o.scale.y = Math.max(.08, asoma); }); ojosV.emissiveIntensity = 4 * (t > apaga + .2 ? 1 : 0);
     posar(tacho, P({ x: 11.0, z: .4, giro: 0, salto: -.18, piernas: [-1.45, -1.45], brazos: [[1.1, .15], [1.1, .15]], inclina: .12,
       cara: { boca: vozEn(t), sonrisa: -.25, cejas: .2, cejaAng: -.8, ojos: .9, parpadeo: prendida ? parpadea(t, 6) * 0 + .35 : .35 } }));
     tacho.cuerpo.position.y = tacho.P.pierna * .3;
-    posarCubin(cubin, { x: 11.95, z: .75, giro: -.3, t, aplasta: .2 });
+    posarCubin(cubin, { x: 10.15, z: .7, giro: .35, t, aplasta: .2 });
     if(t < V.v11 - .15) camara([lerp(11.4, 11.3, u / 2.3), 2.0, lerp(7.6, 6.8, u / 2.3)], [11.3, 1.6, -1.6], 42);
-    else camara([11.2, 1.1, 3.6], [11.05, 1.05, .2], 34);
+    else camara([11.75, 1.35, 5.6], [11.75, 1.3, -.6], 36);
   },
   logo(){ }
 };
@@ -484,7 +492,7 @@ fx('impacto', T.obra.a + .1, .55); fx('domino', T.obra.a + .2, .8); fx('maquina'
 fx('magia', T.festeja.a + .15, .4); fx('boing', T.festeja.a + .3, .35);
 E.h3.forEach((b, i) => fx(i === 2 ? 'whoosh2' : 'whoosh', b - .03, .55));
 fx('punch', E.portazo - .02, 1); fx('splat', E.portazo, .7); fx('boing', E.portazo + .25, .45);
-fx('grillos', T.noche.a, .55); fx('pop', V.v11 + D.v11 + .35, .5);
+fx('grillos', T.noche.a, .55); fx('pop', V.v11 + D.v11 + .2, .5); fx('magia', V.v11 + D.v11 + .42, .3);
 fx('whoosh', T.logo.a - .1, .5); fx('magia', T.logo.a + .1, .55);
 window.VIDEO = { w: 1080, h: 1920, fps: 30, dur, sonidos: S,
   musica: { archivo: 'recursos/musica-reel.wav', desde: 0, vol: .32, fin: .4, entrada: .02 } };
@@ -493,6 +501,7 @@ async function pintar(t){
   const id = ORDEN.find(k => t >= T[k].a && t < T[k].b) || ORDEN[ORDEN.length - 1];
   const tapa = logo(t);
   subtitulos(t);
+  const g = golpeVisual(t); flashEl.style.opacity = (g > .7 ? (g - .7) / .3 * .85 : 0).toFixed(3);
   if(tapa && t > T.logo.a + .05) return;
   base(t);
   TOMAS[id](t, t - T[id].a);
