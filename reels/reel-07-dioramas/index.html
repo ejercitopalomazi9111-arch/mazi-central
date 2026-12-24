@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Reel 07 · Dioramas · El pueblo que grita</title>
+<!-- REEL 07 · 9:16 · 30 s · CON VOZ (Google Charon). Tres maquetas sobre una mesa, la cámara viaja de una a otra
+     sin corte y cada una se arma sola al llegar. El narrador (muñeco de bloques) y Pico (la mascota) se mueven
+     a 12 poses por segundo, como cuadro por cuadro; la cámara va suave a 30.
+       · Mercado (x=0)     gancho + «pregunta y escucha»
+       · Tienda  (x=3.4)   «no avientes el catálogo, ofrece UNA cosa»
+       · Obra    (x=6.8)   «no desaparezcas, avisa cada avance» + remate
+     Armar: node herramientas/video/armar.mjs reels/reel-07-dioramas/index.html reels/reel-07-dioramas/salida/reel-07.mp4
+     (con el servidor del repo en :8765: python3 -m http.server 8765 desde la raíz). Ver LEEME.md. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=block">
+<script>window.listo = new Promise(r => window._listo = r);</script>
+<script type="importmap">{ "imports": { "three": "../../marca/anuncios/vendor/three.module.min.js" } }</script>
+<style>
+*{ box-sizing:border-box; margin:0 }
+html, body{ width:1080px; height:1920px; overflow:hidden; background:#1d130c }
+#c{ position:absolute; inset:0; width:1080px; height:1920px }
+#vin{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(130% 85% at 50% 45%, transparent 55%, #0b0604b0 100%) }
+/* subtítulos: blancos, de una a tres palabras, borde negro, al centro */
+#sub{ position:absolute; left:0; right:0; top:1230px; text-align:center; font:800 108px/1 "Baloo 2"; color:#fff; letter-spacing:-.01em;
+  -webkit-text-stroke:16px #000; paint-order:stroke fill; text-shadow:0 10px 0 #000; transform-origin:50% 60%; white-space:nowrap }
+#sub.huss{ font-size:124px; color:#FFE9A8; top:1180px }
+/* el cierre */
+#fin{ position:absolute; inset:0; opacity:0; background:radial-gradient(90% 60% at 50% 42%, #2b1c12 0%, #140c07 70%) }
+#logo{ position:absolute; left:50%; top:470px; width:760px; margin-left:-380px }
+#lema{ position:absolute; left:0; right:0; top:1330px; text-align:center; font:800 60px/1.25 "Baloo 2"; color:#F7F0E4 }
+#lema b{ color:#F29A4A; font-weight:800 }
+#lema span{ display:inline-block }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vin"></div>
+<div id="sub"></div>
+<div id="fin"><div id="logo"></div><div id="lema"><span>Pregunta.</span> <span>Una oferta.</span><br><span><b>Acompaña.</b></span></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from '../../marca/anuncios/vendor/postprocessing/EffectComposer.js';
+import { RenderPass } from '../../marca/anuncios/vendor/postprocessing/RenderPass.js';
+import { BokehPass } from '../../marca/anuncios/vendor/postprocessing/BokehPass.js';
+import { OutputPass } from '../../marca/anuncios/vendor/postprocessing/OutputPass.js';
+import { crearPaloma } from '../../marca/paloma-2026/vivo.js';
+import { paloma, bloque, palito, plastilina, papel, tex, cargadas, cajaR, esf, sombras } from './piezas.js';
+
+const $ = (s) => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const tramo = (t, a, b) => cl((t - a) / (b - a));
+const suave = (u) => u * u * (3 - 2 * u);
+const io = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const sale = (u) => 1 - Math.pow(1 - u, 3);
+const lerp = (a, b, u) => a + (b - a) * u;
+/* el resorte de una pieza que llega: se pasa de largo y regresa (con tiempo a pasos, se ve a mano) */
+const resorte = (u) => u >= 1 ? 1 : 1 - Math.cos(u * Math.PI * 2.2) * Math.exp(-u * 5.5);
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const PASO = 12;                                      // poses por segundo de los muñecos
+const pasos = (t) => Math.floor(t * PASO + 1e-6) / PASO;
+
+/* ───────────── LA LÍNEA DE TIEMPO ───────────── */
+const DUR = await (await fetch('voz/duraciones.json')).json();
+const PAL = await (await fetch('voz/palabras.json')).json();
+const VOZ = { '01': .2, '02': 4.65, '03': 9.85, '04': 13.55, '05': 18.35, '06': 23.0, '07': 24.75 };
+const HUSS = [[8.75, 9.65], [12.55, 13.4], [21.95, 22.8]];      // [empieza, termina]: 4 «huss» repartidos
+const hussT = (h) => [0, 1, 2, 3].map((i) => h[0] + i * (h[1] - h[0]) / 4);
+const D2 = 3.4, D3 = 6.8;
+const ARMA = { d1: 0, d2: 9.1, d3: 17.45 };                    // cuándo empieza a armarse cada maqueta
+
+/* las palabras con su tiempo absoluto: la boca del narrador se mueve sólo mientras dice una */
+const PALABRAS = [];
+for(const [id, ws] of Object.entries(PAL)) for(const [a, b, w] of ws) PALABRAS.push({ a: VOZ[id] + a, b: VOZ[id] + Math.max(b, a + .12), w });
+const hablando = (t) => PALABRAS.some((p) => t >= p.a && t <= p.b + .04);
+
+/* subtítulos de una a tres palabras: se corta en la puntuación y a lo más 15 letras */
+const SUBS = [];
+for(const [id, ws] of Object.entries(PAL)){
+  let g = [];
+  const echa = () => { if(g.length){ SUBS.push({ a: VOZ[id] + g[0][0], txt: g.map((x) => x[2]).join(' ') }); g = []; } };
+  for(const w of ws){
+    if(g.length && (g.length >= 3 || (g.map((x) => x[2]).join(' ') + ' ' + w[2]).length > 15)) echa();
+    g.push(w);
+    if(/[.,?!…:]$/.test(w[2])) echa();
+  }
+  echa();
+}
+SUBS.forEach((s, i) => { s.txt = s.txt.replace(/\.\.\.$/, '…').replace(/[.,:]$/, ''); s.b = i + 1 < SUBS.length ? Math.min(SUBS[i + 1].a, s.a + 1.6) : s.a + 1.4; });
+/* la última palabra de cada renglón se queda hasta que termina de oírse */
+for(const s of SUBS){ const fin = PALABRAS.filter((p) => p.a >= s.a - .01 && p.a < s.b).pop(); if(fin) s.b = Math.max(s.b, Math.min(fin.b + .25, s.b + .5)); }
+
+/* ───────────── EL SONIDO ───────────── */
+const sonidos = [];
+for(const [id, t] of Object.entries(VOZ)) sonidos.push(['voz/' + id + '.mp3', t, 1, 'voz']);
+/* los gritos del mercado, debajo del narrador (los agacha solos) */
+[['a1', 0], ['b1', .55], ['c1', 1.5], ['a2', 2.35], ['b1', 3.1], ['c1', 7.9]].forEach(([g, t], i) => sonidos.push(['gritos/voz/' + g + '.mp3', t, i < 4 ? .55 : .3, 'fx']));
+for(const h of HUSS) hussT(h).forEach((t, i) => sonidos.push(['sonido/huss.wav', t, .95 - i * .05, 'fx']));
+sonidos.push(['sonido/zum.wav', HUSS[0][0] + .15, .7, 'fx'], ['sonido/zum.wav', 17.25, .55, 'fx'], ['sonido/zum.wav', 26.1, .5, 'fx']);
+sonidos.push(['sonido/ronco.wav', 23.2, .5, 'fx'], ['../../herramientas/video/efectos/ding.wav', 15.85, .35, 'fx'], ['../../herramientas/video/efectos/ding.wav', 25.1, .3, 'fx']);
+sonidos.push(['../../herramientas/video/efectos/subida.wav', 26.9, .35, 'fx'], ['../../herramientas/video/efectos/golpe.wav', 27.75, .45, 'fx']);
+
+window.VIDEO = { w: 1080, h: 1920, fps: 30, dur: 30, musica: { archivo: 'sonido/fluffing-a-duck.mp3', desde: 0, vol: .3, fin: 2.2 }, sonidos };
+
+/* ───────────── LA ESCENA ───────────── */
+await document.fonts.load('800 100px "Baloo 2"');
+const W = 1080, H = 1920;
+const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+const E = new THREE.Scene(); E.background = new THREE.Color(0x1d130c);
+E.fog = new THREE.Fog(0x1d130c, 7, 16);
+const cam = new THREE.PerspectiveCamera(32, W / H, .05, 60);
+
+E.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2414, .9));
+const sol = new THREE.DirectionalLight(0xffe2bd, 3.0); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: .5, far: 10 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .01; sol.shadow.radius = 5;
+E.add(sol, sol.target);
+const relleno = new THREE.DirectionalLight(0xbfd6ff, .55); relleno.position.set(-3, 2, 3); E.add(relleno);
+const contra = new THREE.PointLight(0xffb066, 6, 6, 1.6); E.add(contra);
+
+/* la mesa de madera (Poly Haven, CC0) y la pared del taller al fondo */
+const mesaM = new THREE.MeshStandardMaterial({ map: tex('texturas/mesa/diff.jpg', { rep: 3, color: true }), normalMap: tex('texturas/mesa/nor_gl.jpg', { rep: 3 }),
+  roughnessMap: tex('texturas/mesa/rough.jpg', { rep: 3 }), roughness: 1 });
+mesaM.map.repeat.set(6, 2); mesaM.normalMap.repeat.set(6, 2); mesaM.roughnessMap.repeat.set(6, 2);
+const mesa = new THREE.Mesh(new THREE.BoxGeometry(16, .2, 5.5), mesaM); mesa.position.set(3.4, -.1, -.4); mesa.receiveShadow = true; E.add(mesa);
+const pared = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), new THREE.MeshStandardMaterial({ color: 0x5a3f2c, roughness: 1 })); pared.position.set(3.4, 3, -4.5); E.add(pared);
+
+/* ── las piezas que se arman solas ── cada una cuelga de un pivote en su base */
+const ARM = [];   // { g, llega, tipo, base }
+function pon(padre, obj, x, y, z, llega, tipo = 'crece', ry = 0){
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.add(obj); padre.add(g);
+  ARM.push({ g, llega, tipo, y0: y, sonido: tipo === 'dobla' ? 'papel' : 'tok' });
+  return g;
+}
+function armar(S){
+  for(const a of ARM){
+    const u = tramo(S, a.llega, a.llega + .42);
+    a.g.visible = S >= a.llega;
+    if(!a.g.visible) continue;
+    const k = resorte(u);
+    if(a.tipo === 'crece'){ a.g.scale.set(lerp(1.25, 1, k), Math.max(.001, k), lerp(1.25, 1, k)); }
+    else if(a.tipo === 'dobla'){ a.g.rotation.x = (1 - k) * -Math.PI / 2; }
+    else if(a.tipo === 'cae'){ a.g.position.y = a.y0 + (1 - k) * .6 * (u < .3 ? 1 : .35); a.g.scale.setScalar(1); }
+  }
+}
+
+const plano = (w, h, m) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); return p; };
+function letrero(txt, { w = .34, h = .13, fondo = '#F7F0E4', tinta = '#2E1E12', tam = 120 } = {}){
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
+  const x = c.getContext('2d'); x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = tinta; x.font = `800 ${tam}px "Baloo 2"`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  let s = tam; while(x.measureText(txt).width > c.width * .88){ s -= 4; x.font = `800 ${s}px "Baloo 2"`; }
+  x.fillText(txt, c.width / 2, c.height / 2 + s * .06);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: .9, normalMap: tex('texturas/papel/normal.jpg'), normalScale: new THREE.Vector2(.6, .6) });
+  const p = plano(w, h, m); p.castShadow = true; return p;
+}
+function rayas(a, b){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  for(let i = 0; i < 8; i++){ x.fillStyle = i % 2 ? b : a; x.fillRect(i * 32, 0, 32, 64); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: .9, normalMap: tex('texturas/papel/normal.jpg'), normalScale: new THREE.Vector2(.7, .7), side: THREE.DoubleSide });
+}
+const palo = new THREE.MeshStandardMaterial({ color: 0x8A5A36, roughness: .8 });
+function base(x, z, tinte, llega){
+  const g = new THREE.Group(); g.position.set(x, 0, z); E.add(g);
+  const tabla = new THREE.Mesh(new THREE.BoxGeometry(2.1, .04, 1.55), [papel('carton', { rep: 1 }), papel('carton'), papel('kraft', { rep: 2, tinte }), papel('carton'), papel('carton'), papel('carton')]);
+  tabla.position.y = .02; tabla.receiveShadow = true; tabla.castShadow = true;
+  pon(g, tabla, 0, 0, 0, llega, 'crece');
+  return g;
+}
+function arbol(padre, x, z, llega, alto = .32, verde = 0x6FA35A){
+  const a = new THREE.Group();
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, alto * .45, 8), palo); tr.position.y = alto * .22; a.add(tr);
+  const co = new THREE.Mesh(new THREE.ConeGeometry(alto * .3, alto * .75, 7), papel('papel', { tinte: verde })); co.position.y = alto * .72; a.add(co);
+  sombras(a); return pon(padre, a, x, .04, z, llega, 'dobla');
+}
+function puesto(padre, x, z, colorA, colorB, txt, llega){
+  const p = new THREE.Group();
+  const mostr = new THREE.Mesh(new THREE.BoxGeometry(.48, .2, .2), [papel('carton'), papel('carton'), papel('kraft'), papel('kraft'), papel('kraft', { tinte: 0xf3e6cc }), papel('kraft')]);
+  mostr.position.set(0, .1, 0); p.add(mostr);
+  for(const s of [-1, 1]){ const po = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .58, 8), palo); po.position.set(s * .22, .29, -.28); p.add(po);
+    const pf = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .5, 8), palo); pf.position.set(s * .22, .25, .05); p.add(pf); }
+  const toldo = new THREE.Mesh(new THREE.PlaneGeometry(.52, .4), rayas(colorA, colorB)); toldo.position.set(0, .54, -.11); toldo.rotation.x = -Math.PI / 2 + .5; p.add(toldo);
+  const l = letrero(txt); l.position.set(0, .1, .101); p.add(l);
+  /* fruta de plastilina en el mostrador */
+  for(let i = 0; i < 5; i++){ const f = esf(.026, plastilina([0xE0533A, 0xF2B530, 0x7DB34A][i % 3], { relieve: .3 }), 14); f.position.set(-.16 + i * .08, .225, .03 * Math.sin(i)); p.add(f); }
+  sombras(p); return pon(padre, p, x, .04, z, llega, 'crece');
+}
+
+/* ── MAQUETA 1 · el mercado ── */
+const m1 = base(0, 0, 0xEAD7AE, 0);
+const SA = 0, SB = .5, SC = .95;
+puesto(m1, -.62, -.42, '#E2661A', '#F7F0E4', '¡BARATO!', .08 + SA * .2);
+puesto(m1, 0, -.48, '#2F8F86', '#F7F0E4', '¡OFERTA!', .08 + SB * .2);
+puesto(m1, .62, -.42, '#F2C230', '#F7F0E4', '¡2×1!', .08 + SC * .2);
+arbol(m1, -.9, .2, .45); arbol(m1, .92, .05, .52, .38, 0x5D9450); arbol(m1, -.82, -.62, .6, .28);
+for(let i = 0; i < 4; i++){ const c = cajaR(.09, .07, .09, papel('carton'), .01); sombras(c); pon(m1, c, .55 + (i % 2) * .1, .04 + Math.floor(i / 2) * .07, .25 + (i % 2) * .02, .3 + i * .06, 'cae'); }
+
+/* ── MAQUETA 2 · la tienda ── */
+const m2 = base(D2, 0, 0xDCE5C8, ARMA.d2);
+const mostr2 = puesto(m2, .58, -.5, '#7E5BB0', '#F7F0E4', 'TODO', ARMA.d2 + .2);
+const letr2 = letrero('EL CATÁLOGO', { w: .42, h: .11 }); letr2.position.y = .05; pon(m2, (() => { const g = new THREE.Group(); const pa = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3, 6), palo); pa.position.y = .15; g.add(pa); letr2.position.y = .3; g.add(letr2); sombras(g); return g; })(), .9, .04, -.15, ARMA.d2 + .35, 'dobla', -.4);
+arbol(m2, -.85, -.5, ARMA.d2 + .3, .36); arbol(m2, -.95, .3, ARMA.d2 + .45, .3, 0x5D9450);
+for(let i = 0; i < 6; i++){ const c = cajaR(.08, .07, .08, papel('carton'), .01); sombras(c); pon(m2, c, .55 + (i % 3) * .085, .04 + Math.floor(i / 3) * .07, -.22, ARMA.d2 + .3 + i * .05, 'cae'); }
+
+/* ── MAQUETA 3 · la obra ── */
+const m3 = base(D3, 0, 0xE6D3C4, ARMA.d3);
+const casa = new THREE.Group(); casa.position.set(.38, .04, -.32); m3.add(casa);
+const pared3 = (w, h, d) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), papel('carton')); p.castShadow = p.receiveShadow = true; return p; };
+pon(casa, (() => { const p = pared3(.5, .32, .02); p.position.y = .16; return p; })(), 0, 0, .2, ARMA.d3 + .15, 'dobla');
+pon(casa, (() => { const p = pared3(.5, .32, .02); p.position.y = .16; return p; })(), 0, 0, -.2, ARMA.d3 + .2, 'dobla');
+pon(casa, (() => { const p = pared3(.02, .32, .4); p.position.y = .16; return p; })(), -.25, 0, 0, ARMA.d3 + .25, 'crece');
+pon(casa, (() => { const p = pared3(.02, .32, .4); p.position.y = .16; return p; })(), .25, 0, 0, ARMA.d3 + .3, 'crece');
+/* lo que se pone de golpe en el «huss» de la obra: techo, puerta, ventana y banderita */
+const H3 = hussT(HUSS[2]);
+const techo = new THREE.Group();
+for(const s of [-1, 1]){ const t = new THREE.Mesh(new THREE.BoxGeometry(.56, .015, .3), papel('kraft', { tinte: 0xC2543A })); t.position.set(0, .07, s * .11); t.rotation.x = s * .62; t.castShadow = true; techo.add(t); }
+pon(casa, techo, 0, .32, 0, H3[0], 'cae');
+pon(casa, (() => { const p = new THREE.Mesh(new THREE.BoxGeometry(.1, .18, .01), plastilina(0x6E4426)); p.position.y = .09; p.castShadow = true; return p; })(), -.08, 0, .213, H3[1], 'crece');
+pon(casa, (() => { const p = new THREE.Mesh(new THREE.BoxGeometry(.11, .09, .01), plastilina(0xBFE3E8, { relieve: .1 })); p.position.y = .2; return p; })(), .12, 0, .213, H3[2], 'crece');
+pon(casa, (() => { const g = new THREE.Group(); const pa = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .2, 6), palo); pa.position.y = .1; g.add(pa); const b = new THREE.Mesh(new THREE.PlaneGeometry(.1, .06), papel('papel', { tinte: 0xE2661A })); b.material.side = THREE.DoubleSide; b.position.set(.05, .17, 0); g.add(b); sombras(g); return g; })(), .18, .44, 0, H3[3], 'crece');
+arbol(m3, -.9, -.5, ARMA.d3 + .35); arbol(m3, .95, .35, ARMA.d3 + .45, .3, 0x5D9450);
+for(let i = 0; i < 5; i++){ const c = cajaR(.07, .025, .2, papel('kraft', { tinte: 0xd9b98c }), .006); sombras(c); pon(m3, c, -.75 + (i % 2) * .02, .04 + i * .026, .05, ARMA.d3 + .35 + i * .04, 'cae', .2 * i); }   // tablas apiladas
+
+/* ── LOS MUÑECOS ── */
+const N = bloque(); N.scale.setScalar(.95); E.add(N);
+const P = paloma(); P.scale.setScalar(.95); E.add(P);
+const conMegafono = (q, color) => {
+  const cono = new THREE.Mesh(new THREE.ConeGeometry(.04, .13, 14, 1, true), papel('papel', { tinte: color })); cono.material.side = THREE.DoubleSide;
+  cono.rotation.x = Math.PI; cono.position.set(0, -.15, .055); cono.rotation.set(-Math.PI / 2 - .2, 0, 0); cono.castShadow = true; cono.name = 'cono';
+  q.parte('brazoD').add(cono); return q;
+};
+const vend = [conMegafono(palito(0xE7B48A, 0xE2661A), 0xF2C230), conMegafono(palito(0xB98260, 0x2F8F86), 0xE2661A), conMegafono(palito(0xD9A27A, 0xC2543A), 0xF7F0E4)];
+const vendX = [-.62, 0, .62], vendZ = [-.6, -.66, -.6];
+vend.forEach((v, i) => { v.scale.setScalar(1.15); E.add(v); });
+const cli1 = palito(0xC98B5E, 0x5D7FB8); cli1.scale.setScalar(1.1); E.add(cli1);
+const comp = palito(0xE2B48E, 0x7E5BB0); comp.scale.setScalar(1.15); E.add(comp);
+const cli2 = palito(0xA8724E, 0x3E8E5A); cli2.scale.setScalar(1.1); E.add(cli2);
+const cli3 = palito(0xEBC19A, 0xB84A62); cli3.scale.setScalar(1.1); E.add(cli3);
+/* la libretita de Pico y el recado que lleva en el pico */
+const libreta = new THREE.Mesh(new THREE.BoxGeometry(.05, .065, .006), papel('papel')); libreta.position.set(0, -.07, .05); libreta.rotation.x = -.5; P.parte('alaD').add(libreta);
+const recado = new THREE.Mesh(new THREE.BoxGeometry(.05, .006, .035), papel('papel')); recado.position.set(0, -.02, .12); P.parte('cabeza').add(recado);
+const recadoCli = new THREE.Mesh(new THREE.BoxGeometry(.06, .08, .004), papel('papel')); recadoCli.position.set(0, -.15, .02); cli3.parte('brazoD').add(recadoCli);
+/* el catálogo: cajas que avienta el de la tienda */
+const CAJAS = [];
+for(let i = 0; i < 17; i++){ const c = cajaR(.075 + hash(i) * .03, .06 + hash(i + 9) * .025, .075 + hash(i + 3) * .03, papel('carton'), .01); sombras(c); E.add(c); CAJAS.push(c); }
+/* el regalo: UNA cosa, con su moño */
+const regalo = new THREE.Group();
+{ const b = cajaR(.12, .1, .12, plastilina(0xE2661A, { relieve: .3 }), .015); regalo.add(b);
+  for(const r of [0, Math.PI / 2]){ const m = new THREE.Mesh(new THREE.BoxGeometry(.125, .102, .02), plastilina(0xF7F0E4, { relieve: .2 })); m.rotation.y = r; regalo.add(m); }
+  const mo = new THREE.Mesh(new THREE.TorusGeometry(.025, .01, 8, 16), plastilina(0xF7F0E4, { relieve: .2 })); mo.position.y = .06; regalo.add(mo);
+  sombras(regalo); E.add(regalo); }
+
+/* ── los posadores ── */
+const ang = (a, b) => { let d = b - a; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI; return d; };
+/* un camino: [[t, x, z, ry], …] → posición y giro en el instante S (a pasos) */
+function camino(keys, S){
+  if(S <= keys[0][0]) return keys[0].slice(1);
+  for(let i = 0; i < keys.length - 1; i++){
+    const [ta, xa, za, ra] = keys[i], [tb, xb, zb, rb] = keys[i + 1];
+    if(S < tb){ const u = (S - ta) / (tb - ta); return [lerp(xa, xb, u), lerp(za, zb, u), ra + ang(ra, rb) * suave(u)]; }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+const enMovimiento = (keys, S) => keys.some((k, i) => i < keys.length - 1 && S >= k[0] && S < keys[i + 1][0] && (k[1] !== keys[i + 1][1] || k[2] !== keys[i + 1][2]));
+function reposo(q){ for(const n of ['brazoI', 'brazoD', 'piernaI', 'piernaD', 'cabeza', 'torso', 'cadera']){ const o = q.parte(n); if(o){ o.rotation.set(0, 0, 0); } } const c = q.parte('cadera'); if(c) c.position.y = q.name === 'narrador' ? .25 : .2; const cu = q.parte('cuerpo'); if(cu){ cu.position.y = .13; cu.rotation.set(0, 0, 0); } for(const n of ['alaI', 'alaD']){ const o = q.parte(n); if(o) o.rotation.set(0, 0, 0); } }
+function andar(q, S, vel = 1, amp = .55){
+  const f = S * 7 * vel, a = Math.sin(f) * amp;
+  q.parte('piernaI').rotation.x = a; q.parte('piernaD').rotation.x = -a;
+  q.parte('brazoI').rotation.x = -a * .8; q.parte('brazoD').rotation.x = a * .8;
+  q.parte('cadera').position.y += Math.abs(Math.cos(f)) * .018 * amp;
+}
+function boca(q, abierta){ const b = q.parte('boca'); if(b) b.scale.y = abierta; }
+/* la «ebullición» del cuadro por cuadro: cada pose, una nada distinta */
+function hervir(q, S, k = 1){ const n = Math.round(S * PASO) + q.id * 7; q.rotation.z = (hash(n) - .5) * .02 * k; q.rotation.x = (hash(n + 1) - .5) * .015 * k; }
+
+/* caminos del narrador y de Pico (t, x, z, giro) */
+const camN = [[0, .05, .34, 0], [4.9, .05, .34, 0], [5.4, .05, .34, -1.15], [8.75, .05, .34, -1.15], [8.8, .05, .34, Math.PI / 2], [9.62, D2 - .55, .34, Math.PI / 2], [9.75, D2 - .55, .34, .55],
+  [14.45, D2 - .55, .34, .55], [15.25, D2 - .3, .22, .9], [17.2, D2 - .3, .22, .9], [17.25, D2 - .3, .22, Math.PI / 2], [18.15, D3 - .25, .34, Math.PI / 2], [18.3, D3 - .25, .34, .3],
+  [21.9, D3 - .25, .34, .3], [22.85, D3 - .25, .34, .3], [23.15, D3 - .25, .34, -1.3], [24.8, D3 - .25, .34, -1.3], [25.05, D3 - .37, .34, -1.45], [30, D3 - .37, .34, -1.45]];
+const camP = [[0, .33, .44, -.35], [8.8, .33, .44, -.35], [9.7, D2 - .78, .46, .5], [13.6, D2 - .78, .46, .5], [14.35, D2 - .62, .4, .9], [17.2, D2 - .62, .4, 1.2],
+  [18.2, D3 - .5, .5, .3], [20.0, D3 - .5, .5, .3], [20.55, D3 + .05, .3, 1.2], [20.75, D3 + .05, .3, -1.6], [21.3, D3 - .5, .5, -1.6], [21.4, D3 - .5, .5, .3], [30, D3 - .5, .5, .3]];
+const camVA = [[0, -.62, -.6, 0], [18, -.62, -.6, 0], [18.01, D3 - 1.15, .36, Math.PI / 2], [22.95, D3 - 1.15, .36, Math.PI / 2], [23.9, D3 - .62, .34, Math.PI / 2], [30, D3 - .62, .34, Math.PI / 2]];
+const camC1 = [[0, -1.25, .3, Math.PI / 2], [4.75, -1.25, .3, Math.PI / 2], [5.9, -.42, .3, Math.PI / 2], [30, -.42, .3, Math.PI / 2]];
+const C2 = [D2 + .02, -.1];
+
+/* ───────────── LA CÁMARA ───────────── */
+/* [t, posición, a dónde mira, curva hasta la siguiente] */
+const CAM = [
+  [0, [0.05, .62, 2.05], [0.05, .3, -.05], io],
+  [3.45, [0.08, .56, 1.75], [0.05, .32, .05], (u) => sale(u)],
+  [3.75, [0.1, .5, 1.02], [0.06, .44, .34], io],
+  [4.85, [0.12, .5, 1.0], [0.06, .44, .34], io],
+  [5.5, [0.6, .62, 1.75], [-.18, .32, .28], io],
+  [8.7, [0.5, .56, 1.5], [-.15, .33, .3], io],
+  [9.72, [D2 - .05, .64, 1.7], [D2 - .05, .3, 0], io],
+  [12.5, [D2 - .1, .6, 1.55], [D2 - .1, .3, .02], io],
+  [12.7, [D2 - .5, .48, 1.22], [D2 - .52, .32, .3], io],
+  [13.45, [D2 - .5, .48, 1.22], [D2 - .52, .32, .3], io],
+  [14.3, [D2 + .05, .55, 1.4], [D2 - .2, .3, .12], io],
+  [17.15, [D2 + .02, .52, 1.25], [D2 - .2, .3, .12], io],
+  [18.25, [D3 + .1, .66, 1.75], [D3 + .05, .3, -.02], io],
+  [21.85, [D3 + .05, .6, 1.55], [D3 + .05, .3, 0], io],
+  [22.05, [D3 + .3, .56, 1.38], [D3 + .25, .3, -.1], io],
+  [22.9, [D3 + .3, .56, 1.38], [D3 + .25, .3, -.1], io],
+  [23.5, [D3 - .55, .55, 1.5], [D3 - .62, .32, .3], io],
+  [24.7, [D3 - .45, .5, 1.25], [D3 - .5, .34, .3], io],
+  [26.0, [D3 - .4, .5, 1.2], [D3 - .5, .34, .3], io],
+  [28.4, [D3 + 2.6, 1.55, 1.9], [D2 + .6, .05, -.25], io],
+  [30, [D3 + 2.75, 1.65, 2.0], [D2 + .5, .05, -.25], io],
+];
+const _p = new THREE.Vector3(), _m = new THREE.Vector3();
+function camara(t){
+  let i = 0; while(i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
+  const [ta, pa, ma, f] = CAM[i], [tb, pb, mb] = CAM[i + 1];
+  const u = f(tramo(t, ta, tb));
+  _p.set(lerp(pa[0], pb[0], u), lerp(pa[1], pb[1], u), lerp(pa[2], pb[2], u));
+  _m.set(lerp(ma[0], mb[0], u), lerp(ma[1], mb[1], u), lerp(ma[2], mb[2], u));
+  /* la mano del camarógrafo: casi nada */
+  _p.x += Math.sin(t * .9) * .006; _p.y += Math.sin(t * 1.3 + 1) * .004;
+  cam.position.copy(_p); cam.lookAt(_m);
+  return _m;
+}
+
+const comp_ = new EffectComposer(R, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+comp_.setPixelRatio(1); comp_.setSize(W, H);
+comp_.addPass(new RenderPass(E, cam));
+const bokeh = new BokehPass(E, cam, { focus: 2, aperture: .012, maxblur: .011 });
+comp_.addPass(bokeh); comp_.addPass(new OutputPass());
+
+/* ───────────── EL CIERRE ───────────── */
+const LOGO = await crearPaloma($('#logo'), { reloj: 'manual', puntero: false });
+
+/* ───────────── PINTAR UN INSTANTE ───────────── */
+function pintarMunecos(t){
+  const S = pasos(t);
+  /* NARRADOR */
+  reposo(N);
+  const [nx, nz, nr] = camino(camN, S); N.position.set(nx, .04, nz); N.rotation.y = nr;
+  const corre = (S >= HUSS[0][0] && S < 9.62) || (S >= 17.25 && S < 18.15);
+  if(corre){ andar(N, S, 2.3, 1.05); N.parte('torso').rotation.x = .35; N.parte('cabeza').rotation.x = -.25; }
+  else if(enMovimiento(camN, S)) andar(N, S, 1.3, .5);
+  boca(N, hablando(t) ? .8 + 2.4 * hash(Math.round(S * PASO)) : 1);
+  hervir(N, S);
+  /* gestos por tramo */
+  if(S < 3.4){ N.parte('brazoI').rotation.z = .25; N.parte('brazoD').rotation.z = -.25; N.parte('cabeza').rotation.y = Math.sin(S * 3) * .12; }      // aguanta parado, mirando a los gritones
+  if(S >= 3.4 && S < 4.6){ N.parte('brazoD').rotation.set(-2.4, 0, .25); N.parte('cabeza').rotation.z = -.12; N.parte('cejaI').rotation.z = .3; }   // «excepto yo»: se señala
+  if(S >= 5.5 && S < 7.6){ N.parte('brazoI').rotation.set(-1.0, 0, -.3); N.parte('cabeza').rotation.z = .1; }                                  // pregunta, con la mano abierta
+  if(S >= 7.6 && S < 8.75){ N.parte('brazoD').rotation.set(-2.6, 0, -.9); N.parte('cabeza').rotation.z = .3; N.parte('torso').rotation.x = .12; }  // la mano en la oreja: escucha
+  if(S >= HUSS[1][0] && S < HUSS[1][1]){                                                       // esquiva el catálogo
+    const k = Math.floor((S - HUSS[1][0]) / ((HUSS[1][1] - HUSS[1][0]) / 4));
+    const poses = [[-.75, .25, 0], [.2, -.4, -.12], [.9, .3, .12], [-.3, 0, 0]][Math.min(3, k)];
+    N.parte('torso').rotation.x = poses[0]; N.parte('torso').rotation.z = poses[1]; N.position.x += poses[2];
+    N.parte('brazoI').rotation.z = .9; N.parte('brazoD').rotation.z = -.9; N.parte('cadera').position.y -= k === 2 ? .06 : 0;
+    N.parte('piernaI').rotation.x = k % 2 ? .6 : -.4; N.parte('piernaD').rotation.x = k % 2 ? -.4 : .6;
+  }
+  if(S >= 9.75 && S < 12.55){ N.parte('cabeza').rotation.y = .35; N.parte('brazoD').rotation.set(-.4, 0, -.2); }              // mira el entierro
+  if(S >= 14.45 && S < 15.85){ N.parte('brazoI').rotation.x = -1.25; N.parte('brazoD').rotation.x = -1.25; N.parte('brazoI').rotation.z = -.2; N.parte('brazoD').rotation.z = .2; }   // carga el regalo
+  if(S >= 15.85 && S < 17.2){ N.parte('brazoD').rotation.set(-2.6, 0, -.2); }                                                  // ¡listo!
+  if(S >= 18.3 && S < 20.0){ N.parte('brazoD').rotation.set(-2.5 + Math.sin(S * 14) * .4, 0, -.3); }                           // saluda: no desaparece
+  if(S >= 20.0 && S < 21.9){ N.parte('brazoD').rotation.set(-1.3, 0, -.2); N.parte('cabeza').rotation.y = .4; }                // manda a Pico
+  if(S >= HUSS[2][0] && S < HUSS[2][1]){                                                       // gira y construye
+    N.rotation.y += (S - HUSS[2][0]) / (HUSS[2][1] - HUSS[2][0]) * Math.PI * 4;
+    N.parte('brazoI').rotation.z = 1.3; N.parte('brazoD').rotation.z = -1.3; N.parte('cadera').position.y += .04;
+  }
+  if(S >= 22.85 && S < 23.2){ N.parte('brazoI').rotation.z = .5; N.parte('brazoD').rotation.set(-2.7, 0, -.3); }               // ¡tarán!
+  if(S >= 24.8){ const ag = Math.sin(S * 18) * .18 * (S < 25.9 ? 1 : 0); N.parte('brazoD').rotation.set(-1.35 + ag, 0, .15); }      // el apretón de manos
+
+  /* PICO */
+  reposo(P);
+  const [px, pz, pr] = camino(camP, S); P.position.set(px, .04, pz); P.rotation.y = pr;
+  const vuela = (S >= 8.8 && S < 9.7) || (S >= 17.2 && S < 18.2) || (S >= 20.0 && S < 21.3);
+  const bob = Math.round(S * PASO) % 4;
+  P.parte('cabeza').position.z = .03 + [0, .025, .035, .01][bob] * (vuela ? 0 : 1);                  // el cabeceo de paloma
+  if(vuela){
+    P.position.y += .22 + Math.sin(S * 9) * .04;
+    const al = Math.round(S * PASO) % 2 ? 1.2 : -.3; P.parte('alaI').rotation.z = al; P.parte('alaD').rotation.z = -al;
+  } else if(enMovimiento(camP, S)){ P.position.y += Math.round(S * PASO) % 2 ? .03 : 0; }
+  libreta.visible = S >= 5.6 && S < 8.75;
+  if(libreta.visible){ P.parte('alaD').rotation.set(-1.0, 0, -.5); P.parte('cabeza').rotation.x = Math.round(S * PASO) % 3 === 0 ? .45 : .1; }   // apunta lo que dice el cliente
+  if(S >= HUSS[1][0] && S < HUSS[1][1]) P.parte('cuerpo').position.y = .13 - (Math.round(S * PASO) % 2 ? .05 : 0);               // se agacha
+  if(S >= 15.85 && S < 17.2 || S >= 24.8 && S < 26.2){ P.position.y += Math.abs(Math.sin(S * 9)) * .07; P.parte('alaI').rotation.z = .9; P.parte('alaD').rotation.z = -.9; }   // brinca de gusto
+  recado.visible = S >= 20.0 && S < 20.6;
+  hervir(P, S, .7);
+
+  /* LOS GRITONES */
+  vend.forEach((v, i) => {
+    reposo(v); v.parte('cono').visible = true;
+    const [x, z, r] = i === 0 ? camino(camVA, S) : [vendX[i], vendZ[i], 0];
+    v.position.set(x, .04, z); v.rotation.y = r;
+    const grita = S < 9 + i * .2;
+    if(grita){
+      const fase = Math.round(S * PASO) + i * 2;
+      v.position.y += [0, .05, .08, .03][fase % 4];
+      v.parte('brazoD').rotation.set(-1.35, 0, 0); v.parte('brazoI').rotation.z = 1.2 + (fase % 2) * .5;
+      v.parte('cabeza').rotation.x = -.15 - (fase % 2) * .1; boca(v, 3.2);
+    }
+    if(i === 0 && S >= 22.95 && S < 24.8){                         // llega ronco, con el cono caído
+      if(S < 23.9) andar(v, S, 1, .4);
+      v.parte('brazoD').rotation.set(.2, 0, 0); v.parte('cabeza').rotation.x = .35; boca(v, S < 24.6 ? 1.6 : 1);
+      v.parte('torso').rotation.x = .2;
+    }
+    if(i === 0 && S >= 24.8){                                          // suelta el cono y le da la mano
+      v.parte('cono').visible = false; const ag = Math.sin(S * 18) * .18 * (S < 25.9 ? 1 : 0);
+      v.parte('brazoD').rotation.set(-1.35 + ag, 0, -.15); boca(v, 1.8); v.parte('cabeza').rotation.x = -.1;
+    }
+    hervir(v, S);
+  });
+  /* el cono que cae al piso */
+  conoSuelto.visible = S >= 24.8; if(conoSuelto.visible){ const u = tramo(S, 24.8, 25.15); conoSuelto.position.set(D3 - .75, .055 + (1 - u * u) * .2, .42); conoSuelto.rotation.set(u * 1.6, 0, u * 2.3); }
+
+  /* CLIENTE 1: llega, platica, se va contento */
+  reposo(cli1);
+  const [c1x, c1z, c1r] = camino(camC1, S); cli1.position.set(c1x, .04, c1z); cli1.rotation.y = c1r;
+  if(enMovimiento(camC1, S)) andar(cli1, S, 1.1, .5);
+  if(S >= 7.6 && S < 8.75){ const f = Math.round(S * PASO); boca(cli1, f % 2 ? 2.2 : 1); cli1.parte('brazoI').rotation.set(-1 - (f % 3) * .3, 0, -.4); cli1.parte('brazoD').rotation.set(-.6, 0, .3); }   // cuenta su problema
+  hervir(cli1, S);
+
+  /* LA TIENDA: el de «todo el catálogo» avienta cajas y entierra al cliente */
+  reposo(comp); comp.position.set(D2 + .55, .04, -.62); comp.rotation.y = -.7;
+  const avienta = S >= 9.8 && S < 13.3; if(avienta){ const f = Math.round(S * PASO); comp.parte('brazoD').rotation.set(f % 2 ? -2.6 : -.6, 0, 0); comp.parte('brazoI').rotation.set(f % 2 ? -.5 : -2.4, 0, 0); boca(comp, 2.6); }
+  hervir(comp, S);
+  reposo(cli2);
+  let c2x = C2[0], c2z = C2[1], c2y = .04, c2r = .9;
+  if(S < 13.85){ cli2.parte('brazoI').rotation.z = 2.4; cli2.parte('brazoD').rotation.z = -2.4; boca(cli2, S > 10.5 ? 2 : 1); }   // pide auxilio con los brazos arriba
+  else if(S < 14.2){ c2y += Math.sin(tramo(S, 13.85, 14.2) * Math.PI) * .32; c2x -= tramo(S, 13.85, 14.2) * .2; c2z += tramo(S, 13.85, 14.2) * .25; c2r = -2.3; }  // brinca fuera del montón
+  else { c2x -= .2; c2z += .25; c2r = -2.3; }
+  if(S >= 15.85 && S < 17.2){ c2y += Math.abs(Math.sin(S * 9)) * .08; cli2.parte('brazoI').rotation.set(-2.9, 0, 0); cli2.parte('brazoD').rotation.set(-2.9, 0, 0); boca(cli2, 2.2); }
+  cli2.position.set(c2x, c2y, c2z); cli2.rotation.y = c2r; hervir(cli2, S);
+
+  /* las cajas del catálogo: 14 al montón y 3 contra el narrador */
+  CAJAS.forEach((c, i) => {
+    let t0, desde = new THREE.Vector3(D2 + .5, .38, -.55), hasta;
+    if(i < 14){ t0 = 9.95 + i * .17; const ca = i % 7, capa = Math.floor(i / 7) + (i % 2) * 0; const an = ca / 7 * Math.PI * 2;
+      hasta = new THREE.Vector3(C2[0] + Math.cos(an) * .1, .07 + capa * .085 + (ca % 2) * .04, C2[1] + Math.sin(an) * .08); }
+    else { const k = i - 14; t0 = hussT(HUSS[1])[k] - .2; hasta = new THREE.Vector3(D2 - .95 - k * .1, .07, .55 + k * .05); }
+    const u = tramo(S, t0, t0 + .35); c.visible = S >= t0;
+    if(i < 14 && S >= 13.85){ const v = tramo(S, 13.85, 14.1); hasta.x += (hasta.x - C2[0]) * v * 1.2; hasta.z += (hasta.z - C2[1]) * v * 1.2; hasta.y = lerp(hasta.y, .07 + (i % 3) * .06, v); }   // el montón se abre
+    c.position.lerpVectors(desde, hasta, u); c.position.y += Math.sin(u * Math.PI) * .32;
+    c.rotation.set(u * 4 + i, u * 3 + i * 2, u * 2);
+    if(u >= 1) c.rotation.set(0, i * 1.3, 0);
+  });
+  /* el regalo: aparece junto a Pico, Pico lo empuja, el narrador lo carga y se lo da al cliente */
+  regalo.visible = S >= 13.6;
+  if(S < 14.45){ const u = resorte(tramo(S, 13.6, 13.95)); regalo.scale.setScalar(Math.max(.001, u)); regalo.position.set(lerp(D2 - .66, D2 - .5, tramo(S, 13.95, 14.4)), .09, lerp(.5, .45, tramo(S, 13.95, 14.4))); }
+  else if(S < 15.85){ const ma = N.parte('brazoD').getWorldPosition(new THREE.Vector3()); regalo.scale.setScalar(1); regalo.position.set(lerp(ma.x, N.position.x, .5) + Math.sin(N.rotation.y) * .16, .36, N.position.z + Math.cos(N.rotation.y) * .16); }
+  else { regalo.position.set(cli2.position.x, cli2.position.y + .66, cli2.position.z); }
+  regalo.rotation.y = S * .5;
+
+  /* LA OBRA: el cliente que recibe los avisos */
+  reposo(cli3); cli3.position.set(D3 + .12, .04, .2); cli3.rotation.y = -1.0;
+  recadoCli.visible = S >= 20.6;
+  if(S >= 20.6 && S < 23){ cli3.parte('brazoD').rotation.set(-1.6, 0, .2); cli3.parte('cabeza').rotation.x = .3; }      // lee el aviso
+  if(S >= 22.85 && S < 23.2){ cli3.parte('brazoI').rotation.z = 2.3; cli3.parte('brazoD').rotation.z = -2.3; }
+  if(S >= 24.9 && S < 26.5){ const f = Math.round(S * PASO) % 2; cli3.parte('brazoI').rotation.set(-1.3, 0, -.5 + f * .4); cli3.parte('brazoD').rotation.set(-1.3, 0, .5 - f * .4); }   // aplaude
+  hervir(cli3, S);
+}
+const conoSuelto = new THREE.Mesh(new THREE.ConeGeometry(.046, .15, 14, 1, true), papel('papel', { tinte: 0xF2C230 })); conoSuelto.material.side = THREE.DoubleSide; conoSuelto.castShadow = true; E.add(conoSuelto);
+
+let subVisto = '';
+function subtitulos(t){
+  const el = $('#sub');
+  const h = HUSS.find((h) => t >= h[0] && t < h[1] + .15);
+  if(h){
+    const n = hussT(h).filter((x) => t >= x).length;
+    const txt = Array(n).fill('HUSS').join(' ');
+    if(el.textContent !== txt){ el.textContent = txt; el.className = 'huss'; }
+    const desde = hussT(h)[n - 1], u = tramo(t, desde, desde + .12);
+    el.style.fontSize = n > 2 ? '104px' : '124px';
+    el.style.transform = `scale(${lerp(1.35, 1, sale(u))}) rotate(${(hash(n + h[0]) - .5) * 6}deg) translate(${(hash(Math.round(t * 30)) - .5) * 10}px, ${(hash(Math.round(t * 30) + 5) - .5) * 10}px)`;
+    el.style.opacity = 1; return;
+  }
+  const s = SUBS.find((s) => t >= s.a && t < s.b);
+  if(!s){ el.style.opacity = 0; return; }
+  if(el.textContent !== s.txt || el.className){ el.textContent = s.txt.toUpperCase(); el.className = ''; }
+  const u = tramo(t, s.a, s.a + .1);
+  el.style.fontSize = s.txt.length > 12 ? '92px' : '108px';
+  el.style.opacity = 1; el.style.transform = `scale(${lerp(.7, 1, resorte(u))})`;
+}
+
+window.pintar = async (t) => {
+  const S = pasos(t);
+  armar(S);
+  pintarMunecos(t);
+  const mira = camara(t);
+  /* la luz sigue a la maqueta que se ve, para que la sombra salga fina */
+  sol.target.position.set(mira.x, 0, mira.z); sol.position.set(mira.x + 1.6, 3.2, mira.z + 2.2);
+  const lejos = t > 26;
+  Object.assign(sol.shadow.camera, lejos ? { left: -5, right: 5, top: 5, bottom: -5, far: 14 } : { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, far: 10 }); sol.shadow.camera.updateProjectionMatrix();
+  contra.position.set(mira.x - 1.2, 1.4, mira.z - 1.4);
+  /* el enfoque: en lo que se mira; de lejos, la maqueta 3 y todo lo demás de juguete */
+  const foco = cam.position.distanceTo(mira);
+  bokeh.uniforms.focus.value = foco; bokeh.uniforms.aperture.value = lejos ? .006 : .013;
+  comp_.render();
+  subtitulos(t);
+  /* el cierre: oscurece, entra el logo vivo y el lema */
+  const f = tramo(t, 26.95, 27.45);
+  $('#fin').style.opacity = f; $('#vin').style.opacity = 1 - f * .5;
+  if(f > 0){
+    LOGO.paso(t - 26.95);
+    $('#logo').style.transform = `translateY(${(1 - sale(tramo(t, 26.95, 27.6))) * 80}px) scale(${lerp(.85, 1, resorte(tramo(t, 26.95, 27.7)))})`;
+    [...$('#lema').querySelectorAll('span')].forEach((sp, i) => { const u = tramo(t, 27.75 + i * .3, 28.0 + i * .3); sp.style.opacity = u; sp.style.transform = `translateY(${(1 - sale(u)) * 30}px)`; });
+  }
+};
+/* un golpecito por cada pieza que se arma (las que caen juntas suenan una vez) */
+{ let ult = -1; for(const a of [...ARM].sort((x, y) => x.llega - y.llega)){ if(a.llega - ult < .1) continue; ult = a.llega;
+  sonidos.push(['sonido/' + a.sonido + '.wav', a.llega + .05, a.sonido === 'papel' ? .35 : .28, 'fx']); } }
+CAJAS.forEach((c, i) => { if(i % 2 === 0 || i >= 14) sonidos.push(['sonido/caja.wav', (i < 14 ? 9.95 + i * .17 : hussT(HUSS[1])[i - 14] - .2) + .33, .3, 'fx']); });
+
+await cargadas();
+await pintar(0);
+window._listo();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{ "titulo": "Reel 07 · los gritos del mercado (fondo)",
+  "voces": { "a": "google:Orus", "b": "google:Fenrir", "c": "google:Despina" },
+  "lineas": [
+   { "id": "a1", "voz": "a", "txt": "¡Barato, barato, barato!" },
+   { "id": "b1", "voz": "b", "txt": "¡Pásele, pásele, güerito!" },
+   { "id": "c1", "voz": "c", "txt": "¡Oferta, oferta!" },
+   { "id": "a2", "voz": "a", "txt": "¡Cómpreme a mí!" }
+  ] }
