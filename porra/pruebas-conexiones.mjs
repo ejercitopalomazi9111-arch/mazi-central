@@ -117,10 +117,10 @@ ok((await alertas()).some((a) => /Lalo_TW canjeó «Bonk»/.test(a)), '!bonk de 
 const saldo = await p.evaluate(() => JSON.parse(localStorage.getItem('porra.puntos') || '{}')['twitch:lalo_tw']);
 ok(saldo === 175, `!bonk le quitó 25 puntos: es sub y paga la mitad (le quedan ${saldo})`);
 tw('@display-name=Lalo_TW;id=m5 :lalo_tw!lalo_tw@lalo_tw.tmi.twitch.tv PRIVMSG #prueba :!puntos'); await espera(600);
-{ const cc = await chat(); ok(cc.some((x) => /@Lalo_TW tienes 1[78][05] puntos/.test(x.texto)), '!puntos le dice cuántos tiene' + JSON.stringify(cc.filter((x) => /Lalo|puntos/.test(x.texto)).slice(-4))); }
+{ const cc = await chat(); ok(cc.some((x) => /@Lalo_TW tienes 1[78][05] (puntos|Migajas Z)/.test(x.texto)), '!puntos le dice cuántos tiene' + JSON.stringify(cc.filter((x) => /Lalo|puntos/.test(x.texto)).slice(-4))); }
 tw('@display-name=Pobre;id=m6 :pobre!pobre@pobre.tmi.twitch.tv PRIVMSG #prueba :hola'); await espera(300);
 tw('@display-name=Pobre;id=m7 :pobre!pobre@pobre.tmi.twitch.tv PRIVMSG #prueba :!clip'); await espera(700);
-{ const cc = await chat(); ok(cc.some((x) => /@Pobre te faltan 300 puntos/.test(x.texto)), 'sin puntos suficientes, el bot le dice cuántos faltan' + JSON.stringify(cc.filter((x) => /Pobre/.test(x.texto + x.de)))); }
+{ const cc = await chat(); ok(cc.some((x) => /@Pobre te faltan 300 (puntos|Migajas Z)/.test(x.texto)), 'sin puntos suficientes, el bot le dice cuántos faltan' + JSON.stringify(cc.filter((x) => /Pobre/.test(x.texto + x.de)))); }
 tw('@display-name=Curioso;id=m8 :curioso!c@c.tmi.twitch.tv PRIVMSG #prueba :!bots'); await espera(500);
 ok((await chat()).some((x) => /son gente de verdad; los demás son el chat de Porra/.test(x.texto)), '!bots dice con honestidad quién es inventado');
 
