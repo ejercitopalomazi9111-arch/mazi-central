@@ -1,0 +1,65 @@
+{
+ "titulo": "Reel 04 · Video de marca de Grupo Mazi",
+ "voces": {
+  "Narrador": "google:Fenrir"
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "en": 0.1,
+   "txt": "En este pueblo todos tienen el mismo logo de plantilla… *excepto yo.*"
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "en": 3.5,
+   "txt": "Yo armé el mío, *pieza por pieza.*"
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "en": 5.6,
+   "txt": "Una paloma de cristal… y un cubo que *se arma solo.*"
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "en": 9.2,
+   "txt": "Mis colores: morado noche, vino… y *morado eléctrico.*"
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "en": 12.8,
+   "txt": "Mi letra, *hecha a la medida.*"
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "en": 15.8,
+   "txt": "Y del cubo nace *mi patrón.*"
+  },
+  {
+   "id": "07",
+   "voz": "Narrador",
+   "en": 18.8,
+   "txt": "Ahora la uso en mi página, mi celular, mi tarjeta… y mis anuncios."
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "en": 24.8,
+   "txt": "¿Lo malo? Ahora *todo el pueblo* quiere uno."
+  },
+  {
+   "id": "09",
+   "voz": "Narrador",
+   "en": 28.0,
+   "txt": "Grupo Mazi. Tu marca, *pieza por pieza.*"
+  }
+ ],
+ "lento": {
+  "Narrador": 0.9
+ }
+}
