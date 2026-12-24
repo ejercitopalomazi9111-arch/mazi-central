@@ -1,0 +1,19 @@
+{
+  "voz": "google:Fenrir",
+  "lineas": [
+    { "id": "v01", "dice": "En este pueblo todos construyen su casa en un segundo..." },
+    { "id": "v02", "dice": "excepto yo." },
+    { "id": "v03", "dice": "Mi vecina: un segundo. El panadero: un segundo." },
+    { "id": "v04", "dice": "Yo llevo tres años." },
+    { "id": "v05", "dice": "Así que hoy le eché ganas." },
+    { "id": "v06", "dice": "Y la casa... me construyó a mí." },
+    { "id": "v07", "dice": "Pero si no existe la herramienta..." },
+    { "id": "v08", "dice": "se construye la herramienta." },
+    { "id": "v09", "dice": "¡Por fin, mi casa!" },
+    { "id": "v10", "dice": "Ahora la máquina tiene casa." },
+    { "id": "v11", "dice": "Yo no." },
+    { "id": "h1", "dice": "huss, huss, huss, huss", "esfuerzo": true },
+    { "id": "h2", "dice": "huss, huss, huss, huss", "esfuerzo": true },
+    { "id": "h3", "dice": "huss, huss, huss, huss", "esfuerzo": true }
+  ]
+}
