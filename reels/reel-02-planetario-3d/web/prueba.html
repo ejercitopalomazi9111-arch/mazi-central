@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Pruebas del mecanismo</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<pre id="o">probando…</pre>
+<script type="module">
+/* Pruebas del planetario: que los engranes no choquen, que embonen y que las vueltas por año sean las de verdad.
+   Se abre en el navegador; el resultado queda en pantalla y en window.__r */
+import * as THREE from 'three';
+import { crearPlanetario } from './mecanismo.js';
+const P = await crearPlanetario(THREE, { base: './tex/' });
+const r = { piezas: P.piezas.length, engranes: P.engranes.length, choques: P.revisar(), vueltas: {} };
+/* vueltas por año medidas moviendo el mecanismo, no leídas de la tabla */
+const ang = n => { const p = P.piezas.find(x => x.nombre === n); const e = new THREE.Euler().setFromRotationMatrix(p.malla.matrix, 'YXZ'); return { x: p.malla.matrix.elements[12], z: p.malla.matrix.elements[14] }; };
+for(const k of ['mercurio', 'venus', 'marte', 'jupiter', 'saturno', 'Tierra']){
+  const n = k === 'Tierra' ? 'Tierra' : k; let total = 0, prev = null; const N = 4000, anios = k === 'saturno' ? 30 : k === 'jupiter' ? 12 : 2;
+  for(let i = 0; i <= N; i++){ P.poner({ anio: anios * i / N }); const q = ang(n), a = Math.atan2(-q.z, q.x); if(prev !== null){ let d = a - prev; if(d > Math.PI) d -= 2 * Math.PI; if(d < -Math.PI) d += 2 * Math.PI; total += d; } prev = a; }
+  r.vueltas[k] = +(total / (2 * Math.PI) / anios).toFixed(4);
+}
+/* la Luna alrededor de la Tierra */
+{ let total = 0, prev = null; const N = 6000;
+  for(let i = 0; i <= N; i++){ P.poner({ anio: 2 * i / N }); const l = ang('Luna'), t = ang('Tierra'), a = Math.atan2(-(l.z - t.z), l.x - t.x); if(prev !== null){ let d = a - prev; if(d > Math.PI) d -= 2 * Math.PI; if(d < -Math.PI) d += 2 * Math.PI; total += d; } prev = a; }
+  r.vueltas.luna = +(total / (2 * Math.PI) / 2).toFixed(4); }
+r.real = { mercurio: 4.152, venus: 1.6255, marte: .5317, jupiter: .0843, saturno: .03395, Tierra: 1, luna: 13.37 };
+document.getElementById('o').textContent = JSON.stringify(r, null, 2); window.__r = r;
+</script>

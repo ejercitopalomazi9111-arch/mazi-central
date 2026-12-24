@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Cerca</title><style>body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module">
+/* vista de revisión: cámara de cerca a un punto, para ver que los dientes embonan. ?x=&y=&z=&tx=&ty=&tz=&anio= */
+import { crearEscena } from './escena.js';
+const q = new URLSearchParams(location.search), n = k => +(q.get(k) ?? 0);
+const E = await crearEscena(document.getElementById('c'), { ancho: innerWidth, alto: innerHeight, pr: 1 });
+E.cam.position.set(n('x'), n('y'), n('z')); E.cam.lookAt(n('tx'), n('ty'), n('tz')); E.cam.fov = +(q.get('fov') ?? 34); E.cam.updateProjectionMatrix();
+E.P.poner({ anio: n('anio'), desarme: n('des'), dibujo: +(q.get('dib') ?? 1), solido: +(q.get('sol') ?? 1), t: 3 });
+E.pintar(); window.__listo = true;
+</script>
