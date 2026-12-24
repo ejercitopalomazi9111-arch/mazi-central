@@ -1,0 +1,65 @@
+{
+ "titulo": "Reel 10 · 5 consejos para trabajar con IA (formato «en este pueblo…»). Resultados reales en resultados.json",
+ "voces": {
+  "Narrador": "google:Orus"
+ },
+ "lento": {
+  "Narrador": 0.86
+ },
+ "lineas": [
+  {
+   "id": "01",
+   "voz": "Narrador",
+   "en": 0.15,
+   "txt": "En este pueblo todos le hablan a la IA como a un adivino."
+  },
+  {
+   "id": "02",
+   "voz": "Narrador",
+   "pausa": 0.1,
+   "txt": "Excepto yo. Yo le hablo como a un empleado nuevo."
+  },
+  {
+   "id": "03",
+   "voz": "Narrador",
+   "pausa": 1.0,
+   "txt": "Primero, dile quién eres y para quién es."
+  },
+  {
+   "id": "04",
+   "voz": "Narrador",
+   "pausa": 2.45,
+   "txt": "Pide cuántas y qué tan largo."
+  },
+  {
+   "id": "05",
+   "voz": "Narrador",
+   "pausa": 3.15,
+   "txt": "Enséñale un ejemplo."
+  },
+  {
+   "id": "06",
+   "voz": "Narrador",
+   "pausa": 2.45,
+   "txt": "Dale tus datos, o te inventa precios."
+  },
+  {
+   "id": "07",
+   "voz": "Narrador",
+   "pausa": 2.4,
+   "txt": "Corrígelo en otra vuelta."
+  },
+  {
+   "id": "08",
+   "voz": "Narrador",
+   "pausa": 3.1,
+   "txt": "¿Y el adivino del pueblo? Ahora es mi practicante."
+  },
+  {
+   "id": "09",
+   "voz": "Narrador",
+   "pausa": 0.25,
+   "txt": "Grupo Mazi."
+  }
+ ]
+}
