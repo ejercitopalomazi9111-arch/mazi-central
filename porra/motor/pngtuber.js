@@ -25,11 +25,17 @@ const azar = (a, b) => a + Math.random() * (b - a);
 export function paqueteCasa() {
   return {
     v: 1, nombre: 'Mazi', sensib: .55, rebote: .55, ancho: 720, alto: 960, traje: 1,
-    base: { callado: BASE + 'callado.webp', hablando: BASE + 'hablando.webp', parpadeo: BASE + 'parpadeo.webp', hablandoParpadeo: BASE + 'hablando-parpadeo.webp' },
+    base: cara('callado', 'hablando', 'parpadeo', 'hablando-parpadeo'),
+    /* las caras: con las teclas 2 a 5 en el live (1 regresa a la normal) */
+    caras: { 2: cara('feliz'), 3: cara('enojada'), 4: cara('triste'), 5: cara('sorprendida') },
     partes: [{ id: 'ahoge', nombre: 'Pelito', img: BASE + 'ahoge.webp', x: .5, y: .5, escala: 1, delante: true, cuando: 'siempre', anim: 'pelo', fuerza: .75, traje: 0, px: .4966, py: .0803 }],
     efectos: [{ id: 'cris', tipo: 'cristales', x: .5, y: .3, fuerza: .55, cuando: 'siempre', traje: 0 }],
   };
 }
+/* las 4 imágenes de una cara; con un nombre (feliz, enojada…) usa feliz-callado.webp, etc. */
+function cara(a, b, c, d) { const n = b ? null : a; const q = (e) => BASE + (n ? `${n}-${e}` : e) + '.webp';
+  return n ? { callado: q('callado'), hablando: q('hablando'), parpadeo: q('parpadeo'), hablandoParpadeo: q('hablando-parpadeo') }
+    : { callado: BASE + a + '.webp', hablando: BASE + b + '.webp', parpadeo: BASE + c + '.webp', hablandoParpadeo: BASE + d + '.webp' }; }
 
 /* ── lo guardado en la compu: el paquete (JSON) y sus imágenes (Blob) ── */
 function base() { return new Promise((ok, mal) => { const r = indexedDB.open('porra-png', 1); r.onupgradeneeded = () => { r.result.createObjectStore('imgs'); r.result.createObjectStore('paquete'); }; r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); }
@@ -54,6 +60,7 @@ export async function exportarPaquete(p) {
   const copia = limpio(p), ref = async (r) => { if (!r) return r; if (/^idb:/.test(r)) { const b = await blobDe(r); return b ? aDatos(b) : null; }
     if (/^data:/.test(r)) return r; try { const b = await (await fetch(r)).blob(); return aDatos(b); } catch { return r; } };
   for (const k of Object.keys(copia.base || {})) copia.base[k] = await ref(copia.base[k]);
+  for (const c of Object.values(copia.caras || {})) for (const k of Object.keys(c)) c[k] = await ref(c[k]);
   for (const x of copia.partes || []) x.img = await ref(x.img);
   return JSON.stringify({ porraPngtuber: 1, ...copia });
 }
@@ -62,6 +69,7 @@ export async function importarPaquete(texto) {
   const j = JSON.parse(texto); if (!j || !j.porraPngtuber || !j.base) throw new Error('Ese archivo no es un PNGTuber de Porra');
   delete j.porraPngtuber; const guarda = async (r) => (/^data:/.test(r || '') ? guardarImagen(await (await fetch(r)).blob()) : r);
   for (const k of Object.keys(j.base)) j.base[k] = await guarda(j.base[k]);
+  for (const c of Object.values(j.caras || {})) for (const k of Object.keys(c)) c[k] = await guarda(c[k]);
   for (const x of j.partes || []) x.img = await guarda(x.img);
   j.partes ||= []; j.efectos ||= []; return j;
 }
@@ -77,7 +85,7 @@ export class PNGTuber {
   /** Carga un paquete (y sus imágenes). Sin nada, el de fábrica. */
   async cargar(p = null) {
     p = p || paqueteCasa(); this.p = p; this.traje = p.traje || 1;
-    const refs = [...Object.values(p.base || {}), ...(p.partes || []).map((x) => x.img)].filter(Boolean);
+    const refs = [...Object.values(p.base || {}), ...Object.values(p.caras || {}).flatMap((c) => Object.values(c)), ...(p.partes || []).map((x) => x.img)].filter(Boolean);
     await Promise.all(refs.map((r) => this.imagen(r)));
     const b = this.img.get(p.base?.callado);
     if (b && (!p.ancho || !p.alto)) { p.ancho = b.naturalWidth; p.alto = b.naturalHeight; }
@@ -130,7 +138,7 @@ export class PNGTuber {
     const g = this.g, W = this.lienzo.width, H = this.lienzo.height; g.clearRect(0, 0, W, H);
     if (!this.p) return;
     this.leer(t, dt);
-    const e = this.e, m = this.marco(), base = this.p.base || {};
+    const e = this.e, m = this.marco(), base = (this.p.caras && this.p.caras[this.traje]) || this.p.base || {};
     const ref = e.habla && e.parp ? (base.hablandoParpadeo || base.hablando || base.parpadeo || base.callado)
       : e.habla ? (base.hablando || base.callado) : e.parp ? (base.parpadeo || base.callado) : base.callado;
     const img = this.img.get(ref) || this.img.get(base.callado);

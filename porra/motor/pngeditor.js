@@ -153,7 +153,8 @@ export async function editorPNG(dlg, { alGuardar } = {}) {
     const nuevo = a(db) + '|' + a(umbral); if (nuevo !== ultimo) { ultimo = nuevo; barra.style.width = a(db) + '%'; raya.style.left = a(umbral) + '%'; } requestAnimationFrame(medir); };
 
   /* ── trajes con las teclas 1–9 ── */
-  const traje = (n) => { pt.ponerTraje(n); p.traje = n; $('.pe-traje').textContent = `Traje ${n} · teclas 1–9`; guardar(); };
+  const CARAS = { 1: 'Normal', 2: 'Feliz', 3: 'Enojada', 4: 'Triste', 5: 'Sorprendida' };
+  const traje = (n) => { pt.ponerTraje(n); p.traje = n; $('.pe-traje').textContent = (p.caras ? (CARAS[n] || `Traje ${n}`) : `Traje ${n}`) + ' · teclas 1–9'; guardar(); };
   const teclas = (ev) => { if (/^[1-9]$/.test(ev.key) && !/input|select|textarea/i.test(ev.target.tagName)) traje(Number(ev.key)); };
   dlg.addEventListener('keydown', teclas);
 
