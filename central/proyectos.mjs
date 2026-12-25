@@ -53,7 +53,7 @@ export const NUEVOS = {
   'porra/': {
     desde: '2026-12-16',
     resumen: 'Te sientes acompañado: un live de todo el día con chat, memes y clips editados al ritmo del funk.',
-    detalle: 'Tu cámara (y/o tu pantalla) en una esquina con <b>EN VIVO</b> y un chat que comenta en varios idiomas, cada mensaje con su inglés. Cuando haces algo (volteas, te ríes, toses, avientas algo) un escáner te sigue la cara y sale un clip: <b>volteos</b> al golpe del funk, <b>5 clips antes y durante</b>, gente reaccionando, la <b>diabólica</b> en rojo con 666 o el circulito rojo. De vez en cuando, <b>pat pat</b> o <b>bonk</b>. Con la llave de La Sala, la IA ve qué hiciste y le pone título. Fondo verde para usarla en OBS. Todo corre en tu compu.',
+    detalle: 'Tu cámara (y/o tu pantalla) en una esquina con <b>EN VIVO</b> y un chat que comenta en varios idiomas, cada mensaje con su inglés. Cuando haces algo (volteas, te ríes, toses, avientas algo) un escáner te sigue la cara y sale un clip: <b>volteos</b> al golpe del funk, <b>5 clips antes y durante</b>, gente reaccionando, la <b>diabólica</b> en rojo con 666 o el circulito rojo. De vez en cuando, <b>pat pat</b> o <b>bonk</b>. Y si no quieres salir en cámara, un <b>avatar</b>: una <b>VTuber 3D</b> que te sigue la cara y el gesto, o un <b>PNGTuber</b> que abre la boca con tu micrófono, parpadea y cambia de cara (feliz, enojada, triste, sorprendida) con las teclas. Con la llave de La Sala, la IA ve qué hiciste y le pone título. Fondo verde para usarla en OBS. Todo corre en tu compu.',
   },
   'tintero/': {
     desde: '2026-12-02',
