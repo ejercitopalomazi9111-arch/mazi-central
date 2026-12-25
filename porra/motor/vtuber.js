@@ -247,6 +247,8 @@ export class VTuber {
     if (pecho) pecho.rotation.set(Math.sin(t * 1.1) * .02, e.yaw * .15, Math.sin(t * .45) * .015 + e.roll * .1);
     const ex = v.expressionManager;
     if (ex) { ex.setValue('blink', cl(e.parp)); ex.setValue('aa', cl(e.boca)); ex.setValue('happy', cl(e.risa * .9)); ex.setValue('surprised', cl(e.cejas * (1 - e.risa))); }
+    /* una cara puesta a mano (la receta del PNGTuber la usa para sacar sus caras) */
+    if (ex && this.exprExtra) for (const k in this.exprExtra) ex.setValue(k, this.exprExtra[k]);
     if (this.camFija) { this.camara.position.set(...this.camFija.slice(0, 3)); this.camara.lookAt(...this.camFija.slice(3)); } else if (this.camBase) { this.camara.position.copy(this.camBase[0]); this.camara.quaternion.copy(this.camBase[1]); }
     v.update(dt); this.render.render(this.escena, this.camara);
   }
