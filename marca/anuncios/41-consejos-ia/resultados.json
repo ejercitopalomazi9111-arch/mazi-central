@@ -1,0 +1,160 @@
+[
+ {
+  "tip": "contexto",
+  "cual": "malo",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Escribe un anuncio para mi negocio."
+   },
+   {
+    "de": "yo",
+    "texto": "¡Con mucho gusto! Para armarte un anuncio que pegue duro y llame la atención de tus clientes, ayúdame respondiendo estas preguntas rápidas:\n\n1. **¿De qué es tu negocio?** (Ej. comida, ropa, estética, servicios mecánicos, etc.)\n2. **¿Cuál es la oferta o el mensaje principal?** (Ej. gran apertura, 2x1, descuento del mes, o solo darte a conocer).\n3. **¿Dónde lo vas a publicar?** (Ej. Facebook, Instagram, WhatsApp, volante impreso, radio).\n4. **¿Cuál es el nombre de tu negocio?**\n\n---\n\nMientras me das esos datos, aquí te dejo un par de **plantillas de ejemplo** para que te des una idea:\n\n### Opción 1: Para Redes Sociales (Facebook/Instagram - Estilo fresco y"
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "contexto",
+  "cual": "bueno",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Tengo Grupo Mazi: hacemos páginas web para negocios locales en Querétaro. Escribe un anuncio corto para dueños de taquerías y barberías que todavía no tienen página. Tono cercano, de tú."
+   },
+   {
+    "de": "yo",
+    "texto": "Aquí tienes un par de opciones cortas y efectivas, ideales para redes sociales (Facebook/Instagram) o WhatsApp:\n\n**Opción 1: Directa y amigable (Ideal para redes sociales)**\n\n¡Qué onda! 👋 Si tienes una taquería o barbería en Querétaro, sabes que la competencia está buena. Pero dinos algo, ¿ya te pueden encontrar en Google? \n\nHoy en día, el que no busca \"tacos cerca de mí\" o \"barbería en Qro\", no existe. En **Grupo Mazi** te ayudamos a crear la página web de tu negocio: fácil, rápida y que sí atraiga clientes. \n\nNo te me quedes atrás. Mándanos un mensaje y lo platicamos sin compromiso. 📲💻\n\n---\n\n**Opción 2: Súper corta (Ideal para WhatsApp o volante digital)**\n\n¿Los mejores tacos o los mejores cortes de Querétaro y todavía no tienes página web? 🤔 \n\nNo dejes ir clientes. En **Grupo Mazi** hacemos la página web de tu taquería o barbería para que te encuentren facilísimo en internet y se dejen venir. \n\n¡Haz crecer tu negocio hoy! Escríbenos un mensaje directo y te cotizamos al momento. 🚀✨"
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "formato",
+  "cual": "malo",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Dame ideas para publicar en redes."
+   },
+   {
+    "de": "yo",
+    "texto": "¡Va que va! Para darte buenas ideas, lo mejor es variarle al contenido para que tu audiencia no se aburra. \n\nAquí te dejo una lista dividida por objetivos, lista para adaptar a tu estilo o negocio:\n\n### 1. Contenido Educativo (El que la gente guarda y comparte)\n* **\"Mitos vs. Realidades\":** Desmiente 3 creencias comunes de tu nicho o tema.\n* **Tutorial exprés:** \"Cómo hacer [X cosa] en 3 pasos sencillos\" (ideal para un Reel o TikTok corto).\n* **Recomendaciones:** \"3 herramientas/apps/libros que me salvan"
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "formato",
+  "cual": "bueno",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Dame 3 ideas de publicación para Instagram de una agencia que hace páginas web. Cada una: un título de máximo 6 palabras y una frase final para que escriban por WhatsApp. Sin emojis. Sólo la lista."
+   },
+   {
+    "de": "yo",
+    "texto": "1. \nTítulo: Tu página web no genera ventas\nFrase final: Mándanos un mensaje por WhatsApp y cotiza tu nuevo sitio web hoy mismo.\n\n2. \nTítulo: Vende 24/7 con tu tienda online\nFrase final: Escríbenos por WhatsApp para comenzar a vender en internet.\n\n3. \nTítulo: Transmite confianza con un sitio web\nFrase final: Da el primer paso y envíanos un WhatsApp para recibir asesoría gratuita."
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "ejemplo",
+  "cual": "malo",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Contesta a un cliente que pregunta si hacemos páginas."
+   },
+   {
+    "de": "yo",
+    "texto": "¡Hola! Te comparto algunas opciones de respuesta, desde la más directa hasta una más completa, para que elijas la que mejor se adapte a tu estilo o al medio por el que te contactaron (WhatsApp, redes sociales o correo):\n\n**Opción 1: Amigable y directa (Ideal para WhatsApp o Instagram)**\n> \"¡Hola! 👋 Sí, claro que sí. Diseñamos y desarrollamos páginas web a la medida de tu negocio (tiendas en línea, páginas corporativas, catálogos o páginas de venta). \n> \n> Cuéntame, ¿qué tipo de proyecto tienes en mente y con gusto te orientamos?\"\n\n**Opción 2: Profesional y enfocada en cotizar (Ideal para correo o mensajes más formales)**\n> \"¡Hola! Con mucho gusto te doy información. Sí, hacemos desarrollo y diseño web profesional. \n> \n> Nos adaptamos a lo que necesite tu empresa o negocio, desde algo sencillo hasta una tienda en línea completa. Si gustas, platícame un poco sobre lo que necesitas o déjame tu número y te contactamos para darte una cotización sin compromiso.\"\n\n**Opción 3: Corta y al grano**\n> \"¡Hola! Sí, claro. Hacemos todo tipo de páginas web. 💻✨ ¿Tienes alguna idea en mente o te gustaría que te asesoremos para ver qué le conviene más a tu negocio?\"\n\n---\n\n**💡 Consejo extra:** Procura terminar siempre con una pregunta abierta (como *“¿De qué es tu negocio?”* o *“¿Qué tipo de página buscas?”*) para que el cliente continúe la conversación y sea más fácil cerrar la venta."
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "ejemplo",
+  "cual": "bueno",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Contesta igual de corto y con este estilo.\nEjemplo de pregunta: ¿hacen logos?\nEjemplo de respuesta: Claro que sí. Te mando ejemplos por aquí y lo platicamos.\nPregunta: ¿hacen páginas web?\nRespuesta:"
+   },
+   {
+    "de": "yo",
+    "texto": "Claro que sí. Te mando ejemplos por aquí y lo platicamos."
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "datos",
+  "cual": "malo",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "¿Cuánto cuesta una página web con Grupo Mazi?"
+   },
+   {
+    "de": "yo",
+    "texto": "El costo exacto de una página web con **Grupo Mazi** varía dependiendo de las necesidades específicas de tu proyecto, ya que las agencias suelen cotizar a la medida. Sin embargo, para que tengas una idea de los precios aproximados que manejan las agencias de este tipo en México, los rangos suelen ser los siguientes:\n\n1. **Landing Page o Página Sencilla (1 sola sección):**\n   * **Costo estimado:** Entre **$4,000 y $8,000 MXN**.\n   * Ideal para campañas específicas, promocionar un solo producto o un servicio puntual.\n\n2. **Sitio Web Corporativo (Informativo, 4 a 8 secciones):**\n   * **Costo estimado:** Entre **$10,000 y $25,000 MXN**.\n   * Incluye secciones como Inicio, Nosotros, Servicios, Galería, Blog y Contacto.\n\n3. **Tienda en Línea (E-commerce):**\n   * **Costo estimado:** Desde **$18,000 hasta $45,000+ MXN**.\n   * Incluye catálogo de productos, carrito de compras, pasarela de pagos (Stripe, Mercado Pago, Paypal"
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "datos",
+  "cual": "bueno",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Usa sólo estos datos y no inventes nada; si algo no está, di que lo confirmamos por WhatsApp.\nPrecios de Grupo Mazi: Página para negocio local: $2,000, $6,500 o $12,000 según el paquete. Mantenimiento mensual: $450, $650 o $2,500. WhatsApp 442 883 3786. Trabajamos en Querétaro.\nPregunta de un cliente: ¿Cuánto cuesta una página web para mi taquería y cuánto el mantenimiento? Contesta en máximo 3 renglones."
+   },
+   {
+    "de": "yo",
+    "texto": "La página para negocio local cuesta $2,000, $6,500 o $12,000 según el paquete, y el mantenimiento mensual es de $450, $650 o $2,500. \nCualquier detalle específico para tu taquería lo confirmamos por WhatsApp al 442 883 3786. \nTrabajamos en Querétaro."
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "corrige",
+  "cual": "malo",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Escribe el texto de bienvenida para la página de una barbería."
+   },
+   {
+    "de": "yo",
+    "texto": "Aquí tienes tres opciones con diferentes estilos para que elijas la que mejor se adapte a la personalidad de tu barbería:\n\n### Opción 1: Clásica y con estilo (Ideal para una barbería tradicional con un toque moderno)\n\n**¡Bienvenido a [Nombre de la Barbería]!**\n\nAquí el buen gusto y la tradición se unen. Más que un corte de cabello o un arreglo de barba, te ofrecemos una experiencia clásica de barbería diseñada exclusivamente para el hombre moderno. \n\nSiéntate, relájate y disfruta de un buen ambiente, una atención de primera y el cuidado que te mereces. Nuestros peluqueros expertos dominan tanto las técnicas tradicionales como las últimas tendencias.\n\n*Tu estilo es nuestra carta de presentación. ¿Listo para renovar tu imagen?*\n\n[ Botón: Reserva tu cita ] [ Botón: Ver servicios ]\n\n---\n\n### Opción 2: Moderna y casual (Ideal para un público joven y urbano)\n\n**Estilo, actitud y buen Fu\\*\\*ing Corte.**\n\nBienvenido a **[Nombre de la Barbería]**. Olvídate de lo convencional. Aquí venimos a hablar, pasar un buen rato y, sobre todo, a salir con el mejor look de la ciudad. \n\nCortes precisos, desvanecidos perfectos, diseño de barba y el mejor estilo urbano. Todo acompañado de buena música y buena vibra. \n\n*Pásate por la silla. Nosotros nos encargamos del resto.*\n\n[ Botón: Agendar ahora ]\n\n---\n\n### Opción 3: Elegante y exclusiva (Ideal para un concepto *premium* o VIP)\n\n**El arte del buen grooming masculino.**\n\nTe damos la bienvenida a **[Nombre de la Barbería]**. Un espacio exclusivo creado para el hombre que valora los detalles, la elegancia y el cuidado personal de alto nivel. \n\nDisfruta de nuestros servicios de barbería clásica, afeitado tradicional con toalla caliente y tratamientos capilares, en un ambiente sofisticado y privado. \n\n*Porque tu imagen refleja tu éxito. Déjala en manos expertas.*\n\n[ Botón: Reservar experiencia ]\n\n---\n\n**Tip:** No olvides reemplazar **[Nombre de la Barbería]** con el nombre real de tu negocio y asegurarte de que los botones lleven a las secciones correctas de tu página web."
+   }
+  ],
+  "motor": "gemini"
+ },
+ {
+  "tip": "corrige",
+  "cual": "bueno",
+  "mensajes": [
+   {
+    "de": "tu",
+    "texto": "Escribe el texto de bienvenida para la página de una barbería."
+   },
+   {
+    "de": "yo",
+    "texto": "¡Claro que sí! Aquí te dejo varias opciones con diferentes estilos para que elijas la que mejor vaya con la personalidad de tu barbería:\n\n### Opción 1: Estilo Moderno y Relajado (Ideal para barberías juveniles / concepto urbano)\n\n**¡Qué onda, bienvenido a [Nombre de la Barbería]!**\n\nAquí no solo venimos a cortarte el cabello o perfilarte la barba, venimos a darte ese estilo que te hace destacar. Queremos que te desconectes del estrés de la calle: tómate una chela bien fría o un buen café, escucha buena música y déjale el resto a los expertos. \n\nYa sea que busques un *fade* impecable, un arreglo de barba de primera o un cambio de look completo, estás en el lugar correcto. \n\n👉 **¿Listo para andar al 100? Agenda tu cita aquí y pásale a lo bueno.**\n\n---\n\n### Opción 2: Estilo Clásico y Tradicional (Ideal para barberías tipo \"Gentleman's Club\")\n\n**Bienvenido a [Nombre de la Barbería]: El arte del buen vestir empieza por la cabeza.**\n\nRecuperamos la esencia y la tradición de la barbería de antaño para traértela al presente. En [Nombre de la Barbería] cada corte es un ritual de precisión y"
+   },
+   {
+    "de": "tu",
+    "texto": "Más corto: máximo 2 frases, sin palabras rebuscadas y que suene a barrio de Querétaro."
+   },
+   {
+    "de": "yo",
+    "texto": "¡Caile a [Nombre de la Barbería], carnal! Pásale a arreglarte el corte o la barba y sal bien al tiro para andar al cien."
+   }
+  ],
+  "motor": "gemini"
+ }
+]
