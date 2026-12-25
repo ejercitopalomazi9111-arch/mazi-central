@@ -32,6 +32,10 @@ await p.evaluate(() => { window.porra.avatar.dbForzado = -90; });
 const parp = await p.evaluate(async () => { const a = window.porra.avatar; let vio = false; const t0 = performance.now(); while (performance.now() - t0 < 7000) { if (a.e.parp && /parpadeo/.test(a.ultimo)) vio = true; await new Promise((r) => setTimeout(r, 30)); } return vio; });
 ok(parp, 'parpadea solo (sin cara a la vista) y pinta la imagen de parpadeo');
 await p.keyboard.press('3'); ok((await p.evaluate(() => window.porra.avatar.traje)) === 3, 'la tecla 3 cambia al traje 3');
+r = await p.evaluate(async () => { const a = window.porra.avatar; a.dbForzado = -90; await new Promise((r) => requestAnimationFrame(r)); await new Promise((r) => requestAnimationFrame(r)); return a.ultimo; });
+ok(/enojada/.test(r), 'la tecla 3 pone la cara enojada (' + r.split('/').pop() + ')');
+await p.keyboard.press('1'); r = await p.evaluate(async () => { const a = window.porra.avatar; await new Promise((r) => requestAnimationFrame(r)); await new Promise((r) => requestAnimationFrame(r)); return a.ultimo; });
+ok(!/enojada|feliz|triste|sorprendida/.test(r), 'la tecla 1 regresa a la cara normal (' + r.split('/').pop() + ')');
 r = await p.evaluate(() => window.porra.avatar.particulas.length + window.porra.avatar.p.efectos.length);
 ok(r >= 1, 'los cristales de la casa están puestos');
 await ctx.close();
@@ -86,6 +90,15 @@ await p.goto(URL_); await p.evaluate((a) => { localStorage.setItem('porra.ajuste
 await p.click('#empezar');
 const sinCam = await p.waitForFunction(() => window.porra.avatar?.ponerTraje && window.porra.escena.videoVivo === window.porra.avatar.lienzo, null, { timeout: 30000 }).then(() => true, () => false);
 ok(sinCam, 'sin cámara el PNGTuber sale igual, sólo con el micrófono');
+await ctx.close();
+
+/* 4. el link ?png abre directo en PNGTuber y arranca solo (fuente de OBS) */
+ctx = await b.newContext({ viewport: { width: 1100, height: 700 }, permissions: ['microphone'] });
+p = await ctx.newPage(); p.on('pageerror', (e) => errores.push(e.message));
+await p.goto(URL_); await p.evaluate(() => { localStorage.setItem('porra.ajustes', JSON.stringify({ avatar: 'cara', v: 2 })); indexedDB.deleteDatabase('porra-png'); });
+await p.goto(URL_ + '?png');
+const directo = await p.waitForFunction(() => window.porra?.avatar?.ponerTraje && document.getElementById('inicio').hidden, null, { timeout: 30000 }).then(() => true, () => false);
+ok(directo, 'el link ?png abre directo en PNGTuber, sin tocar nada');
 await ctx.close();
 
 const reales = errores.filter((e) => !/favicon|Failed to load resource.*404|net::ERR|TensorFlow Lite|XNNPACK/.test(e));

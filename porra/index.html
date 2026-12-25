@@ -117,6 +117,9 @@ import { urlControl } from './motor/remoto.js';
 import { codigoSalida, ponerCodigoSalida } from './motor/salida.js';
 /* Porra completa en el teléfono: el QR de porra/salida.html trae ?salida=<código> y se guarda aquí (motor/salida.js) */
 { const q = new URLSearchParams(location.search); if (q.get('salida')) { ponerCodigoSalida(q.get('salida').toLowerCase()); q.delete('salida'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); } }
+/* ?png abre directo en PNGTuber (para la fuente de OBS): deja ese avatar puesto y arranca solo abajo */
+const arrancaPng = new URLSearchParams(location.search).has('png');
+if (arrancaPng) guardarAjustes({ ...leerAjustes(), avatar: 'png' });
 import { agregarCanciones, listarCanciones, musicaCasa } from './motor/canciones.js';
 import { REDES, NOMBRE_RED, MARCA, leerConexiones, guardarConexiones, urlEntrarTwitch } from './motor/conexiones.js';
 /* regreso de «Entrar con Twitch»: el token viene en el # y se guarda sólo en esta compu */
@@ -243,6 +246,8 @@ async function empezar() {
   if (hub) capa(true); await d.encender();
 }
 $('#empezar').onclick = empezar;
+/* con ?png (y fuera del HUB, que abre en su menú a propósito) arranca el PNGTuber en cuanto está todo listo */
+if (arrancaPng && !hub) empezar();
 /* el teléfono: QR con el código de pareja (motor/remoto.js) */
 const pintarTel = () => { const u = urlControl(d.remoto.codigo || ''); $('#telLiga').textContent = u; try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); } catch { $('#qr').textContent = u; } };
 const abrirTel = () => { pintarTel(); $('#dTel').showModal(); };
