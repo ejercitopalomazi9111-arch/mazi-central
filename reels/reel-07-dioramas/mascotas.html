@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><title>Reel 07 · Tres opciones de mascota</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=block">
+<style>html,body{margin:0;width:1800px;height:900px;overflow:hidden;background:#2a1d14}
+#et{position:absolute;inset:auto 0 40px 0;display:flex;justify-content:space-around;font:800 54px/1 "Baloo 2";color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill}
+#et span{width:600px;text-align:center}</style>
+<script>window.listo = new Promise(r => window._listo = r);</script>
+<script type="importmap">{ "imports": { "three": "../../marca/anuncios/vendor/three.module.min.js" } }</script>
+</head><body><canvas id="c"></canvas><div id="et"><span>A · Pico</span><span>B · Cubi</span><span>C · Tlaco</span></div>
+<script type="module">
+import * as THREE from 'three';
+import { paloma, cubi, tlaco, papel, cargadas, bloque, palito } from './piezas.js';
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(1800, 900); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x2a1d14);
+const cam = new THREE.PerspectiveCamera(28, 2, .1, 50); cam.position.set(0, .9, 3.3); cam.lookAt(0, .2, 0);
+s.add(new THREE.HemisphereLight(0xfff4e0, 0x4a3020, 1.1));
+const sol = new THREE.DirectionalLight(0xffe8c8, 2.6); sol.position.set(1.5, 3, 2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); sol.shadow.radius = 6; s.add(sol);
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), papel('kraft', { rep: 3 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; s.add(piso);
+const QS = new URLSearchParams(location.search);
+const ops = QS.has('elenco') ? [bloque(), paloma(), palito(0xC98B5E, 0x2F6F8F)] : [paloma(), cubi(), tlaco()];
+ops.forEach((o, i) => { o.position.x = (i - 1) * 1.15; o.rotation.y = -.35 + i * .1; o.scale.setScalar(QS.has('elenco') ? 1.6 : 2.4); s.add(o); });
+if(QS.has('elenco')) et.innerHTML = '<span>Narrador</span><span>Pico</span><span>Pueblo</span>';
+await cargadas(); r.render(s, cam); window._listo();
+</script></body></html>

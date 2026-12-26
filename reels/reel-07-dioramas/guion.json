@@ -1,0 +1,13 @@
+{
+ "titulo": "Reel 07 · Dioramas · El pueblo que grita",
+ "voces": { "narrador": "google:Charon" },
+ "lineas": [
+  { "id": "01", "voz": "narrador", "txt": "En este pueblo todos venden gritando... excepto yo." },
+  { "id": "02", "voz": "narrador", "txt": "Yo primero pregunto: ¿qué es lo que más tiempo te quita? Y escucho." },
+  { "id": "03", "voz": "narrador", "txt": "Luego, no le aviento todo el catálogo." },
+  { "id": "04", "voz": "narrador", "txt": "Le ofrezco una sola cosa: la que resuelve lo que me dijo." },
+  { "id": "05", "voz": "narrador", "txt": "Y cuando entrego, no desaparezco. Le aviso cada avance." },
+  { "id": "06", "voz": "narrador", "txt": "¿Y el que gritaba más fuerte?" },
+  { "id": "07", "voz": "narrador", "txt": "Ahora es mi cliente." }
+ ]
+}
