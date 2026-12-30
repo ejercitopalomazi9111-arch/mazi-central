@@ -1,5 +1,5 @@
 // GERALDMED Central — service worker. Primero la red; si falla, lo guardado.
-const V = 'geraldmed-v1';
+const V = 'geraldmed-v2';
 const ARCHIVOS = ['./','./index.html','./app.js','./datos.js','./iconos.js','./manifest.webmanifest'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(ARCHIVOS)).then(()=>self.skipWaiting()));
