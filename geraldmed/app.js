@@ -33,7 +33,7 @@ function raw(s){ const d=document.createElement('span'); d.style.display='conten
 let DB;
 function abrir(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open('geraldmed', 1);
+    const r = indexedDB.open('geraldmed', 2);
     r.onupgradeneeded = e => {
       const db = e.target.result;
       if(!db.objectStoreNames.contains('fraps')) db.createObjectStore('fraps',{keyPath:'id'});
@@ -71,11 +71,11 @@ function iniciarMarca(){
   const nombre = (PERFIL.nombre||'GERALDMED').toUpperCase();
   const num = PERFIL.num ? (' · '+PERFIL.num) : '';
   const fecha = new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
-  const txt = nombre + num + '  ·  GERALDMED · CONFIDENCIAL · ' + fecha;
+  const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const svgTile = "data:image/svg+xml;utf8,"+encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'>"+
-    "<text x='0' y='120' transform='rotate(-24 0 120)' font-family='Arial,sans-serif' font-size='15' font-weight='700' fill='%230B1220'>"+
-    txt.replace(/&/g,'y')+"</text></svg>");
+    "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='210'>"+
+    "<g transform='rotate(-24 150 105)' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#0B1220'>"+
+    "<text x='150' y='96'>"+esc((nombre+num).slice(0,30))+"</text><text x='150' y='116'>GERALDMED · "+fecha+"</text></g></svg>");
   capa.style.backgroundImage = "url(\""+svgTile+"\")";
   capa.style.display = 'block';
 }
@@ -297,7 +297,7 @@ function tabTipo(){
       campo('Unidad', input(f.unidad, v=>f.unidad=v, {placeholder:'Ej. A-01'}))),
     campo('Dirección / lugar del evento', input(f.lugar, v=>f.lugar=v, {placeholder:'Calle, colonia, referencias'})),
     h('div',{class:'aviso', style:'margin-top:4px'}, raw(svg('alerta')),
-      h('div',{class:'t'},'El formato se adapta según el tipo y la causa. La cronometría y las firmas son parte obligatoria del registro conforme a la NOM-034-SSA3-2013.'))
+      h('div',{class:'t'},'Formato propio de práctica. Si eliges causa traumática, en Evaluación aparecen las lesiones.'))
   );
 }
 function tabTiempo(){
@@ -633,7 +633,7 @@ function nuevaAmb(){
 VIEWS.farmacopedia = function(){
   const v=h('div',{class:'vista'});
   v.appendChild(cab('Farmacopedia','Catálogo prehospitalario con dosis por peso. Referencia educativa.',
-    h('button',{class:'btn gh sm', onclick:calculadoraDosis}, raw(svg('pastilla')),'Calculadora')));
+    h('button',{class:'btn gh sm', style:'flex:none', onclick:calculadoraDosis}, raw(svg('pastilla')),'Calculadora')));
   const busq=h('input',{class:'inp', placeholder:'Buscar nombre, familia o indicación', oninput:e=>filtrar()});
   v.appendChild(h('div',{class:'campo', style:'margin-top:10px'}, busq));
   const chips=h('div',{class:'fila', style:'flex-wrap:wrap;gap:8px;margin-bottom:12px'});
@@ -676,28 +676,28 @@ function CORTO(i){ return (window.SHORT&&SHORT[i])||(BIBLIO[i]||'').split('.')[0
 function calculadoraDosis(){
   const cont=$('#contenido'); cont.innerHTML='';
   const v=h('div',{class:'vista'});
-  v.appendChild(h('div',{class:'fila', style:'justify-content:space-between'}, h('div',{class:'h2'},'Calculadora de dosis'),
-    h('button',{class:'ic-btn', style:'background:#EEF1F6;color:var(--tx)', onclick:()=>go('farmacopedia')}, raw(svg('x')))));
-  v.appendChild(h('div',{class:'sub'},'Dosis por peso para fármacos con regla pediátrica. Referencia educativa: no sustituye el criterio clínico ni el protocolo.'));
-  const conPeso=FARMACOS.filter(f=>f.mgkg);
-  let med=conPeso[0], peso='';
-  const res=h('div',{class:'card pad', style:'margin-top:4px'});
+  v.appendChild(h('div',{class:'fila', style:'justify-content:space-between'}, h('div',{class:'h2'},'Dosis pediátrica'),
+    h('button',{class:'ic-btn', style:'background:#EEF1F6;color:var(--tx)', 'aria-label':'Cerrar', onclick:()=>go('farmacopedia')}, raw(svg('x')))));
+  v.appendChild(h('div',{class:'sub'},'Sólo pacientes pediátricos, hasta 40 kg. En adultos usa la dosis fija de la ficha. Para estudio.'));
+  let med=CALC[0], peso='';
+  const res=h('div',{class:'card pad', id:'resCalc', style:'margin-top:4px'});
+  const caja=(t,n,u)=>h('div',{class:'vital', style:'margin:0;text-align:center'}, h('div',{class:'h3', style:'margin:0'},t), h('div',{class:'val', style:'font-size:24px'}, n), h('small',{},u));
   function calc(){
     res.innerHTML='';
-    if(!peso||isNaN(parseFloat(peso))){ res.appendChild(h('div',{class:'sub', style:'margin:0'},'Escribe el peso para ver la dosis.')); return; }
-    const kg=parseFloat(peso); let mg=med.mgkg*kg; if(med.max&&mg>med.max)mg=med.max;
-    const ml=med.conc?mg/med.conc:null;
+    const kg=parseFloat(peso);
+    if(!(kg>0)){ res.appendChild(h('div',{class:'sub', style:'margin:0'},'Escribe el peso para ver la dosis.')); return; }
+    if(kg>40){ res.appendChild(h('div',{class:'aviso'}, raw(svg('alerta')), h('div',{class:'t'},'Más de 40 kg: usa la dosis fija de adulto que viene en la ficha del medicamento.'))); return; }
+    const cruda=med.k*kg; const dosis=Math.min(med.max, Math.max(med.min||0, cruda));
+    const tope=cruda>med.max?' (máxima)':cruda<(med.min||0)?' (mínima)':'';
     res.append(
       h('div',{class:'fila', style:'justify-content:space-between;margin-bottom:8px'}, h('b',{}, med.n), h('span',{class:'chip r'}, kg+' kg')),
-      h('div',{class:'dos'},
-        h('div',{class:'vital', style:'margin:0;text-align:center'}, h('div',{class:'h3', style:'margin:0'},'Dosis'), h('div',{class:'val', style:'font-size:24px'}, mg.toFixed(2)+' '), h('small',{},'mg'+((med.max&&med.mgkg*kg>med.max)?' (máx)':''))),
-        ml!=null?h('div',{class:'vital', style:'margin:0;text-align:center'}, h('div',{class:'h3', style:'margin:0'},'Volumen'), h('div',{class:'val', style:'font-size:24px'}, ml.toFixed(2)+' '), h('small',{},'mL')):null),
-      h('div',{class:'d', style:'font-size:12px;color:var(--tx3);margin-top:8px'}, med.mgkg+' mg/kg'+(med.conc?(' · concentración '+med.conc+' mg/mL'):'')),
-      h('div',{class:'aviso', style:'margin-top:10px'}, raw(svg('alerta')), h('div',{class:'t'}, 'Verifica el cálculo y la concentración real de tu presentación antes de administrar.'))
+      h('div',{class:'dos'}, caja('Dosis', dosis.toFixed(2), med.u+tope), caja('Volumen', (dosis/med.conc).toFixed(2), 'mL')),
+      h('div',{class:'d', style:'font-size:12px;color:var(--tx2);margin-top:8px'}, med.k+' '+med.u+'/kg · '+med.conc+' '+med.u+'/mL'+(med.nota?' · '+med.nota:'')),
+      h('div',{class:'aviso', style:'margin-top:10px'}, raw(svg('alerta')), h('div',{class:'t'}, 'Verifica la concentración real de tu presentación.'))
     );
   }
-  v.appendChild(campo('Medicamento', sel(conPeso.map(f=>f.n), med.n, nombre=>{ med=conPeso.find(f=>f.n===nombre); calc(); })));
-  v.appendChild(campo('Peso del paciente (kg)', input('', x=>{peso=x;calc();}, {type:'number', inputmode:'decimal', placeholder:'Ej. 70'})));
+  v.appendChild(campo('Medicamento e indicación', sel(CALC.map(f=>f.n), med.n, n=>{ med=CALC.find(f=>f.n===n); calc(); })));
+  v.appendChild(campo('Peso (kg)', input('', x=>{peso=x;calc();}, {type:'number', inputmode:'decimal', placeholder:'Ej. 15'})));
   v.appendChild(res); calc();
   cont.appendChild(v);
 }
@@ -925,7 +925,7 @@ VIEWS.ajustes = function(){
   v.appendChild(h('div',{class:'h2'},'Ajustes'));
   v.appendChild(h('div',{class:'card pad'},
     h('div',{style:'font-weight:700;margin-bottom:6px'},'GERALDMED Central'),
-    h('div',{class:'sub', style:'margin:0'},'Versión 0.2 · centro de mando prehospitalario. Operado por Consultoría Libra para el programa TAMP. Los datos se guardan solo en este dispositivo.')));
+    h('div',{class:'sub', style:'margin:0'},'Versión 0.2.1 · centro de mando prehospitalario. Operado por Consultoría Libra para el programa TAMP. Los datos se guardan solo en este dispositivo.')));
   v.appendChild(h('div',{class:'h3'},'Protección del contenido'));
   v.appendChild(h('div',{class:'card pad'},
     h('div',{style:'font-weight:700;margin-bottom:6px'}, raw(svg('candado')),' Marca de agua activa'),
