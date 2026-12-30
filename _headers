@@ -107,3 +107,6 @@
 /vitalia2/*
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), bluetooth=(self), payment=()
+/geraldmed/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
