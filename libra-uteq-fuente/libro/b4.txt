@@ -1,0 +1,638 @@
+#M14
+@I
+En la cancha, la presión por regresar al juego compite con la salud del atleta. El TAMP que cubre un evento necesita un plan antes de que empiece el partido, criterio para decir «no juega» y manos para aplicar un vendaje que realmente sirva.
+=1.1
+El **plan médico** se escribe antes y se comparte con todos. Define quién hace qué si algo sale mal.
+Debe responder:
+- Cuántas personas se esperan, de qué edad y qué deporte.
+- Dónde está el puesto médico, el DEA y la ambulancia.
+- Por dónde entra y sale la unidad, y quién abre la reja.
+- A qué hospital se va, a qué distancia y quién avisa.
+- Cómo se comunica el equipo y con qué señal entra a la cancha.
+- Clima, horarios, hidratación y suspensión por rayos o calor.
+- Permisos de la autoridad local.
+El personal se calcula según el riesgo: no es lo mismo un torneo infantil que un maratón con 5,000 corredores en mayo. En un evento masivo hay puestos fijos, equipos a pie y un mando médico.
+Recorre el lugar un día antes y **haz un simulacro corto** de paro en la cancha con quienes estarán ahí.
+=1.2
+| Bolsillo | Contenido
+| Vital, al frente | DEA, guantes, mascarilla, BVM, cánulas, torniquete, gasa
+| Inmovilizar | Férulas, vendas, cabestrillo, collarín
+| Curar | Solución salina, apósitos, cinta, tijeras
+| Deportivo | Hielo, bolsas, prevendaje, tape rígido, venda elástica
+| Valorar | Baumanómetro, oxímetro, glucómetro, termómetro, tarjeta de conmoción
+| Otros | Agua, suero oral, manta térmica, formatos
+El **DEA debe llegar al jugador en menos de 3 minutos**: cerca de la cancha, a la vista y nunca bajo llave.
+Colócate donde veas **todo el terreno**, con tu espalda a las gradas, no detrás de las porterías ni donde estorben cámaras. Entra sólo cuando el árbitro lo autorice, salvo que veas a alguien desplomarse.
+=1.3
+Antes del evento, preséntate con el organizador, el árbitro, los entrenadores y la seguridad. Acuerda:
+- **La señal** para pedir tu entrada.
+- Que la decisión médica sobre un jugador **es del personal médico**, no del entrenador ni de la familia.
+- Quién detiene el partido y quién despeja.
+- Quién recibe a la ambulancia en la entrada.
+En menores, pide el nombre y teléfono de un responsable y su autorización por escrito desde la inscripción, con alergias y enfermedades.
+Con los servicios de emergencia, avisa al centro regulador fecha, lugar, asistentes y accesos. Si tu única ambulancia sale a un traslado, el evento queda sin cobertura: acuerda desde antes si **se detiene el juego** hasta que llegue otra.
+=1.4
+Antes de regresar, el atleta debe poder contestar que sí a todo:
+- No hay dolor importante ni inflamación que avance.
+- Mueve la articulación igual que la del otro lado.
+- Tiene fuerza similar.
+- Puede **trotar, girar, saltar y frenar** sin cojear.
+- No tiene síntomas neurológicos.
+| Se retira del juego y se valora | Se traslada de inmediato
+| Cojea o protege la zona | Pérdida del conocimiento, convulsión
+| Inflamación rápida | Deformidad o falta de pulso
+| Sospecha de conmoción | Dolor en la línea media del cuello
+| Mareo, calor excesivo | Dolor de pecho, desmayo **durante** el esfuerzo
+| | Golpe de calor, dolor abdominal tras impacto
+Un desmayo mientras corre no es lo mismo que uno después de parar: el primero puede ser cardíaco y nunca vuelve a jugar ese día.
+> «Entrenador, entiendo que es la final. Con este golpe en la cabeza no puede regresar hoy. Es mi decisión y queda registrada.»
+=2.1
+| Lesión | Qué se daña | Cómo ocurre | Qué se siente
+| Esguince | Ligamento | Torcedura | Dolor, inflamación, moretón
+| Distensión o desgarro | Músculo o tendón | Arranque o estiramiento | «Como una pedrada», punzada
+| Contractura | Fibras que no se relajan | Cansancio, mala postura | Dolor sordo, zona dura
+El esguince se gradúa así:
+| Grado | Ligamento | Apoyo
+| I | Estirado | Puede caminar con molestia
+| II | Roto en parte | Cojea, hay inestabilidad leve
+| III | Roto por completo | No puede apoyar, muy inestable
+Un esguince grado III puede doler **menos** que uno de grado II, porque ya no hay fibras que tirar.
+Para decidir si un tobillo requiere radiografía se usan las reglas de Ottawa: **no puede dar cuatro pasos** o duele al palpar el borde posterior o la punta de cualquiera de los maléolos.
+=2.2
+En una **luxación** el hueso sale de su lugar: hay deformidad, dolor intenso y la articulación queda bloqueada. Las más comunes son hombro, dedos, codo y rótula.
+- No la acomodes: puedes atrapar un nervio o romper un hueso.
+- Revisa pulso y sensibilidad. En el hombro, toca la parte externa del brazo: si está dormida, hay un nervio afectado.
+- Inmoviliza **como está**, con almohadas y cabestrillo.
+- Frío indirecto y traslado.
+La **luxación de rodilla** es una emergencia aunque se haya acomodado sola: puede haber lesión de la arteria de la pierna.
+En la **fractura**, hay dolor en un punto exacto, deformidad, crujido e incapacidad para usar la extremidad. Las **fracturas por estrés** son distintas: dolor que aumenta con las semanas en corredores, sin un golpe.
+=2.3
+La **conmoción** es una alteración de la función del cerebro por un golpe en la cabeza o en el cuerpo que la sacude. **No se necesita perder el conocimiento**, y la tomografía suele ser normal.
+| Lo que ves | Lo que el atleta siente | Cómo piensa
+| Se levanta lento, tropieza | Dolor de cabeza, náusea | No recuerda el marcador
+| Mirada perdida | Mareo, visión borrosa | Contesta lento
+| Llanto o enojo sin razón | Molesta la luz o el ruido | Repite preguntas
+Preguntas de orientación: «¿En qué cancha estamos?, ¿quién anotó al último?, ¿contra quién jugaron la semana pasada?».
+**Si hay duda, se queda fuera. No regresa ese mismo día.** Un segundo golpe antes de recuperarse puede causar inflamación cerebral grave, sobre todo en adolescentes.
+Traslada si vomita repetidamente, convulsiona, empeora el dolor, está cada vez más somnoliento, una pupila es mayor, hay debilidad o dolor de cuello. Después, el regreso es por etapas y con autorización médica.
+=2.4
+| Zona | Lesión frecuente | Dato | Manejo
+| Rodilla | Ligamento cruzado anterior | Giro con el pie fijo, «tronido», se hincha en horas | Inmovilizar, frío, no apoyar
+| Rodilla | Menisco | Dolor al girar, se traba | Igual
+| Tobillo | Ligamento lateral | El pie se dobla hacia adentro | Protección, compresión, elevación
+| Hombro | Luxación, clavícula | Caída con el brazo extendido | Cabestrillo y banda
+| Mano | Dedo en martillo | La punta no se estira | Férula en extensión
+| Muñeca | Escafoides | Duele el hueco junto al pulgar | Inmovilizar aunque «parezca esguince»
+Compara siempre **con el lado sano**. Pregunta cómo ocurrió: el mecanismo orienta más que la inflamación, que tarda en aparecer.
+Retira anillos y pulseras antes de que se hinche.
+=2.5
+| | Calambre | Agotamiento por calor | **Golpe de calor**
+| Mente | Normal | Normal, cansado | **Confuso, agresivo, inconsciente**
+| Temperatura | Normal | Hasta 40 °C | Más de 40 °C
+| Piel | Sudada | Pálida, sudada | Caliente; puede seguir sudando
+| Qué hacer | Estirar, líquidos con sales | Sombra, acostar, líquidos | **Enfriar ya y luego trasladar**
+En el golpe de calor por esfuerzo, lo que salva es bajar la temperatura en los primeros 30 minutos. Lo más eficaz es la **inmersión en agua fría** hasta el cuello, con alguien sosteniéndolo; si no hay tina, agua y toallas heladas en todo el cuerpo, con ventilador. Se enfría primero y se traslada después.
+Beber de más también es peligroso: el exceso de agua sin sal en carreras largas baja el sodio (**hiponatremia**) y causa confusión y convulsiones. Pregunta cuánto bebió.
+=2.6
+Cuando un atleta **se desploma sin que nadie lo toque**, es un paro cardíaco hasta demostrar lo contrario. La causa en jóvenes suele ser una enfermedad del corazón no detectada; otra es la *commotio cordis*, un golpe en el pecho en el instante exacto del latido.
+Puede haber movimientos parecidos a una convulsión y boqueo. No te confundas.
+- Entra de inmediato, sin esperar al árbitro.
+- No responde y no respira normal: **compresiones**.
+- DEA encendido y parches en **menos de 3 minutos**.
+- Ambulancia avanzada en camino.
+Con DEA en la cancha, la supervivencia puede superar la mitad de los casos; sin él, es muy baja.
+Señales previas que deben mandar a valoración: desmayo durante el ejercicio, dolor de pecho, palpitaciones o muerte súbita de un familiar menor de 50 años.
+=3.1
+Las primeras 48 a 72 horas buscan limitar el sangrado y el dolor:
+- **Protección**: evita el movimiento que duele; férula o muletas.
+- **Reposo relativo**: descansa la zona, no todo el cuerpo.
+- **Hielo**: 15 a 20 minutos, con una tela entre el hielo y la piel, cada 2 a 3 horas.
+- **Compresión**: venda elástica de distal a proximal, sin dormir los dedos.
+- **Elevación**: por arriba del corazón.
+Hoy se recomienda no inmovilizar más de lo necesario: la carga progresiva y sin dolor ayuda a sanar. El hielo sirve sobre todo para el dolor; no conviene usarlo por horas.
+Evita en los primeros días **calor, alcohol, correr y masaje intenso**: aumentan el sangrado.
+El paciente se va con indicaciones por escrito y señales de alarma: más dolor, dedos fríos, adormecimiento.
+=3.2
+El **tape rígido** es una cinta que no estira. Limita el movimiento que lastima y permite el resto. Sirve para **prevenir** o para volver a la actividad en una lesión ya valorada; no para jugar sobre una lesión aguda.
+Preparación: piel limpia, seca, sin vello; prevendaje; almohadilla en los puntos de roce; articulación en la posición que se desea mantener.
+| Articulación | Técnica básica
+| Tobillo | Anclas arriba y en el pie; **estribos** de adentro hacia afuera, herraduras, ochos y cierre, con el pie a 90°
+| Muñeca | Anclas en mano y antebrazo; tiras en X que frenan la extensión
+| Dedos | Sindactilia: dedo lesionado unido al vecino, con gasa entre ambos
+| Rodilla | Anclas en muslo y pierna; X laterales, rodilla algo flexionada
+Las tiras se enciman a la mitad, sin arrugas ni jalones. Al terminar, revisa color, temperatura, sensibilidad y que pueda moverse.
+Pierde parte de su sujeción en **20 a 30 minutos** de ejercicio. Se retira al terminar.
+=3.3
+La **cinta kinesiológica** es elástica y se pega a la piel sin impedir el movimiento. Se cree que estimula la sensibilidad y disminuye la percepción de dolor. La evidencia es modesta: puede ayudar un poco y por corto tiempo, **no corrige una lesión ni da estabilidad**.
+| Tensión | Uso
+| 0 a 15 % | Anclas (siempre sin tensión), drenaje
+| 15 a 35 % | Músculo
+| 50 a 75 % | Ligamento o corrección, con cuidado
+Cómo se coloca:
+- Piel limpia y sin crema.
+- Redondea las esquinas.
+- Mide con el músculo **estirado**.
+- Pega el ancla sin tensión, la parte media con la tensión elegida y el final sin tensión.
+- Frota para activar el pegamento con calor.
+Puede durar de 3 a 5 días y mojarse. Se retira despacio, en el sentido del vello. Si arde o da comezón, se quita.
+=3.4
+| No vendes si hay | No apliques frío si hay
+| Fractura o luxación sin valorar | Enfermedad de Raynaud, urticaria por frío
+| Herida abierta o infección | Mala circulación
+| Alergia al adhesivo | Zona sin sensibilidad
+| Falta de pulso o hinchazón que avanza | Herida abierta directa
+| Piel frágil, trombosis | Persona que no puede avisar si le quema
+El frío prolongado puede congelar la piel o dañar un nervio superficial, como el que pasa por el lado externo de la rodilla o el codo. **Nunca más de 20 minutos** ni hielo directo.
+! Vendar para que «aguante el partido» una lesión que no se ha valorado puede convertir seis semanas de recuperación en una cirugía.
+=3.5
+**Antes** de la actividad conviene el calentamiento dinámico: trote suave, movilidad, balanceos. Los estiramientos sostenidos van **al final**.
+Un estiramiento seguro:
+- Lento, hasta sentir tensión, **no dolor**.
+- De 20 a 30 segundos, 2 a 3 repeticiones.
+- Respirando, sin rebotes.
+Ante un calambre, estira el músculo con suavidad y masajea hasta que ceda.
+El TAMP da la atención inicial, no el tratamiento de rehabilitación. **Refiere al fisioterapeuta o al médico** cuando:
+- El dolor dura más de 7 a 10 días.
+- La lesión se repite.
+- Hubo inmovilización o cirugía.
+- Persiste inestabilidad, debilidad o pérdida de movimiento.
+- El atleta tiene miedo de apoyar.
+@R
+Mareado tras un choque de cabezas: se sospecha conmoción y **sale del juego**. No se le da oportunidad de «probar». Se revisa cuello, pupilas, orientación, memoria y equilibrio; se pregunta por náusea, dolor y visión. No se queda solo: se le observa y se reevalúa con frecuencia durante las siguientes horas. Si vomita, empeora el dolor, se duerme o cambia su conducta, se traslada. Se informa al entrenador y a la familia por escrito que no puede entrenar, ni conducir ese día, y que necesita valoración médica para regresar por etapas.
+@A
+Número de asistentes y riesgos, ubicación del equipo y DEA, rutas, hospital receptor, comunicación, responsables y criterios de suspensión.
+Se retira del juego, no regresa ese día, se observa, y se refiere a valoración médica.
+Para limitar el movimiento que lastima en una articulación ya valorada, sin impedir el resto.
+@G
+Maléolo: Cada una de las salientes óseas del tobillo.
+Hiponatremia: Sodio bajo en la sangre.
+Sindactilia: Vendaje que une un dedo lesionado con el vecino.
+
+#M15
+@I
+Un medicamento puede aliviar o matar según la dosis, la vía y la persona. Este capítulo enseña a entender qué hacen los fármacos que encontrarás en la calle y a asistir su administración con una verificación que nunca se omite.
+=1.1
+Un **fármaco** es la sustancia que produce el efecto; el **medicamento** es el producto listo para usarse, con el fármaco y otros ingredientes. Tiene un nombre **genérico** (salbutamol) y uno o varios **comerciales**. En la clínica se usa el genérico.
+| Presentación | Ejemplos | Qué tan rápido actúa
+| Sólida | Tableta, cápsula | 30 a 60 minutos
+| Líquida oral | Jarabe, suspensión | 15 a 30 minutos
+| Sublingual | Tableta, aerosol | 1 a 5 minutos
+| Inhalada | Aerosol, nebulización | Segundos a minutos
+| Inyectable | Ampolleta, frasco, pluma | Según la vía
+| Transdérmica | Parche | Horas, efecto prolongado
+Al tomar un envase lee **nombre, concentración, caducidad, aspecto y vía**. Las cápsulas de liberación prolongada no se abren ni se trituran: se liberaría toda la dosis de golpe.
+=1.2
+**Farmacocinética**: lo que el cuerpo le hace al fármaco.
+- **Absorción**: cómo entra a la sangre.
+- **Distribución**: a dónde llega.
+- **Metabolismo**: cómo lo transforma el hígado.
+- **Eliminación**: cómo sale, sobre todo por el riñón.
+**Farmacodinamia**: lo que el fármaco le hace al cuerpo. Casi todos actúan uniéndose a **receptores**, como una llave en su cerradura. El **agonista** la abre y el **antagonista** la bloquea: la morfina activa el receptor de opioides y la naloxona lo bloquea.
+Por qué importa en la calle:
+- En **choque**, lo inyectado en el músculo casi no se absorbe.
+- El **adulto mayor** y quien tiene daño renal o hepático acumulan el fármaco.
+- El **niño** se dosifica por peso.
+- Si la naloxona dura menos que el opioide, el paciente puede volver a deprimirse.
+=1.3
+| Vía | Ventaja | Límite
+| Oral | Sencilla | Lenta; exige estar alerta
+| Sublingual | Rápida, no pasa por el hígado | Boca seca
+| Inhalada | Directa al pulmón | Requiere que respire
+| Intranasal | Sin aguja | Volumen pequeño, nariz despejada
+| Intramuscular | Rápida, no requiere vena | Mala absorción en choque
+| Subcutánea | Lenta y constante | No es de urgencia
+| Intravenosa | Inmediata | No se puede retirar; personal autorizado
+| Intraósea | Tan rápida como la vena | Personal autorizado
+La pregunta que decide es: *¿qué tan rápido lo necesita y qué vía es segura ahora?* En la anafilaxia se prefiere la epinefrina **intramuscular en el muslo** porque es rápida, segura y puede aplicarla personal básico.
+=1.4
+Los **correctos** se revisan antes de tocar al paciente:
+- **Paciente** correcto.
+- **Medicamento** correcto.
+- **Dosis** correcta.
+- **Vía** correcta.
+- **Hora** correcta.
+Se suman: razón, alergias, caducidad, información al paciente y **registro**.
+Se lee la etiqueta **tres veces**: al tomarlo, al prepararlo y antes de darlo. Idealmente otra persona lo confirma en voz alta.
+Errores frecuentes: punto decimal (1.0 mg leído como 10), miligramos por microgramos, frascos parecidos, orden mal escuchada. Escribe **0.5**, nunca «.5», y **5 mg**, nunca «5.0».
+Si te equivocas: detén, valora al paciente, avisa al médico regulador y al hospital, documenta con honestidad. Ocultarlo es lo que convierte un error en una falta grave.
+> «Entiendo epinefrina 0.3 miligramos, intramuscular, en muslo. ¿Correcto?» Repetir la orden evita la mayoría de los errores por radio.
+=2.1
+El oxígeno **es un medicamento**: tiene indicación, dosis, efectos adversos y registro.
+| | 
+| Indicación | SpO2 baja, dificultad respiratoria, choque, paro, monóxido de carbono
+| Dosis | La necesaria para la meta: 94 % o más en trauma; 90 % o más en infarto; 88 a 92 % en EPOC
+| Efectos adversos | En exceso, daño por radicales libres; en algunos EPOC, retención de CO2
+| Precaución | Favorece el fuego
+Nunca se niega oxígeno a quien tiene hipoxia grave por miedo a que tenga EPOC: se da y se vigila que no se duerma.
+En la intoxicación por **monóxido de carbono** se da a la mayor concentración aunque el oxímetro marque 100 %.
+Registra dispositivo, flujo, hora y SpO2 **antes y después**.
+=2.2
+Eleva la glucosa de la sangre en minutos.
+- **Indicación**: glucosa menor de 70 mg/dL, o signos de hipoglucemia en un diabético, **si está despierto y puede tragar**.
+- **Contraindicación**: inconsciente, convulsionando o sin reflejo para tragar.
+- **Dosis**: 15 a 20 g de azúcar simple: un tubo de gel, medio vaso de jugo o refresco regular, o una cucharada de azúcar o miel en agua. Se repite a los 15 minutos si sigue baja.
+Pídele que trague primero un sorbo de agua: si tose, no le des nada.
+Después de recuperarse, debe comer algo con almidón y proteína, porque la glucosa vuelve a bajar. Quien toma hipoglucemiantes orales del tipo sulfonilurea puede recaer durante **horas**: se traslada.
+=2.3
+El **ácido acetilsalicílico** impide que las plaquetas se agreguen al coágulo que tapa la arteria del corazón. Es de los pocos medicamentos sencillos que reducen la mortalidad en el infarto.
+| | 
+| Indicación | Dolor de pecho sugestivo de infarto, según protocolo
+| Dosis habitual | 162 a 325 mg; en México suele usarse 300 mg
+| Cómo | **Masticada**, no tragada entera: actúa más rápido
+| No dar | Alergia, sangrado activo o úlcera sangrante, sospecha de EVC o de disección aórtica, menores de edad
+Pregunta si ya tomó hoy. El paracetamol, el naproxeno o el ibuprofeno **no la sustituyen**; los últimos pueden empeorar el cuadro.
+Anota la hora: el hospital la necesita.
+=2.4
+El nivel básico puede **ayudar al paciente a usar lo que ya le recetaron**, con autorización del protocolo o del médico regulador.
+| Medicamento | Para qué | Verifica antes | Cómo
+| Salbutamol inhalado | Broncoespasmo | Que sea suyo y vigente | Agitar, espaciador, exhalar, oprimir, inspirar lento y sostener 10 s
+| Nitroglicerina sublingual | Dolor de pecho de origen cardíaco | **Sistólica de 100 o más** y que no haya usado sildenafil o similares en 24 a 48 h | Una dosis, sentado; repetir presión a los 5 min
+| Epinefrina autoinyectable | Anafilaxia | Signos de dos sistemas o dificultad respiratoria | Cara externa del muslo, sobre la ropa, sostener 3 a 10 s
+Dosis del autoinyector: **0.3 mg** en mayores de 25 a 30 kg y **0.15 mg** en niños de menor peso. Puede repetirse a los 5 a 15 minutos.
+La nitroglicerina baja la presión y puede causar dolor de cabeza y desmayo: acuesta al paciente si se marea. Registra el efecto de cada dosis.
+=2.5
+La lista de medicamentos cuenta la historia que el paciente olvidó.
+| Grupo | Terminación o ejemplos | Qué te dice
+| Insulina | Glargina, lispro, NPH | Diabetes; riesgo de hipoglucemia
+| Hipoglucemiantes | Metformina, glibenclamida | Diabetes tipo 2
+| Betabloqueadores | -olol: metoprolol | Hipertensión o arritmia; **el pulso no sube en el choque**
+| IECA y ARA-II | -pril, -sartán | Hipertensión
+| Diuréticos | Furosemida | Insuficiencia cardíaca; deshidratación
+| **Anticoagulantes** | Warfarina, apixabán, rivaroxabán | Sangra más; **todo golpe en la cabeza se traslada**
+| Antiplaquetarios | Aspirina, clopidogrel | Infarto o stent previo
+| Anticonvulsivos | Valproato, fenitoína | Epilepsia
+| Antipsicóticos y litio | Haloperidol, litio | Trastorno psiquiátrico; toxicidad
+Lleva los frascos al hospital. Pregunta: «¿Lo tomó hoy?, ¿a qué hora?, ¿cambió de dosis hace poco?». Incluye herbolaria, suplementos y anticonceptivos.
+@R
+Urticaria más voz ronca y dificultad para respirar, poco después de comer camarón: **anafilaxia**, con la vía aérea en riesgo. Se verifica el autoinyector: que sea suyo, vigente y de líquido claro. Se aplica en la cara externa del muslo, se sostiene y se anota la hora. Oxígeno, sentada si le falta el aire o acostada con las piernas elevadas si está mareada; **no debe ponerse de pie**. Se pide apoyo avanzado. Si no mejora en 5 a 15 minutos, se da una segunda dosis. Aunque mejore se traslada: los síntomas pueden volver horas después.
+@A
+Paciente, medicamento, dosis, vía y hora correctos.
+Oxígeno, glucosa oral y aspirina según protocolo; y asistir con el inhalador, la nitroglicerina y el autoinyector del propio paciente.
+Inicio rápido tras la exposición con afectación de piel y además dificultad respiratoria, voz ronca, presión baja, desmayo o vómito persistente.
+@G
+Agonista: Sustancia que activa un receptor.
+Sublingual: Debajo de la lengua.
+Broncodilatador: Fármaco que abre los bronquios.
+Anticoagulante: Fármaco que reduce la capacidad de coagular.
+
+#M16
+@I
+Colocar una vía o aplicar una inyección es cruzar la barrera que protege al cuerpo. Por eso la técnica limpia y el conocimiento de las complicaciones pesan tanto como la puntería. En el nivel básico estos procedimientos se aprenden para asistir, vigilar y actuar **sólo bajo protocolo y supervisión médica**.
+=1.1
+Las venas del brazo drenan hacia el corazón y se hacen más gruesas conforme suben.
+| Vena | Dónde | Ventaja | Cuidado
+| Dorsales de la mano | Dorso | Accesibles | Duelen, se mueven, calibre pequeño
+| Cefálica | Lado del pulgar, antebrazo | Recta y amplia | El nervio radial en la muñeca
+| Basílica | Lado del meñique | Gruesa | Se mueve; cerca de la arteria arriba
+| Mediana del codo | Pliegue del codo | La más fácil en urgencias | Se dobla con el brazo; arteria braquial y nervio cerca
+Una **vena** es elástica y no late; una **arteria late**. Se palpa antes de puncionar.
+Se empieza por lo más **distal** útil: si falla, queda vena hacia arriba. En el paciente grave se elige la vena grande que se vea primero.
+Evita brazos con fístula de diálisis, mastectomía con ganglios, quemadura, infección, fractura o parálisis.
+=1.2
+| Calibre | Color | Uso
+| 14 G | Naranja | Trauma, reposición masiva
+| 16 G | Gris | Trauma, cirugía
+| 18 G | Verde | Adulto grave, sangre
+| 20 G | Rosa | Uso general
+| 22 G | Azul | Niños, venas frágiles
+| 24 G | Amarillo | Neonatos, lactantes
+**A mayor número, más delgado.** Para pasar volumen rápido conviene un catéter **corto y grueso**, no uno largo.
+Material: guantes, ligadura, antiséptico (alcohol al 70 % o clorhexidina), catéter, equipo de venoclisis, solución revisada, gasas, apósito transparente, cinta y **contenedor rígido**.
+Revisa la solución: nombre, caducidad, transparencia y que no tenga fugas. **Purga** el equipo: llena la cámara a la mitad y deja correr el líquido hasta que no haya burbujas, sin contaminar la punta.
+=1.3
+Se explica y se pide permiso. Luego:
+- Higiene de manos y guantes.
+- Ligadura de 10 a 15 cm arriba del sitio, **menos de un minuto**.
+- Elige la vena, limpia en círculos o en vaivén y **deja secar**; no vuelvas a palpar.
+- Estira la piel hacia abajo.
+- Entra con el bisel hacia arriba, a 10 a 30 grados.
+- Al ver sangre en la cámara, baja el ángulo, avanza 2 mm y **desliza sólo el catéter**.
+- Suelta la ligadura, presiona la vena arriba de la punta y retira la aguja, **directo al contenedor**.
+- Conecta, abre el paso y observa que no se hinche.
+- Fija y anota fecha, hora, calibre y sitio.
+Nunca vuelvas a meter la aguja en el catéter: puede cortarlo. Máximo **dos intentos** por persona.
+La punción no debe retrasar el traslado de un paciente crítico.
+=1.4
+| Complicación | Qué se ve | Qué hacer
+| Infiltración | Zona fría, hinchada, goteo lento | Cerrar, retirar, elevar
+| Extravasación | Igual, con un fármaco que irrita | Detener, avisar, no retirar hasta tener indicación
+| Flebitis | Cordón rojo, caliente, doloroso | Retirar, calor húmedo
+| Hematoma | Moretón que crece | Retirar y presionar 5 minutos
+| Embolia aérea | Disnea súbita, dolor de pecho, presión baja | Cerrar, **de lado izquierdo con la cabeza baja**, oxígeno
+| Sobrecarga de líquidos | Disnea, tos, estertores | Cerrar goteo, sentar, oxígeno
+| Punción arterial | Sangre roja que pulsa | Retirar y presionar 10 minutos
+La embolia se previene purgando bien y no dejando que la bolsa se vacíe. Revisa el sitio **cada vez que tomes signos vitales**: una bomba infiltrada en un paciente dormido puede causar daño grave.
+=1.5
+Se retira si hay dolor, infiltración, datos de infección o cuando ya no se necesita.
+- Cierra el goteo.
+- Guantes; despega la cinta hacia el sitio de entrada.
+- Gasa encima, **sin presionar aún**.
+- Retira el catéter en línea recta, con suavidad.
+- Presiona de 2 a 3 minutos, o de 5 a 10 si toma anticoagulantes.
+- **Revisa que la punta esté completa**.
+- Apósito y registro.
+Doblar el brazo no sustituye la presión: produce más moretones. El catéter con sangre va al contenedor; la bolsa de solución sin sangre no es RPBI.
+=2.1
+| Sitio | Ubicación | Volumen máximo en adulto | Cuándo
+| Deltoides | 2 a 3 dedos bajo el hueso del hombro | 1 ml | Vacunas
+| **Vasto lateral** | Tercio medio de la cara externa del muslo | 3 ml, hasta 5 | Urgencias; lactantes
+| Ventroglúteo | Entre índice y medio abiertos sobre la cadera, con la palma en el trocánter | 3 ml, hasta 5 | El más seguro en el adulto
+El **dorsoglúteo** (la nalga, cuadrante superior externo) se evita: por ahí pasa el nervio ciático y la absorción es irregular.
+En menores de 3 años se usa el vasto lateral. No inyectes en zonas con moretones, cicatriz, infección o parálisis.
+=2.2
+- Verifica los correctos.
+- Aguja de **25 a 38 mm** según el músculo y la grasa.
+- Limpia y deja secar.
+- Estira la piel, o jálala a un lado (**técnica en Z**) si el medicamento irrita.
+- Entra con un movimiento rápido, a **90 grados**.
+- Aspira si el protocolo local lo pide; **para vacunas ya no se recomienda**, y en los sitios sin vasos grandes suele ser innecesario.
+- Inyecta despacio, cerca de 10 segundos por ml.
+- Espera, retira, presiona sin frotar.
+- Aguja al contenedor, **sin reencapuchar**.
+Pide que relaje el músculo: apretarlo duele más. Observa al paciente al menos 15 minutos por si hay reacción.
+=2.3
+| Complicación | Cómo evitarla
+| Dolor | Aguja nueva, músculo relajado, piel seca
+| Lesión de nervio | Elegir bien el sitio; si siente **descarga eléctrica, retira de inmediato**
+| Absceso | Técnica limpia, rotar sitios
+| Hematoma | Presionar; evitar si toma anticoagulantes
+| Aplicación en la vena | Sitio correcto
+| Reacción alérgica | Preguntar antes; tener epinefrina lista
+| Desmayo | Sentado o acostado
+| Piquete accidental | Contenedor a la mano, nunca reencapuchar
+Una zona roja, dura, caliente y con fiebre días después necesita valoración médica.
+=2.4
+- Confirma que es anafilaxia y que el dispositivo es del paciente, vigente y con líquido claro.
+- Sujeta con el puño, **sin poner el pulgar en los extremos**: muchos se inyectan el dedo.
+- Retira el seguro.
+- Apoya con firmeza en la **cara externa del muslo**, a 90 grados, incluso sobre la ropa.
+- Cuando escuches el clic, sostén de 3 a 10 segundos según el modelo.
+- Retira, da masaje y anota la hora.
+- Guarda el dispositivo en un contenedor rígido.
+Es normal que tiemble, se ponga pálido y sienta el corazón acelerado.
+En un niño, sujeta bien la pierna para evitar que se corte al moverse.
+**No hay contraindicación absoluta en la anafilaxia**: el riesgo de no darla es mayor.
+=3.1
+Los **cristaloides** son agua con sales.
+| Solución | Tipo | Uso
+| Cloruro de sodio 0.9 % | Isotónica | Deshidratación, dilución de medicamentos, TCE
+| Ringer lactato o Hartmann | Isotónica, balanceada | Quemaduras, trauma, deshidratación
+| Glucosa 5 % | Isotónica en la bolsa; luego libera agua | Vehículo de medicamentos; **no para choque ni TCE**
+| Glucosa 50 % | Hipertónica | Hipoglucemia grave, por personal autorizado
+Sólo cerca de la cuarta parte del volumen permanece en los vasos después de una hora; el resto pasa a los tejidos. **Ninguna transporta oxígeno ni ayuda a coagular.**
+En el trauma se prefieren tibias, alrededor de 39 °C: las frías empeoran la hipotermia.
+=3.2
+El equipo determina cuántas gotas forman 1 ml: **normogotero, 20** (algunos 10 o 15; lee el empaque) y **microgotero, 60**.
+Fórmula: *gotas por minuto = (ml × gotas por ml) ÷ minutos*.
+> 500 ml en 4 horas con normogotero: (500 × 20) ÷ 240 = **42 gotas por minuto**.
+> 100 ml en 30 minutos con microgotero: (100 × 60) ÷ 30 = **200 gotas por minuto**; mejor usar normogotero: 67.
+En el microgotero, las gotas por minuto **son iguales a los mililitros por hora**: 60 gotas por minuto = 60 ml por hora.
+Cuenta 15 segundos y multiplica por 4. La altura de la bolsa, la posición del brazo y el movimiento de la ambulancia cambian el goteo: revísalo seguido.
+Para dosis: *ml a administrar = dosis indicada ÷ concentración*. Si piden 25 mg y hay 50 mg en 2 ml: 25 ÷ 25 = **1 ml**.
+=3.3
+| Situación | Criterio
+| Hemorragia no controlada | Poco: bolos de 250 ml para mantener sistólica de **80 a 90** (*hipotensión permisiva*)
+| Trauma de cráneo | Sistólica de **110 o más**
+| Deshidratación con choque | Sí, con reevaluación
+| Quemadura extensa | Sí, calculada
+| Sepsis con presión baja | Sí, por personal autorizado
+| Insuficiencia cardíaca, edema pulmonar | **No, o muy poco**
+| Paciente estable | No hace falta una vía «por si acaso»
+Dar mucho líquido al que sangra **diluye los factores de coagulación, enfría y desprende el coágulo**. Antes se pensaba que había que normalizar la presión; hoy se sabe que empeora el sangrado.
+Después de cada bolo se valora presión, pulso, respiración y ruidos pulmonares.
+=3.4
+Según la NOM-034, cada servicio trabaja con protocolos firmados por su responsable médico. Lo que aprendes aquí **no te autoriza por sí mismo** a canalizar o inyectar.
+| Puedes | Requiere autorización e indicación
+| Preparar material, purgar el equipo | Puncionar
+| Vigilar el sitio y el goteo | Administrar medicamentos por vía intravenosa
+| Detectar complicaciones y cerrar el paso | Cambiar la velocidad indicada
+| Asistir con el autoinyector | Decidir el tipo de solución
+Se documenta quién indicó, quién realizó, qué, cuánto, cuándo y cómo respondió.
+Si alguien te pide hacer algo que no dominas o no te corresponde, la respuesta profesional es: «**No estoy autorizado para eso; puedo ayudarte con…**».
+@R
+En el simulador se sigue la lista completa: correctos, material listo, purga, ligadura breve, antisepsia con secado, entrada a 10 a 30 grados, retorno de sangre, avance del catéter, aguja al contenedor, conexión y fijación con fecha. Para el goteo, si la indicación es 1,000 ml en 8 horas con normogotero de 20: (1,000 × 20) ÷ 480 = 41.6, es decir, **42 gotas por minuto**: entre 10 y 11 gotas en 15 segundos. Se comprueba que no haya infiltración y se registra.
+@A
+Infiltración, extravasación, flebitis, hematoma, embolia aérea, sobrecarga de líquidos e infección.
+Deltoides, vasto lateral y ventroglúteo.
+En un contenedor rígido para punzocortantes, sin reencapuchar.
+@G
+Infiltración: Salida de la solución al tejido que rodea la vena.
+Flebitis: Inflamación de una vena.
+Isotónica: Con concentración similar a la de la sangre.
+Bolo: Volumen o dosis que se pasa en poco tiempo.
+
+#M17
+@I
+A veces la bolsa y la cánula no bastan. Anticipar una vía aérea difícil evita el momento de pánico. Los dispositivos supraglóticos son el puente entre lo básico y la intubación; aquí aprenderás a reconocer cuándo se necesitan y a asistir en su colocación, **siempre según tu protocolo**.
+=1.1
+Una vía aérea es difícil si cuesta **ventilar con mascarilla, colocar un dispositivo o intubar**. Se valora antes de empezar.
+Para prever una ventilación difícil con mascarilla, recuerda **OBESE**: obesidad, barba, edad mayor de 55, ronca (*snores*), sin dientes (*edentulous*).
+Para la intubación, **LEMON**:
+| Letra | Qué se mira
+| L · Look | Trauma, sangre, cuello corto, lengua grande
+| E · Evaluar 3-3-2 | Tres dedos de apertura de la boca, tres del mentón al hueso hioides, dos del hioides a la tiroides
+| M · Mallampati | Cuánto se ve de la garganta al abrir la boca: I a IV
+| O · Obstrucción | Estridor, tumor, absceso, hematoma
+| N · Neck | Cuello rígido o inmovilizado
+Si encuentras un predictor, avisa: «**Vía aérea potencialmente difícil**». Esa frase cambia el plan de todo el equipo.
+=1.2
+| Paciente | Por qué es difícil | Qué ayuda
+| Trauma facial | Sangre, dientes, estructura rota | Aspirar, sentado si está consciente; evitar NPA
+| Obeso | Tejido en el cuello, se desatura rápido | **Posición en rampa**: oreja a la altura del esternón
+| Niño | Lengua grande, laringe alta, tráquea corta | Posición neutra, acojinar hombros, tamaño correcto
+| Embarazada | Mucosa inflamada, más riesgo de vómito, menos reserva | Inclinar a la izquierda, oxígeno temprano, aspirador listo
+En los cuatro casos, la reserva de oxígeno es menor: **oxigena antes de cualquier intento**. Tres minutos con mascarilla con reservorio a flujo alto pueden dar varios minutos de margen.
+Con barba, un poco de gel sobre el vello mejora el sello. Si usa dentadura y está firme, déjala para ventilar y quítala para introducir un dispositivo.
+=1.3
+La ventilación básica falla cuando, después de corregir posición, cánula, sello, tamaño y aspiración, con dos personas:
+- El pecho no sube.
+- La SpO2 no mejora o sigue bajando.
+- El estómago se distiende.
+- No hay CO2 exhalado.
+Ahí se escala. El orden de pensamiento es: *¿puedo oxigenar?* Si la respuesta es sí, hay tiempo. Si es no, se coloca un supraglótico o se pide la vía aérea avanzada **ya**.
+| Problema | Corrección
+| Fuga | Dos manos, otra mascarilla, gel
+| Resistencia | Recolocar cabeza, cánula, buscar obstrucción
+| Distensión | Menos volumen, más lento
+| Secreciones | Aspirar
+! Nadie muere por no tener un tubo; muere por no recibir oxígeno.
+=2.1
+Un dispositivo **supraglótico** se coloca a ciegas y queda por encima de las cuerdas vocales.
+| Dispositivo | Cómo sella | Detalle
+| Mascarilla laríngea | Manguito inflable alrededor de la laringe | Se infla con el volumen indicado
+| i-gel | Gel que toma la forma; **no se infla** | Rápido; canal para aspirar el estómago
+| Tubo laríngeo | Dos globos: uno en faringe y otro en esófago | Tamaño según estatura
+**Indicaciones**: paciente inconsciente **sin reflejo nauseoso**, paro cardíaco, ventilación con mascarilla inadecuada, intubación fallida.
+**Contraindicaciones**: reflejo nauseoso presente, obstrucción por cuerpo extraño, quemadura o inflamación de la laringe, ingestión de cáusticos, enfermedad conocida del esófago (tubo laríngeo), imposibilidad de abrir la boca.
+No protege por completo contra la aspiración de vómito.
+=2.2
+- Oxigena y prepara dos tamaños y aspirador.
+- Elige por **peso** (o estatura). i-gel: 3 para 30 a 60 kg, 4 para 50 a 90, 5 para más de 90.
+- Lubrica sólo la parte posterior.
+- Cabeza en posición de olfateo; neutra si hay trauma.
+- Abre la boca, baja el mentón e introduce **siguiendo el paladar**, hasta sentir resistencia.
+- Infla, si aplica.
+- Conecta y ventila. **Menos de 30 segundos**; si no entra, retira y ventila con bolsa.
+Verifica:
+- El pecho sube parejo.
+- Hay ruidos en ambos lados y no en el estómago.
+- **Capnografía con onda**: es la mejor confirmación.
+- Mejora la SpO2 (tarda).
+Fija el dispositivo, anota tamaño, hora y profundidad.
+=2.3
+Con pulso, en el adulto: **una ventilación cada 6 segundos**. En paro con dispositivo avanzado, igual, con compresiones continuas. En niños, una cada 2 a 3 segundos.
+La **capnografía** mide el CO2 que sale en cada respiración. Lo normal es 35 a 45 mmHg.
+| Lectura | Qué sugiere
+| Onda cuadrada, 35 a 45 | Bien colocado
+| Cae a cero de golpe | Desplazado, obstruido o desconectado
+| Menor de 10 en RCP | Mejorar compresiones
+| **Sube de pronto en RCP** | Posible regreso de circulación
+| Mayor de 45 | Ventila poco
+Vuelve a comprobar la posición **después de cada movimiento**: al subirlo a la camilla, al entrar a la ambulancia, al bajar.
+Si la bolsa se siente dura: piensa en obstrucción, mordida, neumotórax o aire en el estómago.
+=2.4
+| Complicación | Prevención
+| Vómito y aspiración | Ayudar con aspirador, no ventilar de más
+| Mala posición | Confirmar con capnografía
+| Lesión de boca o dientes | Lubricar, no forzar
+| Fuga | Otro tamaño, reacomodar
+| Inflamación de lengua | No inflar de más
+Se retira cuando el paciente **recupera el reflejo**: muerde, tose, intenta quitárselo.
+- Aspira la boca.
+- Gíralo de lado si no hay sospecha de lesión de columna.
+- Desinfla por completo y retira de un solo movimiento.
+- Oxígeno y vigilancia.
+El mejor equipo es el que se practica. Un intento en maniquí con lista de cotejo al mes mantiene la habilidad; dejar pasar medio año, no.
+@R
+El paciente obeso en paro se desatura rápido y es difícil de sellar. Se coloca en **rampa** con cobijas bajo hombros y cabeza, se usa cánula orofaríngea y técnica a dos manos con dos personas. Si el pecho sigue sin subir, el personal autorizado coloca un supraglótico del tamaño según su peso **sin detener las compresiones**. Se confirma con elevación del pecho, ruidos en ambos lados y capnografía. Después, compresiones continuas con una ventilación cada 6 segundos. Si falla en 30 segundos, se retira y se ventila con bolsa.
+@A
+Obesidad, barba, falta de dientes, cuello corto o rígido, boca que abre poco, trauma facial y obstrucción.
+Con elevación pareja del tórax, ruidos en ambos lados y no en el estómago, y capnografía con onda.
+Se ventila y oxigena con bolsa y mascarilla, y se corrige lo que falló.
+@G
+Supraglótico: Por encima de las cuerdas vocales.
+Capnografía: Medición y gráfica del CO2 exhalado.
+Mallampati: Clasificación de lo que se ve de la garganta al abrir la boca.
+
+#M18
+@I
+El electrocardiograma es un mapa de la electricidad del corazón. El TAMP básico no interpreta todo, pero sí debe colocar bien los electrodos, obtener un trazo limpio y reconocer lo que cambia el destino del paciente: un ritmo de paro y una elevación del ST.
+=1.1
+Las células del corazón producen su propia electricidad. Cuando entran sodio y calcio se **despolarizan** y el músculo se contrae; cuando sale potasio se **repolarizan** y se relaja.
+| Estructura | Función | Si fuera el marcapasos
+| Nodo sinusal | Inicia el latido | 60 a 100 por minuto
+| Nodo AV | Retrasa el impulso para que se llene el ventrículo | 40 a 60
+| Haz de His, ramas y Purkinje | Reparten la señal a los ventrículos | 20 a 40
+Si el nodo sinusal falla, el siguiente toma el mando, pero más lento: es un sistema de respaldo.
+El ECG registra **electricidad, no contracción**. Puede haber un trazo casi normal en un corazón que no bombea. Por eso el monitor nunca sustituye al pulso.
+=1.2
+El papel corre a **25 mm por segundo**. Cada cuadro chico mide 1 mm.
+| Cuadro | Tiempo | Voltaje
+| Chico | 0.04 s | 0.1 mV
+| Grande (5 chicos) | 0.20 s | 0.5 mV
+Y esto es lo que se dibuja en cada latido:
+| Elemento | Qué representa | Normal
+| Onda P | Contracción de las aurículas | Redondeada, una antes de cada QRS
+| Intervalo PR | Paso por el nodo AV | 0.12 a 0.20 s
+| QRS | Contracción de los ventrículos | **Menos de 0.12 s**
+| Segmento ST | Pausa antes de la recuperación | A nivel de la línea base
+| Onda T | Recuperación de los ventrículos | Redondeada, misma dirección del QRS
+| QT | Ciclo completo del ventrículo | Menos de la mitad del espacio entre dos R
+Cinco cuadros grandes son un segundo; treinta, seis segundos.
+=1.3
+**Tres derivaciones**: brazo derecho, brazo izquierdo y pierna izquierda. **Cinco**: se suman pierna derecha y una en el pecho. Sirven para ver el ritmo.
+**Doce derivaciones** (10 electrodos) sirven para buscar infarto:
+| Electrodo | Posición
+| V1 | 4.º espacio intercostal, derecha del esternón
+| V2 | 4.º espacio, izquierda del esternón
+| V3 | Entre V2 y V4
+| V4 | 5.º espacio, línea media de la clavícula
+| V5 | Línea axilar anterior, a la altura de V4
+| V6 | Línea axilar media, a la altura de V4
+Para contar costillas, localiza el ángulo del esternón: ahí está la segunda costilla y debajo, el segundo espacio.
+Un trazo limpio requiere piel seca, rasurada si hace falta, gel húmedo, paciente quieto y cables sin jalar. En mujeres, los electrodos van **debajo** del seno, con respeto y cubriendo.
+Obtén el ECG de 12 derivaciones en los **primeros 10 minutos** de contacto en todo dolor de pecho.
+=1.4
+Dos métodos para la frecuencia:
+- **Ritmo regular**: 300 ÷ cuadros grandes entre dos R. La secuencia se memoriza: 300, 150, 100, 75, 60, 50.
+- **Irregular**: cuenta los QRS en 6 segundos (30 cuadros grandes) y multiplica por 10.
+Análisis en cinco preguntas:
+- ¿Es **rápido o lento**?
+- ¿Es **regular**?
+- ¿Hay **P** antes de cada QRS?
+- ¿El **QRS** es angosto o ancho?
+- ¿**El paciente tiene pulso y cómo está**?
+La quinta es la más importante.
+> Entre dos R hay 4 cuadros grandes: 300 ÷ 4 = 75 por minuto. Regular, con P y QRS angosto: ritmo sinusal normal.
+=2.1
+| Ritmo | Frecuencia | Qué significa
+| Sinusal normal | 60 a 100 | P antes de cada QRS, regular
+| Taquicardia sinusal | 100 a 150, aproximadamente | **Respuesta a algo**: dolor, fiebre, sangrado, miedo
+| Bradicardia sinusal | Menos de 60 | Normal en atletas y al dormir; grave con síntomas
+| Arritmia sinusal | Varía con la respiración | Normal en jóvenes
+La taquicardia sinusal no se trata como tal: **se busca la causa**. En un herido, es sangrado hasta demostrar lo contrario.
+Un cálculo útil: la frecuencia sinusal máxima aproximada es *220 menos la edad*. Una persona de 70 años con 180 por minuto en reposo probablemente no tiene un ritmo sinusal.
+=2.2
+| Ritmo | Cómo se ve | ¿Se descarga?
+| **Fibrilación ventricular** | Línea caótica, sin forma | **Sí**
+| **Taquicardia ventricular sin pulso** | QRS anchos, rápidos, iguales | **Sí**
+| Asistolia | Línea casi plana | No
+| Actividad eléctrica sin pulso | Un ritmo que parece organizado, **pero sin pulso** | No
+En los dos primeros, lo que salva es desfibrilar pronto. En los otros dos, RCP de calidad, epinefrina por personal avanzado y **buscar la causa**.
+Las causas reversibles se recuerdan como **H y T**: hipovolemia, hipoxia, hidrogeniones (acidosis), hipo e hiperpotasemia, hipotermia; tensión (neumotórax), taponamiento, tóxicos, trombosis pulmonar y coronaria.
+Antes de aceptar una asistolia, revisa que los cables estén conectados, aumenta la ganancia y cambia de derivación.
+=2.3
+Una **bradicardia** importa si causa síntomas: presión baja, confusión, dolor de pecho, disnea o choque.
+| Bloqueo AV | Cómo se ve | Gravedad
+| Primer grado | PR largo, todas conducen | Baja
+| Segundo grado, Mobitz I | El PR crece hasta que falta un QRS | Media
+| Segundo grado, Mobitz II | Faltan QRS **sin aviso** | Alta
+| **Tercer grado** | P y QRS cada uno por su lado | Muy alta
+Mobitz II y el de tercer grado pueden detener el corazón: coloca los **parches del desfibrilador** desde el principio y pide apoyo avanzado, que puede usar marcapasos externo.
+En niños, la bradicardia casi siempre es por **falta de oxígeno**: ventila primero.
+=2.4
+Pregunta primero si está **estable**. Es inestable si tiene presión baja, alteración de la conciencia, signos de choque, dolor de pecho o edema pulmonar.
+| Ritmo | QRS | Regular | Pista
+| Fibrilación auricular | Angosto | **No, totalmente irregular** | Sin P; riesgo de EVC
+| Supraventricular | Angosto | Sí | 150 a 250, empieza y termina de golpe
+| Ventricular | **Ancho** | Sí | Puede tener pulso o no
+Toda taquicardia de complejo ancho se trata como **ventricular** hasta demostrar lo contrario.
+El paciente inestable necesita **cardioversión sincronizada** por personal avanzado. Tú: oxígeno si hace falta, monitor, parches puestos, acceso a traslado inmediato y vigilar que no pierda el pulso. Si lo pierde: RCP y descarga.
+=3.1
+Cuando una arteria del corazón se tapa por completo, el segmento **ST se eleva**. Es un infarto en curso: **cada minuto muere músculo**.
+Es significativo si hay elevación de 1 mm o más en **dos derivaciones vecinas** (en V2 y V3 se pide más, de 1.5 a 2.5 mm según sexo y edad).
+| Zona | Derivaciones
+| Inferior | II, III y aVF
+| Anterior y septal | V1 a V4
+| Lateral | I, aVL, V5 y V6
+En un infarto **inferior** puede estar afectado el ventrículo derecho: la nitroglicerina puede desplomar la presión. Avisa y no la des sin indicación.
+Un ECG normal **no descarta** el infarto: se repite cada 10 a 15 minutos si el dolor sigue.
+Activa el **código infarto** con el centro regulador: la meta es abrir la arteria en los primeros 90 a 120 minutos.
+=3.2
+Transmitir el trazo permite que el hospital prepare la sala antes de que llegues.
+- Datos del paciente, edad, hora del inicio del dolor.
+- Trazo de 12 derivaciones, **completo y legible**.
+- Signos vitales y tratamiento.
+- Tiempo estimado de llegada.
+Confirma por voz que lo recibieron: «¿Lo ven?, ¿a dónde lo llevo?». Un mensaje sin respuesta no es una activación.
+Si se usa el teléfono, que sea por el canal autorizado del servicio, **sin nombre visible** en la imagen. Lleva también el original en papel: el térmico se borra con el calor.
+Nunca retrases la salida por enviar el trazo; se manda en camino.
+=3.3
+| Nivel básico | Niveles superiores
+| Colocar monitor y 12 derivaciones | Interpretación completa
+| Reconocer FV, TV, asistolia y ST elevado | Antiarrítmicos
+| **Usar el DEA** | Cardioversión, marcapasos, desfibrilación manual
+| Avisar, transmitir, trasladar | Decidir el tratamiento
+Lo que se espera de ti es un mensaje claro: «Hombre de 58 años, dolor de pecho desde hace 30 minutos, elevación del ST en II, III y aVF, presión 118/70, pulso 62. Solicito código infarto».
+Decir «**no estoy seguro de este trazo, ¿lo pueden ver?**» es una conducta profesional. Inventar una interpretación, no.
+@R
+Dolor de pecho con elevación en derivaciones inferiores: probable infarto con arteria tapada. Se mantiene en reposo absoluto, con monitor y desfibrilador listos; oxígeno sólo si la SpO2 es menor de 90 %, aspirina masticada según protocolo y si no hay contraindicación. Por la localización inferior, se evita la nitroglicerina salvo indicación médica. Se activa código infarto, se transmite el trazo en camino y se va directo a un hospital que pueda abrir la arteria. Se vigila el ritmo: puede entrar en fibrilación en cualquier momento.
+@A
+La fibrilación ventricular y la taquicardia ventricular sin pulso.
+Frecuencia, regularidad, presencia de P, ancho del QRS y el estado del paciente.
+Porque el ECG muestra electricidad, no contracción: puede haber actividad eléctrica sin pulso.
+@G
+Despolarización: Cambio eléctrico que antecede a la contracción.
+Derivación: Cada «punto de vista» desde el que se mira la electricidad del corazón.
+Fibrilación: Actividad eléctrica desordenada que impide la contracción eficaz.
+Código infarto: Activación que prepara al hospital para abrir la arteria.

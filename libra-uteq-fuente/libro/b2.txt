@@ -1,0 +1,419 @@
+#M5
+@I
+Un método ordenado evita olvidos cuando hay ruido, prisa y miedo. La valoración del paciente se hace siempre igual: primero la escena, luego lo que mata, después la historia y los detalles. Repetirla hasta que salga sola es lo que permite pensar bajo presión.
+=1.1
+La escena se evalúa **desde antes de bajar de la unidad** y durante todo el servicio. Responde cinco preguntas: ¿es segura?, ¿qué pasó?, ¿cuántos pacientes hay?, ¿qué necesito?, ¿necesito más ayuda?
+Una escena **segura** es aquella donde los riesgos se identificaron y se controlaron. Es **insegura** si hay violencia activa, fuego, cables caídos, gas, estructura inestable, tránsito sin control o agresor presente. En ese caso se espera a distancia, con visión de la salida, hasta que la autoridad la controle.
+Al acercarte observa con todos los sentidos: gente que corre, olor a gas, silencio extraño, perros, botellas, armas. Estaciona de modo que puedas salir y coloca la unidad como barrera cuando sea vía pública.
+La escena puede dejar de ser segura. Acuerda con tu compañero una **palabra clave** para retirarse de inmediato.
+! Dos personas desmayadas en un mismo lugar cerrado, sin trauma, son monóxido de carbono o gas hasta demostrar lo contrario. No entres.
+=1.2
+Las **precauciones estándar** parten de una idea: toda sangre y todo líquido corporal se trata como si fuera infeccioso, porque nadie trae letrero. El equipo de protección se elige según el riesgo:
+| Situación | Protección
+| Cualquier contacto con el paciente | Guantes de nitrilo
+| Salpicaduras: parto, sangrado, aspiración | Guantes, lentes o careta, cubrebocas, bata
+| Sospecha de tuberculosis, sarampión o varicela | Respirador N95; cubrebocas quirúrgico al paciente
+| Rescate vehicular | Casco, lentes, guantes de trabajo sobre los de nitrilo, chaleco de alta visibilidad
+Se colocan en este orden: bata, respirador, lentes, guantes. **Al retirarlos es cuando más gente se contamina**: guantes, higiene de manos, lentes, bata, respirador al final y manos otra vez.
+Cambia de guantes entre pacientes y antes de tocar el radio, el volante o tu teléfono.
+=1.3
+Una infección necesita una cadena completa: **agente → reservorio → puerta de salida → vía de transmisión → puerta de entrada → huésped susceptible**. Basta romper un eslabón para detenerla, y el más fácil son tus manos.
+Los **cinco momentos** de la higiene de manos son: antes de tocar al paciente, antes de un procedimiento limpio, después del contacto con líquidos, después de tocar al paciente y después de tocar su entorno.
+- Agua y jabón de 40 a 60 segundos si están visiblemente sucias o tras atender diarrea.
+- Solución alcoholada de 20 a 30 segundos en los demás casos.
+El equipo se clasifica según dónde toca:
+| Equipo | Ejemplo | Qué requiere
+| No crítico: piel intacta | Brazalete, camilla | Limpieza y desinfección de bajo nivel
+| Semicrítico: mucosas | Hoja de laringoscopio | Desinfección de alto nivel
+| Crítico: tejido o sangre | Instrumental | Esterilización
+Primero se **limpia** (quitar suciedad) y después se **desinfecta**: el cloro no funciona sobre la sangre seca.
+=1.4
+El trabajo prehospitalario combina desvelo, esfuerzo físico, decisiones rápidas y dolor ajeno. Cuidarte no es un lujo: un TAMP agotado comete errores de dosis, maneja peor y pierde la paciencia.
+- **Estrés agudo**: reacción normal a un evento anormal; temblor, náusea, insomnio de unos días.
+- **Estrés acumulado o desgaste**: cansancio constante, cinismo, sensación de que nada sirve.
+- **Estrés postraumático**: recuerdos que irrumpen, evitación, alerta permanente **por más de un mes**. Requiere atención profesional.
+Lo que ayuda: dormir, comer a horas, hacer ejercicio, hablar con alguien de confianza, limitar el alcohol y pedir ayuda sin esperar a tocar fondo.
+Tus vacunas también son equipo de protección: **hepatitis B, tétanos, influenza, sarampión y COVID-19**.
+Si te pinchas con una aguja usada: lava con agua y jabón sin exprimir, avisa de inmediato y acude a valoración; la profilaxis contra el VIH es más eficaz cuanto antes se inicia, idealmente en las primeras dos horas y **no después de 72**.
+=2.1
+La **impresión general** se forma en los primeros segundos, mientras caminas hacia el paciente. Observa tres cosas: **apariencia** (¿te mira?, ¿cómo está su postura?), **respiración** (¿le cuesta?) y **circulación** (¿color de piel?, ¿sangre a la vista?).
+Con eso decides si está **crítico** o **estable** y si empiezas con compresiones, con un torniquete o con un saludo.
+En un adulto que no responde y no respira con normalidad, se busca el pulso carotídeo por **no más de 10 segundos**; si no se siente con certeza, se inicia RCP.
+Preséntate siempre: «Soy Ana, técnica en atención médica. ¿Me permite ayudarle? ¿Cómo se llama?» Si contesta con una frase completa y coherente, en un instante sabes que su vía aérea está abierta, respira y su cerebro recibe sangre.
+=2.2
+La **evaluación primaria** busca y trata lo que mata, en orden de qué tan rápido mata. Si encuentras un problema, **lo resuelves antes de pasar a la siguiente letra**.
+| Letra | Qué se busca | Qué se hace
+| X · Hemorragia exanguinante | Sangrado masivo externo | Presión, empaquetamiento, torniquete
+| A · Vía aérea y columna | ¿Habla?, ¿ruidos?, ¿sangre o vómito? | Abrir, aspirar, cánula; estabilizar la cabeza si hay mecanismo
+| B · Respiración | Frecuencia, esfuerzo, simetría, ruidos, SpO2 | Oxígeno, ventilar, sellar herida de tórax
+| C · Circulación | Pulso, piel, llenado capilar, otros sangrados | Controlar sangrado, pelvis, abrigar
+| D · Déficit neurológico | AVDI o Glasgow, pupilas, glucosa | Proteger vía aérea, corregir hipoglucemia
+| E · Exposición y ambiente | Descubrir para revisar todo | **Volver a cubrir** y evitar hipotermia
+En un enfermo sin trauma se usa la misma secuencia; la X sólo se confirma.
+La evaluación primaria toma uno o dos minutos. Ante un paciente crítico, el objetivo es estar en camino en **10 minutos o menos**.
+> Un motociclista grita de dolor por el tobillo torcido mientras un charco crece bajo su muslo. El grito te dice que la A está bien; la X es lo que lo está matando.
+=2.3
+La historia orienta el diagnóstico tanto como la exploración. Dos acrónimos ayudan a no olvidar nada.
+| SAMPLE | Pregunta
+| S · Signos y síntomas | ¿Qué siente?
+| A · Alergias | ¿Es alérgico a algo?
+| M · Medicamentos | ¿Qué toma?, ¿lo tomó hoy?
+| P · Pasado médico | ¿Enfermedades, cirugías, embarazo?
+| L · Última ingesta | ¿A qué hora comió o bebió?
+| E · Eventos | ¿Qué hacía cuando empezó?
+Para el dolor se usa OPQRST:
+| OPQRST | Pregunta
+| O · Inicio | ¿Empezó de golpe o poco a poco?
+| P · Provoca o alivia | ¿Qué lo empeora o mejora?
+| Q · Calidad | ¿Cómo es: aprieta, quema, punza?
+| R · Región e irradiación | ¿Dónde?, ¿se va a otro lado?
+| S · Severidad | Del 0 al 10
+| T · Tiempo | ¿Desde cuándo?, ¿constante o va y viene?
+Pregunta de forma abierta: «¿Cómo es su dolor?» da más información que «¿Le aprieta?». Si el paciente no puede contestar, busca en la familia, las recetas, los frascos y el teléfono.
+=2.4
+La **evaluación secundaria** es la revisión de cabeza a pies. Se hace **sólo cuando lo que amenaza la vida está controlado**, y en el paciente crítico, durante el traslado o no se hace.
+Se usa la vista, el oído y el tacto. En trauma se buscan deformidades, contusiones, abrasiones, perforaciones, quemaduras, dolor, laceraciones e inflamación.
+- **Cabeza y cara**: sangre o líquido claro en oídos y nariz, moretones tras las orejas o alrededor de los ojos.
+- **Cuello**: venas distendidas, tráquea desviada, dolor en la línea media.
+- **Tórax**: simetría, crepitación, ruidos en ambos lados.
+- **Abdomen**: rigidez, dolor, distensión, moretones.
+- **Pelvis**: presión suave una sola vez; si duele o se mueve, no se repite.
+- **Extremidades**: pulso, movimiento y sensibilidad en las cuatro.
+- **Espalda**: al rodarlo para subirlo a la tabla.
+La **reevaluación** repite la primaria, los signos vitales y las intervenciones: cada 5 minutos si está inestable, cada 15 si está estable.
+=2.5
+Al terminar la primaria respondes una sola pregunta: **¿este paciente necesita un hospital ya, o puedo seguir valorando aquí?**
+Son prioritarios: vía aérea o respiración comprometida, choque, alteración de la conciencia, hemorragia no controlada, trauma penetrante en cabeza, cuello o tronco, dolor de pecho sugestivo de infarto, signos de EVC, parto complicado y sepsis.
+«Cargar y correr» y «quedarse y actuar» no son escuelas opuestas. En trauma grave, el tratamiento definitivo está en el quirófano: en la escena sólo se hace lo que salva la vida. En el paro cardíaco es al revés: las compresiones de calidad se dan mejor **en el lugar** que en una ambulancia en movimiento.
+El destino correcto no siempre es el más cercano: es el más cercano **que puede resolver** el problema. El centro regulador te ayuda a decidirlo.
+@R
+La impresión general ya dice «crítico». Con guantes y lentes, y tu compañero estabilizando la cabeza, atiendes la X: presión directa sobre el muslo y, como el sangrado es abundante, torniquete alto y apretado, con la hora anotada. Después A (habla, está abierta), B (respiración rápida: revisas tórax y das oxígeno), C (pulso, piel, otros sangrados, pelvis), D (Glasgow, pupilas) y E (lo descubres, revisas y lo cubres). Con ese sangrado y esa respiración está en choque: se traslada antes de 10 minutos y lo demás se hace en camino.
+@A
+Hemorragia exanguinante, vía aérea con control de columna, respiración, circulación, déficit neurológico y exposición con control del ambiente.
+Signos y síntomas, alergias, medicamentos, pasado médico, última ingesta y eventos previos.
+Cuando el paciente es crítico: se hace en camino, sólo si lo que amenaza la vida ya está controlado y sin retrasar la salida.
+@G
+Exanguinante: Sangrado tan abundante que puede matar en minutos.
+Crepitación: Sensación de crujido al palpar; indica fractura o aire bajo la piel.
+Precauciones estándar: Medidas de protección que se aplican con todos los pacientes.
+
+#M6
+@I
+Sin oxígeno el cerebro empieza a dañarse en minutos. Mantener la vía abierta, mover aire y comprimir el pecho son las tres habilidades que con más frecuencia deciden si alguien vive. Son sencillas de explicar y exigen mucha práctica para hacerse bien.
+=1.1
+La forma más rápida de valorar la vía aérea es hacer hablar al paciente: si contesta con voz normal, está abierta. Si no, **mira, escucha y siente**.
+| Ruido | Qué sugiere | Qué hacer
+| Ronquido | La lengua obstruye | Maniobra manual, cánula
+| Gorgoteo | Líquido: sangre, vómito | Aspirar y girar
+| Estridor (agudo, al inspirar) | Cierre de la vía superior | No manipular, oxígeno, traslado urgente
+| Sibilancias (al espirar) | Bronquios cerrados | Broncodilatador según protocolo
+| Silencio con esfuerzo | Obstrucción casi total | Actuar de inmediato
+La causa más frecuente de obstrucción en quien pierde el conocimiento es **su propia lengua**, que cae hacia atrás.
+Una vía abierta ahora puede cerrarse en diez minutos: quemaduras de cara, anafilaxia, trauma de cuello y vómito exigen vigilancia continua.
+=1.2
+**Inclinación de la cabeza y elevación del mentón.** Una mano en la frente, dos dedos en el hueso de la mandíbula. Es la maniobra habitual cuando no se sospecha lesión cervical.
+**Tracción mandibular.** Se usa cuando sí se sospecha. Desde atrás de la cabeza, se empujan hacia adelante los ángulos de la mandíbula sin mover el cuello. Si no logras abrir la vía, usa la inclinación: **un cuello protegido no sirve si no entra aire**.
+En el lactante, la cabeza va en posición neutra, como si olfateara; extenderla demasiado le cierra la tráquea.
+**Aspiración.** El aspirador rígido (Yankauer) es para boca y secreciones espesas; el flexible, para nariz y tubos.
+- Mide de la comisura de la boca al lóbulo de la oreja.
+- Entra sin aspirar y **aspira al salir**.
+- Máximo 10 a 15 segundos en adulto, 10 en niño y 5 en lactante.
+- Oxigena antes y después.
+Si el vómito es abundante, gira al paciente de lado y limpia: no hay aspirador más rápido que la gravedad.
+=1.3
+Las cánulas evitan que la lengua tape la garganta. No protegen contra el vómito ni sustituyen la posición de la cabeza.
+| | Orofaríngea (OPA) | Nasofaríngea (NPA)
+| Cuándo | Inconsciente **sin reflejo nauseoso** | Con reflejo nauseoso o boca trabada
+| Medida | Comisura de la boca al ángulo de la mandíbula | Punta de la nariz al lóbulo de la oreja
+| Cómo | En adulto, con la punta hacia el paladar y se gira 180° | Lubricada, bisel hacia el tabique, recta hacia atrás
+| No usar | Paciente consciente o que da arcadas | Trauma grave en el centro de la cara o sospecha de fractura de base de cráneo
+En niños la orofaríngea se introduce en su posición final, ayudándose con un abatelenguas, sin girarla, para no lastimar el paladar.
+Una cánula chica empuja la lengua hacia atrás y una grande cierra la entrada de la laringe: **medir no es opcional**. Si el paciente empieza a dar arcadas, retírala.
+=1.4
+Cuando alguien con obstrucción pierde el conocimiento, las compresiones de RCP generan presión dentro del tórax y pueden expulsar el objeto.
+- Recuéstalo con cuidado sobre una superficie firme y activa el sistema.
+- Inicia RCP con **30 compresiones**, aunque tenga pulso.
+- Abre la vía aérea y **mira dentro de la boca**. Si ves el objeto, retíralo con los dedos o con pinzas; si no lo ves, no busques a ciegas.
+- Intenta ventilar. Si el pecho no sube, reacomoda la cabeza e intenta otra vez.
+- Continúa con ciclos de compresiones, revisión y ventilaciones.
+Sabrás que se resolvió cuando el pecho se eleve al ventilar. Entonces busca pulso y continúa según lo que encuentres. El personal con nivel superior puede usar laringoscopio y pinzas de Magill: pide ese apoyo desde el inicio.
+=2.1
+Hay **insuficiencia respiratoria** cuando el cuerpo no logra oxigenarse o eliminar CO2. Conviene distinguir dos momentos:
+| Dificultad respiratoria | Falla respiratoria
+| Respira rápido y con esfuerzo | Respira lento, superficial o irregular
+| Ansioso, alerta | Somnoliento, confuso
+| Habla con frases cortadas | No habla
+| SpO2 baja que mejora con oxígeno | SpO2 baja a pesar del oxígeno
+| **Necesita oxígeno** | **Necesita que lo ventilen**
+El paso de la primera a la segunda puede parecer mejoría, porque deja de «luchar». No lo es: se agotó.
+El paciente elige su mejor posición, casi siempre sentado e inclinado hacia adelante. Acostarlo puede provocarle un paro respiratorio.
+! Un asmático agitado que de pronto se queda tranquilo y con sueño está a punto de dejar de respirar.
+=2.2
+El oxígeno se guarda comprimido en cilindros. Uno lleno marca alrededor de **2,000 a 2,200 psi**; se cambia cuando llega a la reserva de seguridad, por lo general 200 psi, y antes si el traslado será largo.
+Duración aproximada: *minutos = (presión − reserva) × factor del cilindro ÷ litros por minuto*. El factor es 0.16 para el cilindro D, 0.28 para el E y 1.56 para el M.
+> Cilindro D a 1,500 psi, reserva de 200, flujo de 10 L/min: (1,500 − 200) × 0.16 ÷ 10 = **20.8 minutos**. No alcanza para un traslado de 40.
+Seguridad:
+- El oxígeno no se quema, pero hace que todo arda con violencia: lejos de flamas, chispas y cigarros.
+- **Nunca grasa, aceite ni cinta** en la válvula o el regulador.
+- Siempre fijo o acostado; un cilindro que cae y rompe la válvula sale como proyectil.
+- Abre despacio antes de conectar el regulador y cierra al terminar.
+- Durante una descarga del desfibrilador, aleja el flujo de oxígeno del pecho.
+=2.3
+El oxígeno se da **para corregir una falta**, no por rutina. En el trauma se busca una SpO2 de 94 % o más; en el infarto sin dificultad respiratoria, sólo si es menor de 90 %.
+| Dispositivo | Flujo | Oxígeno aproximado | Uso
+| Puntas nasales | 1 a 6 L/min | 24 a 44 % | Hipoxia leve; permite hablar
+| Mascarilla simple | 6 a 10 L/min | 40 a 60 % | Hipoxia moderada
+| Mascarilla con reservorio | 10 a 15 L/min | 60 a 90 % | Hipoxia grave, choque, monóxido de carbono
+| Bolsa-válvula-mascarilla con reservorio | 15 L/min | Cerca de 100 % | No respira o respira mal
+La bolsa del reservorio se llena antes de colocarla y no debe colapsarse por completo al inspirar; si lo hace, sube el flujo. Nunca uses una mascarilla simple a menos de 6 L/min: el paciente vuelve a respirar su propio CO2.
+Explica lo que haces: a quien le falta el aire le angustia que le cubran la cara.
+=2.4
+Ventilar con **bolsa-válvula-mascarilla (BVM)** es una de las técnicas más difíciles. Se hace mejor **entre dos personas**: una sella la mascarilla con ambas manos y otra exprime la bolsa.
+- Abre la vía aérea y coloca una cánula.
+- Mascarilla del tamaño correcto: del puente de la nariz al mentón.
+- Técnica «C-E»: pulgar e índice forman una C sobre la mascarilla; los otros tres dedos, una E que levanta la mandíbula **hacia la mascarilla**, no al revés.
+- Exprime durante un segundo, sólo hasta ver que el pecho **empieza a subir**.
+| Paciente con pulso | Ritmo
+| Adulto | 1 cada 6 segundos (10 por minuto)
+| Niño y lactante | 1 cada 2 a 3 segundos (20 a 30 por minuto)
+Ventilar de más es el error más común y daña: llena el estómago de aire, provoca vómito y reduce el regreso de sangre al corazón.
+Si el pecho no sube: reacomoda la cabeza, mejora el sello, cambia la cánula, aspira, revisa si hay obstrucción.
+=3.1
+Hay paro cardíaco cuando la persona **no responde, no respira con normalidad y no tiene pulso**. Se comprueban respiración y pulso al mismo tiempo, en no más de 10 segundos.
+La **cadena de supervivencia** ordena lo que debe suceder. Las guías de 2025 volvieron a una sola cadena para adultos y niños, dentro y fuera del hospital. Sus eslabones son reconocer y activar el sistema, iniciar RCP de calidad, desfibrilar, dar atención avanzada, cuidados después del paro, y recuperación.
+Los primeros tres dependen de ti y de la comunidad. Cada minuto sin RCP ni desfibrilación reduce de manera importante la probabilidad de sobrevivir.
+No se inicia RCP cuando hay riesgo para el rescatador o **signos evidentes de muerte**: rigidez, livideces, decapitación, descomposición, o cuando existe una orden válida de no reanimar.
+En el paciente que **tiene pulso pero no respira** se ventila sin compresiones y se revisa el pulso cada dos minutos.
+=3.2
+| | Adulto | Niño (1 año a pubertad) | Lactante
+| Dónde | Mitad inferior del esternón | Igual | Centro del pecho, debajo de la línea de los pezones
+| Con qué | Dos manos | Una o dos manos | Talón de una mano o dos pulgares rodeando el tórax
+| Profundidad | 5 a 6 cm | Un tercio del tórax, unos 5 cm | Un tercio del tórax, unos 4 cm
+| Ritmo | 100 a 120/min | 100 a 120/min | 100 a 120/min
+| Un rescatador | 30:2 | 30:2 | 30:2
+| Dos rescatadores | 30:2 | 15:2 | 15:2
+Las cinco claves de una RCP de calidad: **profundidad, ritmo, dejar que el tórax se reexpanda, mínimas pausas y no ventilar de más**.
+Las pausas deben durar menos de 10 segundos. El rescatador se cambia **cada dos minutos**, porque la profundidad disminuye antes de que se sienta cansado.
+Las guías de 2025 ya no recomiendan la técnica de dos dedos en lactantes, porque comprime menos.
+=3.3
+El DEA analiza el ritmo y decide si una descarga sirve. Puede corregir la **fibrilación ventricular** y la **taquicardia ventricular sin pulso**; no funciona en la asistolia.
+- Enciéndelo en cuanto llegue, **sin detener las compresiones**.
+- Descubre y seca el pecho. Rasura si el vello impide el contacto.
+- Coloca un parche debajo de la clavícula derecha y otro en el costado izquierdo, bajo la axila.
+- Detén las compresiones sólo para analizar: «¡Nadie lo toque!».
+- Si indica descarga, verifica que todos estén lejos y oprime.
+- **Reinicia compresiones de inmediato**, sin buscar pulso, por dos minutos.
+| Situación | Qué hacer
+| Agua | Sacarlo del charco y secar el pecho
+| Marcapasos | Parche a unos 2.5 cm de la protuberancia
+| Parche de medicamento | Retirarlo con guante y limpiar
+| Menor de 8 años | Parches pediátricos; si no hay, los de adulto, uno al frente y otro en la espalda
+| Embarazada | Se usa igual
+No retires el sostén de manera rutinaria si puedes colocar los parches sobre la piel: acomodarlo ahorra tiempo.
+=3.4
+Con dos personas, una comprime y la otra maneja la vía aérea y el DEA. El trabajo se vuelve más eficiente si cada quien sabe qué sigue.
+- El primero empieza compresiones; el segundo enciende el DEA y coloca parches **alrededor de sus brazos**.
+- Quien comprime cuenta en voz alta: «…28, 29, 30».
+- El segundo da 2 ventilaciones en menos de 10 segundos.
+- El cambio de papeles coincide con el análisis del DEA, y debe tomar **menos de 5 segundos**.
+Con un dispositivo avanzado colocado, las compresiones son continuas y se da **una ventilación cada 6 segundos**.
+Frases útiles: «Más profundo», «Deja subir el pecho», «Vas muy rápido», «Cambio en diez segundos». Corregir a un compañero durante una RCP no es una ofensa; callarse sí es un error.
+@R
+Se comprueba que no responde, se pide ayuda y el DEA. En menos de 10 segundos se verifica que no respira con normalidad ni tiene pulso. Empiezan las compresiones: 5 a 6 cm, 100 a 120 por minuto. Mientras una persona comprime, otra coloca los parches sin detenerla. El DEA analiza; si indica descarga, se alejan todos, se oprime y se retoman compresiones de inmediato por dos minutos. Se ventila con BVM en relación 30:2, se cambia el compresor cada dos minutos y se pide apoyo avanzado. Si recupera el pulso, se revisa respiración, se ventila si hace falta y se traslada.
+@A
+De 100 a 120 por minuto y de 5 a 6 cm de profundidad.
+Se reinician las compresiones de inmediato durante dos minutos, sin detenerse a buscar pulso.
+Cuando se sospecha lesión de la columna cervical; si no abre la vía, se usa la inclinación de la cabeza.
+@G
+BVM: Bolsa-válvula-mascarilla.
+Estridor: Ruido agudo al inspirar que indica estrechez de la vía aérea superior.
+Reexpansión: Regreso completo del tórax después de cada compresión.
+Reflejo nauseoso: Arcada que aparece al tocar la garganta; indica que no debe usarse la cánula orofaríngea.
+
+#M7
+@I
+La lesión que más saca de servicio al personal de ambulancias es la de espalda. Y la falla que más daña a los pacientes, después de las técnicas, es la de comunicación. Este capítulo enseña a mover cuerpos y a mover información sin que nadie salga lastimado.
+=1.1
+La fuerza para levantar sale de las **piernas**, no de la espalda. Los principios son siempre los mismos:
+- Conoce el peso, tu límite y cuánta ayuda necesitas **antes** de empezar.
+- Pies separados al ancho de los hombros, uno un poco adelante.
+- Espalda recta, abdomen firme, mirada al frente.
+- Carga pegada al cuerpo.
+- Dobla rodillas y cadera, no la cintura.
+- Gira con los pies: nunca tuerzas el tronco con peso.
+- Siempre que puedas, **empuja en lugar de jalar**.
+El agarre de fuerza es con palmas hacia arriba y manos separadas unos 25 cm.
+Si tienes dudas, pide más manos. Llegar cinco minutos tarde por esperar ayuda es mejor que dejar caer al paciente. El acondicionamiento de piernas, abdomen y espalda forma parte de la preparación para este trabajo.
+=1.2
+La urgencia con la que se mueve a alguien depende del riesgo:
+| Movimiento | Cuándo | Ejemplos
+| De emergencia | Peligro inmediato: fuego, explosión, o no se puede dar atención vital donde está | Arrastre de ropa, de cobija, por axilas
+| Urgente | El paciente está inestable | Extracción rápida
+| No urgente | Estable y escena segura | Levantamiento directo, con sábana, por extremidades
+En los arrastres se jala **en el sentido del eje largo del cuerpo**, para que la columna no se doble.
+El levantamiento por extremidades (uno bajo las axilas, otro en las rodillas) es útil en espacios cortos, pero **no se usa si se sospecha lesión de columna, brazos o piernas**.
+Para pasar de cama a camilla, se ponen ambas a la misma altura, con frenos, y se desliza con sábana entre varias personas.
+Una persona manda: «A la cuenta de tres: uno, dos, tres». Antes se aclara si el movimiento es **en** el tres o **después** del tres.
+=1.3
+| Equipo | Para qué | Cuidado principal
+| Camilla de ambulancia | Traslado habitual | Siempre con cinturones y barandales; es inestable de lado
+| Silla de traslado | Escaleras y pasillos estrechos | No en trauma de columna ni inconsciente
+| Camilla rígida (tabla larga) | Extraer y mover distancias cortas | Retirar en cuanto sea posible: produce dolor y úlceras
+| Camilla de cuchara | Levantar sin rodar | Cerrar los broches sin pellizcar
+| Camilla marina o de lona | Espacios angostos, muchas personas | No inmoviliza la columna
+Los cinturones van en tórax, cadera y piernas, **más los de los hombros**: sin ellos, en un frenado el paciente se desliza hacia adelante.
+La camilla se mueve con los pies del paciente por delante; al subir escaleras, la cabeza va primero. Se baja a una altura intermedia en terreno irregular. Nunca se deja sola con un paciente encima.
+Avisa al paciente antes de cada movimiento: «Vamos a levantarlo, va a sentir un jalón».
+=2.1
+Un paciente asustado coopera menos y sus signos se alteran. Comunicar bien también es tratamiento.
+- Preséntate con nombre y función. Pregunta cómo le gusta que le digan.
+- Ponte **a la altura de sus ojos**.
+- Usa palabras comunes y una idea a la vez.
+- Explica antes de tocar.
+- No mientas: «Esto va a doler unos segundos» genera más confianza que «no pasa nada».
+- Escucha sin interrumpir.
+Con la **familia**, asigna a un integrante del equipo para informarla. Darle una tarea («busque sus medicinas y su credencial») ayuda a todos.
+Evita: «Cálmese», «Ya sé cómo se siente», «Va a estar bien». Mejor: «Veo que está asustada. Estoy aquí y voy a explicarle qué estamos haciendo».
+Para dar una mala noticia, usa palabras claras: **«murió»**, no «se nos fue».
+=2.2
+Un equipo no es un grupo de personas haciendo cosas al mismo tiempo. Tiene un **líder** que ve el panorama, asigna tareas y decide; los demás ejecutan, avisan y pueden cuestionar.
+La **comunicación en circuito cerrado** evita errores:
+- El líder ordena **con nombre**: «Luis, toma la presión».
+- Luis repite: «Tomo la presión».
+- Al terminar informa: «Presión 90 sobre 60».
+- El líder confirma: «Recibido, 90 sobre 60».
+Si ves un riesgo, dilo de manera gradual y clara: «Me preocupa que esté dejando de respirar», «Creo que debemos ventilar», «**Alto, no es seguro**». Cualquier integrante puede detener una acción insegura.
+> «Alguien tráigame oxígeno» hace que nadie vaya, o que vayan tres. «Marta, oxígeno a 15 litros con reservorio» se cumple.
+=2.3
+El radio es público y limitado: todos escuchan y sólo uno habla a la vez.
+- Escucha antes de transmitir.
+- Oprime el botón, **espera un segundo** y habla a unos 5 cm del micrófono.
+- Di primero a quién llamas y luego quién eres: «Centro, unidad 12».
+- Mensajes cortos, sin nombres de pacientes ni groserías.
+- Números dígito por dígito: «uno-cinco, quince».
+- Repite las instrucciones recibidas.
+Las **claves** numéricas varían entre instituciones: aprende las de tu servicio. Ante la duda, el lenguaje claro es más seguro que una clave mal entendida.
+El alfabeto fonético evita confusiones con placas y nombres: Alfa, Bravo, Charlie, Delta, Eco, Foxtrot, Golf, Hotel, India, Julieta, Kilo, Lima, Mike, Noviembre, Oscar, Papá, Quebec, Romeo, Sierra, Tango, Uniforme, Víctor, Whisky, X-ray, Yankee, Zulú.
+=2.4
+La entrega es el momento en que más información se pierde. Un formato fijo ayuda a que no falte nada. En trauma se usa **MIST** y en enfermedad, **SBAR**:
+| MIST | SBAR
+| M · Mecanismo | S · Situación: quién es y qué tiene
+| I · Lesiones encontradas | B · Antecedentes
+| S · Signos vitales | A · Evaluación: hallazgos y tendencia
+| T · Tratamiento dado y hora | R · Qué se necesita
+Dura menos de un minuto, se dice una vez a todo el equipo y **antes** de pasar al paciente de camilla, salvo que requiera RCP.
+Entrega también las pertenencias, los medicamentos que tomaba y la copia del FRAP con firmas. La responsabilidad termina cuando **personal de igual o mayor capacidad lo recibe**, no cuando la camilla cruza la puerta.
+> «Hombre de 34 años, motociclista contra auto a 60 km/h, con casco. Herida en muslo derecho con sangrado masivo y dolor en pelvis. Pulso 128, presión 92/60, Glasgow 14. Torniquete a las 14:12 y faja pélvica. Sin alergias conocidas.»
+@R
+El dolor de pecho es una emergencia y el paciente **no debe caminar ni bajar escaleras** por su cuenta: el esfuerzo aumenta el trabajo del corazón. Se pide apoyo desde el inicio por su peso. Mientras llega, se valora, se toman signos, se da oxígeno si lo requiere y se hace lo que indique el protocolo. Se usa silla de traslado con cinturones, al menos cuatro personas, una que guíe de espaldas y una sola voz de mando. Se revisa la ruta antes de cargar, se retiran tapetes y se abren puertas.
+@A
+Cuando hay un peligro inmediato en la escena o el paciente está inestable y no puede recibir atención vital donde se encuentra.
+La orden dirigida por nombre que el receptor repite, cumple e informa, y que el líder confirma.
+Quién es y qué le pasó, hallazgos o lesiones, signos vitales con su tendencia, tratamiento dado con horas, antecedentes y necesidades.
+@G
+Circuito cerrado: Forma de comunicar en la que el mensaje se repite y se confirma.
+MIST: Mecanismo, lesiones, signos y tratamiento.
+SBAR: Situación, antecedentes, evaluación y recomendación.
+
+#M8
+@I
+En el trauma, el reloj corre contra la sangre. Una persona con una arteria grande abierta puede morir en pocos minutos, mucho antes de llegar al quirófano. Este capítulo enseña a imaginar la lesión a partir de la escena, a detener el sangrado y a reconocer el choque cuando todavía se puede revertir.
+=1.1
+La **cinemática** estudia cómo la energía produce lesiones. La primera ley de Newton dice que un cuerpo en movimiento sigue en movimiento hasta que algo lo detiene. La energía no desaparece: se transforma, y en un choque se transforma en daño.
+La fórmula explica por qué la velocidad mata más que el peso: **energía = ½ × masa × velocidad²**. Al duplicar la masa, la energía se duplica; al duplicar la velocidad, **se cuadruplica**.
+En todo choque ocurren tres impactos:
+- El vehículo contra el objeto.
+- El ocupante contra el interior del vehículo.
+- **Los órganos contra las paredes del cuerpo**: el cerebro contra el cráneo, el hígado contra las costillas, la aorta que se desgarra.
+El tercero no se ve. También importa la **distancia de frenado**: un auto que se deforma absorbe energía que no llega a la persona.
+> A 40 km/h y a 80 km/h el auto es el mismo, pero a 80 hay cuatro veces más energía que absorber.
+=1.2
+**Trauma cerrado.** La piel no se abre, la fuerza se reparte y las lesiones son internas.
+| Impacto | Lesiones que se buscan
+| Frontal | Cabeza, cuello, tórax contra el volante, rodilla y cadera contra el tablero
+| Lateral | Costillas, bazo o hígado, pelvis, cuello
+| Trasero | Cuello
+| Volcadura | Cualquiera; expulsión del vehículo
+| Motocicleta | Cabeza, ambos fémures, pelvis, abrasiones
+| Atropellamiento | Piernas, tronco contra el cofre, cabeza contra el piso
+**Trauma penetrante.** Un objeto perfora. El arma blanca es de baja energía y daña su trayecto; el proyectil crea además una cavidad. El orificio de piel no dice la profundidad ni el camino.
+**Explosión.** Lesiona en fases: primaria, por la onda de presión (oídos, pulmón, intestino); secundaria, por fragmentos; terciaria, al salir lanzado; cuaternaria, por quemaduras, humo y aplastamiento; quinaria, por sustancias contaminantes.
+=1.3
+El **índice de sospecha** es la capacidad de pensar en una lesión grave antes de que se note. Algunos datos obligan a considerar un centro de trauma:
+- Caída de más de 3 metros.
+- Expulsión del vehículo, parcial o completa.
+- Muerte de otro ocupante en la misma cabina.
+- Deformación importante del habitáculo.
+- Atropellamiento con impacto fuerte.
+- Motociclista separado de su moto a velocidad considerable.
+- Herida penetrante en cabeza, cuello, tronco o parte proximal de las extremidades.
+Hay pacientes que se lesionan más con menos: **adultos mayores, niños, embarazadas y quienes toman anticoagulantes**. En ellos, una caída desde su propia altura puede ser grave.
+Describe el mecanismo al hospital: velocidad estimada, cinturón, bolsas de aire, daño del vehículo. Nadie allá vio la escena.
+=2.1
+Un adulto tiene cerca de **70 ml de sangre por kilogramo**, unos 5 litros. La gravedad depende de cuánta pierde y qué tan rápido.
+La hemorragia **externa** se ve, aunque la ropa, el piso de tierra o el asiento la esconden: pasa la mano enguantada por debajo del paciente y mira el guante.
+La **interna** se sospecha. Cabe suficiente sangre para morir en cinco lugares: **tórax, abdomen, pelvis, muslos y el piso** (la externa).
+| Señales de hemorragia interna
+| Mecanismo importante con choque sin causa visible
+| Abdomen rígido, doloroso o que crece
+| Moretones en flancos o alrededor del ombligo
+| Muslo hinchado y tenso
+| Sangre en vómito, heces u orina
+Una persona puede morir de una hemorragia interna sin una sola gota a la vista. Su tratamiento no está en tu unidad: está en el quirófano, y lo que tú aportas es **reconocerla y llegar rápido**.
+=2.2
+El control empieza con lo más simple:
+- **Presión directa**: descubre, localiza el punto exacto que sangra y presiona con ambas manos, brazos rectos, sin soltar.
+- **Empaquetamiento**: si la herida es profunda o está donde no cabe un torniquete (ingle, axila, cuello), mete gasa hasta el fondo, sobre el vaso, hasta llenarla por completo, y **presiona 3 minutos** si es hemostática, o unos 10 si es gasa común.
+- **Vendaje compresivo**: libera tus manos cuando el sangrado ya cedió.
+No levantes la gasa para revisar: arrancas el coágulo. Si se empapa, la presión está mal dirigida; agrega material y corrige el punto.
+En el cuello se presiona con una sola zona y un apósito oclusivo, **sin rodearlo con vendaje**. En una herida de tórax o abdomen no se empaqueta.
+Un objeto incrustado no se retira: se fija y se presiona alrededor. La excepción es cuando impide la RCP o la vía aérea.
+=2.3
+El **torniquete** detiene toda la circulación hacia una extremidad. Usado a tiempo salva vidas y, colocado por menos de dos horas, rara vez causa daño permanente.
+- Colócalo de **5 a 7 cm arriba de la herida**, nunca sobre una articulación. Si no ves de dónde sangra, lo más alto posible.
+- Ajusta la banda y gira la varilla hasta que **el sangrado se detenga y no haya pulso distal**.
+- Asegura la varilla y **anota la hora**.
+- Duele mucho: avísale y no lo aflojes por eso.
+- Si sigue sangrando, aprieta más o coloca un segundo, junto al primero.
+No lo cubras, no lo aflojes «para que circule» y dilo en la entrega. Un cinturón o un cordón improvisado suele fallar: aprieta las venas, pero no la arteria, y el sangrado aumenta.
+Los **agentes hemostáticos** son gasas con sustancias que aceleran la coagulación. Funcionan sólo si se empaqueta hasta el fondo y se sostiene la presión.
+! Un torniquete flojo es peor que no poner ninguno.
+=3.1
+El **choque** es la falta de perfusión suficiente en los tejidos. No es «presión baja»: es que las células no reciben oxígeno.
+Evoluciona en etapas:
+| Etapa | Qué ocurre | Qué ves
+| Compensado | El cuerpo acelera el corazón y cierra vasos | Ansiedad, taquicardia, piel pálida y fría, sed; **presión normal**
+| Descompensado | La compensación ya no alcanza | Confusión, pulso débil, presión baja
+| Irreversible | Muerte celular | Inconsciencia, bradicardia, falla de órganos
+En el trauma se forma un círculo que se alimenta a sí mismo: la **hipotermia**, la **acidosis** y la **coagulopatía**. El frío impide coagular, sangra más, llega menos oxígeno, hay más ácido y coagula todavía peor. Muchos autores suman la **hipocalcemia** y hablan del «diamante letal».
+Tú puedes romperlo desde la calle: **deteniendo el sangrado, abrigando al paciente y llegando pronto**.
+=3.2
+| Tipo | Qué falla | Causas | Cómo luce
+| Hipovolémico | Falta contenido | Hemorragia, deshidratación, quemaduras | Piel fría y pálida, taquicardia
+| Distributivo | Los vasos se dilatan | Sepsis, anafilaxia, lesión medular | Piel caliente o enrojecida; en la lesión medular, pulso lento
+| Cardiogénico | Falla la bomba | Infarto, arritmia, contusión cardíaca | Piel fría, dificultad para respirar, estertores
+| Obstructivo | Algo impide el paso de sangre | Neumotórax a tensión, taponamiento, embolia pulmonar | Venas del cuello distendidas, dificultad respiratoria
+Imagina una alberca con bomba: puede faltarle agua, agrandarse la alberca, descomponerse la bomba o taparse la tubería. El resultado es el mismo, pero el arreglo es distinto.
+En el herido, **todo choque es hemorrágico hasta que se demuestre lo contrario**.
+=3.3
+Busca el choque en su etapa compensada: *¿por qué está inquieto?, ¿por qué su piel está fría?, ¿por qué su pulso es de 120?*
+Manejo del nivel básico:
+- Controla el sangrado visible. Coloca **faja pélvica** si hay dolor de pelvis con mecanismo importante.
+- Asegura la vía aérea y da oxígeno para mantener 94 % o más.
+- Acuéstalo boca arriba. No es necesario elevar las piernas de manera rutinaria.
+- **Abrígalo**: retira la ropa mojada, cúbrelo, cierra puertas, sube la calefacción.
+- Nada por la boca.
+- Traslado en menos de 10 minutos, con aviso al hospital.
+Los líquidos intravenosos, cuando el personal autorizado los indica, **no sustituyen la sangre**. En el trauma se busca una sistólica de 80 a 90 mmHg hasta llegar a cirugía; si hay lesión de cráneo, al menos 110.
+! La sed y la inquietud son signos de choque, no de mal carácter.
+@R
+Tiene tres posibles fuentes de sangrado: abdomen, pelvis y fémur. Está pálido y con pulso de 130: es choque, aunque la presión todavía fuera normal. Primero se descarta hemorragia externa; luego vía aérea, oxígeno y revisión del tórax. Se coloca faja pélvica, se inmoviliza el muslo de forma rápida y se abriga. El abdomen distendido significa que necesita un quirófano: se sale antes de 10 minutos, se avisa al hospital con formato MIST y se toman signos cada cinco minutos en camino. Entretenerse en una férula perfecta le quitaría tiempo de vida.
+@A
+Porque el cuerpo compensa acelerando el corazón y cerrando vasos; la presión cae cuando esa reserva se agotó.
+La hora exacta de colocación, y se informa en la entrega.
+Porque el frío impide que la sangre coagule, aumenta el sangrado y forma parte del círculo de hipotermia, acidosis y coagulopatía.
+@G
+Cinemática: Estudio de cómo el movimiento y la energía producen lesiones.
+Hemostático: Que ayuda a detener el sangrado.
+Coagulopatía: Incapacidad de la sangre para coagular bien.
+Empaquetamiento: Relleno de una herida profunda con gasa hasta el punto que sangra.

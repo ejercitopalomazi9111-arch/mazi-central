@@ -1,0 +1,522 @@
+#M19
+@I
+Las enfermedades del corazón son la primera causa de muerte en México, y detrás de muchas hay una hipertensión que nadie midió. En este capítulo aprenderás a distinguir la presión alta que puede esperar de la que está dañando un órgano, y a mover rápido al paciente con infarto o EVC hacia el hospital que puede resolverlo.
+=1.1
+La **hipertensión arterial** es la elevación sostenida de la presión. En México se diagnostica, por lo general, con cifras de **140/90 mmHg o más** en varias mediciones; algunas guías internacionales usan 130/80. Casi siempre **no duele ni avisa**.
+Con los años endurece las arterias y obliga al corazón a trabajar de más. De ahí vienen el infarto, el EVC, la insuficiencia cardíaca y la enfermedad renal.
+El paciente crónico que encontrarás suele:
+- No saber que es hipertenso.
+- Haber dejado el medicamento «porque ya se sentía bien».
+- Tener además diabetes, obesidad o colesterol alto.
+Pregunta: «¿Cuál es su presión de siempre?, ¿qué toma?, ¿lo tomó hoy?». Un hipertenso acostumbrado a 170 puede estar en choque con 110.
+Una cifra alta con dolor, miedo o la vejiga llena no es hipertensión: repite después de cinco minutos en reposo.
+=1.2
+Ambas presentan cifras muy altas, con frecuencia de **180/120 o más**. La diferencia no está en el número sino en el **daño a un órgano**.
+| | Urgencia (elevación grave sin daño) | **Emergencia hipertensiva**
+| Órganos | Sin daño agudo | Cerebro, corazón, riñón, ojos o aorta dañándose
+| Síntomas | Ninguno o leves | Confusión, déficit, dolor de pecho, disnea, visión borrosa
+| Tiempo para bajarla | Horas a días, con tratamiento oral | Minutos a horas, en hospital
+| Qué haces | Reposo, repetir, valorar traslado | **Traslado inmediato**, monitor
+! No intentes bajar la presión rápido. Un cerebro acostumbrado a presión alta puede infartarse si cae de golpe. Nunca se da nifedipino sublingual.
+Coloca al paciente semisentado, en un ambiente tranquilo, y toma la presión en **ambos brazos**.
+=1.3
+| Órgano | Qué ocurre | Qué buscas
+| **Cerebro** | EVC, encefalopatía | Dolor de cabeza intenso, confusión, vómito, convulsión, debilidad
+| **Corazón** | Infarto, falla aguda, edema pulmonar | Dolor de pecho, disnea, estertores, tobillos hinchados
+| **Aorta** | Disección | Dolor que desgarra, pulsos diferentes
+| **Riñón** | Falla aguda | Poca orina, hinchazón
+| **Ojos** | Hemorragia, edema | Visión borrosa, manchas
+Una revisión rápida de dos minutos: sonríe, levanta ambos brazos, repite una frase, ¿ve bien?, ¿le duele el pecho?, ¿respira bien acostado?, ¿cuánto ha orinado?
+Cualquier respuesta alterada convierte la presión alta en **emergencia**.
+=1.4
+En el embarazo, la presión alta tiene otras reglas. A partir de la semana 20, **140/90 con proteína en orina o síntomas** sugiere preeclampsia. **160/110 o más** es grave aunque se sienta bien.
+Señales de alarma: dolor de cabeza que no cede, luces o visión borrosa, dolor en la boca del estómago o bajo las costillas derechas, hinchazón súbita de cara y manos.
+Puede aparecer también **hasta seis semanas después del parto**.
+Manejo inicial: de lado izquierdo, luz tenue, poco ruido, sin sirena si es posible, oxígeno si lo requiere y material listo por si convulsiona. Se avisa como **código mater**. El tema se desarrolla en el capítulo de gineco-obstetricia.
+=2.1
+El **síndrome coronario agudo** reúne la angina inestable y el infarto. Una placa se rompe dentro de una arteria del corazón, se forma un coágulo y el músculo se queda sin oxígeno.
+El dolor típico **oprime** el centro del pecho, dura más de 15 a 20 minutos, se va al brazo, cuello, mandíbula o espalda y se acompaña de sudor frío, náusea y falta de aire.
+No siempre es así. **Mujeres, diabéticos y adultos mayores** pueden tener sólo cansancio, náusea, falta de aire o «indigestión».
+Manejo:
+- Reposo absoluto: no camina.
+- Monitor y **ECG de 12 derivaciones en 10 minutos**.
+- Aspirina masticada según protocolo.
+- Oxígeno si la SpO2 es menor de 90 %.
+- Nitroglicerina propia sólo si cumple condiciones.
+- DEA a la mano.
+- **Código infarto** si hay elevación del ST.
+Anota la hora exacta en que empezó el dolor.
+=2.2
+En la **insuficiencia cardíaca** el corazón no logra bombear lo que recibe y la sangre se acumula hacia atrás.
+| Falla izquierda | Falla derecha
+| Líquido en los pulmones | Líquido en el cuerpo
+| Disnea, peor acostado | Tobillos hinchados
+| Tos con espuma rosada | Venas del cuello distendidas
+| Estertores (crujidos) | Hígado crecido, abdomen hinchado
+El **edema agudo de pulmón** es la forma más grave: el paciente se ahoga en su propio líquido. Despierta de noche, sentado, sudoroso, con labios morados.
+- **Siéntalo con las piernas colgando.** Nunca lo acuestes.
+- Oxígeno a alta concentración.
+- **CPAP** si está disponible y autorizado.
+- Nada de líquidos intravenosos libres.
+- Si se agota, ventila con bolsa.
+Pregunta cuántas almohadas usa para dormir, si subió de peso en pocos días y si dejó el diurético.
+=2.3
+El paciente refiere «aleteo», latidos saltados o desmayo. Pregunta cuándo empezó, qué hacía, si ha tomado estimulantes, cafeína o bebidas energéticas y si tiene marcapasos.
+| Estable | Inestable
+| Despierto, presión normal | Presión baja, confuso, dolor de pecho, disnea
+| Monitor, trazo, traslado | Parches puestos, apoyo avanzado, traslado inmediato
+Las **maniobras vagales** (soplar con fuerza una jeringa por 15 segundos y acostarlo elevando las piernas) pueden detener una taquicardia supraventricular estable; se hacen sólo si el protocolo lo permite y con monitor.
+No masajees el cuello: en un adulto mayor puedes desprender una placa y causar un EVC.
+Un desmayo **sin aviso**, durante el ejercicio o acostado, sugiere arritmia y se traslada siempre.
+=2.4
+La **disección** ocurre cuando se rasga la capa interna de la aorta y la sangre se abre paso dentro de la pared. Es poco común y muy letal.
+Sospéchala ante:
+- Dolor **máximo desde el primer segundo**, «como si me desgarraran», en pecho o entre los omóplatos, que se desplaza.
+- Hipertensión.
+- **Diferencia de más de 20 mmHg** entre ambos brazos, o un pulso ausente.
+- Déficit neurológico o desmayo junto con dolor de pecho.
+- Estatura alta con dedos largos (síndrome de Marfan), embarazo avanzado, cocaína.
+Aquí la **aspirina y la nitroglicerina pueden hacer daño**: si hay sospecha, no se dan y se consulta. Reposo total, movimientos suaves, traslado a un hospital con cirugía cardiovascular y aviso claro: «Sospecha de disección».
+=2.5
+En el **choque cardiogénico** la bomba falla: no hay pérdida de sangre, pero los tejidos no se perfunden. La causa principal es un infarto extenso.
+Se ve así: presión sistólica menor de 90, piel fría y sudorosa, confuso, pulso débil y **dificultad para respirar con estertores**. Esa combinación de «frío y mojado» lo distingue del hemorrágico.
+- Posición semisentada si tolera; si la presión es muy baja, acostado.
+- Oxígeno y apoyo de la ventilación.
+- Monitor, parches y ECG.
+- **Sin nitroglicerina** y con líquidos sólo por indicación.
+- Traslado inmediato a un hospital con hemodinamia.
+La mortalidad es alta. Reconocerlo y elegir bien el hospital es lo que más puedes aportar.
+=3.1
+El **evento vascular cerebral** es la pérdida súbita de una función por falta de sangre o sangrado en el cerebro.
+| | Isquémico (cerca de 85 %) | Hemorrágico (cerca de 15 %)
+| Qué pasa | Un coágulo tapa la arteria | Una arteria se rompe
+| Inicio | Súbito, a veces al despertar | Súbito, con actividad
+| Dolor de cabeza | Poco | Intenso, «el peor de mi vida»
+| Conciencia | Suele conservarse | Puede perderse; vómito
+En la calle **no se pueden distinguir con certeza**: se necesita una tomografía. Por eso **no se da aspirina**.
+El **ataque isquémico transitorio** produce los mismos síntomas, pero desaparecen, casi siempre en menos de una hora. No es un susto: es un aviso. El riesgo de EVC es mayor en los siguientes dos días, así que **se traslada aunque ya esté bien**.
+Se calcula que se pierden cerca de dos millones de neuronas por minuto sin circulación.
+=3.2
+La **escala de Cincinnati** evalúa tres cosas:
+| Prueba | Cómo | Anormal
+| **Cara** | «Sonría» o «enseñe los dientes» | Un lado no se mueve
+| **Brazos** | Ojos cerrados, brazos al frente 10 segundos | Uno cae o no sube
+| **Habla** | «En Querétaro el cielo es azul» | Arrastra, se equivoca o no habla
+Un signo anormal y de inicio súbito da una probabilidad alta de EVC.
+Agrega **equilibrio y vista** (BE-FAST), porque los EVC de la parte posterior del cerebro se presentan con mareo intenso, visión doble o pérdida del equilibrio y pasan inadvertidos.
+Otras escalas, como RACE o LAMS, ayudan a sospechar la obstrucción de una arteria grande.
+**Mide la glucosa siempre**: la hipoglucemia imita un EVC y se corrige en minutos. También lo imitan la convulsión, la migraña y la intoxicación.
+=3.3
+La pregunta más importante es: **¿a qué hora se le vio normal por última vez?** No cuándo lo encontraron.
+> Se acostó bien a las 22:00 y despertó a las 6:00 sin poder hablar. La hora que cuenta son las **22:00**, no las 6:00.
+| Tratamiento | Ventana habitual
+| Medicamento que disuelve el coágulo | Hasta **4.5 horas**
+| Retirar el coágulo con catéter | Hasta 6 horas; en casos elegidos, **hasta 24**
+Nunca decidas que «ya es tarde»: eso lo define el hospital con imagen.
+Lleva a un familiar que sepa la historia, o su teléfono, y la lista de medicamentos. Pregunta específicamente por **anticoagulantes** y cirugías recientes.
+=3.4
+El **código cerebro** prepara tomografía y especialistas antes de que llegues.
+En la escena, no más de **10 a 15 minutos**:
+- Vía aérea; de lado si vomita.
+- Oxígeno sólo si la SpO2 es menor de 94 %.
+- Cincinnati, glucosa, hora de inicio, signos.
+- **No bajes la presión.**
+- Nada por la boca, ni agua ni pastillas.
+- Protege el lado débil.
+- En camino, avisa y transmite datos.
+El destino es un hospital con **tomografía y tratamiento para EVC las 24 horas**, aunque quede un poco más lejos. Pregunta al centro regulador.
+Habla con el paciente aunque no conteste: puede entender todo. «Sé que me escucha y que no puede responder. Vamos al hospital; le voy a ir explicando».
+@R
+Debilidad súbita de un brazo y habla arrastrada: EVC hasta demostrar lo contrario. Han pasado 40 minutos, así que está dentro de la ventana. Se confirma la hora en que fue vista normal, se aplica Cincinnati, se mide la glucosa y se revisa vía aérea. No se da nada por la boca, tampoco aspirina, y no se baja la presión. Se pregunta por anticoagulantes, se lleva al familiar y se activa **código cerebro** hacia un hospital con tomografía y tratamiento. Todo en menos de 15 minutos de escena.
+@A
+La simetría de la cara, la fuerza de los brazos y el habla; se añade equilibrio y vista.
+Que haya daño agudo a un órgano: cerebro, corazón, riñón, ojos o aorta.
+Porque de ella depende qué tratamientos puede recibir.
+@G
+Isquemia: Falta de riego sanguíneo en un tejido.
+Estertores: Crujidos en el pulmón por líquido.
+CPAP: Presión positiva continua en la vía aérea.
+Disección: Rasgadura de la pared interna de una arteria.
+
+#M20
+@I
+En México, la diabetes está en casi todas las familias. El TAMP la encontrará como motivo de la llamada o escondida detrás de otra urgencia. Saber distinguir una glucosa baja de una alta, y actuar sin demora en la primera, es una de las intervenciones más efectivas que existen en la calle.
+=1.1
+El **páncreas** está detrás del estómago y trabaja en dos frentes:
+| Función | Qué produce | Si falla
+| Exocrina | Enzimas que digieren grasas, proteínas y azúcares | Mala digestión; si se activan dentro del órgano, **pancreatitis**
+| Endocrina | Insulina (células beta) y glucagón (células alfa) | **Diabetes**
+La **insulina** abre la puerta de las células a la glucosa. Sin ella, la célula no la usa y el cuerpo quema grasa, lo que produce **cetonas**, que son ácidas.
+El **glucagón** le pide al hígado que libere la glucosa guardada.
+El cerebro usa glucosa sin necesidad de insulina, pero **no la almacena**: cuando baja en la sangre, falla en minutos. Por eso la hipoglucemia es más urgente que la hiperglucemia.
+=1.2
+| | Tipo 1 | Tipo 2 | Gestacional
+| Qué ocurre | El cuerpo destruye las células que hacen insulina | La insulina no funciona bien y se agota | Resistencia por hormonas del embarazo
+| Edad habitual | Niñez y juventud | Adultos, cada vez más jóvenes | Embarazo
+| Tratamiento | **Insulina siempre** | Dieta, pastillas, a veces insulina | Dieta, a veces insulina
+| Urgencia típica | Cetoacidosis, hipoglucemia | Estado hiperosmolar, hipoglucemia | Hipoglucemia del recién nacido
+Síntomas de una diabetes sin diagnosticar: **mucha sed, mucha orina, mucha hambre y pérdida de peso**.
+Busca pistas: pulsera, sensor en el brazo, bomba de insulina en la cintura, plumas en el refrigerador, marcas de punción.
+Pregunta: qué tipo, qué usa, cuándo fue la última dosis, qué comió y si hizo ejercicio o bebió alcohol.
+=1.3
+Glucosa **menor de 70 mg/dL**; grave si está por debajo de 54 o si necesita ayuda de otra persona.
+Causas: se aplicó insulina y no comió, dosis de más, ejercicio, alcohol, falla renal.
+| Primero | Después
+| Temblor, sudor frío, hambre, palpitaciones, ansiedad | Confusión, conducta extraña, habla arrastrada, convulsión, coma
+Puede parecer **borracho, drogado o con un EVC**. Los betabloqueadores ocultan el temblor y las palpitaciones.
+Manejo si **está despierto y traga**:
+- 15 a 20 g de azúcar rápida.
+- Mide a los 15 minutos; repite si sigue baja.
+- Ya recuperado, un alimento con almidón y proteína.
+Si **está inconsciente**: nada por la boca, de lado, vía aérea, oxígeno si lo requiere, apoyo avanzado para glucosa intravenosa o glucagón.
+Si no tienes glucómetro y sospechas, **trátalo como hipoglucemia**: un poco de azúcar no daña a quien la tiene alta, pero la falta sí mata.
+=1.4
+| | Cetoacidosis diabética (CAD) | Estado hiperosmolar (EHH)
+| Quién | Más en tipo 1 | Más en tipo 2, adulto mayor
+| Tiempo | Horas a 2 días | Días a semanas
+| Glucosa | Más de 250, con frecuencia 300 a 800 | **Más de 600**
+| Respiración | **Kussmaul**, aliento a fruta | Normal
+| Conciencia | Somnoliento | Muy alterada, convulsión
+| Deshidratación | Importante | **Extrema**
+Los desencadena con frecuencia una **infección**, la falta de insulina o un infarto.
+La CAD puede presentarse con **dolor abdominal y vómito**, y confundirse con un problema de cirugía.
+Manejo: vía aérea, oxígeno si hace falta, monitor (el potasio alterado causa arritmias), posición cómoda, traslado. Los líquidos los indica el personal autorizado. **No se da insulina en la calle.**
+No intentes que respire más despacio: esa respiración está eliminando el ácido.
+=1.5
+Las enzimas se activan dentro del páncreas y lo digieren. Las causas principales son **piedras en la vesícula, alcohol** y triglicéridos muy altos.
+Se reconoce por:
+- Dolor intenso en la boca del estómago que **atraviesa a la espalda**.
+- Náusea y vómito que no alivia.
+- Mejora al inclinarse hacia adelante.
+- Fiebre, abdomen distendido.
+- Moretón alrededor del ombligo o en los flancos: signo tardío y grave.
+Puede evolucionar a choque por la gran cantidad de líquido que se pierde hacia el abdomen.
+Manejo: nada por la boca, posición cómoda, signos frecuentes, glucosa, oxígeno si lo requiere, traslado. En todo dolor en la parte alta del abdomen de una persona mayor de 40, **piensa también en infarto** y toma un ECG.
+=1.6
+Años de glucosa alta dañan vasos y nervios:
+| Complicación | Por qué importa en la calle
+| **Neuropatía** | No siente dolor: infartos sin dolor, heridas que no nota
+| **Pie diabético** | Una ampolla puede terminar en amputación o sepsis
+| Retinopatía | Ve mal: lee mal la dosis
+| **Daño renal** | Acumula insulina y medicamentos; puede estar en diálisis
+| Infecciones | Más frecuentes y graves
+Revisa **siempre los pies** de una persona diabética con fiebre o confusión: quita los calcetines y mira entre los dedos y el talón. Busca úlcera, mal olor, color negro, crepitación.
+El pie se cubre con apósito seco, sin apretar, y no se aplica calor, pomadas ni remedios. Fiebre, confusión o taquicardia con una herida en el pie es **sepsis** hasta demostrar lo contrario.
+=2.1
+Nos deshidratamos por vómito, diarrea, fiebre, calor o diuréticos.
+| | Leve a moderada | Grave
+| Mente | Alerta o irritable | **Somnoliento**
+| Boca | Seca | Muy seca
+| Ojos | Algo hundidos | Muy hundidos
+| Pliegue de la piel | Regresa rápido o en menos de 2 s | **Más de 2 segundos**
+| Pulso | Rápido | Rápido y débil
+| Orina | Poca | Nada
+Si tolera y está alerta: **vida suero oral**, a sorbos. Si está grave, traslado y líquidos por personal autorizado.
+Los electrolitos no se miden en la calle, pero dejan huella: **potasio alto** en quien faltó a diálisis (debilidad, pulso lento, T picudas); **sodio bajo**, confusión y convulsiones; **calcio bajo**, hormigueo y calambres.
+Refrescos y bebidas deportivas no sustituyen al suero oral: tienen demasiada azúcar y poca sal.
+=2.2
+| | Crisis tiroidea | Insuficiencia suprarrenal
+| Qué pasa | Exceso de hormona tiroidea | Falta de cortisol
+| Cómo se ve | Fiebre alta, pulso muy rápido, agitación, temblor, diarrea | **Presión baja que no responde**, vómito, dolor abdominal, debilidad, glucosa baja
+| Pista | Bocio, ojos saltones, dejó el medicamento | **Toma cortisona y la suspendió**; piel bronceada
+| Qué haces | Enfriar, monitor, traslado | Glucosa, traslado urgente, avisar que toma esteroides
+En la primera **no se da aspirina** para la fiebre, porque empeora el cuadro.
+Ambas aparecen por un desencadenante: infección, cirugía, trauma. Pregunta: «¿Ha tomado prednisona, dexametasona o cortisona? ¿Cuándo la dejó?». Muchas personas la toman por años sin saberlo, en remedios para el dolor «naturales» o milagrosos.
+Algunos pacientes cargan una inyección de **hidrocortisona** de urgencia: infórmalo al médico regulador.
+=2.3
+El riñón enfermo no elimina agua, potasio ni desechos. El paciente depende de diálisis **peritoneal** (por un catéter en el abdomen, en casa) o **hemodiálisis** (por una fístula o catéter, unas 3 veces por semana).
+| Problema | Sospecha | Qué haces
+| **Potasio alto** | Faltó a sesión; debilidad, pulso lento | Monitor, apoyo avanzado, traslado
+| Exceso de líquido | Disnea, hinchazón | Sentar, oxígeno
+| Presión baja tras diálisis | Mareo, debilidad | Acostar, glucosa
+| Sangrado de la fístula | Chorro | **Presión directa con un dedo**, sin soltar
+| Líquido peritoneal turbio, dolor | Peritonitis | Llevar la bolsa, traslado
+En el brazo de la fístula **no se toma presión, no se punciona, no se pone ligadura**. Al tocarla debe sentirse una vibración; si no está, avísalo.
+Pregunta: ¿cuándo fue la última sesión?, ¿la completó?, ¿cuánto pesa en seco?
+@R
+Confuso, sudoroso, diabético y con glucosa muy baja: **hipoglucemia**. Se confirma que esté despierto y pueda tragar, con un sorbo de agua. Si traga, se dan 15 a 20 g de azúcar rápida, se repite la medición a los 15 minutos y, al recuperarse, come algo más sustancioso. Si no puede tragar: de lado, vía aérea, nada por la boca y apoyo avanzado. Se pregunta qué toma: si es glibenclamida o insulina de larga duración, **se traslada**, porque recaerá. Se busca por qué ocurrió: no comió, ejercicio, error de dosis o daño renal.
+@A
+Temblor, sudor frío, hambre, palpitaciones, confusión, conducta extraña, convulsión.
+Cuando la persona está despierta y puede tragar sin toser.
+Porque la hipoglucemia imita otras enfermedades, daña el cerebro en minutos y se corrige con facilidad.
+@G
+Cetonas: Ácidos que se forman al quemar grasa por falta de insulina.
+Kussmaul: Respiración profunda y rápida que elimina ácido.
+Fístula: Unión quirúrgica de arteria y vena para hemodiálisis.
+Sulfonilurea: Grupo de pastillas para la diabetes que pueden causar hipoglucemia prolongada.
+
+#M21
+@I
+La mayoría de las llamadas no son choques: son personas enfermas. Aquí se reúnen las urgencias médicas más comunes del adulto. En todas, el método es el mismo: asegurar lo vital, escuchar la historia, reconocer el patrón y trasladar a quien lo necesita.
+=1.1
+La **disnea** es la sensación de falta de aire.
+| | Crisis asmática | EPOC agudizado
+| Quién | Joven, alergias | Mayor de 40, fumador o expuesto a **humo de leña**
+| Qué ocurre | Bronquios cerrados e inflamados | Bronquios dañados y alvéolos destruidos
+| Ruido | Sibilancias | Sibilancias, ronquidos, tos con flema
+| Oxígeno | 94 % o más | **88 a 92 %**
+Datos de **crisis grave**: no completa frases, usa músculos del cuello, más de 30 respiraciones, SpO2 menor de 90 %, pulso mayor de 120.
+**Crisis que amenaza la vida**: pecho silencioso, somnolencia, labios azules.
+Manejo: sentado, oxígeno a la meta, asistir con su salbutamol (4 a 8 disparos con espaciador cada 20 minutos, según protocolo), calmar, traslado. Si se agota, ventila **lento**, para dar tiempo a que salga el aire.
+Pregunta si alguna vez ha estado intubado por asma: es un dato de alto riesgo.
+=1.2
+**Neumonía**: infección del pulmón. Fiebre, tos con flema, dolor al respirar, disnea y crujidos de un lado. En el adulto mayor puede manifestarse sólo con **confusión** y sin fiebre.
+**Embolia pulmonar**: un coágulo, casi siempre de las piernas, tapa una arteria del pulmón. Aparece de golpe: disnea, dolor de pecho que punza al respirar, taquicardia, a veces sangre al toser o desmayo. **El pulmón suena normal**, y eso no cuadra con lo mal que se ve.
+Factores de riesgo: cirugía reciente, inmovilidad o viaje largo, yeso, cáncer, embarazo y posparto, anticonceptivos, tabaquismo, una pierna hinchada y dolorosa.
+| Hallazgo | Apunta a
+| Fiebre y crujidos | Neumonía
+| Súbito, SpO2 baja, pulmón limpio | **Embolia**
+| Espuma y estertores | Edema pulmonar
+Ambas: oxígeno, posición cómoda, monitor, traslado. No hagas caminar al paciente ni le des masaje en la pierna.
+=2.1
+Ante un **estado mental alterado**, revisa primero oxígeno, perfusión y **glucosa**. Para no olvidar causas, **AEIOU-TIPS**:
+| | |
+| A · Alcohol, acidosis | T · Trauma, temperatura, tumor
+| E · Epilepsia, electrolitos, endocrino | I · Infección
+| I · Insulina (glucosa) | P · Psiquiátrico, tóxicos (*poison*)
+| O · Opioides, oxígeno | S · *Stroke* (EVC), choque, síncope
+| U · Uremia (riñón) |
+El **síncope** es una pérdida breve del conocimiento con recuperación completa y espontánea.
+| Benigno (vasovagal) | De alto riesgo
+| De pie, calor, dolor, miedo | Durante esfuerzo o acostado
+| Avisa: mareo, náusea, visión borrosa | **Sin aviso**
+| Joven sano | Enfermedad del corazón, ECG anormal, muerte súbita familiar
+A todos: ECG, glucosa, signos y búsqueda de lesiones por la caída. Diagnosticar «se desmayó por nervios» sin estudiar es peligroso.
+=2.2
+Una **convulsión** es una descarga eléctrica anormal del cerebro.
+| Tipo | Cómo se ve
+| Tónico-clónica generalizada | Se pone rígido, sacude, pierde el conocimiento, puede orinarse
+| Focal | Una parte del cuerpo o conducta repetitiva, a veces consciente
+| De ausencia | Mirada fija unos segundos, sobre todo en niños
+Después viene la **fase posictal**: sueño, confusión, dolor de cabeza, por minutos u horas.
+- Quita objetos, protege la cabeza, afloja ropa.
+- **No lo sujetes ni metas nada en la boca.**
+- Toma el tiempo.
+- Al terminar: de lado, aspirar, oxígeno.
+- **Glucosa** siempre.
+**Estado epiléptico**: más de **5 minutos**, o dos crisis sin recuperar la conciencia entre ellas. Es una emergencia: apoyo avanzado para aplicar benzodiacepina.
+Busca causas: dejó su medicamento, fiebre, trauma, alcohol, hipoglucemia, embarazo.
+=2.3
+Casi todas las cefaleas son benignas. Tu tarea es detectar las que no lo son.
+| Señal de alarma | En qué pensar
+| **Máxima en segundos**, «la peor de mi vida» | Hemorragia subaracnoidea
+| Fiebre y cuello rígido | Meningitis
+| Debilidad, habla alterada | EVC
+| Tras un golpe, con anticoagulante | Hematoma
+| Embarazo o posparto | Preeclampsia, trombosis
+| Varias personas de la misma casa | **Monóxido de carbono**
+| Mayor de 50, nueva, con dolor en la sien o visión borrosa | Arteritis
+| Vómito al despertar, empeora con el tiempo | Presión dentro del cráneo
+Explora: conciencia, pupilas, cara, brazos, habla, marcha, temperatura, presión, glucosa y cuello.
+En sospecha de **meningitis**: cubrebocas para ti y para el paciente, y avisa al hospital. Manchas moradas que no desaparecen al presionar son una emergencia extrema.
+=3.1
+| Cuadro | Dolor | Otros datos
+| **Apendicitis** | Ombligo → inferior derecho | Náusea, sin hambre, fiebre baja, duele al brincar
+| **Colecistitis** | Superior derecho → hombro | Tras comer grasa; fiebre
+| **Obstrucción intestinal** | Cólico en todo el abdomen | Distensión, vómito, **no evacúa ni pasa gases**; cirugía previa
+| Perforación | Súbito, intensísimo | Abdomen «de tabla»
+| Cólico renal | Flanco → ingle | No encuentra postura; sangre en orina
+| **Aneurisma de aorta** | Espalda o flanco | Mayor de 60, fumador, masa que late, desmayo
+Palpa al final la zona que duele, con suavidad. Un paciente **inmóvil** sugiere peritonitis; uno que se retuerce, cólico.
+Manejo: posición cómoda, **nada por la boca**, signos de choque, traslado. En mujer en edad fértil piensa en ectópico; en el adulto, en infarto.
+Ya no se considera que dar analgesia oculte el diagnóstico: coméntalo con el médico.
+=3.2
+| | Alto (esófago, estómago) | Bajo (colon, recto)
+| Vómito | Rojo o como «**asientos de café**» | No
+| Evacuación | **Negra, pegajosa, fétida** (melena) | Roja
+| Causas | Úlcera, várices por cirrosis, antiinflamatorios | Divertículos, hemorroides, cáncer
+Un sangrado alto muy rápido también puede salir rojo por abajo.
+Busca choque: mareo al sentarse, pulso rápido, palidez. Pregunta por aspirina, antiinflamatorios, anticoagulantes, alcohol y hepatitis.
+- De lado, con aspirador listo; la vía aérea es el riesgo inmediato en las **várices**.
+- Oxígeno, abrigo.
+- Nada por la boca.
+- Traslado rápido con aviso.
+Lleva una descripción de la cantidad: «unas dos tazas», no «mucho». El hierro y el bismuto pintan la evacuación de negro, pero no la hacen pegajosa ni fétida.
+=3.3
+El riñón deja de filtrar en horas o días.
+| Causa | Ejemplos
+| Le llega poca sangre | Deshidratación, hemorragia, sepsis, falla cardíaca
+| Se daña | Antiinflamatorios, tóxicos, **aplastamiento**, contraste
+| Se obstruye | Próstata, piedras, sonda tapada
+Se sospecha por **poca o ninguna orina**, hinchazón, náusea, confusión, comezón y disnea.
+Lo que mata a corto plazo es el **potasio alto** y el líquido en los pulmones. Coloca el monitor: T altas y picudas, QRS ancho o pulso lento son de alarma máxima.
+En un hombre mayor con dolor bajo y sin orinar, palpa la vejiga: una retención se resuelve con sonda en el hospital y evita el daño.
+Pregunta: cuándo orinó, de qué color, qué medicamentos toma, si estuvo enfermo o expuesto al calor. La orina **color refresco de cola** sugiere destrucción muscular.
+=4.1
+Una reacción **alérgica** local produce ronchas, comezón e hinchazón. La **anafilaxia** afecta a todo el cuerpo y mata en minutos.
+Sospéchala si hay, minutos u horas después de la exposición:
+- Piel o mucosas **más** dificultad respiratoria o presión baja, o
+- Dos sistemas afectados tras algo que suele causarle alergia, o
+- Presión baja tras un alérgeno conocido, **aunque no haya ronchas**.
+| Sistema | Signos
+| Piel | Urticaria, labios y párpados hinchados
+| Respiratorio | Ronquera, estridor, sibilancias
+| Circulación | Mareo, desmayo, presión baja
+| Digestivo | Vómito, cólico, diarrea
+**Epinefrina intramuscular en el muslo, de inmediato**: 0.3 mg con autoinyector en el adulto. Repetir a los 5 a 15 minutos si no mejora. El antihistamínico quita la comezón, **no salva la vida**.
+Acostado con las piernas elevadas, o sentado si le falta el aire. Levantarlo de golpe puede provocar paro. Retira el aguijón raspando. Observación en hospital: puede repetirse horas después.
+=4.2
+Primero tu seguridad. Después: **qué, cuánto, cuándo, por dónde y por qué**.
+| Tóxico | Cómo se ve | Clave
+| Alcohol | Aliento, habla arrastrada, vómito | **Glucosa**; no atribuir todo al alcohol
+| **Opioides** | Pupilas puntiformes, respira lento, inconsciente | Ventilar y **naloxona**
+| Estimulantes | Pupilas grandes, fiebre, agitación | Calmar, enfriar, monitor
+| Benzodiacepinas | Sueño, respiración lenta | Vía aérea
+| Paracetamol | **Sin síntomas el primer día** | Trasladar aunque se vea bien
+| **Organofosforados** | Saliva, lágrimas, orina, diarrea, vómito, pupilas chicas, sudor | **Descontaminar**, atropina por personal avanzado
+| **Monóxido de carbono** | Dolor de cabeza, náusea, confusión; oxímetro normal | Sacar, oxígeno al 100 %
+| Cáusticos | Quemaduras en boca, babeo | **No provocar vómito**, nada por la boca
+En la sobredosis de opioides, primero ventila. La naloxona intranasal (4 mg, o 2 a 4 mg) puede repetirse cada 2 a 3 minutos, y su efecto termina antes que el del opioide.
+En organofosforados: fuera la ropa, lavar con agua y jabón, doble guante, ventila la unidad.
+Lleva envases y pregunta por la intención: puede ser un intento suicida.
+=4.3
+En Querétaro hay **alacranes** del género *Centruroides* de importancia médica.
+| Grado | Qué se ve
+| Leve | Dolor y hormigueo en el sitio
+| Moderado | **Sensación de pelo en la garganta**, comezón en nariz, inquietud, mucha saliva
+| Grave | Movimientos de ojos, espasmos, dificultad respiratoria, convulsión
+El **antiveneno** es el tratamiento. Los niños menores de 5 años y los adultos mayores se trasladan **aunque estén bien**.
+| Animal | Claves
+| **Víbora de cascabel** | Dolor, hinchazón que avanza, moretón. Inmovilizar a la altura del corazón, marcar el borde con hora, quitar anillos
+| Viuda negra | Poco dolor al inicio, luego **calambres** y abdomen rígido
+| Araña violinista | Lesión que se pone violeta y luego negra
+| Perro, gato, murciélago | Lavar **15 minutos con agua y jabón**; valorar vacuna contra rabia
+| Abejas, muchas | Alejarse, retirar aguijones, anafilaxia
+**No** cortes, succiones, apliques hielo, torniquete ni alcohol. No persigas al animal: una foto a distancia basta.
+=4.4
+**Calor.** El golpe de calor se define por temperatura mayor de 40 °C **y** alteración mental. Enfría de inmediato con agua y aire o inmersión. Quien más muere: adultos mayores en casas sin ventilación, niños en autos, trabajadores.
+**Frío.** Además de la hipotermia, el congelamiento deja la piel blanca, dura y sin sensibilidad. Sepárala con gasa seca, **no la frotes** y no la calientes si puede volver a congelarse.
+**Rayo.**
+- La víctima **no conserva carga**: puedes tocarla.
+- Mata por paro cardíaco y **paro respiratorio**, que puede durar más. La ventilación temprana los salva.
+- **Triage inverso**: atiende primero a quienes parecen muertos.
+- Busca trauma, quemaduras en forma de helecho, tímpanos rotos.
+Si el trueno se oye menos de 30 segundos después del relámpago, resguárdate en un edificio o un auto cerrado; espera 30 minutos tras el último.
+=4.5
+La **sepsis** es una respuesta descontrolada a una infección que daña los órganos. El **choque séptico** agrega una presión que no se sostiene. Mata más que el infarto y suele pasar inadvertida.
+Sospecha: **infección + algo que no cuadra**.
+| Busca | Valor de alarma
+| Frecuencia respiratoria | **22 o más**
+| Conciencia | Confuso o somnoliento
+| Presión sistólica | **100 o menos**
+| Pulso | Más de 100
+| Temperatura | Más de 38 o **menos de 36 °C**
+Los tres primeros forman la escala qSOFA: dos o más indican riesgo alto.
+Focos comunes: pulmón, orina, abdomen, piel, catéteres, posparto.
+Al principio la piel puede estar **caliente y roja**; después, fría y moteada.
+Manejo: oxígeno, abrigo ligero, glucosa, líquidos por personal autorizado y **aviso de «posible sepsis»** al hospital: cada hora sin antibiótico aumenta la mortalidad.
+@R
+Más de cinco minutos: **estado epiléptico**. Se protege la cabeza, se despeja el área y se pide apoyo avanzado para administrar una benzodiacepina. No se le sujeta ni se le mete nada. En cuanto se pueda: vía aérea, aspiración, oxígeno, de lado. Se mide la glucosa. Se pregunta a sus compañeros si tiene epilepsia, si dejó el medicamento, si se golpeó o si **puede estar embarazada**: en ese caso se piensa en eclampsia. Traslado inmediato con aviso, hora de inicio y descripción de la crisis.
+@A
+Se protege la cabeza, se retiran objetos, se toma el tiempo y se coloca de lado al terminar; no se sujeta ni se mete nada en la boca.
+Qué sustancia, cuánto, cuándo, por qué vía y con qué intención; se llevan los envases.
+Potasio alto con arritmias, exceso de líquido en los pulmones, infección, presión baja y sangrado de la fístula.
+@G
+Posictal: Etapa de recuperación después de una convulsión.
+Melena: Evacuación negra, pegajosa y fétida por sangre digerida.
+Síncope: Pérdida breve del conocimiento con recuperación espontánea.
+Antiveneno: Suero que neutraliza el veneno; en México se le llama también faboterápico.
+
+#M22
+@I
+Una reanimación no falla por falta de conocimiento, sino por falta de coordinación. El megacódigo reúne todo lo aprendido en un solo ejercicio: compresiones, vía aérea, desfibrilación, comunicación y liderazgo, con el reloj corriendo.
+=1.1
+Los papeles se asignan **antes de llegar**.
+| Papel | Hace | Dónde se coloca
+| **Líder** | Ve todo, decide, asigna, cuenta los tiempos | A los pies; sin las manos ocupadas
+| Compresor | Comprime y descansa cada 2 minutos | A un lado
+| Relevo | Espera junto, listo; corrige calidad | Al otro lado
+| Vía aérea | Abre, aspira, ventila | En la cabecera
+| DEA o monitor | Parches, carga, descarga | Junto al hombro
+| Registro | Hora de todo, avisa los 2 minutos | Con vista al grupo
+| Familia | Informa y acompaña | Fuera del círculo
+Si sólo son dos, uno comprime y el otro ventila y usa el DEA; si son tres, el tercero releva.
+El compresor y el relevo se alternan **sin cambiar de lugar**: uno a cada lado, para que la pausa dure menos de 5 segundos. A eso se le llama RCP «en equipo de pits», como en las carreras.
+=1.2
+Durante un paro hay ruido y adrenalina. La única orden que cuenta es la que se **confirma**.
+> —Ana, carga a 200. —Cargo a 200… cargado. —¡Todos fuera! —Fuera. —Descarga. —Descarga hecha, 10:42. —Pedro, compresiones.
+- Nombre primero.
+- Una instrucción a la vez.
+- Repetir.
+- Avisar al terminar.
+El líder resume cada dos minutos: «Llevamos 6 minutos, tres ciclos, una descarga, sin pulso. Sigue vía aérea supraglótica. **¿Alguien ve algo que no estemos viendo?**».
+Esa última pregunta abre la puerta para que cualquiera aporte. Evita gritos, sarcasmo y conversaciones paralelas.
+Si alguien no puede con una tarea lo dice y se cambia, sin juicio.
+=1.3
+Cuando se detienen las compresiones, la presión que lleva sangre al corazón cae en segundos y tarda muchas compresiones en recuperarse.
+La **fracción de compresiones** es el porcentaje del tiempo en que se está comprimiendo. La meta es **al menos 60 % y, en equipos entrenados, 80 % o más**.
+| Dónde se pierde tiempo | Cómo evitarlo
+| Buscar pulso | No más de 10 s, sólo en el cambio
+| Poner parches | Alrededor de los brazos del compresor
+| Cargar | **Seguir comprimiendo mientras carga**, si el equipo lo permite
+| Colocar vía aérea | Sin detener compresiones
+| Cambio de compresor | Cuenta regresiva y manos listas encima
+| Mover al paciente | Evitarlo
+Coloca las manos **a un centímetro del pecho** durante la descarga, para retomar en cuanto pase.
+=1.4
+El orden de llegada de los recursos no cambia las prioridades: **compresiones y desfibrilación primero**.
+| Minuto | Qué debería ocurrir
+| 0 | Reconocer, pedir ayuda, comprimir
+| 1 | DEA encendido, parches, análisis
+| 2 | Primer cambio; cánula, BVM con oxígeno en dos personas
+| 4 | Segundo análisis; historia breve con la familia
+| 6 | Considerar supraglótico, capnografía; causas H y T
+| 10 | Decidir con apoyo avanzado
+Si llega un monitor manual y los parches son compatibles, se cambia el cable, **no los parches**.
+El oxígeno se retira del pecho en cada descarga.
+Con capnografía: si el CO2 exhalado es menor de 10, mejora las compresiones; si **sube de golpe**, sospecha que volvió el pulso y verifica en el siguiente cambio.
+=2.1
+| | Presenciado | No presenciado
+| Ritmo probable | Fibrilación ventricular | Asistolia o actividad eléctrica sin pulso
+| Primer paso | DEA de inmediato si está a la mano | RCP mientras llega el DEA
+| Causa | Cardíaca | Cualquiera
+| Pregunta clave | ¿Qué hacía?, ¿dolor de pecho? | ¿Cuándo lo vieron bien?
+En ambos se comprime desde el segundo cero.
+Antes de empezar en el no presenciado, busca signos evidentes de muerte: rigidez, manchas violáceas en las partes bajas, descomposición.
+Pregunta si alguien inició RCP y a qué hora: la **RCP de un testigo** duplica o más la probabilidad de sobrevivir.
+Piensa en la causa según el sitio: una joven en una fiesta (opioides), un trabajador en una cisterna (gas), un paciente renal (potasio). La causa dirige el tratamiento.
+=2.2
+En un baño o un pasillo no hay espacio para trabajar. **Muévelo primero**: 10 segundos de arrastre a la sala valen más que diez minutos de RCP mala. En un asiento o cama blanda, al piso.
+Durante el **traslado**, la RCP manual pierde calidad y pone en riesgo a la tripulación. Por eso se prefiere reanimar en el sitio hasta recuperar el pulso o hasta que se decida terminar.
+Si el paro ocurre en la ambulancia en movimiento:
+- «¡**Paro! Detén la unidad!**»
+- Estacionar en lugar seguro.
+- Compresiones, parches, análisis **con el vehículo detenido**.
+- Pedir apoyo.
+Se traslada con RCP en curso sólo en casos elegidos: causa que requiere hospital (embarazada, hipotermia, trauma penetrante cercano) o riesgo en la escena. Un compresor mecánico, si existe, hace más seguro el traslado.
+=2.3
+Cuando regresa el pulso empieza otra etapa: el paciente puede volver a caer en paro en minutos.
+| Meta | Cómo
+| Oxígeno | SpO2 de **90 a 98 %**; bajar el flujo cuando sea confiable
+| Ventilación | **10 por minuto**; capnografía de 35 a 45
+| Presión | Sistólica de **90 o más** (media de 65 o más)
+| ECG | 12 derivaciones, unos 8 a 10 minutos después
+| Glucosa | Medir y corregir
+| Temperatura | **Evitar la fiebre**
+| Parches | **No retirarlos**
+Cabecera a 30 grados si la presión lo permite.
+Destino: hospital con hemodinamia y terapia intensiva.
+Entrega: hora del colapso, del inicio de RCP, primer ritmo, número de descargas, medicamentos, hora en que volvió el pulso y estado neurológico.
+Si no regresa, **terminar los esfuerzos lo decide el médico regulador**. Informa a la familia con claridad y quédate un momento con ella.
+=2.4
+El **debriefing** es la conversación breve después del evento. No busca culpables: busca aprender y cuidar al equipo.
+En caliente, 5 a 10 minutos, antes de volver a estar disponibles:
+- **¿Cómo están?**
+- ¿Qué pasó?
+- ¿Qué salió bien?
+- ¿Qué haríamos distinto?
+- ¿Falta equipo o hay algo que reponer?
+Reglas: todos hablan, se critican acciones y no personas, lo dicho es confidencial, el líder empieza reconociendo un error propio.
+Con datos del desfibrilador se revisan profundidad, ritmo y pausas.
+En el examen del megacódigo, el instructor evalúa con lista de cotejo, y la retroalimentación vale tanto como la calificación.
+> «En el segundo ciclo paramos 14 segundos para poner los parches. La próxima, que los pongan alrededor de mis brazos.»
+@R
+Con cinco rescatadores, el líder asigna por nombre: compresor, relevo, vía aérea, DEA y él mismo registra. Como es presenciado, el DEA se coloca de inmediato, **mientras se comprime**. Si hay descarga, se reanuda al instante. Cambios cada dos minutos con pausas menores de 5 segundos. Ventilación 30:2 con bolsa a dos personas. El líder resume en voz alta y pregunta por causas. Si vuelve el pulso: ventilar, presión, ECG, glucosa, traslado. Al final, debriefing de cinco minutos.
+@A
+Líder, compresor, relevo, vía aérea, DEA o monitor y registro; alguien acompaña a la familia.
+Dos minutos, unos cinco ciclos de 30:2; entonces se cambia el compresor y se analiza el ritmo.
+Para revisar en equipo qué se hizo bien, qué mejorar y cómo está cada persona.
+@G
+Fracción de compresiones: Porcentaje del tiempo de paro en que se está comprimiendo.
+Debriefing: Conversación estructurada después de un evento.
+Hemodinamia: Área del hospital donde se destapan arterias con catéter.

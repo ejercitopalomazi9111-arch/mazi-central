@@ -1,0 +1,861 @@
+#M23
+@I
+En una urgencia obstétrica hay dos pacientes, y la mejor manera de cuidar al bebé es cuidar a la madre. La mayoría de los partos terminan bien sin intervención; este capítulo enseña a acompañarlos y, sobre todo, a reconocer a tiempo los pocos que se complican.
+=1.1
+Los **ovarios** guardan los óvulos y producen estrógeno y progesterona. Las **trompas** los conducen al **útero**, un músculo hueco revestido por el endometrio. El **cuello uterino** lo comunica con la vagina.
+El ciclo dura en promedio 28 días, con variaciones normales de 21 a 35:
+| Días | Qué ocurre
+| 1 a 5 | Menstruación: se desprende el endometrio
+| 6 a 13 | Madura un óvulo; el endometrio crece
+| 14 | **Ovulación**
+| 15 a 28 | El útero se prepara; si no hay embarazo, todo vuelve a empezar
+Se cuenta desde el **primer día** de sangrado. Un sangrado que empapa más de una toalla por hora durante dos horas es anormal.
+Pregunta con naturalidad: «¿Cuándo empezó su última regla?, ¿fue como siempre?, ¿hay posibilidad de embarazo?», de preferencia **sin familiares presentes**.
+=1.2
+| Sistema | Cambio | Consecuencia para ti
+| Sangre | Volumen aumenta cerca de 45 % | Puede perder 1.5 litros **sin bajar la presión**
+| Corazón | Pulso sube de 10 a 20 | Taquicardia leve es normal
+| Presión | Baja un poco a mitad del embarazo | 140/90 nunca es normal
+| Respiración | Gasta más oxígeno, menos reserva | Se desatura rápido: oxígeno temprano
+| Digestivo | Estómago lento | Siempre hay riesgo de vómito
+| Coagulación | Aumentada | Trombosis y embolia
+| Útero | Del tamaño de una pera a llenar el abdomen | Comprime la vena cava
+Después de la semana 20, acostada boca arriba puede desmayarse: inclínala a la **izquierda 15 a 30 grados** o desplaza el útero con las manos.
+Cuando la madre sangra, el cuerpo sacrifica primero la circulación de la placenta: **el bebé sufre antes de que ella se vea mal**.
+=1.3
+El embarazo dura unas **40 semanas** desde la última regla.
+| Término | Semanas
+| Aborto | Antes de la 20
+| Prematuro | De la 20 a antes de la 37
+| A término | 37 a 41
+| Postérmino | 42 o más
+La **fórmula obstétrica** resume la historia: **G**estas (embarazos, incluido el actual), **P**artos, **C**esáreas, **A**bortos. «G3 P1 C1 A0» significa tercer embarazo, un parto y una cesárea.
+La cesárea previa importa: hay riesgo de que el útero se rompa.
+Revisa el **carnet de control prenatal**: grupo sanguíneo y Rh, presión habitual, diabetes, número de bebés, posición, placenta, alergias. La NOM-007-SSA2-2016 recomienda al menos cinco consultas. Si no llevó control, trátala como embarazo de alto riesgo, **sin reproches**.
+=1.4
+- **Fecha probable de parto** (regla de Naegele): primer día de la última regla + 7 días − 3 meses. Última regla 10 de mayo: parto probable el 17 de febrero.
+- **Altura uterina**: a las 12 semanas está sobre el pubis; a las 20, en el **ombligo**; de ahí, cerca de 1 cm por semana.
+- **Frecuencia fetal**: normal de **110 a 160** por minuto. Con doptone; menor de 110 sostenida es alarma.
+- **Contracciones**: cada cuánto, cuánto duran, qué tan fuertes.
+- **Movimientos**: «¿Lo ha sentido moverse hoy?».
+Preguntas que no debes omitir: semanas, sangrado, salida de líquido (color y hora), dolor, presión, dolor de cabeza, número de bebés, problemas en otros partos, ganas de pujar.
+! Nunca se realiza tacto vaginal en la ambulancia. Con sangrado de la segunda mitad puede provocar una hemorragia mortal.
+=2.1
+| | Aborto | **Ectópico** | Enfermedad trofoblástica (mola)
+| Qué es | Pérdida antes de la semana 20 | Embarazo fuera del útero, casi siempre en la trompa | Crecimiento anormal de la placenta
+| Dolor | Cólico central | **De un lado**, puede irse al hombro | Poco
+| Sangrado | Con coágulos o tejido | Poco o nulo | Café, a veces «uvas»
+| Otros | | Desmayo, 6 a 8 semanas | Vómito intenso, útero grande, presión alta temprana
+El **ectópico roto** mata por hemorragia interna. Mujer en edad fértil + dolor abdominal + desmayo = ectópico hasta demostrar lo contrario, **aunque use anticonceptivo o diga que no está embarazada**.
+Manejo: signos de choque, acostada, oxígeno si lo requiere, abrigo, traslado. Lleva el tejido expulsado en un recipiente.
+Trata la pérdida con respeto. Evita «puede tener otro». Mejor: «Siento mucho lo que está pasando. Estoy con usted».
+=2.2
+| | Placenta previa | **Desprendimiento de placenta**
+| Qué ocurre | La placenta tapa la salida | Se separa antes de tiempo
+| Dolor | **Sin dolor** | **Dolor intenso**, constante
+| Útero | Blando | **Duro como tabla**
+| Sangre | Roja brillante, visible | Oscura; puede quedar **oculta**
+| Riesgo | Repite en mayor cantidad | Trauma, hipertensión, cocaína, tabaco
+La cantidad de sangre visible en el desprendimiento **no refleja la pérdida real**: júzgala por pulso, piel y dolor.
+La **ruptura uterina** es otra causa: cesárea previa, dolor desgarrante, cesan las contracciones, se palpan partes del bebé.
+Manejo igual para las tres:
+- **Nada de tacto.**
+- Lado izquierdo, oxígeno a alta concentración.
+- Cuenta las toallas; no introduzcas nada.
+- Abrigo, signos cada 5 minutos.
+- Código mater, hospital con quirófano y banco de sangre.
+=2.3
+La **preeclampsia** es hipertensión después de la semana 20 con daño a otros órganos.
+| Sin datos de gravedad | **Con datos de gravedad**
+| 140/90 o más | **160/110 o más**
+| Proteína en orina | Dolor de cabeza intenso, luces
+| | Dolor en la boca del estómago o derecho
+| | Disnea, poca orina, confusión
+Si aparecen convulsiones es **eclampsia**.
+El síndrome **HELLP** suma destrucción de glóbulos rojos, daño del hígado y plaquetas bajas: dolor en la parte alta del abdomen, náusea, moretones. Se confunde con gastritis, **y la presión puede no estar tan alta**.
+Manejo: lado izquierdo, luz tenue, voz baja, oxígeno si lo requiere, aspirador a la mano, barandales arriba, traslado inmediato. El tratamiento es **sulfato de magnesio**, que aplica personal autorizado, y el nacimiento.
+Regla sencilla: en la mujer embarazada o con menos de seis semanas de haber dado a luz, un **dolor de cabeza nuevo obliga a tomar la presión**.
+=2.4
+Una convulsión en la embarazada es **eclampsia** mientras no se demuestre otra cosa.
+- Lado izquierdo.
+- Protege de golpes, toma el tiempo.
+- Aspira, oxígeno a alta concentración.
+- Glucosa.
+- Apoyo avanzado: **sulfato de magnesio**, no el anticonvulsivo habitual como primera opción.
+- Después de la crisis, revisa sangrado, dolor y dureza del útero: la convulsión puede desprender la placenta.
+- Traslado inmediato, código mater.
+Si ya recibe magnesio en un traslado, vigila la intoxicación: **desaparece el reflejo de la rodilla**, respira menos de 12 por minuto, orina poco, somnolencia. En ese caso se suspende y se avisa; el antídoto es gluconato de calcio.
+Otras causas: epilepsia, hipoglucemia, trombosis cerebral, tóxicos.
+=2.5
+Las causas más comunes son choques, caídas y **violencia de pareja**.
+- Evaluación primaria igual que siempre.
+- **Oxígeno temprano.**
+- Después de 20 semanas: inclinada a la izquierda. Si está en tabla, inclina toda la tabla.
+- Tolera mucha pérdida sin signos: sospecha.
+- Busca sangrado vaginal, líquido, contracciones, dolor y útero duro.
+- El cinturón va **por debajo del abdomen**, sobre la cadera, y el del hombro entre los senos.
+**Toda embarazada de más de 20 semanas con trauma se traslada**, aunque se sienta bien: el desprendimiento puede aparecer horas después con un golpe leve.
+En **paro**: RCP con las manos en el lugar habitual, otra persona **desplaza el útero a la izquierda**, DEA normal y traslado temprano, pues una cesárea en los primeros minutos puede salvar a los dos.
+Pregunta a solas: «¿Alguien le hizo esto?».
+=2.6
+**Código mater** es la activación de un equipo del hospital (obstetricia, intensivos, pediatría, banco de sangre) ante una urgencia que amenaza la vida de la madre.
+Se activa por:
+- Hemorragia en embarazo, parto o posparto.
+- Presión de **160/110 o más**, convulsión.
+- Sepsis.
+- Choque o paro.
+Una ayuda sencilla es el **índice de choque**: *pulso ÷ presión sistólica*.
+| Resultado | Significa en obstetricia
+| Menor de 0.9 | Habitual
+| **0.9 o más** | Alarma: posible hemorragia importante
+> Pulso 118 y presión 104: 118 ÷ 104 = **1.13**. Aunque la presión «se vea bien», está sangrando.
+En el aviso: semanas, embarazo y partos previos, problema, signos, índice, sangrado estimado, hora de llegada. Las principales causas de muerte materna son hemorragia, hipertensión e infección, y **la mayoría se pueden evitar**.
+=3.1
+| Etapa | Desde | Hasta | Duración aproximada
+| Dilatación | Contracciones regulares | 10 cm de apertura | 8 a 18 h la primera vez; menos en las siguientes
+| **Expulsión** | 10 cm | Nace el bebé | Minutos a 2 h
+| Alumbramiento | Nace | Sale la placenta | 5 a 30 min
+¿Traslado o parto aquí? El parto es **inminente** si:
+- Contracciones cada 2 minutos o menos, de 60 a 90 segundos.
+- Ganas incontenibles de pujar o de evacuar.
+- **Coronamiento**: se ve la cabeza.
+- Ha tenido varios partos y dice «ya viene».
+Entonces se atiende en el lugar. Nunca le cierres las piernas ni la mandes al baño.
+Prepara: privacidad, calor, guantes y careta, campo limpio, dos pinzas de cordón, tijera estéril, perilla, toallas tibias, gorro, bolsa para la placenta, **BVM neonatal**, reloj.
+=3.2
+- Posición cómoda, de preferencia semisentada.
+- Deja que puje con la contracción.
+- Al coronar, apoya la palma sobre la cabeza para que salga **despacio**.
+- Si la bolsa cubre la cara, rómpela con los dedos.
+- Revisa el cuello: si hay cordón, deslízalo por encima.
+- La cabeza gira sola. Guíala suavemente **hacia abajo** para que salga el hombro de arriba, y luego hacia arriba.
+- **No jales.**
+- El resto sale rápido y es resbaloso: sujeta con firmeza.
+- **Anota la hora.**
+- Seca, estimula, colócalo **piel con piel** sobre el pecho de la madre y cubre a los dos.
+- Espera **60 segundos o más** para pinzar el cordón si el bebé está bien.
+- Pinza a 15 y 20 cm del ombligo y corta en medio.
+No aspires de rutina: sólo si algo obstruye.
+Habla con ella en todo momento. Es un parto antes que una urgencia.
+=3.3
+| Complicación | Qué ves | Qué haces
+| **Prolapso de cordón** | El cordón sale primero | Rodillas al pecho o cadera elevada; dedos enguantados **empujan la cabeza, no el cordón**, hasta el hospital; cordón húmedo; que **no puje**
+| Circular | Cordón en el cuello | Deslizar; si no se puede, dos pinzas y cortar
+| **Pélvica** | Salen nalgas o pies | No jalar; sostener el cuerpo; si la cabeza no sale en 3 minutos, dedos en V para dar **espacio a la nariz**; traslado
+| Un brazo o pie aislado | | No se atiende aquí: cadera elevada y traslado
+| **Distocia de hombros** | La cabeza sale y se regresa («tortuga») | **McRoberts**: rodillas contra el abdomen, y presión **arriba del pubis**, nunca en el fondo del útero; traslado
+| Meconio | Líquido verde | Si el bebé llora, cuidados habituales; si no, ventilar
+| Gemelos | Sigue grande | Pinzar el primero; prepararse
+En el prolapso, el cordón late: mientras lo sientas, hay tiempo. Anota y comunica. Ninguna de estas maniobras debe retrasar el aviso al hospital.
+=3.4
+La placenta sale sola en 5 a 30 minutos: el cordón se alarga, sale un chorro de sangre y el útero se pone firme. **No jales el cordón** y no esperes en la escena. Guárdala completa.
+**Hemorragia posparto**: más de 500 ml en parto vaginal, o cualquier cantidad con signos de choque.
+| Causa («4 T») | Qué es | Qué haces
+| **Tono** (la más común) | El útero no se contrae: blando | **Masaje firme** en el fondo, con la otra mano sobre el pubis
+| Trauma | Desgarro | Presión externa con compresas
+| Tejido | Restos de placenta | Traslado
+| Trombina | No coagula | Traslado
+- Masaje hasta que el útero esté **duro como una toronja**, abajo del ombligo.
+- **Amamantar** ayuda: libera oxitocina.
+- Vaciar la vejiga si puede.
+- Oxígeno, abrigo, acostada.
+- Código mater. Personal avanzado: oxitocina, ácido tranexámico.
+Una toalla empapada contiene cerca de 100 ml. Cuéntalas.
+=4.1
+| | Torsión de ovario | Quiste roto
+| Inicio | Súbito, intenso, de un lado | Súbito, con ejercicio o relación sexual
+| Otros | **Náusea y vómito**, puede ir y venir | Dolor que mejora poco a poco
+| Riesgo | Pierde el ovario en horas | Sangrado interno
+En la torsión, el ovario gira y se queda sin sangre: es la «apendicitis» del ovario y necesita cirugía.
+En la calle no puedes diferenciarlos del ectópico ni de la apendicitis, así que el plan es uno solo:
+- Signos de choque.
+- Fecha de la última regla, embarazo.
+- Posición cómoda, nada por la boca.
+- Traslado a hospital con ginecología y quirófano.
+No minimices el dolor con «es un cólico». Un dolor que impide caminar, con vómito o desmayo, no lo es.
+=4.2
+La **enfermedad pélvica inflamatoria** es una infección que sube de la vagina al útero, trompas y ovarios. Suele originarse en una infección de transmisión sexual.
+- Dolor bajo en ambos lados, que aumenta **al caminar o en relaciones**; camina encorvada.
+- Flujo con mal olor.
+- Fiebre, náusea.
+- Sangrado entre reglas.
+Complicaciones: absceso, sepsis, infertilidad, mayor riesgo de ectópico.
+Manejo: posición cómoda, signos, traslado. Si hay fiebre, presión baja o abdomen rígido, trátala como **sepsis**.
+Pregunta en privado y sin juicio: «Necesito hacerle unas preguntas que hacemos a todas para atenderla mejor». No comentes tus sospechas frente a la pareja o la familia: lo que te diga es **confidencial**, también si es adolescente.
+=4.3
+La prioridad es la salud y el respeto. No investigas: **atiendes y acompañas**.
+- Un lugar seguro y privado. Ofrece que la atienda alguien de su mismo sexo.
+- «Siento lo que le pasó. No es su culpa. Aquí está segura.»
+- Pide permiso **para cada cosa**. Devuélvele el control.
+- Atiende lesiones.
+- No exijas detalles; anota entre comillas lo que diga.
+- Preserva evidencia: que de ser posible **no se bañe, orine, coma ni cambie de ropa**; ropa en bolsa de papel. Si ya lo hizo, no la regañes.
+La **NOM-046-SSA2-2005** establece que es una **urgencia médica** y que debe ofrecerse:
+| Atención | Tiempo
+| Prevención del VIH | Hasta 72 horas; mejor cuanto antes
+| Anticoncepción de emergencia | Hasta 120 horas
+| Prevención de otras infecciones | Lo antes posible
+| Interrupción del embarazo | Conforme a la ley, con su solicitud por escrito
+| Atención psicológica | Inmediata
+La atención médica **no depende de que denuncie**; el servicio de salud da aviso al ministerio público. En menores, además, a la Procuraduría de Protección.
+Los hombres también son víctimas y reciben la misma atención.
+@R
+34 semanas, 170/110, dolor de cabeza y visión borrosa: **preeclampsia con datos de gravedad**, a un paso de la convulsión. Se coloca de lado izquierdo, con luz tenue y voz baja, aspirador y oxígeno listos. Se mide la glucosa, se pregunta por dolor en la boca del estómago, sangrado y movimientos del bebé, y se palpa si el útero está duro. Se pide apoyo avanzado para sulfato de magnesio y se activa **código mater** hacia un hospital con quirófano y cuidados neonatales. Signos cada cinco minutos.
+@A
+Porque el útero comprime la vena cava si está boca arriba y disminuye el regreso de sangre al corazón.
+Presión de 140/90 o más después de la semana 20, con dolor de cabeza, alteraciones de la visión, dolor en la boca del estómago o hinchazón súbita.
+Se eleva la cadera, se empuja la cabeza del bebé hacia arriba para liberar el cordón, se le pide no pujar y se traslada de inmediato.
+@G
+Coronamiento: Momento en que la cabeza del bebé es visible y no retrocede.
+Distocia: Parto difícil o detenido.
+Alumbramiento: Salida de la placenta.
+Meconio: Primera evacuación del bebé; si está en el líquido, lo pinta de verde.
+
+#M24
+@I
+En los primeros 60 segundos de vida se decide mucho. La mayoría de los recién nacidos sólo necesita calor, secado y el pecho de su madre. Algunos necesitan que alguien les dé su primera respiración, y esa persona puedes ser tú.
+=1.1
+Dentro del útero, los pulmones están llenos de líquido y el oxígeno llega por la placenta. Al nacer ocurre, en segundos, lo siguiente:
+- Llora o respira y **los pulmones se llenan de aire**.
+- Los vasos del pulmón se abren.
+- Se cierra el cordón y sube la presión.
+- Se cierran los atajos por donde la sangre evitaba el pulmón.
+Si no respira, nada de lo demás ocurre. Por eso, en el recién nacido **la ventilación es el tratamiento**.
+La saturación no es normal de inmediato:
+| Minuto | SpO2 esperada (mano derecha)
+| 1 | 60 a 65 %
+| 2 | 65 a 70 %
+| 3 | 70 a 75 %
+| 5 | 80 a 85 %
+| 10 | 85 a 95 %
+Es normal que manos y pies estén azules (acrocianosis) las primeras horas. Lo anormal es el azul en **labios y tronco**.
+=1.2
+Tres preguntas al nacer: **¿es de término?, ¿tiene buen tono?, ¿respira o llora?**
+Si las tres son sí: con la madre, **piel con piel**, secar, cubrir y observar.
+El **pinzamiento tardío** del cordón, de 60 segundos o más, le da sangre y hierro adicionales. Las guías de 2025 lo recomiendan en el bebé de término y prematuro que no necesita reanimación. Si necesita reanimación, se pinza antes para atenderlo, según protocolo.
+Después:
+- Gorro y mantas secas.
+- **No lo bañes** ni retires la grasa blanca.
+- Inicio de lactancia.
+- Pulsera de identificación con hora, sexo y nombre de la madre.
+- Revisa que el cordón no sangre.
+Si tienes que trasladar: bebé en su **sistema de retención o incubadora**, no en brazos.
+=1.3
+El **Apgar** se toma al minuto y a los 5 minutos. Describe cómo está; **no decide si se reanima**.
+| | 0 | 1 | 2
+| **A**pariencia (color) | Azul o pálido | Cuerpo rosado, extremidades azules | Rosado
+| **P**ulso | Ausente | Menos de 100 | 100 o más
+| **G**esto al estímulo | Nada | Mueca | Llora, estornuda
+| **A**ctividad (tono) | Flácido | Algo de flexión | Movimiento activo
+| **R**espiración | Ausente | Lenta, irregular | Llanto fuerte
+De 7 a 10 es bueno; si a los 5 minutos es menor de 7, repite cada 5 hasta los 20.
+El **Silverman-Andersen** mide el esfuerzo respiratorio y va al revés: **0 es lo mejor y 10 lo peor**. Observa cinco cosas: movimiento de tórax y abdomen, tiros entre costillas, hundimiento bajo el esternón, aleteo de la nariz y quejido.
+| Puntos | Dificultad
+| 0 | Ninguna
+| 1 a 3 | Leve
+| 4 a 6 | Moderada
+| 7 a 10 | Grave
+=1.4
+Un recién nacido mojado pierde calor muy rápido. No tiembla: quema grasa y azúcar, y se queda sin ambas. El frío lleva a **hipoglucemia, dificultad respiratoria y acidosis**.
+Meta: **36.5 a 37.5 °C**.
+| Pierde calor por | Evítalo
+| Evaporación | Secar de inmediato y cambiar la toalla mojada
+| Conducción | Superficies y manos tibias
+| Convección | Cerrar puertas, sin aire acondicionado
+| Radiación | Lejos de ventanas frías
+- Ambulancia a **25 °C o más**.
+- Gorro: la cabeza es la quinta parte de su superficie.
+- **Piel con piel**, la mejor incubadora.
+- En menor de 32 semanas: **bolsa de plástico limpia hasta el cuello**, sin secar antes.
+Nunca bolsas de agua caliente ni lámparas sin control: se quema con facilidad.
+=2.1
+Si falta una de las tres respuestas, todo esto ocurre en **30 segundos**:
+- **Calentar** y cubrir.
+- **Secar** y retirar lo mojado.
+- **Posición** neutra, con un rollo de 2 cm bajo los hombros.
+- **Despejar** la vía sólo si está obstruida: primero boca, luego nariz.
+- **Estimular**: frotar espalda o dar golpecitos en la planta.
+Después evalúa **respiración y frecuencia cardíaca**. Escucha con estetoscopio o palpa la base del cordón: cuenta 6 segundos y multiplica por 10.
+| Encuentras | Haces
+| Respira y más de 100 | Cuidados habituales
+| Respira con esfuerzo o sigue azul | Posición, SpO2, oxígeno según meta
+| **No respira, boquea o menos de 100** | **Ventilar ya**
+No lo sacudas, no lo nalguees, no lo pongas de cabeza, no lo mojes con agua fría.
+=2.2
+**La ventilación es el paso más importante.** Debe empezar antes de que termine el **primer minuto de vida**.
+- Mascarilla del tamaño correcto: cubre nariz y boca, no los ojos.
+- Cabeza neutra.
+- **30 a 60 por minuto**: «ventila… dos… tres…».
+- Sólo la presión para que el pecho suba **apenas**. Un recién nacido necesita de 15 a 20 ml: lo que aprietan dos dedos.
+- **Aire ambiente (21 %)** en el de término; ajusta el oxígeno con el oxímetro.
+La mejor señal de que funciona: **sube la frecuencia cardíaca**.
+Si no mejora en 15 segundos y el pecho no se mueve, corrige con **MR. SOPA**: **M**ascarilla, **R**eposiciona, **S**ucción, **O** abrir boca, **P**resión un poco mayor, vía **A**érea alternativa.
+Continúa hasta que esté por arriba de 100 y respire solo.
+=2.3
+Se inician sólo si, después de **30 segundos de ventilación efectiva**, la frecuencia sigue **por debajo de 60**.
+- **Dos pulgares** juntos sobre el tercio inferior del esternón, manos rodeando el tórax.
+- Profundidad: **un tercio** del tórax.
+- **3 compresiones por 1 ventilación**: 90 y 30 por minuto, 120 eventos.
+- Cuenta: «uno y dos y tres y ventila».
+- Sube el oxígeno a 100 %.
+- Revisa cada **60 segundos**.
+| Frecuencia | Qué sigue
+| Menos de 60 | Continuar; personal avanzado: epinefrina
+| 60 a 100 | Suspender compresiones, seguir ventilando
+| Más de 100 | Vigilar, retirar apoyo poco a poco
+Es 3:1 y no 15:2 porque casi siempre el problema es respiratorio. Fuera del periodo inmediato al nacimiento, o si la causa es cardíaca, se usa 15:2.
+=2.4
+Nace antes de las 37 semanas. Todo lo que necesita un recién nacido, él lo necesita más.
+| Problema | Por qué | Qué haces
+| Frío | Piel delgada, sin grasa | **Bolsa de plástico**, gorro, ambulancia caliente
+| No respira bien | Pulmones sin surfactante | CPAP o ventilación suave
+| Pulmón frágil | Se rompe con presión | El **mínimo** volumen
+| Hemorragia cerebral | Vasos frágiles | Movimientos suaves, cabeza nivelada
+| Azúcar baja | Sin reservas | Medir, traslado
+| Infección | Defensas inmaduras | Limpieza estricta
+Se acepta una SpO2 de 85 a 95 % según los minutos; demasiado oxígeno daña ojos y pulmones.
+Destino: hospital con **terapia intensiva neonatal**. Avisa semanas y peso estimado. Si hay tiempo antes del nacimiento, es mejor trasladarlo **dentro de su madre**.
+=3.1
+Glucosa **menor de 40 a 45 mg/dL** en las primeras horas; los límites varían por protocolo.
+En riesgo: hijo de **madre diabética**, prematuro, muy grande o muy pequeño, con frío, enfermo o que no ha comido.
+Se ve así: temblor fino, flacidez, succión débil, llanto agudo o apagado, pausas al respirar, convulsión. **A veces no se ve nada.**
+- Punción en el **lado del talón**, tibio.
+- Calor.
+- Si está despierto y succiona: **pecho** de inmediato, o gel de glucosa al 40 % en la mejilla según protocolo.
+- Si no: apoyo avanzado, glucosa al **10 %** por vena. Nunca al 50 %.
+- Repetir en 30 minutos.
+No le des agua con azúcar, té ni miel. La **miel** puede causar botulismo en menores de un año.
+=3.2
+Signos: más de **60 respiraciones** por minuto, quejido, aleteo, tiros, color azul.
+| Causa | Pista
+| Taquipnea transitoria | Cesárea, de término; mejora en horas
+| Falta de surfactante | Prematuro; empeora en horas
+| Aspiración de meconio | Líquido verde, postérmino
+| Neumonía o sepsis | Fiebre en la madre, bolsa rota por más de 18 horas
+| Cardiopatía | Azul que **no mejora con oxígeno**
+| **Hernia diafragmática** | Abdomen hundido, ruidos en un solo lado: **no ventiles con mascarilla más de lo indispensable**; avisa
+Respirar por la nariz es su única forma: **límpiala** si está tapada.
+Manejo: posición, calor, oxígeno a la meta, CPAP o ventilación si se agota, glucosa, nada por la boca si respira más de 60 por minuto.
+El quejido no es llanto: es su intento de mantener abiertos los pulmones.
+=3.3
+**Ictericia**: color amarillo que baja de la cabeza a los pies. Es común entre el segundo y el quinto día.
+Es de **alarma** si aparece el **primer día**, llega a palmas y plantas, dura más de dos semanas, o el bebé está dormido, no come, arquea el cuerpo o llora agudo. El exceso de bilirrubina daña el cerebro. El sol en la ventana no es tratamiento.
+**Fiebre**: en menores de **28 días**, 38 °C o más es **sepsis** hasta demostrar lo contrario. También lo es la temperatura baja.
+| Señales de peligro en el recién nacido
+| No come o deja de succionar
+| Se mueve sólo al estimularlo
+| Más de 60 respiraciones o tiros
+| 38 °C o más, o menos de 36.5 °C
+| Convulsión
+| Ombligo rojo con pus
+| Vómito verde
+Una sola basta para trasladar. La frase de una mamá, «**no es él, está raro**», se toma en serio.
+=3.4
+El orden antes de salir: **estabiliza, calienta, mide glucosa y luego traslada**.
+| STABLE | Revisa
+| **S**ugar | Glucosa
+| **T**emperature | 36.5 a 37.5 °C
+| **A**irway | Vía aérea, tubo fijo
+| **B**lood pressure | Perfusión
+| **L**ab | Lo que se haya tomado
+| **E**motional | Familia
+- Incubadora **precalentada**, fija y con cinturones.
+- Monitor y oxímetro en mano derecha.
+- BVM neonatal y aspirador a la mano.
+- Conducción suave; el ruido y la vibración lo alteran.
+- Oxígeno suficiente **para el doble del tiempo** estimado.
+- Madre o familiar, con documentos.
+Deja que la familia lo vea y lo toque antes de salir. Explica a qué hospital va y da el teléfono.
+En la entrega: semanas, peso, Apgar, hora de nacimiento, reanimación, temperatura y glucosa.
+@R
+Está flácido y no llora tras secarlo: necesita reanimación, y el reloj marca un minuto. Se pinza y corta el cordón según protocolo, se pone en superficie tibia con la cabeza neutra, se despeja si hay secreciones y se estimula. Si sigue sin respirar, **se ventila antes de cumplir 60 segundos**, 30 a 60 por minuto, con aire ambiente, viendo que el pecho suba. Se cuenta la frecuencia: si sube, se continúa; si no, se corrige con MR. SOPA. Si tras 30 segundos de buena ventilación es menor de 60, compresiones 3:1. Alguien más atiende a la madre.
+@A
+Si es de término, si tiene buen tono y si respira o llora.
+La ventilación efectiva con presión positiva.
+Secándolo de inmediato, con gorro, contacto piel con piel, ambiente a 25 °C o más y bolsa de plástico en el prematuro.
+@G
+Surfactante: Sustancia que impide que los alvéolos se colapsen.
+Apgar: Calificación del estado del recién nacido al minuto y a los 5 minutos.
+Término: Nacimiento entre las 37 y las 41 semanas.
+Ictericia: Color amarillo de piel y ojos.
+
+#M25
+@I
+Un niño no es un adulto pequeño: respira distinto, compensa distinto y se descompensa de golpe. Se valora antes de tocarlo, se escucha a quien lo conoce y se ventila pronto. Aquí aprenderás a reconocer al niño enfermo desde la puerta.
+=1.1
+| Edad | Cómo es | Cómo acercarte
+| Lactante, 0 a 1 | Reconoce a su cuidador | En brazos de mamá; revisa de **pies a cabeza**; calienta tus manos
+| 1 a 3 años | Teme a extraños, dice «no» | No preguntes «¿puedo?»; da opciones: «¿este brazo o este?»
+| 3 a 5 | Pensamiento mágico; cree que es castigo | Palabras simples; muestra en un muñeco
+| 6 a 12 | Entiende, teme al dolor | Explica, no mientas, que participe
+| Adolescente | Pudor, independencia | Privacidad; habla **con él**, parte a solas
+Peso aproximado de 1 a 10 años: **(edad × 2) + 8 kg**. Hoy muchos niños pesan más; una cinta o el dato de la madre es mejor.
+Hitos: sonríe a los 2 meses, se sienta a los 6, camina alrededor de los 12. Un niño que «se rodó de la cama» y aún no gira **no cuadra**.
+=1.2
+| Diferencia | Consecuencia
+| Cabeza grande | Flexiona el cuello al acostarlo: acojina los hombros
+| Lengua grande, tráquea angosta y blanda | 1 mm de inflamación cierra la mitad
+| Respira por la nariz (menores de 6 meses) | Los mocos lo pueden asfixiar
+| Diafragma, no costillas | El estómago lleno de aire impide ventilar
+| Poca reserva, gasta más oxígeno | **Se desatura en segundos**
+| Costillas flexibles | Lesión del pulmón sin fractura
+| Más superficie por peso | Pierde calor
+| Poca sangre: 80 ml/kg | 200 ml es grave en un bebé de 10 kg
+| Corazón que sólo puede acelerar | **Bradicardia = a punto de parar**
+El niño mantiene su presión hasta perder cerca de un tercio de la sangre y luego cae de golpe. **Presión baja en un niño es una emergencia extrema.**
+=1.3
+El **triángulo de evaluación pediátrica (TEP)** se hace en 30 segundos, desde la puerta, **sin tocar**:
+| Lado | Observa
+| **Apariencia** | Tono, interacción, consuelo, mirada, llanto
+| **Respiración** | Posición, ruidos, tiros, aleteo
+| **Circulación de la piel** | Pálido, moteado, azul
+Las tres observaciones juntas orientan el problema:
+| Apariencia | Respiración | Piel | Sugiere
+| Normal | Anormal | Normal | Dificultad respiratoria
+| **Anormal** | Anormal | Normal o anormal | **Falla respiratoria**
+| Normal | Normal | Anormal | Choque compensado
+| **Anormal** | Normal | Anormal | **Choque descompensado**
+| Anormal | Normal | Normal | Cerebro, glucosa, tóxicos
+| Anormal | Anormal | Anormal | Paro inminente
+La apariencia es lo que más dice: un niño que juega y se enoja contigo está mejor que uno que **no protesta**.
+=1.4
+Repasa la tabla por edad del capítulo de signos vitales. Reglas rápidas:
+- Presión sistólica mínima de 1 a 10 años: **70 + (2 × edad)**.
+- Más de **60 respiraciones** a cualquier edad: alarma.
+- Menos de **60 latidos** con mala perfusión, a pesar de ventilar: **compresiones**.
+Cuenta con el niño tranquilo, un minuto completo. Brazalete de dos tercios del brazo.
+La **cinta de Broselow** calcula peso por la talla. Se acuesta al niño, se pone el **extremo rojo en la cabeza** y se lee el color a la altura del talón. Cada color indica tamaño de equipo y dosis ya calculadas: evita errores de aritmética en el peor momento.
+Si es más alto que la cinta, usa equipo de adulto.
+! En pediatría los errores de dosis suelen ser de **diez veces**. Calcula, di en voz alta y que otra persona confirme.
+=1.5
+- Baja a su altura, habla suave, **empieza por jugar**.
+- Di la verdad: «Va a doler un piquete y se acaba en lo que cuentas a cinco».
+- Lo más molesto, al final.
+- Permite que los padres estén presentes, **incluso en la reanimación**, con alguien que les explique.
+- Dale una tarea: «Sujeta fuerte esta linterna».
+Los padres son la mejor fuente: «¿Qué es distinto hoy?, ¿ha comido?, ¿cuántos pañales mojó?, ¿sus vacunas?».
+Su enojo suele ser miedo. No lo tomes como algo personal: «Veo que están muy preocupados. Les voy diciendo todo lo que hacemos».
+Un niño **no puede rechazar** la atención; la autorizan sus padres o tutor. Si no están y hay peligro, se atiende. Si los padres se niegan y el riesgo es grave, llama al médico regulador y a la autoridad.
+Usa muñecos, calcomanías y su nombre. Se recuerda toda la vida cómo lo trataron.
+=2.1
+| | Bronquiolitis | Crup | Asma | Neumonía
+| Edad | Menor de 2 años | 6 meses a 3 años | Más de 2 años | Cualquiera
+| Zona | Bronquiolos | Laringe | Bronquios | Pulmón
+| Sonido | Sibilancias, moco | **Tos de perro, estridor** | Sibilancias | Crujidos
+| Claves | Catarro 2 a 3 días antes; no come | Empieza de noche | Desencadenante | Fiebre, quejido
+| Haces | **Aspirar nariz**, oxígeno | Calma, oxígeno, epinefrina nebulizada por avanzado | Salbutamol con espaciador | Oxígeno
+**No lo hagas llorar**: el llanto cierra más la vía. Que siga en brazos de su madre y que ella sostenga el oxígeno cerca de la cara.
+Sospecha **epiglotitis** si tiene fiebre alta, **babea**, está sentado hacia adelante y casi no habla: no lo acuestes ni le mires la garganta.
+Inicio súbito, sin fiebre, mientras comía o jugaba: **cuerpo extraño**.
+En la bronquiolitis, el menor de 2 meses puede dejar de respirar: se traslada.
+=2.2
+Pregunta cuántas evacuaciones y vómitos, si orina, llora con lágrimas y acepta líquidos.
+| | Sin o leve | Moderada | **Grave**
+| Estado | Alerta | Irritable | **Letárgico**
+| Sed | Normal | Bebe con ansia | No puede beber
+| Ojos, fontanela | Normales | Hundidos | Muy hundidos
+| Lágrimas | Sí | Pocas | No
+| Pliegue | Rápido | Menos de 2 s | **2 s o más**
+| Plan | Más líquidos en casa | **Vida suero oral** | Vía y líquidos, hospital
+Suero oral: cucharadas **cada 1 a 2 minutos**. Si vomita, espera 10 minutos y sigue más despacio. Continúa el pecho.
+No des refresco, jugo, té ni agua sola, ni antidiarreicos.
+Traslada si: letargo, sangre, **vómito verde**, no orina en 6 a 8 horas, menor de 3 meses, dolor intenso, o no tolera nada.
+Mide la **glucosa**: se agota pronto en un niño que no come.
+=2.3
+La fiebre es 38 °C o más. Ayuda a combatir la infección; lo que importa es **cómo se ve** el niño, no el número.
+- Ropa ligera, líquidos.
+- Paracetamol según peso e indicación.
+- **No** baños de alcohol ni de agua fría. Nunca **aspirina**: puede causar síndrome de Reye.
+Traslada: menor de **3 meses**, más de 40 °C, más de 3 días, apariencia anormal, manchas, rigidez, dificultad respiratoria.
+**Crisis febril**: convulsión con fiebre entre **6 meses y 5 años**.
+| Simple | Compleja
+| Menos de 15 minutos | Más de 15
+| Todo el cuerpo | Un lado
+| Una en 24 horas | Se repite
+La simple asusta mucho y casi siempre es benigna: no daña el cerebro ni significa epilepsia. Manejo: de lado, tiempo, glucosa, oxígeno si lo requiere, **traslado** para buscar la causa de la fiebre.
+Más de 5 minutos: apoyo avanzado.
+=2.4
+| Sepsis | Meningitis
+| Taquicardia que no baja al bajar la fiebre | **Lactante: fontanela abombada, irritable al cargarlo, llanto agudo**
+| Respira rápido | Mayor: dolor de cabeza, cuello rígido, molesta la luz
+| Piel moteada o llenado lento | Vómito
+| Letargo | Convulsión
+| Orina poco | Manchas moradas
+El **lactante no tiene cuello rígido**: no lo esperes.
+Las manchas rojas o moradas que **no palidecen** al presionarlas con un vaso, con fiebre, sugieren meningococo: puede morir en horas.
+Manejo: cubrebocas, oxígeno, calor, glucosa, líquidos por personal autorizado (10 a 20 ml/kg y reevaluar), **traslado inmediato** con aviso.
+Anota el nombre de todos los que estuvieron en contacto: quizá necesiten antibiótico preventivo.
+=2.5
+Muchas veces la diabetes tipo 1 **se descubre en una cetoacidosis**. Señales previas: toma mucha agua, orina mucho (**moja la cama otra vez**), baja de peso, cansancio.
+La CAD se ve como vómito, dolor abdominal, respiración profunda y rápida, aliento a fruta y sueño. Suele confundirse con **gastroenteritis o neumonía**. La pista: está deshidratado **pero sigue orinando**.
+- Glucosa en todo niño con vómito y respiración rápida.
+- Vía aérea, oxígeno si lo requiere.
+- Nada por la boca.
+- **Líquidos con cautela**, por personal autorizado.
+- Traslado con terapia pediátrica.
+El **edema cerebral** es la complicación que mata: dolor de cabeza, vómito, somnolencia y pulso lento durante el traslado. Eleva la cabecera y avisa.
+En **hipoglucemia**: consciente, azúcar 0.3 g/kg (unos 10 a 15 g); inconsciente, apoyo avanzado.
+=2.6
+Entre 1 y 4 años, lo que tienen a la mano. En adolescentes, piensa en intento suicida.
+| Sustancia | Peligro | Qué haces
+| **Cloro, sosa, destapacaños** | Quema la garganta | Enjuagar la boca; **nada más**
+| Gasolina, petróleo | Entra al pulmón | No vómito; vigilar tos
+| **Pila de botón** | Perfora en 2 horas | Traslado **inmediato**; miel si es mayor de 1 año y hay menos de 12 horas, según centro toxicológico
+| Dos o más **imanes** | Perforan intestino | Traslado
+| Hierro, paracetamol | Daño tardío | Traslado aunque esté bien
+| Medicamentos del abuelo | Una pastilla puede matar: antihipertensivos, glibenclamida, opioides | Traslado, glucosa
+No provoques vómito ni des leche. Lleva envase y pregunta cuántas pastillas faltan: calcula con **lo peor posible**.
+Prevención: bajo llave, en su envase original. Nunca cloro en botella de refresco.
+=2.7
+Son defectos del corazón desde el nacimiento. Algunas mezclan sangre sin oxígeno y ponen al niño azul.
+Señales en el lactante: se cansa y **suda al comer**, no sube de peso, respira rápido, color azul que **no mejora con oxígeno**.
+La **crisis de hipoxia** (tetralogía de Fallot): llora, se pone muy azul, respira rápido y puede desmayarse.
+- **Rodillas al pecho**, en brazos de la madre.
+- Calma absoluta.
+- Oxígeno.
+- Apoyo avanzado y traslado.
+Pregunta siempre a los padres **su saturación habitual**: hay niños que viven con 75 a 85 %. Llevarlos a 100 puede perjudicar en algunos casos: consulta la meta.
+Un recién nacido de días que de pronto se pone gris, frío y sin pulsos en piernas puede tener una cardiopatía que dependía de un conducto que se cerró: traslado inmediato.
+=2.8
+Traqueostomía, gastrostomía, derivación en el cerebro, ventilador, parálisis, autismo, síndrome de Down. **La madre es la experta.**
+Pregúntale: «¿Cómo está normalmente?, ¿qué es distinto hoy?, ¿qué haría usted?».
+| Dispositivo | Problema | Qué haces
+| **Traqueostomía** | Obstruida | Aspirar; cambiar la cánula; si no, ventilar por el orificio o por la boca tapándolo
+| Gastrostomía | Se salió | Cubrir; traslado **pronto**: se cierra en horas
+| Válvula cerebral | Dolor de cabeza, vómito, sueño | Posible obstrucción: traslado urgente
+| Ventilador | Alarma | **Desconecta y ventila con bolsa**; luego busca la falla
+Lleva su equipo, sus medicamentos y a quien lo cuida. Usa su hospital de siempre si es posible.
+El **síndrome de Down** puede tener inestable el cuello: muévelo con cuidado. Habla **al niño**, no sólo de él.
+=3.1
+En el niño, el corazón casi nunca falla primero. La secuencia es: **dificultad respiratoria → falla respiratoria → bradicardia → paro**. Si la detienes en los dos primeros pasos, nunca llega al último.
+| | Un rescatador | Dos
+| Relación | 30:2 | **15:2**
+| Profundidad | Un tercio: 4 cm lactante, 5 cm niño | Igual
+| Ritmo | 100 a 120 | Igual
+| Pulso | Braquial en lactante; carotídeo o femoral en niño | 10 s
+Si estás solo y **no lo viste caer**: 2 minutos de RCP y luego pide ayuda. Si **lo viste desplomarse**: pide ayuda y DEA primero.
+Con pulso pero sin respirar: **una ventilación cada 2 a 3 segundos**. Si el pulso es menor de 60 con mala perfusión: compresiones.
+DEA con parches pediátricos en menores de 8 años o 25 kg. Si no hay, los de adulto, adelante y atrás.
+=3.2
+La **muerte súbita del lactante** ocurre en menores de un año, durante el sueño y sin causa aparente. Es más frecuente entre los 2 y 4 meses.
+Si no hay signos evidentes de muerte, **RCP** y traslado. Si los hay, no se simula una reanimación.
+Con la familia:
+- Usa el nombre del bebé y la palabra «**murió**».
+- «No pudieron haberlo evitado» sólo si es cierto; mejor: «Siento mucho su pérdida».
+- Permíteles cargarlo, si la autoridad no lo impide.
+- No los dejes solos.
+- **No acuses ni insinúes**, ni con la mirada.
+Observa y registra de manera objetiva: posición, superficie, mantas, temperatura, quién lo vio por última vez.
+Prevención: **boca arriba**, superficie firme, sin almohadas ni peluches, misma habitación pero **no en la misma cama**, sin humo de tabaco, con pecho materno.
+El equipo también necesita hablar de esto después.
+@R
+Respiración rápida con quejido, aleteo y que casi no come: en el TEP la respiración es anormal. Si además está flácido o no interactúa, es **falla respiratoria**. Se deja en brazos de la madre, se cuenta la frecuencia, se **aspira la nariz** y se da oxígeno sin alterarlo. Por la edad, puede ser bronquiolitis. Se mide glucosa porque no ha comido. Se prepara la bolsa-válvula-mascarilla pediátrica: si se agota, baja la frecuencia o el pulso cae, se ventila de inmediato. Traslado con aviso, y se evita que llore.
+@A
+Apariencia, trabajo respiratorio y circulación de la piel.
+Porque su corazón suele estar sano y se detiene por falta de oxígeno.
+Un tercio del tórax: unos 5 cm en el niño y 4 cm en el lactante.
+@G
+TEP: Triángulo de evaluación pediátrica.
+Fontanela: Espacio blando entre los huesos del cráneo del bebé.
+Letargo: Somnolencia anormal, difícil de despertar.
+Crup: Inflamación de la laringe que causa tos perruna.
+
+#M26
+@I
+Las lesiones son la principal causa de muerte en niños mayores de un año. Casi todas se pueden prevenir y muchas se pueden tratar si se reconocen a tiempo. Este capítulo pone especial atención en la cabeza, lo que más se lesiona, y en la violencia, lo que más se oculta.
+=1.1
+| Característica | Qué produce
+| Cabeza pesada, hasta una cuarta parte del cuerpo | **Cae de cabeza**; TCE frecuente
+| Cuello débil, ligamentos laxos | Lesión cervical **alta**, y de la médula **sin fractura**
+| Costillas flexibles | Contusión pulmonar sin fractura. **Una costilla rota = fuerza enorme**
+| Hígado y bazo grandes, sin protección | Sangrado abdominal
+| Huesos que se doblan | Fracturas «en tallo verde»
+| Cartílago de crecimiento | Puede alterar el crecimiento
+| Mucha piel, poca grasa | Hipotermia en minutos
+| Cuerpo pequeño | Una fuerza afecta varios órganos
+Una energía que a un adulto le rompe una pierna, a un niño le lesiona pierna, abdomen y cabeza.
+No te fíes de la ausencia de moretones: revísalo completo y vuelve a cubrirlo.
+=1.2
+| Mecanismo | Qué esperar
+| Caída de cama o sofá (menos de 1 m) | Casi siempre leve
+| **Caída de más de 1 m** o de 5 escalones (menor de 2 años) o de más de 1.5 m (mayor) | TCE
+| **Atropellamiento** | Tríada de Waddell: fémur, tronco y cabeza del lado opuesto
+| Auto **con** silla correcta | Protegido
+| Auto sin silla o en brazos | Expulsión; nadie puede sostener a un bebé en un choque
+| Cinturón mal puesto | Intestino y columna lumbar
+| Bicicleta: **manubrio en el abdomen** | Páncreas, duodeno; duele horas después
+La silla correcta: mirando **hacia atrás hasta los 2 años o más**, luego hacia adelante con arnés, después asiento elevador hasta que mida cerca de **1.45 m**; siempre atrás hasta los 12 años.
+Anota si usaba casco, silla o cinturón y su estado.
+=1.3
+| | Adaptación al niño
+| **X** | Una toalla empapada puede ser la mitad de su sangre
+| **A** | Cabeza neutra, acojinar hombros, aspirar
+| **B** | Oxígeno temprano; ventilar cada 2 a 3 s; descomprimir el estómago es tarea de personal avanzado
+| **C** | Pulso, piel, llenado; pelvis
+| **D** | Glasgow pediátrico, pupilas, **glucosa**
+| **E** | Descubrir por partes y abrigar
+El niño en **choque compensado** tiene: pulso rápido, piel fría o moteada, llenado mayor de 2 segundos, inquietud y **presión normal**.
+Cuando la presión baja, ya perdió alrededor de **30 %** de su sangre y queda muy poco tiempo.
+Si el pulso rápido **empieza a bajar** y el niño está peor, no mejora: se acerca al paro.
+Trauma grave: salida en menos de 10 minutos, a hospital con cirugía pediátrica.
+=1.4
+| Equipo | Cómo se usa
+| **Collarín pediátrico** | Del tamaño justo. Si no hay, toallas enrolladas y cinta; **mejor eso que uno grande**
+| **Acojinamiento** | 2 a 3 cm bajo hombros y espalda en menores de 8 años
+| Tabla pediátrica | O rellenar los lados de la de adulto
+| **Cinta de Broselow** | Peso, tamaño y dosis
+| Mascarillas, cánulas, brazaletes | Varias medidas
+| Manta térmica y gorro | Siempre
+**Inmovilizar en la silla de auto**: se permite si el niño está **estable**, la silla no tiene daño y tiene respaldo alto. Toallas a los lados de la cabeza, correas del arnés puestas, cinta sobre la silla (no en el mentón). Ventaja: está tranquilo y no se mueve.
+**No se usa** si necesita vía aérea, está en choque o la silla se dañó.
+Un niño que pelea contra las correas se mueve más que uno tranquilo en brazos de su madre: valora qué protege mejor.
+=2.1
+Los huesos del cráneo del bebé no están unidos. Se juntan en **suturas** y dejan espacios blandos, las **fontanelas**.
+| | Anterior | Posterior
+| Dónde | Arriba de la frente | Atrás
+| Cierra | 12 a 18 meses | 2 a 3 meses
+Con el bebé **sentado y tranquilo**:
+| Fontanela | Indica
+| Plana, late suave | Normal
+| **Abombada, tensa** | Presión alta: sangrado, meningitis
+| Hundida | Deshidratación
+Como el cráneo puede expandirse, el lactante **tolera más sangrado antes de dar síntomas**. Puede incluso llegar al choque por un sangrado dentro de la cabeza o bajo el cuero cabelludo, algo que no ocurre en adultos.
+Un **chichón blando y grande a un lado** de la cabeza en un menor de un año se asocia con fractura: se traslada.
+=2.2
+La escala se adapta a quien aún no habla:
+| Puntos | Ocular | Verbal (menor de 2 años) | Motora
+| 6 | | | Se mueve espontáneamente
+| 5 | | Balbucea, sonríe | Retira al tocarlo
+| 4 | Espontánea | Llanto irritable, **consolable** | Retira al dolor
+| 3 | A la voz | Llora al dolor, **inconsolable** | Flexión anormal
+| 2 | Al dolor | Gime al dolor | Extensión anormal
+| 1 | Ninguna | Ninguna | Ninguna
+**14 o 15** leve, 9 a 13 moderado o de cuidado, **8 o menos** grave.
+Pregunta a la madre: «**¿Así reacciona normalmente?**». Un bebé que no la reconoce o no se consuela está alterado, aunque abra los ojos.
+Repite cada 5 a 10 minutos. Si el niño está dormido por la hora, **despiértalo** para valorarlo.
+=2.3
+La **conmoción** es un cambio pasajero en la función. La **contusión** es un moretón en el cerebro, con daño visible en la imagen.
+En niños pequeños no siempre pueden decir qué sienten:
+| Preverbal | Escolar
+| Irritable, llora sin consuelo | Dolor de cabeza, mareo
+| No quiere comer | Repite preguntas
+| Duerme de más | Olvida qué pasó
+| Pierde habilidades que ya tenía | Está lento, torpe, sensible
+Un niño que lloró de inmediato, vomitó **una vez** y a los 30 minutos juega suele estar bien, pero se vigila.
+Cuidados tras una conmoción ya valorada: reposo relativo 24 a 48 horas, regreso gradual a la escuela antes que al deporte, **nunca deporte el mismo día**, sin antiinflamatorios las primeras horas, y volver si aparece una señal de alarma.
+Dejarlo dormir no es peligroso si fue valorado y se puede despertar.
+=2.4
+| | Epidural | Subdural
+| Vaso | Arteria, bajo el hueso temporal | Venas puente
+| Mecanismo | Golpe directo, caída | Aceleración, **sacudida**
+| Evolución | Intervalo en que está bien y luego se deteriora | Rápida o lenta
+| En niños | El intervalo **puede no existir** | Piensa en **maltrato** en el lactante
+Fracturas:
+| Tipo | Datos
+| Lineal | Chichón, dolor; la más común
+| **Hundida** | Se palpa un escalón: **no presiones**
+| **De la base** | Ojos de mapache, moretón tras la oreja, sangre o líquido por oído o nariz
+| Abierta | Cubrir sin comprimir
+En la fractura de base no se coloca cánula nasal ni sonda por la nariz, ni se tapa el oído que escurre: se cubre con gasa suelta.
+=2.5
+Traslada a un hospital con **neurocirugía pediátrica** si hay:
+- Glasgow menor de 15 dos horas después, o menor de 14 en cualquier momento.
+- Pérdida del conocimiento de más de 5 segundos en menor de 2 años.
+- **Vómito repetido** (tres o más).
+- Convulsión.
+- Dolor de cabeza que aumenta.
+- Conducta distinta según los padres.
+- Signos de fractura.
+- Fontanela abombada.
+- Debilidad, pupilas desiguales.
+- Mecanismo grave.
+- **Menor de 3 meses**, aunque se vea bien.
+- Sospecha de maltrato.
+Si la familia prefiere observarlo en casa y no tiene ninguno de los anteriores, **consulta al médico regulador**, explica las señales y deja constancia firmada.
+Menos de 2 años tiene un umbral más bajo: cuesta más valorarlo.
+=3.1
+El cráneo es una caja cerrada con tres cosas: **cerebro, sangre y líquido**. Si una crece, las otras tienen que salir. Cuando ya no hay espacio, la presión sube de golpe.
+Tras el golpe:
+- La célula lesionada se hincha.
+- Los vasos dejan escapar líquido.
+- La presión sube y **llega menos sangre**.
+- Menos oxígeno causa más hinchazón.
+Es un círculo que se agrava durante **24 a 72 horas**.
+La sangre llega al cerebro según esta resta: *presión arterial media − presión dentro del cráneo*. Si la presión arterial baja o la intracraneal sube, el cerebro se queda sin riego.
+De ahí la regla: **un solo episodio de hipotensión o de hipoxia empeora el pronóstico**.
+Los niños tienen mayor tendencia que los adultos a un edema que afecta a todo el cerebro.
+=3.2
+| Temprano | Tardío
+| Dolor de cabeza | Pupila dilatada, sin respuesta
+| **Vómito, a veces en proyectil** | Postura anormal
+| Irritabilidad, llanto agudo | Respiración irregular
+| Somnolencia | **Tríada de Cushing**
+| **Fontanela abombada** | Coma
+| Ojos «en sol poniente» | Paro
+La **tríada de Cushing** es: presión sistólica **alta**, pulso **lento** y respiración **irregular**. Significa que el tronco cerebral está siendo comprimido.
+Es lo opuesto al choque:
+| | Choque | Presión intracraneal
+| Presión | Baja | Alta
+| Pulso | Rápido | Lento
+| Respiración | Rápida | Irregular
+Si un niño con TCE tiene presión **baja**, busca un sangrado en otra parte.
+=3.3
+La **herniación** ocurre cuando el cerebro es empujado a través de los espacios del cráneo.
+| Busca
+| Una pupila **se dilata** y deja de reaccionar
+| El Glasgow cae **2 puntos o más** estando en 8 o menos
+| Se extiende o se flexiona de manera anormal
+| Tríada de Cushing
+| Respiración que se detiene
+Di en voz alta: «**Signos de herniación, 14:35**».
+Asegura oxígeno y ventilación. **Sólo ante estos signos** y con indicación médica se ventila un poco más rápido, como medida temporal: unas 25 por minuto en el niño y 30 en el lactante, con capnografía de 30 a 35.
+Hacerlo «por prevención» **daña**: cierra los vasos y deja al cerebro sin sangre.
+Personal avanzado: solución salina hipertónica. Hospital con neurocirugía, aviso inmediato.
+=3.4
+| Meta | Cómo
+| **Oxígeno** | SpO2 de 94 % o más; **jamás** menos de 90
+| **Ventilación normal** | 20 por minuto en niño, 25 en lactante; capnografía 35 a 40
+| **Presión** | Por arriba del mínimo: 70 + (2 × edad); mejor aún en valores normales para su edad
+| **Cabeza** | **30 grados**, en la línea media, collarín sin apretar las venas
+| **Glucosa** | Normal: ni baja ni alta
+| **Temperatura** | Normal; evita fiebre y frío
+| Dolor y llanto | Calma, pocos estímulos
+| Convulsión | Apoyo avanzado de inmediato
+Si hay choque, mantén acostado, sin elevar.
+Evita aspirar por tiempo prolongado: sube la presión.
+Una sola persona le habla. Traslado suave, sin frenones.
+Tu lista corta: **oxígeno, presión, cabecera, glucosa**. Son cuatro cosas básicas que cambian el futuro de ese niño.
+=4.1
+El **trauma craneal por maltrato** es la causa más común de muerte por abuso en menores de 2 años; el riesgo es mayor entre los **2 y 4 meses**, cuando más lloran.
+Alguien pierde el control ante el llanto, lo toma del tórax y lo sacude. La cabeza, pesada y sin sostén, va y viene:
+- El cerebro golpea el cráneo.
+- Se rompen las **venas puente**.
+- Las fibras nerviosas se estiran.
+- El cuello se lesiona y **deja de respirar**.
+Bastan unos segundos. Jugar al caballito, aventarlo suavemente o una caída de la cama **no producen este daño**.
+Muchos mueren; de quienes sobreviven, la mayoría queda con secuelas: ceguera, parálisis, epilepsia, discapacidad.
+Prevención que puedes enseñar: «Si el llanto le desespera, déjelo boca arriba en su cuna, salga, respire diez minutos y pida ayuda. **Llorar no le hace daño; sacudirlo sí**».
+=4.2
+La llamada **tríada** clásica:
+- **Sangrado subdural**.
+- **Sangrado en la retina**.
+- **Daño cerebral** (encefalopatía).
+No la verás en la calle: se confirma con tomografía y fondo de ojo. Tampoco es prueba por sí sola; un equipo especializado la interpreta junto con todo lo demás.
+Lo que tú sí puedes encontrar:
+- Alteración de la conciencia **sin una historia que la explique**.
+- Marcas de dedos en tórax o brazos.
+- Dolor al tocar las costillas.
+- Moretón en oreja, cuello o tronco.
+- Ninguna lesión externa: **es lo más frecuente**.
+Regla **TEN-4**: todo moretón en **t**ronco, **o**rejas (*ears*) o cuello (*neck*) en menores de **4 años**, o **cualquier moretón en un menor de 4 meses**, obliga a pensar en maltrato. «Quien no gatea, no se hace moretones.»
+=4.3
+| Leve a moderado | Grave
+| Irritable, llora al cargarlo | Inconsciente
+| **Vómito sin fiebre ni diarrea** | **Convulsión**
+| No come, succiona débil | **Pausas al respirar**, azul
+| Dormido, «guango» | Fontanela abombada
+| Temperatura baja | Pupilas anormales, paro
+Se confunde con **infección intestinal, cólico, infección o reflujo**. Muchos niños fueron revisados y regresados a casa antes del diagnóstico.
+En todo lactante con vómito o somnolencia:
+- Toca la fontanela.
+- **Descúbrelo por completo.**
+- Mide glucosa y temperatura.
+- Pregunta quién lo cuidaba.
+Manejo: como TCE grave. Vía aérea, **oxígeno**, ventilar si hay pausas, cuello alineado, cabecera a 30 grados, glucosa, calor, traslado a hospital pediátrico.
+=4.4
+Banderas rojas de la **historia**:
+- No explica la lesión, o es imposible para su edad.
+- **Cambia** de una persona a otra.
+- «Apareció así», «no sé».
+- Tardaron en pedir ayuda.
+- Culpan al hermano pequeño.
+- Otras lesiones previas.
+Del **cuerpo**:
+| Accidental | Sospechosa
+| Rodillas, espinillas, frente | Nalgas, espalda, orejas, cuello, muslos por dentro
+| Irregular | Con **forma**: cinturón, mano, cable
+| Salpicadura | «Guante» o «calcetín» con borde nítido: inmersión
+| | Redonda de 8 a 10 mm: cigarro
+| | Varias en **distintas etapas**
+| | Mordida humana
+| | Fractura en quien no camina
+El color de un moretón **no permite fechar** la lesión con precisión: descríbelo, no lo interpretes.
+Existen condiciones que se parecen: manchas mongólicas, problemas de coagulación, huesos frágiles, ventosas o remedios tradicionales. Por eso reportas **sospecha**, no conclusiones.
+=4.5
+La **Ley General de los Derechos de Niñas, Niños y Adolescentes** obliga a toda persona que sepa de un caso de violencia a **hacerlo del conocimiento de la autoridad**. Basta la sospecha razonable y de buena fe; no necesitas pruebas.
+| A quién | Para qué
+| **911** | Riesgo inmediato
+| **Procuraduría de Protección de Niñas, Niños y Adolescentes** (estatal o municipal, vinculada al DIF) | Medidas de protección
+| Ministerio público o fiscalía | Delito
+| **Hospital**: pediatría y trabajo social | Continúan el aviso
+Qué haces:
+- Traslada **siempre**, aunque la lesión parezca menor.
+- No anuncies tu sospecha a la familia.
+- Informa en privado a quien recibe: nombre, hora y qué le dijiste.
+- Registra que diste aviso, a quién y a qué hora.
+- Si impiden el traslado, retírate a un lugar seguro y pide policía.
+Revisa si hay **otros niños** en casa.
+! No avisar puede costarle la vida: la violencia se repite y aumenta.
+=4.6
+Escribes como una cámara.
+| Así no | Así sí
+| «Niño golpeado por el padrastro» | «Equimosis violácea de 3 × 2 cm en oreja izquierda»
+| «La mamá mentía» | «La madre refiere: “se cayó del sillón”. La abuela refiere: “lo encontré así en la cuna”»
+| «Casa sucia, mala madre» | «Se encuentra en colchón en el piso; no se observan alimentos»
+| «Quemadura de cigarro» | «Lesión circular de 8 mm, bordes definidos, dorso de mano derecha»
+- Medidas, color, forma y lugar.
+- Frases textuales **entre comillas**, con quién las dijo.
+- Horas.
+- Quién estaba.
+- Conducta del niño: «No llora al separarlo de su madre».
+Si el niño te cuenta algo: escucha, **no interrogues**. «Gracias por decírmelo. No es tu culpa. Voy a buscar a quien te ayude.» Nunca prometas guardar el secreto.
+Sin juicio en voz, cara ni mensajes al equipo. Habrá un proceso legal y tu hoja será leída.
+=5.1
+**Tórax.** Como las costillas se doblan, puede haber contusión pulmonar grave con piel intacta. Vigila frecuencia, tiros y SpO2. El neumotórax a tensión se presenta rápido, y escuchar ambos lados puede engañar: el sonido se transmite en un tórax pequeño.
+**Abdomen.** Segunda causa de muerte por trauma que pasa inadvertida.
+| Órgano | Pista
+| Bazo | Dolor izquierdo, hombro izquierdo
+| Hígado | Dolor derecho, choque
+| Páncreas, duodeno | **Manubrio**; vómito, dolor horas después
+| Intestino | Marca del cinturón
+| Riñón | Sangre en orina
+Un niño que llora traga aire y su abdomen se distiende: eso dificulta ventilar.
+Palpa con su propia mano bajo la tuya y distráelo.
+Muchas lesiones del bazo e hígado se tratan **sin cirugía**, pero en un hospital que pueda operar.
+=5.2
+En los extremos de los huesos largos está el **cartílago de crecimiento**, más débil que los ligamentos. Por eso un niño **se fractura donde un adulto se haría un esguince**.
+- Dolor junto a una articulación = fractura hasta demostrar lo contrario.
+- Inmoviliza y traslada aunque se vea poco inflamado.
+- Mal tratada, puede dejar un hueso corto o torcido.
+| Otras fracturas | Datos
+| En tallo verde | El hueso se dobla y se rompe de un lado
+| **Supracondílea** (arriba del codo) | Caída con el brazo estirado; **riesgo de la arteria**: revisa pulso y mano; no dobles el codo
+| Fémur | En quien no camina: **maltrato**
+| «Codo de niñera» | Lo jalaron del brazo; lo deja colgando, sin hinchazón
+Dale analgesia según protocolo: el dolor en los niños se subestima. Férula acolchonada, explicada con un muñeco.
+=5.3
+La regla de los nueves falla en niños porque su cabeza es más grande.
+- **Palma del niño con los dedos**: cerca del **1 %**. Útil en quemaduras pequeñas o dispersas.
+- **Tabla de Lund-Browder**: la más precisa, porque ajusta por edad.
+| | 1 año | 5 años | 10 años | Adulto
+| Cabeza (frente y atrás) | 19 % | 13 % | 11 % | 7 a 9 %
+| Cada pierna completa | 13 % | 16 % | 17 % | 18 %
+Manejo:
+- Agua fresca unos 10 a 20 minutos en quemaduras pequeñas; **en extensas, menos**: se enfrían.
+- Cubrir con film o apósito limpio y **abrigar lo demás**.
+- Analgesia.
+- Vía aérea: se inflama muy pronto.
+- Glucosa.
+Hospital especializado si es mayor de **10 %**, de espesor total, o en cara, manos, pies, genitales o articulaciones.
+La causa más común en menores de 5 años son los **líquidos calientes**. Revisa si el patrón coincide con la historia.
+@R
+Somnoliento, con vómito y fontanela abombada a los 4 meses: **presión alta dentro del cráneo**. Puede ser meningitis o trauma por maltrato, y no hay una historia que lo explique. Prioridad: vía aérea, oxígeno, ventilar si hace pausas, cabecera a 30 grados, cabeza en línea media, glucosa y temperatura. Se le descubre por completo buscando moretones, sobre todo en orejas, cuello y tronco. Se pregunta con calma quién lo cuidaba y se anotan las frases textuales. Traslado inmediato a hospital con neurocirugía pediátrica, sin anunciar la sospecha a la familia, e informe en privado a quien recibe.
+@A
+Vómito, somnolencia, irritabilidad, fontanela abombada, pupilas desiguales y la tríada de Cushing.
+Un lactante con alteración de la conciencia, convulsiones o pausas al respirar, sin una historia que lo explique, con o sin moretones.
+Se atiende y se traslada siempre, se documenta de forma objetiva y se da aviso a la autoridad y al hospital.
+@G
+Tríada de Cushing: Presión alta, pulso lento y respiración irregular.
+Venas puente: Venas entre el cerebro y la duramadre que se rompen con la sacudida.
+Equimosis: Moretón.
+Cartílago de crecimiento: Zona del hueso infantil donde crece.

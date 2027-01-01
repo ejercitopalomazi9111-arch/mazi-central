@@ -1,0 +1,496 @@
+#M1
+@I
+Cuando alguien marca al 911 y una ambulancia llega a su puerta, detrás de ese momento hay más de dos siglos de historia, una red de instituciones, un conjunto de normas y un compromiso ético. Este capítulo explica de dónde viene la atención médica prehospitalaria, cómo funciona el Sistema de Emergencias Médicas (SEM) en México, qué puede y qué no puede hacer un TAMP de nivel básico, y por qué un formato bien llenado protege tanto al paciente como a quien lo atendió.
+=1.1
+**Los orígenes: el campo de batalla.** La idea de llevar la atención hasta donde está el herido nació en la guerra. Ya en la Antigüedad se escribieron textos sobre el cuidado de lesiones: el papiro quirúrgico de Edwin Smith, en Egipto, describe casos de trauma ordenados por región del cuerpo. Pero durante siglos el herido esperaba a que terminara la batalla para que alguien lo recogiera. El cambio llegó a finales del siglo XVIII con Dominique-Jean Larrey, cirujano militar de Napoleón, quien observó que la distancia entre el herido y la ambulancia costaba vidas. Diseñó carruajes ligeros, las «ambulancias volantes», que entraban al campo de batalla, y estableció principios que seguimos usando: personal capacitado, traslado rápido, control del sangrado en el lugar y atención primero al más grave, sin importar su rango.
+**La Cruz Roja.** En 1859, el comerciante suizo Henri Dunant presenció el abandono de miles de heridos tras la batalla de Solferino y organizó a los pobladores para auxiliarlos sin distinguir bandos. De esa experiencia nacieron el Comité Internacional de la Cruz Roja (1863) y el primer Convenio de Ginebra (1864), que protege a los heridos y a quienes los atienden.
+**El SEM moderno.** Durante buena parte del siglo XX, en muchos países las ambulancias sólo transportaban: no había atención en el camino. En 1966 se publicó en Estados Unidos el informe *Accidental Death and Disability*, que mostró que una persona herida en una carretera tenía menos posibilidades de recibir buena atención que un soldado en combate. A partir de ahí se crearon programas formales de capacitación, estándares para ambulancias y un número único de emergencia. El cirujano J. D. «Deke» Farrington impulsó los primeros cursos para técnicos en emergencias; en 1971 apareció el primer libro de texto de la AAOS para ambulancias, y en 1975 se fundó la NAEMT, que más tarde desarrollaría el curso PHTLS.
+**En México.** La atención prehospitalaria creció a partir de la asistencia humanitaria y militar de finales del siglo XIX. El recorrido puede resumirse así:
+| Año | Qué ocurrió en México
+| 1910 | Se reconoce oficialmente a la Cruz Roja Mexicana.
+| Década de 1920 | Surgen servicios médicos municipales conocidos como Cruz Verde, dedicados a atender lesionados.
+| 1943 | Abre el hospital Rubén Leñero de la Cruz Verde, en la Ciudad de México, con base de ambulancias.
+| 1970 | Se crea el Escuadrón de Rescate y Urgencias Médicas (ERUM), que absorbe a la Cruz Verde de la capital.
+| 1976 | Inicia un programa de atención prehospitalaria en el Estado de México, antecedente del SUEM.
+| 1981–1982 | Se imparten los primeros cursos formales para técnicos en urgencias médicas y se vinculan con la educación técnica.
+| 1985 | El sismo del 19 de septiembre muestra el valor y también la desorganización de la ayuda; surgen numerosos grupos voluntarios y se sientan las bases de la protección civil moderna.
+| 2006 | Entra en vigor la NOM-237-SSA1-2004, primera norma dedicada a la atención prehospitalaria.
+| 2014 | Se publica en el Diario Oficial la NOM-034-SSA3-2013, vigente, que sustituye a la anterior.
+| 2016–2017 | El 911 se implementa como número único de emergencias en el país.
+La lección de esta historia es clara: pasamos de **transportar** heridos a **atender** pacientes. El TAMP de hoy es la primera parte del tratamiento médico, no el chofer que lleva al hospital.
+> Si comparas la ambulancia de Larrey con una unidad actual, la tecnología cambió por completo, pero la pregunta es la misma: ¿qué necesita este paciente ahora y cuál es el lugar correcto para él?
+=1.2
+La NOM-034-SSA3-2013 define al **técnico en atención médica prehospitalaria (TAMP)** como el personal formado de manera específica en esta área y autorizado por la autoridad educativa competente. La norma aclara que los nombres TUM, TEM y TAMP son equivalentes para sus fines y que la formación puede ser básica, intermedia, avanzada o superior universitaria.
+Cada nivel tiene un **alcance**: el conjunto de acciones que la persona está capacitada y autorizada para realizar. El alcance depende de tres cosas que deben coincidir: lo que estudiaste y demostraste, lo que permite la norma y lo que dicen los protocolos escritos de tu servicio, avalados por su responsable médico.
+| Nivel | En qué se concentra | Ejemplos
+| Básico | Soporte básico de vida con técnicas no invasivas | RCP y DEA, oxígeno, control de hemorragias, inmovilización, parto normal, traslado
+| Intermedio | Suma procedimientos y monitoreo adicionales | Accesos vasculares y dispositivos de vía aérea, según protocolo
+| Avanzado | Soporte avanzado de vida | Medicamentos de urgencia, intubación, terapia eléctrica
+En este programa estudiarás también temas de niveles superiores, como venopunción, electrocardiografía o dispositivos supraglóticos. Se enseñan para que **los reconozcas, prepares el material, asistas a quien los realiza y entiendas lo que ocurre**; no te autorizan a hacerlos por tu cuenta.
+! Hacer algo «porque el paciente lo necesitaba» no te protege si está fuera de tu nivel. Lo que sí debes hacer siempre es reconocer la necesidad, pedir el apoyo correcto y no retrasar el traslado.
+=1.3
+Un Sistema de Emergencias Médicas es una cadena. Si un eslabón falla, el paciente lo resiente aunque los demás funcionen bien. Sus componentes principales son:
+- **La comunidad**, que reconoce la emergencia, llama y empieza a ayudar.
+- **El 911**, que recibe la llamada, la clasifica y la canaliza.
+- **El Centro Regulador de Urgencias Médicas (CRUM)**, instancia de la Secretaría de Salud estatal que decide qué unidad se envía, asesora a la tripulación y coordina a qué hospital va el paciente. La norma pide que esté integrado por un médico y TAMP activos en cada turno.
+- **Las unidades**, con su personal y equipo.
+- **El hospital receptor**, que continúa el tratamiento.
+La NOM-034 distingue cuatro tipos de ambulancia:
+| Tipo de ambulancia | Para quién
+| De traslado | Pacientes ambulatorios que no requieren atención de urgencia ni cuidados críticos
+| De urgencias básicas | Pacientes que requieren soporte básico de vida
+| De urgencias avanzadas | Pacientes que requieren soporte avanzado de vida
+| De cuidados intensivos | Traslados entre hospitales de pacientes graves que requieren cuidados críticos
+En la ambulancia de urgencias básicas, la tripulación mínima es de un operador y un copiloto, ambos TAMP.
+=1.4
+En una sola emergencia pueden participar paramédicos, bomberos, policía, Protección Civil y personal del hospital. Cada quien tiene una tarea distinta: bomberos controla fuego, derrames y extracción; la policía asegura la zona y el tránsito; Protección Civil coordina riesgos para la población; la ambulancia atiende y traslada.
+La coordinación se sostiene en tres hábitos: **presentarse con el mando de la escena al llegar**, decir con claridad qué necesitas («requiero vía libre por el lado izquierdo para sacar la camilla») y **avisar antes de actuar** cuando tu acción afecta a los demás.
+En Querétaro conviven servicios públicos, Cruz Roja, grupos voluntarios y empresas privadas. Todos deben enlazarse con el centro regulador: es quien conoce qué hospitales están recibiendo y qué unidades hay cerca.
+> En un choque con persona atrapada, el médico de bomberos pide cortar el techo. Tú le informas que la paciente está empeorando y que necesitas sacarla en menos de cinco minutos. Esa información cambia el plan de extracción: por eso se habla antes de cortar.
+=2.1
+La **NOM-034-SSA3-2013**, *Regulación de los servicios de salud. Atención médica prehospitalaria*, es la norma que rige tu trabajo. Define a la atención prehospitalaria como la que se otorga a un paciente cuya condición pone en peligro la vida, un órgano o su función, desde los primeros auxilios hasta la entrega en el hospital, incluidos los traslados entre establecimientos.
+Puntos que debes dominar:
+- El paciente es **responsabilidad del TAMP o del médico de la ambulancia** durante todo el traslado, porque la unidad se considera un establecimiento para la atención médica.
+- Los hallazgos se **reportan al centro regulador**, junto con lo que el hospital debe tener listo.
+- La atención se da conforme a **protocolos escritos y firmados** por el responsable médico del servicio.
+- Cuando se presume un **caso médico-legal**, se da aviso al ministerio público.
+- El primer respondiente no debe realizar procedimientos invasivos.
+La norma no impone un diseño único de FRAP, pero sí fija los datos mínimos que debe contener; los verás al final de este capítulo.
+=2.2
+El **expediente clínico** es el conjunto de documentos donde consta la atención de una persona. La NOM-004-SSA3-2012 establece cómo se integra, quién puede consultarlo y cuánto tiempo se conserva: **al menos cinco años** desde el último acto médico.
+Lo que a ti te toca es entender que tu formato de registro **forma parte de ese expediente**. La NOM-034 pide que se entregue una copia en el hospital que recibe. Por eso debe cumplir las mismas reglas que cualquier nota médica: fecha y hora, nombre completo y firma de quien lo elabora, lenguaje técnico, letra legible, sin abreviaturas inventadas y sin tachaduras ni enmendaduras.
+Si te equivocas, se traza una sola línea sobre el error, de manera que siga leyéndose, se escribe lo correcto y se firma. Nunca se usa corrector ni se arranca la hoja.
+=2.3
+Los residuos peligrosos biológico-infecciosos (**RPBI**) son materiales que contienen agentes capaces de causar enfermedad. La NOM-087-SEMARNAT-SSA1-2002 indica cómo separarlos, envasarlos, almacenarlos y desecharlos. La separación se hace **en el momento y en el lugar donde se generan**.
+| Residuo | Envase | Color
+| Sangre líquida y sus derivados | Recipiente hermético | Rojo
+| Materiales que escurren sangre (gasas empapadas), cultivos | Bolsa de polietileno | Roja
+| Punzocortantes: agujas, catéteres con aguja, bisturís | Recipiente rígido | Rojo
+| Patológicos: tejidos, placenta, partes corporales | Bolsa de polietileno | Amarilla
+| Fluidos patológicos líquidos | Recipiente hermético | Amarillo
+Una gasa con una mancha seca de sangre no es RPBI; una gasa que al exprimirla gotea, sí. Los contenedores se llenan hasta el **80 %** de su capacidad y se cierran.
+! Nunca reencapuches una aguja con las dos manos ni la dejes sobre la camilla. El contenedor rígido se acerca al paciente antes de puncionar, no después.
+=2.4
+La responsabilidad profesional aparece cuando una acción u omisión daña al paciente. Se distinguen cuatro figuras que conviene no confundir:
+| Figura | Qué significa | Ejemplo
+| Negligencia | Saber hacerlo y no hacerlo | No tomar signos vitales «porque se veía bien»
+| Impericia | Hacerlo sin el conocimiento o la habilidad | Colocar una férula de tracción sin haber recibido la capacitación
+| Imprudencia | Hacerlo con prisa o sin la precaución debida | Manejar a exceso de velocidad sin necesidad
+| Abandono | Dejar de atender sin entregar al paciente a alguien de igual o mayor capacidad | Dejarlo en la sala de espera sin avisar al personal
+Para que haya responsabilidad suelen concurrir cuatro elementos: había un deber de atender, ese deber se incumplió, hubo un daño y el daño fue consecuencia del incumplimiento. La mejor defensa es la misma que la mejor atención: seguir el protocolo, pedir apoyo y **documentar**.
+=3.1
+El **consentimiento informado** es la autorización que da una persona después de entender qué tiene, qué se le propone y qué riesgos existen. Puede ser:
+- **Expreso**: lo dice o lo firma.
+- **Implícito o presunto**: el paciente está inconsciente o no puede decidir, y existe peligro para la vida; se asume que aceptaría ser atendido.
+- **Por representante**: lo otorga la madre, el padre o el tutor de un menor, o el familiar de quien no puede decidir. Si no están presentes y hay peligro de vida, se atiende.
+Un adulto con **capacidad** puede rechazar la atención aunque su decisión nos parezca equivocada. Capacidad significa que entiende la información, la relaciona con su situación, compara opciones y comunica una decisión estable. La alteran la hipoxia, la hipoglucemia, el trauma de cráneo, el alcohol, las drogas y el choque; por eso **antes de aceptar un rechazo se valora al paciente y se miden sus signos y su glucosa**.
+Un rechazo bien documentado contiene: la valoración realizada o su negativa a ella, lo que se le explicó con palabras sencillas, los riesgos de no atenderse, el ofrecimiento de llamar de nuevo, su firma y la de un testigo.
+> «Señor, se golpeó la cabeza y toma anticoagulante. Podría estar sangrando por dentro aunque ahora se sienta bien, y eso puede causarle la muerte. Le recomiendo ir al hospital. ¿Me puede decir con sus palabras qué entendió?» Pedir que lo repita demuestra si realmente comprendió.
+=3.2
+Lo que ves y escuchas durante un servicio pertenece al paciente. La **confidencialidad** obliga a no divulgar su identidad, su diagnóstico ni las circunstancias en que lo encontraste. Los datos de salud son **datos personales sensibles** y la ley les da protección especial.
+Se comparte información sólo con quien participa en la atención, con la autoridad cuando la ley lo exige y con quien el paciente autorice.
+En la práctica, las fallas más comunes hoy son digitales: la fotografía en un grupo de mensajería, la transmisión en vivo, el video «para enseñar» o el comentario en redes que, sin decir el nombre, permite identificar a la persona.
+! No se toman fotografías de pacientes con el teléfono personal. Si el protocolo del servicio permite una imagen clínica, se hace con el medio autorizado y se entrega al hospital.
+=3.3
+En una escena de posible delito tu prioridad sigue siendo la vida del paciente, pero cada paso puede alterar los **indicios** que servirán para la investigación.
+- Espera a que la policía confirme que la escena es segura.
+- Entra y sal por una sola ruta, con el mínimo de personal.
+- Toca y mueve únicamente lo necesario; recuerda qué moviste y de dónde.
+- Si cortas la ropa, evita los orificios de bala o de arma blanca: corta alrededor.
+- No laves las manos del paciente en casos de arma de fuego ni limpies la zona en violencia sexual.
+- No retires ataduras desatando el nudo: corta lejos de él.
+- Coloca la ropa en bolsas de papel, no de plástico, y entrégala a la autoridad dejando constancia.
+En el formato describe lo que viste, no lo que supones: «orificio circular de aproximadamente 1 cm en costado izquierdo», no «entrada de bala». Las frases textuales del paciente van entre comillas.
+=3.4
+El **formato de registro de atención prehospitalaria (FRAP)** cumple cuatro funciones: da continuidad a la atención, sirve como documento legal, permite evaluar la calidad del servicio y aporta datos estadísticos. La NOM-034, en su numeral 7.1.9, indica que cada institución puede diseñar el suyo siempre que contenga al menos:
+- Folio, fecha y datos de la ambulancia (número económico, placas, institución).
+- Tipo de servicio y lugar de ocurrencia.
+- Hora de salida de la base, de primer contacto y de fin de la atención.
+- Personal que participó.
+- Nombre, edad y sexo del paciente, o su media filiación.
+- Antecedentes patológicos y padecimiento actual, con causa traumática o no traumática.
+- Exploración: signos vitales, piel y pupilas.
+- Descripción de lesiones o afecciones.
+- Manejo: vía aérea, ventilación, circulación, líquidos, fármacos e inmovilización.
+- A dónde se derivó al paciente, con datos y firmas de quien entrega y quien recibe.
+Un buen registro es **completo, legible, objetivo y oportuno**. La narración puede seguir el orden SOAP: lo que el paciente refiere (subjetivo), lo que encontraste (objetivo), tu impresión (análisis) y lo que hiciste (plan).
+> Mal: «Paciente mal, se le dio oxígeno.» Bien: «14:20 h. FR 28, SpO2 88 % al aire ambiente, usa músculos accesorios. Se coloca mascarilla con reservorio a 15 L/min. 14:26 h: FR 22, SpO2 95 %.»
+@R
+La presencia de policías no sustituye tu propia evaluación de seguridad. Te presentas, valoras al paciente si lo permite y controlas el sangrado. Está consciente, pero falta comprobar que tenga capacidad: orientación, aliento alcohólico, trauma de cráneo, signos vitales y glucosa. Si la tiene, le explicas los riesgos (lesión de tendones, nervios o arterias, infección, tétanos), le pides que los repita y, si insiste en no ir, lo documentas con firma y testigo. Como la herida ocurrió en una riña, es un caso médico-legal: se informa a la autoridad presente y se registra.
+@A
+Negligencia, impericia, imprudencia y abandono.
+La valoración hecha o rechazada, la explicación de riesgos en lenguaje sencillo, la comprobación de que entendió y tiene capacidad, el ofrecimiento de volver a llamar, la firma del paciente y la de un testigo.
+Lo reconoce, pide el apoyo del nivel correspondiente por medio del centro regulador, asiste si se le indica y no retrasa el traslado.
+@G
+TAMP: Técnico en atención médica prehospitalaria.
+CRUM: Centro Regulador de Urgencias Médicas; decide la unidad, asesora y coordina el hospital receptor.
+Alcance: Conjunto de acciones que una persona está capacitada y autorizada para realizar.
+RPBI: Residuos peligrosos biológico-infecciosos.
+Capacidad: Posibilidad de entender, razonar y comunicar una decisión sobre la propia salud.
+
+#M2
+@I
+Antes de la ambulancia, del oxígeno y del monitor están las manos de quien se encuentra al lado del paciente. Los primeros auxilios son la base de todo lo que aprenderás después: si se hacen bien, el resto del sistema tiene a quién atender. Aquí aprenderás a actuar con lo mínimo, en orden y sin hacer daño.
+=1.1
+Los **primeros auxilios** son la ayuda inmediata que se da a una persona lesionada o enferma mientras llega la atención profesional. Buscan tres cosas: conservar la vida, evitar que el daño empeore y favorecer la recuperación.
+El orden de actuación se resume en **PAS**:
+- **Proteger.** Revisa que no haya riesgo para ti, para otros ni para el paciente: tránsito, fuego, electricidad, gas, violencia. Ponte guantes. Un auxiliador herido es un paciente más.
+- **Avisar.** Llama al 911 o pide a una persona en concreto que lo haga: «Tú, de camisa azul, llama al 911 y regresa a decirme qué te dijeron».
+- **Socorrer.** Empieza por lo que mata más rápido: sangrado masivo, falta de respiración, paro.
+Auxiliar también es saber qué no hacer: no mover sin necesidad, no dar de beber a quien no está alerta, no aplicar remedios y no retirar objetos clavados.
+=1.2
+Una **emergencia** pone en peligro inmediato la vida o una función: paro cardíaco, hemorragia masiva, asfixia, convulsión que no cede. Una **urgencia** necesita atención pronta, pero permite un margen de minutos a horas: una fractura cerrada, una fiebre alta en un adulto estable, un cólico.
+Las señales que obligan a tratar la situación como emergencia son:
+- No responde o está confuso.
+- No respira, respira con mucho esfuerzo o sólo «boquea».
+- Sangra de manera abundante.
+- Dolor de pecho, debilidad de un lado del cuerpo o dificultad súbita para hablar.
+- Piel pálida, fría y sudorosa, o labios azulados.
+- Convulsión.
+- Mecanismo violento: caída de altura, atropellamiento, choque con volcadura.
+Ante la duda, se trata como emergencia. Es preferible cancelar una ambulancia que pedirla tarde.
+=1.3
+La llamada al 911 es el primer tratamiento. Quien contesta necesita, en este orden, **dónde, qué, cuántos y cómo están**:
+- **Lugar exacto**: calle, número, colonia, entre qué calles, referencia visible; en carretera, kilómetro y sentido.
+- **Qué pasó** y a qué hora.
+- **Cuántas personas** y su estado: si responden, respiran y sangran.
+- **Riesgos**: fuego, cables, personas armadas, derrames.
+- **Tu nombre y teléfono**.
+No cuelgues hasta que te lo indiquen: el operador puede guiarte en la RCP o en el control de un sangrado. Pon el altavoz para tener las manos libres y envía a alguien a la entrada para guiar a la ambulancia.
+> «Estoy en avenida Constituyentes esquina con Ezequiel Montes, frente a la farmacia. Un hombre de unos 60 años cayó al piso, no responde y no respira. Es uno solo. Ya empecé compresiones.»
+=1.4
+Un botiquín útil contiene lo que sabes usar, está completo, vigente y a la mano. No lleva medicamentos de prescripción ni remedios.
+| Para qué | Qué debe tener
+| Protección | Guantes de nitrilo, cubrebocas, lentes, mascarilla de RCP con válvula
+| Sangrado | Gasas estériles, compresas, vendas elásticas de 5, 10 y 15 cm, torniquete comercial
+| Curación | Solución salina para irrigar, jabón neutro, cinta adhesiva, apósitos
+| Inmovilización | Vendas triangulares, férulas moldeables
+| Herramientas | Tijeras de trauma, pinzas, linterna, manta térmica, marcador
+| Información | Lista de contenido con caducidades, directorio de emergencias
+Se guarda en un lugar fresco, visible y sin llave. Se revisa **cada mes** y se repone en cuanto algo se usa. El torniquete debe estar accesible en segundos, no al fondo.
+=2.1
+La obstrucción de vía aérea por cuerpo extraño impide el paso del aire. Si la persona **tose con fuerza y habla**, la obstrucción es leve: anímala a toser y no le des golpes. Si **no puede hablar, toser ni respirar**, es grave y hay que actuar de inmediato.
+Las guías de la AHA de 2025 indican **alternar cinco golpes en la espalda con cinco compresiones**, hasta que el objeto salga o la persona deje de responder:
+| Edad | Golpes | Compresiones
+| Adulto y niño | 5 golpes con el talón de la mano entre los omóplatos, inclinándolo al frente | 5 compresiones abdominales, entre el ombligo y el esternón, hacia adentro y arriba
+| Lactante (menor de 1 año) | 5 golpes en la espalda, boca abajo sobre tu antebrazo, cabeza más baja que el tórax | 5 compresiones en el pecho con el talón de una mano; **nunca en el abdomen**
+En la mujer con embarazo avanzado o en la persona con obesidad a la que no alcanzas a rodear, las compresiones se hacen en el centro del pecho.
+Si pierde el conocimiento, recuéstala, activa el 911 e inicia RCP. Cada vez que abras la vía aérea, busca el objeto: retíralo **sólo si lo ves**.
+! Nunca metas el dedo a ciegas: puedes empujar el objeto más adentro.
+=2.2
+La **RCP comunitaria** puede hacerla cualquier persona. Si alguien no responde y no respira con normalidad, se asume que está en paro. El boqueo (respiraciones aisladas, ruidosas) **no es respiración normal**.
+- Comprueba que no responde: toca sus hombros y háblale fuerte.
+- Pide ayuda, 911 y un DEA.
+- Coloca el talón de una mano en el centro del pecho, la otra encima, brazos rectos.
+- Comprime **fuerte y rápido: de 5 a 6 cm, de 100 a 120 veces por minuto**, y deja que el pecho regrese por completo.
+- Si sabes y tienes con qué, da 2 ventilaciones por cada 30 compresiones. Si no, continúa sólo con compresiones en el adulto. En niños y ahogados, las ventilaciones son muy importantes.
+El **desfibrilador automático externo (DEA)** da instrucciones con voz. Enciéndelo, seca el pecho, pega los parches como muestra el dibujo, asegúrate de que nadie toque al paciente mientras analiza y oprime el botón si lo pide. Después de la descarga, **reinicia las compresiones de inmediato**.
+=2.3
+Las heridas se clasifican por su forma: **abrasión** (raspón), **incisión** (corte limpio), **laceración** (desgarro irregular), **punción** (objeto delgado, profunda) y **avulsión** (colgajo). Las pequeñas se lavan con agua limpia y jabón alrededor, se secan y se cubren.
+Por el tipo de sangrado se orienta la gravedad:
+- **Arterial**: rojo brillante, sale a chorros con cada latido.
+- **Venoso**: rojo oscuro, flujo continuo.
+- **Capilar**: en capa, cede solo o con poca presión.
+Ante un sangrado importante: descubre la herida, aplica **presión directa, firme y continua** con una gasa o tela limpia, sin levantar para «ver cómo va». Si se empapa, agrega material encima y presiona mejor. En brazo o pierna, si la presión no basta o el sangrado es masivo, coloca un **torniquete**.
+Para fijar un vendaje, empieza por la parte más alejada del corazón, cubre la mitad de la vuelta anterior y revisa al terminar que los dedos conserven color, calor y sensibilidad.
+=2.4
+**Quemaduras.** Retira a la persona de la fuente de calor, enfría con **agua corriente fresca, no helada, de 10 a 20 minutos**, quita anillos y ropa que no esté pegada, y cubre con un paño limpio y seco. No uses hielo, pasta dental, aceite ni revientes ampollas. En quemaduras extensas vigila que no se enfríe todo el cuerpo.
+**Fracturas y esguinces.** Una **fractura** es la ruptura de un hueso; un **esguince**, la lesión de los ligamentos de una articulación. Sin radiografía no siempre se distinguen, así que se tratan igual: inmoviliza en la posición en que la encontraste. Se pueden usar revistas, cartón, tablas acolchonadas o el otro miembro como soporte. La férula debe abarcar **la articulación de arriba y la de abajo**.
+Revisa siempre circulación, movimiento y sensibilidad antes y después. Si hay hueso expuesto, cúbrelo con gasa húmeda y no intentes meterlo.
+=2.5
+| Situación | Qué hacer | Qué evitar
+| Desmayo | Recostar, revisar que respire, aflojar ropa; elevar piernas si no hay trauma | Sentarlo de golpe, darle a oler alcohol
+| Convulsión | Retirar objetos, proteger la cabeza, tomar el tiempo, ponerlo de lado al terminar | Sujetarlo, meterle algo en la boca
+| Intoxicación | Identificar qué, cuánto y cuándo; conservar el envase; llamar al 911 | Provocar el vómito, dar leche
+| Golpe de calor | Llevarlo a la sombra, quitar ropa, enfriar rápido con agua y aire o inmersión | Dar de beber si está confuso
+Cualquier convulsión que dure **más de cinco minutos**, que se repita sin que la persona recupere el conocimiento, que sea la primera o que ocurra en una embarazada es una emergencia.
+La diferencia entre el agotamiento y el golpe de calor está en el cerebro: si hay **confusión, conducta extraña o pérdida del conocimiento** con temperatura muy alta, es golpe de calor y cada minuto sin enfriar cuenta.
+=2.6
+La **posición de recuperación** se usa en quien **no responde pero respira con normalidad**. De lado, la lengua no obstruye la garganta y el vómito o la saliva salen por la boca en lugar de irse al pulmón.
+- Arrodíllate a su lado y estira sus piernas.
+- Coloca el brazo más cercano a ti en ángulo recto.
+- Lleva el otro brazo sobre el pecho, con el dorso de la mano contra su mejilla.
+- Dobla la rodilla más lejana y jálala hacia ti para girarlo.
+- Inclina un poco la cabeza hacia atrás y revisa que respire.
+Vigila la respiración de manera continua: si deja de respirar con normalidad, acuéstalo boca arriba e inicia RCP. Si sospechas lesión de columna y debes dejarlo solo o vomita, gíralo manteniendo alineados cabeza, cuello y tronco.
+@R
+La alumna muestra la señal universal de asfixia y no puede hablar ni toser: es una obstrucción grave. Te identificas, pides que llamen al 911 y te colocas a un lado y detrás. La inclinas al frente y das cinco golpes firmes entre los omóplatos; si no sale el objeto, cinco compresiones abdominales. Alternas ambas maniobras. Si deja de responder, la recuestas e inicias RCP, revisando la boca antes de cada ventilación. Aunque el objeto salga, debe ser valorada: las compresiones pueden causar lesiones internas.
+@A
+La seguridad de la escena: la propia, la del equipo, la de los testigos y la del paciente.
+Cuando una extremidad sangra de forma masiva o la presión directa no logra controlar el sangrado.
+Con agua corriente fresca, no helada, durante 10 a 20 minutos; después se cubre con un paño limpio y seco.
+@G
+PAS: Proteger, avisar y socorrer; orden básico de actuación.
+Boqueo: Respiraciones aisladas e ineficaces que aparecen en el paro; no es respiración normal.
+DEA: Desfibrilador automático externo.
+Avulsión: Herida en la que un fragmento de tejido queda desprendido o colgando.
+
+#M3
+@I
+No se puede reconocer lo anormal sin conocer lo normal. Este capítulo recorre el cuerpo humano con una pregunta de fondo: ¿qué tiene que funcionar para que las células reciban oxígeno? Casi todo lo que harás en una ambulancia sirve para responder a ella.
+=1.1
+La terminología médica permite que una descripción signifique lo mismo para todos. La mayoría de los términos se construye con piezas: **prefijo + raíz + sufijo**. *Taqui-* (rápido) + *cardio* (corazón) = taquicardia, latido rápido.
+| Prefijo | Significa | Raíz | Significa | Sufijo | Significa
+| hipo- | bajo, poco | hemo- | sangre | -emia | en la sangre
+| hiper- | alto, mucho | neumo- | pulmón, aire | -itis | inflamación
+| taqui- | rápido | cefal- | cabeza | -algia | dolor
+| bradi- | lento | gastr- | estómago | -ectomía | extirpación
+| dis- | difícil | hepat- | hígado | -uria | orina
+| a-, an- | sin | nefr- | riñón | -plejía | parálisis
+Con estas piezas se descifran palabras nuevas: *hipoglucemia* es glucosa baja en la sangre; *disnea*, dificultad para respirar; *cefalea*, dolor de cabeza.
+Usa el término técnico en el registro y en el hospital, y la palabra común con el paciente.
+=1.2
+Toda descripción parte de la **posición anatómica**: de pie, de frente, brazos a los lados y palmas hacia adelante. **Derecha e izquierda son siempre las del paciente**, no las tuyas.
+| Término | Significado | Ejemplo
+| Anterior / posterior | Delante / detrás | El esternón es anterior a la columna
+| Superior / inferior | Hacia la cabeza / hacia los pies | El tórax es superior al abdomen
+| Medial / lateral | Hacia la línea media / hacia afuera | La tibia es medial al peroné
+| Proximal / distal | Cerca / lejos del tronco | La muñeca es distal al codo
+| Supino / prono | Boca arriba / boca abajo | Se ventila mejor en supino
+Los **planos** dividen el cuerpo: sagital (derecha e izquierda), frontal (delante y detrás) y transversal (arriba y abajo). Las **cavidades** craneal, torácica, abdominal y pélvica contienen los órganos.
+El abdomen se divide en cuatro cuadrantes que se cruzan en el ombligo:
+| Cuadrante | Órganos principales
+| Superior derecho | Hígado, vesícula, parte del intestino
+| Superior izquierdo | Estómago, bazo, cola del páncreas
+| Inferior derecho | Apéndice, ciego, ovario y trompa derechos
+| Inferior izquierdo | Colon sigmoides, ovario y trompa izquierdos
+> «Herida de 3 cm en la cara anterior del muslo derecho, a 10 cm por encima de la rodilla» ubica a cualquiera. «Herida en la pierna, arribita» no sirve.
+=2.1
+El aire entra por nariz y boca, pasa por faringe, laringe, tráquea y bronquios, y llega a los **alvéolos**, millones de sacos rodeados de capilares. Ahí el oxígeno pasa a la sangre y el dióxido de carbono (CO2) sale de ella: es el **intercambio gaseoso**.
+La **mecánica ventilatoria** funciona como un fuelle. Al inspirar, el diafragma baja y las costillas se expanden; la presión dentro del tórax disminuye y el aire entra. Al espirar, los músculos se relajan y el aire sale. Una herida que abre el tórax rompe ese fuelle.
+Dos conceptos distintos: **ventilación** es mover aire; **oxigenación** es que el oxígeno llegue a la sangre. Un paciente puede tener buena saturación y ventilar mal, sobre todo si recibe oxígeno.
+La **saturación de oxígeno (SpO2)** indica qué porcentaje de la hemoglobina lleva oxígeno. En un adulto sano suele ser de 95 a 100 %. El impulso de respirar lo regula el tronco encefálico, principalmente según el nivel de CO2.
+=2.2
+El corazón es una bomba doble. El lado derecho recibe sangre sin oxígeno y la envía a los pulmones; el izquierdo la recibe oxigenada y la impulsa a todo el cuerpo. Tiene dos **aurículas** que reciben y dos **ventrículos** que expulsan, con válvulas que impiden el retroceso.
+El latido nace en el **nodo sinusal**, pasa por el **nodo auriculoventricular**, donde se retrasa un instante, y baja por el haz de His y las fibras de Purkinje. Ese recorrido eléctrico es lo que registra el electrocardiograma.
+Las **arterias** llevan sangre desde el corazón, las **venas** la regresan y los **capilares** hacen el intercambio.
+El **gasto cardíaco** es la cantidad de sangre que el corazón impulsa por minuto: *volumen por latido × frecuencia*. Un adulto en reposo bombea cerca de 5 litros por minuto. Si se pierde sangre, baja el volumen de cada latido y el corazón compensa acelerándose: por eso la **taquicardia** es una señal temprana de choque.
+=2.3
+El sistema nervioso central está formado por el encéfalo y la médula espinal. El **cerebro** controla pensamiento, movimiento voluntario y sensibilidad; el **cerebelo**, equilibrio y coordinación; el **tronco encefálico**, la respiración, el latido y el estado de alerta. El cerebro izquierdo controla el lado derecho del cuerpo y viceversa.
+La médula viaja dentro de la columna y de ella salen los nervios periféricos. Una lesión alta puede paralizar los músculos de la respiración.
+El **sistema nervioso autónomo** trabaja sin que lo decidamos:
+| Simpático: «pelear o huir» | Parasimpático: «reposar y digerir»
+| Acelera el corazón | Lo hace más lento
+| Abre los bronquios | Los cierra un poco
+| Dilata las pupilas | Las contrae
+| Cierra vasos de la piel: palidez y sudor frío | Aumenta la digestión
+Cuando un herido está pálido, sudoroso y taquicárdico, estás viendo actuar a su sistema simpático.
+El cerebro no almacena oxígeno ni glucosa. Por eso, toda alteración del estado de conciencia obliga a buscar **hipoxia, hipoperfusión e hipoglucemia**.
+=2.4
+El esqueleto tiene 206 huesos que dan soporte, protegen órganos, permiten el movimiento y producen células sanguíneas en la médula ósea. Las **articulaciones** los unen; los **ligamentos** conectan hueso con hueso y los **tendones**, músculo con hueso.
+La columna tiene 33 vértebras: **7 cervicales, 12 torácicas, 5 lumbares, 5 sacras** (fusionadas) y 4 coccígeas. La región cervical es la más móvil y la más vulnerable.
+Los huesos sangran. Una fractura cerrada de fémur puede acumular entre 1 y 1.5 litros de sangre dentro del muslo, y una de pelvis, mucho más, sin que se vea una gota.
+La **piel** es el órgano más grande: barrera contra infecciones, regulador de temperatura y órgano del tacto. Tiene tres capas: epidermis, dermis y tejido subcutáneo. Su color, temperatura y humedad son una ventana a la circulación.
+=2.5
+El sistema endocrino produce **hormonas**, mensajeros que viajan en la sangre. El **páncreas** tiene dos funciones: la exocrina produce enzimas para digerir y la endocrina regula la glucosa.
+- La **insulina** es la llave que permite a la glucosa entrar a las células; baja la glucosa de la sangre.
+- El **glucagón** hace lo contrario: ordena al hígado liberar glucosa cuando falta.
+Después de comer sube la insulina; en ayuno, el glucagón. En la diabetes falta insulina o el cuerpo no responde a ella: la glucosa se queda en la sangre y las células pasan hambre en medio de la abundancia.
+La glucosa normal en ayuno está entre 70 y 99 mg/dL. Por debajo de 70 hay **hipoglucemia**. El cerebro es el primero en resentirlo.
+Las glándulas **suprarrenales**, sobre los riñones, liberan adrenalina y cortisol ante el estrés; la **tiroides** regula la velocidad del metabolismo.
+=2.6
+El **aparato digestivo** va de la boca al ano: esófago, estómago, intestino delgado (donde se absorbe la mayor parte de los nutrientes) e intestino grueso (donde se absorbe agua). El **hígado** filtra toxinas, produce bilis y factores de coagulación; el **bazo**, órgano muy vascularizado, sangra con facilidad en el trauma.
+Conviene distinguir los órganos **sólidos** (hígado, bazo, riñón), que al romperse sangran, de los **huecos** (estómago, intestino, vejiga), que derraman su contenido e infectan la cavidad.
+Los **riñones** filtran la sangre, eliminan desechos, regulan la presión y mantienen el equilibrio de agua y electrolitos. Cerca del **60 %** del peso de un adulto es agua.
+| Electrolito | Para qué sirve | Si se altera
+| Sodio | Distribuye el agua | Confusión, convulsiones
+| Potasio | Latido y músculo | Arritmias graves
+| Calcio | Contracción y coagulación | Calambres, sangrado
+Producir poca orina es una señal de que el riñón no recibe suficiente sangre.
+=2.7
+El **aparato reproductor femenino** incluye los ovarios, que producen óvulos y hormonas; las trompas, donde suele ocurrir la fecundación; el útero, que alberga el embarazo; el cuello uterino y la vagina. En una mujer no embarazada el útero es un órgano pélvico pequeño; al final del embarazo ocupa casi todo el abdomen y recibe un flujo de sangre enorme.
+El **masculino** incluye testículos, epidídimo, conductos deferentes, próstata, vesículas seminales y pene. Una urgencia que debes reconocer es la **torsión testicular**: dolor súbito e intenso en un testículo, a menudo en un adolescente. El testículo puede perderse en pocas horas, así que el traslado es prioritario.
+La exploración genital sólo se hace cuando la urgencia lo requiere, con consentimiento, privacidad y un acompañante del equipo.
+! En toda mujer en edad fértil con dolor abdominal o desmayo, piensa en embarazo hasta que se demuestre lo contrario.
+=3.1
+**Perfusión** es el paso de sangre suficiente por los tejidos para llevarles oxígeno y nutrientes y retirar desechos. Depende de tres elementos, el **triángulo de la perfusión**: una bomba (corazón), un contenedor (vasos) y un contenido (sangre). Si uno falla, los otros compensan por un tiempo.
+Cuando la perfusión es insuficiente hablamos de **hipoperfusión** o **choque**. El cuerpo cierra los vasos de la piel y del intestino para proteger cerebro y corazón. Lo que observas es la consecuencia: piel pálida y fría, llenado capilar lento, sed, ansiedad, pulso rápido.
+Los órganos toleran la falta de flujo de manera distinta: corazón, cerebro y pulmones, de 4 a 6 minutos; riñón, hígado y aparato digestivo, de 45 a 90 minutos; músculo, hueso y piel, de 4 a 6 horas.
+=3.2
+La célula obtiene energía (ATP) de la glucosa.
+- Con oxígeno usa el **metabolismo aerobio**: produce mucha energía y sólo deja agua y CO2, que se eliminan con facilidad.
+- Sin oxígeno recurre al **metabolismo anaerobio**: produce cerca de una quinceava parte de la energía y deja **ácido láctico**.
+Al acumularse el ácido, la sangre se acidifica, el corazón se contrae peor, los medicamentos funcionan menos y la sangre coagula mal. Sin energía, las membranas celulares fallan y la célula muere.
+Por eso respirar rápido puede ser una respuesta al choque y no a un problema pulmonar: el cuerpo intenta eliminar ácido en forma de CO2.
+> Piensa en un corredor que acelera al máximo: sus músculos pasan a modo anaerobio, le arden y jadea. El paciente en choque vive lo mismo, pero en todos sus órganos y sin poder detenerse a descansar.
+=3.3
+La **presión arterial** es la fuerza de la sangre contra la pared de las arterias. La **sistólica** se mide cuando el corazón se contrae y la **diastólica** cuando se relaja. Depende de cuánta sangre bombea el corazón y de qué tan cerrados están los vasos.
+El cuerpo la regula en tres tiempos:
+- **Segundos**: los barorreceptores del cuello y la aorta detectan la caída y activan el sistema simpático.
+- **Minutos**: se libera adrenalina; los vasos se contraen y el corazón se acelera.
+- **Horas**: los riñones retienen agua y sodio.
+Gracias a esta compensación, una persona joven puede perder una parte importante de su sangre y conservar una presión «normal». Cuando la presión finalmente cae, la reserva se agotó. **La presión baja es un signo tardío**: el pulso rápido, la piel fría y la ansiedad avisan antes.
+@R
+En el cuadrante inferior derecho están el apéndice, el ciego, parte del intestino delgado, el uréter derecho y, en la mujer, el ovario y la trompa derechos. Dolor en esa zona con fiebre hace sospechar apendicitis, sobre todo si empezó alrededor del ombligo y luego se movió. En una mujer en edad fértil también se piensa en embarazo ectópico, quiste roto o torsión de ovario. No te toca dar el diagnóstico: te toca describir con precisión, buscar signos de choque, mantenerlo en ayuno, en posición cómoda y trasladarlo.
+@A
+Hígado, vesícula biliar y parte del intestino.
+El paso de sangre suficiente por los tejidos para llevar oxígeno y nutrientes y retirar desechos.
+Cervical (7), torácica (12), lumbar (5), sacra (5) y coccígea (4).
+@G
+Perfusión: Paso de sangre suficiente por los tejidos.
+Gasto cardíaco: Sangre que impulsa el corazón por minuto.
+Proximal: Más cerca del tronco o del origen de un miembro.
+Alvéolo: Saco pulmonar donde se intercambian oxígeno y CO2.
+Acidosis: Exceso de ácido en la sangre.
+
+#M4
+@I
+Los signos vitales son el idioma con el que el cuerpo cuenta cómo está. Tomarlos es una técnica; interpretarlos es lo que salva. Aquí aprenderás a medirlos con precisión, a reconocer cuándo el número miente y a leer la tendencia, que vale más que cualquier dato aislado.
+=1.1
+El **pulso** es la onda que se siente en una arteria con cada latido. Se valoran tres cosas: **frecuencia** (cuántos por minuto), **ritmo** (regular o irregular) y **calidad** (fuerte, débil, filiforme).
+| Pulso | Dónde | Cuándo usarlo
+| Radial | Muñeca, lado del pulgar | Adulto consciente
+| Carotídeo | Cuello, junto a la tráquea | Adulto que no responde
+| Braquial | Cara interna del brazo | Lactante
+| Femoral | Ingle | Niño que no responde o paciente en choque
+| Pedio | Dorso del pie | Revisar circulación distal
+Usa índice y medio, nunca el pulgar, que tiene pulso propio. Cuenta 30 segundos y multiplica por dos; si es irregular, cuenta el minuto completo.
+Un pulso central presente con radial ausente sugiere mala perfusión. No lo uses para calcular una cifra exacta de presión: esa equivalencia es poco confiable.
+! Nunca palpes ambas carótidas a la vez: puedes reducir el flujo al cerebro.
+=1.2
+La respiración es el signo que más se inventa y uno de los que primero avisan. Cuenta las elevaciones del pecho durante 30 segundos **sin decirle al paciente**, por ejemplo mientras finges seguir tomando el pulso.
+En el adulto lo normal es de 12 a 20 por minuto. Además del número, observa la **profundidad**, el **ritmo** y el **esfuerzo**: aleteo nasal, tiros entre las costillas, uso de músculos del cuello, hablar con frases cortadas.
+| Patrón | Cómo se ve | En qué pensar
+| Taquipnea | Rápida | Hipoxia, choque, dolor, fiebre
+| Bradipnea | Lenta | Opioides, lesión cerebral, agotamiento
+| Kussmaul | Profunda y rápida | Cetoacidosis diabética
+| Cheyne-Stokes | Crece, decrece y se detiene | Lesión cerebral, insuficiencia cardíaca
+| Agónica | Boqueos aislados | Paro: inicia RCP
+Una frecuencia **menor de 10 o mayor de 30**, con deterioro del paciente, obliga a valorar si necesita ventilación asistida.
+=1.3
+Técnica auscultatoria:
+- Paciente sentado o acostado, brazo apoyado a la altura del corazón.
+- Brazalete del tamaño correcto, dos dedos arriba del pliegue del codo, sobre piel desnuda.
+- Palpa el pulso radial, infla hasta que desaparezca y sube 30 mmHg más.
+- Coloca el estetoscopio sobre la arteria braquial y desinfla de 2 a 3 mmHg por segundo.
+- El primer ruido es la **sistólica**; cuando desaparece, la **diastólica**.
+En ruido o movimiento se usa la técnica **palpatoria**: al desinflar, la cifra en la que reaparece el pulso radial es la sistólica. Se registra «110/palpada».
+| Error | Efecto en la lectura
+| Brazalete chico | Falsamente alta
+| Brazalete grande | Falsamente baja
+| Brazo por debajo del corazón | Falsamente alta
+| Desinflar muy rápido | Sistólica baja, diastólica alta
+| Sobre la ropa | Impredecible
+Los equipos automáticos fallan con movimiento, arritmias y presiones muy bajas: la **primera toma debe ser manual**. No midas en un brazo con fístula de diálisis, mastectomía con ganglios retirados o lesión.
+=1.4
+El **oxímetro de pulso** calcula el porcentaje de hemoglobina con oxígeno por medio de luz. Colócalo en un dedo limpio, sin esmalte, y espera a que la onda o el indicador sean estables y coincidan con el pulso.
+Al nivel del mar lo esperado es de 95 a 100 %. En ciudades altas, como Querétaro (cerca de 1,800 m), las personas sanas pueden tener valores algo menores. En el paciente de trauma la meta es **94 % o más**; en quien tiene EPOC suele aceptarse de 88 a 92 %.
+El número engaña cuando hay:
+- Manos frías, choque o mala perfusión.
+- Esmalte oscuro, movimiento o luz intensa.
+- **Intoxicación por monóxido de carbono**: el aparato marca normal aunque el paciente se asfixia.
+- Anemia grave: la poca hemoglobina está saturada, pero no alcanza.
+El oxímetro tampoco mide la ventilación. Trata al paciente, no al aparato: si luce mal y el número es bueno, desconfía del número.
+=1.5
+La temperatura refleja el equilibrio entre el calor que se produce y el que se pierde. Lo normal va de 36 a 37.5 °C.
+| Estado | Temperatura central
+| Hipotermia | Menos de 35 °C
+| Normal | 36 a 37.5 °C
+| Fiebre | 38 °C o más
+| Golpe de calor | Más de 40 °C con alteración neurológica
+La vía cambia la lectura: la rectal es la más cercana a la central; la axilar suele marcar medio grado menos; la frontal y la timpánica dependen de la técnica.
+La **hipotermia** en el trauma no es un detalle: interfiere con la coagulación y aumenta la mortalidad. En el lactante menor de tres meses, una temperatura de **38 °C o más** es motivo de traslado aunque se vea bien, y una baja también puede ser signo de infección grave.
+=1.6
+Se mide la glucosa en **toda alteración del estado de conciencia**, convulsión, debilidad súbita, diabético con malestar, intoxicación por alcohol y recién nacido con riesgo.
+- Ponte guantes y verifica que la tira esté vigente y corresponda al equipo.
+- Limpia el dedo con alcohol y **déjalo secar**; si tuvo contacto con azúcar, lava antes.
+- Punciona el lado de la yema, no el centro.
+- Desecha la primera gota si lo indica el fabricante y llena la tira sin untar.
+- Deposita la lanceta en el contenedor rígido.
+| Resultado | Interpretación
+| Menos de 70 mg/dL | Hipoglucemia
+| 70 a 140 mg/dL | Esperado en la mayoría de los casos
+| Más de 250 mg/dL con síntomas | Hiperglucemia que requiere valoración
+«HI» significa por encima del rango del aparato y «LO», por debajo. Ambos son graves. Si el resultado no concuerda con lo que ves, repite.
+=2.1
+La piel informa en segundos cómo está la circulación.
+| Hallazgo | Sugiere
+| Pálida, fría y húmeda | Choque, dolor intenso, hipoglucemia
+| Caliente, roja y seca | Fiebre, golpe de calor
+| Azulada (cianosis) | Falta de oxígeno
+| Amarilla (ictericia) | Problema del hígado
+| Moteada | Mala perfusión, sobre todo en niños
+En pieles oscuras, busca la palidez y la cianosis en labios, encías, conjuntivas y lechos de las uñas.
+El **llenado capilar** se mide oprimiendo la uña o la piel cinco segundos y contando cuánto tarda en volver el color. Lo normal es **2 segundos o menos**. En los niños es muy útil; en adultos se altera con el frío, la edad y el tabaquismo, por lo que se interpreta junto con lo demás.
+=2.2
+Las pupilas se revisan con una linterna: **tamaño, simetría y reacción a la luz**. Lo normal son pupilas de 2 a 5 mm, iguales, redondas y que se contraen de inmediato.
+| Hallazgo | Nombre | Puede indicar
+| Muy pequeñas | Miosis | Opioides, organofosforados
+| Muy grandes | Midriasis | Cocaína, atropina, hipoxia grave, miedo
+| Desiguales | Anisocoria | Presión dentro del cráneo, lesión del ojo, gotas
+| No reaccionan | Arreactivas | Hipoxia grave, lesión cerebral
+Una parte de la población tiene pupilas ligeramente desiguales de nacimiento; en ese caso ambas reaccionan y la persona está bien. La pupila **que se dilata y deja de responder en un paciente que pierde el conocimiento** es una emergencia: sugiere que el cerebro está siendo comprimido.
+Pregunta siempre por cirugías, prótesis oculares o gotas.
+=2.3
+El dolor es lo que el paciente dice que es. Medirlo permite tratarlo y saber si mejora.
+- **Escala numérica**: de 0 (nada) a 10 (el peor imaginable). Adultos y niños mayores de 8 años.
+- **Escala de caras**: a partir de los 3 o 4 años, y en quien no comprende los números.
+- **FLACC**: en lactantes y personas que no hablan; observa cara, piernas, actividad, llanto y consuelo.
+Registra el valor **antes y después** de cada intervención. Inmovilizar una fractura, aplicar frío o acomodar al paciente también es tratar el dolor.
+El dolor eleva el pulso y la presión, pero unos signos normales no demuestran que la persona exagera. Los adultos mayores, las mujeres y las personas que no hablan español suelen recibir menos analgesia de la que necesitan: preguntar y creerles es parte de la atención.
+=2.4
+El **AVDI** es la valoración rápida: **A**lerta, responde a la **V**oz, responde al **D**olor, **I**nconsciente. Se usa en la evaluación primaria.
+La **escala de coma de Glasgow** es más precisa. Se suma la mejor respuesta de cada rubro:
+| Puntos | Apertura ocular | Respuesta verbal | Respuesta motora
+| 6 | | | Obedece órdenes
+| 5 | | Orientada | Localiza el dolor
+| 4 | Espontánea | Confusa | Retira al dolor
+| 3 | A la voz | Palabras sueltas | Flexión anormal
+| 2 | A la presión | Sonidos | Extensión anormal
+| 1 | Ninguna | Ninguna | Ninguna
+El máximo es 15 y el mínimo, 3. En trauma de cráneo: 13 a 15 es leve, 9 a 12 moderado y **8 o menos, grave**. Informa los tres componentes («O3 V4 M6, total 13») porque el motor es el que más orienta.
+Una caída de **dos puntos o más** es señal de alarma aunque el total parezca alto.
+> Una mujer abre los ojos cuando le hablas (3), dice «es martes, ¿dónde está mi perro?» sin saber dónde está (4) y te aprieta la mano cuando se lo pides (6). Glasgow: 13.
+=3.1
+Los valores cambian con la edad. Los niños laten y respiran más rápido y tienen presiones más bajas.
+| Edad | Frecuencia cardíaca | Frecuencia respiratoria | Presión sistólica
+| Recién nacido | 100 a 180 | 30 a 60 | 60 a 90
+| Lactante | 100 a 160 | 30 a 53 | 70 a 100
+| 1 a 3 años | 98 a 140 | 22 a 37 | 86 a 106
+| 4 a 5 años | 80 a 120 | 20 a 28 | 89 a 112
+| 6 a 12 años | 75 a 118 | 18 a 25 | 97 a 120
+| Adulto | 60 a 100 | 12 a 20 | 90 a 120
+Los rangos son aproximados y corresponden al reposo: el llanto, la fiebre y el miedo los elevan.
+Para niños de 1 a 10 años, la presión sistólica mínima aceptable se calcula así: **70 + (2 × edad en años)**. Un niño de 5 años con sistólica menor de 80 está hipotenso, y eso es tardío.
+En el **adulto mayor**, una presión de 110 puede ser baja si su costumbre es 160. Pregunta cuál es su presión habitual.
+=3.2
+El embarazo modifica los signos sin que haya enfermedad:
+- La frecuencia cardíaca sube de 10 a 20 latidos.
+- La presión baja un poco en el segundo trimestre y regresa a lo habitual al final.
+- El volumen de sangre aumenta cerca de un 45 %.
+- La respiración es algo más profunda.
+Esto tiene dos consecuencias. Primera: una embarazada puede perder mucha sangre **antes de mostrar signos de choque**, mientras el bebé ya recibe menos oxígeno. Segunda: una presión que en otra persona sería apenas alta aquí es una alarma.
+| Presión en el embarazo | Significado
+| 140/90 o más | Hipertensión: trasladar para valoración
+| 160/110 o más | Grave: emergencia
+A partir de las 20 semanas, tómala con la paciente **inclinada hacia la izquierda** o sentada: acostada boca arriba, el útero comprime la vena cava y la presión baja.
+=3.3
+Un signo aislado es una fotografía; varios forman la película. La **tendencia** dice si el paciente mejora, sigue igual o empeora, y si tu tratamiento funciona.
+- Paciente estable: cada **15 minutos**.
+- Paciente inestable: cada **5 minutos**.
+- Después de toda intervención: oxígeno, movilización, medicamento.
+| Hora | FC | FR | PA | Piel
+| 10:05 | 96 | 20 | 124/80 | Tibia
+| 10:15 | 112 | 24 | 118/84 | Pálida
+| 10:25 | 128 | 28 | 104/86 | Fría, sudorosa
+Ninguna fila por sí sola es dramática. Las tres juntas muestran a alguien que sangra por dentro: el pulso sube, la presión se estrecha y la piel se enfría.
+La diferencia entre sistólica y diastólica se llama **presión de pulso**; cuando se acorta, los vasos están cerrándose para compensar.
+=3.4
+Cada toma se anota con **hora, valor y condición en que se obtuvo**: «SpO2 89 % al aire ambiente» no significa lo mismo que «89 % con 15 litros».
+- Escribe el número real. Las cifras terminadas siempre en cero delatan que se estimó.
+- Si no pudiste medir, anota la razón: «PA no audible, pulso carotídeo presente».
+- Registra al menos **dos juegos completos** en todo traslado.
+- Al entregar, menciona primero el valor inicial, luego el actual y qué cambió.
+La bitácora de signos vitales que llevarás durante todo el programa no es un requisito administrativo: quien ha tomado cien presiones reconoce la que está mal antes de terminar de desinflar el manguito.
+! Inventar un signo vital es una falta grave. Otra persona tomará decisiones con ese dato.
+@R
+Juntos, los datos describen un choque: pulso rápido, respiración acelerada, piel fría y presión baja. En un adulto mayor, 92/60 es aún más preocupante porque es probable que su presión habitual sea alta. Tras una caída, la causa más probable es una hemorragia interna, por ejemplo de pelvis o cadera, aunque también pudo caerse por una arritmia o un sangrado digestivo. Se maneja como crítico: oxígeno si lo requiere, abrigo, movilización suave, glucosa capilar y traslado inmediato, con signos cada cinco minutos.
+@A
+La ocular evalúa el estado de alerta; la verbal, la orientación y el contenido del pensamiento; la motora, la integración entre el cerebro y el movimiento.
+Porque la tendencia muestra si el paciente mejora o empeora y si el tratamiento funciona.
+Que la perfusión puede ser insuficiente, aunque el frío y la edad también lo alteran.
+@G
+Filiforme: Pulso débil y rápido, difícil de sentir.
+Presión de pulso: Diferencia entre la presión sistólica y la diastólica.
+Anisocoria: Diferencia de tamaño entre las pupilas.
+Cianosis: Coloración azulada por falta de oxígeno.

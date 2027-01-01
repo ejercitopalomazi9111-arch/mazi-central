@@ -1,0 +1,505 @@
+#M9
+@I
+Conocer las lesiones por región permite anticiparse: cada parte del cuerpo se lesiona a su manera y tiene sus propias trampas. El orden de prioridades, sin embargo, no cambia. Aunque la fractura sea impresionante, primero va lo que mata.
+=1.1
+La **lesión cerebral traumática** tiene dos tiempos. La **primaria** ocurre en el golpe y no se puede deshacer. La **secundaria** aparece minutos u horas después, por falta de oxígeno, presión baja o inflamación, y **sí depende de ti**.
+| Lesión | Qué es | Cómo se presenta
+| Conmoción | Alteración temporal de la función | Confusión, amnesia, mareo, náusea, dolor de cabeza; puede no perder el conocimiento
+| Contusión | Moretón en el cerebro | Síntomas prolongados, déficit según la zona
+| Hematoma epidural | Sangrado arterial entre cráneo y duramadre | Pierde el conocimiento, **se recupera** y vuelve a deteriorarse
+| Hematoma subdural | Sangrado venoso bajo la duramadre | Deterioro lento, horas o días; adulto mayor, anticoagulado
+La **hipoxia** y la **hipotensión**, aun por pocos minutos, aumentan de forma importante la mortalidad. Las metas son SpO2 de 94 % o más, presión sistólica de **110 mmHg o más** y glucosa normal.
+Se eleva la cabecera a 30 grados si no hay choque. La ventilación es a ritmo normal; sólo ante signos claros de **herniación** (pupila dilatada, postura anormal, caída del Glasgow) y según protocolo se acelera ligeramente.
+=1.2
+La columna puede lesionarse sin dañar la médula, y la médula puede dañarse sin que se vea fractura. Se sospecha por el mecanismo, dolor o sensibilidad en la línea media, hormigueo, debilidad, parálisis o pérdida de control de la orina.
+| Nivel | Qué puede perderse
+| C3 a C5 | La respiración: de ahí sale el nervio del diafragma
+| Cervical baja | Brazos y piernas
+| Torácica | Piernas y estabilidad del tronco
+| Lumbar | Piernas, vejiga e intestino
+El **choque neurogénico** aparece en lesiones altas: los vasos se dilatan y el corazón no puede acelerarse. Se reconoce por **presión baja con pulso normal o lento y piel tibia y seca** debajo de la lesión. Es un diagnóstico de descarte: primero busca sangrado.
+Valora en las cuatro extremidades: «Mueva los dedos», «¿Qué dedo le estoy tocando?». Hazlo **antes y después** de cada movimiento y anótalo.
+=1.3
+Durante décadas se colocó tabla y collarín a casi todos los heridos. Hoy se sabe que la tabla no mejora la evolución de la mayoría y que causa dolor, úlceras y dificultad para respirar. Por eso se habla de **restricción del movimiento espinal**: reducir el movimiento, no amarrar por rutina.
+Se restringe cuando hay trauma cerrado y cualquiera de estos datos:
+- Alteración de la conciencia o intoxicación.
+- Dolor o sensibilidad en la línea media de la columna.
+- Déficit neurológico.
+- Deformidad de la columna.
+- Lesión dolorosa que distrae o imposibilidad de comunicarse.
+En el **trauma penetrante** aislado, sin déficit neurológico, no se recomienda: retrasa el traslado y aumenta la mortalidad.
+La restricción puede lograrse con collarín y el paciente acostado en la camilla con cinturones. La tabla se usa para extraer y se retira al llegar a la camilla, si el protocolo lo permite.
+=2.1
+Las lesiones de **cara** sangran mucho y distraen, pero matan por la vía aérea. Si está consciente, déjalo **sentado e inclinado hacia adelante** para que la sangre salga.
+| Lesión | Manejo
+| Diente desprendido | Tomarlo por la corona, sin tallar; en leche o solución salina
+| Sangrado nasal | Inclinar al frente y oprimir la parte blanda 10 a 15 minutos
+| Objeto en el ojo | No retirar; cubrir con vaso y **tapar ambos ojos**
+| Químico en el ojo | Irrigar con agua abundante, al menos 20 minutos, en camino
+| Líquido claro por nariz u oído | No tapar; sugiere fractura de base de cráneo
+El **cuello** concentra vía aérea, arterias, médula y esófago en poco espacio. Toda herida se cubre con **apósito oclusivo** por el riesgo de que entre aire a las venas, y se presiona sin comprimir la tráquea. Ronquera, hematoma que crece, estridor o aire bajo la piel son señales de traslado inmediato.
+=2.2
+| Lesión | Qué ocurre | Datos clave | Manejo básico
+| Neumotórax simple | Aire entre pulmón y pared | Dolor, disnea, ruidos disminuidos | Oxígeno, vigilar
+| **Neumotórax a tensión** | El aire entra y no sale; comprime pulmón y corazón | Disnea extrema, ruidos ausentes de un lado, presión baja, venas distendidas | Destapar sello, pedir apoyo avanzado para descompresión, traslado inmediato
+| Hemotórax | Sangre en el tórax | Choque con ruidos disminuidos | Oxígeno, traslado
+| Tórax inestable | Dos o más costillas contiguas rotas en dos o más sitios | Un segmento se mueve al revés | Oxígeno; ventilar si se agota. No vendar apretado
+| Taponamiento cardíaco | Sangre alrededor del corazón | Presión baja, venas distendidas, ruidos del corazón apagados | Traslado inmediato
+La desviación de la tráquea es un signo **tardío** y difícil de ver: no esperes a encontrarlo.
+El dolor de las costillas rotas hace que el paciente respire superficialmente y se deteriore horas después. Dos o más fracturas en un adulto mayor justifican el traslado.
+=2.3
+La **asfixia traumática** ocurre cuando una fuerza comprime el tórax: aplastamiento, avalancha humana, vehículo. La sangre es empujada hacia la cabeza y produce cara y cuello morados, ojos enrojecidos y puntos rojos en la piel. El color impresiona, pero lo grave son las lesiones internas: libera la compresión, oxigena y traslada.
+Una **herida aspirante** es un orificio que comunica el exterior con el tórax; el aire entra por ahí en lugar de por la tráquea, a veces con burbujas o silbido.
+- Cúbrela **de inmediato con tu mano enguantada**.
+- Coloca un sello de tórax con válvula. Si no tienes, un apósito oclusivo.
+- Busca orificio de salida en la espalda y axilas.
+- Vigila: si empeora la respiración, **levanta el sello** para dejar salir el aire.
+=3.1
+El abdomen es la «caja negra» del trauma: una persona puede perder litros ahí con pocos síntomas al inicio.
+**Cerrado.** Busca dolor, rigidez, distensión, moretones y la **marca del cinturón**, que se asocia con lesión del intestino y de la columna lumbar. Dolor en el hombro izquierdo puede venir del bazo.
+**Abierto.** Cualquier herida entre los pezones y los glúteos puede haber entrado al abdomen.
+En la **evisceración**, el intestino sale por la herida:
+- No lo metas ni lo toques de más.
+- Cúbrelo con apósito **estéril húmedo** con solución salina y encima uno seco u oclusivo.
+- Abriga: se pierde mucho calor.
+- Rodillas flexionadas para relajar el abdomen.
+Un abdomen blando no descarta lesión. Con mecanismo importante y choque sin causa visible, el sangrado está en abdomen, pelvis o tórax.
+=3.2
+| Lesión | Qué es
+| Fractura cerrada o abierta | Hueso roto sin o con herida en la piel
+| Luxación | El hueso se sale de la articulación
+| Esguince | Daño de ligamentos
+| Distensión | Daño de músculo o tendón
+| Amputación | Separación de un segmento, parcial o completa
+Se valoran **pulso, movimiento y sensibilidad** distales antes y después de inmovilizar. Una extremidad fría, sin pulso y pálida es una urgencia.
+Si hay deformidad grave **sin pulso**, puede intentarse una sola alineación suave según protocolo. Las luxaciones se inmovilizan como están.
+En la **amputación**: controla el sangrado, atiende a la persona y después a la parte. Envuélvela en gasa humedecida con solución salina, en bolsa hermética, y esa bolsa sobre agua con hielo. **Nunca en contacto directo con el hielo**. Anota la hora.
+Una fractura de pelvis puede ser mortal: no la balancees; faja a la altura de los **trocánteres**, no de la cintura.
+=3.3
+Los músculos están envueltos en fundas que no se estiran. Si dentro de una hay sangrado o inflamación, la presión sube hasta cerrar los vasos pequeños: es el **síndrome compartimental**. Es frecuente en pierna y antebrazo, tras fracturas, aplastamientos, quemaduras o vendajes apretados.
+Los signos se recuerdan con las «P»: **dolor desproporcionado (pain)**, que empeora al estirar el músculo, parestesias, palidez, presión a la palpación, parálisis y ausencia de pulso. Los dos primeros son los **tempranos**; esperar a que desaparezca el pulso es llegar tarde.
+Retira anillos, afloja vendajes, mantén la extremidad **a la altura del corazón**, sin hielo directo, y traslada: el tratamiento es quirúrgico y hay pocas horas.
+El **síndrome por aplastamiento** es distinto pero relacionado: un músculo comprimido por horas libera potasio y mioglobina al liberarlo, lo que puede causar arritmias y daño renal. En personas atrapadas por largo tiempo, **pide apoyo avanzado antes de retirar el peso**.
+=4.1
+| Herida | Característica | Cuidado
+| Contusión | Moretón, piel íntegra | Frío indirecto; valorar qué hay debajo
+| Abrasión | Raspado superficial | Irrigar; duele mucho
+| Laceración | Corte irregular o lineal | Controlar sangrado, cubrir
+| Punción | Pequeña y profunda | Sospechar órganos dañados
+| Avulsión | Colgajo | Irrigar, colocar en su posición, cubrir
+| Mordedura | Muy contaminada | Irrigar mucho; valorar rabia y tétanos
+Una herida limpia se **irriga con solución salina o agua potable** y se cubre con apósito estéril. En el paciente crítico no se pierde tiempo lavando.
+Describe la herida con medida, forma, profundidad aparente, sangrado y localización. Pregunta por la última vacuna contra el **tétanos**.
+=4.2
+Las quemaduras se clasifican por profundidad:
+| Grado | Aspecto | Dolor
+| Primer grado, superficial | Roja, seca, sin ampollas | Sí
+| Segundo grado, espesor parcial | Ampollas, húmeda, rosada | Intenso
+| Tercer grado, espesor total | Blanca, café o negra, acartonada | Poco o nada en el centro
+La **regla de los nueves** estima la extensión en el adulto: cabeza 9 %, cada brazo 9 %, tórax y abdomen anterior 18 %, espalda 18 %, cada pierna 18 % y genitales 1 %. La palma del paciente con dedos equivale a cerca del 1 %. **La de primer grado no se cuenta.**
+Manejo:
+- Detén el proceso: apaga, retira ropa y joyas que no estén pegadas.
+- Enfría con agua fresca; en quemaduras extensas, por poco tiempo, para evitar hipotermia.
+- Cubre con apósito **seco y limpio** y abriga.
+- Vigila la vía aérea: **hollín en la boca, voz ronca, pelos de la nariz quemados** o fuego en lugar cerrado indican que puede cerrarse pronto.
+Van a unidad especializada las de cara, manos, pies, genitales, articulaciones, circunferenciales, eléctricas, químicas o por inhalación.
+=4.3
+**Eléctricas.** Asegúrate de que la corriente esté cortada por personal competente; no toques al paciente antes. La piel muestra una entrada y una salida pequeñas, pero la corriente viajó por dentro y dañó músculo, nervios y corazón. Hay riesgo de **paro y arritmias**: monitoriza. Las contracciones y caídas pueden fracturar.
+**Químicas.** El daño sigue mientras la sustancia esté en la piel.
+- Protégete primero.
+- **Cepilla el polvo seco** antes de mojar.
+- Irriga con agua abundante, al menos 20 a 30 minutos, de modo que el agua no corra hacia piel sana.
+- No intentes neutralizar: genera calor.
+- Identifica el producto y lleva la hoja de seguridad, no el envase abierto.
+Los **álcalis** (sosa, cemento) penetran más que los ácidos. El **ácido fluorhídrico**, usado en limpieza industrial, puede causar una caída mortal del calcio: avisa de inmediato al hospital.
+@R
+El golpe de pecho contra el volante, la dificultad que **aumenta** y los ruidos ausentes de un lado indican neumotórax, y el deterioro sugiere que se está volviendo **a tensión**. Se verifica la vía aérea, se da oxígeno con reservorio y se busca una herida abierta que sellar. Se pide de inmediato apoyo avanzado para descompresión y se inicia el traslado, acordando el encuentro en camino. No se espera a ver la tráquea desviada. Se vigilan presión, pulso y conciencia cada cinco minutos, con ventilación suave si llega a necesitarla.
+@A
+La hipoxia y la hipotensión.
+Pulso, movimiento y sensibilidad distales a la lesión.
+No se reintroducen los órganos: se cubren con apósito estéril húmedo y otro encima, se abriga al paciente y se traslada con las rodillas flexionadas.
+@G
+Hemotórax: Acumulación de sangre entre el pulmón y la pared del tórax.
+Evisceración: Salida de órganos abdominales por una herida.
+Parestesia: Hormigueo o adormecimiento.
+Herniación: Desplazamiento del cerebro por aumento de presión dentro del cráneo.
+
+#M10
+@I
+Inmovilizar bien reduce el dolor, evita que un hueso corte una arteria y limita el sangrado. Hacerlo mal, o tardarse demasiado, puede costar más que la fractura. En este capítulo se aprende la técnica y, sobre todo, cuándo usarla.
+=1.1
+Una férula cumple su función si **impide el movimiento de las articulaciones de arriba y de abajo** del hueso lesionado, o de los huesos de arriba y de abajo si lo lesionado es la articulación.
+- Explica lo que harás y descubre la zona.
+- Revisa pulso, movimiento y sensibilidad.
+- Cubre las heridas.
+- Acolchona los salientes óseos.
+- Sostén el miembro mientras otra persona coloca la férula.
+- Fija sin cubrir los dedos.
+- **Vuelve a revisar** pulso, movimiento y sensibilidad.
+| Tipo | Ejemplos | Uso
+| Rígida | Tabla, cartón, aluminio | Antebrazo, pierna
+| Moldeable | SAM, alambre | Muñeca, tobillo
+| De vacío | Colchón pequeño | Cualquier ángulo
+| Anatómica | Una pierna con otra | Cuando no hay más
+La **férula de tracción** se usa sólo en fracturas **cerradas de la parte media del fémur**. Está contraindicada si hay lesión de pelvis, cadera, rodilla o tobillo del mismo lado. En el paciente inestable no se retrasa el traslado por ella.
+=1.2
+| Vendaje | Para qué | Claves
+| Circular | Iniciar y terminar | Una vuelta sobre otra
+| Espiral | Brazos, piernas | Cubre la mitad de la vuelta previa
+| En ocho | Tobillo, rodilla, codo, mano | Cruza sobre la articulación
+| Compresivo | Mantener presión sobre un sangrado ya controlado | Firme, sin quitar el pulso
+| Capelina | Cabeza | Dos vendas: una fija y otra que va y viene
+| Cabestrillo | Brazo, clavícula, hombro | Mano un poco más alta que el codo
+Siempre se venda **de distal a proximal** para no atrapar sangre, con el miembro en la posición en que va a quedar. Al terminar, los dedos deben estar tibios, rosados y con sensibilidad. Si hormiguean, se pusieron fríos o morados, está apretado: **quítalo y vuelve a empezar**.
+Al cabestrillo se le agrega una banda que sujeta el brazo contra el pecho: sin ella el hombro sigue moviéndose.
+=1.3
+| Equipo | Qué hace | Límite
+| Collarín | Limita parte del movimiento del cuello y **recuerda** no moverlo | No inmoviliza por sí solo; mal puesto, estorba la vía aérea
+| Camilla rígida | Extraer, rodar y levantar | Dolor y presión en minutos
+| Camilla de cuchara | Levantar sin rodar; ideal en pelvis | Requiere piso plano
+| Colchón de vacío | Se adapta al cuerpo; más cómodo | Se perfora; voluminoso
+El collarín se mide: con la cabeza neutra, la distancia entre el hombro y la barbilla se compara con la marca del collarín. **Uno grande extiende el cuello y uno chico no sostiene.**
+Se sostiene la cabeza con las manos antes de colocarlo y **hasta que el cuerpo entero esté asegurado**. No se fuerza la posición neutra si hay dolor, espasmo, resistencia o empeoran los síntomas: se fija como está.
+=1.4
+**Acostado: rodada en bloque.** Mínimo tres personas. Quien sostiene la cabeza **dirige y cuenta**. Se rueda a la vez hombros, cadera y piernas, se revisa la espalda y se coloca la tabla. Se fija en este orden: **tórax, pelvis, piernas y, al final, la cabeza**. Si se fija primero la cabeza y el cuerpo se desliza, el cuello paga.
+**Sentado.** Con chaleco de extracción (KED) si está estable: primero tronco, luego cabeza. Si está inestable, extracción rápida con control manual.
+**De pie.** Si camina y cumple criterios, hoy se prefiere ayudarle a sentarse y recostarse en la camilla con la cabeza sostenida, en lugar de bajarlo contra una tabla.
+En niños menores de 8 años, la cabeza es proporcionalmente grande: coloca **un acojinamiento de 2 a 3 cm bajo los hombros**. En el adulto suele hacer falta bajo la cabeza.
+En la embarazada, inclina la tabla de 15 a 30 grados a la izquierda.
+=1.5
+El casco se retira si **impide manejar la vía aérea, queda flojo, hay paro o la persona no puede ser inmovilizada con él**. Un casco integral de motociclista casi siempre se retira, porque flexiona el cuello y tapa la cara.
+Técnica con dos personas:
+- El primero, desde la cabecera, sostiene casco y mandíbula.
+- El segundo abre la visera, retira lentes y corta o suelta la correa.
+- El segundo toma el control: una mano en la mandíbula y otra bajo la nuca.
+- El primero **abre los lados del casco** y lo jala en línea recta, girándolo ligeramente para librar la nariz y luego la nuca.
+- El segundo desliza sus manos para sostener la cabeza, que no debe caer.
+- Se coloca acojinamiento, se retoma el control y se pone el collarín.
+Revisa pulso, movimiento y sensibilidad antes y después. En el futbol americano se retiran casco y hombreras **juntos**, o ninguno, para mantener alineado el cuello.
+@R
+Dolor en el cuello tras una caída: se restringe el movimiento desde el primer contacto. Un compañero sostiene la cabeza desde atrás y le pides que no asienta ni niegue. Haces la evaluación primaria, revisas las cuatro extremidades, mides y colocas el collarín. Inmovilizas el antebrazo con férula que abarque codo y muñeca, con pulso, movimiento y sensibilidad antes y después, y cabestrillo. Como está sentado y estable, se acerca la camilla y se le ayuda a pasar y recostarse con la cabeza sostenida. No hace falta tabla si el protocolo permite restringir en la camilla.
+@A
+Tórax, pelvis, piernas y al final la cabeza.
+Cuando hay lesión de pelvis, cadera, rodilla o tobillo del mismo lado, fractura que no es de la parte media del fémur o amputación parcial.
+La persona que sostiene la cabeza.
+@G
+Ferulación: Inmovilización de un segmento con un soporte.
+Posición neutra: Alineación natural de cabeza y cuello, mirando al frente.
+Trocánter: Saliente ósea del fémur a la altura de la cadera.
+
+#M11
+@I
+Un vehículo chocado es una trampa de acero, vidrio, presión y electricidad. El rescate vehicular sigue un orden: seguridad, estabilización, acceso, atención y extracción. El paciente es el centro, pero no se llega a él hasta que la escena lo permite.
+=1.1
+Muchos paramédicos mueren atropellados mientras atienden un choque. El tránsito es el primer riesgo.
+- La primera unidad se coloca **antes** del choque, en diagonal, para desviar los vehículos; la ambulancia que traslada, **después**, protegida y lista para salir.
+- Ruedas delanteras giradas hacia afuera de la escena: si la golpean, no se irá sobre ustedes.
+- Conos o señales desde lejos: cerca de 50 metros en ciudad y 100 a 150 o más en carretera, antes de las curvas.
+- Chaleco de alta visibilidad siempre.
+- De noche, apaga las luces blancas que deslumbran a quien viene de frente.
+Nunca le des la espalda al tránsito. Alguien del equipo sólo vigila.
+Antes de tocar, rodea el vehículo: la revisión de **360 grados** busca fuego, derrames, cables, otras víctimas expulsadas, sillas de bebé y qué tan estable está. Se hacen dos recorridos en sentidos opuestos, uno cercano y otro amplio.
+=1.2
+Los peligros se agrupan en cuatro:
+| Peligro | Ejemplos
+| Físicos del entorno | Cables, terreno irregular, árboles o postes inestables
+| Del vehículo | Vidrio, bordes cortantes, derrames, inestabilidad, bolsas de aire
+| Dinámicos | Clima, tránsito, riesgo de fuego, estructura que cede
+| De la víctima | Sangre, agitación, peso, armas
+**Bolsas de aire sin activar**: guarda distancia, 25 cm de las laterales, 50 del volante y 75 del tablero del copiloto (regla 25-50-75 en centímetros, aproximada). No coloques equipo entre la bolsa y el paciente.
+**Corte de energía**: apaga el motor, retira la llave y aléjala varios metros si es de proximidad; desconecta la batería, **primero el negativo**.
+**Híbridos y eléctricos**: no hacen ruido aunque estén encendidos. Los cables **naranjas son de alto voltaje: no se tocan ni se cortan**. La batería puede incendiarse, y volver a encenderse horas después; requiere mucha agua y bomberos.
+**Vehículos a gas**: olor, siseo o escarcha en el tanque obligan a alejarse.
+=1.3
+Estabilizar es lograr que el vehículo **no se mueva mientras alguien esté dentro**. Un pequeño balanceo puede lesionar una columna.
+- **Sobre sus ruedas**: freno de mano, calzas delante y detrás de las llantas, bloques escalonados bajo los estribos en cuatro puntos. Desinflar las llantas asienta el vehículo sobre los bloques.
+- **De costado**: puntales del lado del techo y del piso, formando un triángulo. No empujes para «enderezarlo».
+- **Sobre el techo**: rellenar los huecos entre cofre, cajuela y piso.
+| Material | Para qué
+| Calzas | Impedir que ruede
+| Cuñas y bloques | Llenar espacios
+| Bloque escalonado | Levantar y asentar bajo el chasis
+| Puntales y correas | Vehículo de lado o inclinado
+Se revisa la estabilidad **después de cada maniobra**: al retirar una puerta o cortar el techo cambia el equilibrio.
+=2.1
+Empieza por lo simple: **prueba todas las puertas**, con los seguros abiertos. Pide al ocupante que lo intente, si puede.
+Si no abren, sigue el vidrio. Hay dos tipos:
+| Vidrio | Dónde | Cómo se comporta
+| Templado | Laterales y trasero | Se rompe en cuadritos
+| Laminado | Parabrisas y, en autos recientes, también laterales | Se estrella, pero no cae; hay que cortarlo
+Rompe la ventana **más lejana al paciente**, con un punzón en una esquina inferior. Avísale, cúbrelo con una manta, y retira los restos hacia afuera.
+En cuanto haya un hueco seguro, entra **un rescatista**: sostiene la cabeza, inicia la valoración, explica cada ruido y es la voz del paciente hacia afuera.
+Modos de crear espacio sin herramienta pesada: reclinar y recorrer el asiento, quitar la cabecera, mover el volante, retirar el descansabrazos.
+=2.2
+El método se elige según el estado del paciente, no según el equipo disponible.
+| | Extracción con chaleco (KED) | Extracción rápida
+| Paciente | Estable | Inestable: choque, vía aérea, conciencia
+| Escena | Segura | Peligrosa, o bloquea a otro más grave
+| Tiempo | De 5 a 10 minutos o más | 1 a 2 minutos
+| Protección | Mayor sujeción | Control manual y movimientos coordinados
+Orden de las correas del chaleco: **la de en medio, la de abajo, las de las piernas, la cabeza y, al final, la de arriba**, para no dificultar la respiración.
+En la extracción rápida, uno sostiene la cabeza, otro gira el tronco en movimientos cortos y otro mueve las piernas, hasta recostarlo sobre la tabla.
+Hoy se sabe que un paciente consciente, sin déficit y que puede obedecer, mueve menos su columna **si sale por sí mismo** con indicaciones que si lo sacan. Se valora según protocolo.
+=2.3
+Cada equipo tiene su tarea: **bomberos o rescate controla el vehículo; tú, al paciente**. Un solo mando de la escena toma las decisiones.
+Según su situación, las personas están:
+- **Con atrapamiento mecánico**: las puertas no abren; puede no haber lesiones graves.
+- **Con atrapamiento físico tipo I**: sus lesiones le impiden salir.
+- **Con atrapamiento físico tipo II**: la estructura las aprisiona.
+Acuerda desde el inicio un **plan A** (extracción ideal, en línea con la columna) y un **plan B** (salida inmediata si se deteriora). Di tu tiempo: «Está estable, podemos hacerlo con calma» o «Necesito que salga en cinco minutos».
+Cualquiera puede gritar **«¡Alto!»** y todo se detiene.
+En un atrapamiento prolongado: abrigo, oxígeno, hablarle siempre y pedir apoyo avanzado antes de liberar una extremidad aplastada.
+=2.4
+El TAMP básico no opera herramienta hidráulica, pero trabaja junto a ella.
+| Herramienta | Qué hace
+| Separador o quijadas | Abre puertas, aparta metal
+| Cortadora | Corta postes y bisagras
+| Cilindro de expansión | Empuja el tablero
+| Combinada | Separa y corta
+Maniobras que escucharás: retirar la puerta, **retirar o abatir el techo**, desplazar el tablero, abrir un «tercer acceso» en autos de dos puertas.
+Tu trabajo mientras tanto:
+- Casco, lentes, guantes y ropa protectora.
+- Cubrir al paciente con manta y una **protección rígida** entre él y la herramienta.
+- Avisarle del ruido.
+- Mantener manos y cuerpo fuera de la zona de corte.
+- No cortar sin revisar antes: los generadores de gas de las bolsas de aire de cortina pueden explotar.
+En los autos nuevos, el acero reforzado salta al cortarse. Nadie sin protección a menos de tres metros.
+@R
+Gasolina en el piso: nadie enciende nada, se aleja a los curiosos y se pide a bomberos con línea de agua lista. Se coloca la unidad como barrera y se hacen los dos recorridos de 360 grados. El auto de costado se estabiliza **antes de entrar o tocarlo**. Se habla con ella desde afuera: nombre, qué le duele, si puede mover manos y pies. Estabilizado, entra un rescatista por el medallón o el parabrisas, sostiene la cabeza, controla sangrado y da oxígeno cuando el ambiente sea seguro. Se acuerda un plan A por el techo y un plan B rápido, por si se deteriora o hay fuego.
+@A
+Evaluar la escena con recorrido de 360 grados, controlar riesgos, cortar la energía y estabilizar el vehículo.
+Cuando el paciente está inestable, la escena es peligrosa o bloquea el acceso a otro más grave.
+Alto voltaje en cables naranjas, arranque silencioso e incendio de batería que puede reactivarse.
+@G
+KED: Chaleco de extracción para pacientes sentados.
+Atrapamiento: Situación en la que la persona no puede salir por la estructura o por sus lesiones.
+Vidrio laminado: Vidrio con una capa plástica que impide que se desprenda.
+
+#M12
+@I
+Una cuerda bien usada permite llegar a donde la camilla no llega. Mal usada, mata a quien rescata y a quien espera. Este capítulo da las bases para trabajar con seguridad en pendientes ligeras y para saber cuándo esperar al equipo especializado.
+=1.1
+| | Estática (semiestática) | Dinámica
+| Cuánto se estira | Poco, menos del 5 % en uso normal | Mucho, hasta cerca de un tercio en una caída
+| Para qué | Rescate, descenso, izaje, líneas fijas | Escalada, cuando puede haber caída
+| Por qué | Da control | Absorbe energía
+Las cuerdas de rescate suelen ser de 11 a 13 mm, de fibra sintética, con un **alma** interior que da la resistencia y una **camisa** que la protege.
+Cuidado:
+- No la pises, no la arrastres ni la dejes sobre filos.
+- Lejos de sol, ácidos, gasolina y solventes.
+- Lava con agua y jabón neutro, seca a la sombra y guarda en su bolsa.
+- Revísala **metro a metro** antes y después de usarla: zonas blandas, duras, planas, decoloradas o con el alma expuesta.
+Se retira si sufrió una caída importante, contacto con químicos, daño visible o si **no conoces su historia**. Aun sin uso, el fabricante marca una vida máxima, por lo general de 10 años.
+=1.2
+| Equipo | Función | Revisar
+| Mosquetón | Conecta; con **seguro** en rescate | Que cierre, sin grietas; se carga a lo largo, nunca de lado
+| Cintas y anillos | Anclar | Costuras, quemaduras, cortes
+| Arnés | Sostiene al rescatista | Hebillas, costuras, talla
+| Descensor | Controla la bajada con fricción | Desgaste
+| Polea | Cambia dirección y multiplica fuerza | Que gire libre
+| Casco | Protege de caída de objetos | Barboquejo ajustado
+Las cargas se marcan en **kilonewtons (kN)**: 1 kN equivale a unos 100 kg de fuerza. Un mosquetón de 25 kN resiste esa fuerza a lo largo y con seguro cerrado; abierto o de lado, mucho menos.
+Antes de colgarse, **revisión cruzada**: un compañero verifica tu arnés, tu nudo, tu mosquetón y tu casco, y tú el suyo. Se toca y se dice en voz alta.
+Una persona que queda **suspendida e inmóvil** en un arnés puede perder el conocimiento en minutos: el rescate es urgente.
+=1.3
+El **factor de caída** mide qué tan severa es una caída: *metros de caída ÷ metros de cuerda disponible*. Va de 0 a 2.
+> Caes 2 metros con 10 metros de cuerda: factor 0.2, suave. Caes 2 metros con 1 metro de cuerda: factor 2, extremo. La misma altura puede matar o no según la cuerda que haya para absorberla.
+En rescate se trabaja con la **cuerda siempre tensa** y por debajo del anclaje, para que el factor sea cercano a cero.
+El **margen de seguridad** es cuántas veces resiste el sistema la carga esperada. En rescate se busca por lo general 10 a 1, considerando el eslabón más débil. Una camilla con paciente y rescatista se calcula en unos 200 kg.
+Los nudos y los filos restan: un nudo reduce la resistencia de la cuerda entre 20 y 40 %. Por eso se protege cada borde y se usa **doble sistema**: una línea principal y otra de seguridad, independientes.
+=2.1
+Un buen nudo es fácil de reconocer, resiste y se puede deshacer. Se dice que debe estar **vestido** (sin cruces), **apretado** y con una **cola** de al menos 10 a 15 cm.
+| Nudo | Para qué sirve
+| Ocho simple | Tope al final de la cuerda
+| Ocho doble | Gaza para conectar a un mosquetón; **el más usado**
+| Ocho trazado | Unirse a un arnés o rodear un objeto
+| As de guía | Gaza que no se corre; fácil de desatar; requiere nudo de remate
+| Ballestrinque | Fijar a un poste o mosquetón; se ajusta
+| Prusik | Se agarra a la cuerda con carga y corre sin ella
+| Mariposa | Gaza a media cuerda, resiste en tres direcciones
+| Dos medios cotes | Rematar un amarre
+Aprende cada uno **con guantes, de noche y cansado**: así lo vas a usar. En la práctica no cuenta si quedó «casi bien»: el nudo se revisa con la vista y con la mano, y si hay duda se rehace.
+=2.2
+El **anclaje** es el punto del que cuelga todo. Se elige con una pregunta: *¿sostendría un auto?* Sirven un árbol vivo y grueso, una columna estructural, un vehículo pesado frenado y calzado. No sirven barandales, tuberías, rocas sueltas ni árboles secos.
+Las siglas **SERENE** ayudan: **s**ólido, **e**cualizado, **re**dundante, con **e**xtensión **n**ula y **e**ficiente.
+- **Redundante**: si un punto falla, otro sostiene.
+- **Ecualizado**: la carga se reparte.
+- **Sin extensión**: si uno falla, no hay tirón.
+El **ángulo** entre los ramales importa: a 90 grados cada uno carga cerca del 70 %; a **120 grados, el 100 % cada uno**. Mantenlo por debajo de 90 y de preferencia en 60.
+Protege la corteza y los filos, y coloca el anclaje alto y en línea con la dirección de la carga.
+=2.3
+Un sistema de **ventaja mecánica** permite levantar más con menos fuerza, a cambio de jalar más cuerda.
+En el **3:1 o «Z»**, la cuerda pasa por una polea fija en el anclaje, baja a otra unida a la carga con un prusik y regresa. Por cada 3 metros que jalas, la carga sube 1, y en teoría levantas 90 kg con 30 de fuerza. En la práctica la fricción reduce la ventaja.
+- Un prusik en la polea móvil agarra la carga.
+- Otro, en el anclaje, **retiene** cuando se suelta para reacomodar.
+Se jala con suavidad y a la voz de una persona: «Jala… alto… reacomoda… jala». Un tirón brusco multiplica la fuerza sobre todo el sistema.
+Nunca uses un vehículo para jalar: no siente la resistencia si la camilla se atora.
+=2.4
+En una **pendiente baja** (hasta unos 40 grados), los rescatistas caminan y la cuerda sólo les da seguridad. Si el peso cuelga de la cuerda, ya es alta pendiente: **equipo especializado**.
+Empaquetar al paciente en camilla de canasta:
+- Inmoviliza, abriga y coloca casco y lentes.
+- Arnés o correas en pecho, pelvis y piernas, **además** de las de la camilla.
+- Nada suelto: oxígeno, manos y mantas dentro.
+- Acceso a la cara y a un pulso.
+- Apoyo bajo los pies para que no se deslice.
+El equipo mínimo es de cuatro a seis cargadores, una persona en el freno, otra en la seguridad y un mando. Se bloquea la cuerda ante la palabra «¡alto!», que **cualquiera** puede gritar.
+La cabeza del paciente suele ir hacia arriba. Revisa su estado cada vez que el grupo se detenga.
+=3.1
+| Escenario | Riesgo principal
+| Espacio confinado: cisterna, silo, registro | **Falta de oxígeno o gas tóxico**
+| Estructura: andamio, torre, elevador | Caída, electricidad
+| Barranca | Piedras, terreno, distancia
+| Pozo | Gas, derrumbe, agua
+Un espacio confinado tiene entrada limitada, no está hecho para permanecer y puede acumular gases. Se mide el aire antes de entrar: el oxígeno debe estar entre **19.5 y 23.5 %**.
+! Más de la mitad de las muertes en espacios confinados son de personas que entraron a rescatar. Si alguien se desploma dentro de una cisterna, no bajes por él sin equipo de respiración y línea de vida.
+=3.2
+El nivel básico **reconoce, asegura el perímetro, pide el recurso correcto y cuida al paciente** antes y después del rescate.
+| Sí te corresponde | No te corresponde
+| Evaluar riesgos y aislar la zona | Descender por una pared
+| Hablar con la persona y calmarla | Entrar a un espacio confinado
+| Ayudar en una cuerda de baja pendiente, supervisado | Armar y dirigir un sistema de alta pendiente
+| Preparar camilla, abrigo y ambulancia | Improvisar con cuerdas de uso desconocido
+Al pedir apoyo, informa altura o profundidad, accesos, número de personas, estado, clima y hora en que oscurece. Pedirlo pronto ahorra más tiempo que cualquier técnica.
+=3.3
+Estas nociones te permiten entender lo que hace el equipo especializado y moverte sin estorbar.
+**Descenso.** La persona se desliza por una cuerda fija controlando la velocidad con un descensor. Lleva arnés, casco, guantes y un **respaldo**: un prusik debajo del descensor o una segunda cuerda manejada por otro.
+**Ascenso.** Se usan dos bloqueadores que alternan: uno sostiene mientras el otro avanza.
+Reglas que aplican también a quien sólo ayuda:
+- Nadie se acerca a menos de **2 metros del borde** sin estar asegurado.
+- Nada suelto cerca del borde. Si cae algo: «**¡Piedra!**», y no se voltea hacia arriba.
+- Sólo una persona da las órdenes.
+- Cabello, ropa y cordones recogidos, lejos del descensor.
+- Nudo de tope al final de toda cuerda.
+@R
+Es una carrera contra el tiempo: colgar inmóvil en un arnés dificulta el regreso de la sangre y puede hacerle perder el conocimiento. Aseguras la zona, pides de inmediato al equipo de rescate vertical con escalera o plataforma y le hablas. Si está consciente, que **mueva las piernas** o las apoye en algo. No subes al andamio. Preparas camilla, oxígeno y monitor. Al bajarlo, se valora con XABCDE, se acuesta, se da RCP si hace falta y se trata como trauma con posible aplastamiento: se vigila el ritmo y se traslada aunque diga que se siente bien.
+@A
+Para formar una gaza segura que se conecta a un mosquetón o a un anclaje.
+Para que si un punto falla, otro sostenga la carga.
+La estática se estira poco y se usa para rescate y descenso; la dinámica se estira y absorbe la energía de una caída.
+@G
+kN: Kilonewton; unidad de fuerza, cerca de 100 kg.
+Gaza: Asa fija que se forma con un nudo.
+Prusik: Nudo que se bloquea con carga y corre al liberarlo.
+Redundancia: Tener un respaldo independiente para cada punto crítico.
+
+#M13
+@I
+El agua mata en silencio: quien se ahoga rara vez grita. Y con frecuencia mata dos veces, porque alguien sin preparación entra a ayudar. Aquí aprenderás qué ocurre en el cuerpo, cómo reanimar y cómo rescatar **sin entrar**, que casi siempre es lo correcto.
+=1.1
+**Ahogamiento** es la dificultad respiratoria por sumersión o inmersión en un líquido. Puede terminar en muerte, en daño o en recuperación completa. Los términos «ahogamiento seco», «secundario» o «casi ahogamiento» ya no se usan.
+La secuencia es: la persona contiene la respiración, entra una pequeña cantidad de agua y la laringe se cierra; baja el oxígeno, pierde el conocimiento y, al relajarse, aspira más. El agua lava la sustancia que mantiene abiertos los alvéolos y el pulmón deja de oxigenar. **El corazón se detiene después, por falta de oxígeno.**
+Agua dulce o salada, el tratamiento es el mismo. La cantidad en los pulmones suele ser poca: no hay nada que «sacar».
+La víctima real se ve así: vertical, boca a nivel del agua, brazos que empujan hacia abajo, **sin hablar ni agitar los brazos**. Tiene de 20 a 60 segundos antes de hundirse.
+=1.2
+| Eslabón | Qué significa
+| Prevenir | Supervisión al alcance del brazo, cercas, chaleco
+| Reconocer y pedir ayuda | Identificar a quien está en apuros y mandar a alguien por auxilio
+| Dar flotación | Lanzar algo que flote, para evitar que se hunda
+| Sacar del agua | Sólo si es seguro hacerlo
+| Atender | RCP con ventilaciones, oxígeno, traslado
+El primer eslabón salva más que todos los demás juntos. La mayoría de los ahogamientos de niños pequeños ocurre en casa: **cubetas, tinas, cisternas y albercas**, en los minutos en que un adulto se distrae.
+Informa al hospital cuánto tiempo estuvo sumergido, la temperatura y limpieza del agua, si hubo RCP y cuándo empezó. El **tiempo de sumersión** es lo que mejor predice el resultado: menos de 5 minutos tiene buen pronóstico.
+=1.3
+El paro por ahogamiento es por **falta de oxígeno**; por eso las ventilaciones son prioritarias.
+- Si no responde y no respira, da **ventilaciones de rescate** en cuanto sea seguro: 2 iniciales y luego compresiones.
+- Si no tiene pulso, RCP **con ventilaciones**, 30:2, o 15:2 en niños con dos rescatadores.
+- Oxígeno a la mayor concentración.
+- El DEA se usa en cuanto esté disponible, con el pecho seco, pero **no retrases la ventilación por él**: rara vez hay un ritmo desfibrilable.
+Saldrá espuma por la boca. No pierdas tiempo aspirándola: ventila a través de ella. El vómito es frecuente: gira, limpia, continúa.
+**No se hacen compresiones abdominales** para sacar agua: provocan vómito y retrasan la RCP.
+Toda persona que necesitó ventilación, tose, está somnolienta o respira mal **se traslada**, aunque mejore: el pulmón puede inflamarse en las siguientes horas.
+=1.4
+El agua roba calor unas **25 veces más rápido que el aire**. Incluso a 25 °C una persona se enfría.
+| Grado | Temperatura | Qué se ve
+| Leve | 32 a 35 °C | Temblor intenso, torpeza
+| Moderada | 28 a 32 °C | **Deja de temblar**, confuso, pulso lento
+| Grave | Menos de 28 °C | Inconsciente, riesgo de paro
+Manejo:
+- Muévelo con suavidad y en horizontal: un movimiento brusco puede provocar fibrilación.
+- Quita la ropa mojada, seca y envuelve, incluida la cabeza.
+- Calor en axilas, tórax e ingles, **nunca directo** sobre la piel.
+- No frotes ni des alcohol.
+- Busca el pulso hasta por 60 segundos: puede ser muy lento.
+El frío intenso protege el cerebro. Por eso se continúa la reanimación mientras se recalienta: «nadie está muerto hasta que está caliente y muerto».
+=2.1
+El orden va de lo más seguro a lo más riesgoso:
+- **Hablar**: dile que nade hacia ti, que se agarre de algo.
+- **Alcanzar**: desde la orilla, acostado, con una rama, remo, toalla o pértiga.
+- **Lanzar**: aro, cuerda, hielera, garrafón vacío.
+- **Remar**: acercarse en lancha o tabla.
+- **Nadar**: último recurso, sólo personal entrenado, con flotador.
+Una persona desesperada se aferra a lo primero que toca y lo hunde. Si entras, ofrece **el flotador, no tu cuerpo**, y mantén distancia. Si te sujeta, sumérgete: te soltará.
+Lanza la cuerda **más allá de su hombro**, para que caiga a su alcance, no frente a su cara.
+! Saber nadar no es saber rescatar. Muchas de las víctimas de ahogamiento son padres, hermanos o amigos que entraron a ayudar.
+=2.2
+| Equipo | Uso | Detalle
+| Tubo de rescate | Flotador alargado con correa | El rescatista lo lleva al nadar y lo interpone
+| Aro salvavidas | Se lanza con cuerda de 20 a 30 m | No golpear a la víctima
+| Chaleco | Quien esté cerca del agua | Del tamaño correcto, abrochado
+| Bolsa de lanzamiento | Cuerda que flota, 15 a 25 m | Ríos y canales
+| Tabla espinal | Extraer inmovilizado | Con correas y flotación
+| Pértiga | Alberca | Con gancho redondeado
+Todo personal a menos de **3 metros del agua** usa chaleco, aunque no piense entrar. Las botas y el pantalón mojados pesan y arrastran.
+Revisa el equipo antes de cada evento: correas, costuras, flotación, cuerda sin nudos ni moho.
+=2.3
+**Alberca.** Agua clara, sin corriente y con bordes. La ventaja es ver a la víctima; el riesgo, la **caída al clavarse** en la parte baja. Un cuerpo en el fondo se confunde con una sombra: si falta alguien, revisa primero el agua.
+**Presas y lagos.** Parecen tranquilos, pero tienen lodo, ramas, desniveles y frío en el fondo. La visibilidad es casi nula. Marca **el último punto donde se vio** a la persona, con dos referencias fijas en la orilla.
+**Ríos.** La corriente lleva a la persona aguas abajo: no corras hacia donde cayó, sino **adelante de ella**.
+En los tres casos: pide apoyo especializado de inmediato, mantén a un vigilante con la vista fija en la víctima y cuenta a todos los rescatistas al terminar.
+=2.4
+La lesión cervical en el ahogamiento es **poco frecuente**. Inmovilizar a todos retrasa la ventilación, que es lo que los salva. Se restringe cuando hay:
+- Clavado, tobogán o caída de altura.
+- Accidente con lancha o moto acuática.
+- Signos de trauma, déficit neurológico o intoxicación.
+- Hallazgo de una persona inconsciente en agua poco profunda sin que nadie viera qué pasó.
+Técnica en el agua: los brazos de la víctima se extienden junto a su cabeza y se presionan contra ella, lo que fija el cuello; se gira boca arriba en bloque, se desliza la tabla por debajo, se asegura y se saca entre varias personas.
+Si **no respira**, la prioridad es ventilar. Se saca del agua con el cuello lo más alineado posible, sin detenerse a colocar correas.
+=3.1
+El agua en movimiento tiene una fuerza que se subestima. Al duplicar la velocidad, la fuerza se cuadruplica. Con el agua **a la rodilla**, una corriente rápida derriba a un adulto; **60 cm** arrastran un automóvil.
+| Fenómeno | Qué es | Peligro
+| Corriente principal | La zona más rápida y profunda | Arrastra
+| Contracorriente (eddy) | Agua que gira detrás de un obstáculo | Puede servir de refugio
+| Rodillo o hidráulica | Agua que recircula al pie de una caída o represa | **Atrapa y no suelta**
+| Colador | Ramas, rejas o autos por donde pasa agua, pero no un cuerpo | El más mortal
+| Sifón | Paso bajo rocas | Succiona
+La orilla derecha o izquierda se nombra **mirando aguas abajo**. El agua café que sube de nivel y trae ramas anuncia una crecida.
+=3.2
+La **cuerda de lanzamiento** es la herramienta más segura desde la orilla.
+- Chaleco y casco; nadie se enreda ni se amarra la cuerda a la mano o cintura.
+- Colócate aguas abajo de la víctima, en un lugar firme y con una orilla despejada a donde llevarla.
+- Abre la bolsa, sujeta el extremo y grita «**¡Cuerda!**» para que te vea.
+- Lanza por encima de ella y un poco aguas arriba.
+- Dile que tome **la cuerda, no la bolsa**, la ponga sobre el hombro y se acueste boca arriba.
+- Siéntate, aguanta el tirón y deja que la corriente la lleve en péndulo hacia la orilla.
+Coloca siempre un **vigía aguas arriba**, que avise de ramas, y otro rescatista con una segunda cuerda aguas abajo, por si fallas.
+Si fallas, recoge rápido y lanza la cuerda mojada; no intentes volver a meterla en la bolsa.
+=3.3
+| Equipo | Por qué
+| Chaleco de rescate para aguas rápidas | Más flotación y arnés que **se libera jalando una perilla**
+| Casco ventilado de agua | El de bombero o de construcción se llena y jala el cuello
+| Traje de neopreno o seco | Frío y golpes
+| Calzado cerrado con agarre | Rocas
+| Silbato | El ruido del río no deja oír gritos
+| Cuchillo de rescate | Cortar cuerda enredada
+Señales con silbato: **uno**, atención; **dos**, mirar aguas arriba; **tres**, mirar aguas abajo o emergencia, según el servicio.
+Nunca se usa **chaqueta de bombero ni botas altas** cerca de aguas rápidas: se llenan y hunden. Tampoco una cuerda atada con nudo al rescatista.
+=3.4
+Un rescatista responsable sabe decir «no entro». **No se entra** cuando:
+- No tienes chaleco, casco, entrenamiento ni respaldo.
+- Hay rodillos, coladores o represas.
+- Es de noche, sube el nivel o arrastra objetos.
+- La persona lleva sumergida mucho tiempo: es una **recuperación**, no un rescate.
+- Hay cables en el agua.
+Tú sí puedes: pedir ayuda especializada, marcar el último punto visto, lanzar flotación, vigilar aguas arriba, retirar curiosos y preparar oxígeno, abrigo y desfibrilador.
+Si caes: **boca arriba, pies por delante y a la superficie**, nalgas altas, brazos abiertos. No intentes ponerte de pie: un pie atorado entre piedras con la corriente encima ahoga en un metro de agua. Nada en diagonal hacia la orilla.
+@R
+El paro es por falta de oxígeno. Con ayuda en camino, se abre la vía aérea y se dan **ventilaciones de rescate** de inmediato. Si no hay pulso, RCP con ventilaciones: 30:2 con un rescatador, 15:2 con dos, con una profundidad de un tercio del tórax. Se seca el pecho y se coloca el DEA sin retrasar la ventilación. Sale espuma: se sigue ventilando; si vomita, se gira y se limpia. Si no hubo clavado ni trauma, no se pierde tiempo en collarín. Oxígeno, abrigo y traslado con aviso, e informar cuánto tiempo estuvo bajo el agua.
+@A
+Hablar, alcanzar, lanzar, remar y, como último recurso, nadar.
+Porque el paro se debe a la falta de oxígeno, no a un problema eléctrico del corazón.
+Cuando hubo clavado, caída, accidente con embarcación, signos de trauma o déficit neurológico.
+@G
+Sumersión: Cuando la cara y la vía aérea quedan bajo el agua.
+Rodillo: Agua que recircula al pie de una caída y atrapa.
+Colador: Obstáculo que deja pasar el agua pero retiene un cuerpo.
+Hipotermia: Temperatura central menor de 35 °C.

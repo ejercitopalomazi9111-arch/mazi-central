@@ -1,0 +1,842 @@
+#M27
+@I
+Una caída al ir al baño puede ser, a los 80 años, un trauma grave. El adulto mayor se lesiona más con menos energía, compensa menos y toma medicamentos que ocultan los signos. Aquí se aprende a sospechar cuando todo parece leve.
+=1.1
+| Sistema | Cambio | Consecuencia
+| Cerebro | Se encoge; las venas quedan estiradas | Hematoma subdural que aparece **días después**
+| Corazón | No se acelera igual | Choque **sin taquicardia**
+| Arterias | Rígidas | Presión habitual más alta
+| Pulmón | Menos reserva, costillas frágiles | Neumonía tras fracturas
+| Hueso | Osteoporosis | Fracturas con poca fuerza
+| Columna | Rígida, curva | **C2** se fractura en caídas simples
+| Riñón | Filtra menos | Acumula medicamentos
+| Piel | Delgada | Desgarros, úlceras, frío
+| Dolor | Se percibe menos | Abdomen o fractura «sin dolor»
+Todo esto significa que los criterios de traslado a centro de trauma deben ser **más amplios** en mayores de 65 años.
+Inmoviliza respetando su forma: si tiene joroba, llena el hueco con cobijas; no lo aplanes contra la tabla.
+=1.2
+El diamante **GEMS** recuerda que atender a una persona mayor es mirar más allá de la lesión:
+| Letra | Significado | Qué observas
+| **G** | Es un paciente geriátrico | Presentación distinta
+| **E** | Ambiente (*environment*) | Casa fría, tapetes, falta de comida, desorden
+| **M** | Evaluación médica (*medical*) | Enfermedades y **lista de medicamentos**
+| **S** | Situación social | ¿Vive solo?, ¿quién lo cuida?, ¿hay maltrato?
+Estás en su casa: ves lo que el hospital no verá. Anota y comunica que no hay barandal, que el refrigerador está vacío o que tiene tres frascos del mismo medicamento.
+Háblale de **usted**, de frente, despacio, con sus lentes y su aparato auditivo puestos. No lo trates como niño ni hables de él con la familia como si no estuviera.
+=1.3
+Cada caída responde a dos preguntas: **¿qué se lesionó?** y **¿por qué se cayó?**
+| Causa | Busca
+| Tropezón | Tapete, luz, calzado
+| Corazón | Desmayo sin aviso; ECG
+| Presión | Mareo al levantarse, antihipertensivos
+| Cerebro | Debilidad, EVC
+| **Glucosa** | Medir siempre
+| Infección | Fiebre, orina, confusión
+| Sangrado | Evacuación negra
+| Medicamentos | Cambio reciente, somníferos
+| Violencia | Historia que no cuadra
+Pregunta: «¿Recuerda todo?, ¿pudo levantarse solo?, **¿cuánto tiempo estuvo en el piso?**». Más de una hora implica riesgo de deshidratación, hipotermia, úlceras y destrucción muscular.
+Una caída «sin lesión» predice la siguiente. Recomienda valoración aunque no quiera trasladarse.
+=1.4
+Dolor en la ingle o cadera, no puede apoyar, y la pierna está **más corta y girada hacia afuera**. En algunas no se ve deformidad: si no puede levantar la pierna estirada, sospecha.
+- Puede perder de 500 ml a 1.5 litros.
+- Pulso, movimiento y sensibilidad.
+- **No uses férula de tracción.**
+- Camilla de cuchara; cobijas enrolladas entre y a los lados de las piernas.
+- Acolchona talones y sacro.
+- Analgesia según protocolo.
+- Abrigo.
+Cerca de una de cada cinco personas muere en el año siguiente, sobre todo por complicaciones de estar inmóvil. Operarla **en las primeras 24 a 48 horas** mejora el resultado, así que llegar pronto al hospital correcto importa.
+Explícale qué sigue: muchos sienten que «ahí se acaba» su vida independiente, y escuchar ese miedo es parte de la atención.
+=1.5
+Warfarina, apixabán, rivaroxabán, dabigatrán, clopidogrel, aspirina. Un golpe leve puede sangrar durante horas.
+! **Todo adulto mayor con anticoagulante y golpe en la cabeza se traslada para tomografía, aunque esté perfecto.**
+Busca el sangrado que no se ve:
+- **Cabeza**: dolor nuevo, confusión, sueño.
+- Abdomen y espalda (retroperitoneo): dolor en flanco.
+- Muslo o glúteo: crecimiento.
+- Pelvis.
+Las heridas requieren más tiempo de presión: 10 a 15 minutos.
+Al hospital dile: **nombre, dosis, hora de la última toma y para qué lo toma**. Existen antídotos para varios.
+Advierte a la familia: durante las siguientes **semanas**, confusión, dolor de cabeza, debilidad o cambio de carácter son motivo de regresar.
+=1.6
+Una persona de 75 años con pulso de 84 y presión de 118/70 puede estar **en choque** si toma metoprolol y su presión habitual es 165.
+| Señal habitual | Por qué engaña
+| Pulso rápido | Betabloqueador o marcapasos lo impiden
+| Presión baja | Su normal es alta: **110 o menos es sospechoso**
+| Piel fría | Mala circulación previa
+| Confusión | «Así es él»: **pregunta**
+Confía en: mecanismo, tendencia, **respiración rápida**, llenado capilar, cambio mental respecto a lo habitual e **índice de choque** mayor de 0.7 a 0.9.
+Los líquidos se dan con cuidado: se sobrecarga con facilidad. Volúmenes pequeños, escuchar pulmones entre uno y otro, por personal autorizado.
+Traslado con prioridad. «Estable por su edad» es una frase que ha costado vidas.
+@R
+Anticoagulante más golpe en la cabeza: **traslado para tomografía**, aunque platique y se sienta bien. Se valora XABCDE, se protege el cuello (a esta edad se fractura C2 con una caída simple), se registra Glasgow y pupilas, y se repiten cada 5 a 10 minutos. Se pregunta por qué se cayó: glucosa, ECG, presión. Se revisa cadera y pelvis. Se anota el nombre del anticoagulante y la hora de la última toma. Si se niega a ir, se explica el riesgo de sangrado tardío con claridad, se involucra a la familia y al médico regulador, y se documenta.
+@A
+Porque puede tener un sangrado dentro del cráneo que tarde horas o días en dar síntomas.
+La pierna está más corta y girada hacia afuera, con dolor en la ingle e imposibilidad de apoyar.
+Los betabloqueadores impiden que suba el pulso; los antihipertensivos y diuréticos bajan la presión; los anticoagulantes aumentan el sangrado.
+@G
+Osteoporosis: Pérdida de densidad del hueso.
+Retroperitoneo: Espacio detrás del abdomen, junto a la columna.
+Índice de choque: Pulso entre presión sistólica.
+
+#M28
+@I
+Hay pacientes para quienes el método habitual no basta: hay que ajustar la voz, el tiempo, el equipo o las expectativas. La medida de un buen servicio es cómo trata a quien más trabajo le cuesta ser atendido.
+=1.1
+En la vejez las enfermedades se disfrazan:
+| Enfermedad | Lo típico | Lo que verás
+| Infarto | Dolor de pecho | **Disnea, debilidad, confusión**
+| Neumonía | Fiebre, tos | Confusión, caída, respira rápido
+| Infección de orina | Ardor | Confusión, incontinencia
+| Apendicitis | Dolor intenso | Molestia vaga
+| Depresión | Tristeza | Pérdida de peso, quejas, olvido
+Hay **polifarmacia** cuando toma cinco o más medicamentos. Aumenta caídas, confusión, sangrado e interacciones.
+- Junta **todos** los frascos, incluidos los naturistas y los de la vecina.
+- Busca duplicados: el mismo con nombres distintos.
+- Pregunta qué cambió en las últimas dos semanas.
+Un síntoma nuevo en una persona mayor es **efecto de un medicamento** hasta que se descarte.
+=1.2
+| | **Delirium** | Demencia
+| Inicio | **Horas o días** | Meses o años
+| Atención | No logra concentrarse | Conservada al principio
+| Curso | Sube y baja, peor de noche | Estable
+| Alucinaciones | Frecuentes | Tardías
+| Causa | Infección, glucosa, oxígeno, fármacos, retención, dolor | Alzheimer, vascular
+| ¿Reversible? | **Sí: es urgencia** | No
+La pregunta que los distingue: «**¿Estaba así ayer?, ¿y la semana pasada?**».
+El delirium tranquilo (dormido, apático) es más frecuente y peligroso que el agitado, y nadie lo nota.
+Con demencia: preséntate cada vez, una instrucción a la vez, tono sereno, no discutas ni corrijas («¿Dónde está mi mamá?» → «Cuénteme de ella»), lleva a alguien conocido y un objeto suyo.
+Busca siempre **dolor**: quien no puede decirlo, lo grita, pega o se queda quieto.
+=1.3
+Tipos: físico, psicológico, sexual, económico, **negligencia** y abandono. Quien lo hace suele ser un familiar del que depende.
+| Señal
+| Lesiones en brazos por dentro, muñecas, espalda
+| Explicación que no cuadra, visitas repetidas
+| Desnutrición, ropa sucia, **úlceras sin atender**
+| Medicamentos de más o de menos
+| Miedo, voltea a ver al cuidador antes de contestar
+| El cuidador contesta todo y no lo deja solo contigo
+Busca un momento **a solas**: «¿Se siente seguro en casa?, ¿alguien lo lastima o le grita?».
+No confrontes. Atiende, documenta con objetividad, traslada e informa en privado al hospital y a trabajo social. La Procuraduría del DIF y el ministerio público reciben los casos; en riesgo inmediato, **911**.
+A veces el cuidador está agotado y sin apoyo. Reconocerlo ayuda a todos, sin justificar el daño.
+=2.1
+Habla **a la persona**, no a su acompañante. Pregunta: «¿Cómo prefiere que le ayude?».
+| Discapacidad | Hazlo | Evita
+| **Física** | Pregunta cómo moverla; lleva su silla o prótesis | Mover su silla sin permiso
+| **Auditiva** | De frente, con luz, cubrebocas transparente o escribir; intérprete de **Lengua de Señas Mexicana** | Gritar, hablar de espaldas
+| **Visual** | Di quién eres y qué vas a hacer antes de tocar; ofrece tu brazo | Jalarla; señalar «allá»
+| **Intelectual** | Frases cortas, tiempo, imágenes | Infantilizar
+El **perro guía** viaja con ella; no se acaricia ni se separa.
+Una persona con lesión medular antigua puede sufrir **disreflexia autonómica**: dolor de cabeza y presión muy alta por algo tan simple como una sonda tapada. Siéntala, afloja la ropa, revisa la sonda y traslada.
+Saber unas señas básicas (dolor, dónde, ayuda, tranquilo) cambia la experiencia del paciente.
+=2.2
+En el **espectro autista**, el ruido, la luz y el contacto inesperado pueden ser dolorosos. Lo que parece «mala conducta» suele ser sobrecarga.
+- Apaga sirena y luces; **una sola persona habla**.
+- Frases literales y cortas: «Voy a tocar tu brazo». No uses bromas ni «te voy a tomar la presión» sin mostrar qué es.
+- Espera 10 segundos la respuesta.
+- No exijas contacto visual.
+- Pregunta a la familia qué lo calma y qué lo altera.
+- Muestra el equipo antes y pruébalo en otra persona.
+- Permite audífonos, su objeto, sus movimientos repetitivos.
+- Revisa **de las extremidades al centro**.
+Puede no sentir el dolor como los demás o no decirlo: explora completo.
+Evita sujetarlo; aumenta la crisis. Muchos se escapan y **les atrae el agua**: si está perdido, busca ahí primero.
+Si no habla, puede usar tableta o imágenes: que no se quede en casa.
+=2.3
+La obesidad es una enfermedad, no una falta de voluntad. Se la trata con el mismo respeto.
+| Reto | Solución
+| Respira mal acostado | **Sentado o en rampa**
+| Se desatura rápido | Oxígeno temprano, BVM a dos personas
+| Brazalete chico da presión falsa | El correcto, o en antebrazo
+| Pulsos y ruidos difíciles | Más tiempo, otros sitios
+| Peso | Revisa el límite de camilla (suele ser de 180 a 300 kg)
+| Piel | Pliegues: infección, úlceras
+Movilización:
+- Pide **personal y unidad bariátrica** desde el inicio.
+- Mide puertas y escaleras.
+- Lona o sábana deslizante con muchas asas.
+- Un solo mando.
+- Avisa al hospital para que tenga camilla.
+Resuélvelo **sin comentarios, gestos ni fotografías**. Dile: «Estamos trayendo el equipo adecuado para llevarlo cómodo y seguro».
+=2.4
+El familiar que lo cuida **conoce el equipo mejor que tú**: pregúntale.
+| Equipo | Falla | Qué haces
+| **Oxígeno en casa** | Se acabó, manguera doblada | Conecta el tuyo; nadie fuma
+| **Traqueostomía** | Tapón de moco | Retira la cánula interna, **aspira** (10 s), oxígeno en el cuello; si no mejora, cambia la cánula
+| | Se salió | Recolocar si es antigua; si no, ventila por la boca **tapando el orificio**, o por el orificio
+| Sonda urinaria | Tapada, sangre | No jalar; bolsa abajo de la vejiga
+| Sonda de alimentación | Salida | Cubrir, traslado en horas
+| Catéter central | Roto o abierto | **Pinzar**, lado izquierdo
+| Diálisis | Ver capítulo de metabólicas |
+| Marcapasos, desfibrilador | Descargas repetidas | Monitor, traslado
+Si fue **laringectomizado**, respira **sólo por el cuello**: el oxígeno en la cara no sirve.
+Lleva equipo, baterías, repuestos e indicaciones. Informa si la falla es del aparato o del paciente.
+=2.5
+Los **cuidados paliativos** alivian el sufrimiento cuando ya no es posible curar. No significan «no hacer nada».
+| Síntoma | Alivio
+| Dolor | Su medicamento de rescate, posición
+| Disnea | Sentado, ventilador de mano en la cara, calma
+| Secreciones | De lado, no aspirar profundo
+| Angustia | Presencia, voz suave, pocos en la habitación
+La Ley General de Salud reconoce el derecho del paciente en situación terminal a **rechazar tratamientos** que prolonguen su vida, y varios estados cuentan con ley de **voluntad anticipada**.
+Pide el documento, verifica identidad y vigencia y **consulta al médico regulador**. Sin documento válido o con duda razonable, se inicia la atención.
+Muchas familias llaman porque se asustan, no porque hayan cambiado de opinión: «¿Qué le preocupa más en este momento?, ¿qué quería él?».
+Si ya murió: confirma, da la noticia con claridad, respeta sus ritos y orienta sobre el certificado de defunción.
+=2.6
+La violencia familiar y de género atraviesa todas las clases sociales. Tu visita puede ser la única ventana.
+Señales: lesiones en varias etapas, en cara, cuello o senos; historia vaga; demora en pedir ayuda; la pareja no se separa; embarazo.
+! La **estrangulación** es de alto riesgo aunque no deje marca: voz ronca, dolor al tragar, puntos rojos en los ojos. Se traslada siempre y predice el homicidio.
+- Seguridad: la escena puede volverse violenta. Policía.
+- **Sepárala** con un pretexto: «Necesito revisarla en la ambulancia».
+- «A muchas mujeres les pasa. ¿Alguien la está lastimando?»
+- «Le creo. No es su culpa. Hay ayuda.»
+- No le digas qué hacer ni por qué no se va: **salir es el momento más peligroso**.
+- Registra con sus palabras.
+Apoyos: **911**, Centros de Justicia para las Mujeres, Línea de la Vida **800 911 2000**. La NOM-046-SSA2-2005 obliga a detectar, atender y dar aviso. Entrega los números de forma discreta.
+Los hombres, las personas mayores y las parejas del mismo sexo también la viven.
+@R
+Con traqueostomía y dificultad para respirar, lo más probable es un **tapón de moco**. Se le pide a la esposa que ayude: conoce la cánula. Sentado, oxígeno sobre el orificio del cuello, se retira y limpia la cánula interna y se aspira por no más de 10 segundos. Si no mejora, se cambia la cánula por la de repuesto. Si no es posible, se ventila por el orificio con mascarilla pediátrica, o por la boca tapándolo, **si no fue laringectomizado**. Se pregunta qué tamaño usa, por qué la tiene y desde cuándo. Traslado con su equipo y con ella.
+@A
+De frente, con buena luz, sin gritar, con escritura, gestos o intérprete de Lengua de Señas Mexicana.
+Cómo está normalmente, qué es distinto hoy, qué equipo usa, qué ya intentó y qué recomienda.
+Documento en el que una persona decide qué tratamientos acepta o rechaza si llega a una situación terminal.
+@G
+Polifarmacia: Uso de cinco o más medicamentos.
+Delirium: Confusión aguda con una causa médica.
+Laringectomía: Retiro de la laringe; la persona respira sólo por el cuello.
+Paliativo: Que alivia sin buscar curar.
+
+#M29
+@I
+Una crisis mental es una urgencia médica. Quien la vive está asustado, no «loco», y cómo lo trates puede definir si vuelve a pedir ayuda. Este capítulo une seguridad, respeto y método, e incluye los primeros auxilios psicológicos que aplicarás en casi todos los servicios.
+=1.1
+La salud mental forma parte de la salud. A lo largo de la vida, alrededor de **una de cada cuatro personas** en México presenta algún trastorno, y la mayoría tarda años en recibir atención.
+El **estigma** es el juicio que hace que alguien no pida ayuda. También mata: cuando el personal atribuye todo a «sus nervios», se pierden infartos, embolias e hipoglucemias.
+| En lugar de | Di
+| «Es un loquito», «un esquizofrénico» | «Persona con esquizofrenia»
+| «Está haciendo teatro» | «Tiene una crisis de…»
+| «Intento fallido» | «Intento de suicidio»
+| «Se suicidó por cobarde» | «Murió por suicidio»
+| «Adicto», «borracho» | «Persona con consumo de…»
+Las personas con un trastorno mental son **con mayor frecuencia víctimas** que agresoras.
+Trátalo como te gustaría que trataran a tu hermano: nombre, explicación, privacidad y escucha.
+=1.2
+Antes de entrar: ¿qué se sabe?, ¿hay armas?, ¿consumo?, ¿antecedente de violencia? Espera a la policía si hay riesgo, pero pide que **no entre gritando**.
+Dentro:
+- Una **salida** siempre a tu espalda, y que él también tenga la suya.
+- Dos brazos de distancia, de lado, manos visibles.
+- Nunca entre la persona y la puerta; no en la cocina.
+- Retira objetos.
+- Estetoscopio y gafete fuera del cuello.
+- Un solo interlocutor; el otro observa.
+- Palabra clave para salir.
+| Señales de que sube la tensión
+| Camina de un lado a otro, aprieta puños o mandíbula
+| Habla más fuerte y rápido
+| Mirada fija o que busca objetos
+| Amenaza, invade tu espacio
+Si aparecen, **baja la voz, aumenta la distancia y prepárate para salir**. Retirarte no es abandonar: es reorganizarte.
+=1.3
+Se hace mientras platicas:
+| Aspecto | Observa
+| Apariencia y conducta | Higiene, ropa, inquietud, mirada
+| Habla | Rápida, lenta, sin parar, mutismo
+| Ánimo y afecto | Qué dice que siente y qué muestra
+| Pensamiento | ¿Se entiende?, ¿ideas de daño, persecución, grandeza?
+| Percepción | ¿Escucha o ve algo que los demás no?
+| Cognición | Orientación, atención, memoria
+| Juicio | ¿Se da cuenta de que necesita ayuda?
+Pregunta directo y con naturalidad: «A veces, cuando alguien está así de agotado, escucha voces. ¿Le ha pasado?, **¿qué le dicen?**». Unas voces que ordenan hacer daño son una emergencia.
+No discutas un delirio ni lo confirmes: «Yo no las escucho, pero entiendo que para usted son reales y dan miedo».
+Registra conductas y frases textuales, no etiquetas.
+=1.4
+! Todo cambio súbito de conducta es **médico** hasta demostrar lo contrario.
+| Sospecha causa médica si | 
+| Primera vez después de los 40 años
+| Inicio en **horas o días**
+| Signos vitales anormales, fiebre
+| **Desorientado**, conciencia que fluctúa
+| Alucinaciones **visuales** o de tacto
+| Golpe en la cabeza
+| Medicamento nuevo o consumo
+Revisa siempre: **oxígeno, glucosa, temperatura, pupilas, cabeza, aliento y medicamentos**.
+| Causa | Pista
+| Hipoglucemia | Sudor, temblor
+| Hipoxia | SpO2, labios
+| TCE | Herida, anticoagulante
+| Infección, encefalitis | Fiebre, convulsión
+| Intoxicación | Pupilas, aliento, envases
+| **Abstinencia** | Temblor, sudor, último trago hace 1 a 3 días
+Tener un diagnóstico psiquiátrico no protege de tener un infarto: se le valora completo.
+=2.1
+| | Ansiedad | **Crisis de pánico**
+| Duración | Días, meses | Máximo en 10 minutos; cede en 20 a 30
+| Síntomas | Preocupación, tensión, insomnio | Palpitaciones, falta de aire, opresión, hormigueo, mareo, **miedo a morir**
+Se parece a un **infarto, asma o embolia**. No la des por hecho: signos, SpO2, ECG, glucosa.
+- «Sé que se siente terrible. Ya lo revisé y su corazón y su oxígeno están bien. **Esto va a pasar** y me quedo con usted.»
+- Lugar tranquilo, poca gente.
+- Respirar: 4 segundos al inhalar, 6 al exhalar.
+- **5-4-3-2-1**: nombrar cinco cosas que ve, cuatro que toca, tres que oye, dos que huele, una que saborea.
+**Nunca** le des a respirar en una bolsa: baja el oxígeno y puede matar si en realidad es otra cosa.
+El hormigueo y los dedos en garra se deben a respirar muy rápido, y desaparecen al calmarse.
+=2.2
+Es una enfermedad, no flojera ni falta de carácter. Dura **dos semanas o más**, casi todo el día, con tristeza o pérdida del interés, y además:
+- Sueño y apetito alterados.
+- Cansancio, lentitud.
+- Culpa, sentirse una carga.
+- Falta de concentración.
+- **Ideas de muerte**.
+En **hombres** suele verse como enojo, consumo o riesgo; en **adolescentes**, irritabilidad; en adultos mayores, dolores y olvido. Después del parto existe la depresión posparto, y su forma más grave, la **psicosis posparto**, es una emergencia para madre y bebé.
+| No digas | Di
+| «Échale ganas» | «Ha de ser muy pesado»
+| «Hay gente peor» | «Gracias por contármelo»
+| «Tienes todo» | «Esto tiene tratamiento»
+Pregunta **siempre** por suicidio.
+Una mejoría repentina, con despedidas o regalos, puede significar que ya lo decidió.
+=2.3
+En el trastorno bipolar alternan episodios de depresión y **manía**: una semana o más de ánimo muy elevado o irritable y energía desbordada.
+| Qué se ve
+| Duerme 2 o 3 horas y **no está cansado**
+| Habla sin parar, salta de un tema a otro
+| Se siente poderoso, elegido
+| Gasta, maneja rápido, sexualidad de riesgo
+| Se irrita si lo contradicen
+| Puede tener delirios
+No se siente enfermo; por eso rechaza ayuda.
+- Frases **cortas**, tono bajo, pocos estímulos.
+- No lo confrontes ni le sigas el juego.
+- Opciones limitadas: «¿Camina a la camilla o lo llevamos en silla?».
+- Líquidos, glucosa, temperatura: puede llegar exhausto.
+Pregunta por **litio**: temblor grueso, vómito, diarrea, marcha torpe y confusión indican intoxicación, sobre todo si está deshidratado. Traslado médico, no sólo psiquiátrico.
+Los antidepresivos solos, los esteroides y las drogas pueden desencadenar manía.
+=2.4
+La **psicosis** es perder contacto con la realidad. La **esquizofrenia** es una de sus causas y suele empezar entre los 15 y los 30 años.
+| Síntomas que se agregan | Síntomas de lo que se pierde
+| Alucinaciones, sobre todo voces | Poca expresión
+| Delirios | Aislamiento
+| Habla desorganizada | Descuido, falta de iniciativa
+- Preséntate despacio. Di todo lo que harás **antes** de hacerlo.
+- No susurres ni rías con tu compañero: creerá que hablas de él.
+- No toques sin avisar.
+- **No discutas** el delirio: responde a la emoción: «Debe dar mucho miedo sentir que lo siguen. Aquí está seguro».
+- Pregunta qué dicen las voces.
+- ¿Dejó el medicamento?, ¿consumió?
+Un **primer episodio** necesita valoración médica completa. Tratarlo pronto mejora su vida futura.
+No es doble personalidad, y con tratamiento muchas personas estudian, trabajan y forman familia.
+=2.5
+| Sustancia | Intoxicación | Abstinencia
+| **Alcohol** | Torpe, vómito, sueño | **6 a 72 h**: temblor, sudor, convulsión; *delirium tremens* (fiebre, alucinaciones, pulso rápido): **puede matar**
+| **Benzodiacepinas** | Sueño | Igual: **puede matar**
+| **Opioides** | Pupilas chicas, no respira | Dolor, diarrea, piel de gallina; muy molesta, rara vez mortal
+| Cristal, cocaína | Agitación, fiebre, dolor de pecho | Sueño, depresión, **ideas suicidas**
+| Cannabis, sintéticos | Ansiedad, psicosis | Irritabilidad
+| Inhalables | Euforia, mareo | Paro cardíaco súbito: **no lo persigas ni lo asustes**
+- Vía aérea, glucosa, temperatura, monitor.
+- De lado si está dormido.
+- Ambiente tranquilo.
+- Pregunta: qué, cuánto, **cuándo fue lo último**, mezclas, embarazo.
+Un hombre que dejó de beber hace dos días y tiembla no «está crudo»: necesita hospital.
+Ofrece ayuda sin sermón: «¿Le gustaría hablar con alguien sobre esto?». Línea de la Vida: **800 911 2000**.
+=2.6
+Son formas rígidas de relacionarse que causan sufrimiento. No te toca diagnosticarlas, sino manejar la interacción.
+| Lo que puedes encontrar | Cómo responder
+| Emociones intensas, autolesiones, miedo al abandono | Calma constante, validar, **tomar en serio cada intento**
+| Desconfianza | Explicar, sin bromas ni secretos
+| Exigencia, desprecio | Respeto, límites, sin competir
+| Manipula, no respeta reglas | Consecuencias claras, no quedarse solo con él
+| Dependencia | Opciones sencillas, autonomía
+Claves:
+- Todo el equipo dice **lo mismo**.
+- Límites firmes y amables: «Quiero ayudarle y necesito que no me insulte».
+- No prometas lo que no puedes cumplir.
+- Elogia lo que hace bien.
+Cuidado con el cansancio: «Otra vez ella» ha llevado a subestimar sobredosis reales. **El riesgo de suicidio consumado es alto** en quienes se lesionan repetidamente.
+Revisa tu propia reacción: si te enoja mucho, cambia de lugar con tu compañero.
+=2.7
+En los **síntomas somáticos** hay malestar físico real con mucha angustia. En el **trastorno conversivo** (neurológico funcional) hay parálisis, ceguera, pérdida de la voz o crisis parecidas a convulsiones sin lesión que las explique.
+**No finge.** El cerebro está funcionando mal, no está dañado, y la persona no lo controla.
+En la calle **no se puede confirmar**: trátalo como orgánico.
+| Crisis funcional | Crisis epiléptica
+| Ojos cerrados con fuerza | Abiertos
+| Movimientos que cambian, cadera | Rítmicos
+| Larga, sube y baja | 1 a 2 minutos
+| Se recupera rápido | Confusión posterior
+Ninguna de estas señales es segura; muchas personas **tienen ambas**.
+Nunca: amoníaco, soltarle la mano sobre la cara, pellizcos, «ya párale».
+Di: «Lo que siente es real. Vamos a cuidarlo y a que lo revisen».
+Traslada, registra lo observado y evita escribir «histeria» o «simulación».
+=2.8
+| | **Distonía aguda** | **Síndrome neuroléptico maligno** | Síndrome serotoninérgico
+| Por | Haloperidol, **metoclopramida** | Antipsicóticos | Antidepresivos, combinaciones, tramadol
+| Inicio | Horas a días | Días | Horas
+| Se ve | Cuello torcido, ojos hacia arriba, lengua fuera | **Fiebre alta, rigidez, confusión**, pulso rápido | Temblor, reflejos exaltados, diarrea, fiebre
+| Peligro | La laringe puede cerrarse | **Puede matar** | Puede matar
+| Haces | Calmar, vía aérea; difenhidramina o biperideno por personal autorizado | **Enfriar**, oxígeno, traslado a terapia intensiva | Enfriar, traslado
+La distonía es dramática y se confunde con «histeria» o tétanos, y se quita en minutos con el tratamiento.
+Otros efectos: mareo al levantarse, **acatisia** (no puede quedarse quieto, desesperante y con riesgo suicida), arritmias.
+Pregunta: «¿Le cambiaron o inyectaron algo en los últimos días?».
+Ante fiebre con rigidez en alguien que toma antipsicóticos: **no lo lleves sólo a psiquiatría**.
+=3.1
+Preguntar por el suicidio **no siembra la idea**: alivia y abre la puerta.
+Ve de lo general a lo específico:
+- «¿Ha sentido que no vale la pena vivir?»
+- «¿**Ha pensado en quitarse la vida?**»
+- «¿Ha pensado **cómo**?»
+- «¿Tiene **con qué**?, ¿cuándo?»
+- «¿Lo ha intentado antes?»
+- «¿Qué lo ha detenido?»
+| Riesgo | Datos
+| **Muy alto** | Plan, medio a la mano, fecha, intento previo, consumo, está solo
+| Alto | Ideas con plan vago
+| Moderado | Ideas sin plan, con apoyo
+Qué haces:
+- **Nunca solo**, ni en el baño.
+- Retira medios, con permiso o con la policía.
+- Escucha más de lo que hablas.
+- «Me importa que esté aquí. Vamos a buscar ayuda juntos.»
+- Traslado, **aun si la lesión es mínima**.
+- No prometas guardar el secreto ni lo retes.
+La **autolesión** sin intención de morir suele ser una forma de calmar un dolor emocional; también necesita atención y aumenta el riesgo.
+En una altura: no te acerques al borde, preséntate, haz preguntas abiertas y da tiempo. Negocia personal entrenado.
+=3.2
+La **desescalada verbal** resuelve la mayoría de los casos.
+- **Un** solo interlocutor.
+- Espacio, manos abiertas, de lado.
+- Voz **más baja y lenta** que la suya.
+- Nombre: «Soy Ana. ¿Cómo quiere que le diga?».
+- Identifica qué quiere: «Ayúdeme a entender qué necesita».
+- Dale la razón en algo cierto.
+- Límite claro: «Lo escucho, y necesito que suelte eso para sentarme a hablar».
+- **Dos opciones** aceptables.
+- Agua, cobija, tiempo.
+| Sí | No
+| «Veo que está muy enojado» | «Cálmese»
+| «¿Qué pasó hoy?» | «¿Por qué hace esto?»
+| Silencio | Amenazas, burlas
+| Cumplir lo que dices | Mentir para subirlo
+Piensa en la causa mientras hablas: glucosa, oxígeno, dolor, drogas.
+Si hay un **arma**, no negocias: sales y avisas.
+=3.3
+Es el **último recurso**, para evitar daño inmediato, por el menor tiempo y con autorización según protocolo. Nunca como castigo.
+- Mínimo **cinco personas**: una por extremidad y una en la cabeza, que le habla.
+- Plan y señal previos.
+- **Boca arriba** o de lado, cabecera elevada.
+- Correas acolchonadas, en la camilla. Un brazo arriba y otro abajo.
+- Dos dedos de holgura.
+- Dile por qué y cuándo se retirará.
+! **Nunca boca abajo, nunca con peso en espalda, cuello o pecho, nunca entre dos tablas, nunca con las manos y pies atados juntos atrás.** La asfixia posicional mata en minutos, y el silencio repentino no es calma: es paro.
+| Vigila cada 5 a 10 minutos
+| Respiración, SpO2, conciencia
+| Pulso, color y sensibilidad de manos y pies
+| Temperatura, glucosa
+Registra motivo, intentos previos, hora, quién, técnica, revisiones y retiro.
+Si está esposado, el policía viaja con la llave.
+=3.4
+La persona es **paciente**, no detenida. La policía protege; **tú diriges la atención médica**.
+Acuerda antes:
+- Quién habla.
+- Armas enfundadas y lejos.
+- Sin gritos ni luces.
+- Qué pasa si se agita.
+Traslado:
+- Revisa que no lleve objetos; explica por qué.
+- Siempre alguien **a su lado**, entre él y la puerta trasera; puertas con seguro.
+- Material cortante fuera de su alcance.
+- Sin sirena si está estable.
+- Un familiar de confianza, si ayuda.
+Destino:
+| Primero hospital general | Directo a psiquiatría
+| Intoxicación, lesión, fiebre, signos anormales, primer episodio | Estable, con diagnóstico conocido, aceptado por la unidad
+Llama antes. Entrega: conducta observada, riesgo, medicamentos, consumo, **situación legal** (voluntario o no) y teléfono de la familia.
+Despídete de él por su nombre.
+=4.1
+Los **primeros auxilios psicológicos (PAP)** son una ayuda breve, práctica y humana para quien acaba de vivir algo muy difícil. No son terapia y cualquiera capacitado puede darlos.
+| Principio | Qué haces
+| **Observar** | Seguridad, necesidades urgentes, quién está más afectado
+| **Escuchar** | Acercarte, preguntar qué necesita, dejar hablar
+| **Conectar** | Con información, servicios y personas queridas
+Reacciones **normales**: llorar, temblar, no sentir nada, enojarse, reír, repetir la historia.
+Requieren más apoyo: desorientación, no poder cuidarse, riesgo de daño, niños solos.
+| Ayuda | Lastima
+| Sentarse a su lado | Obligar a contar detalles
+| «Estoy aquí» | «Sé lo que siente»
+| Agua, cobija, silla | «Dios sabe por qué»
+| Respetar el silencio | Prometer lo que no sabes
+Recuperar un poco de **control** calma: «¿Prefiere quedarse aquí o salir?».
+=4.2
+| Letra | Qué es | Cómo
+| **A** | Escucha **activa** | Atención completa, asentir, repetir con tus palabras: «Lo que más le preocupa es su hija»
+| **B** | Reentrenar la respiración (*breathing*) | Inhala 4, pausa, exhala 6; háganlo **juntos** unos minutos
+| **C** | **Categorizar** necesidades | «De todo esto, ¿qué es lo más urgente ahora?». Separar lo que se puede resolver hoy
+| **D** | **Derivar** a redes | Familia, trabajo social, DIF, línea de ayuda; llamar en ese momento, no sólo dar el número
+| **E** | Psico**educar** | Qué reacciones son normales, qué ayuda, cuándo buscar atención
+> «Es normal que estos días no duerma bien o que la imagen regrese. Procure comer, estar acompañada y evitar el alcohol. Si en un mes sigue igual, o antes si siente que no puede, busque ayuda: aquí está el número.»
+Puede durar de 10 minutos a una hora. Si sólo alcanza para la A y la B, ya sirvió.
+=4.3
+Dar la noticia de una muerte es una técnica:
+- Lugar privado, sentados, **confirma identidad y parentesco**.
+- «Tengo una noticia muy difícil.»
+- «Su esposo **murió**. Hicimos todo lo posible.»
+- **Silencio.** Espera.
+- Responde con verdad: «No lo sé» es válido.
+- Permite verlo; explícale antes qué verá.
+- Qué sigue: trámites, autoridad, a quién llamar.
+- No los dejes solos.
+El **duelo** no tiene etapas fijas ni calendario. Negación, enojo, culpa y alivio pueden aparecer juntos. El enojo contra ti no es contra ti.
+A los **niños** se les dice la verdad con palabras sencillas: «Murió. Su cuerpo dejó de funcionar y no va a regresar». Nunca «se durmió» ni «se fue de viaje»: temerán dormir.
+Respeta la fe y las costumbres de cada familia, y pregunta antes de rezar o tocar.
+=4.4
+| Nivel | Quién | Qué necesita
+| Todos | Comunidad | Seguridad, información, servicios
+| Muchos | Familias separadas | Reunificación, redes
+| Algunos | Muy afectados | **PAP**
+| Pocos | Trastorno previo, riesgo | Especialista
+Prioridades en el lugar:
+- Zona tranquila, **lejos de los medios** y de los cuerpos.
+- Información cierta, a la misma hora; los rumores dañan.
+- Reunir familias, registrar nombres.
+- Atención a niños solos, adultos mayores, personas con discapacidad y **al personal**.
+- Dar tareas a quien quiera ayudar.
+No se recomienda obligar a los grupos a relatar lo vivido de inmediato: puede empeorar.
+En el triage, quien está ileso pero inmóvil o perdido es **verde**: asígnale a alguien que lo acompañe.
+La mayoría se recupera con apoyo, tiempo y necesidades cubiertas. Eso también se les dice.
+=4.5
+Atender tragedias deja huella. No es debilidad.
+| | Estrés agudo | Estrés postraumático
+| Cuándo | Días a un mes | **Más de un mes**
+| Qué | Imágenes, insomnio, irritable | Igual, más evitar, culpa, entumecimiento
+| Qué hacer | Descanso, apoyo | **Tratamiento**: funciona
+Después de un servicio difícil:
+- Primeras horas: agua, comida, baño, hablar con tu compañero.
+- Primeros días: dormir, moverte, gente que quieres. Poco alcohol y café, nada de revisar videos.
+- Semanas: si no cede, **profesional**.
+Señales en un compañero: llega tarde, bebe más, bromas crueles, se aísla, «ya nada importa». Acércate: «Te he visto distinto. ¿Cómo estás, de verdad?», y pregunta por suicidio si te preocupa.
+Un servicio sano rota los turnos pesados, hace debriefing y no castiga a quien pide ayuda.
+Ten tres cosas fuera de la ambulancia que te gusten, y cuídalas.
+=4.6
+| Recurso | Para qué
+| **911** | Riesgo inmediato
+| **Línea de la Vida: 800 911 2000** | Crisis emocional, suicidio, consumo; gratuita, las 24 horas
+| Centros comunitarios de salud mental y adicciones | Seguimiento
+| DIF municipal y estatal | Familia, niñez, adultos mayores
+| Centros de Justicia para las Mujeres | Violencia
+| Alcohólicos Anónimos y grupos de familiares | Apoyo entre pares
+Verifica los números cada seis meses y llévalos en una tarjeta para entregar.
+Cómo conectar de verdad: marca **con la persona**, espera a que contesten, preséntala y quédate hasta que empiece a hablar.
+Explora su propia red: «Cuando ha estado mal, ¿quién lo ha ayudado?, ¿le podemos llamar ahora?».
+Una dirección en un papel se pierde; una llamada hecha juntos, no.
+=5.1
+Tener un trastorno mental **no quita el derecho a decidir**. La capacidad se valora para **esa** decisión y en **ese** momento.
+| ¿Puede…? | Pregunta
+| Entender | «¿Qué le acabo de explicar?»
+| Aplicarlo a sí mismo | «¿Qué cree que le pasa a usted?»
+| Razonar | «¿Qué pasaría si no va?»
+| Elegir y sostenerlo | «¿Qué decide?»
+Si puede las cuatro: **su decisión se respeta**, se intenta un acuerdo, se dejan alternativas y se documenta.
+Si no puede y hay riesgo grave, se actúa por su bien con la medida **menos restrictiva**, con médico regulador y familiar.
+La alteran: intoxicación, hipoglucemia, hipoxia, TCE, psicosis aguda, depresión con riesgo suicida inmediato. Puede recuperarse en una hora: **vuelve a preguntar**.
+Apoya la decisión: palabras simples, tiempo, alguien de confianza.
+=5.2
+La Ley General de Salud, reformada en 2022, parte de que la atención debe ser **voluntaria, comunitaria y con consentimiento**; el internamiento es el último recurso.
+En una urgencia, cuando la persona no puede decidir y hay **peligro grave e inmediato** para ella o para otros, se le lleva a valoración.
+| Quién hace qué
+| **TAMP** | Atiende, protege, traslada, documenta. **No decide el internamiento**
+| Médico regulador | Autoriza y asesora
+| **Médico especialista** | Valora e indica
+| Familia o representante | Informa y acompaña
+| Autoridad | Recibe aviso cuando no es voluntario
+Conserva siempre sus derechos: trato digno, saber a dónde va y por qué, avisar a alguien, confidencialidad.
+Escribe los **hechos** que justifican: «Dice que saltará, está en la azotea, rechaza bajar», no «está loco». Los detalles cambian con las reformas: consulta a tu coordinación jurídica.
+=5.3
+La **NOM-025-SSA2-2014** regula la prestación de servicios de salud en unidades de atención integral **hospitalaria** médico-psiquiátrica. No rige la ambulancia, pero sí el lugar a donde llevas al paciente, así que te ayuda saber qué debe ocurrir ahí.
+En lo esencial pide:
+- Trato digno, **sin maltrato ni discriminación**.
+- Expediente, valoración médica completa y plan de tratamiento.
+- Informar al paciente y a la familia.
+- Ingreso voluntario, por indicación médica de urgencia o por orden de autoridad, con sus requisitos.
+- Que la sujeción o el aislamiento sean **indicación médica**, por tiempo limitado y vigilados.
+- Reintegración a su comunidad.
+Para tu entrega: copia del FRAP, motivo, conducta observada, medicamentos, pertenencias con inventario y firma de recibido.
+Si presencias maltrato, se informa a la coordinación y a la comisión de derechos humanos.
+@R
+Nadie corre hacia él ni grita. Un solo interlocutor se acerca despacio, se detiene a distancia segura del borde y se presenta: «Soy Ana. Me gustaría escucharte». Se pide policía y personal de crisis sin sirenas; otros despejan abajo. Se hacen preguntas abiertas, se valida («ha de doler mucho»), se pregunta directamente por el plan y por lo que lo ha detenido. Sin prisa, sin retos y sin promesas falsas. Se le ofrece un paso pequeño: «¿Te sientas aquí conmigo, lejos de la orilla?». Una vez a salvo, **nunca se queda solo**, se revisa lo médico y se traslada.
+@A
+Hipoglucemia, hipoxia, trauma de cráneo, infección, intoxicación, abstinencia y efectos de medicamentos.
+No: preguntar de forma directa alivia y permite ayudar.
+Observar, escuchar y conectar; en la práctica, el ABCDE: escucha activa, respiración, categorizar necesidades, derivar y psicoeducar.
+@G
+Delirio: Creencia firme y falsa que no cambia con la evidencia.
+Alucinación: Percibir algo que no está.
+Acatisia: Inquietud intensa por un medicamento.
+Desescalada: Técnica verbal para reducir la tensión.
+
+#M30
+@I
+Cuando hay más pacientes que manos, la pregunta cambia: de «¿qué es lo mejor para este paciente?» a «¿qué es lo mejor para el mayor número?». El triage es la herramienta para responderla de manera justa y rápida.
+=1.1
+*Triage* viene del francés *trier*, separar. Lo aplicó en los ejércitos de Napoleón el cirujano **Larrey**, quien atendía primero a los más graves sin importar su rango. Con las guerras del siglo XX se perfeccionó y después pasó a hospitales y desastres.
+**Objetivos**:
+- Identificar rápido a quien puede morir si no se atiende.
+- Asignar los recursos donde más sirven.
+- Ordenar el flujo.
+- Evitar que los leves saturen.
+Es un **proceso**, no una etiqueta: el paciente cambia y se vuelve a clasificar.
+El triage no mide el valor de una persona. Se basa en **estado y posibilidad de sobrevivir**, nunca en edad, dinero, relación o quién grita más.
+Clasificar no es tratar: quien clasifica **no se queda** con un paciente.
+=1.2
+| | Telefónico (911) | Prehospitalario | Hospitalario
+| Quién | Operador, médico regulador | TAMP | Enfermería o medicina
+| Pregunta | ¿Qué envío y qué tan rápido? | ¿Quién primero y a dónde? | ¿Cuánto puede esperar?
+| Con qué | Preguntas guiadas | START, criterios de trauma | Escalas de 5 niveles
+| Límite | No ve al paciente | Poco tiempo y equipo | Saturación
+En el 911 bastan tres preguntas para cambiar la prioridad: **¿responde?, ¿respira normal?, ¿sangra mucho?**
+Los tres se encadenan: la información que das al hospital ayuda a que pase directo y no espere en la sala. Llega con la prioridad dicha: «**Rojo**, sospecha de sepsis».
+No te ofendas si en el hospital lo clasifican distinto: usan otra escala y ya pasó tiempo.
+=1.3
+| Color | Prioridad | Significado | Ejemplos
+| **Rojo** | I, inmediata | Amenaza de vida que **se puede corregir** | Vía aérea, choque, hemorragia
+| **Amarillo** | II, puede esperar | Grave, estable por ahora | Fractura de fémur sin choque, quemadura moderada
+| **Verde** | III, leve | Camina | Heridas menores
+| **Negro** | IV o 0 | Muerto o sin posibilidad con los recursos actuales | Sin respiración tras abrir la vía
+En hospitales de México son comunes también escalas de cinco niveles, que agregan naranja y azul.
+Errores:
+- **Subtriage**: clasificar por debajo. Puede costar una vida.
+- **Sobretriage**: por arriba. Satura, pero es más seguro.
+La tarjeta va en la **muñeca o el tobillo**, no en la ropa. Se anota hora, hallazgos y quién clasificó.
+=1.4
+| | Un paciente | **Múltiples víctimas**
+| Meta | Lo mejor para él | El mayor número de sobrevivientes
+| Tiempo por persona | El necesario | **Menos de 30 a 60 segundos**
+| Tratamiento durante la clasificación | Completo | Sólo **abrir la vía y detener hemorragia**
+| Paro | RCP | Generalmente **negro**
+Dejar a alguien que no respira para seguir con el siguiente es de lo más difícil que harás. No es abandono: con dos personas y veinte heridos, una RCP ocupa a todos y mueren quienes podían salvarse.
+En cuanto **llegan más recursos, se vuelve a clasificar** y los de negro con signos de vida se reconsideran.
+> Dos unidades, quince heridos: si ambas tripulaciones se quedan con los dos primeros que gritan, los otros trece quedan sin revisar, y quizá el más grave es el que guarda silencio.
+Habla de ello después con tu equipo: la carga moral es real.
+=1.5
+**START** (triage sencillo y tratamiento rápido) usa tres datos: **respiración, perfusión y estado mental**. «**30-2-puede**».
+- «Quien pueda caminar, venga aquí» → **verde**.
+- ¿Respira?
+- No → abre la vía. Si respira: **rojo**. Si no: **negro**.
+- Sí, más de **30** por minuto → **rojo**.
+- Perfusión: sin pulso radial o llenado mayor de **2** segundos → **rojo**; controla hemorragia.
+- ¿Obedece órdenes sencillas? No **puede** → **rojo**.
+- Sí a todo → **amarillo**.
+> Señora sentada, 24 respiraciones, pulso radial presente, no logra decir su nombre ni apretar la mano: **rojo**.
+> Joven con fractura expuesta de pierna, 22 respiraciones, pulso presente, obedece: **amarillo**, aunque su herida sea la más llamativa.
+Empieza con quien **tengas más cerca** y avanza en orden; no corras hacia los gritos. En niños se usa **JumpSTART**, que verás en el siguiente capítulo.
+@R
+La primera unidad **no se pone a tratar**. Informa: «Choque de autobús, aproximadamente 15 lesionados, requiero…», toma el mando, asegura la escena y comienza el triage. Pide que caminen hacia un punto quienes puedan: quedan en verde, con alguien que los cuide. La otra tripulación clasifica al resto en menos de un minuto cada uno, abriendo vías y deteniendo hemorragias. Con los rojos identificados, las dos unidades y las que lleguen trasladan, repartiendo entre hospitales. Después se vuelve a clasificar.
+@A
+Rojo, inmediato; amarillo, puede esperar; verde, leve; negro, fallecido o sin posibilidad con los recursos actuales.
+¿Camina?, ¿respira y a qué frecuencia?, ¿tiene perfusión?, ¿obedece órdenes?
+Si el niño no respira pero tiene pulso, se dan cinco ventilaciones; los límites de respiración son 15 y 45, y el estado mental se valora con AVDI.
+@G
+Triage: Clasificación de pacientes según su prioridad.
+Subtriage: Clasificar a un paciente por debajo de su gravedad.
+START: Método de clasificación rápida por respiración, perfusión y estado mental.
+
+#M31
+@I
+En un incidente grande, el caos lastima tanto como el evento. El Sistema de Comando de Incidentes ordena a muchas instituciones bajo un solo plan. Aquí aprenderás cuál es tu lugar en él, incluso, y sobre todo, si llegas primero.
+=1.1
+El **Sistema de Comando de Incidentes (SCI)** nació en California en los años setenta, tras incendios en los que falló la coordinación, no la falta de gente. Hoy se usa en muchos países.
+| Principio | Significa
+| **Mando único o unificado** | Una persona dirige; si hay varias instituciones, acuerdan un solo plan
+| **Unidad de mando** | Cada quien responde a **un solo jefe**
+| **Alcance de control** | Una persona supervisa de 3 a 7; lo ideal, **5**
+| Terminología común | Palabras claras, sin claves
+| Organización modular | Crece y se reduce según se necesite
+| Plan de acción | Objetivos por periodo
+| Manejo de recursos | Saber quién está y dónde
+| Comunicación integrada | Canales definidos
+El mando lo asume **la primera persona capacitada que llega** y lo transfiere de manera formal: cara a cara, con resumen y aviso por radio.
+Un incidente de dos autos también tiene mando. Practicarlo en lo pequeño hace que funcione en lo grande.
+=1.2
+| Función | Qué hace | Para recordarlo
+| **Mando** | Objetivos, seguridad, enlace, información pública | Decide
+| **Operaciones** | Ejecuta: rescate, triage, atención, traslado | Hace
+| **Planeación** | Reúne datos, prevé, documenta | Piensa
+| **Logística** | Equipo, comida, comunicación | Consigue
+| **Administración y finanzas** | Costos, contratos, tiempos | Paga
+Si nadie las ocupa, las cumple el comandante.
+Dentro de operaciones, el **área médica** tiene:
+| Puesto | Tarea
+| Triage | Clasifica y vuelve a clasificar
+| Tratamiento | Áreas roja, amarilla y verde
+| **Traslado** | Destino, unidad, registro
+| Morgue | Resguardo digno, con la autoridad
+Un **oficial de seguridad** puede detener todo. El chaleco dice la función, no la jerarquía de siempre: un paramédico puede dirigir a un comandante si el plan lo indica.
+=1.3
+| Lugar | Para qué | Dónde
+| **Puesto de comando (PC)** | Dirigir | Zona fría, visible, viento a favor
+| **Área de espera (E)** | Unidades listas | A unos minutos; conductores **a bordo**, llaves puestas
+| **Área de concentración de víctimas (ACV)** | Clasificar y tratar | Plano, seguro, con entrada y salida
+| Base y helipuerto | Apoyo | Según el caso
+Con materiales peligrosos se marcan tres zonas:
+| Zona | Quién entra
+| **Caliente** | Sólo equipo especializado
+| **Tibia** | Descontaminación
+| **Fría** | Atención, mando
+Nadie llega «por su cuenta» hasta la escena: se reporta al área de espera y aguarda.
+Las ambulancias circulan en **un solo sentido**. Estacionar mal bloquea a todos: deja siempre un carril libre.
+=2.1
+START es para adultos. **JumpSTART**, para niños de 1 a 8 años aproximadamente, porque su paro suele ser respiratorio.
+| Paso | START | **JumpSTART**
+| Camina | Verde | Verde (a los cargados se les revisa)
+| No respira | Abre vía; sigue sin respirar → negro | Abre vía; no respira **pero tiene pulso → 5 ventilaciones**; respira: rojo; no: negro
+| Frecuencia | Más de 30 → rojo | **Menos de 15 o más de 45** → rojo
+| Perfusión | Radial o llenado | Pulso palpable
+| Mental | Obedece | **AVDI**: «I» o respuesta inadecuada al dolor → rojo
+Otro método es **SALT**: clasificar por grupos (camina, saluda, no se mueve), valorar, intervenir y trasladar.
+Practica con tarjetas hasta clasificar **en menos de 30 segundos**.
+No separes a los niños de sus padres si es posible: viajan juntos, aunque sus colores sean distintos y uno pueda esperar.
+=2.2
+La **primera unidad que llega no atiende: organiza**.
+- Reporte **METHANE**: incidente **M**ayor, lugar **E**xacto, **T**ipo, riesgos (**H**azards), **A**ccesos, **N**úmero de víctimas, **E**mergencias presentes y necesarias.
+- Asume el mando.
+- Seguridad y perímetro.
+- Triage.
+- ACV.
+> «Centro, unidad 12. Declaro incidente con múltiples víctimas. Carretera 57, kilómetro 200, sentido norte. Volcadura de autobús. Riesgo de combustible. Acceso por el lado sur. Unas 25 víctimas. Necesito 8 ambulancias, bomberos y vialidad. Asumo el mando.»
+Flujo en una sola dirección: **impacto → triage → tratamiento (rojo, amarillo, verde) → traslado**.
+| Área | Ubicación
+| Roja | La más cercana a la salida
+| Amarilla | Junto
+| Verde | Lejos, con techo y agua
+| Negra | Apartada y fuera de la vista
+Los verdes se van por su cuenta y saturan el hospital más cercano: retenlos, regístralos y dales información.
+=2.3
+El error clásico es **mudar el desastre al hospital más cercano**.
+- El centro regulador pregunta a cada hospital cuántos rojos, amarillos y verdes puede recibir.
+- El oficial de traslado asigna **paciente, unidad y destino**.
+- Los rojos, repartidos: uno o dos por hospital a la vez.
+- Verdes, en autobús a hospitales lejanos o centros de salud.
+- Quemados, niños y TCE, al especializado.
+| Registro mínimo
+| Número de tarjeta, color, sexo, edad aproximada
+| Destino, unidad, hora de salida
+Sin registro, las familias pasan días buscando. Que una persona **sólo haga eso**.
+Una ambulancia puede llevar un rojo y un amarillo o verde sentado.
+Las unidades regresan al **área de espera**, no directo a la escena.
+Por radio, mensajes breves: «Unidad 8, un rojo y un amarillo, a Hospital General, 15:20».
+=2.4
+Si ves humo, nube, olor, peces o aves muertas, o varias personas con los mismos síntomas: **detente lejos, con el viento a tu espalda y cuesta arriba**.
+Regla del pulgar: extiende el brazo y levanta el pulgar; si no cubre toda la escena, **estás muy cerca**.
+Identifica **con binoculares**:
+| Seña | Qué dice
+| Panel naranja con **4 números** | Producto (1203 = gasolina)
+| Rombo de colores | Clase de peligro, 1 a 9
+| Documentos | Hoja de emergencia, con el conductor
+Uso de la **GRE**:
+| Sección | Uso
+| Amarilla | Busca por **número**
+| Azul | Busca por **nombre**
+| **Naranja** | Guía de 3 dígitos: peligros, qué hacer, primeros auxilios
+| **Verde** | Distancias de aislamiento y protección, si aparece resaltado en verde
+| Sin identificar | Guía **111**
+> Panel 1017: amarilla → *cloro*, guía 124, resaltado en verde → vas a la sección verde por las distancias.
+Aísla primero, niega la entrada y llama. **Nadie contaminado sube a la ambulancia** sin descontaminar: quitar la ropa elimina la mayor parte.
+SETIQ, las 24 horas, sin costo desde el interior del país: **800 00 214 00**. Verifica el número antes de cada turno.
+=2.5
+En un **desastre**, las necesidades rebasan la capacidad local. México convive con sismos, inundaciones, huracanes, incendios y explosiones.
+| Fase | Qué se hace
+| Prevención | Mapas de riesgo, simulacros, mochila
+| Respuesta | Triage, rescate, atención
+| Recuperación | Vivienda, salud, escuela
+Tu preparación empieza en casa: familia con plan y punto de reunión. Nadie trabaja bien sin saber de los suyos.
+Cuidado del personal:
+- Turnos de **12 horas como máximo**, pausas cada 2 a 4.
+- Agua, comida, baño, sombra.
+- Trabajo en **parejas** que se cuidan.
+- Rotar entre zonas duras y tranquilas.
+- Información honesta.
+- Cierre en grupo al terminar; seguimiento al mes.
+Errores humanos que vigilar: el voluntario que no se reporta, el héroe que no descansa, las fotografías. Ante eso, orden con amabilidad.
+Al terminar: reunión, qué funcionó, qué cambiar, reponer equipo. El siguiente evento empieza ese día.
+@R
+Un gas desconocido obliga a **no entrar**. Se detiene la unidad lejos, con el viento a la espalda y cuesta arriba. Se reporta con METHANE, se asume el mando y se pide al equipo de materiales peligrosos. Se trazan zona caliente, tibia y fría. Por altavoz se pide a quienes caminan que salgan hacia un punto. Si no se identifica la sustancia, se usa la **guía 111** de la GRE. Todos se descontaminan antes de ser tratados. En la zona fría: triage START, áreas por color, traslado repartido y registro. Se avisa a los hospitales que pueden llegar personas contaminadas por su cuenta.
+@A
+Mando, operaciones, planeación, logística y administración y finanzas.
+Reporta, asume el mando, asegura la escena, inicia el triage y organiza; no se queda con un solo paciente.
+Para identificar un material peligroso por su número o nombre y saber a qué distancia aislar y qué hacer en los primeros minutos.
+@G
+SCI: Sistema de Comando de Incidentes.
+ACV: Área de concentración de víctimas.
+Zona caliente: Área contaminada donde sólo entra personal especializado.
+GRE: Guía de Respuesta en Caso de Emergencia.
+
+#M32
+@I
+La mejor atención no sirve si la ambulancia no enciende, no tiene oxígeno o choca en el camino. La unidad es tu lugar de trabajo, tu herramienta principal y, según la norma, un establecimiento para la atención médica. Cuidarla es cuidar al paciente que aún no conoces.
+=1.1
+Se revisa **al iniciar cada turno**, con lista, y se firma. Si algo falta, se repone o se reporta **antes** de estar disponible.
+| Área | Qué revisas
+| Motor y exterior | Aceite, agua, llantas y refacción, frenos, golpes, combustible de **tres cuartos o más**
+| Señales | Luces, torreta, sirena, direccionales
+| Cabina | Radio, documentos, GRE, extintor, chalecos, mapa
+| **Oxígeno** | Presión del fijo y portátil; cambiar si está bajo
+| Vía aérea | Aspirador **encendido y probado**, BVM de tres tamaños, cánulas, mascarillas
+| Circulación | DEA con batería y parches vigentes, torniquetes, gasas
+| Inmovilización | Tabla, cuchara, collarines, férulas, correas
+| Valoración | Baumanómetro, oxímetro, glucómetro **con tiras vigentes**
+| Parto y pediátrico | Equipo completo, sellado
+| Seguridad | Guantes, N95, lentes, contenedor rígido con espacio
+| Camilla | Ruedas, frenos, barandales, cinturones
+Un sello de plástico en cada cajón muestra que está completo; roto, se revisa.
+Todo **fijo**: a 60 km/h, un cilindro suelto pega como un proyectil.
+=1.2
+| Fase | Claves
+| 1 · Preparación | Unidad lista, tripulación descansada
+| 2 · Despacho | Dirección, tipo, número para regresar la llamada
+| 3 · En camino | Cinturón, ruta, **reparto de tareas**, equipo que bajará
+| 4 · Llegada | Estacionar, reporte, 360 grados
+| 5 · Contacto | Valorar, tratar
+| 6 · Empaque | Asegurar, **cinco cinturones**
+| 7 · Traslado | Reevaluar, avisar al hospital
+| 8 · Entrega | Verbal y escrita, **firma**
+| 9 · Regreso | Combustible, reporte
+| 10 · Recuperación | Limpiar, reponer, FRAP, hablar
+Anota la hora de **cada fase**: la NOM-034 la exige en parte y te protege siempre.
+Mientras llegas, los dos dicen en voz alta el plan: «Si es paro, yo comprimo y tú DEA. Si es disnea, tú oxígeno y yo signos».
+=1.3
+Las **luces y sirena piden** el paso; no lo garantizan, y no te eximen de responsabilidad. Ahorran en promedio unos pocos minutos y aumentan el riesgo de choque.
+Úsalas sólo cuando el tiempo **cambie el resultado**: paro, hemorragia, vía aérea, infarto, EVC, parto complicado.
+- Alto total en cada **rojo** y crucero; avanza carril por carril, haciendo contacto visual.
+- No más de 15 a 20 km/h sobre el límite, y sólo si el camino lo permite.
+- Distancia de **4 segundos**; con lluvia, el doble.
+- Rebasa por la izquierda.
+- Si van dos unidades, separadas y con **sonidos distintos**.
+- Cinturón **todos**, también atrás.
+- Sin celular. El copiloto maneja radio y mapa.
+- **No conduzcas con sueño**: 18 horas despierto equivalen a haber bebido.
+- Al echarte en reversa, alguien guía.
+| Con el paciente | 
+| Aceleras y frenas **suave**: lo agradecen la fractura, el TCE, la embarazada y quien va de pie atrás
+Nunca se transporta a un paciente estable con sirena.
+=1.4
+| Cuándo | Qué
+| Después de **cada** paciente | Camilla, barandales, manijas, monitor, cables, piso con sangre
+| Cada turno | Toda la cabina: volante, radio, asientos, paredes
+| Cada semana | A fondo: cajones, techo, ruedas
+| Infecto-contagioso | Ventilar, EPP, desinfección completa
+Orden: **limpiar con agua y detergente → secar → desinfectar → dejar actuar → secar**.
+- De arriba hacia abajo, de lo limpio a lo sucio, de adentro hacia la puerta.
+- Cloro al 6 %, dilución común: **1 parte en 100** (0.05 %) para superficies, **1 en 10** (0.5 %) para sangre, ya retirada. Preparar diario. Espera 10 minutos o lo que diga la etiqueta.
+- **Nunca mezcles cloro con amoníaco, ácido o alcohol**: produce gas tóxico.
+- Paños distintos para cabina y área del paciente.
+- Ropa de cama nueva siempre.
+- Puertas abiertas al menos 15 minutos después de tuberculosis o similar.
+Anota fecha, hora, producto y quién.
+Un uniforme con sangre no va a casa en la misma bolsa que la ropa de tus hijos.
+@R
+El tanque en reserva significa que la unidad **no está disponible** hasta resolverlo. Se avisa a la base, se cambia el cilindro por uno lleno, se abre despacio, se revisa que no haya fugas, se confirma la presión y se comprueba también el portátil. Se anota en la lista con hora y firma y se reporta por qué nadie lo cambió al terminar el turno anterior. Si en ese momento entra una llamada, se informa con honestidad para que envíen otra unidad: salir sin oxígeno es prometer algo que no se puede cumplir.
+@A
+Mecánica, luces y radio, oxígeno, aspirador, DEA, vía aérea, inmovilización, equipo de valoración, material de parto y pediátrico, protección y camilla.
+Sólo cuando ganar tiempo puede cambiar el resultado del paciente; y siempre con alto en los cruceros.
+Porque en un frenado o choque los objetos sueltos golpean al paciente y a la tripulación.
+@G
+Conducción defensiva: Manejar anticipando los errores de los demás.
+Desinfección: Eliminar la mayoría de los microorganismos de una superficie ya limpia.
+Disponible: Unidad completa y lista para recibir una llamada.

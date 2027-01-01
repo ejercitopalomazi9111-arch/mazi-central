@@ -1,0 +1,160 @@
+#M1
+D|Si un vecino sin estudios atendiera a tu mamá en la calle, ¿qué te gustaría que supiera y qué no quisieras que intentara?
+M|FRAP en blanco (uno por alumno), texto de la NOM-034-SSA3-2013 impreso o en pantalla, tres casos escritos, hoja de rechazo de atención.
+P|Línea del tiempo: cada equipo recibe una etapa de la historia y la explica en 3 minutos.;Lectura guiada de la NOM-034: localizar la definición de TAMP y los datos mínimos del registro.;Dramatización de un rechazo de atención; el grupo evalúa si se explicó el riesgo y se comprobó la capacidad.;Llenado del FRAP con un caso leído en voz alta; intercambio y corrección entre compañeros.
+O|El grupo suele confundir negligencia, impericia e imprudencia. Pide que inventen un ejemplo propio de cada una antes de avanzar.
+#M2
+D|¿Qué es lo peor que han visto hacer a alguien con buena intención en una emergencia?
+M|Maniquíes de adulto y lactante, DEA de entrenamiento, torniquete, gasas, vendas, férulas improvisadas, chaleco para obstrucción.
+P|Demostración sin hablar, demostración explicada y práctica de la maniobra de obstrucción.;Circuito de cinco estaciones de 10 minutos: RCP, DEA, sangrado, inmovilización y posición de recuperación.;Simulación de llamada al 911 por parejas, de espaldas uno al otro.
+O|Muchos alumnos aprendieron sólo compresiones abdominales para la obstrucción. Explica que desde 2025 se alternan con golpes en la espalda.
+#M3
+D|¿Qué le tiene que pasar a una bocanada de aire para convertirse en un movimiento de tu dedo?
+M|Modelos anatómicos, láminas, plumones lavables, cinta para marcar planos, tarjetas con prefijos y raíces.
+P|Juego de tarjetas: armar términos y descifrar los que nadie conoce.;Marcar en un compañero, con su permiso, cuadrantes, espacios intercostales y pulsos.;Recorrido del oxígeno: cada alumno es un órgano y explica qué hace y qué pasa si falla.;Cierre con un caso de choque explicado sólo con fisiología.
+O|Es el módulo con más carga teórica. Alterna cada 20 minutos de exposición con una actividad en la que se toque, dibuje o explique.
+#M4
+D|Dos pacientes tienen presión de 110/70. ¿Cómo sabrías que uno de ellos se está muriendo?
+M|Baumanómetros con brazaletes de tres tamaños, estetoscopios dobles, oxímetros, glucómetros, termómetros, linternas, bitácora.
+P|Toma de presión con estetoscopio doble: instructor y alumno escuchan al mismo tiempo.;Comparar brazalete correcto e incorrecto en la misma persona.;Glasgow con videos o actuación; cada quien escribe su puntaje antes de discutir.;Gráfica de tendencia con tres tomas y decisión de traslado.
+O|Detecta a quien inventa cifras: pide que repita la toma contigo, sin exhibirlo. Esta conducta se corrige desde el primer día.
+#M5
+D|Llegas y hay tres personas tiradas en un sótano. Nadie sangra. ¿Qué haces?
+M|Equipo de protección completo, cronómetro, maquillaje de lesiones, tarjetas de escenas, polvo o crema fluorescente si hay.
+P|Retiro de guantes con pintura: se ve quién se mancha.;Práctica de XABCDE en voz alta, primero en dos minutos y luego en uno.;Entrevista SAMPLE y OPQRST a un paciente actor que sólo responde lo que se le pregunta.;Escenarios de decisión: ¿sales ya o te quedas?
+O|Insiste en resolver antes de pasar a la siguiente letra. Interrumpe la práctica cada vez que alguien detecte un problema y no lo trate.
+#M6
+D|¿Por qué alguien con oxígeno en la sangre puede morir aunque su corazón se haya detenido hace apenas dos minutos?
+M|Maniquíes con retroalimentación, DEA de entrenamiento, BVM de tres tamaños, cánulas, aspirador, cilindro y regulador.
+P|Medición individual de compresiones durante dos minutos; cada quien anota su resultado y lo mejora.;Ventilación con una y con dos personas: comparar cuál logra elevar el tórax.;Cálculo de duración del cilindro con tres ejercicios.;Paro con dos rescatadores hasta la segunda descarga.
+O|La falla más común es ventilar de más. Cuenta en voz alta y usa una bolsa pediátrica para mostrar que poco volumen basta.
+#M7
+D|¿Qué pesa más: un paciente de 90 kilos o una mala orden?
+M|Camilla de ambulancia, silla, tabla, cuchara, sábanas, maniquí de 70 kg o más, radios.
+P|Levantamiento con peso progresivo y corrección de postura entre compañeros.;Ruta con escaleras y pasillo estrecho, una sola voz de mando.;Radio: transmitir un mensaje y comparar lo que llegó.;Entrega MIST en 45 segundos, con cronómetro.
+O|Vigila espaldas desde el primer levantamiento. Nadie carga sin calentamiento ni sin que se haya dicho en qué número se levanta.
+#M8
+D|¿Cuánta sangre hay en el piso si ves un charco del tamaño de una puerta?
+M|Torniquetes, gasa hemostática y común, simulador de herida, sangre artificial, mantas térmicas, fotografías de choques.
+P|Estimar sangre derramada: vaciar cantidades conocidas sobre ropa, piso y toalla.;Torniquete en otra persona y en uno mismo, en menos de 30 segundos.;Empaquetar una herida hasta el fondo y sostener 3 minutos.;Leer una foto de choque y predecir tres lesiones.
+O|En la práctica el torniquete se aprieta sólo hasta molestar; aclara que en la realidad se aprieta hasta que no haya pulso distal.
+#M9
+D|La fractura expuesta grita; la hemorragia interna, no. ¿A cuál atiendes primero?
+M|Moulage por región, sellos de tórax, apósitos, férulas, faja pélvica o sábana, tabla de la regla de los nueves.
+P|Estaciones por región: cabeza, tórax, abdomen, extremidad y quemadura, 12 minutos cada una.;Diferenciar neumotórax a tensión, hemotórax y taponamiento con una tabla en blanco.;Colocar faja a la altura correcta y verificarla.;Cálculo de superficie quemada en tres siluetas.
+O|La restricción espinal por rutina sigue muy arraigada. Dedica tiempo a los criterios actuales y a por qué cambiaron.
+#M10
+D|¿Una férula perfecta puede matar a alguien?
+M|Férulas rígidas, moldeables y de tracción, vendas, collarines, tabla, cuchara, chaleco KED, cascos.
+P|Férula de antebrazo, tobillo y pierna con revisión de pulso, movimiento y sensibilidad.;Rodada en bloque rotando a quien dirige.;Retiro de casco en parejas, primero lento y narrado.;Evaluación con lista de cotejo.
+O|Comprueba que revisen pulso, movimiento y sensibilidad antes y después; es lo que más se omite en el examen.
+#M11
+D|La persona grita que la saquen. ¿Por qué tu primer paso puede ser alejarte?
+M|Vehículo de desecho sin combustible ni batería, calzas, bloques, casco, lentes, guantes, mantas, KED, conos.
+P|Doble recorrido de 360 grados; cada equipo anota los riesgos y se comparan.;Estabilización en cuatro puntos y prueba de movimiento.;Extracción controlada y extracción rápida del mismo paciente.;Cierre: línea de tiempo de la maniobra y qué la retrasó.
+O|Sin equipo de protección completo no se participa. La herramienta hidráulica la opera sólo personal certificado.
+#M12
+D|¿Colgarías a tu mejor amigo de este nudo?
+M|Cuerdas de 11 a 13 mm, cordinos, mosquetones, cintas, arneses, poleas, camilla de canasta, cascos.
+P|Inspección metro a metro de una cuerda en buen estado y de otra dañada.;Nudos con los ojos abiertos, luego con guantes y luego a oscuras.;Armado de un 3:1 a nivel del piso.;Baja pendiente con doble sistema y revisión cruzada.
+O|Nada se cuelga sin la revisión del instructor. Practica todo primero a nivel del piso.
+#M13
+D|¿Cómo se ve una persona que se está ahogando? Actúenlo.
+M|Alberca con guardavidas certificado, aro, cuerda de lanzamiento, tubo, tabla, maniquí sumergible, oxígeno, DEA.
+P|Prueba de nado antes de cualquier ejercicio.;Lanzamiento de cuerda a una distancia de 10 y 15 metros.;Extracción con tabla entre cuatro personas.;Paro por ahogamiento: iniciar con ventilaciones.
+O|La escena real es silenciosa; rompe la idea de los gritos. Nadie entra al agua sin que otra persona lo vigile.
+#M14
+D|Es la final, va ganando, se golpeó la cabeza y dice que está bien. ¿Quién decide?
+M|Tape rígido, prevendaje, cinta kinesiológica, vendas, hielo, tarjeta de conmoción, tina o lona para enfriamiento.
+P|Diseñar el plan médico de un torneo real de la comunidad.;Vendaje de tobillo y dedos, con prueba de movimiento.;Entrevista a un jugador con conmoción que lo niega.;Simulacro de paro en cancha con meta de DEA en menos de 3 minutos.
+O|Prepara a los alumnos para la presión del entrenador y la familia; ensayen la frase con la que se retira a un jugador.
+#M15
+D|¿Qué es más peligroso: no dar un medicamento o dar el equivocado?
+M|Autoinyectores y espaciadores de entrenamiento, frascos vacíos, etiquetas parecidas, tarjetas de medicamentos frecuentes.
+P|Encontrar el error en cinco órdenes médicas mal escritas.;Asistencia con inhalador y autoinyector de práctica.;Lectura de una bolsa de medicamentos: reconstruir la historia del paciente.;Cálculo de dosis en parejas con doble verificación.
+O|No permitas que se memoricen dosis sin su indicación y contraindicación.
+#M16
+D|¿Por qué no ponerle suero a todo paciente «por si acaso»?
+M|Brazo de venopunción, almohadillas, catéteres, equipos de venoclisis, soluciones, contenedor rígido, calculadora.
+P|Armado y purga del equipo.;Punción en simulador con lista de cotejo; nunca entre alumnos.;Localizar deltoides, vasto lateral y ventroglúteo en un compañero, sólo con marcas.;Tres ejercicios de goteo verificados con cronómetro.
+O|Repite el límite del nivel: se aprende para asistir y vigilar. La práctica real requiere autorización y supervisión médica.
+#M17
+D|Tienes un tubo, una mascarilla y dos minutos. ¿Qué es lo único que el paciente necesita?
+M|Maniquí de vía aérea, supraglóticos de varios tamaños, lubricante, BVM, cobijas para rampa, capnógrafo o imágenes de ondas.
+P|Predecir la dificultad en tres compañeros con 3-3-2.;Colocar en rampa y comparar la ventilación.;Inserción de supraglótico en menos de 30 segundos.;Interpretar cuatro ondas de capnografía.
+O|Quien falla un intento debe ventilar antes del segundo. Detén el ejercicio si no lo hace.
+#M18
+D|El monitor muestra un ritmo perfecto y el paciente está morado. ¿A quién le crees?
+M|Simulador de ritmos, electrodos, equipo de 12 derivaciones, tiras impresas, reglas.
+P|Colocar 12 derivaciones localizando costillas; privacidad y consentimiento.;Cinco preguntas con diez tiras.;Clasificar: se descarga o no se descarga.;Llamada de código infarto en 30 segundos.
+O|Prioriza cuatro ritmos de paro y la elevación del ST. Los bloqueos se ven para reconocer gravedad, no para memorizar.
+#M19
+D|Una señora dice que amaneció con la boca chueca. ¿Cuál es la pregunta más importante?
+M|Paciente actor, monitor, baumanómetro, glucómetro, tarjeta Cincinnati, mapa de hospitales con sus capacidades.
+P|Cincinnati con actuaciones normales y anormales.;Entrevista para fijar la última hora en que se vio bien.;Dos pacientes con 200/110: decidir cuál es emergencia.;Elegir hospital para infarto y para EVC en la zona.
+O|Actualiza cada generación la lista de hospitales con hemodinamia y con tratamiento para EVC.
+#M20
+D|Un hombre grita, suda y camina chueco a las 11 de la mañana. ¿Borracho?
+M|Glucómetros, tiras, gel de glucosa, pan, plumas de insulina de muestra, fotografías de pie diabético.
+P|Medir glucosa entre compañeros, con técnica correcta.;Diferenciar hipoglucemia, cetoacidosis y estado hiperosmolar con tres historias.;Revisión de pies.;Interrogatorio a un paciente que faltó a diálisis.
+O|El error más grave es dar algo por la boca a quien no traga. Hazlo reconocer en un caso.
+#M21
+D|De diez llamadas, ¿cuántas creen que son accidentes y cuántas son enfermedad?
+M|Pacientes actores, espaciador, autoinyector, oxígeno, envases vacíos de sustancias, tarjetas de síntomas.
+P|Rotación por sistemas: respiratorio, neurológico, digestivo, tóxico y ambiental.;Dolor abdominal: localizar y proponer tres causas.;Casa con varios enfermos: descubrir el monóxido de carbono.;Detección de sepsis con cinco juegos de signos vitales.
+O|Es un módulo amplio: mantén el mismo método en cada caso y deja los detalles para consulta en el libro.
+#M22
+D|Cinco expertos en un cuarto y el paciente muere. ¿Cómo es posible?
+M|Maniquí de cuerpo completo, DEA, BVM, supraglótico, cronómetro, chalecos o etiquetas de rol, video si hay consentimiento.
+P|Ensayo sin paciente: sólo voces y posiciones.;Megacódigo de 8 minutos rotando el liderazgo.;Medir pausas y fracción de compresiones.;Debriefing de 10 minutos con las cinco preguntas.
+O|Es examen práctico obligatorio. Evalúa comunicación con el mismo peso que la técnica.
+#M23
+D|Hay dos pacientes y sólo puedes ver a uno. ¿Cómo cuidas al otro?
+M|Simulador de parto, campo, pinzas, perilla, toallas, BVM neonatal, baumanómetro, cojín para inclinar.
+P|Cálculo de semanas y fecha probable con tres ejemplos.;Parto normal narrado, luego en silencio.;Distocia de hombros, prolapso y pélvica.;Hemorragia posparto: masaje, conteo de toallas e índice de choque.
+O|Puede haber alumnas con pérdidas o violencia vividas. Avisa antes del tema y ofrece salir o hablar después.
+#M24
+D|Tienes 60 segundos. ¿Qué necesita un recién nacido que no respira?
+M|Maniquí neonatal, BVM de 250 ml, gorros, toallas, bolsa de plástico, estetoscopio neonatal, cronómetro.
+P|Secar, colocar y estimular en 30 segundos.;Ventilar a ritmo correcto y corregir con MR. SOPA.;Coordinar 3:1 en voz alta.;Apgar con tres descripciones.
+O|La ventilación eficaz resuelve la gran mayoría de los casos. No dejes que corran a las compresiones.
+#M25
+D|¿Qué les dice un niño que no protesta cuando lo pican?
+M|Maniquíes pediátricos, cinta de Broselow, juguetes, espaciador con mascarilla, suero oral, videos de dificultad respiratoria.
+P|Triángulo de evaluación con videos de 15 segundos.;Explicar un procedimiento a un «niño» de 3, 7 y 14 años.;Clasificar deshidratación y preparar suero oral.;RCP 15:2 con dos rescatadores.
+O|Cuida el lenguaje: la técnica de dos dedos en lactantes ya no se recomienda desde 2025.
+#M26
+D|¿En qué momento un moretón se vuelve una pregunta?
+M|Maniquí de lactante, silla de auto, collarines pediátricos, acojinamiento, fotografías clínicas autorizadas, formato de aviso.
+P|Glasgow pediátrico con tres casos.;Inmovilización en silla de auto.;Lactante sacudido: atención y registro objetivo.;Redactar un aviso a la Procuraduría de Protección.
+O|El tema de maltrato puede mover historias personales. Ten a la mano apoyo psicológico y evita fotografías innecesarias.
+#M27
+D|La señora se cayó, platica y quiere quedarse en su casa. ¿Qué te falta preguntar?
+M|Maniquí, cobijas, camilla de cuchara, lista de medicamentos, lentes y guantes que simulen vejez.
+P|Simular la edad: lentes opacos, tapones y guantes para ponerse un zapato.;Revisar una casa con GEMS a partir de una foto.;Fractura de cadera: acolchar y levantar.;Calcular índice de choque en tres pacientes con betabloqueador.
+O|Combate la frase «es normal por su edad» cada vez que aparezca.
+#M28
+D|¿Alguna vez te han hablado como si no estuvieras?
+M|Silla de ruedas, traqueostomía de práctica, tablero de comunicación, lona bariátrica, señas básicas impresas.
+P|Atender a alguien sin hablar y a alguien con los ojos cubiertos.;Diez señas útiles en urgencias.;Aspirar una traqueostomía de práctica.;Plan para movilizar a un paciente de 180 kg sin comentarios.
+O|Invita, si es posible, a una persona con discapacidad o a un cuidador a platicar con el grupo.
+#M29
+D|¿Qué fue lo que más les ayudó, y lo que menos, cuando vivieron algo muy difícil?
+M|Espacio tranquilo, paciente actor preparado, correas de sujeción, tarjetas de recursos, camilla.
+P|Cambiar frases que lastiman por frases que ayudan.;Preguntar por suicidio en voz alta, por parejas, hasta que salga con naturalidad.;Desescalada con un actor; el grupo identifica qué subió y qué bajó la tensión.;Sujeción segura de cinco personas con vigilancia.;ABCDE de primeros auxilios psicológicos en 10 minutos.
+O|Avisa al grupo del contenido. Ten un plan para quien se afecte y comparte la Línea de la Vida: 800 911 2000.
+#M30
+D|Quince heridos, dos ambulancias. ¿A quién no vas a atender?
+M|Tarjetas de triage, cinta de colores, casos impresos, cronómetro.
+P|Clasificar 20 tarjetas en 10 minutos.;Comparar resultados y discutir sub y sobretriage.;Ejercicio en el patio con compañeros como víctimas.
+O|Da espacio para hablar de la tarjeta negra. Es una carga moral real y conviene nombrarla en clase.
+#M31
+D|¿Por qué la primera ambulancia en llegar casi no debería atender a nadie?
+M|Chalecos de funciones, conos, lonas de colores, radios, GRE 2024, tarjetas, tablero.
+P|Reporte METHANE en menos de un minuto.;Buscar cinco materiales en la GRE y decir la distancia de aislamiento.;Armar en el patio zonas, áreas y flujo de ambulancias.;Simulacro final con otras instituciones y reunión de cierre.
+O|En el simulacro, asigna observadores por función. Lo que se aprende está en la reunión posterior.
+#M32
+D|¿Qué fue lo último que revisaste antes de salir?
+M|Ambulancia real, lista de cotejo, productos de limpieza, conos.
+P|Revisión cronometrada con tres fallas escondidas.;Recorrido por las diez fases de la llamada.;Limpieza y desinfección completa de la cabina.;Maniobras a baja velocidad en lugar cerrado, sólo con licencia y autorización.
+O|Esconde fallas realistas: oxígeno bajo, tiras caducas, parche vencido. Quien no las encuentra, repite.

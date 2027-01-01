@@ -813,6 +813,7 @@ VIEWS.manuales = function(){
   const v=h('div',{class:'vista'});
   v.appendChild(cab('Manuales y temario','Material del programa TAMP de GERALDMED. Operado por Consultoría Libra.'));
   const docs=[
+    ['Manual interactivo','Los 32 capítulos, con buscador y preguntas','../libra-uteq/manual/','libro'],
     ['Temario TAMP Básico','Plan de estudios, 4 cuatrimestres','../libra-uteq/pdf/GERALDMED_Temario_TAMP_Basico.pdf','pdf'],
     ['Manual del docente','Guía de clase por módulo','../libra-uteq/pdf/GERALDMED_TAMP_Manual_Docente.pdf','libro'],
     ['Manual del alumno','Material de estudio del participante','../libra-uteq/pdf/GERALDMED_TAMP_Manual_Alumno.pdf','libro'],
