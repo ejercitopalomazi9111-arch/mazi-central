@@ -100,8 +100,8 @@ export const P = {
   /* ── clientes ── */
   'urban-pest/centro/?muestra': { n: 'Urban Pest · Centro', q: 'Bot y centro del dueño', s: 'clientes', img: 'urban-pest/web/img/sello.png' },
   'urban-pest/web/':          { n: 'Urban Pest · Web', q: 'La página nueva', s: 'clientes', img: 'urban-pest/web/img/sello.png' },
-  'm-41ea842b/':              { n: "Smiley's · Completa", q: 'Página de $6,000', s: 'clientes', img: 'm-41ea842b/img/logo.svg', dest: 1 },
-  'm-41ea842b/basica/':       { n: "Smiley's · Esencial", q: 'Página básica', s: 'clientes', img: 'm-41ea842b/img/logo.svg' },
+  'smileys/':              { n: "Smiley's · Completa", q: 'Página de $6,000', s: 'clientes', img: 'smileys/img/logo.svg', dest: 1 },
+  'smileys/basica/':       { n: "Smiley's · Esencial", q: 'Página básica', s: 'clientes', img: 'smileys/img/logo.svg' },
   'district-roll/':           { n: 'District Roll', q: 'Sushi: carta y pedidos', s: 'clientes', img: 'district-roll/img/icono-192.png' },
   'barberias/':               { n: 'Filo', q: 'Las 4 páginas de barbería', s: 'clientes', ico: 'scissors', h: 18 },
   'yoga/':                    { n: 'Sereno', q: 'Demo de estudio de yoga: la forma que respira', s: 'clientes', ico: 'wind', h: 260 },
@@ -186,7 +186,7 @@ export const P = {
 
   /* ── piezas internas ── */
   'juegos/vs-tiles/herramientas/ver-baile.html': { n: 'VS TILES · Taller', q: 'Bailes, retratos, notas', s: 'taller', ico: 'wrench', h: 285 },
-  'm-41ea842b/scripts/compartir.html': { n: "Smiley's · Taller", q: 'Caja, horno, letra', s: 'taller', ico: 'wrench', h: 15 },
+  'smileys/scripts/compartir.html': { n: "Smiley's · Taller", q: 'Caja, horno, letra', s: 'taller', ico: 'wrench', h: 15 },
 
   /* ── publicado fuera ── */
   'https://inscripcion-geraldmed-curso.netlify.app/': { n: 'Inscripción GeraldMed', q: 'Registro del curso', s: 'fuera', ico: 'clipboard-pen', h: 0 },
