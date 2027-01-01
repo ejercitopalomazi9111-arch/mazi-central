@@ -19,6 +19,7 @@
    ═════════════════════════════════════════════════════════════════════════ */
 export { Sala } from './sala.js';
 export { Cuentas } from './cuentas.js';
+import { atiendePases } from './pases.js';
 
 /* De dónde se acepta que llamen. Sin "*": un comodín aquí le abre la puerta a
    cualquier página del mundo para abrir salas en nombre de alguien. */
@@ -50,7 +51,7 @@ const esCodigo = (c) => typeof c === 'string' && c.length === CODIGO_LARGO
                      && [...c].every(x => LETRAS.includes(x));
 
 export default {
-  async fetch(pedido, env){
+  async fetch(pedido, env, ctx){
     const url = new URL(pedido.url);
 
     if(!origenBueno(pedido, env)){
@@ -90,6 +91,10 @@ export default {
       const r = await env.CUENTAS.get(env.CUENTAS.idFromName('todas')).fetch(pedido);
       return conCORS(new Response(r.body, r), pedido);
     }
+
+    /* Los game pass a la venta de un jugador de Roblox (ver pases.js). */
+    const pases = url.pathname.match(/^\/pases\/(\d{1,15})$/);
+    if(pases && pedido.method === 'GET') return conCORS(await atiendePases(pedido, pases[1], ctx), pedido);
 
     /* Para saber desde fuera si el servidor está vivo, sin abrir una sala. */
     if(url.pathname === '/api/salud') return conCORS(Response.json({ bien:true }), pedido);
